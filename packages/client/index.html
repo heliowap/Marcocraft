@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blocária</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: 'Courier New', monospace; }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas#game { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .ui-layer { position: absolute; inset: 0; pointer-events: none; }
+  .ui-layer .screen, .ui-layer .invscreen, .ui-layer input, .ui-layer button, .ui-layer .slot { pointer-events: auto; }
+  .pixelfont { font-family: 'Courier New', monospace; font-weight: bold; text-shadow: 2px 2px 0 rgba(0,0,0,0.7); color: #fff; }
+  button { cursor: pointer; font-family: 'Courier New', monospace; font-weight: bold; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="ui" class="ui-layer"></div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

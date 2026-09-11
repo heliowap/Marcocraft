@@ -1,0 +1,557 @@
+// Entidades do servidor: mobs com IA (máquina de estados + A*),
+// itens dropados, orbes de XP, flechas. Toda IA roda aqui.
+
+import {
+  MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
+  isCollidable, blockDef, isFluid,
+  B, mkStack, Stack, hasGround, hash2,
+  MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST,
+} from '@blocaria/shared';
+import { findPath } from './ai.js';
+import type { ChunkManager } from './chunks.js';
+import type { GameServer } from './server.js';
+
+export type AIState = 'idle' | 'wander' | 'flee' | 'chase' | 'attack' | 'followFood' | 'breed' | 'follow' | 'sit' | 'exploding' | 'dead';
+
+export interface Entity {
+  id: number;
+  kind: number;
+  x: number; y: number; z: number;
+  yaw: number; pitch: number; headYaw: number;
+  vx: number; vy: number; vz: number;
+  health: number;
+  width: number; height: number;
+  flags: number;
+  anim: number;
+  dead: boolean;
+  removeAt?: number;
+  // física
+  body: PhysicsBody;
+  // mob
+  def?: MobDef;
+  aiState?: AIState;
+  path?: Array<[number, number, number]>;
+  pathIdx?: number;
+  repathAt?: number;
+  targetId?: number;
+  provokeTime?: number;
+  tameOwner?: string;
+  isBaby?: boolean;
+  ageTicks?: number;
+  sheared?: boolean;
+  regrowAt?: number;
+  fuseTicks?: number;
+  hurtTimer?: number;
+  attackCd?: number;
+  shootCd?: number;
+  breedCd?: number;
+  // item drop
+  itemId?: number;
+  itemCount?: number;
+  pickupDelay?: number;
+  // orb
+  xpValue?: number;
+  // arrow
+  ownerId?: number;
+  arrowDamage?: number;
+  // seed de wander
+  wanderX?: number; wanderZ?: number; wanderAt?: number;
+}
+
+let nextEntityId = 1;
+export function allocEntityId(): number { return nextEntityId++; }
+
+export function makeEntity(kind: number, x: number, y: number, z: number): Entity {
+  const def = MOBS[kind];
+  const w = def?.width ?? 0.6, h = def?.height ?? 1.8;
+  const e: Entity = {
+    id: allocEntityId(), kind,
+    x, y, z, yaw: 0, pitch: 0, headYaw: 0,
+    vx: 0, vy: 0, vz: 0,
+    health: def?.health ?? 10,
+    width: w, height: h, flags: 0, anim: 0, dead: false,
+    body: { x, y, z, vx: 0, vy: 0, vz: 0, width: w, height: h, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
+    def, aiState: 'idle',
+  };
+  return e;
+}
+
+export function makeItemDrop(x: number, y: number, z: number, s: Stack): Entity {
+  const e = makeEntity(MOB.ITEM_DROP, x, y, z);
+  e.itemId = s.id; e.itemCount = s.count;
+  e.width = 0.3; e.height = 0.3;
+  e.body.width = 0.3; e.body.height = 0.3;
+  e.pickupDelay = 20;
+  e.removeAt = 20 * 300; // 5 minutos
+  return e;
+}
+
+export function makeXpOrb(x: number, y: number, z: number, value: number): Entity {
+  const e = makeEntity(MOB.XP_ORB, x, y, z);
+  e.xpValue = value;
+  e.width = 0.3; e.height = 0.3;
+  e.body.width = 0.3; e.body.height = 0.3;
+  e.removeAt = 20 * 300;
+  return e;
+}
+
+export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, dmg: number): Entity {
+  const e = makeEntity(MOB.ARROW, x, y, z);
+  e.ownerId = ownerId; e.arrowDamage = dmg;
+  e.width = 0.2; e.height = 0.2;
+  e.body.width = 0.2; e.body.height = 0.2;
+  const sp = 18;
+  const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+  e.vx = dx / len * sp; e.vy = dy / len * sp; e.vz = dz / len * sp;
+  e.body.vx = e.vx; e.body.vy = e.vy; e.body.vz = e.vz;
+  return e;
+}
+
+// ---- tick da entidade ------------------------------------------------------
+
+export class EntityManager {
+  entities = new Map<number, Entity>();
+  constructor(private world: ChunkManager, private server: GameServer) {}
+
+  getBlock: WorldGetBlock = (x, y, z) => this.world.getBlock(x, y, z);
+  collide: (x: number, y: number, z: number) => boolean = (x, y, z) => isCollidable(this.world.getBlock(x, y, z));
+
+  add(e: Entity): void { this.entities.set(e.id, e); }
+
+  byId(id: number): Entity | undefined { return this.entities.get(id); }
+
+  entityNear(x: number, y: number, z: number, maxD: number, excludeId = -1, kindFilter?: number): Entity | null {
+    let best: Entity | null = null, bd = maxD;
+    for (const e of this.entities.values()) {
+      if (e.id === excludeId || e.dead) continue;
+      if (kindFilter !== undefined && e.kind !== kindFilter) continue;
+      const d = Math.hypot(e.x - x, e.y - y, e.z - z);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
+  }
+
+  tick(t: number): void {
+    for (const e of this.entities.values()) {
+      if (e.dead) {
+        if (e.removeAt !== undefined && t >= e.removeAt) this.entities.delete(e.id);
+        continue;
+      }
+      if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
+      if (e.kind === MOB.ITEM_DROP) this.tickItemDrop(e);
+      else if (e.kind === MOB.XP_ORB) this.tickXpOrb(e);
+      else if (e.kind === MOB.ARROW) this.tickArrow(e);
+      else if (e.def) this.tickMob(e, t);
+      // aplica física base
+      this.applyPhysics(e, 0.05);
+    }
+  }
+
+  private applyPhysics(e: Entity, dt: number): void {
+    const b = e.body;
+    if (e.kind === MOB.ARROW) {
+      b.vy -= 9 * dt;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      e.x = b.x; e.y = b.y; e.z = b.z;
+      if (isCollidable(this.getBlock(Math.floor(b.x), Math.floor(b.y), Math.floor(b.z)))) {
+        e.dead = true; e.removeAt = 0;
+      }
+      return;
+    }
+    stepBody(this.getBlock, b, dt, b.vx, b.vz, false, false);
+    e.x = b.x; e.y = b.y; e.z = b.z;
+    if (e.y < -20) e.dead = true;
+  }
+
+  private tickItemDrop(e: Entity): void {
+    if (e.pickupDelay !== undefined && e.pickupDelay > 0) e.pickupDelay--;
+    // atração por jogadores próximos
+    if (e.pickupDelay === 0) {
+      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2);
+      if (p) {
+        const dx = p.x - e.x, dy = p.y + 0.5 - e.y, dz = p.z - e.z;
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d < 0.7) {
+          const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount! });
+          this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
+          if (rest.count <= 0) { e.dead = true; return; }
+          e.itemCount = rest.count;
+          e.pickupDelay = 10;
+        } else {
+          const pull = 8;
+          e.body.vx = dx / d * pull; e.body.vy = dy / d * pull + 2; e.body.vz = dz / d * pull;
+        }
+      }
+    }
+  }
+
+  private tickXpOrb(e: Entity): void {
+    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5);
+    if (p) {
+      const dx = p.x - e.x, dy = p.y + 1 - e.y, dz = p.z - e.z;
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < 0.8) {
+        this.server.addXp(p.id, e.xpValue ?? 1);
+        e.dead = true;
+        return;
+      }
+      const pull = 10;
+      e.body.vx = dx / d * pull; e.body.vy = dy / d * pull; e.body.vz = dz / d * pull;
+    }
+  }
+
+  private tickArrow(e: Entity): void {
+    // acerta jogador ou mob
+    const hit = this.server.entityNear(e.x, e.y, e.z, 0.6, e.ownerId ?? -1);
+    if (hit) {
+      this.server.damageEntity(hit.id, e.arrowDamage ?? 3, e.ownerId ?? -1, 'flechada');
+      e.dead = true;
+    }
+  }
+
+  // ---- IA dos mobs --------------------------------------------------------
+
+  private tickMob(e: Entity, t: number): void {
+    const def = e.def!;
+    if (e.hurtTimer !== undefined && e.hurtTimer > 0) e.hurtTimer--;
+    if (e.attackCd !== undefined && e.attackCd > 0) e.attackCd--;
+    if (e.shootCd !== undefined && e.shootCd > 0) e.shootCd--;
+    if (e.breedCd !== undefined && e.breedCd > 0) e.breedCd--;
+    if (e.ageTicks !== undefined) {
+      e.ageTicks++;
+      if (e.isBaby && e.ageTicks > 20 * 60 * 10) e.isBaby = false;
+    }
+    if (e.sheared && e.regrowAt !== undefined && t >= e.regrowAt) e.sheared = false;
+
+    // sol queima hostis diurnos
+    if (def.burnsInSun && this.server.isDay()) {
+      const l = this.world.lightAt(Math.floor(e.x), Math.floor(e.y + e.height), Math.floor(e.z));
+      if (l.sky >= 12) {
+        this.server.damageEntity(e.id, 1, -1, 'sol');
+        this.server.sendParticles(e.x, e.y + e.height / 2, e.z, 'smoke', 3);
+      }
+    }
+
+    const target = this.pickTarget(e);
+    const b = e.body;
+    let wishX = 0, wishZ = 0, moving = false;
+
+    switch (e.aiState) {
+      case 'idle': case 'wander': {
+        if (target) { e.aiState = this.aggroState(def); break; }
+        if (e.wanderAt === undefined || t >= e.wanderAt) {
+          // escolhe novo destino
+          const r = hash2(e.id * 31 + t, 0, 0);
+          if (r < 0.6) {
+            const a = hash2(e.id * 131 + t, 7, 13) * Math.PI * 2;
+            const dist = 3 + hash2(e.id * 137 + t, 3, 17) * 6;
+            e.wanderX = e.x + Math.cos(a) * dist;
+            e.wanderZ = e.z + Math.sin(a) * dist;
+            e.aiState = 'wander';
+          } else e.aiState = 'idle';
+          e.wanderAt = t + 40 + Math.floor(hash2(e.id * 17 + t, 1, 2) * 100);
+        }
+        if (e.aiState === 'wander' && e.wanderX !== undefined && e.wanderZ !== undefined) {
+          const dx = e.wanderX - e.x, dz = e.wanderZ - e.z;
+          const d = Math.sqrt(dx * dx + dz * dz);
+          if (d > 0.8) {
+            wishX = dx / d * def.speed; wishZ = dz / d * def.speed; moving = true;
+            e.yaw = Math.atan2(dx, dz);
+            this.jumpIfNeeded(e, dx / d, dz / d);
+          }
+        }
+        // seguir comida
+        if (def.foodItem) {
+          const holder = this.server.nearestPlayerHolding(e.x, e.y, e.z, 8, def.foodItem);
+          if (holder) {
+            const dx = holder.x - e.x, dz = holder.z - e.z;
+            const d = Math.sqrt(dx * dx + dz * dz);
+            if (d > 2) {
+              wishX = dx / d * def.speed * 1.1; wishZ = dz / d * def.speed * 1.1; moving = true;
+              e.yaw = Math.atan2(dx, dz);
+              this.jumpIfNeeded(e, dx / d, dz / d);
+            }
+          }
+        }
+        // luvar domesticado segue dono
+        if (e.tameOwner) {
+          const owner = this.server.playerByName(e.tameOwner);
+          if (owner) {
+            const dx = owner.x - e.x, dz = owner.z - e.z;
+            const d = Math.sqrt(dx * dx + dz * dz);
+            if (d > 4) {
+              if (d > 30) { e.x = owner.x + 1; e.y = owner.y; e.z = owner.z + 1; e.body.x = e.x; e.body.y = e.y; e.body.z = e.z; }
+              else {
+                wishX = dx / d * def.speed; wishZ = dz / d * def.speed; moving = true;
+                e.yaw = Math.atan2(dx, dz);
+                this.jumpIfNeeded(e, dx / d, dz / d);
+              }
+            }
+          }
+        }
+        break;
+      }
+      case 'flee': {
+        if (target) {
+          const dx = e.x - target.x, dz = e.z - target.z;
+          const d = Math.sqrt(dx * dx + dz * dz) || 1;
+          wishX = dx / d * def.speed * 1.5; wishZ = dz / d * def.speed * 1.5; moving = true;
+          e.yaw = Math.atan2(dx, dz);
+          this.jumpIfNeeded(e, dx / d, dz / d);
+          if (d > 24) { e.aiState = 'wander'; e.targetId = undefined; }
+        } else e.aiState = 'wander';
+        break;
+      }
+      case 'chase': {
+        if (!target) { e.aiState = 'wander'; break; }
+        const dx = target.x - e.x, dz = target.z - e.z;
+        const dd = Math.sqrt(dx * dx + dz * dz);
+        if (dd > 32 || (target.y - e.y) > 8) { e.aiState = 'wander'; e.targetId = undefined; break; }
+        // A* ocasional
+        if (e.repathAt === undefined || t >= e.repathAt) {
+          e.path = findPath(this.collide, e.x, e.y, e.z, target.x, target.y, target.z) ?? undefined;
+          e.pathIdx = 0;
+          e.repathAt = t + 30;
+        }
+        let gx = target.x, gz = target.z;
+        if (e.path && e.pathIdx !== undefined && e.pathIdx < e.path.length) {
+          const wp = e.path[e.pathIdx];
+          if (Math.abs(wp[0] - e.x) < 0.6 && Math.abs(wp[2] - e.z) < 0.6 && Math.abs(wp[1] - e.y) < 2) e.pathIdx++;
+          else { gx = wp[0]; gz = wp[2]; }
+        }
+        const ddx = gx - e.x, ddz = gz - e.z;
+        const d = Math.sqrt(ddx * ddx + ddz * ddz) || 1;
+        wishX = ddx / d * def.speed; wishZ = ddz / d * def.speed; moving = true;
+        e.yaw = Math.atan2(ddx, ddz);
+        e.headYaw = e.yaw;
+        this.jumpIfNeeded(e, ddx / d, ddz / d);
+
+        const pd = Math.sqrt(dx * dx + dz * dz + (target.y - e.y) ** 2);
+        if (def.shootsArrows) {
+          if (pd < 16 && (e.shootCd ?? 0) <= 0) {
+            e.shootCd = 40;
+            const eyeY = e.y + e.height * 0.8;
+            const a = makeArrow(e.id, e.x, eyeY, e.z, dx, target.y + 1.2 - eyeY, dz, def.damage);
+            this.add(a);
+            this.server.sendSoundAt(e.x, e.y, e.z, 'arrow_shoot', 0.6);
+          }
+          if (pd < 6) { wishX = -wishX * 0.7; wishZ = -wishZ * 0.7; }
+        } else if (def.explodes) {
+          if (pd < 2.2) {
+            e.aiState = 'exploding';
+            e.fuseTicks = 30;
+          }
+        } else if (pd < def.width + 1.2 && (e.attackCd ?? 0) <= 0) {
+          e.attackCd = 20;
+          e.anim = 2;
+          this.server.damageEntity(target.id, def.damage, e.id, 'ataque');
+        }
+        break;
+      }
+      case 'exploding': {
+        if (e.fuseTicks !== undefined) {
+          e.fuseTicks--;
+          e.anim = 7; // incha
+          if (e.fuseTicks <= 0) {
+            this.server.explode(e.x, e.y, e.z, def.explodesRadius ?? 3, e.id);
+            e.dead = true;
+          }
+        }
+        break;
+      }
+      case 'sit': {
+        if (target && e.tameOwner) { e.aiState = 'chase'; break; }
+        break;
+      }
+      default: e.aiState = 'wander';
+    }
+
+    // aquatic / flying adjustments
+    if (def.aquatic) {
+      const fluid = isFluid(this.getBlock(Math.floor(e.x), Math.floor(e.y + 0.2), Math.floor(e.z)));
+      if (fluid === 'water') {
+        b.vy += 0.15;
+        if (e.wanderX !== undefined && e.wanderX !== null) {
+          // move livremente na água
+        }
+      } else {
+        // fora d'água: debater e morrer
+        b.vy = 1.5;
+        if ((t % 40) === 0) this.server.damageEntity(e.id, 1, -1, 'seco');
+      }
+    }
+    if (def.flying) {
+      b.vy = Math.sin(t * 0.1 + e.id) * 0.8;
+      if (!this.getBlock(Math.floor(e.x), Math.floor(e.y - 3), Math.floor(e.z))) {
+        b.vy -= 0.2;
+      }
+    }
+
+    b.vx = wishX; b.vz = wishZ;
+    if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
+    else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
+    if (!moving && e.anim === 1) e.anim = 0;
+  }
+
+  private aggroState(def: MobDef): AIState {
+    return def.fleesWhenProvoked ? 'flee' : 'chase';
+  }
+
+  private pickTarget(e: Entity): { id: number; x: number; y: number; z: number } | null {
+    const def = e.def!;
+    // provocado: ataca quem bateu
+    if (def.provokedOnly) {
+      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
+        const t = this.entities.get(e.targetId);
+        if (t && !t.dead) return t;
+        const p = this.server.entityNear(e.x, e.y, e.z, 32, e.id, e.targetId);
+        return p ? { id: p.id, x: p.x, y: p.y, z: p.z } : null;
+      }
+      // luvar domesticado defende o dono
+      if (e.tameOwner) {
+        const owner = this.server.playerByName(e.tameOwner);
+        if (owner?.lastAttackerId !== undefined) {
+          const atk = this.entities.get(owner.lastAttackerId);
+          if (atk && !atk.dead && atk.kind !== MOB.PLAYER) return { id: atk.id, x: atk.x, y: atk.y, z: atk.z };
+        }
+      }
+      return null;
+    }
+    if (def.category !== 'hostile') {
+      // passivos fogem quando atacados
+      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
+        e.aiState = 'flee';
+        const t = this.entities.get(e.targetId);
+        if (t && !t.dead) return t;
+      }
+      return null;
+    }
+    // hostis: jogador sobrevivência mais próximo, à noite ou no escuro
+    const p = this.server.nearestSurvivalPlayer(e.x, e.y, e.z, 24);
+    if (!p) return null;
+    const l = this.world.lightAt(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z));
+    if (this.server.isDay() && l.sky > 7 && !def.burnsInSun) {
+      // alguns hostis persistem no escuro de dia
+    }
+    return { id: p.id, x: p.x, y: p.y, z: p.z };
+  }
+
+  private jumpIfNeeded(e: Entity, dirX: number, dirZ: number): void {
+    if (!e.body.onGround) return;
+    const fx = Math.floor(e.x + dirX), fz = Math.floor(e.z + dirZ);
+    const fy = Math.floor(e.y);
+    if (isCollidable(this.getBlock(fx, fy, fz)) || isCollidable(this.getBlock(fx, fy + 1, fz))) {
+      if (!isCollidable(this.getBlock(fx, fy + 2, fz))) e.body.vy = 8;
+    }
+    // climbs: tecenho sobe paredes
+    if (e.def?.climbs && isCollidable(this.getBlock(fx, fy, fz))) e.body.vy = 6;
+  }
+
+  damage(e: Entity, amount: number, fromId: number): void {
+    if (e.dead) return;
+    if (e.hurtTimer !== undefined && e.hurtTimer > 0) return;
+    e.hurtTimer = 10;
+    e.health -= amount;
+    e.anim = 3;
+    if (fromId >= 0) {
+      e.targetId = fromId;
+      e.provokeTime = 200;
+      const from = this.entities.get(fromId);
+      if (from) {
+        const dx = e.x - from.x, dz = e.z - from.z;
+        const d = Math.sqrt(dx * dx + dz * dz) || 1;
+        e.body.vx += dx / d * 6; e.body.vz += dz / d * 6; e.body.vy += 3;
+      }
+    }
+    this.server.sendEffect(e.id, 1); // flash
+    if (e.health <= 0) {
+      e.dead = true;
+      e.removeAt = 20; // corpo fica 1s
+      this.dropLoot(e);
+      this.server.sendSoundAt(e.x, e.y, e.z, 'mob_die', 0.6);
+    } else {
+      this.server.sendSoundAt(e.x, e.y, e.z, `mob_hurt_${e.kind}`, 0.5);
+    }
+  }
+
+  private dropLoot(e: Entity): void {
+    const def = e.def;
+    if (!def) return;
+    for (const d of def.drops) {
+      if (Math.random() > d.chance) continue;
+      const n = d.min + Math.floor(Math.random() * (d.max - d.min + 1));
+      if (n <= 0) continue;
+      this.add(makeItemDrop(e.x, e.y + 0.3, e.z, mkStack(d.item, n)));
+    }
+    if (def.xpDrop > 0) {
+      let xp = def.xpDrop;
+      while (xp > 0) {
+        const v = Math.min(xp, 5);
+        this.add(makeXpOrb(e.x, e.y + 0.5, e.z, v));
+        xp -= v;
+      }
+    }
+  }
+
+  /** Spawn natural perto de jogadores. */
+  trySpawn(t: number): void {
+    const difficulty = this.server.difficulty;
+    if (difficulty === 0) return;
+    for (const p of this.server.players()) {
+      const day = this.server.isDay();
+      // contar mobs no raio
+      let count = 0;
+      for (const e of this.entities.values()) {
+        const d = Math.hypot(e.x - p.x, e.z - p.z);
+        if (d < 128) count++;
+      }
+      if (count > 24) continue;
+      if ((t + p.id) % 80 !== 0) continue;
+      const a = Math.random() * Math.PI * 2;
+      const r = 24 + Math.random() * 56;
+      const wx = Math.floor(p.x + Math.cos(a) * r), wz = Math.floor(p.z + Math.sin(a) * r);
+      const chunk = this.world.get(Math.floor(wx / 16), Math.floor(wz / 16));
+      if (!chunk) continue;
+      const lx = ((wx % 16) + 16) % 16, lz = ((wz % 16) + 16) % 16;
+      const h = chunk.heights[lz * 16 + lx];
+      const ground = this.world.getBlock(wx, h, wz);
+      if (!isCollidable(ground)) continue;
+      const y = h + 1;
+      const light = this.world.lightAt(wx, y, wz);
+      const biome = chunk.biomes[lz * 16 + lx];
+
+      if (!day || light.sky <= 7) {
+        // hostis à noite ou no escuro
+        if (light.blk + light.sky > MOB_SPAWN_MIN_LIGHT && light.sky > MOB_SPAWN_MIN_LIGHT) continue;
+        const pick = Math.random();
+        const kind = pick < 0.4 ? MOB.ESQUALIDO : pick < 0.65 ? MOB.OSSARCO : pick < 0.85 ? MOB.TECENHO : MOB.SURRAO;
+        this.add(makeEntity(kind, wx + 0.5, y, wz + 0.5));
+      } else {
+        // passivos de dia por bioma
+        const m = Math.random();
+        let kind = 0;
+        if (biome === 3) kind = m < 0.3 ? MOB.GELURSO : MOB.LUVAR;
+        else if (biome === 6) kind = MOB.LAMBARI;
+        else if (m < 0.25) kind = MOB.VUVU;
+        else if (m < 0.5) kind = MOB.BUVANA;
+        else if (m < 0.7) kind = MOB.PINPIM;
+        else if (m < 0.9) kind = MOB.FOFAO;
+        else kind = MOB.PIRRE;
+        const e = makeEntity(kind, wx + 0.5, y, wz + 0.5);
+        if (kind === MOB.LAMBARI) {
+          // precisa de água
+          if (isFluid(this.getBlock(wx, Math.floor(y), wz)) !== 'water') continue;
+          e.y = y - 0.5;
+        }
+        this.add(e);
+      }
+    }
+    // despawn por distância
+    for (const e of this.entities.values()) {
+      if (!e.def || e.dead) continue;
+      const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
+      if (!p) { this.entities.delete(e.id); }
+    }
+  }
+}
+

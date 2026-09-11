@@ -1,0 +1,221 @@
+// Camada de rede: conexão WS, parse de mensagens, eventos.
+
+import {
+  PROTOCOL_VERSION, Writer, Reader, C2S, S2C, Stack,
+  decompressChunk, CHUNK_X, CHUNK_Y, CHUNK_Z,
+} from '@blocaria/shared';
+
+export interface EntitySnap {
+  id: number; kind: number; x: number; y: number; z: number;
+  yaw: number; pitch: number; headYaw: number;
+  flags: number; anim: number; name: string;
+  itemId: number; itemCount: number;
+}
+
+export interface InitInfo {
+  playerId: number; seed: number;
+  spawnX: number; spawnY: number; spawnZ: number;
+  gamemode: number; time: number; difficulty: number; motd: string;
+  health: number; hunger: number; saturation: number; xp: number; level: number;
+  x: number; y: number; z: number; yaw: number; pitch: number;
+}
+
+export interface NetEvents {
+  onInit(init: InitInfo): void;
+  onChunk(cx: number, cz: number, blocks: Uint16Array, biomes: Uint8Array): void;
+  onUnload(cx: number, cz: number): void;
+  onBlockUpdate(updates: [number, number, number, number][]): void;
+  onEntitySpawn(e: EntitySnap): void;
+  onEntityDelta(deltas: { id: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; anim: number; headYaw: number }[]): void;
+  onEntityRemove(id: number): void;
+  onPlayerState(state: { x: number; y: number; z: number; vx: number; vy: number; vz: number; health: number; hunger: number; saturation: number; oxygen: number; gamemode: number; seqAck: number }): void;
+  onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void;
+  onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void;
+  onContainerUpdate(slots: Stack[]): void;
+  onChat(text: string): void;
+  onWorldState(time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void;
+  onSound(name: string, x: number, y: number, z: number, vol: number): void;
+  onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void;
+  onDigProgress(x: number, y: number, z: number, stage: number): void;
+  onDamage(amt: number, cause: string): void;
+  onDeath(cause: string): void;
+  onRespawn(x: number, y: number, z: number): void;
+  onPlayerList(players: { id: number; name: string; gamemode: number; ping: number; op: boolean }[]): void;
+  onKick(reason: string): void;
+  onEffect(effect: number, entityId: number): void;
+  onFurnace(burnTicks: number, cookTicks: number, burnTotal: number): void;
+  onXp(xp: number, level: number): void;
+  onConnectFail(msg: string): void;
+}
+
+const CHUNK_LEN = CHUNK_X * CHUNK_Y * CHUNK_Z;
+
+export class NetClient {
+  ws: WebSocket | null = null;
+  ev: NetEvents;
+  ping = 0;
+  connected = false;
+
+  constructor(ev: NetEvents) { this.ev = ev; }
+
+  connect(host: string, port: number, name: string): void {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const url = `${proto}://${host}:${port}`;
+    try { this.ws = new WebSocket(url); } catch { this.ev.onConnectFail('Endereço inválido'); return; }
+    this.ws.binaryType = 'arraybuffer';
+    this.ws.onopen = () => {
+      const w = new Writer();
+      w.u8(C2S.HELLO).u8(PROTOCOL_VERSION).str(name);
+      this.send(w.out());
+    };
+    this.ws.onclose = () => { this.connected = false; };
+    this.ws.onerror = () => this.ev.onConnectFail('Não foi possível conectar a ' + url);
+    this.ws.onmessage = (m) => this.handle(new Reader(m.data as ArrayBuffer));
+  }
+
+  send(b: Uint8Array): void { if (this.ws && this.ws.readyState === 1) this.ws.send(b); }
+
+  // ---- C2S helpers --------------------------------------------------------
+  sendInput(seq: number, keys: number, yaw: number, pitch: number, hotbarSlot: number): void {
+    const w = new Writer();
+    w.u8(C2S.INPUT).u32(seq).u8(keys).f32(yaw).f32(pitch).u8(hotbarSlot);
+    this.send(w.out());
+  }
+  sendChat(text: string): void { const w = new Writer(); w.u8(C2S.CHAT).str(text); this.send(w.out()); }
+  digStart(x: number, y: number, z: number): void { const w = new Writer(); w.u8(C2S.DIG_START).i32(x).i16(y).i32(z); this.send(w.out()); }
+  digStop(): void { const w = new Writer(); w.u8(C2S.DIG_STOP); this.send(w.out()); }
+  breakBlock(x: number, y: number, z: number): void { const w = new Writer(); w.u8(C2S.BREAK_BLOCK).i32(x).i16(y).i32(z); this.send(w.out()); }
+  placeBlock(x: number, y: number, z: number, face: number): void { const w = new Writer(); w.u8(C2S.PLACE_BLOCK).i32(x).i16(y).i32(z).u8(face); this.send(w.out()); }
+  useItem(x: number, y: number, z: number, face: number): void { const w = new Writer(); w.u8(C2S.USE_ITEM).i32(x).i16(y).i32(z).u8(face); this.send(w.out()); }
+  useBlock(x: number, y: number, z: number): void { const w = new Writer(); w.u8(C2S.USE_BLOCK).i32(x).i16(y).i32(z); this.send(w.out()); }
+  invClick(region: number, slot: number, button: number): void { const w = new Writer(); w.u8(C2S.INV_CLICK).u8(region).u8(slot).u8(button); this.send(w.out()); }
+  invClose(): void { const w = new Writer(); w.u8(C2S.INV_CLOSE); this.send(w.out()); }
+  dropItem(count: number): void { const w = new Writer(); w.u8(C2S.DROP_ITEM).u8(count); this.send(w.out()); }
+  attack(id: number): void { const w = new Writer(); w.u8(C2S.ATTACK).u32(id); this.send(w.out()); }
+  interactEntity(id: number): void { const w = new Writer(); w.u8(C2S.INTERACT_ENTITY).u32(id); this.send(w.out()); }
+  respawn(): void { const w = new Writer(); w.u8(C2S.RESPAWN); this.send(w.out()); }
+  setSettings(viewDist: number): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist); this.send(w.out()); }
+  craftRecipe(id: number): void { const w = new Writer(); w.u8(C2S.CRAFT_RECIPE).u16(id); this.send(w.out()); }
+  pickBlock(id: number): void { const w = new Writer(); w.u8(C2S.PICK_BLOCK).u16(id); this.send(w.out()); }
+  flightToggle(): void { const w = new Writer(); w.u8(C2S.FLIGHT_TOGGLE); this.send(w.out()); }
+
+  private handle(r: Reader): void {
+    const op = r.u8();
+    switch (op) {
+      case S2C.INIT: {
+        this.connected = true;
+        this.ev.onInit({
+          playerId: r.u32(), seed: r.u32(),
+          spawnX: r.f32(), spawnY: r.f32(), spawnZ: r.f32(),
+          gamemode: r.u8(), time: r.u32(), difficulty: r.u8(), motd: r.str(),
+          health: r.u8(), hunger: r.u8(), saturation: r.u8(), xp: r.u16(), level: r.u16(),
+          x: r.f32(), y: r.f32(), z: r.f32(), yaw: r.f32(), pitch: r.f32(),
+        });
+        break;
+      }
+      case S2C.CHUNK: {
+        const cx = r.i32(), cz = r.i32();
+        const biomes = r.bytes(256);
+        const len = r.u32();
+        this.ev.onChunk(cx, cz, decompressChunk(r.bytes(len), CHUNK_LEN), biomes);
+        break;
+      }
+      case S2C.UNLOAD_CHUNK: this.ev.onUnload(r.i32(), r.i32()); break;
+      case S2C.BLOCK_UPDATE: {
+        const n = r.u16();
+        const ups: [number, number, number, number][] = [];
+        for (let i = 0; i < n; i++) ups.push([r.i32(), r.i16(), r.i32(), r.u16()]);
+        this.ev.onBlockUpdate(ups);
+        break;
+      }
+      case S2C.ENTITY_SPAWN: {
+        this.ev.onEntitySpawn({
+          id: r.u32(), kind: r.u8(), x: r.f32(), y: r.f32(), z: r.f32(),
+          yaw: r.f32(), pitch: r.f32(), headYaw: 0, flags: 0, anim: 0,
+          name: r.str(), itemId: r.u16(), itemCount: r.u8(),
+        });
+        break;
+      }
+      case S2C.ENTITY_DELTA: {
+        const n = r.u16();
+        const deltas = [];
+        for (let i = 0; i < n; i++) {
+          deltas.push({
+            id: r.u32(), x: r.f32(), y: r.f32(), z: r.f32(),
+            yaw: r.f32(), pitch: r.f32(), flags: r.u8(), anim: r.u8(), headYaw: r.f32(),
+          });
+        }
+        this.ev.onEntityDelta(deltas);
+        break;
+      }
+      case S2C.ENTITY_REMOVE: this.ev.onEntityRemove(r.u32()); break;
+      case S2C.PLAYER_STATE: {
+        this.ev.onPlayerState({
+          x: r.f32(), y: r.f32(), z: r.f32(), vx: r.f32(), vy: r.f32(), vz: r.f32(),
+          health: r.u8(), hunger: r.u8(), saturation: r.u8(), oxygen: r.u16(),
+          gamemode: r.u8(), seqAck: r.u32(),
+        });
+        break;
+      }
+      case S2C.INVENTORY: {
+        const inv: Stack[] = [];
+        for (let i = 0; i < 36; i++) inv.push(r.stack());
+        const armor: Stack[] = [];
+        for (let i = 0; i < 4; i++) armor.push(r.stack());
+        const offhand = r.stack();
+        const cursor = r.stack();
+        const craftGrid: Stack[] = [];
+        for (let i = 0; i < 4; i++) craftGrid.push(r.stack());
+        const craftResult = r.stack();
+        const hotbarSlot = r.u8();
+        this.ev.onInventory(inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot);
+        break;
+      }
+      case S2C.CONTAINER_OPEN: {
+        const kind = r.u8(), x = r.i32(), y = r.i16(), z = r.i32();
+        const n = r.u8();
+        const slots: Stack[] = [];
+        for (let i = 0; i < n; i++) slots.push(r.stack());
+        this.ev.onContainerOpen(kind, x, y, z, slots);
+        break;
+      }
+      case S2C.CONTAINER_UPDATE: {
+        const n = r.u8();
+        const slots: Stack[] = [];
+        for (let i = 0; i < n; i++) slots.push(r.stack());
+        this.ev.onContainerUpdate(slots);
+        break;
+      }
+      case S2C.CONTAINER_CLOSE: r.u8(); break;
+      case S2C.CHAT: this.ev.onChat(r.str()); break;
+      case S2C.WORLD_STATE: {
+        this.ev.onWorldState(r.u32(), r.u8(), r.f32(), r.f32(), r.f32(), r.bool());
+        break;
+      }
+      case S2C.SOUND: this.ev.onSound(r.str(), r.f32(), r.f32(), r.f32(), r.f32()); break;
+      case S2C.PARTICLES: this.ev.onParticles(r.str(), r.f32(), r.f32(), r.f32(), r.u8(), r.u16()); break;
+      case S2C.DIG_PROGRESS: this.ev.onDigProgress(r.i32(), r.i16(), r.i32(), r.u8()); break;
+      case S2C.DAMAGE: { const amt = r.f32(); this.ev.onDamage(amt, r.str()); break; }
+      case S2C.DEATH: this.ev.onDeath(r.str()); break;
+      case S2C.RESPAWN_OK: this.ev.onRespawn(r.f32(), r.f32(), r.f32()); break;
+      case S2C.PLAYER_LIST: {
+        const n = r.u8(); const list = [];
+        for (let i = 0; i < n; i++) list.push({ id: r.u32(), name: r.str(), gamemode: r.u8(), ping: r.u16(), op: r.bool() });
+        this.ev.onPlayerList(list);
+        break;
+      }
+      case S2C.KICK: this.ev.onKick(r.str()); break;
+      case S2C.EFFECT: {
+        const eff = r.u8();
+        if (eff === 10) this.ev.onFurnace(r.f32(), r.f32(), r.f32());
+        else this.ev.onEffect(eff, r.u32());
+        break;
+      }
+      case S2C.XP: this.ev.onXp(r.u16(), r.u16()); break;
+      case S2C.MAP_DATA: { const cx = r.i32(), cz = r.i32(); r.bytes(256); void cx; void cz; break; }
+      case S2C.SLEEP: r.u8(); break;
+      case S2C.SET_GAMEMODE: r.u8(); break;
+      case S2C.HELD_SLOT: r.u8(); break;
+    }
+  }
+}

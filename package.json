@@ -1,0 +1,28 @@
+{
+  "name": "blocaria",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Blocária — jogo voxel sandbox multiplayer (sobrevivência + criativo) para navegador",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/server",
+    "packages/client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n servidor,cliente -c magenta,cyan \"npm run dev -w @blocaria/server\" \"npm run dev -w @blocaria/client\"",
+    "build": "npm run build -w @blocaria/shared && npm run build -w @blocaria/server && npm run build -w @blocaria/client",
+    "start": "npm run start -w @blocaria/server",
+    "test": "vitest run",
+    "typecheck": "tsc -b packages/shared packages/server packages/client"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "concurrently": "^8.2.2",
+    "typescript": "^5.5.4",
+    "vitest": "^1.6.0"
+  }
+}

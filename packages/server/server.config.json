@@ -1,0 +1,10 @@
+{
+  "port": 25565,
+  "seed": 1337,
+  "maxPlayers": 32,
+  "viewDistance": 8,
+  "difficulty": "normal",
+  "motd": "Servidor Blocária",
+  "worldDir": "./world",
+  "pvp": true
+}

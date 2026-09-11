@@ -1,0 +1,1470 @@
+// GameServer: loop de 20 TPS, WebSocket autoritativo, streaming de chunks,
+// interações de bloco, containers, comandos, autosave.
+
+import { WebSocketServer, WebSocket } from 'ws';
+import {
+  C2S, S2C, Writer, Reader, PROTOCOL_VERSION,
+  msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
+  msgContainerOpen, msgContainerUpdate, msgWorldState,
+  CHUNK_Y, TICK_MS, DAY_LENGTH_TICKS,
+  B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
+  ITEM, RECIPES, MOB, MOBS,
+  smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
+  OXYGEN_MAX, stepBody, isCollidable,
+  PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
+  AUTOSAVE_INTERVAL_MS, addToSlots,
+} from '@blocaria/shared';
+import { ChunkManager } from './chunks.js';
+import { EntityManager, Entity, makeEntity, makeItemDrop, makeXpOrb } from './entities.js';
+import { ServerPlayer, newPlayer, GM, KEY, heldItem, updateCraftResult, takeCraftResult, giveItem, applyArmor } from './player.js';
+import { loadConfig, ServerConfig } from './config.js';
+import { WorldDb } from './db.js';
+import { runCommand } from './commands.js';
+import { compressChunk } from '@blocaria/shared';
+
+interface ChestData { slots: Stack[] }
+interface FurnaceData { slots: Stack[]; burnTicks: number; cookTicks: number; burnTotal: number }
+
+export class GameServer {
+  cfg!: ServerConfig;
+  db = new WorldDb();
+  world!: ChunkManager;
+  ents!: EntityManager;
+  wss!: WebSocketServer;
+  playerMap = new Map<number, ServerPlayer>();
+  sockets = new Set<WebSocket>();
+  nameIndex = new Map<string, number>();
+  banned = new Set<string>();
+  ops = new Set<string>();
+
+  tick = 0;
+  worldTime = 6000; // começa ~manhã
+  weather = 0;      // 0 limpo, 1 chuva, 2 neve (por bioma)
+  weatherTimer = 6000;
+  spawn = { x: 0, y: 80, z: 0 };
+  difficulty: 0 | 1 | 2 | 3 = 2;
+  sleeping = false;
+  lastAutosave = 0;
+  chests = new Map<number, ChestData>();
+  furnaces = new Map<number, FurnaceData>();
+  rng = Math.random;
+  playerColor = 0;
+
+  async start(): Promise<void> {
+    this.cfg = loadConfig(process.cwd());
+    this.difficulty = { pacifico: 0, facil: 1, normal: 2, dificil: 3 }[this.cfg.difficulty] as 0 | 1 | 2 | 3;
+    await this.db.open(this.cfg.worldDir);
+    const workerFile = new URL('./genworker.js', import.meta.url).pathname;
+    this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
+    this.ents = new EntityManager(this.world, this);
+
+    // spawn: acha terreno sólido que não esteja submerso (procura colunas próximas)
+    this.world.getSync(0, 0);
+    let sx = 8, sz = 8, sy = 80;
+    outer: for (let r = 0; r <= 6; r++) {
+      for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+        const tx = 8 + dx, tz = 8 + dz;
+        let ty = 250;
+        while (ty > 1 && !isCollidable(this.world.getBlock(tx, ty - 1, tz))) ty--;
+        const above = this.world.getBlock(tx, ty, tz);
+        const below = this.world.getBlock(tx, ty - 1, tz);
+        if (ty > 1 && !blockDef(above).fluid && !blockDef(below).fluid && isCollidable(below)) {
+          sx = tx; sz = tz; sy = ty;
+          break outer;
+        }
+      }
+    }
+    this.spawn = { x: sx + 0.5, y: sy, z: sz + 0.5 };
+    const savedSpawn = this.db.getMeta('spawn');
+    if (savedSpawn) { const s = JSON.parse(savedSpawn); this.spawn = s; }
+    const t = this.db.getMeta('time');
+    if (t) this.worldTime = parseInt(t, 10);
+    const w = this.db.getMeta('weather');
+    if (w) this.weather = parseInt(w, 10);
+    const bn = this.db.getMeta('banned'); if (bn) this.banned = new Set(JSON.parse(bn));
+    const op = this.db.getMeta('ops'); if (op) this.ops = new Set(JSON.parse(op));
+
+    // restaurar entidades persistidas
+    for (const r of this.db.loadEntities()) {
+      try {
+        const d = JSON.parse(r.json);
+        const e = makeEntity(d.kind, d.x, d.y, d.z);
+        e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
+        e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
+        this.ents.add(e);
+      } catch { /* ignora */ }
+    }
+
+    this.wss = new WebSocketServer({ port: this.cfg.port });
+    this.wss.on('connection', (ws) => this.onConnection(ws));
+    console.log(`[blocaria] servidor na porta ${this.cfg.port} (seed ${this.cfg.seed})`);
+
+    setInterval(() => {
+      const t = Date.now();
+      for (const p of this.playerMap.values()) {
+        try {
+          (p.ws as unknown as { _pt?: number })._pt = t;
+          (p.ws as unknown as { ping(): void }).ping();
+        } catch { /* ignore */ }
+      }
+    }, 5000);
+
+    const loop = () => {
+      const t0 = Date.now();
+      this.doTick();
+      const spent = Date.now() - t0;
+      const wait = Math.max(1, TICK_MS - spent);
+      setTimeout(loop, wait);
+    };
+    loop();
+
+    process.on('SIGINT', () => this.shutdown());
+    process.on('SIGTERM', () => this.shutdown());
+  }
+
+  shutdown(): void {
+    console.log('[blocaria] salvando e saindo...');
+    this.saveAll();
+    for (const p of this.playerMap.values()) this.kick(p, 'Servidor fechado');
+    this.world.dispose();
+    this.db.close();
+    process.exit(0);
+  }
+
+  saveAll(): void {
+    this.world.saveAll();
+    for (const p of this.playerMap.values()) this.persistPlayer(p);
+    const rows: Array<{ id: number; json: string }> = [];
+    for (const e of this.ents.entities.values()) {
+      if (e.def && !e.dead) {
+        rows.push({ id: e.id, json: JSON.stringify({ kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby }) });
+      }
+    }
+    this.db.saveEntities(rows);
+    this.db.setMeta('time', String(this.worldTime));
+    this.db.setMeta('weather', String(this.weather));
+    this.db.setMeta('spawn', JSON.stringify(this.spawn));
+    this.db.setMeta('banned', JSON.stringify([...this.banned]));
+    this.db.setMeta('ops', JSON.stringify([...this.ops]));
+    // chests/furnaces
+    for (const [k, c] of this.chests) this.db.setMeta(`chest_${k}`, JSON.stringify(c.slots));
+    for (const [k, f] of this.furnaces) this.db.setMeta(`furn_${k}`, JSON.stringify(f));
+  }
+
+  // ---- conexão ------------------------------------------------------------
+
+  private onConnection(ws: WebSocket): void {
+    this.sockets.add(ws);
+    let player: ServerPlayer | null = null;
+    ws.binaryType = 'arraybuffer';
+    ws.on('message', (data: ArrayBuffer | Buffer) => {
+      const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+      try {
+        const r = new Reader(buf);
+        const op = r.u8();
+        if (!player) {
+          if (op === C2S.HELLO) player = this.onHello(ws, r);
+          return;
+        }
+        this.onPacket(player, op, r);
+      } catch (e) {
+        console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
+      }
+    });
+    ws.on('close', () => {
+      this.sockets.delete(ws);
+      if (player) this.onLeave(player);
+    });
+    ws.on('pong', () => {
+      if (player) {
+        const t = (ws as unknown as { _pt?: number })._pt;
+        if (t) player.ping = Date.now() - t;
+      }
+    });
+    ws.on('error', () => { /* ignore */ });
+  }
+
+  private onHello(ws: WebSocket, r: Reader): ServerPlayer | null {
+    const version = r.u8();
+    const name = r.str().slice(0, 24);
+    if (version !== PROTOCOL_VERSION || !name) { ws.close(); return null; }
+    const low = name.toLowerCase();
+    if (this.banned.has(low)) {
+      this.send(ws, S2C.KICK, (w) => w.str('Você está banido.'));
+      ws.close();
+      return null;
+    }
+    if (this.playerMap.size >= this.cfg.maxPlayers) {
+      this.send(ws, S2C.KICK, (w) => w.str('Servidor cheio.'));
+      ws.close();
+      return null;
+    }
+    // reconexão com mesmo nome: derruba sessão anterior
+    const oldId = this.nameIndex.get(low);
+    if (oldId !== undefined) {
+      const old = this.playerMap.get(oldId);
+      if (old) this.kick(old, 'Reconectado em outra sessão');
+    }
+
+    const p = newPlayer(this.allocId(), ws, name);
+    p.op = this.ops.has(low);
+    if (this.ops.size === 0) { // primeiro jogador vira op para bootstrap de permissões
+      this.ops.add(low);
+      p.op = true;
+      this.db.setMeta('ops', JSON.stringify([...this.ops]));
+    }
+    const saved = this.db.loadPlayer(low);
+    if (saved) {
+      try {
+        const d = JSON.parse(saved);
+        p.x = d.x; p.y = d.y; p.z = d.z; p.yaw = d.yaw ?? 0; p.pitch = d.pitch ?? 0;
+        p.health = d.health ?? p.health; p.hunger = d.hunger ?? p.hunger;
+        p.saturation = d.saturation ?? 5; p.xp = d.xp ?? 0; p.level = d.level ?? 0;
+        p.gamemode = d.gamemode ?? 0;
+        p.inventory = (d.inventory ?? []).map((s: Stack | null) => s ?? emptyStack());
+        while (p.inventory.length < 36) p.inventory.push(emptyStack());
+        p.armor = (d.armor ?? []).map((s: Stack | null) => s ?? emptyStack());
+        while (p.armor.length < 4) p.armor.push(emptyStack());
+        p.offhand = d.offhand ?? emptyStack();
+        if (d.bedX !== undefined) { p.bedX = d.bedX; p.bedY = d.bedY; p.bedZ = d.bedZ; }
+        if (p.health <= 0) {
+          p.health = 20; p.hunger = 20; p.saturation = 5;
+          p.x = this.spawn.x; p.y = this.spawn.y; p.z = this.spawn.z;
+        }
+      } catch { /* spawn padrão */ }
+    } else {
+      p.x = this.spawn.x; p.y = this.spawn.y; p.z = this.spawn.z;
+    }
+    p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
+    p.spawnX = this.spawn.x; p.spawnY = this.spawn.y; p.spawnZ = this.spawn.z;
+    p.body.noClip = p.gamemode === GM.ESPECTADOR;
+    p.body.flying = p.gamemode === GM.CRIATIVO;
+    p.viewDist = Math.min(this.cfg.viewDistance, 12);
+
+    this.playerMap.set(p.id, p);
+    this.nameIndex.set(low, p.id);
+
+    this.send(p, S2C.INIT, (w) => msgInit(w, {
+      playerId: p.id, seed: this.cfg.seed,
+      spawnX: this.spawn.x, spawnY: this.spawn.y, spawnZ: this.spawn.z,
+      gamemode: p.gamemode, time: this.worldTime, difficulty: this.difficulty, motd: this.cfg.motd,
+      health: p.health, hunger: p.hunger, saturation: p.saturation, xp: p.xp, level: p.level,
+      posX: p.x, posY: p.y, posZ: p.z, yaw: p.yaw, pitch: p.pitch,
+    }));
+    this.sendInventory(p);
+    this.broadcastChat(`<yellow>${name} entrou no jogo</yellow>`);
+    this.sendWorldState(p);
+    return p;
+  }
+
+  private onLeave(p: ServerPlayer): void {
+    this.persistPlayer(p);
+    this.playerMap.delete(p.id);
+    this.nameIndex.delete(p.name.toLowerCase());
+    this.broadcastChat(`<yellow>${p.name} saiu do jogo</yellow>`);
+  }
+
+  allocId(): number {
+    // ids de jogadores ocupam faixa alta; entidades alocam por entities.ts
+    let id = 1_000_000 + Math.floor(Math.random() * 1_000_000);
+    while (this.playerMap.has(id)) id++;
+    return id;
+  }
+
+  persistPlayer(p: ServerPlayer): void {
+    this.db.savePlayer(p.name.toLowerCase(), JSON.stringify({
+      x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
+      health: p.health, hunger: p.hunger, saturation: p.saturation,
+      xp: p.xp, level: p.level, gamemode: p.gamemode,
+      inventory: p.inventory, armor: p.armor, offhand: p.offhand,
+      bedX: p.bedX, bedY: p.bedY, bedZ: p.bedZ,
+    }));
+  }
+
+  // ---- loop de tick ---------------------------------------------------------
+
+  private doTick(): void {
+    this.tick++;
+    this.worldTime = (this.worldTime + 1) % DAY_LENGTH_TICKS;
+    this.world.tick(this.tick);
+
+    // clima
+    if (--this.weatherTimer <= 0) {
+      this.weatherTimer = 20 * 60 * 5;
+      this.weather = this.rng() < 0.35 ? 1 : 0;
+      this.broadcastWorldState();
+    }
+
+    // sono coletivo
+    const awake = [...this.playerMap.values()].filter(p => !p.dead);
+    if (awake.length > 0 && awake.every(p => p.sleeping) && !this.isDay()) {
+      this.worldTime = 0; // vira dia
+      this.broadcastChat('<gray>A noite passou...</gray>');
+      for (const p of awake) p.sleeping = false;
+      this.broadcastWorldState();
+    }
+
+    for (const p of this.playerMap.values()) this.tickPlayer(p);
+    this.ents.tick(this.tick);
+    this.ents.trySpawn(this.tick);
+    this.tickFurnaces();
+
+    // snapshots 20 Hz
+    this.sendSnapshots();
+
+    if (this.tick - this.lastAutosave > AUTOSAVE_INTERVAL_MS / TICK_MS) {
+      this.lastAutosave = this.tick;
+      this.saveAll();
+    }
+  }
+
+  isDay(): boolean {
+    // 0..12000 dia, 12000..24000 noite (aprox.)
+    const t = this.worldTime;
+    return t < 13000 || t > 23000;
+  }
+
+  // ---- jogadores ------------------------------------------------------------
+
+  players(): ServerPlayer[] { return [...this.playerMap.values()]; }
+
+  private tickPlayer(p: ServerPlayer): void {
+    if (p.dead) return;
+    const dt = 1 / 20;
+    const b = p.body;
+    b.flying = p.gamemode === GM.CRIATIVO && b.flying;
+    b.noClip = p.gamemode === GM.ESPECTADOR;
+
+    // velocidade desejada a partir das teclas
+    let wx = 0, wz = 0;
+    const speed = this.moveSpeed(p);
+    if (p.keys & KEY.FWD) wz -= 1;
+    if (p.keys & KEY.BACK) wz += 1;
+    if (p.keys & KEY.LEFT) wx -= 1;
+    if (p.keys & KEY.RIGHT) wx += 1;
+    const l = Math.hypot(wx, wz);
+    if (l > 0) { wx /= l; wz /= l; }
+    // girar por yaw
+    const sin = Math.sin(p.yaw), cos = Math.cos(p.yaw);
+    const rx = wx * cos - wz * sin;
+    const rz = wx * sin + wz * cos;
+    const jump = (p.keys & KEY.JUMP) !== 0;
+    const sneak = (p.keys & KEY.SNEAK) !== 0;
+    p.sneaking = sneak;
+    p.sprinting = (p.keys & KEY.SPRINT) !== 0;
+
+    stepBody(this.ents.getBlock, b, dt, rx * speed, rz * speed, jump, sneak);
+    p.x = b.x; p.y = b.y; p.z = b.z;
+
+    // validação anti-cheat básica de velocidade
+    const hSpeed = Math.hypot(p.vx, p.vz);
+    if (p.gamemode === GM.SOBREVIVENCIA && hSpeed > 30) {
+      b.vx = 0; b.vz = 0;
+    }
+    p.vx = b.vx; p.vy = b.vy; p.vz = b.vz;
+
+    if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p, dt);
+
+    // dano de queda
+    if (b.onGround && p.fallStartY !== undefined) {
+      const dist = p.fallStartY - p.y;
+      if (dist > 3.2 && p.gamemode === GM.SOBREVIVENCIA) {
+        this.damagePlayer(p, Math.floor(dist - 3), 'queda');
+      }
+      p.fallStartY = undefined;
+    } else if (!b.onGround && p.fallStartY === undefined && b.vy < 0) {
+      p.fallStartY = p.y;
+    }
+    if (b.onGround || b.vy > 0) p.fallStartY = p.fallStartY;
+
+    // dig progress
+    if (p.digPos) this.tickDig(p);
+
+    // borda do mundo: respawn no teto
+    if (p.y < -30) this.damagePlayer(p, 1000, 'void');
+  }
+
+  private moveSpeed(p: ServerPlayer): number {
+    if (p.gamemode === GM.ESPECTADOR) return 8;
+    if (p.body.flying) return p.sprinting ? 21.6 : 10.89;
+    if (p.body.inWater) return 2.4;
+    if (p.sneaking) return 1.31;
+    return p.sprinting ? 5.612 : 4.317;
+  }
+
+  private tickSurvival(p: ServerPlayer, dt: number): void {
+    // fome/saturação
+    const moving = Math.hypot(p.vx, p.vz) > 0.1;
+    if (moving && p.sprinting && this.tick % 20 === 0) {
+      p.saturation = Math.max(0, p.saturation - 0.1);
+      if (p.saturation <= 0 && p.hunger > 0) p.hunger = Math.max(0, p.hunger - 0.05);
+    }
+    if (p.hunger >= 18 && p.health < MAX_HEALTH && this.tick % 40 === 0) {
+      p.health = Math.min(MAX_HEALTH, p.health + 1);
+      p.saturation = Math.max(0, p.saturation - 0.6);
+    }
+    if (p.hunger <= 0 && this.tick % 40 === 0) this.damagePlayer(p, 1, 'fome');
+
+    // afogamento
+    const headY = Math.floor(p.y + PLAYER_EYE);
+    const inWaterHead = isFluid(this.world.getBlock(Math.floor(p.x), headY, Math.floor(p.z))) === 'water';
+    if (inWaterHead) {
+      p.oxygen -= 1;
+      if (p.oxygen <= 0) { this.damagePlayer(p, 2, 'afogamento'); p.oxygen = 0; }
+    } else p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 4);
+
+    // lava
+    const feetFluid = isFluid(this.world.getBlock(Math.floor(p.x), Math.floor(p.y + 0.2), Math.floor(p.z)));
+    if (feetFluid === 'lava' && this.tick % 10 === 0) this.damagePlayer(p, 4, 'lava');
+    if (feetFluid === 'water') p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 0);
+
+    // sufocamento dentro de bloco
+    const inside = isCollidable(this.world.getBlock(Math.floor(p.x), Math.floor(p.y + PLAYER_EYE), Math.floor(p.z)));
+    if (inside && this.tick % 10 === 0) this.damagePlayer(p, 1, 'sufocamento');
+    // cacto
+    for (let dy = 0; dy < 2; dy++) {
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (this.world.getBlock(Math.floor(p.x + dx * 0.6), Math.floor(p.y + dy), Math.floor(p.z + dz * 0.6)) === B.CACTO) {
+          if (this.tick % 10 === 0) this.damagePlayer(p, 1, 'cacto');
+        }
+      }
+    }
+  }
+
+  damagePlayer(p: ServerPlayer, dmg: number, cause: string): void {
+    if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) return;
+    const real = applyArmor(p, dmg);
+    p.health -= real;
+    this.send(p, S2C.DAMAGE, (w) => w.f32(real).str(cause));
+    this.sendSoundAt(p.x, p.y, p.z, 'hurt', 0.7);
+    if (p.health <= 0) {
+      p.health = 0;
+      p.dead = true;
+      this.dropInventory(p);
+      this.broadcastChat(`<red>${p.name} morreu (${cause})</red>`);
+      this.send(p, S2C.DEATH, (w) => w.str(cause));
+    }
+  }
+
+  private dropInventory(p: ServerPlayer): void {
+    for (const s of [...p.inventory, ...p.armor, p.offhand]) {
+      if (!isEmpty(s)) {
+        const e = makeItemDrop(p.x, p.y + 0.5, p.z, s);
+        this.ents.add(e);
+      }
+    }
+    p.inventory = p.inventory.map(() => emptyStack());
+    p.armor = p.armor.map(() => emptyStack());
+    p.offhand = emptyStack();
+    const orbs = Math.min(5, Math.ceil(p.level / 2));
+    for (let i = 0; i < orbs; i++) this.ents.add(makeXpOrb(p.x, p.y + 0.5, p.z, 3));
+    p.xp = 0; p.level = 0;
+  }
+
+  respawn(p: ServerPlayer): void {
+    p.dead = false;
+    p.health = MAX_HEALTH;
+    p.hunger = MAX_HUNGER;
+    p.saturation = 5;
+    p.oxygen = OXYGEN_MAX;
+    const bx = p.bedX !== undefined ? p.bedX : this.spawn.x;
+    const by = p.bedY !== undefined ? p.bedY! : this.spawn.y;
+    const bz = p.bedZ !== undefined ? p.bedZ! : this.spawn.z;
+    p.x = bx + 0.5; p.y = by + 1; p.z = bz + 0.5;
+    p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
+    p.body.vx = p.body.vy = p.body.vz = 0;
+    p.sentChunks.clear();
+    this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(p.x).f32(p.y).f32(p.z); });
+    this.sendInventory(p);
+  }
+
+  // ---- pacotes do cliente ----------------------------------------------------
+
+  private onPacket(p: ServerPlayer, op: number, r: Reader): void {
+    switch (op) {
+      case C2S.INPUT: {
+        const seq = r.u32();
+        p.keys = r.u8();
+        p.yaw = r.f32(); p.pitch = r.f32();
+        p.seqAck = seq;
+        p.hotbarSlot = r.u8() % 9;
+        break;
+      }
+      case C2S.DIG_START: {
+        const x = r.i32(), y = r.i16(), z = r.i32();
+        if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
+        p.digPos = [x, y, z];
+        p.digProgress = 0; p.digTicks = 0;
+        break;
+      }
+      case C2S.DIG_STOP:
+        p.digPos = undefined;
+        break;
+      case C2S.BREAK_BLOCK: {
+        if (p.gamemode !== GM.CRIATIVO) break;
+        const x = r.i32(), y = r.i16(), z = r.i32();
+        if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
+        const id = this.world.getBlock(x, y, z);
+        if (id === B.BEDROCK) break;
+        this.breakBlock(x, y, z, p, true);
+        break;
+      }
+      case C2S.PLACE_BLOCK: {
+        const x = r.i32(), y = r.i16(), z = r.i32(), face = r.u8();
+        this.placeBlock(p, x, y, z, face);
+        break;
+      }
+      case C2S.USE_ITEM: {
+        this.useItem(p, r.i32(), r.i16(), r.i32(), r.u8());
+        break;
+      }
+      case C2S.CHAT: {
+        const text = r.str().slice(0, MAX_MESSAGE_LEN);
+        this.onChat(p, text);
+        break;
+      }
+      case C2S.INV_CLICK: this.onInvClick(p, r); break;
+      case C2S.INV_CLOSE: p.container = undefined; break;
+      case C2S.DROP_ITEM: {
+        const s = heldItem(p);
+        if (!isEmpty(s)) {
+          const drop = mkStack(s.id, r.u8() || 1, s.durability);
+          const real = Math.min(drop.count, s.count);
+          drop.count = real;
+          s.count -= real;
+          if (s.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+          const e = makeItemDrop(p.x, p.y + 1.4, p.z, drop);
+          const dx = -Math.sin(p.yaw), dz = Math.cos(p.yaw);
+          e.body.vx = dx * 4; e.body.vz = dz * 4; e.body.vy = 2;
+          this.ents.add(e);
+          this.sendInventory(p);
+        }
+        break;
+      }
+      case C2S.ATTACK: {
+        const targetId = r.u32();
+        this.attackEntity(p, targetId);
+        break;
+      }
+      case C2S.INTERACT_ENTITY: {
+        const targetId = r.u32();
+        this.interactEntity(p, targetId);
+        break;
+      }
+      case C2S.RESPAWN: this.respawn(p); break;
+      case C2S.USE_BLOCK: {
+        const x = r.i32(), y = r.i16(), z = r.i32();
+        this.useBlock(p, x, y, z);
+        break;
+      }
+      case C2S.SET_SETTINGS: {
+        p.viewDist = Math.max(3, Math.min(12, r.u8()));
+        break;
+      }
+      case C2S.CRAFT_RECIPE: {
+        // livro de receitas: preencher grade com a receita se o jogador tiver itens
+        const recipeId = r.u16();
+        const rec = RECIPES.find(x => x.id === recipeId);
+        if (rec) this.fillCraft(p, rec);
+        break;
+      }
+      case C2S.PICK_BLOCK: {
+        if (p.gamemode !== GM.CRIATIVO) break;
+        const id = r.u16();
+        const slot = 27 + p.hotbarSlot;
+        p.inventory[slot] = mkStack(id, 1);
+        this.sendInventory(p);
+        break;
+      }
+      case C2S.FLIGHT_TOGGLE: {
+        if (p.gamemode === GM.CRIATIVO || p.gamemode === GM.ESPECTADOR) {
+          p.body.flying = !p.body.flying;
+        }
+        break;
+      }
+    }
+  }
+
+  // ---- chat / comandos --------------------------------------------------------
+
+  private onChat(p: ServerPlayer, text: string): void {
+    const now = Date.now();
+    p.lastMsgTimes = p.lastMsgTimes.filter(t => now - t < CHAT_RATE_WINDOW_MS);
+    if (p.lastMsgTimes.length >= CHAT_RATE_LIMIT) return;
+    p.lastMsgTimes.push(now);
+    if (text.startsWith('/')) {
+      runCommand(this, p, text);
+      return;
+    }
+    this.broadcastChat(`<${p.op ? 'gold' : 'white'}>${p.name}</${p.op ? 'gold' : 'white'}>: ${this.escape(text)}`);
+  }
+
+  private escape(s: string): string { return s.replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  broadcastChat(msg: string): void {
+    this.broadcast(S2C.CHAT, (w) => w.str(msg));
+  }
+
+  kick(p: ServerPlayer, reason: string): void {
+    this.send(p, S2C.KICK, (w) => w.str(reason));
+    try { p.ws.close(); } catch { /* ignore */ }
+    if (this.playerMap.has(p.id)) this.onLeave(p);
+  }
+
+  // ---- blocos ----------------------------------------------------------------
+
+  private tickDig(p: ServerPlayer): void {
+    const [x, y, z] = p.digPos!;
+    const id = this.world.getBlock(x, y, z);
+    if (id === B.AIR) { p.digPos = undefined; return; }
+    if (p.gamemode === GM.CRIATIVO) {
+      this.breakBlock(x, y, z, p, true);
+      p.digPos = undefined;
+      return;
+    }
+    const def = blockDef(id);
+    if (def.hardness < 0) { p.digPos = undefined; return; }
+    const held = heldItem(p);
+    const heldDef = itemDef(held.id);
+    const toolOk = def.tool === 'none' || heldDef?.tool === def.tool;
+    const speedMult = toolOk ? (heldDef?.digSpeed ?? 1) : 1;
+    const breakTicks = Math.max(1, Math.round(def.hardness * 20 / Math.max(1, speedMult)));
+    p.digTicks++;
+    const stage = Math.min(9, Math.floor((p.digTicks / breakTicks) * 10));
+    this.broadcast(S2C.DIG_PROGRESS, (w) => { w.i32(x).i16(y).i32(z).u8(stage); });
+    if (p.digTicks >= breakTicks) {
+      const canDrop = def.minTier === 0 || (toolOk && (heldDef?.tier ?? 0) >= def.minTier);
+      this.breakBlock(x, y, z, p, canDrop);
+      if (heldDef?.durability) {
+        const s = held;
+        if (damageItem(s)) {
+          p.inventory[27 + p.hotbarSlot] = emptyStack();
+        }
+        this.sendInventory(p);
+      }
+      p.digPos = undefined;
+    }
+  }
+
+  breakBlock(x: number, y: number, z: number, p: ServerPlayer | null, canDrop: boolean): void {
+    const id = this.world.getBlock(x, y, z);
+    if (id === B.AIR || id === B.BEDROCK) return;
+    const def = blockDef(id);
+    this.world.setBlock(x, y, z, B.AIR);
+    this.broadcastBlock(x, y, z, B.AIR);
+    this.sendSoundAt(x + 0.5, y + 0.5, z + 0.5, `break_${def.soundType}`, 0.7);
+    this.sendParticles(x + 0.5, y + 0.5, z + 0.5, 'block', 8, id);
+    // cascata: cacto/cana quebram os de cima
+    const above = this.world.getBlock(x, y + 1, z);
+    if (above === B.CACTO || above === B.CANA || above === B.DOOR_C_T || above === B.DOOR_O_T) {
+      this.breakBlock(x, y + 1, z, p, canDrop);
+    }
+    // porta: quebrar topo quebra base
+    if (id === B.DOOR_C_T || id === B.DOOR_O_T) {
+      const below = this.world.getBlock(x, y - 1, z);
+      if (below === B.DOOR_C_B || below === B.DOOR_O_B) this.breakBlock(x, y - 1, z, p, canDrop);
+    }
+    // blocos pendurados sem suporte caem
+    for (const [bx, by, bz, bid] of this.world.breakAttached(x, y + 1, z)) {
+      this.world.setBlock(bx, by, bz, B.AIR);
+      this.broadcastBlock(bx, by, bz, B.AIR);
+      this.ents.add(makeItemDrop(bx + 0.5, by + 0.5, bz + 0.5, mkStack(bid, 1)));
+    }
+    // drops
+    if (canDrop && def.drop !== null) {
+      const dropId = def.drop ?? id;
+      const count = Array.isArray(def.dropCount)
+        ? def.dropCount[0] + Math.floor(Math.random() * (def.dropCount[1] - def.dropCount[0] + 1))
+        : (def.dropCount ?? 1);
+      if (count > 0) this.ents.add(makeItemDrop(x + 0.5, y + 0.5, z + 0.5, mkStack(dropId, count)));
+      if (def.xp && p?.gamemode === GM.SOBREVIVENCIA) this.ents.add(makeXpOrb(x + 0.5, y + 0.5, z + 0.5, def.xp));
+    }
+  }
+
+  private placeBlock(p: ServerPlayer, x: number, y: number, z: number, face: number): void {
+    // x,y,z é o bloco mirado; a posição alvo é pelo face
+    const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
+    const f = FACES[face] ?? [0, 1, 0];
+    const tx = x + f[0], ty = y + f[1], tz = z + f[2];
+    if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    const held = heldItem(p);
+    if (isEmpty(held)) return;
+    const idef = itemDef(held.id);
+    if (!idef?.blockId) {
+      return;
+    }
+    const target = this.world.getBlock(tx, ty, tz);
+    const td = blockDef(target);
+    if (!td.replaceable && target !== B.AIR && !td.fluid) return;
+    // não colidir com o próprio corpo
+    if (blockDef(idef.blockId).solid) {
+      const px = Math.floor(p.x), py0 = Math.floor(p.y), py1 = Math.floor(p.y + p.body.height - 0.01), pz = Math.floor(p.z);
+      const overlap = tx === px && tz === pz && (ty === py0 || ty === py1);
+      if (overlap) return;
+    }
+    // porta ocupa 2 blocos
+    let bid = idef.blockId;
+    if (held.id === ITEM.PORTA) {
+      if (ty + 1 >= CHUNK_Y || this.world.getBlock(tx, ty + 1, tz) !== B.AIR) return;
+      this.world.setBlock(tx, ty + 1, tz, B.DOOR_C_T);
+      this.broadcastBlock(tx, ty + 1, tz, B.DOOR_C_T);
+      bid = B.DOOR_C_B;
+    }
+    if (bid === B.TORCH) {
+      // tocha precisa de suporte abaixo ou lateral sólida — simplificação: suporte abaixo
+      if (!blockDef(this.world.getBlock(tx, ty - 1, tz)).solid && !blockDef(this.world.getBlock(tx, ty, tz - 1)).solid
+        && !blockDef(this.world.getBlock(tx, ty, tz + 1)).solid && !blockDef(this.world.getBlock(tx - 1, ty, tz)).solid
+        && !blockDef(this.world.getBlock(tx + 1, ty, tz)).solid) return;
+    }
+    if (bid === B.LADDER) {
+      const hasWall = blockDef(this.world.getBlock(tx, ty, tz - 1)).solid || blockDef(this.world.getBlock(tx, ty, tz + 1)).solid
+        || blockDef(this.world.getBlock(tx - 1, ty, tz)).solid || blockDef(this.world.getBlock(tx + 1, ty, tz)).solid;
+      if (!hasWall) return;
+    }
+    if (bid >= B.TRIGO_0 && bid <= B.TRIGO_7) return; // trigo não se coloca direto
+    this.world.setBlock(tx, ty, tz, bid);
+    this.broadcastBlock(tx, ty, tz, bid);
+    this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, `place_${blockDef(bid).soundType}`, 0.7);
+    if (p.gamemode === GM.SOBREVIVENCIA) {
+      held.count -= 1;
+      if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+      this.sendInventory(p);
+    }
+  }
+
+  useBlock(p: ServerPlayer, x: number, y: number, z: number): void {
+    if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    const id = this.world.getBlock(x, y, z);
+    const def = blockDef(id);
+    switch (def.interact) {
+      case 'workbench':
+        p.craftGrid = Array.from({ length: 9 }, emptyStack);
+        p.container = { kind: 'workbench', x, y, z, slots: p.craftGrid };
+        this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 2, x, y, z, p.craftGrid.concat([p.craftResult])));
+        break;
+      case 'chest': {
+        const key = this.chestKey(x, y, z);
+        let c = this.chests.get(key);
+        if (!c) {
+          const saved = this.db.getMeta(`chest_${key}`);
+          c = { slots: saved ? JSON.parse(saved) : Array.from({ length: 27 }, emptyStack) };
+          this.chests.set(key, c);
+        }
+        p.container = { kind: 'chest', x, y, z, slots: c.slots };
+        this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 0, x, y, z, c!.slots));
+        break;
+      }
+      case 'furnace': {
+        const key = this.chestKey(x, y, z);
+        let f = this.furnaces.get(key);
+        if (!f) {
+          const saved = this.db.getMeta(`furn_${key}`);
+          f = saved ? JSON.parse(saved) as FurnaceData : { slots: Array.from({ length: 3 }, emptyStack), burnTicks: 0, cookTicks: 0, burnTotal: 0 };
+          this.furnaces.set(key, f);
+        }
+        const fu: FurnaceData = f!;
+        p.container = { kind: 'furnace', x, y, z, slots: fu.slots, burnTicks: fu.burnTicks, cookTicks: fu.cookTicks, burnTotal: fu.burnTotal };
+        this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 1, x, y, z, fu.slots));
+        this.sendFurnaceState(p, fu);
+        break;
+      }
+      case 'bed': {
+        p.bedX = x; p.bedY = y; p.bedZ = z;
+        if (this.isDay()) {
+          this.sendChatTo(p, '<gray>Você só pode dormir à noite.</gray>');
+        } else {
+          p.sleeping = true;
+          this.sendChatTo(p, '<gray>Dormindo...</gray>');
+        }
+        break;
+      }
+      case 'door': {
+        const pair: Record<number, [number, number]> = {
+          [B.DOOR_C_B]: [B.DOOR_O_B, B.DOOR_O_T],
+          [B.DOOR_C_T]: [B.DOOR_O_T, B.DOOR_O_B],
+          [B.DOOR_O_B]: [B.DOOR_C_B, B.DOOR_C_T],
+          [B.DOOR_O_T]: [B.DOOR_C_T, B.DOOR_C_B],
+        };
+        const [nb, nt] = pair[id]!;
+        const by = def.doorPart === 'bottom' ? y : y - 1;
+        this.world.setBlock(x, by, z, nb === B.DOOR_O_B || nb === B.DOOR_C_B ? nb : pair[id][0]);
+        this.world.setBlock(x, by + 1, z, nt === B.DOOR_O_T || nt === B.DOOR_C_T ? nt : pair[id][1]);
+        this.broadcastBlock(x, by, z, this.world.getBlock(x, by, z));
+        this.broadcastBlock(x, by + 1, z, this.world.getBlock(x, by + 1, z));
+        this.sendSoundAt(x + 0.5, y + 0.5, z + 0.5, 'door', 0.7);
+        break;
+      }
+    }
+  }
+
+  private chestKey(x: number, y: number, z: number): number {
+    return ((x + 30000) * 60000 + (z + 30000)) * 512 + y;
+  }
+
+  sendChatTo(p: ServerPlayer, msg: string): void {
+    this.send(p, S2C.CHAT, (w) => w.str(msg));
+  }
+
+  // ---- itens / inventário ------------------------------------------------------
+
+  private useItem(p: ServerPlayer, tx: number, ty: number, tz: number, face: number): void {
+    const held = heldItem(p);
+    if (isEmpty(held)) return;
+    const def = itemDef(held.id);
+    if (!def) return;
+    if (def.kind === 'food') {
+      if (p.hunger < MAX_HUNGER && !p.dead) {
+        p.hunger = Math.min(MAX_HUNGER, p.hunger + (def.food ?? 0));
+        p.saturation = Math.min(20, p.saturation + (def.saturation ?? 0));
+        p.inventory[27 + p.hotbarSlot].count -= 1;
+        if (p.inventory[27 + p.hotbarSlot].count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+        this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
+        this.sendInventory(p);
+      }
+      return;
+    }
+    if (held.id === ITEM.BALDE) {
+      const b = this.world.getBlock(tx, ty, tz);
+      if (b === B.WATER_0) {
+        this.world.setBlock(tx, ty, tz, B.AIR); this.broadcastBlock(tx, ty, tz, B.AIR);
+        p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE_AGUA, 1);
+      } else if (b === B.LAVA_0) {
+        this.world.setBlock(tx, ty, tz, B.AIR); this.broadcastBlock(tx, ty, tz, B.AIR);
+        p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE_LAVA, 1);
+      }
+      this.sendInventory(p);
+      return;
+    }
+    if (held.id === ITEM.BALDE_AGUA || held.id === ITEM.BALDE_LAVA) {
+      const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
+      const f = FACES[face] ?? [0, 1, 0];
+      const bx = tx + f[0], by = ty + f[1], bz = tz + f[2];
+      const tgt = this.world.getBlock(bx, by, bz);
+      if (tgt === B.AIR || blockDef(tgt).replaceable) {
+        this.world.setBlock(bx, by, bz, held.id === ITEM.BALDE_AGUA ? B.WATER_0 : B.LAVA_0);
+        this.broadcastBlock(bx, by, bz, this.world.getBlock(bx, by, bz));
+        p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE, 1);
+        this.sendInventory(p);
+      }
+      return;
+    }
+    if (held.id === ITEM.SEMENTES) {
+      const b = this.world.getBlock(tx, ty, tz);
+      if (b === B.FARMLAND || b === B.FARMLAND_WET) {
+        const above = this.world.getBlock(tx, ty + 1, tz);
+        if (above === B.AIR) {
+          this.world.setBlock(tx, ty + 1, tz, B.TRIGO_0);
+          this.broadcastBlock(tx, ty + 1, tz, B.TRIGO_0);
+          held.count -= 1;
+          if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+          this.sendInventory(p);
+        }
+      }
+      return;
+    }
+    if (def.tool === 'hoe') {
+      const b = this.world.getBlock(tx, ty, tz);
+      if (b === B.GRASS || b === B.DIRT || b === B.SNOWY_GRASS) {
+        const wet = [B.WATER_0, B.WATER_1, B.WATER_2, B.WATER_3].some(w =>
+          this.world.getBlock(tx + 1, ty, tz) === w || this.world.getBlock(tx - 1, ty, tz) === w ||
+          this.world.getBlock(tx, ty, tz + 1) === w || this.world.getBlock(tx, ty, tz - 1) === w);
+        const nid = wet ? B.FARMLAND_WET : B.FARMLAND;
+        this.world.setBlock(tx, ty, tz, nid);
+        this.broadcastBlock(tx, ty, tz, nid);
+        this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, 'hoe', 0.7);
+        damageItem(held);
+        if (held.count <= 0 || held.durability === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+        this.sendInventory(p);
+      }
+      return;
+    }
+  }
+
+  attackEntity(p: ServerPlayer, targetId: number): void {
+    const e = this.ents.byId(targetId);
+    if (!e || e.dead) return;
+    const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
+    if (d > REACH_DISTANCE + e.width) return;
+    const held = heldItem(p);
+    const heldDef = itemDef(held.id);
+    let dmg = heldDef?.damage ?? 1;
+    // pvp: players atacam players se pvp ligado
+    const target = this.playerMap.get(targetId);
+    if (target) {
+      if (!this.cfg.pvp) return;
+      this.damagePlayer(target, dmg, `ataque de ${p.name}`);
+      target.lastAttackerId = p.id;
+      return;
+    }
+    if (e.def) this.ents.damage(e, dmg, p.id);
+  }
+
+  interactEntity(p: ServerPlayer, targetId: number): void {
+    const e = this.ents.byId(targetId);
+    if (!e?.def) return;
+    const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
+    if (d > REACH_DISTANCE + 1) return;
+    const held = heldItem(p);
+    const def = e.def;
+    // domesticar luvar com osso
+    if (def.tameItem === held.id && !e.tameOwner) {
+      if (Math.random() < 0.4) {
+        e.tameOwner = p.name;
+        this.sendChatTo(p, `<green>${def.name} agora é seu!</green>`);
+        this.sendEffect(e.id, 3);
+      }
+      held.count -= 1;
+      if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+      this.sendInventory(p);
+      return;
+    }
+    // tosquiar vuvu
+    if (def.canShear && held.id === ITEM.TESOURA && !e.sheared) {
+      e.sheared = true;
+      e.regrowAt = this.tick + 20 * 120;
+      const n = 1 + Math.floor(Math.random() * 2);
+      this.ents.add(makeItemDrop(e.x, e.y + 0.5, e.z, mkStack(ITEM.FIBRA, n)));
+      this.sendSoundAt(e.x, e.y, e.z, 'shear', 0.8);
+      this.sendEffect(e.id, 4);
+      damageItem(held);
+      this.sendInventory(p);
+      return;
+    }
+    // ordenhar buvana
+    if (def.kind === MOB.BUVANA && held.id === ITEM.BALDE) {
+      p.inventory[27 + p.hotbarSlot] = mkStack(1406, 1); // leite
+      this.sendSoundAt(e.x, e.y, e.z, 'milk', 0.7);
+      this.sendInventory(p);
+      return;
+    }
+    // sentar/levantar luvar domesticado
+    if (e.tameOwner === p.name && e.kind === MOB.LUVAR) {
+      e.aiState = e.aiState === 'sit' ? 'wander' : 'sit';
+      return;
+    }
+    // reproduzir com comida
+    if (def.foodItem === held.id && (e.breedCd ?? 0) <= 0 && !e.isBaby) {
+      // procura parceiro
+      const partner = this.ents.entityNear(e.x, e.y, e.z, 6, e.id);
+      void partner;
+      e.breedCd = 20 * 60;
+      held.count -= 1;
+      if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+      // chance de nascer filhote ao lado
+      const baby = makeEntity(e.kind, e.x + 1, e.y, e.z + 1);
+      baby.isBaby = true; baby.ageTicks = 0;
+      this.ents.add(baby);
+      this.sendParticles(e.x, e.y + e.height, e.z, 'heart', 4);
+      this.sendInventory(p);
+    }
+  }
+
+  private fillCraft(p: ServerPlayer, rec: (typeof RECIPES)[number]): void {
+    const size = p.container?.kind === 'workbench' ? 3 : 2;
+    if (rec.needsTable && size < 3) return;
+    // limpa grade atual
+    for (let i = 0; i < size * size; i++) p.craftGrid[i] = emptyStack();
+    const inv = p.inventory;
+    const need = rec.shaped ? rec.pattern : rec.pattern;
+    const grid = new Array<number>(size * size).fill(0);
+    if (rec.shaped) {
+      // posiciona no canto
+      for (let y = 0; y < rec.h; y++) for (let x = 0; x < rec.w; x++) {
+        grid[y * size + x] = rec.pattern[y * rec.w + x];
+      }
+    } else {
+      for (let i = 0; i < need.length && i < grid.length; i++) grid[i] = need[i];
+    }
+    // consome do inventário
+    for (let i = 0; i < grid.length; i++) {
+      const want = grid[i];
+      if (want === 0) continue;
+      const idx = inv.findIndex(s => !isEmpty(s) && s.id === want);
+      if (idx < 0) { p.craftGrid[i] = emptyStack(); continue; }
+      inv[idx].count -= 1;
+      if (inv[idx].count <= 0) inv[idx] = emptyStack();
+      p.craftGrid[i] = mkStack(want, 1);
+    }
+    updateCraftResult(p);
+    this.sendInventory(p);
+    this.sendContainerUpdate(p);
+  }
+
+  private onInvClick(p: ServerPlayer, r: Reader): void {
+    const region = r.u8();   // 0=inventory,1=hotbar,2=craft,3=container,4=armor,5=craftresult,6=offhand
+    const slot = r.u8();
+    const button = r.u8();   // 0=esq,1=dir,2=shift
+    const cursor = () => p.cursorItem;
+    const setCursor = (s: Stack) => { p.cursorItem = s; };
+
+    const slotOf = (reg: number, i: number): Stack | null => {
+      switch (reg) {
+        case 0: return p.inventory[i] ?? null;
+        case 1: return p.inventory[27 + i] ?? null;
+        case 2: return p.craftGrid[i] ?? null;
+        case 3: return p.container?.slots[i] ?? null;
+        case 4: return p.armor[i] ?? null;
+        case 6: return p.offhand;
+        default: return null;
+      }
+    };
+    const setSlot = (reg: number, i: number, s: Stack) => {
+      switch (reg) {
+        case 0: p.inventory[i] = s; break;
+        case 1: p.inventory[27 + i] = s; break;
+        case 2: p.craftGrid[i] = s; break;
+        case 3: if (p.container) p.container.slots[i] = s; break;
+        case 4: p.armor[i] = s; break;
+        case 6: p.offhand = s; break;
+      }
+    };
+
+    if (region === 5) {
+      // resultado de craft
+      const out = takeCraftResult(p);
+      if (out && !isEmpty(out)) {
+        const rest = giveItem(p, out);
+        if (rest.count > 0) this.ents.add(makeItemDrop(p.x, p.y + 1, p.z, rest));
+      }
+      this.sendInventory(p);
+      this.sendContainerUpdate(p);
+      return;
+    }
+
+    const cur = slotOf(region, slot);
+    if (!cur) return;
+
+    if (button === 2) {
+      // shift-click: inventário <-> container, ou craft grid -> inventário
+      const dest = region === 3 ? p.inventory : (p.container?.slots ?? p.inventory);
+      const from = { ...cur };
+      const rest = giveTo(dest, from);
+      if (rest.count !== from.count) {
+        setSlot(region, slot, rest.count > 0 ? rest : emptyStack());
+      }
+    } else if (button === 0) {
+      // clique esquerdo: pegar/soltar/trocar
+      const c = cursor();
+      if (isEmpty(c)) {
+        setCursor(cur);
+        setSlot(region, slot, emptyStack());
+      } else if (isEmpty(cur)) {
+        setSlot(region, slot, c);
+        setCursor(emptyStack());
+      } else if (cur.id === c.id && cur.durability === c.durability) {
+        const room = (itemDef(cur.id)?.stack ?? 64) - cur.count;
+        const take = Math.min(room, c.count);
+        cur.count += take;
+        c.count -= take;
+        if (c.count <= 0) setCursor(emptyStack());
+      } else {
+        setSlot(region, slot, c);
+        setCursor(cur);
+      }
+    } else {
+      // clique direito: metade / soltar 1
+      const c = cursor();
+      if (isEmpty(c)) {
+        const half = Math.ceil(cur.count / 2);
+        setCursor(mkStack(cur.id, half, cur.durability));
+        cur.count -= half;
+        if (cur.count <= 0) setSlot(region, slot, emptyStack());
+      } else if (isEmpty(cur)) {
+        setSlot(region, slot, mkStack(c.id, 1, c.durability));
+        c.count -= 1;
+        if (c.count <= 0) setCursor(emptyStack());
+      } else if (cur.id === c.id && cur.count < (itemDef(cur.id)?.stack ?? 64)) {
+        cur.count += 1;
+        c.count -= 1;
+        if (c.count <= 0) setCursor(emptyStack());
+      }
+    }
+    updateCraftResult(p);
+    this.sendInventory(p);
+    this.sendContainerUpdate(p);
+  }
+
+  sendInventory(p: ServerPlayer): void {
+    this.send(p, S2C.INVENTORY, (w) => {
+      for (const s of p.inventory) w.stack(s);
+      for (const s of p.armor) w.stack(s);
+      w.stack(p.offhand);
+      w.stack(p.cursorItem);
+      for (const s of p.craftGrid) w.stack(s);
+      w.stack(p.craftResult);
+      w.u8(p.hotbarSlot);
+    });
+  }
+
+  sendContainerUpdate(p: ServerPlayer): void {
+    if (!p.container) return;
+    this.send(p, S2C.CONTAINER_UPDATE, (w) => {
+      w.u8(p.container!.slots.length);
+      for (const s of p.container!.slots) w.stack(s);
+    });
+    // para baú: também atualiza outros jogadores com o mesmo baú aberto
+    for (const q of this.playerMap.values()) {
+      if (q !== p && q.container && q.container.x === p.container.x && q.container.y === p.container.y && q.container.z === p.container.z && q.container.kind === p.container.kind) {
+        this.send(q, S2C.CONTAINER_UPDATE, (w) => {
+          w.u8(p.container!.slots.length);
+          for (const s of p.container!.slots) w.stack(s);
+        });
+      }
+    }
+  }
+
+  // ---- fornalha ---------------------------------------------------------------
+
+  private tickFurnaces(): void {
+    if (this.tick % 4 !== 0) return;
+    for (const [key, f] of this.furnaces) {
+      const [input, fuel, output] = f.slots;
+      const smelt = !isEmpty(input) ? smeltResult(input.id) : null;
+      let progress = false;
+      if (f.burnTicks > 0) f.burnTicks -= 4;
+      if (smelt) {
+        const canOutput = isEmpty(output) || (output.id === smelt.out && output.count + 1 <= (itemDef(smelt.out)?.stack ?? 64));
+        if (canOutput) {
+          if (f.burnTicks <= 0 && !isEmpty(fuel)) {
+            const burn = FUEL_BURN_TICKS[fuel.id] ?? 0;
+            if (burn > 0) {
+              f.burnTicks = burn; f.burnTotal = burn;
+              fuel.count -= 1;
+              if (fuel.count <= 0) f.slots[1] = emptyStack();
+            }
+          }
+          if (f.burnTicks > 0) {
+            f.cookTicks += 4;
+            progress = true;
+            if (f.cookTicks >= smelt.time) {
+              f.cookTicks = 0;
+              input.count -= 1;
+              if (input.count <= 0) f.slots[0] = emptyStack();
+              if (isEmpty(output)) f.slots[2] = mkStack(smelt.out, 1);
+              else output.count += 1;
+              // xp fica no output — simplificação: dropar orb ao coletar? pular
+            }
+          }
+        }
+      } else f.cookTicks = 0;
+
+      // atualizar bloco aceso/apagado
+      const [x, y, z] = this.keyPos(key);
+      const cur = this.world.getBlock(x, y, z);
+      const want = f.burnTicks > 0 ? B.FURNACE_LIT : B.FURNACE;
+      if ((cur === B.FURNACE || cur === B.FURNACE_LIT) && cur !== want) {
+        this.world.setBlock(x, y, z, want);
+        this.broadcastBlock(x, y, z, want);
+      }
+      // enviar estado aos jogadores com fornalha aberta
+      for (const p of this.playerMap.values()) {
+        if (p.container?.kind === 'furnace' && p.container.x === x && p.container.y === y && p.container.z === z) {
+          p.container.burnTicks = f.burnTicks; p.container.cookTicks = f.cookTicks; p.container.burnTotal = f.burnTotal;
+          this.sendFurnaceState(p, f);
+          if (progress) this.sendContainerUpdate(p);
+        }
+      }
+    }
+  }
+
+  private keyPos(k: number): [number, number, number] {
+    const y = k % 512;
+    const rest = Math.floor(k / 512);
+    const z = (rest % 60000) - 30000;
+    const x = Math.floor(rest / 60000) - 30000;
+    return [x, y, z];
+  }
+
+  private sendFurnaceState(p: ServerPlayer, f: FurnaceData): void {
+    this.send(p, S2C.EFFECT, (w) => { w.u8(10).f32(f.burnTicks).f32(f.cookTicks).f32(f.burnTotal); });
+  }
+
+  // ---- efeitos / som / partículas -------------------------------------------------
+
+  sendSoundAt(x: number, y: number, z: number, name: string, volume: number): void {
+    this.broadcast(S2C.SOUND, (w) => { w.str(name).f32(x).f32(y).f32(z).f32(volume); });
+  }
+  sendParticles(x: number, y: number, z: number, kind: string, count: number, arg = 0): void {
+    this.broadcast(S2C.PARTICLES, (w) => { w.str(kind).f32(x).f32(y).f32(z).u8(count).u16(arg); });
+  }
+  sendEffect(entityId: number, effect: number): void {
+    this.broadcast(S2C.EFFECT, (w) => { w.u8(effect).u32(entityId); });
+  }
+
+  explode(x: number, y: number, z: number, radius: number, fromId: number): void {
+    this.sendSoundAt(x, y, z, 'explosion', 1.0);
+    this.sendParticles(x, y, z, 'explosion', 30);
+    const r2 = radius * radius;
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dz = -radius; dz <= radius; dz++) {
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 > r2) continue;
+          const bx = Math.floor(x + dx), by = Math.floor(y + dy), bz = Math.floor(z + dz);
+          const b = this.world.getBlock(bx, by, bz);
+          if (b === B.BEDROCK || b === B.AIR) continue;
+          if (Math.random() > 0.15 + d2 / r2) continue;
+          this.world.setBlock(bx, by, bz, B.AIR);
+          this.broadcastBlock(bx, by, bz, B.AIR);
+        }
+      }
+    }
+    // dano por distância
+    for (const p of this.playerMap.values()) {
+      const d = Math.hypot(p.x - x, p.y - y, p.z - z);
+      if (d < radius * 2) this.damagePlayer(p, Math.max(1, (radius * 2 - d) * 4), 'explosão');
+      const dx = p.x - x, dy = p.y - y, dz = p.z - z;
+      const dd = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      p.body.vx += dx / dd * 10; p.body.vy += dy / dd * 10 + 4; p.body.vz += dz / dd * 10;
+    }
+    for (const e of this.ents.entities.values()) {
+      if (e.id === fromId || !e.def || e.dead) continue;
+      const d = Math.hypot(e.x - x, e.y - y, e.z - z);
+      if (d < radius * 2) this.ents.damage(e, Math.max(1, (radius * 2 - d) * 4), fromId);
+    }
+  }
+
+  // ---- queries auxiliares para IA ------------------------------------------------
+
+  nearestPlayer(x: number, y: number, z: number, maxD: number): ServerPlayer | null {
+    let best: ServerPlayer | null = null, bd = maxD;
+    for (const p of this.playerMap.values()) {
+      if (p.dead) continue;
+      const d = Math.hypot(p.x - x, p.y - y, p.z - z);
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  }
+
+  nearestSurvivalPlayer(x: number, y: number, z: number, maxD: number): ServerPlayer | null {
+    let best: ServerPlayer | null = null, bd = maxD;
+    for (const p of this.playerMap.values()) {
+      if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) continue;
+      const d = Math.hypot(p.x - x, p.y - y, p.z - z);
+      if (d < bd) { bd = d; best = p; }
+    }
+    return best;
+  }
+
+  nearestPlayerHolding(x: number, y: number, z: number, maxD: number, itemId: number): ServerPlayer | null {
+    for (const p of this.playerMap.values()) {
+      const s = heldItem(p);
+      if (s.id !== itemId) continue;
+      const d = Math.hypot(p.x - x, p.y - y, p.z - z);
+      if (d < maxD) return p;
+    }
+    return null;
+  }
+
+  playerByName(name: string): ServerPlayer | null {
+    const id = this.nameIndex.get(name.toLowerCase());
+    return id !== undefined ? this.playerMap.get(id) ?? null : null;
+  }
+
+  entityNear(x: number, y: number, z: number, maxD: number, excludeId: number, filterId?: number): Entity | null {
+    let best: Entity | null = null, bd = maxD;
+    for (const e of this.ents.entities.values()) {
+      if (e.id === excludeId) continue;
+      if (filterId !== undefined && e.id !== filterId) continue;
+      if (e.dead) continue;
+      const d = Math.hypot(e.x - x, e.y - y, e.z - z);
+      if (d < bd) { bd = d; best = e; }
+    }
+    return best;
+  }
+
+  damageEntity(id: number, amount: number, fromId: number, cause: string): void {
+    const p = this.playerMap.get(id);
+    if (p) { this.damagePlayer(p, amount, cause); if (fromId >= 0) p.lastAttackerId = fromId; return; }
+    const e = this.ents.byId(id);
+    if (e?.def) this.ents.damage(e, amount, fromId);
+  }
+
+  givePlayerItem(playerId: number, s: Stack): Stack {
+    const p = this.playerMap.get(playerId);
+    if (!p) return s;
+    const rest = giveItem(p, s);
+    this.sendInventory(p);
+    return rest;
+  }
+
+  addXp(playerId: number, xp: number): void {
+    const p = this.playerMap.get(playerId);
+    if (!p) return;
+    p.xp += xp;
+    const need = p.level * 7 + 7;
+    while (p.xp >= need) { p.xp -= need; p.level++; }
+    this.send(p, S2C.XP, (w) => { w.u16(p.xp).u16(p.level); });
+  }
+
+  // ---- rede: envio --------------------------------------------------------------
+
+  send(p: ServerPlayer | WebSocket, op: number, fill: (w: Writer) => void): void {
+    const ws = 'ws' in p ? p.ws : p;
+    if (ws.readyState !== ws.OPEN) return;
+    const w = new Writer();
+    w.u8(op);
+    fill(w);
+    ws.send(w.out());
+  }
+
+  broadcast(op: number, fill: (w: Writer) => void): void {
+    const w = new Writer();
+    w.u8(op);
+    fill(w);
+    const buf = w.out();
+    for (const p of this.playerMap.values()) {
+      if (p.ws.readyState === p.ws.OPEN) p.ws.send(buf);
+    }
+  }
+
+  broadcastBlock(x: number, y: number, z: number, id: number): void {
+    this.broadcast(S2C.BLOCK_UPDATE, (w) => msgBlockUpdate(w, [[x, y, z, id]]));
+  }
+
+  sendWorldState(p: ServerPlayer): void {
+    this.send(p, S2C.WORLD_STATE, (w) => msgWorldState(w, this.worldTime, this.weather, this.spawn.x, this.spawn.y, this.spawn.z, this.sleeping));
+  }
+  broadcastWorldState(): void {
+    this.broadcast(S2C.WORLD_STATE, (w) => msgWorldState(w, this.worldTime, this.weather, this.spawn.x, this.spawn.y, this.spawn.z, this.sleeping));
+  }
+
+  // ---- streaming de chunks + snapshots ---------------------------------------------
+
+  private chunkKey(cx: number, cz: number): number { return (cx + 32768) * 65536 + (cz + 32768); }
+
+  private sendSnapshots(): void {
+    // chunks novos por jogador (prioridade por distância)
+    for (const p of this.playerMap.values()) {
+      const pcx = Math.floor(p.x / 16), pcz = Math.floor(p.z / 16);
+      const vd = Math.min(p.viewDist, this.cfg.viewDistance);
+      // descarregar fora de alcance
+      for (const k of [...p.sentChunks]) {
+        const cx = Math.floor(k / 65536) - 32768, cz = (k % 65536) - 32768;
+        if (Math.hypot(cx - pcx, cz - pcz) > vd + 1.5) {
+          p.sentChunks.delete(k);
+          this.send(p, S2C.UNLOAD_CHUNK, (w) => { w.i32(cx).i32(cz); });
+        }
+      }
+      // carregar ordenado por distância (limitado por tick)
+      let sent = 0;
+      const pending: Array<[number, number, number]> = [];
+      for (let dx = -vd; dx <= vd; dx++) {
+        for (let dz = -vd; dz <= vd; dz++) {
+          const d = Math.hypot(dx, dz);
+          if (d > vd) continue;
+          const k = this.chunkKey(pcx + dx, pcz + dz);
+          if (!p.sentChunks.has(k)) pending.push([pcx + dx, pcz + dz, d]);
+        }
+      }
+      pending.sort((a, b) => a[2] - b[2]);
+      for (const [cx, cz] of pending) {
+        if (sent >= 4) break;
+        const k = this.chunkKey(cx, cz);
+        this.world.request(cx, cz, (c) => {
+          if (p.ws.readyState !== p.ws.OPEN) return;
+          this.send(p, S2C.CHUNK, (w) => msgChunk(w, cx, cz, c.biomes, compressChunk(c.blocks)));
+          p.sentChunks.add(k);
+        });
+        p.sentChunks.add(k); // marca mesmo antes de chegar para não duplicar
+        sent++;
+      }
+    }
+
+    // spawn/remove por jogador (visão 80 blocos)
+    const VIEW_E = 80;
+    for (const p of this.playerMap.values()) {
+      for (const e of this.ents.entities.values()) {
+        const d = Math.hypot(e.x - p.x, e.z - p.z);
+        const known = p.knownEntities.has(e.id);
+        if (!e.dead && d < VIEW_E && !known) {
+          p.knownEntities.add(e.id);
+          this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
+            id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch,
+            itemId: e.itemId, itemCount: e.itemCount,
+          }));
+        } else if (known && (e.dead || d > VIEW_E + 16)) {
+          p.knownEntities.delete(e.id);
+          this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(e.id));
+        }
+      }
+      // outros jogadores como entidades
+      for (const q of this.playerMap.values()) {
+        if (q.id === p.id) continue;
+        const d = Math.hypot(q.x - p.x, q.z - p.z);
+        const known = p.knownEntities.has(q.id);
+        if (d < VIEW_E && !known) {
+          p.knownEntities.add(q.id);
+          this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
+            id: q.id, kind: MOB.PLAYER, x: q.x, y: q.y, z: q.z, yaw: q.yaw, pitch: q.pitch, name: q.name,
+          }));
+        } else if (known && d > VIEW_E + 16) {
+          p.knownEntities.delete(q.id);
+          this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(q.id));
+        }
+      }
+      // limpar known de entidades mortas já removidas do mapa
+      for (const k of [...p.knownEntities]) {
+        if (!this.ents.entities.has(k) && !this.playerMap.has(k)) p.knownEntities.delete(k);
+      }
+    }
+
+    // deltas de entidades
+    const deltaList: Array<{ id: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; anim: number; headYaw: number }> = [];
+    for (const e of this.ents.entities.values()) {
+      deltaList.push({ id: e.id, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch, flags: e.flags, anim: e.anim, headYaw: e.headYaw });
+    }
+    // players também são entidades para os outros
+    for (const p of this.playerMap.values()) {
+      deltaList.push({ id: p.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, flags: (p.sneaking ? 2 : 0) | (p.sprinting ? 1 : 0), anim: 0, headYaw: p.yaw });
+    }
+    if (deltaList.length > 0) this.broadcast(S2C.ENTITY_DELTA, (w) => msgEntityDelta(w, deltaList));
+
+    // spawns de novas entidades para jogadores que ainda não as viram — simplificação:
+    // broadcast spawn na criação (ver spawnEntity) e remove acima.
+    // estado próprio do jogador (reconciliação)
+    for (const p of this.playerMap.values()) {
+      this.send(p, S2C.PLAYER_STATE, (w) => {
+        w.f32(p.x).f32(p.y).f32(p.z).f32(p.vx).f32(p.vy).f32(p.vz)
+          .u8(Math.max(0, Math.min(255, Math.round(p.health)))).u8(Math.round(p.hunger)).u8(Math.round(p.saturation))
+          .u16(p.oxygen).u8(p.gamemode).u32(p.seqAck);
+      });
+    }
+
+    // lista de jogadores (tab) a cada segundo
+    if (this.tick % 20 === 0) {
+      this.broadcast(S2C.PLAYER_LIST, (w) => {
+        w.u8(this.playerMap.size);
+        for (const p of this.playerMap.values()) {
+          w.u32(p.id).str(p.name).u8(p.gamemode).u16(Math.round(p.ping)).bool(p.op);
+        }
+      });
+    }
+  }
+
+  spawnEntity(e: Entity): void {
+    this.ents.add(e);
+    this.broadcast(S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
+      id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch,
+      itemId: e.itemId, itemCount: e.itemCount,
+    }));
+  }
+
+  // pings periódicos
+  heartbeat(): void {
+    for (const p of this.playerMap.values()) {
+      // ws ping
+      try { (p.ws as unknown as { ping(): void }).ping?.(); } catch { /* ignore */ }
+    }
+  }
+}
+
+function giveTo(dest: Stack[], s: Stack): Stack {
+  return addToSlots(dest, s);
+}
+
+function damageItem(s: Stack): boolean {
+  if (s.durability === undefined) return false;
+  s.durability -= 1;
+  return s.durability <= 0;
+}

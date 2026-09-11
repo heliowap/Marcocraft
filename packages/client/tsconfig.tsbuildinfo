@@ -1,0 +1,1 @@
+{"root":["./src/atlas.ts","./src/audio.ts","./src/entities.ts","./src/input.ts","./src/main.ts","./src/meshworker.ts","./src/net.ts","./src/player.ts","./src/renderer.ts","./src/ui.ts","./src/world.ts"],"version":"5.9.3"}

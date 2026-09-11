@@ -1,0 +1,648 @@
+// Blocária — cliente principal: loop de jogo, wiring de rede/UI/mundo.
+
+import * as THREE from 'three';
+import {
+  B, blockDef, itemDef, isEmpty, Stack, REACH_DISTANCE,
+  MOB,
+} from '@blocaria/shared';
+import { buildAtlas, setAtlasCanvas } from './atlas.js';
+import { ClientWorld, bioColorList, chunkKey } from './world.js';
+import { Renderer } from './renderer.js';
+import { Input, KEY_JUMP, KEY_SNEAK } from './input.js';
+import { NetClient, EntitySnap } from './net.js';
+import { ClientPlayer, GM } from './player.js';
+import { UI } from './ui.js';
+import { Audio } from './audio.js';
+import { EntityView } from './entities.js';
+import type { Job } from './meshworker.js';
+
+const canvas = document.getElementById('game') as HTMLCanvasElement;
+const atlas = buildAtlas();
+setAtlasCanvas(atlas.canvas);
+
+const world = new ClientWorld();
+const renderer = new Renderer(canvas, atlas.canvas);
+const input = new Input(canvas);
+const audio = new Audio();
+
+// ---- mesh worker pool ------------------------------------------------------
+const WORKERS = Math.min(4, navigator.hardwareConcurrency || 2);
+const workers: Worker[] = [];
+const workerBusy: boolean[] = [];
+const pendingMesh = new Map<number, Job>();
+for (let i = 0; i < WORKERS; i++) {
+  const w = new Worker(new URL('./meshworker.ts', import.meta.url), { type: 'module' });
+  workers.push(w); workerBusy.push(false);
+  w.onmessage = (ev) => {
+    workerBusy[i] = false;
+    const { cx, cz, opaque, cutout, trans, cross } = ev.data;
+    renderer.applyMesh(cx, cz, { opaque, cutout, trans, cross });
+    const c = world.get(cx, cz);
+    if (c && c.meshDirty) { c.meshDirty = false; } // nova dirty já fica na fila via remesh
+  };
+}
+
+function scheduleMesh(cx: number, cz: number): void {
+  const c = world.get(cx, cz);
+  if (!c || !c.meshDirty) return;
+  for (let i = 0; i < WORKERS; i++) {
+    if (!workerBusy[i]) {
+      const padded = world.buildPadded(cx, cz);
+      if (!padded) return;
+      workerBusy[i] = true;
+      workers[i].postMessage({ cx, cz, ...padded, bioCols: bioColorList() } as Job, [
+        padded.blocks.buffer, padded.sky.buffer, padded.blk.buffer, padded.biomes.buffer,
+      ]);
+      return;
+    }
+  }
+}
+
+// ---- estado do jogo --------------------------------------------------------
+let player: ClientPlayer;
+let net: NetClient;
+const entities = new Map<number, EntityView>();
+let timeTicks = 0;
+let weather = 0;
+let spawnPos = { x: 0, y: 80, z: 0 };
+let myId = 0;
+let playing = false;
+let hitTarget: { x: number; y: number; z: number } | null = null;
+let digTarget: { x: number; y: number; z: number } | null = null;
+let digTime = 0;
+let lastFrame = 0;
+let fps = 60;
+let ui: UI;
+let settings = {
+  viewDist: 8, fov: 75, sens: 1.0, ao: true, clouds: true, particles: true,
+  lang: 'pt', invertY: false,
+};
+try { Object.assign(settings, JSON.parse(localStorage.getItem('blocaria.settings') ?? '{}')); } catch { /* ok */ }
+const vdQ = Number(new URLSearchParams(location.search).get('vd'));
+if (vdQ >= 2 && vdQ <= 12) settings.viewDist = vdQ;
+
+const saveSettings = () => localStorage.setItem('blocaria.settings', JSON.stringify(settings));
+
+// eventos de rede — definidos em makeHandlers() depois que player/ui existem
+function makeHandlers() {
+  return {
+    onInit(init: import('./net.js').InitInfo): void {
+      myId = init.playerId;
+      player.body.x = init.x; player.body.y = init.y; player.body.z = init.z;
+      player.yaw = init.yaw; player.pitch = init.pitch;
+      player.gamemode = init.gamemode;
+      player.body.flying = init.gamemode === GM.CRIATIVO;
+      player.body.noClip = init.gamemode === GM.ESPECTADOR;
+      player.health = init.health; player.hunger = init.hunger;
+      player.saturation = init.saturation; player.xp = init.xp; player.level = init.level;
+      spawnPos = { x: init.spawnX, y: init.spawnY, z: init.spawnZ };
+      timeTicks = init.time;
+      ui.els.menuroot.innerHTML = '';
+      playing = true;
+      input.lock();
+      audio.resume();
+      audio.startMusic();
+      audio.startAmbient(() => player.eyeY < 40 && world.skyAt(Math.floor(player.body.x), Math.floor(player.eyeY), Math.floor(player.body.z)) < 5);
+      renderer.setFogDist(settings.viewDist);
+      renderer.camera.fov = settings.fov;
+      renderer.camera.updateProjectionMatrix();
+      net.setSettings(settings.viewDist);
+      ui.chat(`<yellow>${init.motd}</yellow>`);
+      if (init.health <= 0) { player.dead = true; input.unlock(); ui.showDeath('Você renasceu derrotado'); }
+    },
+    onChunk(cx: number, cz: number, blocks: Uint16Array, biomes: Uint8Array): void {
+      world.addChunk(cx, cz, blocks, biomes);
+    },
+    onUnload(cx: number, cz: number): void {
+      world.removeChunk(cx, cz);
+      renderer.removeMesh(cx, cz);
+    },
+    onBlockUpdate(ups: [number, number, number, number][]): void {
+      for (const [x, y, z, id] of ups) {
+        const old = world.getBlock(x, y, z);
+        world.setBlock(x, y, z, id);
+        if (id === B.AIR && old !== B.AIR) {
+          renderer.spawnParticles(x + 0.5, y + 0.5, z + 0.5, 'block', 12, blockDef(old).tiles[0]);
+          audio.play('break_' + (blockDef(old).soundType), x, y, z, 0.8);
+        }
+      }
+    },
+    onEntitySpawn(e: EntitySnap): void {
+      if (e.id === myId) return;
+      if (!entities.has(e.id)) {
+        const v = new EntityView(e, e.name ? [...e.name].reduce((a, c) => a + c.charCodeAt(0) * 31, 7) : 0);
+        entities.set(e.id, v);
+        renderer.entityGroup.add(v.group);
+      }
+    },
+    onEntityDelta(deltas: { id: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; anim: number; headYaw: number }[]): void {
+      for (const d of deltas) {
+        if (d.id === myId) continue;
+        const v = entities.get(d.id);
+        if (v) {
+          v.pushSnap(d.x, d.y, d.z, d.yaw);
+          v.lastHeadYaw = d.headYaw;
+          v.lastPitch = d.pitch;
+        }
+      }
+    },
+    onEntityRemove(id: number): void {
+      const v = entities.get(id);
+      if (v) { renderer.entityGroup.remove(v.group); v.dispose(); entities.delete(id); }
+    },
+    onPlayerState(s: { x: number; y: number; z: number; vx: number; vy: number; vz: number; health: number; hunger: number; saturation: number; oxygen: number; gamemode: number; seqAck: number }): void {
+      player.reconcile(s.x, s.y, s.z, s.vx, s.vy, s.vz, s.seqAck);
+      const hpBefore = player.health;
+      player.health = s.health; player.hunger = s.hunger; player.saturation = s.saturation;
+      player.oxygen = s.oxygen; player.gamemode = s.gamemode;
+      player.body.noClip = s.gamemode === GM.ESPECTADOR;
+      if (s.health < hpBefore) ui.damageFlash();
+    },
+    onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void {
+      const prevSel = ui.inv[27 + player.hotbarSlot];
+      ui.inv = inv; ui.armor = armor; ui.offhand = offhand; ui.cursor = cursor;
+      ui.craftGrid = craftGrid; ui.craftResult = craftResult; ui.hotbarSlot = hotbarSlot;
+      player.hotbarSlot = hotbarSlot;
+      ui.renderHotbar();
+      if (ui.invOpen) ui.renderInvScreen(ui.containerOpen ? (ui.containerKind === 0 ? 'chest' : ui.containerKind === 1 ? 'furnace' : 'workbench') : (player.gamemode === GM.CRIATIVO ? 'creative' : 'inv'));
+      const sel = inv[27 + hotbarSlot];
+      if (!isEmpty(sel) && (!prevSel || prevSel.id !== sel.id)) {
+        ui.els.itemname.textContent = itemDef(sel.id)?.desc ?? '';
+        ui.itemNameTimer = performance.now();
+      }
+    },
+    onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void {
+      void x; void y; void z;
+      ui.openContainer(kind, slots);
+      input.unlock();
+      input.enabled = false;
+      audio.play(kind === 0 ? 'chest_open' : 'furnace');
+    },
+    onContainerUpdate(slots: Stack[]): void {
+      ui.containerSlots = slots;
+      if (ui.invOpen) ui.renderInvScreen(ui.containerKind === 0 ? 'chest' : ui.containerKind === 1 ? 'furnace' : 'workbench');
+    },
+    onChat(text: string): void { ui.chat(text); audio.play('pop'); },
+    onWorldState(time: number, w: number, sx: number, sy: number, sz: number, sleeping: boolean): void {
+      timeTicks = time; weather = w;
+      spawnPos = { x: sx, y: sy, z: sz };
+      if (sleeping) ui.chat('<gray>Dormindo…</gray>');
+    },
+    onSound(name: string, x: number, y: number, z: number, vol: number): void {
+      audio.play(name, x, y, z, vol);
+    },
+    onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void {
+      if (settings.particles) renderer.spawnParticles(x, y, z, kind, count, arg);
+    },
+    onDigProgress(x: number, y: number, z: number, stage: number): void {
+      renderer.setCrack(x, y, z, stage >= 10 ? -1 : stage);
+    },
+    onDamage(amt: number, cause: string): void {
+      ui.damageFlash(); audio.play('hurt');
+      void amt; void cause;
+    },
+    onDeath(cause: string): void {
+      player.dead = true;
+      input.unlock();
+      ui.showDeath(cause);
+      audio.play('death');
+    },
+    onRespawn(x: number, y: number, z: number): void {
+      player.body.x = x; player.body.y = y; player.body.z = z;
+      player.body.vx = player.body.vy = player.body.vz = 0;
+      player.dead = false;
+      player.health = 20;
+      audio.play('respawn');
+      input.lock();
+    },
+    onPlayerList(list: { id: number; name: string; gamemode: number; ping: number; op: boolean }[]): void {
+      const me = list.find(p => p.id === myId);
+      if (me) net.ping = me.ping;
+      const el = ui.els.playerlist;
+      el.innerHTML = list.map(p => `<div><span>${p.name}${p.op ? ' <span style="color:#fa5">★</span>' : ''}</span><span>${p.ping}ms</span></div>`).join('');
+    },
+    onKick(reason: string): void {
+      playing = false;
+      ui.els.menuroot.innerHTML = `<div class="screen"><div class="panel"><h1>Desconectado</h1><h2>${reason}</h2><button class="px" onclick="location.reload()">Voltar</button></div></div>`;
+    },
+    onEffect(effect: number, entityId: number): void {
+      const v = entities.get(entityId);
+      if (!v) return;
+      if (effect === 0) v.hurtFlash = 1;
+      if (effect === 1) v.deathT = 0;
+      if (effect === 2) renderer.spawnParticles(v.group.position.x, v.group.position.y + 1, v.group.position.z, 'heart', 5);
+    },
+    onFurnace(burn: number, cook: number, total: number): void {
+      ui.furnaceState = { burn, cook, burnTotal: total };
+      if (ui.invOpen && ui.containerKind === 1) ui.renderInvScreen('furnace');
+    },
+    onXp(xp: number, level: number): void {
+      if (level > player.level) audio.play('levelup');
+      player.xp = xp; player.level = level;
+    },
+    onConnectFail(msg: string): void {
+      ui.els.menuroot.innerHTML = `<div class="screen"><div class="panel"><h1>Erro</h1><h2>${msg}</h2><button class="px" onclick="location.reload()">Voltar</button></div></div>`;
+    },
+  };
+}
+
+function bindUI(): void {
+  ui.onInvAction = (region, slot, button) => {
+    if (button === 3) {
+      // criativo: colocar item clicado na hotbar diretamente (cliente decide; servidor aceita pick_block)
+      net.pickBlock(ui.cursor.id || 0);
+      return;
+    }
+    net.invClick(region, slot, button);
+  };
+  ui.onChatSend = (t) => { if (t.trim()) net.sendChat(t); };
+  ui.onRespawn = () => net.respawn();
+  ui.onRecipeClick = (id) => net.craftRecipe(id);
+}
+
+// ---- interação com blocos ----------------------------------------------------
+
+function blockSound(id: number, verb: 'step' | 'break' | 'place'): string {
+  return `${verb}_${blockDef(id).soundType}`;
+}
+
+function handleInteraction(dt: number): void {
+  const hit = player.rayHit();
+  player.lastHit = hit;
+  renderer.selectBox.visible = !!hit && !player.dead;
+  if (hit) renderer.selectBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+
+  // quebrar (botão esquerdo segurado)
+  if (input.leftDown && !ui.invOpen && !ui.chatOpen && !player.dead) {
+    if (hit) {
+      const id = world.getBlock(hit.x, hit.y, hit.z);
+      const def = blockDef(id);
+      if (player.gamemode === GM.CRIATIVO) {
+        net.breakBlock(hit.x, hit.y, hit.z);
+        player.swing = 1;
+      } else if (def.hardness >= 0) {
+        if (!digTarget || digTarget.x !== hit.x || digTarget.y !== hit.y || digTarget.z !== hit.z) {
+          digTarget = { x: hit.x, y: hit.y, z: hit.z };
+          digTime = 0;
+          net.digStart(hit.x, hit.y, hit.z);
+        }
+        // tempo estimado do cliente (servidor é autoritativo)
+        const held = ui.inv[27 + player.hotbarSlot];
+        const hd = held ? itemDef(held.id) : undefined;
+        const toolMul = (hd?.tool === def.tool && def.tool !== 'none') ? (hd.digSpeed ?? 2) : 0.3;
+        const needed = def.hardness * 1.5 / Math.max(0.3, toolMul);
+        digTime += dt;
+        player.digProgress = digTime / needed;
+        player.swing = 0.5 + Math.sin(performance.now() / 80) * 0.5;
+        renderer.setCrack(hit.x, hit.y, hit.z, Math.min(9, Math.floor(player.digProgress * 10)));
+        if (Math.random() < 0.3) renderer.spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, 'block', 1, def.tiles[0]);
+        if (digTime >= needed) {
+          net.digStop();
+          digTarget = null;
+          renderer.setCrack(hit.x, hit.y, hit.z, -1);
+        }
+      } else {
+        // indestrutível
+        if (digTarget) { const d = digTarget; net.digStop(); digTarget = null; renderer.setCrack(d.x, d.y, d.z, -1); }
+      }
+    } else if (digTarget) {
+      net.digStop();
+      renderer.setCrack(digTarget.x, digTarget.y, digTarget.z, -1);
+      digTarget = null;
+    }
+  } else {
+    if (digTarget) { const d = digTarget; net.digStop(); digTarget = null; renderer.setCrack(d.x, d.y, d.z, -1); }
+    player.digProgress = 0;
+  }
+
+  // ataque a entidade (clique esquerdo sem bloco atingido ou sobre entidade)
+  if (input.leftClicked && !ui.invOpen && !player.dead) {
+    const e = raycastEntity();
+    if (e) { net.attack(e); player.swing = 1; audio.play('swing'); }
+  }
+
+  // botão direito: usar/colocar
+  if (input.rightClicked && !ui.invOpen && !ui.chatOpen && !player.dead) {
+    const e = raycastEntity();
+    const held = ui.inv[27 + player.hotbarSlot];
+    if (e && !input.down('sneak')) {
+      net.interactEntity(e);
+    } else if (hit) {
+      const target = world.getBlock(hit.x, hit.y, hit.z);
+      const def = blockDef(target);
+      if (def.interact && !input.down('sneak')) {
+        net.useBlock(hit.x, hit.y, hit.z);
+      } else if (held && !isEmpty(held)) {
+        const idef = itemDef(held.id);
+        if (idef?.blockId !== undefined) {
+          net.placeBlock(hit.x, hit.y, hit.z, faceOf(hit));
+        } else if (idef?.food || idef?.kind === 'bucket' || idef?.kind === 'special') {
+          net.useItem(hit.x, hit.y, hit.z, faceOf(hit));
+        }
+      }
+    } else if (held && !isEmpty(held)) {
+      const idef = itemDef(held.id);
+      if (idef?.food || idef?.kind === 'bucket') {
+        net.useItem(Math.floor(player.body.x), Math.floor(player.body.y), Math.floor(player.body.z), 255);
+      }
+    }
+  }
+  // segurar botão direito (comer — servidor controla; reenvio de uso contínuo)
+  if (input.rightDown && !ui.invOpen && !player.dead) {
+    const held = ui.inv[27 + player.hotbarSlot];
+    if (held && !isEmpty(held) && itemDef(held.id)?.food) {
+      player.using = true;
+      player.useTicks += dt;
+      if (player.useTicks > 0.3) { player.useTicks = 0; }
+    }
+  } else { player.using = false; player.useTicks = 0; }
+
+  // botão do meio: pick block
+  if (input.middleClicked && hit && player.gamemode === GM.CRIATIVO) {
+    const id = world.getBlock(hit.x, hit.y, hit.z);
+    if (id !== B.AIR) net.pickBlock(id);
+  }
+}
+
+function faceOf(hit: { nx: number; ny: number; nz: number }): number {
+  // +y=0, -y=1, +x=2, -x=3, +z=4, -z=5
+  if (hit.ny === 1) return 0;
+  if (hit.ny === -1) return 1;
+  if (hit.nx === 1) return 2;
+  if (hit.nx === -1) return 3;
+  if (hit.nz === 1) return 4;
+  return 5;
+}
+
+function raycastEntity(): number | null {
+  const [dx, dy, dz] = player.lookDir();
+  const ex = player.body.x, ey = player.eyeY, ez = player.body.z;
+  let best: number | null = null;
+  let bestD = REACH_DISTANCE + 1;
+  for (const v of entities.values()) {
+    const p = v.group.position;
+    // esfera aproximada
+    const w = 0.7, h = 1.4;
+    const cx = p.x, cy = p.y + h / 2, cz = p.z;
+    const ox = ex - cx, oy = ey - cy, oz = ez - cz;
+    const t = -(ox * dx + oy * dy + oz * dz);
+    if (t < 0 || t > bestD + 1) continue;
+    const px = ex + dx * t, py = ey + dy * t, pz = ez + dz * t;
+    const d = Math.hypot(px - cx, Math.max(0, Math.abs(py - cy) - h / 2), pz - cz);
+    if (d < w && t < bestD) { bestD = t; best = v['snap'].id; }
+  }
+  return best;
+}
+
+// ---- menus / opções ----------------------------------------------------------
+
+function showOptions(back: () => void): void {
+  const root = ui.els.menuroot;
+  const scr = document.createElement('div');
+  scr.className = 'screen';
+  const p = document.createElement('div');
+  p.className = 'panel';
+  p.innerHTML = '<h1>Opções</h1>';
+  const opt = <T extends string | number | boolean>(label: string, get: () => T, set: (v: T) => void, min = 0, max = 10, step = 1) => {
+    const row = document.createElement('div');
+    row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.alignItems = 'center'; row.style.gap = '10px';
+    const l = document.createElement('span');
+    l.style.color = '#fff';
+    l.textContent = label;
+    const right = document.createElement('span');
+    if (typeof get() === 'boolean') {
+      const b = document.createElement('button');
+      b.className = 'px';
+      b.textContent = get() ? 'ON' : 'OFF';
+      b.onclick = () => { set((!get()) as T); b.textContent = get() ? 'ON' : 'OFF'; saveSettings(); };
+      right.appendChild(b);
+    } else {
+      const r = document.createElement('input');
+      r.type = 'range'; r.min = String(min); r.max = String(max); r.step = String(step); r.value = String(get());
+      r.style.width = '160px';
+      const v = document.createElement('span');
+      v.style.color = '#8f8'; v.style.width = '40px';
+      v.textContent = String(get());
+      r.oninput = () => { set(Number(r.value) as T); v.textContent = r.value; saveSettings(); applySettings(); };
+      right.append(r, v);
+    }
+    row.append(l, right);
+    p.appendChild(row);
+  };
+  opt('Distância de renderização', () => settings.viewDist, v => settings.viewDist = v, 3, 12);
+  opt('Campo de visão (FOV)', () => settings.fov, v => settings.fov = v, 50, 110);
+  opt('Sensibilidade', () => settings.sens, v => settings.sens = v, 0.1, 3, 0.1);
+  opt('Volume geral', () => audio.volumes.master, v => { audio.volumes.master = v; audio.master.gain.value = v; }, 0, 1, 0.05);
+  opt('Volume música', () => audio.volumes.music, v => audio.volumes.music = v, 0, 1, 0.05);
+  opt('Ambient Occlusion', () => settings.ao, v => settings.ao = v);
+  opt('Nuvens', () => settings.clouds, v => { settings.clouds = v; renderer.cloudMesh.visible = v; });
+  opt('Partículas', () => settings.particles, v => settings.particles = v);
+  opt('Inverter Y', () => settings.invertY, v => settings.invertY = v);
+  const langBtn = document.createElement('button');
+  langBtn.className = 'px';
+  langBtn.textContent = 'Idioma: ' + (settings.lang === 'pt' ? 'Português' : 'English');
+  langBtn.onclick = () => {
+    settings.lang = settings.lang === 'pt' ? 'en' : 'pt';
+    langBtn.textContent = 'Idioma: ' + (settings.lang === 'pt' ? 'Português' : 'English');
+    saveSettings();
+  };
+  p.appendChild(langBtn);
+  const backBtn = document.createElement('button');
+  backBtn.className = 'px'; backBtn.textContent = 'Voltar';
+  backBtn.onclick = () => { scr.remove(); back(); };
+  p.appendChild(backBtn);
+  scr.appendChild(p);
+  root.appendChild(scr);
+}
+
+function applySettings(): void {
+  renderer.setFogDist(settings.viewDist);
+  renderer.camera.fov = settings.fov;
+  renderer.camera.updateProjectionMatrix();
+  net?.setSettings(settings.viewDist);
+}
+
+// ---- loop principal -----------------------------------------------------------
+
+let pendingChunks: number[] = [];
+
+function frame(t: number): void {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (t - lastFrame) / 1000);
+  lastFrame = t;
+  fps = fps * 0.95 + (1 / Math.max(0.001, dt)) * 0.05;
+  if (!playing || !player || !ui) return;
+
+  // look
+  if (input.locked && input.enabled) {
+    player.yaw += input.mouseDX * 0.0022 * settings.sens;
+    player.pitch += input.mouseDY * 0.0022 * settings.sens * (settings.invertY ? -1 : 1);
+    player.pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, player.pitch));
+  }
+
+  // teclas especiais
+  if (input.codeHit('F5')) player.camMode = (player.camMode + 1) % 3;
+  if (input.codeHit('F3')) { ui.debug = !ui.debug; ui.els.debug.style.display = ui.debug ? 'block' : 'none'; }
+  if (input.codeHit('F1')) {
+    ui.hudHidden = !ui.hudHidden;
+    for (const id of ['crosshair', 'hotbar', 'stats', 'compass', 'azim', 'itemname']) {
+      ui.els[id].style.display = ui.hudHidden ? 'none' : '';
+    }
+  }
+  if (input.codeHit('F2')) {
+    renderer.render();
+    const a = document.createElement('a');
+    a.download = `blocaria-${Date.now()}.png`;
+    a.href = canvas.toDataURL();
+    a.click();
+  }
+  if (input.codeHit('Tab')) ui.els.playerlist.style.display = 'block';
+  if (!input.keys.has('Tab')) ui.els.playerlist.style.display = 'none';
+  if (input.codeHit('KeyM')) {
+    ui.mapOpen = !ui.mapOpen;
+    if (ui.mapOpen) {
+      ui.renderMap(world, Math.floor(player.body.x), Math.floor(player.body.z));
+      if (!ui.mapCanvas.parentElement) document.body.appendChild(ui.mapCanvas);
+      ui.mapCanvas.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;border:3px solid #444;image-rendering:pixelated;width:512px;height:512px;';
+    } else ui.mapCanvas.remove();
+  }
+
+  if (input.codeHit('Escape')) {
+    if (ui.chatOpen) { ui.closeChat(); input.enabled = true; input.lock(); }
+    else if (ui.invOpen) { ui.closeInventory(); input.enabled = true; input.lock(); }
+    else if (input.locked) { input.unlock(); ui.showPause(() => showOptions(() => ui.showPause(() => showOptions(() => {}), quit)), quit); }
+  }
+  if (input.codeHit('KeyE') && input.locked && !ui.chatOpen) {
+    if (ui.invOpen) { ui.closeInventory(); input.enabled = true; input.lock(); }
+    else { ui.openInventory(player.gamemode === GM.CRIATIVO); input.unlock(); input.enabled = false; }
+  }
+  if ((input.codeHit('KeyT')) && input.locked) { ui.openChat(''); input.unlock(); input.enabled = false; }
+  if (input.codeHit('Slash') && input.locked) { ui.openChat('/'); input.unlock(); input.enabled = false; }
+  if (input.codeHit('KeyQ') && input.locked && !ui.invOpen) {
+    net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
+  }
+  // double-space voo (criativo/espectador)
+  if (input.codeHit('Space') && (player.gamemode === GM.CRIATIVO || player.gamemode === GM.ESPECTADOR)) {
+    const now = performance.now();
+    if (now - lastSpace < 280) net.flightToggle();
+    lastSpace = now;
+  }
+
+  // hotbar
+  if (input.wheelDelta !== 0 && input.locked) {
+    player.hotbarSlot = ((player.hotbarSlot + input.wheelDelta) % 9 + 9) % 9;
+    ui.hotbarSlot = player.hotbarSlot;
+    ui.renderHotbar();
+  }
+  for (let i = 0; i < 9; i++) {
+    if (input.codeHit('Digit' + (i + 1))) {
+      player.hotbarSlot = i;
+      ui.hotbarSlot = i;
+      ui.renderHotbar();
+    }
+  }
+
+  // física + envio de input
+  player.tick(dt);
+  handleInteraction(dt);
+
+  // relight + remesh
+  world.processRelight(2);
+
+  const remesh = world.remeshQueue.splice(0, 3);
+  for (const k of remesh) {
+    const cx = Math.floor(k / 65536) - 32768, cz = (k % 65536) - 32768;
+    scheduleMesh(cx, cz);
+  }
+
+  // entidades
+  for (const v of entities.values()) v.update(world, renderer.day);
+
+  // câmera
+  const [cx2, cy2, cz2, cyaw, cpitch] = player.cameraPos();
+  renderer.camera.position.set(cx2, cy2, cz2);
+  renderer.camera.rotation.y = cyaw;
+  renderer.camera.rotation.x = cpitch;
+  renderer.camera.fov = settings.fov + player.fovKick;
+  renderer.camera.updateProjectionMatrix();
+  if (player.camMode === 2) renderer.camera.rotation.y += Math.PI;
+
+  // HUD
+  ui.updateCompass(player.yaw);
+  ui.updateStats(player.health, player.hunger, player.saturation, player.xp, player.level, player.oxygen, armorTotal());
+  if (performance.now() - ui.itemNameTimer > 2000) ui.els.itemname.textContent = '';
+  ui.setWaterFog(player.submerged() === 'water');
+  ui.els.crosshair.style.display = player.camMode === 0 && !ui.hudHidden ? '' : 'none';
+
+  // debug F3
+  if (ui.debug) {
+    const b = player.body;
+    const biome = BIOME_NAMES[world.biomeAt(Math.floor(b.x), Math.floor(b.z))] ?? '?';
+    ui.els.debug.textContent =
+      `Blocária ${fps.toFixed(0)} FPS\n` +
+      `XYZ ${b.x.toFixed(2)} / ${b.y.toFixed(2)} / ${b.z.toFixed(2)}\n` +
+      `Chunk ${Math.floor(b.x / 16)} ${Math.floor(b.z / 16)}\n` +
+      `Bioma: ${biome}\n` +
+      `Azimute: ${player.azimuth().toFixed(0)}° (${azimuthCardinal(player.azimuth())}) pitch ${(player.pitch * 57.3).toFixed(0)}°\n` +
+      `Luz: céu ${world.skyAt(Math.floor(b.x), Math.floor(player.eyeY), Math.floor(b.z))} bloco ${world.blkAt(Math.floor(b.x), Math.floor(player.eyeY), Math.floor(b.z))}\n` +
+      `Hora: ${timeTicks} (${Math.floor(timeTicks / 1000 / 60)}min)  Clima: ${['limpo', 'chuva', 'neve'][weather]}\n` +
+      `Entidades: ${entities.size}  Chunks: ${world.chunks.size}  Ping: ${net.ping}ms\n` +
+      `Modo: ${['sobrevivência', 'criativo', 'espectador'][player.gamemode]}`;
+  }
+
+  // mundo visual
+  renderer.updateSky(timeTicks, renderer.camera.position, weather);
+  timeTicks += dt * 20; // avanço local entre syncs de WORLD_STATE
+  renderer.updateParticles(dt, cx2, cz2, weather);
+  audio.setListener(cx2, cy2, cz2, player.yaw);
+
+  // passos
+  if (player.body.onGround && Math.hypot(player.body.vx, player.body.vz) > 2 && stepTimer <= 0) {
+    const under = world.getBlock(Math.floor(player.body.x), Math.floor(player.body.y - 0.1), Math.floor(player.body.z));
+    audio.play(blockSound(under, 'step'));
+    stepTimer = 0.35;
+    if (settings.particles && Math.random() < 0.5) renderer.spawnParticles(player.body.x, player.body.y + 0.1, player.body.z, 'block', 1, blockDef(under).tiles[0]);
+  }
+  stepTimer -= dt;
+
+  renderer.render();
+  input.endFrame();
+}
+
+let lastSpace = 0;
+let stepTimer = 0;
+
+const BIOME_NAMES: Record<number, string> = { 0: 'Planície', 1: 'Floresta', 2: 'Deserto', 3: 'Tundra', 4: 'Montanha', 5: 'Pântano', 6: 'Oceano', 7: 'Praia' };
+function azimuthCardinal(deg: number): string {
+  const c = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+  return c[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+}
+function armorTotal(): number {
+  let a = 0;
+  for (const s of ui?.armor ?? []) if (!isEmpty(s)) a += itemDef(s.id)?.armor ?? 0;
+  return a;
+}
+
+function quit(): void {
+  location.reload();
+}
+
+// ---- boot -------------------------------------------------------------------
+
+window.addEventListener('resize', () => renderer.resize());
+canvas.addEventListener('click', () => {
+  if (playing && !input.locked && !ui.invOpen && !ui.chatOpen) input.lock();
+});
+
+net = new NetClient(makeHandlers() as never);
+ui = new UI(net);
+ui.showMainMenu((host, port, name) => {
+  net = new NetClient(makeHandlers() as never);
+  player = new ClientPlayer(world, net, input);
+  ui = new UI(net);
+  bindUI();
+  ui.els.menuroot.innerHTML = '<div class="screen"><div class="panel"><h1>Conectando…</h1></div></div>';
+  net.connect(host, port, name);
+});
+
+requestAnimationFrame(frame);

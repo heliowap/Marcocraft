@@ -1,0 +1,315 @@
+// Worker: malha por chunk com greedy meshing por plano, AO e iluminação voxel.
+// Entrada: região 18x256x18 (chunk 16 + borda 1) + biomas 18x18 + cores de bioma.
+// Saída: buffers transferíveis (opaco, cutout, translúcido, cross).
+
+import { B, blockDef, isOpaque } from '@blocaria/shared';
+
+const PW = 18;
+const PH = 256;
+const CHUNK = 16;
+
+export interface Job {
+  cx: number; cz: number;
+  blocks: Uint16Array;
+  sky: Uint8Array;
+  blk: Uint8Array;
+  biomes: Uint8Array;
+  bioCols: Array<{ g: number[]; l: number[]; w: number[] }>;
+}
+
+const idx = (x: number, y: number, z: number) => (y * PW + z) * PW + x;
+const bidx = (x: number, z: number) => z * PW + x;
+
+interface Geom {
+  pos: number[]; uv: number[]; col: number[]; light: number[]; ao: number[]; idx: number[];
+  count: number;
+}
+const newGeom = (): Geom => ({ pos: [], uv: [], col: [], light: [], ao: [], idx: [], count: 0 });
+
+function quad(g: Geom, v: number[][], uvs: number[][], col: number[], light: [number, number][], ao: number[]): void {
+  const base = g.count;
+  for (let i = 0; i < 4; i++) {
+    g.pos.push(v[i][0], v[i][1], v[i][2]);
+    g.uv.push(uvs[i][0], uvs[i][1]);
+    g.col.push(col[0], col[1], col[2]);
+    g.light.push(light[i][0], light[i][1]);
+    g.ao.push(ao[i]);
+  }
+  const flip = ao[0] + ao[2] > ao[1] + ao[3];
+  if (flip) g.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  else g.idx.push(base + 1, base + 2, base + 3, base + 1, base + 3, base);
+  g.count += 4;
+}
+
+// ordem dos cantos para cada face (u,v no plano)
+function faceVerts(axis: number, d: number, x: number, y: number, z: number, w: number, h: number): number[][] {
+  // face no eixo `axis`, direção d; retângulo w×h nas duas outras coordenadas
+  // posição da face em world-local: bloco (x,y,z) coords 0..15
+  const fx = axis === 0 ? x + (d > 0 ? 1 : 0) : x;
+  const fy = axis === 1 ? y + (d > 0 ? 1 : 0) : y;
+  const fz = axis === 2 ? z + (d > 0 ? 1 : 0) : z;
+  // cantos ordenados CCW vistos de fora
+  if (axis === 0) {
+    return d > 0
+      ? [[fx, fy, fz], [fx, fy, fz + h], [fx, fy + w, fz + h], [fx, fy + w, fz]]
+      : [[fx, fy, fz + h], [fx, fy, fz], [fx, fy + w, fz], [fx, fy + w, fz + h]];
+  } else if (axis === 1) {
+    return d > 0
+      ? [[fx, fy, fz], [fx + w, fy, fz], [fx + w, fy, fz + h], [fx, fy, fz + h]]
+      : [[fx, fy, fz + h], [fx + w, fy, fz + h], [fx + w, fy, fz], [fx, fy, fz]];
+  } else {
+    return d > 0
+      ? [[fx, fy, fz], [fx + w, fy, fz], [fx + w, fy + h, fz], [fx, fy + h, fz]]
+      : [[fx + w, fy, fz], [fx, fy, fz], [fx, fy + h, fz], [fx + w, fy + h, fz]];
+  }
+}
+
+// ordem dos cantos no plano (u,v) para indexar AO bits: (u-1,v-1),(u+1,v-1),(u+1,v+1),(u-1,v+1)
+// mapear (uAxis,vAxis) para cada face
+function aoFor(axis: number, d: number, getB: (x: number, y: number, z: number) => number, nx: number, ny: number, nz: number): number[] {
+  // nx,ny,nz = bloco na frente da face
+  const out: number[] = [];
+  const occ = (x: number, y: number, z: number) => isOpaque(getB(x, y, z)) ? 1 : 0;
+  // dois eixos do plano
+  const a1 = axis === 0 ? 1 : 0; // u
+  const a2 = axis === 0 ? 2 : (axis === 1 ? 2 : 1); // v
+  const base = [nx, ny, nz];
+  for (let i = 0; i < 4; i++) {
+    const su = i === 0 || i === 3 ? -1 : 1;
+    const sv = i < 2 ? -1 : 1;
+    const s1 = base.slice(), s2 = base.slice(), c = base.slice();
+    s1[a1] += su; s2[a2] += sv; c[a1] += su; c[a2] += sv;
+    const o1 = occ(s1[0], s1[1], s1[2]);
+    const o2 = occ(s2[0], s2[1], s2[2]);
+    const oc = occ(c[0], c[1], c[2]);
+    out.push(o1 && o2 ? 0 : 3 - (o1 + o2 + oc));
+  }
+  return out;
+}
+
+const FACES = [
+  { a: 0, d: 1 }, { a: 0, d: -1 },
+  { a: 1, d: 1 }, { a: 1, d: -1 },
+  { a: 2, d: 1 }, { a: 2, d: -1 },
+] as const;
+
+function tileOf(id: number, axis: number, d: number): number {
+  const t = blockDef(id).tiles;
+  if (axis === 1) return t[d > 0 ? 0 : (t.length >= 3 ? 2 : 0)]!;
+  return t[t.length >= 2 ? 1 : 0]!;
+}
+
+function tileUVs(t: number): [number, number, number, number] {
+  const tx = t % 16, ty = Math.floor(t / 16);
+  const e = 0.5 / 256; // meio-texel para evitar bleeding
+  return [tx / 16 + e, 1 - (ty + 1) / 16 + e, (tx + 1) / 16 - e, 1 - ty / 16 - e];
+}
+
+export function runMesh(j: Job): {
+  opaque: Geom; cutout: Geom; trans: Geom; cross: Geom;
+} {
+  const opaque = newGeom(), cutout = newGeom(), trans = newGeom(), crossG = newGeom();
+  const { blocks, sky, blk, biomes, bioCols } = j;
+  const getB = (x: number, y: number, z: number) => (y < 0 || y >= PH ? B.AIR : blocks[idx(x, y, z)]);
+  const getSky = (x: number, y: number, z: number) => (y < 0 ? 15 : y >= PH ? 15 : sky[idx(x, y, z)]);
+  const getBlk = (x: number, y: number, z: number) => (y < 0 || y >= PH ? 0 : blk[idx(x, y, z)]);
+  const bioAt = (x: number, z: number) => biomes[bidx(x, z)];
+
+  const tintFor = (id: number, x: number, z: number): number[] => {
+    const bio = bioCols[bioAt(x, z)];
+    const g = bio?.g ?? [1, 1, 1], l = bio?.l ?? [1, 1, 1];
+    if (id === B.GRASS || id === B.SNOWY_GRASS) return g;
+    if (id === B.LEAVES_TRAU || id === B.LEAVES_PINHO || id === B.LEAVES_SALIX) return l;
+    if (id === B.TALLGRASS || id === B.FLOR_VIOLETA || id === B.FLOR_SOL || id === B.FLOR_LUA) return g;
+    return [1, 1, 1];
+  };
+
+  // Greedy por face: varre o eixo s; máscara 16x16 (u,v); célula = chave de mesclagem
+  for (const { a: axis, d } of FACES) {
+    const a1 = axis === 0 ? 1 : 0; // u axis
+    const a2 = axis === 0 ? 2 : (axis === 1 ? 2 : 1); // v axis
+    for (let s = 0; s < PH; s++) {
+      if (axis === 1 && s >= PH) break;
+      if (axis !== 1 && s >= CHUNK) break;
+      const mask: (string | null)[] = new Array(CHUNK * CHUNK);
+      const meta: Array<{ id: number; lS: number; lB: number; ao: number[]; wx: number; wy: number; wz: number } | null> = new Array(CHUNK * CHUNK);
+      for (let u = 0; u < CHUNK; u++) {
+        for (let v = 0; v < CHUNK; v++) {
+          // posição do bloco no mundo-local (0..15); padded = +1
+          const p = [0, 0, 0];
+          p[axis] = s;
+          p[a1] = u;
+          p[a2] = v;
+          const bx = p[0] + 1, by = p[1], bz = p[2] + 1;
+          const id = getB(bx, by, bz);
+          const mi = v * CHUNK + u;
+          if (id === B.AIR) continue;
+          const def = blockDef(id);
+          if (def.render !== 'cube' && !(def.render === 'cutout' && isOpaque(id))) continue;
+          if (def.fluid) continue;
+          // vizinho na direção da face
+          const np = p.slice();
+          np[axis] += d;
+          const nid = getB(np[0] + 1, np[1], np[2] + 1);
+          const ndef = blockDef(nid);
+          if (isOpaque(nid)) continue;
+          if (ndef.render === 'translucent' && nid === id) continue;
+          if (ndef.render === 'cutout' && def.render === 'cutout' && nid === id) continue;
+          const lS = getSky(np[0] + 1, np[1], np[2] + 1);
+          const lB = getBlk(np[0] + 1, np[1], np[2] + 1);
+          const ao = aoFor(axis, d, getB, np[0] + 1, np[1], np[2] + 1);
+          const tint = def.render === 'cutout' ? tintFor(id, np[0], np[2]) : tintFor(id, p[0], p[2]);
+          mask[mi] = `${id}|${axis}|${lS}|${lB}|${ao.join(',')}|${tint.join(',')}`;
+          meta[mi] = { id, lS, lB, ao, wx: p[0], wy: p[1], wz: p[2] };
+        }
+      }
+      // greedy merge
+      const used = new Array(CHUNK * CHUNK).fill(false);
+      for (let v = 0; v < CHUNK; v++) {
+        for (let u = 0; u < CHUNK; u++) {
+          const mi = v * CHUNK + u;
+          if (!mask[mi] || used[mi]) continue;
+          let w = 1, h = 1;
+          while (u + w < CHUNK && !used[v * CHUNK + u + w] && mask[v * CHUNK + u + w] === mask[mi]) w++;
+          outer: while (v + h < CHUNK) {
+            for (let k = 0; k < w; k++) {
+              if (used[(v + h) * CHUNK + u + k] || mask[(v + h) * CHUNK + u + k] !== mask[mi]) break outer;
+            }
+            h++;
+          }
+          for (let dv = 0; dv < h; dv++) for (let du = 0; du < w; du++) used[(v + dv) * CHUNK + u + du] = true;
+          const m = meta[mi]!;
+          const def = blockDef(m.id);
+          const g = def.render === 'cutout' ? cutout : opaque;
+          const bp = [0, 0, 0];
+          bp[axis] = s;
+          bp[a1] = u;
+          bp[a2] = v;
+          // faceVerts: w = extensão no eixo a1, h = extensão no eixo a2
+          const quad2 = faceVerts(axis, d, bp[0], bp[1], bp[2], w, h);
+          const t = tileOf(m.id, axis, d);
+          const [u0, v0t, u1, v1t] = tileUVs(t);
+          const tint = tintFor(m.id, bp[0], bp[2]);
+          const lt: [number, number][] = [[m.lS, m.lB], [m.lS, m.lB], [m.lS, m.lB], [m.lS, m.lB]];
+          quad(g, quad2,
+            [[u0, v0t], [u1, v0t], [u1, v1t], [u0, v1t]],
+            tint, lt, m.ao);
+        }
+      }
+    }
+  }
+
+  // ---- cross / crop / door / fluid / translucent cubos (não-greedy) --------
+  for (let y = 0; y < PH; y++) {
+    for (let z = 0; z < CHUNK; z++) {
+      for (let x = 0; x < CHUNK; x++) {
+        const px = x + 1, pz = z + 1;
+        const id = blocks[idx(px, y, pz)];
+        if (id === B.AIR) continue;
+        const def = blockDef(id);
+        const lS = getSky(px, y, pz), lB = getBlk(px, y, pz);
+        const lt: [number, number][] = [[lS, lB], [lS, lB], [lS, lB], [lS, lB]];
+        const col = tintFor(id, x, z);
+        const t = tileOf(id, 2, 1);
+        const [u0, v0, u1, v1] = tileUVs(t);
+        if (def.render === 'cross' || def.render === 'crop') {
+          const h = def.render === 'crop' ? 0.8 : 1;
+          const c = 0.1464; // (1-cos45)/... quads X centrados no bloco
+          for (const [[ax, az], [bx, bz]] of [
+            [[x + c, z + c], [x + 1 - c, z + 1 - c]],
+            [[x + c, z + 1 - c], [x + 1 - c, z + c]],
+          ] as const) {
+            quad(crossG, [[ax, y, az], [bx, y, bz], [bx, y + h, bz], [ax, y + h, az]],
+              [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
+            quad(crossG, [[bx, y, bz], [ax, y, az], [ax, y + h, az], [bx, y + h, bz]],
+              [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
+          }
+        } else if (def.render === 'door') {
+          const th = 0.1875;
+          const open = def.doorOpen;
+          const v = open
+            ? [[x, y, z], [x, y, z + th], [x, y + 1, z + th], [x, y + 1, z]]
+            : [[x, y, z], [x + th, y, z], [x + th, y + 1, z], [x, y + 1, z]];
+          quad(cutout, v, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
+          quad(cutout, [v[3], v[2], v[1], v[0]], [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], col, lt, [3, 3, 3, 3]);
+        } else if (def.fluid) {
+          const fl = def.fluidLevel ?? 0;
+          const h = fl === 0 ? 1 : 1 - fl / 8 - 0.05;
+          const wcol = def.fluid === 'water' ? (bioCols[bioAt(px, pz)]?.w ?? [0.3, 0.5, 0.8]) : [1, 1, 1];
+          drawFluid(trans, getB, getSky, getBlk, x, y, z, px, pz, id, h, wcol);
+        } else if (def.render === 'translucent' && !def.fluid) {
+          drawCube(trans, getB, getSky, getBlk, x, y, z, px, pz, id, col, tileOf);
+        }
+      }
+    }
+  }
+
+  return { opaque, cutout, trans, cross: crossG };
+}
+
+function drawCube(g: Geom, getB: (x: number, y: number, z: number) => number, getSky: (x: number, y: number, z: number) => number, getBlk: (x: number, y: number, z: number) => number,
+  x: number, y: number, z: number, px: number, pz: number, id: number, col: number[],
+  tileOf: (id: number, axis: number, d: number) => number): void {
+  // cubo com culling simples
+  for (const { a: axis, d } of FACES) {
+    const np = [x + 1, y, z + 1]; np[axis] += d;
+    const nid = getB(np[0], np[1], np[2]);
+    const ndef = blockDef(nid);
+    if (isOpaque(nid)) continue;
+    if (ndef.render === 'translucent' && nid === id) continue;
+    const lS = getSky(np[0], np[1], np[2]), lB = getBlk(np[0], np[1], np[2]);
+    const t = tileOf(id, axis, d);
+    const [u0, v0, u1, v1] = tileUVs(t);
+    const vv = faceVerts(axis, d, x, y, z, 1, 1);
+    quad(g, vv, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col,
+      [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+  }
+}
+
+function drawFluid(g: Geom, getB: (x: number, y: number, z: number) => number, getSky: (x: number, y: number, z: number) => number, getBlk: (x: number, y: number, z: number) => number,
+  x: number, y: number, z: number, px: number, pz: number, id: number, h: number, wcol: number[]): void {
+  const t = tileOf(id, 2, 1);
+  const [u0, v0, u1, v1] = tileUVs(t);
+  for (const { a: axis, d } of FACES) {
+    const np = [x + 1, y, z + 1]; np[axis] += d;
+    const nid = getB(np[0], np[1], np[2]);
+    const ndef = blockDef(nid);
+    if (ndef.fluid === blockDef(id).fluid) continue;
+    if (isOpaque(nid)) continue;
+    // face do topo só se o de cima não for mesmo fluido
+    const lS = getSky(np[0], np[1], np[2]), lB = getBlk(np[0], np[1], np[2]);
+    if (axis === 1 && d > 0) {
+      // topo com altura h
+      quad(g, [[x, y + h, z], [x + 1, y + h, z], [x + 1, y + h, z + 1], [x, y + h, z + 1]],
+        [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+      continue;
+    }
+    if (axis === 1) {
+      quad(g, [[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y, z], [x, y, z]],
+        [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+      continue;
+    }
+    // laterais com topo rebaixado: extensão vertical é w no eixo 0, h no eixo 2
+    const vv = axis === 0 ? faceVerts(axis, d, x, y, z, h, 1) : faceVerts(axis, d, x, y, z, 1, h);
+    quad(g, vv, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+  }
+}
+
+const isWorker = typeof self !== 'undefined' && typeof self.postMessage === 'function' && typeof window === 'undefined';
+if (isWorker) self.onmessage = (ev: MessageEvent<Job>) => {
+  const j = ev.data;
+  const r = runMesh(j);
+  const pack = (g: Geom) => ({
+    pos: new Float32Array(g.pos), uv: new Float32Array(g.uv), col: new Float32Array(g.col),
+    light: new Float32Array(g.light), ao: new Float32Array(g.ao), idx: new Uint32Array(g.idx),
+  });
+  const out = {
+    cx: j.cx, cz: j.cz,
+    opaque: pack(r.opaque), cutout: pack(r.cutout), trans: pack(r.trans), cross: pack(r.cross),
+  };
+  const transfers: Transferable[] = [];
+  for (const g of [out.opaque, out.cutout, out.trans, out.cross]) {
+    transfers.push(g.pos.buffer, g.uv.buffer, g.col.buffer, g.light.buffer, g.ao.buffer, g.idx.buffer);
+  }
+  (self as unknown as Worker).postMessage(out, transfers);
+};

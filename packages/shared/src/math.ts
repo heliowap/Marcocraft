@@ -1,0 +1,98 @@
+// Matemática: vetores, AABB, raycast voxel (DDA), ângulos/bússola.
+
+import { PLAYER_HEIGHT, PLAYER_WIDTH } from './constants.js';
+
+export interface AABB {
+  minX: number; minY: number; minZ: number;
+  maxX: number; maxY: number; maxZ: number;
+}
+
+export function playerAABB(x: number, y: number, z: number, h = PLAYER_HEIGHT): AABB {
+  const w = PLAYER_WIDTH / 2;
+  return { minX: x - w, minY: y, minZ: z - w, maxX: x + w, maxY: y + h, maxZ: z + w };
+}
+
+export function aabbOverlap(a: AABB, b: AABB): boolean {
+  return a.minX < b.maxX && a.maxX > b.minX &&
+         a.minY < b.maxY && a.maxY > b.minY &&
+         a.minZ < b.maxZ && a.maxZ > b.minZ;
+}
+
+export function blockAABB(x: number, y: number, z: number): AABB {
+  return { minX: x, minY: y, minZ: z, maxX: x + 1, maxY: y + 1, maxZ: z + 1 };
+}
+
+/** DDA raycast voxel. Retorna bloco atingido + face normal. */
+export interface RayHit {
+  x: number; y: number; z: number;
+  nx: number; ny: number; nz: number;
+  dist: number;
+}
+
+export function raycast(
+  ox: number, oy: number, oz: number,
+  dx: number, dy: number, dz: number,
+  maxDist: number,
+  hit: (x: number, y: number, z: number) => boolean,
+): RayHit | null {
+  let x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
+  const stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1;
+  const tDeltaX = dx !== 0 ? Math.abs(1 / dx) : Infinity;
+  const tDeltaY = dy !== 0 ? Math.abs(1 / dy) : Infinity;
+  const tDeltaZ = dz !== 0 ? Math.abs(1 / dz) : Infinity;
+  let tMaxX = dx !== 0 ? (stepX > 0 ? (x + 1 - ox) : (ox - x)) * tDeltaX : Infinity;
+  let tMaxY = dy !== 0 ? (stepY > 0 ? (y + 1 - oy) : (oy - y)) * tDeltaY : Infinity;
+  let tMaxZ = dz !== 0 ? (stepZ > 0 ? (z + 1 - oz) : (oz - z)) * tDeltaZ : Infinity;
+  let nx = 0, ny = 0, nz = 0, dist = 0;
+  for (let i = 0; i < 512; i++) {
+    if (tMaxX < tMaxY && tMaxX < tMaxZ) {
+      x += stepX; dist = tMaxX; tMaxX += tDeltaX; nx = -stepX; ny = 0; nz = 0;
+    } else if (tMaxY < tMaxZ) {
+      y += stepY; dist = tMaxY; tMaxY += tDeltaY; nx = 0; ny = -stepY; nz = 0;
+    } else {
+      z += stepZ; dist = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ;
+    }
+    if (dist > maxDist) return null;
+    if (hit(x, y, z)) return { x, y, z, nx, ny, nz, dist };
+  }
+  return null;
+}
+
+// ---- ângulos / bússola -----------------------------------------------------
+
+/** yaw (rad, 0 = -Z/Norte) -> azimute em graus 0..360 sentido horário. */
+export function yawToAzimuth(yaw: number): number {
+  let deg = (-yaw * 180 / Math.PI) % 360;
+  if (deg < 0) deg += 360;
+  return deg;
+}
+
+const CARDINALS = ['N', 'NO', 'O', 'SO', 'S', 'SE', 'L', 'NE'] as const;
+export function azimuthToCardinal(deg: number): string {
+  const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+  // 0=N,45=NE? No nosso sistema 0=N e sentido horário: 90=L... ajustar:
+  const order = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'] as const;
+  void CARDINALS;
+  return order[idx] ?? 'N';
+}
+
+export function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
+export function clamp(v: number, a: number, b: number): number { return v < a ? a : v > b ? b : v; }
+export function lerpAngle(a: number, b: number, t: number): number {
+  let d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+
+/** hora do mundo (ticks 0-24000) -> ângulo do sol (rad, 0 = nascente no Leste). */
+export function sunAngle(timeTicks: number): number {
+  return (timeTicks / 24000) * Math.PI * 2 - Math.PI / 2;
+}
+
+/** Intensidade da luz do dia 0..1 a partir da hora. */
+export function dayLightFactor(timeTicks: number): number {
+  const a = sunAngle(timeTicks);
+  const s = Math.sin(a);
+  return clamp(0.08 + Math.max(0, s) * 0.92 + 0.04, 0.08, 1);
+}

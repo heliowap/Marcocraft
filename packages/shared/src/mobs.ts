@@ -1,0 +1,253 @@
+// Espécies de criaturas ORIGINAIS do Blocária + modelo de caixas hierárquico.
+
+import { ITEM } from './items.js';
+
+export type MobKind = number;
+export const MOB = {
+  // passivos
+  VUVU: 1,      // ovelha-like: fibra tosquiável
+  BUVANA: 2,    // vaca-like: leite, couro, carne
+  PINPIM: 3,    // galinha-like: ovos
+  FOFAO: 4,     // porco-like: carne
+  LAMBARI: 5,   // peixe
+  PIRRE: 6,     // pássaro ambiente
+  // neutros
+  LUVAR: 7,     // lobo-like domesticável
+  GELURSO: 8,   // urso de tundra: ataca se provocado
+  // hostis
+  ESQUALIDO: 9, // morto-vivo corpo a corpo
+  OSSARCO: 10,  // arqueiro esquelético
+  SURRAO: 11,   // criatura silenciosa que explode (original)
+  TECENHO: 12,  // aranha escaladora
+  // especiais
+  PLAYER: 100,
+  ITEM_DROP: 101,
+  XP_ORB: 102,
+  ARROW: 103,
+} as const;
+
+export type MobCategory = 'passive' | 'neutral' | 'hostile' | 'aquatic' | 'ambient' | 'special';
+
+export interface BoxPart {
+  /** offset relativo ao centro do corpo, tamanho em unidades (1 bloco = 1) */
+  x: number; y: number; z: number;
+  w: number; h: number; d: number;
+  tile: number;         // tile do atlas para a caixa
+  tint?: [number, number, number];
+}
+
+export interface MobDef {
+  kind: MobKind;
+  name: string;
+  category: MobCategory;
+  health: number;
+  speed: number;
+  damage: number;
+  width: number; height: number;
+  xpDrop: number;
+  drops: Array<{ item: number; min: number; max: number; chance: number }>;
+  /** comida que atrai/reproduz */
+  foodItem?: number;
+  /** item usado para domesticar */
+  tameItem?: number;
+  /** ai flags */
+  burnsInSun: boolean;    // pega fogo/foge ao sol
+  fleesWhenProvoked?: boolean;
+  provokedOnly?: boolean; // só ataca se provocado (neutro hostil)
+  explodes?: boolean;
+  explodesRadius?: number;
+  shootsArrows?: boolean;
+  climbs?: boolean;
+  flying?: boolean;
+  aquatic?: boolean;
+  canShear?: boolean;
+  shearDrops?: number[];
+  babyScale?: number;
+  nightSpawn?: boolean;
+  bodyParts: BoxPart[];   // cabeça primeiro? convenção: [body, head, legFL, legFR, legBL, legBR, extra...]
+}
+
+const q = (x: number, y: number, z: number, w: number, h: number, d: number, tile: number, tint?: [number, number, number]): BoxPart =>
+  ({ x, y, z, w, h, d, tile, tint });
+
+export const MOBS: Record<MobKind, MobDef> = {
+  [MOB.VUVU]: {
+    kind: MOB.VUVU, name: 'Vuvu', category: 'passive',
+    health: 10, speed: 0.9, damage: 0, width: 0.9, height: 1.1, xpDrop: 3,
+    drops: [{ item: 1400, min: 1, max: 2, chance: 1 }],
+    foodItem: ITEM.TRIGO, burnsInSun: false, canShear: true,
+    shearDrops: [ITEM.FIBRA], babyScale: 0.55, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.55, 0, 0.9, 0.6, 1.1, 232),                    // corpo lanoso
+      q(0, 0.85, -0.62, 0.5, 0.5, 0.45, 233),              // cabeça escura
+      q(-0.28, 0.25, -0.35, 0.18, 0.5, 0.18, 233),
+      q(0.28, 0.25, -0.35, 0.18, 0.5, 0.18, 233),
+      q(-0.28, 0.25, 0.35, 0.18, 0.5, 0.18, 233),
+      q(0.28, 0.25, 0.35, 0.18, 0.5, 0.18, 233),
+    ],
+  },
+  [MOB.BUVANA]: {
+    kind: MOB.BUVANA, name: 'Buvana', category: 'passive',
+    health: 12, speed: 0.85, damage: 0, width: 1.0, height: 1.3, xpDrop: 4,
+    drops: [{ item: 1400, min: 1, max: 3, chance: 1 }, { item: ITEM.COURO, min: 0, max: 2, chance: 0.8 }],
+    foodItem: ITEM.TRIGO, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.65, 0, 1.0, 0.65, 1.3, 234),
+      q(0, 0.95, -0.75, 0.55, 0.5, 0.5, 235),
+      q(-0.3, 0.3, -0.4, 0.2, 0.6, 0.2, 234),
+      q(0.3, 0.3, -0.4, 0.2, 0.6, 0.2, 234),
+      q(-0.3, 0.3, 0.4, 0.2, 0.6, 0.2, 234),
+      q(0.3, 0.3, 0.4, 0.2, 0.6, 0.2, 234),
+      q(-0.35, 1.25, -0.8, 0.12, 0.25, 0.12, 236),  // chifres
+      q(0.35, 1.25, -0.8, 0.12, 0.25, 0.12, 236),
+    ],
+  },
+  [MOB.PINPIM]: {
+    kind: MOB.PINPIM, name: 'Pinpim', category: 'passive',
+    health: 4, speed: 1.1, damage: 0, width: 0.4, height: 0.7, xpDrop: 2,
+    drops: [{ item: ITEM.PLUMA, min: 0, max: 2, chance: 1 }, { item: 1405, min: 0, max: 1, chance: 0.4 }],
+    foodItem: ITEM.SEMENTES, burnsInSun: false, babyScale: 0.5, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.35, 0, 0.4, 0.35, 0.5, 237),
+      q(0, 0.55, -0.3, 0.28, 0.28, 0.28, 238),
+      q(0, 0.5, -0.48, 0.12, 0.12, 0.15, 236),    // bico
+      q(-0.1, 0.12, 0, 0.08, 0.25, 0.08, 236),
+      q(0.1, 0.12, 0, 0.08, 0.25, 0.08, 236),
+      q(0, 0.42, 0.32, 0.3, 0.2, 0.2, 238),       // cauda
+    ],
+  },
+  [MOB.FOFAO]: {
+    kind: MOB.FOFAO, name: 'Fofão', category: 'passive',
+    health: 10, speed: 0.95, damage: 0, width: 0.9, height: 0.8, xpDrop: 3,
+    drops: [{ item: 1400, min: 1, max: 3, chance: 1 }],
+    foodItem: ITEM.SEMENTES, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.45, 0, 0.95, 0.55, 1.1, 239),
+      q(0, 0.62, -0.65, 0.55, 0.5, 0.5, 240),
+      q(0, 0.6, -0.92, 0.18, 0.15, 0.06, 241),    // focinho
+      q(-0.26, 0.18, -0.35, 0.16, 0.36, 0.16, 240),
+      q(0.26, 0.18, -0.35, 0.16, 0.36, 0.16, 240),
+      q(-0.26, 0.18, 0.35, 0.16, 0.36, 0.16, 240),
+      q(0.26, 0.18, 0.35, 0.16, 0.36, 0.16, 240),
+    ],
+  },
+  [MOB.LAMBARI]: {
+    kind: MOB.LAMBARI, name: 'Lambari', category: 'aquatic',
+    health: 3, speed: 1.2, damage: 0, width: 0.5, height: 0.3, xpDrop: 1,
+    drops: [{ item: 1407, min: 1, max: 1, chance: 1 }, { item: ITEM.ESCAMA, min: 0, max: 1, chance: 0.3 }],
+    burnsInSun: false, aquatic: true, babyScale: 0.6, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.15, 0, 0.4, 0.25, 0.7, 242),
+      q(0, 0.15, 0.45, 0.06, 0.2, 0.25, 242),     // cauda
+      q(0, 0.3, 0, 0.05, 0.15, 0.3, 243),         // barbatana
+    ],
+  },
+  [MOB.PIRRE]: {
+    kind: MOB.PIRRE, name: 'Pirrê', category: 'ambient',
+    health: 3, speed: 2.0, damage: 0, width: 0.35, height: 0.3, xpDrop: 1,
+    drops: [{ item: ITEM.PENA, min: 0, max: 2, chance: 1 }],
+    burnsInSun: false, flying: true, babyScale: 0.6, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.15, 0, 0.3, 0.28, 0.4, 244),
+      q(0, 0.32, -0.22, 0.22, 0.22, 0.22, 245),
+      q(0, 0.28, -0.38, 0.08, 0.08, 0.12, 236),
+      q(-0.22, 0.15, 0, 0.15, 0.06, 0.3, 245),    // asas
+      q(0.22, 0.15, 0, 0.15, 0.06, 0.3, 245),
+    ],
+  },
+  [MOB.LUVAR]: {
+    kind: MOB.LUVAR, name: 'Luvar', category: 'neutral',
+    health: 16, speed: 1.5, damage: 4, width: 0.7, height: 0.8, xpDrop: 3,
+    drops: [],
+    tameItem: ITEM.OSSO, provokedOnly: true, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.42, 0, 0.55, 0.5, 0.95, 246),
+      q(0, 0.6, -0.55, 0.4, 0.4, 0.4, 247),
+      q(0, 0.55, -0.8, 0.2, 0.16, 0.12, 248),     // focinho
+      q(-0.18, 0.85, -0.55, 0.1, 0.18, 0.06, 247),// orelhas
+      q(0.18, 0.85, -0.55, 0.1, 0.18, 0.06, 247),
+      q(-0.16, 0.2, -0.3, 0.12, 0.4, 0.12, 247),
+      q(0.16, 0.2, -0.3, 0.12, 0.4, 0.12, 247),
+      q(-0.16, 0.2, 0.3, 0.12, 0.4, 0.12, 247),
+      q(0.16, 0.2, 0.3, 0.12, 0.4, 0.12, 247),
+      q(0, 0.5, 0.55, 0.12, 0.12, 0.35, 247),     // rabo
+    ],
+  },
+  [MOB.GELURSO]: {
+    kind: MOB.GELURSO, name: 'Gelurso', category: 'neutral',
+    health: 30, speed: 1.1, damage: 6, width: 1.2, height: 1.4, xpDrop: 6,
+    drops: [{ item: 1407, min: 0, max: 2, chance: 0.6 }],
+    provokedOnly: true, burnsInSun: false, babyScale: 0.5, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.7, 0, 1.1, 0.8, 1.5, 249),
+      q(0, 1.05, -0.85, 0.6, 0.55, 0.5, 249),
+      q(0, 1.0, -1.12, 0.3, 0.2, 0.1, 250),
+      q(-0.35, 0.28, -0.5, 0.28, 0.55, 0.28, 250),
+      q(0.35, 0.28, -0.5, 0.28, 0.55, 0.28, 250),
+      q(-0.35, 0.28, 0.5, 0.28, 0.55, 0.28, 250),
+      q(0.35, 0.28, 0.5, 0.28, 0.55, 0.28, 250),
+      q(-0.35, 1.4, -0.85, 0.14, 0.16, 0.14, 250),
+      q(0.35, 1.4, -0.85, 0.14, 0.16, 0.14, 250),
+    ],
+  },
+  [MOB.ESQUALIDO]: {
+    kind: MOB.ESQUALIDO, name: 'Esquálido', category: 'hostile',
+    health: 20, speed: 1.05, damage: 3, width: 0.6, height: 1.8, xpDrop: 5,
+    drops: [{ item: ITEM.FIO, min: 0, max: 2, chance: 0.6 }],
+    burnsInSun: true, babyScale: 0.5, nightSpawn: true,
+    bodyParts: [
+      q(0, 1.1, 0, 0.5, 0.7, 0.28, 228),          // torso
+      q(0, 1.62, 0, 0.42, 0.42, 0.42, 229),       // cabeça
+      q(-0.33, 1.12, -0.15, 0.14, 0.6, 0.14, 228),// braços estendidos
+      q(0.33, 1.12, -0.15, 0.14, 0.6, 0.14, 228),
+      q(-0.13, 0.38, 0, 0.16, 0.75, 0.16, 230),
+      q(0.13, 0.38, 0, 0.16, 0.75, 0.16, 230),
+    ],
+  },
+  [MOB.OSSARCO]: {
+    kind: MOB.OSSARCO, name: 'Ossarco', category: 'hostile',
+    health: 16, speed: 1.15, damage: 3, width: 0.6, height: 1.8, xpDrop: 5,
+    drops: [{ item: ITEM.OSSO, min: 0, max: 2, chance: 1 }],
+    burnsInSun: true, shootsArrows: true, babyScale: 0.5, nightSpawn: true,
+    bodyParts: [
+      q(0, 1.1, 0, 0.45, 0.65, 0.24, 226),
+      q(0, 1.62, 0, 0.4, 0.4, 0.4, 227),
+      q(-0.32, 1.1, 0, 0.12, 0.6, 0.12, 226),
+      q(0.32, 1.1, 0, 0.12, 0.6, 0.12, 226),
+      q(-0.12, 0.38, 0, 0.14, 0.75, 0.14, 226),
+      q(0.12, 0.38, 0, 0.14, 0.75, 0.14, 226),
+    ],
+  },
+  [MOB.SURRAO]: {
+    kind: MOB.SURRAO, name: 'Surrão', category: 'hostile',
+    health: 16, speed: 1.2, damage: 0, width: 0.5, height: 1.2, xpDrop: 5,
+    drops: [{ item: ITEM.PO_TROVAO, min: 0, max: 2, chance: 1 }],
+    burnsInSun: false, explodes: true, explodesRadius: 3, babyScale: 0.5, nightSpawn: true,
+    bodyParts: [
+      q(0, 0.6, 0, 0.45, 1.0, 0.45, 251),         // corpo cilíndrico alto cinza
+      q(0, 1.25, 0, 0.5, 0.35, 0.5, 252),         // cabeça larga
+      q(-0.15, 0.12, 0, 0.12, 0.25, 0.12, 251),
+      q(0.15, 0.12, 0, 0.12, 0.25, 0.12, 251),
+      q(-0.15, 0.12, -0.2, 0.12, 0.25, 0.12, 251),
+      q(0.15, 0.12, -0.2, 0.12, 0.25, 0.12, 251),
+    ],
+  },
+  [MOB.TECENHO]: {
+    kind: MOB.TECENHO, name: 'Tecenho', category: 'hostile',
+    health: 14, speed: 1.4, damage: 2, width: 1.2, height: 0.7, xpDrop: 4,
+    drops: [{ item: ITEM.FIO, min: 1, max: 3, chance: 1 }],
+    burnsInSun: false, climbs: true, babyScale: 0.5, nightSpawn: true,
+    bodyParts: [
+      q(0, 0.45, 0, 1.0, 0.4, 0.9, 253),
+      q(0, 0.5, -0.55, 0.45, 0.35, 0.35, 254),
+      q(-0.55, 0.3, -0.3, 0.4, 0.08, 0.08, 253),  // pernas
+      q(0.55, 0.3, -0.3, 0.4, 0.08, 0.08, 253),
+      q(-0.55, 0.3, 0, 0.4, 0.08, 0.08, 253),
+      q(0.55, 0.3, 0, 0.4, 0.08, 0.08, 253),
+      q(-0.55, 0.3, 0.3, 0.4, 0.08, 0.08, 253),
+      q(0.55, 0.3, 0.3, 0.4, 0.08, 0.08, 253),
+    ],
+  },
+};
+
+export function mobDef(kind: MobKind): MobDef | undefined { return MOBS[kind]; }
