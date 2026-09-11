@@ -1,1 +1,0 @@
-{"root":["./src/ai.ts","./src/chunks.ts","./src/commands.ts","./src/config.ts","./src/db.ts","./src/entities.ts","./src/genworker.ts","./src/index.ts","./src/player.ts","./src/server.ts"],"version":"5.9.3"}

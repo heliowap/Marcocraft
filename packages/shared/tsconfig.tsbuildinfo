@@ -1,1 +1,0 @@
-{"root":["./src/biomes.ts","./src/blocks.ts","./src/constants.ts","./src/fluid.ts","./src/index.ts","./src/inventory.ts","./src/items.ts","./src/light.ts","./src/math.ts","./src/mobs.ts","./src/noise.ts","./src/physics.ts","./src/protocol.ts","./src/recipes.ts","./src/terrain.ts"],"version":"5.9.3"}
