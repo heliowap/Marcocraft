@@ -111,7 +111,7 @@ void main() {
 }`;
 
 export interface ChunkMeshes {
-  opaque: THREE.Mesh; cutout: THREE.Mesh; trans: THREE.Mesh; cross: THREE.Mesh;
+  opaque: THREE.Mesh | null; cutout: THREE.Mesh | null; trans: THREE.Mesh | null; cross: THREE.Mesh | null;
 }
 
 interface Particle {
@@ -273,8 +273,9 @@ export class Renderer {
   applyMesh(cx: number, cz: number, parts: Record<'opaque' | 'cutout' | 'trans' | 'cross', { pos: Float32Array; uv: Float32Array; col: Float32Array; light: Float32Array; ao: Float32Array; idx: Uint32Array }>): void {
     const k = chunkKey(cx, cz);
     const old = this.meshes.get(k);
-    if (old) for (const m of Object.values(old)) { this.scene.remove(m); m.geometry.dispose(); }
-    const mk = (g: { pos: Float32Array; uv: Float32Array; col: Float32Array; light: Float32Array; ao: Float32Array; idx: Uint32Array }, mat: THREE.Material): THREE.Mesh => {
+    if (old) for (const m of Object.values(old)) { if (!m) continue; this.scene.remove(m); m.geometry.dispose(); }
+    const mk = (g: { pos: Float32Array; uv: Float32Array; col: Float32Array; light: Float32Array; ao: Float32Array; idx: Uint32Array }, mat: THREE.Material): THREE.Mesh | null => {
+      if (g.pos.length === 0) return null; // parte vazia não vira draw call
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
       geo.setAttribute('auv', new THREE.BufferAttribute(g.uv, 2));
@@ -292,16 +293,16 @@ export class Renderer {
       trans: mk(parts.trans, this.matTrans),
       cross: mk(parts.cross, this.matCross),
     };
-    cm.trans.renderOrder = 10;
+    if (cm.trans) cm.trans.renderOrder = 10;
     this.meshes.set(k, cm);
-    for (const m of Object.values(cm)) this.scene.add(m);
+    for (const m of Object.values(cm)) if (m) this.scene.add(m);
   }
 
   removeMesh(cx: number, cz: number): void {
     const k = chunkKey(cx, cz);
     const m = this.meshes.get(k);
     if (m) {
-      for (const mm of Object.values(m)) { this.scene.remove(mm); mm.geometry.dispose(); }
+      for (const mm of Object.values(m)) { if (!mm) continue; this.scene.remove(mm); mm.geometry.dispose(); }
       this.meshes.delete(k);
     }
   }
@@ -360,6 +361,8 @@ export class Renderer {
     }
   }
 
+  private _sunDir = new THREE.Vector3();
+
   updateParticles(dt: number, camX: number, camZ: number, weather: number): void {
     // chuva ao redor da câmera
     if (weather === 1 && this.particles.length < 1500) {
@@ -374,21 +377,24 @@ export class Renderer {
     const pos = this.particleGeo.getAttribute('position') as THREE.BufferAttribute;
     const col = this.particleGeo.getAttribute('color') as THREE.BufferAttribute;
     let n = 0;
-    for (let i = this.particles.length - 1; i >= 0; i--) {
-      const p = this.particles[i];
+    const arr = this.particles;
+    for (let i = 0; i < arr.length; i++) {
+      const p = arr[i];
       p.life += dt;
-      if (p.life >= p.maxLife) { this.particles.splice(i, 1); continue; }
+      if (p.life >= p.maxLife) continue; // compacta por swap — sem splice
       p.vy -= p.gravity * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      arr[n] = p;
       if (n < 2048) {
         pos.setXYZ(n, p.x, p.y, p.z);
         const fade = 1 - p.life / p.maxLife;
         col.setXYZ(n, p.r * fade, p.g * fade, p.b * fade);
-        n++;
       }
+      n++;
     }
+    arr.length = n;
     pos.needsUpdate = true; col.needsUpdate = true;
-    this.particleGeo.setDrawRange(0, n);
+    this.particleGeo.setDrawRange(0, Math.min(n, 2048));
   }
 
   /** Atualiza céu/luz do dia/clima. sunPitch 0=horizonte leste. */
@@ -397,23 +403,23 @@ export class Renderer {
     this.day = day;
     const sa = sunAngle(worldTicks);
     // sol nasce no Leste (+X), se põe no Oeste (-X): direção do sol
-    const sunDir = new THREE.Vector3(Math.cos(sa), Math.sin(sa), 0).normalize();
+    const sunDir = this._sunDir.set(Math.cos(sa), Math.sin(sa), 0).normalize();
     const skyMat = this.skyDome.material as THREE.ShaderMaterial;
     const dark = weather > 0 ? 0.55 : 1;
+    const nowS = performance.now() / 1000;
     skyMat.uniforms.uDay.value = day * dark;
     skyMat.uniforms.uSunDir.value = sunDir;
-    skyMat.uniforms.uTime.value = performance.now() / 1000;
+    skyMat.uniforms.uTime.value = nowS;
     this.skyDome.position.copy(camPos);
 
-    const fogBase = new THREE.Color().setHSL(0.58, 0.5, lerp(0.06, 0.75, day) * dark);
-    this.fogColor.copy(fogBase);
+    this.fogColor.setHSL(0.58, 0.5, lerp(0.06, 0.75, day) * dark);
     for (const m of [this.matOpaque, this.matCutout, this.matTrans, this.matCross]) {
-      m.uniforms.uFogColor.value.copy(fogBase);
+      m.uniforms.uFogColor.value.copy(this.fogColor);
       m.uniforms.uDay.value = day;
-      m.uniforms.uTime.value = performance.now() / 1000;
+      m.uniforms.uTime.value = nowS;
       m.uniforms.uCamPos.value.copy(camPos);
     }
-    this.cloudMesh.position.x = camPos.x + (performance.now() / 1000 * 1.5) % 2400;
+    this.cloudMesh.position.x = camPos.x + (nowS * 1.5) % 2400;
     this.cloudMesh.position.z = camPos.z;
     (this.cloudMesh.material as THREE.MeshBasicMaterial).opacity = weather > 0 ? 0.3 : 0.55;
   }

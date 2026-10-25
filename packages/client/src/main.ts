@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   B, blockDef, itemDef, isEmpty, Stack, REACH_DISTANCE,
-  MOB,
+  MOB, BIOME,
 } from '@blocaria/shared';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
 import { ClientWorld, bioColorList, chunkKey } from './world.js';
@@ -29,16 +29,26 @@ const audio = new Audio();
 const WORKERS = Math.min(4, navigator.hardwareConcurrency || 2);
 const workers: Worker[] = [];
 const workerBusy: boolean[] = [];
-const pendingMesh = new Map<number, Job>();
+const workerT0: number[] = [];
+const meshSeq = new Map<number, number>();
+let meshSeqCounter = 0;
+const perf = {
+  frames: 0, frameMsSum: 0, frameMsMax: 0,
+  meshJobs: 0, meshMsSum: 0, meshMsMax: 0, meshStaleDropped: 0,
+};
 for (let i = 0; i < WORKERS; i++) {
   const w = new Worker(new URL('./meshworker.ts', import.meta.url), { type: 'module' });
-  workers.push(w); workerBusy.push(false);
+  workers.push(w); workerBusy.push(false); workerT0.push(0);
   w.onmessage = (ev) => {
     workerBusy[i] = false;
-    const { cx, cz, opaque, cutout, trans, cross } = ev.data;
-    renderer.applyMesh(cx, cz, { opaque, cutout, trans, cross });
+    const meshMs = performance.now() - workerT0[i];
+    perf.meshJobs++; perf.meshMsSum += meshMs; if (meshMs > perf.meshMsMax) perf.meshMsMax = meshMs;
+    const { cx, cz, seq, opaque, cutout, trans, cross } = ev.data;
     const c = world.get(cx, cz);
-    if (c && c.meshDirty) { c.meshDirty = false; } // nova dirty já fica na fila via remesh
+    if (!c) { perf.meshStaleDropped++; return; } // chunk descarregado enquanto meshed
+    if (seq !== meshSeq.get(chunkKey(cx, cz))) { perf.meshStaleDropped++; return; } // job mais novo já postado
+    renderer.applyMesh(cx, cz, { opaque, cutout, trans, cross });
+    c.meshDirty = false;
   };
 }
 
@@ -49,13 +59,20 @@ function scheduleMesh(cx: number, cz: number): void {
     if (!workerBusy[i]) {
       const padded = world.buildPadded(cx, cz);
       if (!padded) return;
+      const seq = ++meshSeqCounter;
+      meshSeq.set(chunkKey(cx, cz), seq);
+      c.meshDirty = false;
       workerBusy[i] = true;
-      workers[i].postMessage({ cx, cz, ...padded, bioCols: bioColorList() } as Job, [
+      workerT0[i] = performance.now();
+      workers[i].postMessage({ cx, cz, seq, ...padded, bioCols: bioColorList() } as Job, [
         padded.blocks.buffer, padded.sky.buffer, padded.blk.buffer, padded.biomes.buffer,
       ]);
       return;
     }
   }
+  // nenhum worker livre: recoloca na fila se ainda não estiver lá
+  const k = chunkKey(cx, cz);
+  if (!world.remeshQueue.includes(k)) world.remeshQueue.push(k);
 }
 
 // ---- estado do jogo --------------------------------------------------------
@@ -365,12 +382,12 @@ function handleInteraction(dt: number): void {
 }
 
 function faceOf(hit: { nx: number; ny: number; nz: number }): number {
-  // +y=0, -y=1, +x=2, -x=3, +z=4, -z=5
-  if (hit.ny === 1) return 0;
-  if (hit.ny === -1) return 1;
-  if (hit.nx === 1) return 2;
-  if (hit.nx === -1) return 3;
-  if (hit.nz === 1) return 4;
+  // ordem do protocolo (mesma do servidor): -y=0, +y=1, -z=2, +z=3, -x=4, +x=5
+  if (hit.ny === -1) return 0;
+  if (hit.ny === 1) return 1;
+  if (hit.nz === -1) return 2;
+  if (hit.nz === 1) return 3;
+  if (hit.nx === -1) return 4;
   return 5;
 }
 
@@ -464,10 +481,9 @@ function applySettings(): void {
 
 // ---- loop principal -----------------------------------------------------------
 
-let pendingChunks: number[] = [];
-
 function frame(t: number): void {
   requestAnimationFrame(frame);
+  const frameT0 = performance.now();
   const dt = Math.min(0.1, (t - lastFrame) / 1000);
   lastFrame = t;
   fps = fps * 0.95 + (1 / Math.max(0.001, dt)) * 0.05;
@@ -571,8 +587,15 @@ function frame(t: number): void {
   ui.updateCompass(player.yaw);
   ui.updateStats(player.health, player.hunger, player.saturation, player.xp, player.level, player.oxygen, armorTotal());
   if (performance.now() - ui.itemNameTimer > 2000) ui.els.itemname.textContent = '';
-  ui.setWaterFog(player.submerged() === 'water');
+  const submerged = player.submerged();
+  ui.setWaterFog(submerged === 'water');
+  ui.setLavaFog(submerged === 'lava');
   ui.els.crosshair.style.display = player.camMode === 0 && !ui.hudHidden ? '' : 'none';
+
+  // clima efetivo: chuva vira neve em biomas frios (servidor só manda chuva/seco)
+  const biomeHere = world.biomeAt(Math.floor(player.body.x), Math.floor(player.body.z));
+  const snowing = weather === 1 && (biomeHere === BIOME.TUNDRA || (biomeHere === BIOME.MONTANHA && player.body.y > 110));
+  const effWeather = snowing ? 2 : weather;
 
   // debug F3
   if (ui.debug) {
@@ -585,16 +608,22 @@ function frame(t: number): void {
       `Bioma: ${biome}\n` +
       `Azimute: ${player.azimuth().toFixed(0)}° (${azimuthCardinal(player.azimuth())}) pitch ${(player.pitch * 57.3).toFixed(0)}°\n` +
       `Luz: céu ${world.skyAt(Math.floor(b.x), Math.floor(player.eyeY), Math.floor(b.z))} bloco ${world.blkAt(Math.floor(b.x), Math.floor(player.eyeY), Math.floor(b.z))}\n` +
-      `Hora: ${timeTicks} (${Math.floor(timeTicks / 1000 / 60)}min)  Clima: ${['limpo', 'chuva', 'neve'][weather]}\n` +
+      `Hora: ${timeTicks} (${Math.floor(timeTicks / 1000 / 60)}min)  Clima: ${['limpo', 'chuva', 'neve'][effWeather]}\n` +
       `Entidades: ${entities.size}  Chunks: ${world.chunks.size}  Ping: ${net.ping}ms\n` +
       `Modo: ${['sobrevivência', 'criativo', 'espectador'][player.gamemode]}`;
   }
 
   // mundo visual
-  renderer.updateSky(timeTicks, renderer.camera.position, weather);
+  renderer.updateSky(timeTicks, renderer.camera.position, effWeather);
   timeTicks += dt * 20; // avanço local entre syncs de WORLD_STATE
-  renderer.updateParticles(dt, cx2, cz2, weather);
+  renderer.updateParticles(dt, cx2, cz2, effWeather);
   audio.setListener(cx2, cy2, cz2, player.yaw);
+
+  // som ambiente de chuva (somente quando chove no jogador, não submerso)
+  if (weather === 1 && !submerged) {
+    rainTimer += dt;
+    if (rainTimer > 0.45) { rainTimer = 0; audio.play('rain', undefined, undefined, undefined, 0.35); }
+  } else rainTimer = 0;
 
   // passos
   if (player.body.onGround && Math.hypot(player.body.vx, player.body.vz) > 2 && stepTimer <= 0) {
@@ -607,10 +636,13 @@ function frame(t: number): void {
 
   renderer.render();
   input.endFrame();
+  const frameMs = performance.now() - frameT0;
+  perf.frames++; perf.frameMsSum += frameMs; if (frameMs > perf.frameMsMax) perf.frameMsMax = frameMs;
 }
 
 let lastSpace = 0;
 let stepTimer = 0;
+let rainTimer = 0;
 
 const BIOME_NAMES: Record<number, string> = { 0: 'Planície', 1: 'Floresta', 2: 'Deserto', 3: 'Tundra', 4: 'Montanha', 5: 'Pântano', 6: 'Oceano', 7: 'Praia' };
 function azimuthCardinal(deg: number): string {
@@ -636,6 +668,13 @@ canvas.addEventListener('click', () => {
 
 net = new NetClient(makeHandlers() as never);
 ui = new UI(net);
+// probe de teste/perf — sem efeito em gameplay
+(window as unknown as { __blocaria: unknown }).__blocaria = {
+  world, renderer, entities, settings, perf, input,
+  get net() { return net; }, get player() { return player; }, get ui() { return ui; },
+  get playing() { return playing; }, get fps() { return fps; },
+  get timeTicks() { return timeTicks; }, get weather() { return weather; },
+};
 ui.showMainMenu((host, port, name) => {
   net = new NetClient(makeHandlers() as never);
   player = new ClientPlayer(world, net, input);

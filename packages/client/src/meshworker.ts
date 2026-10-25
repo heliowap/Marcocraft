@@ -10,6 +10,7 @@ const CHUNK = 16;
 
 export interface Job {
   cx: number; cz: number;
+  seq?: number;
   blocks: Uint16Array;
   sky: Uint8Array;
   blk: Uint8Array;
@@ -124,83 +125,110 @@ export function runMesh(j: Job): {
     return [1, 1, 1];
   };
 
-  // Greedy por face: varre o eixo s; máscara 16x16 (u,v); célula = chave de mesclagem
+  // ocupação por fatia + y min/max — pula fatias vazias (a maioria dos 256 níveis é ar)
+  const DIMS = [CHUNK, PH, CHUNK] as const;
+  const occ = [new Uint8Array(CHUNK), new Uint8Array(PH), new Uint8Array(CHUNK)];
+  let minY = PH, maxY = -1;
+  for (let y = 0; y < PH; y++) {
+    for (let z = 0; z < CHUNK; z++) {
+      const row = idx(1, y, z + 1);
+      for (let x = 0; x < CHUNK; x++) {
+        if (blocks[row + x] !== B.AIR) {
+          occ[0][x] = 1; occ[1][y] = 1; occ[2][z] = 1;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+  }
+
+  // chave numérica de mesclagem: id(13b)|lS|lB|aoPack(8b)|tintClasse(2b) — bioma vai em `aux`
+  const tintClass = (id: number): number => {
+    if (id === B.GRASS || id === B.SNOWY_GRASS || id === B.TALLGRASS || id === B.FLOR_VIOLETA || id === B.FLOR_SOL || id === B.FLOR_LUA) return 1;
+    if (id === B.LEAVES_TRAU || id === B.LEAVES_PINHO || id === B.LEAVES_SALIX) return 2;
+    return 0;
+  };
+  const localOf = (axis: number, a1: number, a2: number, s: number, u: number, v: number, out: number[]): void => {
+    out[axis] = s; out[a1] = u; out[a2] = v;
+  };
+
+  // Greedy por face: varre o eixo s; máscara uN×vN
   for (const { a: axis, d } of FACES) {
     const a1 = axis === 0 ? 1 : 0; // u axis
     const a2 = axis === 0 ? 2 : (axis === 1 ? 2 : 1); // v axis
-    for (let s = 0; s < PH; s++) {
-      if (axis === 1 && s >= PH) break;
-      if (axis !== 1 && s >= CHUNK) break;
-      const mask: (string | null)[] = new Array(CHUNK * CHUNK);
-      const meta: Array<{ id: number; lS: number; lB: number; ao: number[]; wx: number; wy: number; wz: number } | null> = new Array(CHUNK * CHUNK);
-      for (let u = 0; u < CHUNK; u++) {
-        for (let v = 0; v < CHUNK; v++) {
-          // posição do bloco no mundo-local (0..15); padded = +1
-          const p = [0, 0, 0];
-          p[axis] = s;
-          p[a1] = u;
-          p[a2] = v;
+    const sN = DIMS[axis], uN = DIMS[a1], vN = DIMS[a2];
+    const mask = new Int32Array(uN * vN);
+    const aux = new Uint8Array(uN * vN);
+    const used = new Int32Array(uN * vN);
+    const occs = occ[axis];
+    const p = [0, 0, 0];
+    let stamp = 0;
+    for (let s = 0; s < sN; s++) {
+      if (!occs[s]) continue;
+      stamp++;
+      mask.fill(-1);
+      for (let v = 0; v < vN; v++) {
+        for (let u = 0; u < uN; u++) {
+          localOf(axis, a1, a2, s, u, v, p);
           const bx = p[0] + 1, by = p[1], bz = p[2] + 1;
           const id = getB(bx, by, bz);
-          const mi = v * CHUNK + u;
+          const mi = v * uN + u;
           if (id === B.AIR) continue;
           const def = blockDef(id);
           if (def.render !== 'cube' && !(def.render === 'cutout' && isOpaque(id))) continue;
           if (def.fluid) continue;
-          // vizinho na direção da face
-          const np = p.slice();
-          np[axis] += d;
-          const nid = getB(np[0] + 1, np[1], np[2] + 1);
+          const nx = bx + (axis === 0 ? d : 0), ny = by + (axis === 1 ? d : 0), nz = bz + (axis === 2 ? d : 0);
+          const nid = getB(nx, ny, nz);
           const ndef = blockDef(nid);
           if (isOpaque(nid)) continue;
           if (ndef.render === 'translucent' && nid === id) continue;
           if (ndef.render === 'cutout' && def.render === 'cutout' && nid === id) continue;
-          const lS = getSky(np[0] + 1, np[1], np[2] + 1);
-          const lB = getBlk(np[0] + 1, np[1], np[2] + 1);
-          const ao = aoFor(axis, d, getB, np[0] + 1, np[1], np[2] + 1);
-          const tint = def.render === 'cutout' ? tintFor(id, np[0], np[2]) : tintFor(id, p[0], p[2]);
-          mask[mi] = `${id}|${axis}|${lS}|${lB}|${ao.join(',')}|${tint.join(',')}`;
-          meta[mi] = { id, lS, lB, ao, wx: p[0], wy: p[1], wz: p[2] };
+          const lS = getSky(nx, ny, nz), lB = getBlk(nx, ny, nz);
+          const ao = aoFor(axis, d, getB, nx, ny, nz);
+          const aoPack = ao[0] | (ao[1] << 2) | (ao[2] << 4) | (ao[3] << 6);
+          const tc = tintClass(id);
+          mask[mi] = (id << 18) | (lS << 14) | (lB << 10) | (aoPack << 2) | tc;
+          aux[mi] = (biomes[bidx(bx, bz)] << 2) | tc;
         }
       }
       // greedy merge
-      const used = new Array(CHUNK * CHUNK).fill(false);
-      for (let v = 0; v < CHUNK; v++) {
-        for (let u = 0; u < CHUNK; u++) {
-          const mi = v * CHUNK + u;
-          if (!mask[mi] || used[mi]) continue;
+      for (let v = 0; v < vN; v++) {
+        for (let u = 0; u < uN; u++) {
+          const mi = v * uN + u;
+          const key = mask[mi];
+          if (key < 0 || used[mi] === stamp) continue;
+          const ax2 = aux[mi];
           let w = 1, h = 1;
-          while (u + w < CHUNK && !used[v * CHUNK + u + w] && mask[v * CHUNK + u + w] === mask[mi]) w++;
-          outer: while (v + h < CHUNK) {
+          while (u + w < uN && used[v * uN + u + w] !== stamp && mask[v * uN + u + w] === key && aux[v * uN + u + w] === ax2) w++;
+          outer: while (v + h < vN) {
             for (let k = 0; k < w; k++) {
-              if (used[(v + h) * CHUNK + u + k] || mask[(v + h) * CHUNK + u + k] !== mask[mi]) break outer;
+              const j = (v + h) * uN + u + k;
+              if (used[j] === stamp || mask[j] !== key || aux[j] !== ax2) break outer;
             }
             h++;
           }
-          for (let dv = 0; dv < h; dv++) for (let du = 0; du < w; du++) used[(v + dv) * CHUNK + u + du] = true;
-          const m = meta[mi]!;
-          const def = blockDef(m.id);
-          const g = def.render === 'cutout' ? cutout : opaque;
-          const bp = [0, 0, 0];
-          bp[axis] = s;
-          bp[a1] = u;
-          bp[a2] = v;
-          // faceVerts: w = extensão no eixo a1, h = extensão no eixo a2
-          const quad2 = faceVerts(axis, d, bp[0], bp[1], bp[2], w, h);
-          const t = tileOf(m.id, axis, d);
+          for (let dv = 0; dv < h; dv++) for (let du = 0; du < w; du++) used[(v + dv) * uN + u + du] = stamp;
+          const id = key >>> 18;
+          const lS = (key >>> 14) & 15, lB = (key >>> 10) & 15;
+          const aoPack = (key >>> 2) & 255;
+          const mAo = [aoPack & 3, (aoPack >>> 2) & 3, (aoPack >>> 4) & 3, (aoPack >>> 6) & 3];
+          const g = blockDef(id).render === 'cutout' ? cutout : opaque;
+          localOf(axis, a1, a2, s, u, v, p);
+          const quad2 = faceVerts(axis, d, p[0], p[1], p[2], w, h);
+          const t = tileOf(id, axis, d);
           const [u0, v0t, u1, v1t] = tileUVs(t);
-          const tint = tintFor(m.id, bp[0], bp[2]);
-          const lt: [number, number][] = [[m.lS, m.lB], [m.lS, m.lB], [m.lS, m.lB], [m.lS, m.lB]];
+          const tint = tintFor(id, p[0] + 1, p[2] + 1);
+          const lt: [number, number][] = [[lS, lB], [lS, lB], [lS, lB], [lS, lB]];
           quad(g, quad2,
             [[u0, v0t], [u1, v0t], [u1, v1t], [u0, v1t]],
-            tint, lt, m.ao);
+            tint, lt, mAo);
         }
       }
     }
   }
 
   // ---- cross / crop / door / fluid / translucent cubos (não-greedy) --------
-  for (let y = 0; y < PH; y++) {
+  for (let y = minY; y <= maxY; y++) {
     for (let z = 0; z < CHUNK; z++) {
       for (let x = 0; x < CHUNK; x++) {
         const px = x + 1, pz = z + 1;
@@ -304,7 +332,7 @@ if (isWorker) self.onmessage = (ev: MessageEvent<Job>) => {
     light: new Float32Array(g.light), ao: new Float32Array(g.ao), idx: new Uint32Array(g.idx),
   });
   const out = {
-    cx: j.cx, cz: j.cz,
+    cx: j.cx, cz: j.cz, seq: j.seq,
     opaque: pack(r.opaque), cutout: pack(r.cutout), trans: pack(r.trans), cross: pack(r.cross),
   };
   const transfers: Transferable[] = [];

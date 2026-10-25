@@ -179,16 +179,17 @@ export class UI {
     const az = yawToAzimuth(yaw);
     const w = this.els.compass.clientWidth;
     const pxPerDeg = w / 90; // 90° visíveis
-    for (const m of this.compassMarks) {
-      let d = Number(m.dataset.deg) - az;
-      while (d > 540) d -= 720;
-      while (d < -540) d += 720;
-      const px = w / 2 + d * pxPerDeg;
-      m.style.left = px + 'px';
-      m.style.display = px > -20 && px < w + 20 ? 'block' : 'none';
+    if (w !== this._compassW) {
+      // posições estáticas por grau; a faixa inteira é transladada por frame
+      this._compassW = w;
+      for (const m of this.compassMarks) m.style.left = `${Number(m.dataset.deg) * pxPerDeg}px`;
     }
-    this.els.azim.textContent = `${Math.round(az)}° ${azimuthToCardinal(az)}`;
+    this.els.compassInner.style.transform = `translateX(${w / 2 - az * pxPerDeg}px)`;
+    const azTxt = `${Math.round(az)}° ${azimuthToCardinal(az)}`;
+    if (azTxt !== this._azTxt) { this._azTxt = azTxt; this.els.azim.textContent = azTxt; }
   }
+  private _compassW = -1;
+  private _azTxt = '';
 
   renderHotbar(): void {
     const hb = this.els.hotbar;
@@ -248,33 +249,48 @@ export class UI {
     return d;
   }
 
+  private _stats = { hp: -1, food: -1, sat: -1, xp: -1, lvl: -1, oxy: -1, armor: -1 };
+
   updateStats(hp: number, food: number, sat: number, xp: number, lvl: number, oxy: number, armor: number): void {
-    const h = this.els.hearts;
-    h.innerHTML = '';
-    for (let i = 0; i < 10; i++) {
-      const s = document.createElement('span');
-      s.textContent = hp >= (i + 1) * 2 ? '♥' : hp > i * 2 ? '♡' : '🖤';
-      s.style.color = hp > i * 2 ? '#e33' : '#555';
-      h.appendChild(s);
+    const c = this._stats;
+    if (c.hp !== hp) {
+      c.hp = hp;
+      const h = this.els.hearts;
+      h.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement('span');
+        s.textContent = hp >= (i + 1) * 2 ? '♥' : hp > i * 2 ? '♡' : '🖤';
+        s.style.color = hp > i * 2 ? '#e33' : '#555';
+        h.appendChild(s);
+      }
     }
-    const f = this.els.foods;
-    f.innerHTML = '';
-    for (let i = 0; i < 10; i++) {
-      const s = document.createElement('span');
-      s.textContent = '◆';
-      s.style.color = food > i * 2 ? '#d93' : '#555';
-      f.appendChild(s);
+    if (c.food !== food) {
+      c.food = food;
+      const f = this.els.foods;
+      f.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement('span');
+        s.textContent = '◆';
+        s.style.color = food > i * 2 ? '#d93' : '#555';
+        f.appendChild(s);
+      }
     }
-    this.els.armorbar.innerHTML = armor > 0 ? `<span style="color:#9ad">${'▣'.repeat(Math.ceil(armor / 2))} ${armor}</span>` : '';
-    this.els.xpfill.style.width = `${Math.min(100, xp % 100)}%`;
-    this.els.xplvl.textContent = lvl > 0 ? String(lvl) : '';
-    const o = this.els.oxy;
-    o.innerHTML = '';
-    if (oxy < 20) for (let i = 0; i < 10; i++) {
-      const b = document.createElement('span');
-      b.textContent = '●';
-      b.style.color = oxy > i * 2 ? '#7df' : '#345';
-      o.appendChild(b);
+    if (c.armor !== armor) {
+      c.armor = armor;
+      this.els.armorbar.innerHTML = armor > 0 ? `<span style="color:#9ad">${'▣'.repeat(Math.ceil(armor / 2))} ${armor}</span>` : '';
+    }
+    if (c.xp !== xp) { c.xp = xp; this.els.xpfill.style.width = `${Math.min(100, xp % 100)}%`; }
+    if (c.lvl !== lvl) { c.lvl = lvl; this.els.xplvl.textContent = lvl > 0 ? String(lvl) : ''; }
+    if (c.oxy !== oxy) {
+      c.oxy = oxy;
+      const o = this.els.oxy;
+      o.innerHTML = '';
+      if (oxy < 20) for (let i = 0; i < 10; i++) {
+        const b = document.createElement('span');
+        b.textContent = '●';
+        b.style.color = oxy > i * 2 ? '#7df' : '#345';
+        o.appendChild(b);
+      }
     }
   }
 
@@ -599,6 +615,10 @@ export class UI {
 
   setWaterFog(on: boolean): void {
     this.els.waterfog.style.background = on ? 'rgba(20,40,160,0.35)' : 'rgba(0,0,0,0)';
+  }
+
+  setLavaFog(on: boolean): void {
+    if (on) this.els.waterfog.style.background = 'rgba(200,60,0,0.45)';
   }
 
   renderMap(world: { getBlock: (x: number, y: number, z: number) => number; biomeAt: (x: number, z: number) => number }, px: number, pz: number): void {
