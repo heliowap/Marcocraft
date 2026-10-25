@@ -116,6 +116,21 @@ describe('física AABB', () => {
     expect(isCollidable(B.STONE)).toBe(true);
     expect(isCollidable(B.AIR)).toBe(false);
   });
+  it('sneak não cai da borda andando em +x (regressão eixo-X)', () => {
+    // chão até x<=10; a partir de x=11 é queda
+    const get = (x: number, y: number, z: number) => (y < 60 && x < 11 ? B.STONE : B.AIR);
+    const b = body(10.5, 60, 8.5);
+    stepBody(get, b, 1 / 20, 0, 0, false, false); // assenta
+    expect(b.onGround).toBe(true);
+    for (let i = 0; i < 100; i++) stepBody(get, b, 1 / 20, 4, 0, false, true);
+    expect(b.x).toBeLessThan(11); // edge-guard segurou
+    expect(b.y).toBeCloseTo(60, 1); // não caiu
+    // controle: sem sneak, cai normalmente
+    const b2 = body(10.5, 60, 8.5);
+    stepBody(get, b2, 1 / 20, 0, 0, false, false);
+    for (let i = 0; i < 100; i++) stepBody(get, b2, 1 / 20, 4, 0, false, false);
+    expect(b2.x).toBeGreaterThan(11);
+  });
 });
 
 // ---- greedy meshing ----------------------------------------------------------
@@ -157,5 +172,13 @@ describe('greedy meshing', () => {
     const quads = m.opaque.count / 4;
     const exposed = 16 * 16 + 4 * 16 * 51; // topo + laterais, face-a-face
     expect(quads).toBeLessThan(exposed / 4);
+  });
+  it('faces laterais existem acima de y=16 (regressão máscara)', () => {
+    // cubo isolado em y=100 deve gerar as 6 faces (antes: laterais sumiam acima de y=15)
+    const j = meshJob(B.AIR, 0);
+    const y = 100, x = 8, z = 8;
+    j.blocks[(y * PW + (z + 1)) * PW + (x + 1)] = B.STONE;
+    const m = runMesh(j);
+    expect(m.opaque.count / 4).toBe(6);
   });
 });

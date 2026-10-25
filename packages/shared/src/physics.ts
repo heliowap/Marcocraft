@@ -159,17 +159,13 @@ function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z
     box = a();
   }
 
-  // Edge-guard do sneak: se ia cair da borda e está no chão, volta
+  // Edge-guard do sneak: se ia cair da borda e está no chão, volta.
+  // Amostra o chão sob a posição candidata (b.x/b.z já incluem o passo).
   if (sneak && wasOnGround && !blocked) {
-    const nx = b.x, nz = b.z;
-    b.x = prev; if (axis === 'z') b.x = nx;
-    // checar se ainda tem chão sob a nova posição
-    const foot = get(Math.floor(axis === 'x' ? b.x : nx), Math.floor(b.y - 0.4), Math.floor(axis === 'z' ? b.z : nz));
-    if (!isCollidable(foot) && !isCollidable(get(Math.floor(axis === 'x' ? b.x : nx), Math.floor(b.y - 1.4), Math.floor(axis === 'z' ? b.z : nz)))) {
-      if (axis === 'x') b.x = prev; else b.z = prev;
-      if (axis === 'x') b.vx = 0; else b.vz = 0;
-    } else {
-      if (axis === 'x') b.x = nx; else b.z = nz;
+    const fy0 = Math.floor(b.y - 0.4), fy1 = Math.floor(b.y - 1.4);
+    if (!isCollidable(get(Math.floor(b.x), fy0, Math.floor(b.z)))
+      && !isCollidable(get(Math.floor(b.x), fy1, Math.floor(b.z)))) {
+      if (axis === 'x') { b.x = prev; b.vx = 0; } else { b.z = prev; b.vz = 0; }
     }
   }
 

@@ -4,3 +4,6 @@ packages/server/world/
 *.log
 .DS_Store
 *.tsbuildinfo
+test-results/
+tests/e2e-web/.artifacts/
+server.pid

@@ -54,12 +54,14 @@ export function fluidTick(get: GetBlock, set: SetBlock, x: number, y: number, z:
     return d.replaceable === true && !d.fluid;
   };
 
-  // fonte infinita de água: se nível>0 e tem fonte ao lado/acima e outra fonte ao lado, vira fonte
+  // fonte infinita de água: célula de fluxo com 2+ fontes vizinhas e algo acima vira fonte
   if (!isLava && level > 0 && level <= 6) {
     let sources = 0;
     for (const [dx, dz] of DIRS4) if (get(x + dx, y, z + dz) === B.WATER_0) sources++;
     if (sources >= 2 && get(x, y + 1, z) !== B.AIR) {
-      // infinita: promove a fonte
+      set(x, y, z, B.WATER_0);
+      changed.push([x, y, z]);
+      return changed;
     }
   }
 
