@@ -20,3 +20,5 @@ ts	phase	decision	why	evidence	result
 2026-10-25T16:05:00Z	N5	bug de fronteira: floor(px/8)+1e6 com px<0 caia <1e6 e isNetherX falhava (nether de 2o nivel) — clamp Math.max(NETHER_X,...) + scan nao cruza dimensao	repro real: jogador oscilava entre bolsões	teste verde: x=1000004 ida, x=37 volta	aplicado
 2026-10-25T16:05:00Z	N6	getSync nao inseria chunk no map quando genBusy/pending — getBlock lia AIR ad eternum	linha faltava map.set	teste verde	aplicado
 2026-10-25T16:05:00Z	N7	teste: chat() auto-pacia (servidor limita 4msgs/4s — 5o comando era dropado em silencio)	rate-limit real do servidor	diagnosticado via chatlog	aplicado
+2026-10-25T17:30:00Z	N8	spawn: primeiro bloco NAO-AR do ceu (era !isCollidable -> atravessava agua e pousava em caverna sob lago); aneis r<=32 com getSync por coluna	jogador nascia dentro de caverna submersa = "jogo imprestavel"	screenshot real: superficie, colina, ceu; scan offline achou terra seca em r=16	aplicado
+2026-10-25T17:30:00Z	N9	teste W: direcao livre via -cos(yaw) (formula real) + pulos para degraus	sinal dz invertido; degrau de 1 bloco travava	playwright 8/8 verde	aplicado

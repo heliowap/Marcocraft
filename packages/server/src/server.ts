@@ -58,17 +58,17 @@ export class GameServer {
     this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
     this.ents = new EntityManager(this.world, this);
 
-    // spawn: acha terreno sólido que não esteja submerso (procura colunas próximas)
-    this.world.getSync(0, 0);
+    // spawn: primeiro bloco NÃO-AR do céu — superfície real, nunca sob lago/caverna;
+    // anéis bounded com getSync por coluna (oceano ao redor do spawn exige r>10)
     let sx = 8, sz = 8, sy = 80;
-    outer: for (let r = 0; r <= 6; r++) {
+    outer: for (let r = 0; r <= 32; r++) {
       for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
         const tx = 8 + dx, tz = 8 + dz;
+        this.world.getSync(Math.floor(tx / 16), Math.floor(tz / 16));
         let ty = 250;
-        while (ty > 1 && !isCollidable(this.world.getBlock(tx, ty - 1, tz))) ty--;
-        const above = this.world.getBlock(tx, ty, tz);
+        while (ty > 1 && this.world.getBlock(tx, ty - 1, tz) === B.AIR) ty--;
         const below = this.world.getBlock(tx, ty - 1, tz);
-        if (ty > 1 && !blockDef(above).fluid && !blockDef(below).fluid && isCollidable(below)) {
+        if (ty > 1 && !blockDef(below).fluid && isCollidable(below)) {
           sx = tx; sz = tz; sy = ty;
           break outer;
         }

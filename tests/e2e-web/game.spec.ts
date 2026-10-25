@@ -54,9 +54,20 @@ test.describe('Blocária e2e (browser real)', () => {
   test('anda pra frente com W', async ({ page }) => {
     await join(page);
     await meshesSettled(page);
+    // escolhe uma direção com ar à frente (spawn pode ficar de cara pra uma colina)
+    await page.evaluate(() => {
+      const b = (window as any).__blocaria;
+      const yaws = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+      for (const yaw of yaws) {
+        const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
+        const fx = Math.floor(b.player.body.x + dx * 2), fz = Math.floor(b.player.body.z + dz * 2), fy = Math.floor(b.player.body.y);
+        if (b.world.getBlock(fx, fy, fz) === 0 && b.world.getBlock(fx, fy + 1, fz) === 0) { b.player.yaw = yaw; return; }
+      }
+    });
     const p0 = await page.evaluate(() => { const b = (window as any).__blocaria.player.body; return { x: b.x, z: b.z }; });
     await page.keyboard.down('w');
-    await page.waitForTimeout(900);
+    // terreno real tem degraus de 1 bloco — anda pulando como um jogador
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(300); }
     await page.keyboard.up('w');
     const p1 = await page.evaluate(() => { const b = (window as any).__blocaria.player.body; return { x: b.x, z: b.z }; });
     const d = Math.hypot(p1.x - p0.x, p1.z - p0.z);
