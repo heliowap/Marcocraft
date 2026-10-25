@@ -1,0 +1,12 @@
+ts	phase	decision	why	evidence	result
+2026-10-25T15:04:46Z	frame	escopo: jogabilidade+realismo+perf+e2e browser; ~8.8k LOC, 11 unidades	done = typecheck+vitest+e2e.mjs+playwright verdes + tabela perf antes/depois	README+leitura dos 3 pacotes	definido
+2026-10-25T15:04:46Z	bugs	catalogo pre-codigo: FACES trocado, fluidos nunca drenam, sneak eixo-X, race remesh, breeding sem parceiro, neve inalcançavel	confirmados por leitura; a verificar em runtime	server.ts:686 faceOf main.ts:367 fluid.ts chunks.ts:188 physics.ts:163 entities.ts:948	repro pendente
+2026-10-25T15:18:36Z	U1	faceOf alinhado a ordem do servidor (-y,+y,-z,+z,-x,+x)	toda face deslocava errado; e2e WS mascarava por enviar face literal	teste playwright quebrar+colocar verde	fix aplicado
+2026-10-25T15:18:36Z	U2	drainFluids por tick via fluidUpdateQueue + broadcast + agua infinita	fila chunk.fluids nunca era drenada; stub de promocao vazio	teste playwright agua-flui verde (vizinho vira agua)	fix aplicado; crash por falta de import pego pelo e2e
+2026-10-25T15:18:36Z	U3	sneak guard amostra chao sob posicao candidata	eixo X amostrava posicao antiga; guarda nunca disparava	vitest regressao sneak +x verde (33/33)	fix aplicado
+2026-10-25T15:18:36Z	U4	seq por chunk + ultima-vence + drop em chunk descarregado	race podia aplicar mesh velha/limpar dirty errado	contador staleDropped=0 em run real	fix aplicado
+2026-10-25T15:18:36Z	U5	mesher: dims por eixo (bug y<16), slices vazias puladas, chave numerica+aux, sem allocs por celula	faces laterais ausentes acima de y=16; string key por celula	vitest 6-faces y=100 verde; bench 1426 quads corretos a 3.0us/quad vs 16.4us/quad antigo	fix+perf aplicado
+2026-10-25T15:18:36Z	U6	renderer: skip partes vazias, particulas compact-swap, reuso Color/Vector no sky	draw calls para geometria vazia; splice por frame	playwright render verde 29 calls	aplicado
+2026-10-25T15:18:36Z	U7	updateStats com cache por campo; compass por transform unico na faixa	~100 writes DOM/frame -> ~2	F3/bussola playwright verde	aplicado
+2026-10-25T15:18:36Z	U8	server: gate %80 antes do scan de mobs; rescan chunks ao trocar/40t; cull 48/64 em som/particulas	scans por tick desnecessarios	tick avg 1.2-1.7ms medido em e2e real	aplicado
+2026-10-25T15:18:36Z	U9	breeding exige parceiro mesmo kind; neve por bioma frio; fog lava; som chuva	void partner; weather 2 inalcançavel	revisao de codigo + e2e verde	aplicado
