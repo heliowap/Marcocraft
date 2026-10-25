@@ -135,6 +135,7 @@ export class Audio {
       case 'fuse': this.noise(1.2, 0.3, out, 3000, 1, 'highpass'); break;
       case 'wolf_growl': this.tone(150, 0.5, 'sawtooth', 0.18, out, -40); break;
       case 'cave': this.noise(1.5, 0.08, out, 200, 1); this.tone(90, 1.2, 'sine', 0.06, out, -20); break;
+      case 'portal': this.tone(160, 0.9, 'sine', 0.22, out, 500); this.noise(0.4, 0.1, out, 4000, 2, 'highpass'); break;
       default: this.noise(0.1, 0.15, out, 800); break;
     }
   }

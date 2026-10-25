@@ -12,7 +12,7 @@ import {
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, stepBody, isCollidable,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
-  AUTOSAVE_INTERVAL_MS, addToSlots,
+  AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
 import { ChunkManager } from './chunks.js';
 import { EntityManager, Entity, makeEntity, makeItemDrop, makeXpOrb } from './entities.js';
@@ -392,6 +392,12 @@ export class GameServer {
 
     // dig progress
     if (p.digPos) this.tickDig(p);
+
+    // portal: 1,5s dentro do bloco teleporta (cooldown negativo pós-viagem)
+    const fx = Math.floor(p.x), fy = Math.floor(p.y), fz = Math.floor(p.z);
+    const inPortal = this.world.getBlock(fx, fy, fz) === B.PORTAL || this.world.getBlock(fx, fy + 1, fz) === B.PORTAL;
+    p.portalT = inPortal ? p.portalT + 1 : 0;
+    if (p.portalT >= 30) this.teleportPortal(p);
 
     // borda do mundo: respawn no teto
     if (p.y < -30) this.damagePlayer(p, 1000, 'void');
@@ -814,6 +820,108 @@ export class GameServer {
     return ((x + 30000) * 60000 + (z + 30000)) * 512 + y;
   }
 
+  // ---- portais do nether ---------------------------------------------------
+
+  /** Acende a moldura de obsidiana clicada; retorna true se um portal válido foi criado. */
+  private tryIgnitePortal(x: number, y: number, z: number, face: number): boolean {
+    if (this.world.getBlock(x, y, z) !== B.OBSIDIANA) return false;
+    const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
+    const f = FACES[face] ?? [0, 1, 0];
+    const ax = x + f[0], ay = y + f[1], az = z + f[2];
+    if (this.world.getBlock(ax, ay, az) !== B.AIR) return false;
+    for (const axis of ['x', 'z'] as const) {
+      const cells = this.portalInterior(ax, ay, az, axis);
+      if (cells) {
+        for (const [px, py, pz] of cells) {
+          this.world.setBlock(px, py, pz, B.PORTAL);
+          this.broadcastBlock(px, py, pz, B.PORTAL);
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Interior de ar de uma moldura no plano `axis`, cercada por obsidiana. Bounded. */
+  private portalInterior(x: number, y: number, z: number, axis: 'x' | 'z'): Array<[number, number, number]> | null {
+    const at = (a: number, yy: number): number => axis === 'x' ? this.world.getBlock(a, yy, z) : this.world.getBlock(x, yy, a);
+    const a0 = axis === 'x' ? x : z;
+    let y0 = y, y1 = y;
+    while (at(a0, y0 - 1) === B.AIR && y - y0 < 24) y0--;
+    while (at(a0, y1 + 1) === B.AIR && y1 - y < 24) y1++;
+    if (y1 - y0 + 1 < 3) return null;
+    const colClear = (a: number): boolean => {
+      for (let yy = y0; yy <= y1; yy++) if (at(a, yy) !== B.AIR) return false;
+      return true;
+    };
+    let aMin = a0, aMax = a0;
+    while (colClear(aMin - 1) && a0 - aMin < 23) aMin--;
+    while (colClear(aMax + 1) && aMax - a0 < 23) aMax++;
+    if (aMax - aMin + 1 < 2) return null;
+    const obs = (a: number, yy: number): boolean => at(a, yy) === B.OBSIDIANA;
+    for (let yy = y0; yy <= y1; yy++) if (!obs(aMin - 1, yy) || !obs(aMax + 1, yy)) return null;
+    for (let a = aMin; a <= aMax; a++) if (!obs(a, y0 - 1) || !obs(a, y1 + 1)) return null;
+    const cells: Array<[number, number, number]> = [];
+    for (let yy = y0; yy <= y1; yy++) for (let a = aMin; a <= aMax; a++) cells.push(axis === 'x' ? [a, yy, z] : [x, yy, a]);
+    return cells;
+  }
+
+  /** Teleporta o jogador entre mundo e nether (razão 1:8) com portal de volta. */
+  private teleportPortal(p: ServerPlayer): void {
+    const toNether = !isNetherX(Math.floor(p.x));
+    // clamp: overworld com x<0 geraria nether abaixo de NETHER_X e isNetherX falharia na volta
+    const nx = toNether ? Math.max(NETHER_X, Math.floor(p.x / NETHER_SCALE) + NETHER_X) : Math.floor((p.x - NETHER_X) * NETHER_SCALE);
+    const nz = toNether ? Math.floor(p.z / NETHER_SCALE) : Math.floor(p.z * NETHER_SCALE);
+    this.world.getSync(Math.floor(nx / 16), Math.floor(nz / 16)); // força geração do destino
+    const [bx, by, bz] = this.findPortalSpot(nx, nz);
+    this.ensurePortal(bx, by, bz);
+    p.x = bx + 1.5; p.y = by + 1; p.z = bz + 0.5; // dentro do portal (interior bx+1..bx+2)
+    p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
+    p.body.vx = p.body.vy = p.body.vz = 0;
+    p.sentChunks.clear();
+    p.portalT = -60; // cooldown pós-viagem
+    this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(p.x).f32(p.y).f32(p.z); });
+    this.sendChatTo(p, toNether ? '<dark_purple>Você atravessou para o Nether.</dark_purple>' : '<gray>Você voltou do Nether.</gray>');
+  }
+
+  /** Procura portal existente ou solo livre perto de (nx,nz) em anéis bounded; fallback: plataforma flutuante (MC sobre lava/oceano). */
+  private findPortalSpot(nx: number, nz: number): [number, number, number] {
+    const ymax = isNetherX(nx) ? 110 : 200;
+    for (let r = 0; r <= 8; r++)
+      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue; // só o anel
+        const bx = nx + dx, bz = nz + dz;
+        if (isNetherX(bx) !== isNetherX(nx)) continue; // não cruza a fronteira da dimensão
+        for (let y = ymax; y > 1; y--) {
+          const id = this.world.getBlock(bx, y, bz);
+          if (id === B.PORTAL) return [bx - 1, y - 1, bz]; // pousa dentro do portal existente
+          if (!isCollidable(id) || blockDef(id).fluid) continue;
+          if (this.world.getBlock(bx, y + 1, bz) === B.AIR && this.world.getBlock(bx, y + 2, bz) === B.AIR) return [bx, y, bz];
+          break; // achou sólido mas sem espaço: coluna não serve
+        }
+      }
+    // nenhum solo livre: altura fixa — ensurePortal constrói plataforma no ar
+    return [nx, isNetherX(nx) ? 40 : 80, nz];
+  }
+
+  /** Garante um portal em (nx,ny,nz): moldura de obsidiana acesa sobre plataforma. */
+  private ensurePortal(nx: number, ny: number, nz: number): void {
+    for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) for (let dy = -1; dy <= 6; dy++) {
+      if (this.world.getBlock(nx + dx, ny + dy, nz + dz) === B.PORTAL) return; // já existe
+    }
+    const set = (x: number, y: number, z: number, id: number): void => {
+      this.world.setBlock(x, y, z, id);
+      this.broadcastBlock(x, y, z, id);
+    };
+    // plataforma 5x5 de obsidiana em ny-1
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) set(nx + dx, ny - 1, nz + dz, B.OBSIDIANA);
+    // moldura 4x5 na parede z=nz, interior em (nx+1..nx+2, ny+1..ny+3)
+    for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 4; dy++) {
+      const frame = dx === 0 || dx === 3 || dy === 0 || dy === 4;
+      set(nx + dx, ny + dy, nz, frame ? B.OBSIDIANA : B.PORTAL);
+    }
+  }
+
   sendChatTo(p: ServerPlayer, msg: string): void {
     this.send(p, S2C.CHAT, (w) => w.str(msg));
   }
@@ -846,6 +954,16 @@ export class GameServer {
         p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE_LAVA, 1);
       }
       this.sendInventory(p);
+      return;
+    }
+    if (held.id === ITEM.ISQUEIRO) {
+      if (this.tryIgnitePortal(tx, ty, tz, face)) {
+        this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, 'portal', 0.8);
+        if (p.gamemode === GM.SOBREVIVENCIA && held.durability !== undefined && --held.durability <= 0) {
+          p.inventory[27 + p.hotbarSlot] = emptyStack();
+        }
+        this.sendInventory(p);
+      }
       return;
     }
     if (held.id === ITEM.BALDE_AGUA || held.id === ITEM.BALDE_LAVA) {

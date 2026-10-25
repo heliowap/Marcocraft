@@ -74,6 +74,14 @@ export const MOB_SPAWN_RADIUS_MAX = 80;
 
 export const AUTOSAVE_INTERVAL_MS = 5 * 60 * 1000;
 
+/** Origem em X da dimensão do Nether (mesmo espaço de mundo, offset fixo). */
+export const NETHER_X = 1_000_000;
+/** 1 bloco no Nether = 8 no mundo normal. */
+export const NETHER_SCALE = 8;
+export const NETHER_LAVA_Y = 27;
+export const NETHER_CEIL = 118;
+export const isNetherX = (wx: number): boolean => wx >= NETHER_X;
+
 /** Versão do protocolo binário — cliente e servidor devem coincidir. */
 export const PROTOCOL_VERSION = 1;
 

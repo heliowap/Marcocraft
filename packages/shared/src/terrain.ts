@@ -3,6 +3,7 @@
 
 import {
   CHUNK_X, CHUNK_Y, CHUNK_Z, SEA_LEVEL, LAVA_LAKE_MAX_Y, BEDROCK_Y,
+  NETHER_X, NETHER_LAVA_Y, NETHER_CEIL,
 } from './constants.js';
 import { Noise, hash2, hash3, mulberry } from './noise.js';
 import { B } from './blocks.js';
@@ -111,8 +112,42 @@ export class TerrainGen {
     return B.STONE;
   }
 
+  /** Nether: caverna sob teto de bedrock, piso de netherrocha, mar de lava. */
+  private generateNether(cx: number, cz: number): GeneratedChunk {
+    const blocks = new Uint16Array(CHUNK_X * CHUNK_Y * CHUNK_Z);
+    const biomes = new Uint8Array(CHUNK_X * CHUNK_Z).fill(BIOME.DESERTO); // quente: sem neve/chuva fria
+    const heights = new Uint8Array(CHUNK_X * CHUNK_Z);
+    const baseX = cx * CHUNK_X, baseZ = cz * CHUNK_Z;
+    for (let lz = 0; lz < CHUNK_Z; lz++) {
+      for (let lx = 0; lx < CHUNK_X; lx++) {
+        const wx = baseX + lx, wz = baseZ + lz;
+        const floor = 22 + Math.floor(this.nCont.fbm2(wx * 0.02, wz * 0.02, 3) * 9);
+        const ceil = NETHER_CEIL + Math.floor(this.nEros.fbm2(wx * 0.02, wz * 0.02, 2) * 6);
+        heights[lz * CHUNK_X + lx] = Math.max(0, Math.min(255, floor));
+        for (let y = 0; y <= ceil + 3; y++) {
+          let id = 0;
+          if (y <= BEDROCK_Y || y >= ceil + 1) {
+            id = B.BEDROCK;
+          } else if (y <= floor || y >= ceil - 3) {
+            // corpo de netherrocha com ouro, areia de alma e pedraluz no teto
+            if (y >= ceil - 3 && hash3(this.seed ^ 77, wx, y, wz) < 0.012) id = B.PEDRALUZ;
+            else if (y === floor && hash2(this.seed ^ 78, wx, wz) < 0.04) id = B.AREIA_ALMA;
+            else if (y <= floor && this.oreAt(201, wx, y, wz, 0.12)) id = B.ORE_GOLD;
+            else id = B.NETHERROCHA;
+            if (id === B.NETHERROCHA && this.isCave(wx, y, wz)) id = 0;
+          } else if (y <= NETHER_LAVA_Y) {
+            id = B.LAVA_0;
+          }
+          if (id) blocks[blockIndex(lx, y, lz)] = id;
+        }
+      }
+    }
+    return { blocks, biomes, heights };
+  }
+
   /** Gera o chunk completo (sem decorações cruzadas — ver decorate). */
   generate(cx: number, cz: number): GeneratedChunk {
+    if (cx * CHUNK_X >= NETHER_X) return this.generateNether(cx, cz);
     const blocks = new Uint16Array(CHUNK_X * CHUNK_Y * CHUNK_Z);
     const biomes = new Uint8Array(CHUNK_X * CHUNK_Z);
     const heights = new Uint8Array(CHUNK_X * CHUNK_Z);

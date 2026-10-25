@@ -34,10 +34,10 @@ function it(d: ItemDef): void { defs[d.id] = d; }
 // Blocos como itens (tile = face lateral)
 const blockTiles: Record<number, number> = {};
 export function registerBlockItems(): void {
-  for (let id = 1; id < 85; id++) {
+  for (let id = 1; id < 90; id++) {
     const b = BLOCKS[id];
     if (!b || b.render === 'airlike') continue;
-    if (b.fluid) continue;
+    if (b.fluid || id === B.PORTAL) continue;
     const tile = b.tiles.length === 1 ? b.tiles[0] : (b.tiles.length >= 2 ? b.tiles[1] : b.tiles[0]);
     blockTiles[id] = tile;
     it({ id, name: b.name, kind: 'block', stack: MAX_STACK, blockId: id, tile, desc: b.itemName });
@@ -155,6 +155,7 @@ it({ id: 1502, name: 'balde', kind: 'bucket', stack: 16, tile: 222, desc: 'Balde
 it({ id: 1503, name: 'balde_agua', kind: 'bucket', stack: 1, tile: 223, desc: 'Balde de Água' });
 it({ id: 1504, name: 'balde_lava', kind: 'bucket', stack: 1, tile: 224, desc: 'Balde de Lava' });
 it({ id: 1505, name: 'laço' as string, kind: 'special', stack: 1, tile: 225, desc: 'Laço' });
+it({ id: 1506, name: 'isqueiro', kind: 'tool', stack: 1, tool: 'none', tier: 1, durability: 64, damage: 1, tile: 156, desc: 'Isqueiro' });
 
 export const ITEMS: readonly (ItemDef | undefined)[] = defs;
 
@@ -188,4 +189,5 @@ export const ITEM = {
   PIC_CRI: 1215, MACH_CRI: 1216, PA_CRI: 1217, ENX_CRI: 1218, ESP_CRI: 1219,
   TESOURA: 1220,
   BUSSOLA: 1500, MAPA: 1501, BALDE: 1502, BALDE_AGUA: 1503, BALDE_LAVA: 1504, LACO: 1505,
+  ISQUEIRO: 1506,
 } as const;

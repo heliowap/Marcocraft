@@ -152,6 +152,7 @@ export class ChunkManager {
       const saved = this.db.loadChunk(cx, cz);
       if (saved) { try { g.blocks = decompressChunk(saved, CHUNK_X * CHUNK_Y * CHUNK_Z); } catch { /* ignore */ } }
       c = { cx, cz, ...g, dirty: !!saved, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
+      this.map.set(k, c);
       return c;
     }
     const g = this.gen.generate(cx, cz);

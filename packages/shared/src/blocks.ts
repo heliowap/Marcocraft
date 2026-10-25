@@ -78,6 +78,7 @@ export const B = {
   LADDER: 77, FENCE: 78,
   SAPLING_TRAU: 79, SAPLING_PINHO: 80, SAPLING_SALIX: 81,
   FIBRA_BLOCK: 82, ESTANTE: 83, ABÓBRUMA: 84,
+  OBSIDIANA: 85, NETHERROCHA: 86, AREIA_ALMA: 87, PEDRALUZ: 88, PORTAL: 89,
 } as const;
 
 function d(def: BlockDef): BlockDef { return def; }
@@ -108,6 +109,8 @@ const NAME_ID: Record<string, number> = {
   escada_mao: B.LADDER, cerca: B.FENCE,
   muda_trau: B.SAPLING_TRAU, muda_pinho: B.SAPLING_PINHO, muda_salix: B.SAPLING_SALIX,
   bloco_fibra: B.FIBRA_BLOCK, estante: B.ESTANTE, abobruma: B.ABÓBRUMA,
+  obsidiana: B.OBSIDIANA, netherrocha: B.NETHERROCHA, areia_alma: B.AREIA_ALMA,
+  pedraluz: B.PEDRALUZ, portal: B.PORTAL,
 };
 
 const defs: BlockDef[] = [];
@@ -198,6 +201,13 @@ reg(S('cerca', [70], { hardness: 2, tool: 'axe', soundType: 'wood', flammable: t
 reg(S('muda_trau', [71], { solid: false, collide: false, render: 'cross', opaque: false, transparent: true, hardness: 0, soundType: 'plant', replaceable: true, isSapling: true, itemName: 'Muda de Trau' }));
 reg(S('muda_pinho', [72], { solid: false, collide: false, render: 'cross', opaque: false, transparent: true, hardness: 0, soundType: 'plant', replaceable: true, isSapling: true, itemName: 'Muda de Pinho' }));
 reg(S('muda_salix', [73], { solid: false, collide: false, render: 'cross', opaque: false, transparent: true, hardness: 0, soundType: 'plant', replaceable: true, isSapling: true, itemName: 'Muda de Salix' }));
+
+// ---- nether ---------------------------------------------------------------
+reg(S('obsidiana', [80], { hardness: 15, tool: 'pickaxe', minTier: 3, soundType: 'stone', itemName: 'Obsidiana' }));
+reg(S('netherrocha', [81], { hardness: 0.4, tool: 'pickaxe', soundType: 'stone', itemName: 'Netherrocha' }));
+reg(S('areia_alma', [82], { hardness: 0.5, tool: 'shovel', soundType: 'sand', slipperiness: 0.6, falls: true, itemName: 'Areia de Alma' }));
+reg(S('pedraluz', [83], { hardness: 0.3, light: 15, soundType: 'glass', itemName: 'Pedraluz' }));
+reg(S('portal', [84], { solid: false, collide: false, opaque: false, render: 'translucent', transparent: true, hardness: -1, light: 11, soundType: 'glass', drop: null, replaceable: false, itemName: 'Portal' }));
 reg(S('bloco_fibra', [74], { hardness: 0.8, tool: 'shears', soundType: 'cloth', flammable: true, itemName: 'Bloco de Fibra' }));
 reg(S('estante', [75, 21, 21], { hardness: 1.5, tool: 'axe', soundType: 'wood', flammable: true, itemName: 'Estante' }));
 reg(S('abobruma', [76, 77, 78], { hardness: 1, tool: 'axe', soundType: 'wood', itemName: 'Abóbruma' }));

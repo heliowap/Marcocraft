@@ -66,6 +66,7 @@ export interface ServerPlayer {
   skinPng?: string;            // base64 opcional
   sleeping: boolean;
   knownEntities: Set<number>;
+  portalT: number;             // ticks parado dentro de um portal
 }
 
 export const KEY = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
@@ -91,6 +92,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     digProgress: 0, digTicks: 0,
     sleeping: false,
     knownEntities: new Set(),
+    portalT: 0,
   };
 }
 

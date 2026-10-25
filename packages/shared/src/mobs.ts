@@ -19,6 +19,9 @@ export const MOB = {
   OSSARCO: 10,  // arqueiro esquelético
   SURRAO: 11,   // criatura silenciosa que explode (original)
   TECENHO: 12,  // aranha escaladora
+  PORCAO: 13,   // piglin-like do nether: neutro, ataca se provocado
+  BRASILHA: 14, // blaze-like: voador que atira
+  CAPIVARA: 15, // capivara: passiva, gosta de água
   // especiais
   PLAYER: 100,
   ITEM_DROP: 101,
@@ -246,6 +249,55 @@ export const MOBS: Record<MobKind, MobDef> = {
       q(0.55, 0.3, 0, 0.4, 0.08, 0.08, 253),
       q(-0.55, 0.3, 0.3, 0.4, 0.08, 0.08, 253),
       q(0.55, 0.3, 0.3, 0.4, 0.08, 0.08, 253),
+    ],
+  },
+  [MOB.PORCAO]: {
+    kind: MOB.PORCAO, name: 'Porção', category: 'neutral',
+    health: 16, speed: 1.2, damage: 5, width: 0.7, height: 1.6, xpDrop: 5,
+    drops: [{ item: ITEM.COURO, min: 0, max: 2, chance: 0.7 }, { item: ITEM.OURO, min: 0, max: 1, chance: 0.3 }],
+    provokedOnly: true, burnsInSun: false, babyScale: 0.55, nightSpawn: true,
+    bodyParts: [
+      q(0, 0.85, 0, 0.55, 0.75, 0.32, 234, [0.85, 0.5, 0.5]),   // torso rosado
+      q(0, 1.5, 0, 0.5, 0.5, 0.42, 235, [0.85, 0.55, 0.55]),    // cabeça com focinho
+      q(0, 1.45, -0.28, 0.3, 0.18, 0.12, 241, [0.7, 0.4, 0.4]), // focinho
+      q(-0.3, 1.78, 0, 0.12, 0.14, 0.08, 236, [0.9, 0.6, 0.6]), // orelhas
+      q(0.3, 1.78, 0, 0.12, 0.14, 0.08, 236, [0.9, 0.6, 0.6]),
+      q(-0.34, 0.85, 0, 0.14, 0.7, 0.14, 234, [0.85, 0.5, 0.5]),
+      q(0.34, 0.85, 0, 0.14, 0.7, 0.14, 234, [0.85, 0.5, 0.5]),
+      q(-0.16, 0.3, 0, 0.16, 0.6, 0.16, 240, [0.7, 0.4, 0.4]),
+      q(0.16, 0.3, 0, 0.16, 0.6, 0.16, 240, [0.7, 0.4, 0.4]),
+    ],
+  },
+  [MOB.BRASILHA]: {
+    kind: MOB.BRASILHA, name: 'Brasilha', category: 'hostile',
+    health: 14, speed: 0.9, damage: 4, width: 0.6, height: 1.6, xpDrop: 8,
+    drops: [{ item: ITEM.PO_TROVAO, min: 0, max: 2, chance: 0.8 }, { item: ITEM.GELO_ETERNO, min: 0, max: 1, chance: 0.2 }],
+    burnsInSun: false, shootsArrows: true, flying: true, babyScale: 0.5, nightSpawn: true,
+    bodyParts: [
+      q(0, 1.35, 0, 0.35, 0.35, 0.35, 149, [1.0, 0.75, 0.2]),    // cabeça incandescente
+      q(-0.3, 0.9, 0, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),    // bastões girando
+      q(0.3, 0.9, 0, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),
+      q(0, 0.9, -0.3, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),
+      q(0, 0.9, 0.3, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),
+      q(-0.21, 0.9, -0.21, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),
+      q(0.21, 0.9, -0.21, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),
+    ],
+  },
+  [MOB.CAPIVARA]: {
+    kind: MOB.CAPIVARA, name: 'Capivara', category: 'passive',
+    health: 12, speed: 0.8, damage: 0, width: 0.8, height: 0.7, xpDrop: 3,
+    drops: [{ item: 1400, min: 0, max: 2, chance: 0.8 }],
+    foodItem: ITEM.CANA, burnsInSun: false, babyScale: 0.6, nightSpawn: false,
+    bodyParts: [
+      q(0, 0.4, 0, 0.85, 0.5, 1.15, 78, [0.75, 0.55, 0.35]),     // corpo marrom
+      q(0, 0.55, -0.68, 0.45, 0.4, 0.4, 78, [0.7, 0.5, 0.32]),   // cabeça grande
+      q(0, 0.5, -0.92, 0.2, 0.14, 0.1, 236, [0.5, 0.35, 0.22]),  // focinho
+      q(-0.25, 0.16, -0.3, 0.14, 0.32, 0.14, 78, [0.6, 0.42, 0.26]),
+      q(0.25, 0.16, -0.3, 0.14, 0.32, 0.14, 78, [0.6, 0.42, 0.26]),
+      q(-0.25, 0.16, 0.3, 0.14, 0.32, 0.14, 78, [0.6, 0.42, 0.26]),
+      q(0.25, 0.16, 0.3, 0.14, 0.32, 0.14, 78, [0.6, 0.42, 0.26]),
+      q(-0.14, 0.82, -0.72, 0.1, 0.1, 0.06, 236, [0.6, 0.42, 0.26]), // orelhinhas
+      q(0.14, 0.82, -0.72, 0.1, 0.1, 0.06, 236, [0.6, 0.42, 0.26]),
     ],
   },
 };

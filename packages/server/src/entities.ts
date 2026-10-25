@@ -5,7 +5,7 @@ import {
   MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
   isCollidable, blockDef, isFluid,
   B, mkStack, Stack, hasGround, hash2,
-  MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST,
+  MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
 import type { ChunkManager } from './chunks.js';
@@ -520,7 +520,11 @@ export class EntityManager {
       const light = this.world.lightAt(wx, y, wz);
       const biome = chunk.biomes[lz * 16 + lx];
 
-      if (!day || light.sky <= 7) {
+      if (isNetherX(wx)) {
+        // nether: porção neutro e brasilha hostil, sem regra de luz
+        const kind = Math.random() < 0.7 ? MOB.PORCAO : MOB.BRASILHA;
+        this.add(makeEntity(kind, wx + 0.5, y, wz + 0.5));
+      } else if (!day || light.sky <= 7) {
         // hostis à noite ou no escuro
         if (light.blk + light.sky > MOB_SPAWN_MIN_LIGHT && light.sky > MOB_SPAWN_MIN_LIGHT) continue;
         const pick = Math.random();
@@ -536,6 +540,7 @@ export class EntityManager {
         else if (m < 0.5) kind = MOB.BUVANA;
         else if (m < 0.7) kind = MOB.PINPIM;
         else if (m < 0.9) kind = MOB.FOFAO;
+        else if (m < 0.97) kind = MOB.CAPIVARA;
         else kind = MOB.PIRRE;
         const e = makeEntity(kind, wx + 0.5, y, wz + 0.5);
         if (kind === MOB.LAMBARI) {

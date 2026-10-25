@@ -227,8 +227,7 @@ function makeHandlers() {
     onRespawn(x: number, y: number, z: number): void {
       player.body.x = x; player.body.y = y; player.body.z = z;
       player.body.vx = player.body.vy = player.body.vz = 0;
-      player.dead = false;
-      player.health = 20;
+      if (player.dead) { player.dead = false; player.health = 20; }
       audio.play('respawn');
       input.lock();
     },

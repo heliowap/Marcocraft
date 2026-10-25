@@ -271,6 +271,45 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   // água fluxo e lava fluxo (mesmas texturas com variação)
   def(79, (c, x, y, r) => noiseFill(c, x, y, r, '#2a48b0', '#2440a0', 0.3));
 
+  // nether
+  def(80, (c, x, y, r) => { // obsidiana: quase preta com veios roxos
+    noiseFill(c, x, y, r, '#17101f', '#0e0a14', 0.4);
+    for (let i = 0; i < 8; i++) { c.fillStyle = '#2e1a45'; c.fillRect(x + ((r() * 13) | 0), y + ((r() * 13) | 0), 3, 1); }
+    speckle(c, x, y, r, ['#3a2258'], 6);
+  });
+  def(81, (c, x, y, r) => { // netherrocha: vermelho sujo
+    noiseFill(c, x, y, r, '#6e2a22', '#5c211b', 0.45);
+    speckle(c, x, y, r, ['#7d3a2e', '#4a1812'], 18);
+  });
+  def(82, (c, x, y, r) => { // areia de alma: marrom acinzentado com "rostos"
+    noiseFill(c, x, y, r, '#5a4a3c', '#4a3a2e', 0.4);
+    for (let i = 0; i < 3; i++) {
+      const fx = 2 + i * 5, fy = 4 + ((r() * 6) | 0);
+      c.fillStyle = '#2e2018'; c.fillRect(x + fx, y + fy, 2, 3);
+      px(c, x, y, fx + 1, fy, '#8a7460');
+    }
+  });
+  def(83, (c, x, y, r) => { // pedraluz: amarelo luminoso
+    noiseFill(c, x, y, r, '#e8c44a', '#d8a830', 0.35);
+    speckle(c, x, y, r, ['#f8e078', '#b88820'], 20);
+  });
+  def(84, (c, x, y, r) => { // portal: roxo translúcido com espiral
+    c.clearRect(x, y, TILE, TILE);
+    for (let yy = 0; yy < TILE; yy++) for (let xx = 0; xx < TILE; xx++) {
+      const v = Math.sin((xx + yy * 2 + r() * 3) * 0.6);
+      if (v > -0.2) px(c, x, y, xx, yy, v > 0.6 ? '#a060f0' : '#7030c8');
+    }
+    speckle(c, x, y, r, ['#d0a0ff'], 6);
+  });
+  def(156, (c, x, y, r) => { // isqueiro
+    c.clearRect(x, y, TILE, TILE);
+    c.fillStyle = '#8a8a8a'; c.fillRect(x + 5, y + 8, 7, 6);
+    c.fillStyle = '#5a5a5a'; c.fillRect(x + 5, y + 8, 7, 2);
+    c.fillStyle = '#c8c8c8'; c.fillRect(x + 6, y + 4, 4, 4);
+    c.fillStyle = '#f8a020'; c.fillRect(x + 8, y + 2, 2, 3);
+    px(c, x, y, 8, 1, '#f8d040');
+  });
+
   // ---- ícones de itens (130+) --------------------------------------------------
   const icon = (bg: string | null, draw: (c: Ctx, x: number, y: number, r: () => number) => void): Painter =>
     (c, x, y, r) => { if (bg) fill(c, x, y, bg); else c.clearRect(x, y, TILE, TILE); draw(c, x, y, r); };

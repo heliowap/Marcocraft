@@ -13,7 +13,11 @@ async function join(page: Page, name = 'E2ETester') {
   await page.waitForFunction(() => (window as any).__blocaria.world.chunks.size > 10, null, { timeout: 30_000 });
 }
 
+let lastChat = 0; // servidor limita a 4 msgs/4s — espaça para nunca estourar
 async function chat(page: Page, text: string) {
+  const wait = Math.max(0, 1050 - (Date.now() - lastChat));
+  if (wait) await page.waitForTimeout(wait);
+  lastChat = Date.now();
   await page.evaluate((t) => (window as any).__blocaria.net.sendChat(t), text);
   await page.waitForTimeout(150);
 }
@@ -174,7 +178,7 @@ test.describe('Blocária e2e (browser real)', () => {
       b.player.hotbarSlot = 0;
       const px = Math.floor(b.player.body.x), pz = Math.floor(b.player.body.z);
       let gy = Math.floor(b.player.body.y) - 1;
-      while (gy > 0 && b.world.getBlock(px, gy, pz) === 0) gy--;
+      while (gy > 0 && (b.world.getBlock(px, gy, pz) === 0 || (b.world.getBlock(px, gy, pz) >= 36 && b.world.getBlock(px, gy, pz) <= 51))) gy--;
       // coloca areia em cima de um bloco de pedra temporário, depois quebra o suporte
       b.net.placeBlock(px, gy, pz, 1); // face 1 = topo -> areia em (px, gy+1, pz)
       await new Promise(r => setTimeout(r, 300));
@@ -193,6 +197,119 @@ test.describe('Blocária e2e (browser real)', () => {
     }), res);
     expect(fell.atSandY).toBe(0); // areia não ficou flutuando
     expect(fell.below === 4 || fell.below === 0).toBe(true); // caiu para o próximo apoio ou virou drop
+  });
+
+  test('portal do nether: acende, atravessa e volta', async ({ page }) => {
+    test.setTimeout(60000);
+    await join(page);
+    await meshesSettled(page);
+    await chat(page, '/gamemode criativo');
+    await chat(page, '/give E2ETester obsidiana 32');
+    await chat(page, '/give E2ETester isqueiro 1');
+    await page.waitForTimeout(300);
+
+    const base = await page.evaluate(async () => {
+      const b = (window as any).__blocaria;
+      const inv = b.ui.inv;
+      const obs = inv.findIndex((s: any) => s && s.id === 85);
+      if (obs < 0) return { ok: false };
+      b.net.invClick(0, obs, 0); await new Promise(r => setTimeout(r, 150));
+      b.net.invClick(1, 0, 0); await new Promise(r => setTimeout(r, 150));
+      const solid = (id: number) => id !== 0 && !(id >= 36 && id <= 43) && !(id >= 44 && id <= 51);
+      const gb = (x: number, y: number, z: number) => b.world.getBlock(x, y, z);
+      // procura coluna com espaço para a parede 4x5, nas 4 orientações possíveis
+      for (let ox = -24; ox <= 24; ox += 4) for (let oz = -24; oz <= 24; oz += 4) {
+        const px = Math.floor(b.player.body.x) + ox, pz = Math.floor(b.player.body.z) + oz;
+        let gy = Math.floor(b.player.body.y) + 10;
+        while (gy > 0 && !solid(gb(px, gy, pz))) gy--;
+        if (gy <= 0) continue;
+        for (const [axis, dir] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]] as const) {
+          const wall = (i: number, dy: number): [number, number, number] =>
+            axis === 'x' ? [px + dir * (1 + i), gy + dy, pz] : [px, gy + dy, pz + dir * (1 + i)];
+          let clear = true;
+          for (let i = 0; i <= 3 && clear; i++)
+            for (let dy = 1; dy <= 5 && clear; dy++)
+              if (gb(...wall(i, dy)) !== 0) clear = false;
+          if (clear) return { ok: true, px, pz, gy, axis, dir };
+        }
+      }
+      return { ok: false };
+    });
+    console.log('base:', JSON.stringify(base));
+    expect(base.ok).toBe(true);
+    // move o jogador para a coluna encontrada (alcance de placeBlock ~5)
+    await chat(page, `/tp ${base.px + 0.5} ${base.gy + 1} ${base.pz + 0.5}`);
+    await page.waitForTimeout(500);
+
+    // moldura 4x5 no plano encontrado + isqueiro na face interna
+    const built = await page.evaluate(async ({ px, pz, gy, axis, dir }) => {
+      const b = (window as any).__blocaria;
+      const W = (i: number, dy: number): [number, number, number] =>
+        axis === 'x' ? [px + dir * (1 + i), gy + dy, pz] : [px, gy + dy, pz + dir * (1 + i)];
+      const put = (x: number, y: number, z: number) => b.net.placeBlock(x, y - 1, z, 1);
+      for (let i = 0; i <= 3; i++) { put(...W(i, 1)); put(...W(i, 5)); }
+      for (let dy = 2; dy <= 4; dy++) { put(...W(0, dy)); put(...W(3, dy)); }
+      await new Promise(r => setTimeout(r, 600));
+      // moldura completa? as 14 células têm de ser obsidiana antes de acender
+      let built = 0;
+      const cells: Array<[number, number, number]> = [];
+      for (let i = 0; i <= 3; i++) cells.push(W(i, 1), W(i, 5));
+      for (let dy = 2; dy <= 4; dy++) cells.push(W(0, dy), W(3, dy));
+      for (const c of cells) if (b.world.getBlock(...c) === 85) built++;
+      // isqueiro vai pro slot 0 (o ativo — slot não é retransmitido ao setar o campo)
+      const isq = b.ui.inv.findIndex((s: any) => s && s.id === 1506);
+      if (isq >= 0) {
+        b.net.invClick(0, isq, 0); await new Promise(r => setTimeout(r, 150));
+        b.net.invClick(1, 0, 0); await new Promise(r => setTimeout(r, 250));
+      }
+      const [cx, cy, cz] = W(0, 2); // pilar interno: clicar na face do lado do interior
+      b.net.useItem(cx, cy, cz, axis === 'x' ? (dir > 0 ? 5 : 4) : (dir > 0 ? 3 : 2));
+      await new Promise(r => setTimeout(r, 500));
+      return built;
+    }, base);
+    expect(built).toBe(14); // moldura completa antes de acender
+
+    const lit = await page.evaluate(({ px, pz, gy, axis, dir }) => {
+      const b = (window as any).__blocaria;
+      const cell = axis === 'x'
+        ? b.world.getBlock(px + dir * 2, gy + 2, pz)
+        : b.world.getBlock(px, gy + 2, pz + dir * 2);
+      return { cell };
+    }, base);
+    expect(lit.cell).toBe(89); // PORTAL aceso
+
+    // atravessa: tp direto para dentro do bloco portal (interior i=1..2)
+    const [mx, mz] = base.axis === 'x'
+      ? [base.px + base.dir * 2 + 0.5, base.pz + 0.5]
+      : [base.px + 0.5, base.pz + base.dir * 2 + 0.5];
+    await chat(page, `/tp ${mx} ${base.gy + 2} ${mz}`);
+    await page.waitForTimeout(500);
+    const stood = await page.evaluate(() => {
+      const b = (window as any).__blocaria;
+      const x = Math.floor(b.player.body.x), y = Math.floor(b.player.body.y), z = Math.floor(b.player.body.z);
+      const chat = [...document.querySelectorAll('#chatlog div')].map((d: any) => d.textContent).slice(-4);
+      return { x, y, z, feet: b.world.getBlock(x, y, z), feetUp: b.world.getBlock(x, y + 1, z), chat };
+    });
+    console.log('in-portal:', JSON.stringify(stood));
+    await page.waitForTimeout(4000); // 30 ticks dentro + chunk stream
+
+    const nether = await page.evaluate(() => {
+      const b = (window as any).__blocaria;
+      const chat = [...document.querySelectorAll('#chatlog div')].map((d: any) => d.textContent).slice(-4);
+      return { x: b.player.body.x, y: b.player.body.y, z: b.player.body.z, feet: b.world.getBlock(Math.floor(b.player.body.x), Math.floor(b.player.body.y) - 1, Math.floor(b.player.body.z)), chat };
+    });
+    console.log('post-wait:', JSON.stringify(nether));
+    expect(nether.x).toBeGreaterThan(500000); // chegou no Nether
+
+    // parado dentro do portal, o jogador faz ping-pong (igual MC): espera a fase overworld
+    await page.waitForFunction(() => (window as any).__blocaria.player.body.x < 500000, null, { timeout: 15_000 });
+    const back = await page.evaluate(() => {
+      const b = (window as any).__blocaria;
+      const chat = [...document.querySelectorAll('#chatlog div')].map((d: any) => d.textContent).slice(-3);
+      return { x: b.player.body.x, chat };
+    });
+    console.log('back:', JSON.stringify(back));
+    expect(back.x).toBeLessThan(500000); // voltou ao mundo normal
   });
 
   test('F3 debug e bússola aparecem', async ({ page }) => {
