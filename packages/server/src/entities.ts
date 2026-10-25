@@ -499,6 +499,7 @@ export class EntityManager {
     if (difficulty === 0) return;
     for (const p of this.server.players()) {
       const day = this.server.isDay();
+      if ((t + p.id) % 80 !== 0) continue;
       // contar mobs no raio
       let count = 0;
       for (const e of this.entities.values()) {
@@ -506,7 +507,6 @@ export class EntityManager {
         if (d < 128) count++;
       }
       if (count > 24) continue;
-      if ((t + p.id) % 80 !== 0) continue;
       const a = Math.random() * Math.PI * 2;
       const r = 24 + Math.random() * 56;
       const wx = Math.floor(p.x + Math.cos(a) * r), wz = Math.floor(p.z + Math.sin(a) * r);

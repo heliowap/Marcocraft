@@ -109,10 +109,19 @@ export class GameServer {
       }
     }, 5000);
 
+    const perfOn = !!process.env.BLOCARIA_PERF;
+    let tickMsSum = 0, tickMsMax = 0, tickN = 0;
     const loop = () => {
       const t0 = Date.now();
       this.doTick();
       const spent = Date.now() - t0;
+      if (perfOn) {
+        tickMsSum += spent; if (spent > tickMsMax) tickMsMax = spent; tickN++;
+        if (tickN % 200 === 0) {
+          console.log(`[perf] tick avg=${(tickMsSum / tickN).toFixed(2)}ms max=${tickMsMax}ms chunks=${this.world.loadedCount()} ents=${this.ents.entities.size}`);
+          tickMsSum = 0; tickMsMax = 0; tickN = 0;
+        }
+      }
       const wait = Math.max(1, TICK_MS - spent);
       setTimeout(loop, wait);
     };
@@ -287,6 +296,10 @@ export class GameServer {
     this.tick++;
     this.worldTime = (this.worldTime + 1) % DAY_LENGTH_TICKS;
     this.world.tick(this.tick);
+    this.world.drainFluids((x, y, z, id) => {
+      this.world.setBlock(x, y, z, id);
+      this.broadcastBlock(x, y, z, id);
+    });
 
     // clima
     if (--this.weatherTimer <= 0) {
@@ -942,19 +955,22 @@ export class GameServer {
       e.aiState = e.aiState === 'sit' ? 'wander' : 'sit';
       return;
     }
-    // reproduzir com comida
+    // reproduzir com comida — precisa de parceiro da mesma espécie por perto
     if (def.foodItem === held.id && (e.breedCd ?? 0) <= 0 && !e.isBaby) {
-      // procura parceiro
       const partner = this.ents.entityNear(e.x, e.y, e.z, 6, e.id);
-      void partner;
-      e.breedCd = 20 * 60;
       held.count -= 1;
       if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-      // chance de nascer filhote ao lado
-      const baby = makeEntity(e.kind, e.x + 1, e.y, e.z + 1);
-      baby.isBaby = true; baby.ageTicks = 0;
-      this.ents.add(baby);
       this.sendParticles(e.x, e.y + e.height, e.z, 'heart', 4);
+      if (partner && partner.kind === e.kind && !partner.isBaby && (partner.breedCd ?? 0) <= 0) {
+        e.breedCd = 20 * 60;
+        partner.breedCd = 20 * 60;
+        const baby = makeEntity(e.kind, (e.x + partner.x) / 2, e.y, (e.z + partner.z) / 2);
+        baby.isBaby = true; baby.ageTicks = 0;
+        this.ents.add(baby);
+        this.sendParticles(partner.x, partner.y + partner.height, partner.z, 'heart', 4);
+      } else {
+        e.breedCd = 20 * 30; // janela curta para re-tentar com parceiro
+      }
       this.sendInventory(p);
     }
   }
@@ -1182,10 +1198,19 @@ export class GameServer {
   // ---- efeitos / som / partículas -------------------------------------------------
 
   sendSoundAt(x: number, y: number, z: number, name: string, volume: number): void {
-    this.broadcast(S2C.SOUND, (w) => { w.str(name).f32(x).f32(y).f32(z).f32(volume); });
+    // alcance de audição ~48 blocos (atenuação por distância no cliente)
+    for (const p of this.playerMap.values()) {
+      const d2 = (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2;
+      if (d2 > 48 * 48) continue;
+      this.send(p, S2C.SOUND, (w) => { w.str(name).f32(x).f32(y).f32(z).f32(volume); });
+    }
   }
   sendParticles(x: number, y: number, z: number, kind: string, count: number, arg = 0): void {
-    this.broadcast(S2C.PARTICLES, (w) => { w.str(kind).f32(x).f32(y).f32(z).u8(count).u16(arg); });
+    for (const p of this.playerMap.values()) {
+      const d2 = (p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2;
+      if (d2 > 64 * 64) continue;
+      this.send(p, S2C.PARTICLES, (w) => { w.str(kind).f32(x).f32(y).f32(z).u8(count).u16(arg); });
+    }
   }
   sendEffect(entityId: number, effect: number): void {
     this.broadcast(S2C.EFFECT, (w) => { w.u8(effect).u32(entityId); });
@@ -1331,6 +1356,8 @@ export class GameServer {
 
   // ---- streaming de chunks + snapshots ---------------------------------------------
 
+  private chunkScan = new WeakMap<ServerPlayer, { x: number; z: number; t: number }>();
+
   private chunkKey(cx: number, cz: number): number { return (cx + 32768) * 65536 + (cz + 32768); }
 
   private sendSnapshots(): void {
@@ -1338,6 +1365,10 @@ export class GameServer {
     for (const p of this.playerMap.values()) {
       const pcx = Math.floor(p.x / 16), pcz = Math.floor(p.z / 16);
       const vd = Math.min(p.viewDist, this.cfg.viewDistance);
+      // re-scan só quando muda de chunk ou a cada 2s — streaming não muda dentro do mesmo chunk
+      const ls = this.chunkScan.get(p) ?? { x: NaN, z: NaN, t: -9999 };
+      if (ls.x === pcx && ls.z === pcz && this.tick - ls.t < 40) continue;
+      this.chunkScan.set(p, { x: pcx, z: pcz, t: this.tick });
       // descarregar fora de alcance
       for (const k of [...p.sentChunks]) {
         const cx = Math.floor(k / 65536) - 32768, cz = (k % 65536) - 32768;

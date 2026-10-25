@@ -6,6 +6,7 @@ import { cpus } from 'node:os';
 import {
   CHUNK_X, CHUNK_Y, CHUNK_Z, GeneratedChunk, TerrainGen, blockIndex,
   compressChunk, decompressChunk, B, isFluid, blockDef, computeChunkLight,
+  fluidUpdateQueue,
 } from '@blocaria/shared';
 import { WorldDb } from './db.js';
 
@@ -166,6 +167,14 @@ export class ChunkManager {
     const c = this.get(Math.floor(wx / CHUNK_X), Math.floor(wz / CHUNK_Z));
     if (!c) return B.AIR;
     return c.blocks[blockIndex(((wx % 16) + 16) % 16, wy, ((wz % 16) + 16) % 16)];
+  }
+
+  /** Drena filas de fluido pendentes de cada chunk (chamado a cada tick). */
+  drainFluids(set: (x: number, y: number, z: number, id: number) => void, maxPerChunk = 32): void {
+    for (const c of this.map.values()) {
+      if (c.fluids.length === 0) continue;
+      fluidUpdateQueue((x, y, z) => this.getBlock(x, y, z), set, c.fluids, maxPerChunk);
+    }
   }
 
   setBlock(wx: number, wy: number, wz: number, id: number): boolean {
