@@ -10,3 +10,6 @@ ts	phase	decision	why	evidence	result
 2026-10-25T15:18:36Z	U7	updateStats com cache por campo; compass por transform unico na faixa	~100 writes DOM/frame -> ~2	F3/bussola playwright verde	aplicado
 2026-10-25T15:18:36Z	U8	server: gate %80 antes do scan de mobs; rescan chunks ao trocar/40t; cull 48/64 em som/particulas	scans por tick desnecessarios	tick avg 1.2-1.7ms medido em e2e real	aplicado
 2026-10-25T15:18:36Z	U9	breeding exige parceiro mesmo kind; neve por bioma frio; fog lava; som chuva	void partner; weather 2 inalcançavel	revisao de codigo + e2e verde	aplicado
+2026-10-25T15:18:36Z	U10	agua infinita: >=2 fontes vizinhas + suporte solido/fonte abaixo (era condicao "non-air acima")	regra errada do passe anterior	vitest 33/33 verde	aplicado
+2026-10-25T15:18:36Z	U11	areia/cascalho: BlockDef.falls + fila chunk.falls drenada em drainQueues (bounded 32/chunk/tick); breakAttached cobre laterais (tocha/escada)	suporte lateral ignorado; queda inexistente	playwright areia + quebra/colocar verde	aplicado
+2026-10-25T15:18:36Z	U12	pause via input.onUnlock em pointerlockchange (Esc e consumido pelo browser); openPause extraido sem callbacks aninhados	Esc nao pausava	revisao + suite verde	aplicado

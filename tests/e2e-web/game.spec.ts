@@ -156,6 +156,45 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(spread.water).toBeGreaterThan(1); // espalhou para vizinho — prova drain do fluido
   });
 
+  test('areia cai quando perde suporte', async ({ page }) => {
+    await join(page);
+    await meshesSettled(page);
+    await chat(page, '/gamemode criativo');
+    await chat(page, '/give E2ETester areia 2');
+    await page.waitForTimeout(300);
+    const res = await page.evaluate(async () => {
+      const b = (window as any).__blocaria;
+      const inv = b.ui.inv;
+      const idx = inv.findIndex((s: any) => s && s.id === 4); // B.SAND
+      if (idx < 0) return { ok: false };
+      b.net.invClick(0, idx, 0);
+      await new Promise(r => setTimeout(r, 200));
+      b.net.invClick(1, 0, 0);
+      await new Promise(r => setTimeout(r, 200));
+      b.player.hotbarSlot = 0;
+      const px = Math.floor(b.player.body.x), pz = Math.floor(b.player.body.z);
+      let gy = Math.floor(b.player.body.y) - 1;
+      while (gy > 0 && b.world.getBlock(px, gy, pz) === 0) gy--;
+      // coloca areia em cima de um bloco de pedra temporário, depois quebra o suporte
+      b.net.placeBlock(px, gy, pz, 1); // face 1 = topo -> areia em (px, gy+1, pz)
+      await new Promise(r => setTimeout(r, 300));
+      return { ok: true, x: px, sandY: gy + 1, z: pz, baseY: gy };
+    });
+    expect(res.ok).toBe(true);
+    // quebra o suporte (criativo = instantâneo)
+    await page.evaluate(async (p) => {
+      const b = (window as any).__blocaria;
+      b.net.breakBlock(p.x, p.baseY, p.z);
+      await new Promise(r => setTimeout(r, 1200));
+    }, res);
+    const fell = await page.evaluate((p) => ({
+      atSandY: (window as any).__blocaria.world.getBlock(p.x, p.sandY, p.z),
+      below: (window as any).__blocaria.world.getBlock(p.x, p.baseY, p.z),
+    }), res);
+    expect(fell.atSandY).toBe(0); // areia não ficou flutuando
+    expect(fell.below === 4 || fell.below === 0).toBe(true); // caiu para o próximo apoio ou virou drop
+  });
+
   test('F3 debug e bússola aparecem', async ({ page }) => {
     await join(page);
     await page.keyboard.press('F3');

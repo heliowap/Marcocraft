@@ -25,6 +25,8 @@ export class Input {
   pressed = new Set<string>();   // borda de subida neste frame
   binds: Binds;
   locked = false;
+  /** chamado quando o pointer lock é perdido (ex.: Esc consumido pelo browser) */
+  onUnlock: (() => void) | null = null;
   enabled = true; // false quando UI aberta
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -58,7 +60,9 @@ export class Input {
     });
     canvas.addEventListener('wheel', (e) => { this.wheelDelta += Math.sign(e.deltaY); }, { passive: true });
     document.addEventListener('pointerlockchange', () => {
+      const was = this.locked;
       this.locked = document.pointerLockElement === canvas;
+      if (was && !this.locked) this.onUnlock?.();
     });
   }
 

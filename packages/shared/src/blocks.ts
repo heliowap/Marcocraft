@@ -44,6 +44,7 @@ export interface BlockDef {
   slipperiness?: number;   // <1 escorregadio
   slowFactor?: number;     // <1 reduz velocidade (teia, alma)
   flammable?: boolean;
+  falls?: boolean;         // cai quando sem suporte (areia, cascalho)
   cropStage?: number;      // estágio de plantação 0-7
   isSapling?: boolean;
   doorPart?: 'bottom' | 'top';
@@ -125,8 +126,8 @@ reg(d({ id: B.AIR, name: 'ar', solid: false, opaque: false, render: 'airlike', t
 reg(S('pedra', [1], { hardness: 1.5, tool: 'pickaxe', minTier: 1, drop: B.COBBLE, itemName: 'Pedra' }));
 reg(S('terra', [2], { hardness: 0.5, tool: 'shovel', soundType: 'dirt', itemName: 'Terra' }));
 reg(S('grama', [3, 4, 2], { hardness: 0.6, tool: 'shovel', soundType: 'grass', drop: B.DIRT, itemName: 'Bloco de Grama' }));
-reg(S('areia', [5], { hardness: 0.5, tool: 'shovel', soundType: 'sand', itemName: 'Areia' }));
-reg(S('cascalho', [6], { hardness: 0.6, tool: 'shovel', soundType: 'sand', itemName: 'Cascalho' }));
+reg(S('areia', [5], { hardness: 0.5, tool: 'shovel', soundType: 'sand', falls: true, itemName: 'Areia' }));
+reg(S('cascalho', [6], { hardness: 0.6, tool: 'shovel', soundType: 'sand', falls: true, itemName: 'Cascalho' }));
 reg(S('argila', [7], { hardness: 0.6, tool: 'shovel', soundType: 'dirt', itemName: 'Argila' }));
 reg(S('grama_nevada', [8, 9, 2], { hardness: 0.6, tool: 'shovel', soundType: 'snow', drop: B.DIRT, itemName: 'Grama Nevada' }));
 reg(S('neve', [8], { hardness: 0.2, tool: 'shovel', soundType: 'snow', itemName: 'Neve' }));

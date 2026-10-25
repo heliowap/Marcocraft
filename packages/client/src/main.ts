@@ -413,6 +413,12 @@ function raycastEntity(): number | null {
 
 // ---- menus / opções ----------------------------------------------------------
 
+// Esc durante pointer lock não chega à página: o browser consome a tecla e só
+// dispara pointerlockchange — o pause abre via input.onUnlock.
+function openPause(): void {
+  ui.showPause(() => showOptions(openPause), quit);
+}
+
 function showOptions(back: () => void): void {
   const root = ui.els.menuroot;
   const scr = document.createElement('div');
@@ -526,7 +532,7 @@ function frame(t: number): void {
   if (input.codeHit('Escape')) {
     if (ui.chatOpen) { ui.closeChat(); input.enabled = true; input.lock(); }
     else if (ui.invOpen) { ui.closeInventory(); input.enabled = true; input.lock(); }
-    else if (input.locked) { input.unlock(); ui.showPause(() => showOptions(() => ui.showPause(() => showOptions(() => {}), quit)), quit); }
+    else if (input.locked) { input.unlock(); openPause(); }
   }
   if (input.codeHit('KeyE') && input.locked && !ui.chatOpen) {
     if (ui.invOpen) { ui.closeInventory(); input.enabled = true; input.lock(); }
@@ -680,6 +686,9 @@ ui.showMainMenu((host, port, name) => {
   player = new ClientPlayer(world, net, input);
   ui = new UI(net);
   bindUI();
+  input.onUnlock = () => {
+    if (playing && player && !player.dead && !ui.invOpen && !ui.chatOpen) openPause();
+  };
   ui.els.menuroot.innerHTML = '<div class="screen"><div class="panel"><h1>Conectando…</h1></div></div>';
   net.connect(host, port, name);
 });

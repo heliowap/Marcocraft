@@ -21,6 +21,7 @@ export interface Chunk {
   blk?: Uint8Array;
   lastUsed: number;        // tick do último acesso (para GC)
   fluids: Array<[number, number, number]>; // posições de fluido pendentes
+  falls: Array<[number, number, number]>;  // posições de bloco com gravidade pendentes
 }
 
 type GenCallback = (c: Chunk) => void;
@@ -109,7 +110,7 @@ export class ChunkManager {
         dirty = true;
       } catch { /* mantém gerado */ }
     }
-    const c: Chunk = { cx, cz, blocks, biomes, heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [] };
+    const c: Chunk = { cx, cz, blocks, biomes, heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
     this.map.set(k, c);
     const cbs = this.pending.get(k);
     this.pending.delete(k);
@@ -150,14 +151,14 @@ export class ChunkManager {
       const g = this.gen.generate(cx, cz);
       const saved = this.db.loadChunk(cx, cz);
       if (saved) { try { g.blocks = decompressChunk(saved, CHUNK_X * CHUNK_Y * CHUNK_Z); } catch { /* ignore */ } }
-      c = { cx, cz, ...g, dirty: !!saved, lightDirty: true, lastUsed: this.now, fluids: [] };
+      c = { cx, cz, ...g, dirty: !!saved, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
       return c;
     }
     const g = this.gen.generate(cx, cz);
     let blocks = g.blocks; let dirty = false;
     const saved = this.db.loadChunk(cx, cz);
     if (saved) { try { blocks = decompressChunk(saved, CHUNK_X * CHUNK_Y * CHUNK_Z); dirty = true; } catch { /* ignore */ } }
-    c = { cx, cz, blocks, biomes: g.biomes, heights: g.heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [] };
+    c = { cx, cz, blocks, biomes: g.biomes, heights: g.heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
     this.map.set(k, c);
     return c;
   }
@@ -169,11 +170,25 @@ export class ChunkManager {
     return c.blocks[blockIndex(((wx % 16) + 16) % 16, wy, ((wz % 16) + 16) % 16)];
   }
 
-  /** Drena filas de fluido pendentes de cada chunk (chamado a cada tick). */
-  drainFluids(set: (x: number, y: number, z: number, id: number) => void, maxPerChunk = 32): void {
+  /** Drena filas de fluido e de blocos com gravidade (chamado a cada tick). */
+  drainQueues(set: (x: number, y: number, z: number, id: number) => void, maxPerChunk = 32): void {
     for (const c of this.map.values()) {
-      if (c.fluids.length === 0) continue;
-      fluidUpdateQueue((x, y, z) => this.getBlock(x, y, z), set, c.fluids, maxPerChunk);
+      if (c.fluids.length > 0) {
+        fluidUpdateQueue((x, y, z) => this.getBlock(x, y, z), set, c.fluids, maxPerChunk);
+      }
+      if (c.falls.length === 0) continue;
+      let n = 0;
+      while (c.falls.length > 0 && n < maxPerChunk) {
+        const [x, y, z] = c.falls.shift()!;
+        n++;
+        const id = this.getBlock(x, y, z);
+        if (!blockDef(id).falls || y <= 0) continue;
+        const bd = blockDef(this.getBlock(x, y - 1, z));
+        if (bd.solid && !bd.replaceable && !bd.fluid) continue;
+        set(x, y, z, B.AIR);
+        set(x, y - 1, z, id);
+        c.falls.push([x, y - 1, z]);
+      }
     }
   }
 
@@ -195,6 +210,7 @@ export class ChunkManager {
       if (nc) {
         const nid = nc.blocks[blockIndex(((nx % 16) + 16) % 16, Math.max(0, Math.min(255, ny)), ((nz % 16) + 16) % 16)];
         if (isFluid(nid)) nc.fluids.push([nx, Math.max(0, Math.min(255, ny)), nz]);
+        if (blockDef(nid).falls) nc.falls.push([nx, Math.max(0, Math.min(255, ny)), nz]);
       }
     }
     return true;
@@ -242,19 +258,28 @@ export class ChunkManager {
 
   loadedCount(): number { return this.map.size; }
 
-  /** Blocos "de suporte" para quebrar itens pendurados (tocha, plantas). */
+  /** Dependentes de um bloco recém-removido em (wx,wy,wz): acima e laterais sem outro suporte. */
   breakAttached(wx: number, wy: number, wz: number): Array<[number, number, number, number]> {
     const out: Array<[number, number, number, number]> = [];
-    const below = this.getBlock(wx, wy - 1, wz);
-    const me = this.getBlock(wx, wy, wz);
-    const d = blockDef(me);
-    // cacto/cana quebram em cadeia
-    if (me === B.CACTO || me === B.CANA || d.cropStage !== undefined || me === B.TALLGRASS ||
-        me === B.FLOR_VIOLETA || me === B.FLOR_SOL || me === B.FLOR_LUA || me === B.TORCH ||
-        me === B.LADDER || d.isSapling) {
-      // se o suporte (abaixo) se foi, quebra
-      if (!blockDef(below).solid && me !== B.TORCH && me !== B.LADDER) out.push([wx, wy, wz, me]);
-      if ((me === B.TORCH || me === B.LADDER) && !blockDef(below).solid) out.push([wx, wy, wz, me]);
+    const solid = (x: number, y: number, z: number) => blockDef(this.getBlock(x, y, z)).solid;
+    const wall = (id: number) => id === B.TORCH || id === B.LADDER;
+    const attachable = (id: number) => {
+      const d = blockDef(id);
+      return wall(id) || id === B.CACTO || id === B.CANA || d.cropStage !== undefined || id === B.TALLGRASS ||
+        id === B.FLOR_VIOLETA || id === B.FLOR_SOL || id === B.FLOR_LUA || d.isSapling;
+    };
+    const sideSupport = (x: number, y: number, z: number) =>
+      solid(x + 1, y, z) || solid(x - 1, y, z) || solid(x, y, z + 1) || solid(x, y, z - 1);
+    // acima: plantas só se apoiam embaixo; tocha/escada também valem lateral
+    const a = this.getBlock(wx, wy + 1, wz);
+    if (attachable(a) && !(wall(a) ? solid(wx, wy, wz) || sideSupport(wx, wy + 1, wz) : solid(wx, wy, wz))) {
+      out.push([wx, wy + 1, wz, a]);
+    }
+    // laterais: tocha/escada pendurada na face removida
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = wx + dx, nz = wz + dz;
+      const id = this.getBlock(nx, wy, nz);
+      if (wall(id) && !solid(nx, wy - 1, nz) && !sideSupport(nx, wy, nz)) out.push([nx, wy, nz, id]);
     }
     return out;
   }

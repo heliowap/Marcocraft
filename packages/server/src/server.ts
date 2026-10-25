@@ -296,7 +296,7 @@ export class GameServer {
     this.tick++;
     this.worldTime = (this.worldTime + 1) % DAY_LENGTH_TICKS;
     this.world.tick(this.tick);
-    this.world.drainFluids((x, y, z, id) => {
+    this.world.drainQueues((x, y, z, id) => {
       this.world.setBlock(x, y, z, id);
       this.broadcastBlock(x, y, z, id);
     });
@@ -677,8 +677,8 @@ export class GameServer {
       const below = this.world.getBlock(x, y - 1, z);
       if (below === B.DOOR_C_B || below === B.DOOR_O_B) this.breakBlock(x, y - 1, z, p, canDrop);
     }
-    // blocos pendurados sem suporte caem
-    for (const [bx, by, bz, bid] of this.world.breakAttached(x, y + 1, z)) {
+    // blocos pendurados sem suporte caem (acima e laterais)
+    for (const [bx, by, bz, bid] of this.world.breakAttached(x, y, z)) {
       this.world.setBlock(bx, by, bz, B.AIR);
       this.broadcastBlock(bx, by, bz, B.AIR);
       this.ents.add(makeItemDrop(bx + 0.5, by + 0.5, bz + 0.5, mkStack(bid, 1)));
