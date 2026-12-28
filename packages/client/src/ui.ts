@@ -557,7 +557,8 @@ export class UI {
     const host = document.createElement('input');
     host.className = 'px';
     host.placeholder = 'Servidor (host:porta)';
-    host.value = localStorage.getItem('blocaria.server') ?? `${location.hostname}:25565`;
+    const defaultPort = location.protocol === 'https:' ? Number(location.port) || 443 : 25565;
+    host.value = localStorage.getItem('blocaria.server') ?? `${location.hostname}:${defaultPort}`;
     const btn = document.createElement('button');
     btn.className = 'px';
     btn.textContent = 'Entrar no jogo';
@@ -565,7 +566,7 @@ export class UI {
       const [h, pt] = host.value.split(':');
       localStorage.setItem('blocaria.name', name.value);
       localStorage.setItem('blocaria.server', host.value);
-      onJoin(h || 'localhost', Number(pt) || 25565, name.value);
+      onJoin(h || location.hostname, Number(pt) || defaultPort, name.value);
     };
     p.append(name, host, btn);
     scr.appendChild(p);

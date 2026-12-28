@@ -1,0 +1,42 @@
+import { createServer } from 'node:http';
+import { readFileSync, readdirSync } from 'node:fs';
+import { WebSocketServer } from 'ws';
+
+export function serveGame(port: number, origin: string, maxPlayers: number): WebSocketServer {
+  const dist = new URL('../../client/dist/', import.meta.url);
+  const pages = new Map<string, { type: string; data: Buffer }>();
+  pages.set('/', { type: 'text/html', data: readFileSync(new URL('index.html', dist)) });
+  for (const name of readdirSync(new URL('assets/', dist))) {
+    if (!name.endsWith('.js') && !name.endsWith('.css')) continue;
+    pages.set(`/assets/${name}`, {
+      type: name.endsWith('.js') ? 'text/javascript' : 'text/css',
+      data: readFileSync(new URL(`assets/${name}`, dist)),
+    });
+  }
+  const server = createServer((req, res) => {
+    const path = req.url?.split('?')[0] ?? '';
+    const file = pages.get(path === '/index.html' ? '/' : path);
+    if (!file || (req.method !== 'GET' && req.method !== 'HEAD')) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': `${file.type}; charset=utf-8`,
+      'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' wss:; frame-ancestors 'none'; base-uri 'none'",
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    });
+    res.end(file.data);
+  });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
+  server.on('upgrade', (req, socket, head) => {
+    if (req.url !== '/' || req.headers.origin !== origin || wss.clients.size >= maxPlayers + 8) {
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
+  });
+  server.listen(port, '127.0.0.1');
+  return wss;
+}

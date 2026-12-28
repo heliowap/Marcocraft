@@ -15,6 +15,7 @@
   "scripts": {
     "dev": "concurrently -n servidor,cliente -c magenta,cyan \"npm run dev -w @blocaria/server\" \"npm run dev -w @blocaria/client\"",
     "build": "npm run build -w @blocaria/shared && npm run build -w @blocaria/server && npm run build -w @blocaria/client",
+    "build:public": "npm run build && esbuild packages/server/src/index.ts packages/server/src/genworker.ts --bundle --platform=node --format=esm --external:better-sqlite3 --external:ws --external:pako --outdir=packages/server/dist",
     "start": "npm run start -w @blocaria/server",
     "test": "vitest run",
     "typecheck": "tsc -b packages/shared packages/server packages/client"
@@ -23,6 +24,7 @@
     "@playwright/test": "^1.64.1",
     "@types/node": "^20.14.10",
     "concurrently": "^8.2.2",
+    "esbuild": "^0.28.2",
     "typescript": "^5.5.4",
     "vitest": "^1.6.0"
   }
