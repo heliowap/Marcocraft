@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { join } from './helpers.js';
+import { join as joinGame } from './helpers.js';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ const ART = join(dirname(fileURLToPath(import.meta.url)), '.artifacts');
 // mede depois de malha estabilizar: fps, frame ms, draw calls, tris, mesh ms
 test('perf snapshot', async ({ page }) => {
   test.setTimeout(120_000);
-  await join(page, { name: 'PerfProbe' });
+  await joinGame(page, { name: 'PerfProbe' });
   // Confirma a fila de iluminação, a fila de malhas e os workers antes da medição.
   await page.waitForFunction(() => {
     const b = (window as any).__blocaria;
