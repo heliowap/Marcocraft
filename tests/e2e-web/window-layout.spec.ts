@@ -92,5 +92,29 @@ for (const theme of ['classic', 'aurora'] as const) for (const [width, height] o
       await bag.tap();
       await bothWays('inventario');
     });
+
+    test('o livro da mesa mostra só linhas inteiras de receitas', async ({ page }) => {
+      await page.addInitScript(theme => localStorage.setItem('marcocraft.theme', theme), theme);
+      await enterWith(page, [], { creative: true, touch: true });
+      const at = await placeNear(page, B.WORKBENCH);
+      await openBlock(page, at);
+      const book = page.getByRole('button', { name: 'Livro de receitas', exact: true });
+      if (!await page.locator('.book').isVisible()) await book.tap();
+      const list = page.locator('.recipes');
+      const rows = () => list.evaluate(el => {
+        const recipe = el.querySelector('.recipe')!.getBoundingClientRect();
+        return { shown: el.clientHeight / recipe.height, target: Math.min(recipe.height, recipe.width) };
+      });
+      const { shown, target } = await rows();
+      await page.screenshot({ path: test.info().outputPath('livro.png') });
+      expect(target).toBeGreaterThanOrEqual(43.9);
+      expect(Math.abs(shown - Math.round(shown))).toBeLessThan(0.03);
+      expect(Math.round(shown)).toBeGreaterThanOrEqual(3);
+      const search = page.getByLabel('Buscar receitas');
+      await expect(search).toBeVisible();
+      expect((await search.boundingBox())!.width).toBeGreaterThanOrEqual(80);
+      await list.locator('.recipe').last().scrollIntoViewIfNeeded();
+      await expect(list.locator('.recipe').last()).toBeInViewport({ ratio: 0.95 });
+    });
   });
 }

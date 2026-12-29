@@ -205,6 +205,9 @@
 .touch .craft, .touch .smelt { display: grid; align-items: center; gap: 4px 8px; }
 .touch .craft { grid-template: "label label label" auto "grid arrow result" auto / auto auto auto; }
 .touch .craft .win-label { grid-area: label; }
+/* Na mesa, a aba já diz «Fabricação». */
+.touch .workbench .craft { grid-template: "grid arrow result" auto / auto auto auto; }
+.touch .workbench .craft .win-label { display: none; }
 .touch .smelt { grid-template: "in . ." auto "fire arrow out" auto "fuel . ." auto / auto auto auto; justify-items: center; }
 .touch .smelt .grp.input { grid-area: in; } .touch .smelt .grp.fuel { grid-area: fuel; }
 .touch .smelt .flame { grid-area: fire; } .touch .smelt .arrow { grid-area: arrow; } .touch .smelt .big { grid-area: out; }
@@ -222,7 +225,11 @@
 .touch .book-pager { display: none; }
 .touch .book-filter img { width: 26px; height: 26px; }
 .touch .g-field { width: 100%; height: 44px; font-size: 16px; padding: 0 10px; border-width: 2px; }
-.touch .recipes { grid-column: 1 / -1; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); grid-auto-rows: 48px; align-content: start; }
+.touch .recipes { grid-column: 1 / -1; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); grid-auto-rows: var(--row); align-content: start;
+  /* Só linhas inteiras. Navegador sem round() usa a altura toda. */
+  --row: 44px; align-self: start; height: 100%; height: round(down, 100%, var(--row)); scroll-snap-type: y proximity;
+}
+.touch .recipe { scroll-snap-align: start; }
 .touch .recipe, .touch .finish, .touch .creative-items .cell { width: 100%; height: 100%; touch-action: pan-y; }
 .touch .recipe { box-shadow: inset 0 0 0 1px #17171b, inset 3px 3px 0 #fff, inset -3px -3px 0 #c6c6cc; }
 .touch .recipe.missing { box-shadow: inset 0 0 0 1px #17171b, inset 3px 3px 0 #8f2b2b, inset -3px -3px 0 #c94b4b; }
@@ -264,6 +271,11 @@
   .touch .creative .upper { grid-area: 1 / 2 / 5 / 3; }
   .touch .creative .win-tabs { flex-direction: column; }
   .touch .creative .win-tab { padding: 0; }
+  /* Abas, busca e filtro do livro numa linha só, para sobrar altura às receitas. */
+  .touch .book { grid-template: 44px minmax(0, 1fr) / auto minmax(0, 1fr) 48px; }
+  .touch .book-tabs { grid-template-columns: repeat(5, 44px); }
+  .touch .book-page { display: contents; }
+  .touch .recipes { background: #35353c; }
 }
 @media (orientation: landscape) and (max-width: 700px), (max-width: 419px) {
   .touch { --cols: 6; }
@@ -284,6 +296,10 @@
   .touch .win-tab { padding: 0 4px; }
   .touch .invpanel { width: 100%; max-height: none; }
   .touch :not(.creative) > .win-tabs .win-tab img { display: none; }
+}
+/* Com o livro aberto num celular em pé, os slots encolhem ao mínimo para caberem três linhas de receitas. */
+@media (orientation: portrait) and (max-width: 419px) {
+  .touch.with-book { --cell: 44px; }
 }
 /* Em pé e baixo: armadura em linha, sem boneco; com o livro aberto, a Mochila dá lugar a ele. */
 @media (orientation: portrait) and (max-height: 699px) {
