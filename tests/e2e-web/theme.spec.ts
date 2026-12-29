@@ -36,7 +36,7 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   // só depois de o jogo recusar vale apertar outra vez. Uma tecla sem resposta reprova o teste.
   await page.evaluate(() => {
     const game = (window as any).__blocaria, { player } = game;
-    const label = document.getElementById('itemname')!;
+    const label = document.getElementById('actionbar')!;
     let waiting = false, pressAt = 0;
     new MutationObserver(() => {
       if (!label.textContent) return;
@@ -64,7 +64,7 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
     };
     requestAnimationFrame(step);
   });
-  await expect(page.locator('#itemname')).toHaveAttribute('data-discovery', /Pikachu/, { timeout: 20_000 });
+  await expect(page.locator('#actionbar')).toHaveAttribute('data-discovery', /Pikachu/, { timeout: 20_000 });
   await page.screenshot({ path: test.info().outputPath("encontro.png") });
   // Chão aberto da seed 1337.
   await page.evaluate(() => (window as any).__blocaria.net.sendChat('/tp -31.5 70 -27.5'));

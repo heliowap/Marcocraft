@@ -1,0 +1,62 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { B, ITEM, mkStack } from '@blocaria/shared';
+import { Containers } from '../packages/server/src/containers';
+import { WorldDb } from '../packages/server/src/db';
+
+let dir: string;
+beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'mundo-')); });
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+async function open(): Promise<WorldDb> {
+  const db = new WorldDb();
+  await db.open(dir);
+  return db;
+}
+const player = (db: WorldDb, name: string) => JSON.parse(db.loadPlayer(name)!);
+
+it('H-19: jogador salvo na curva antiga mantém nível e fração da barra, uma única vez', async () => {
+  let db = await open();
+  db.deleteMeta('schema'); // mundo gravado antes desta versão
+  db.savePlayer('ana', JSON.stringify({ x: 1, level: 10, xp: 38, inventory: [mkStack(ITEM.CARVAO, 3)] }));
+  db.savePlayer('bia', JSON.stringify({ level: 40, xp: 286 }));
+  db.savePlayer('caio', JSON.stringify({ x: 2 }));
+  db.savePlayer('davi', '{quebrado');
+  db.close();
+
+  db = await open();
+  // Nível 10: 38 de 77 era 49%; agora custa 27, então 13.
+  expect(player(db, 'ana')).toEqual({ x: 1, level: 10, xp: 13, inventory: [mkStack(ITEM.CARVAO, 3)] });
+  // Nível 40: 286 de 287. A barra quase cheia não vira um nível a mais (custo 202).
+  expect(player(db, 'bia')).toEqual({ level: 40, xp: 201 });
+  expect(player(db, 'caio')).toEqual({ x: 2, level: 0, xp: 0 });
+  expect(db.loadPlayer('davi')).toBe('{quebrado');
+  db.close();
+
+  db = await open();
+  expect(player(db, 'ana').xp).toBe(13);
+  db.close();
+});
+
+it('R-30: a fornalha continua após reiniciar sem ninguém abri-la, também em coordenadas negativas', async () => {
+  const furnaces = [{ x: -7, y: 64, z: -1200 }, { x: 40, y: 3, z: 9 }];
+  const block = (x: number, y: number, z: number) =>
+    furnaces.some(f => f.x === x && f.y === y && f.z === z) ? B.FURNACE : B.AIR;
+  let db = await open();
+  let containers = new Containers(db, block);
+  for (const at of furnaces) {
+    const { parts } = containers.open(at)!;
+    parts[0].splice(0, 2, mkStack(B.ORE_IRON), mkStack(ITEM.CARVAO));
+  }
+  containers.save();
+  db.close();
+
+  db = await open();
+  containers = new Containers(db, block);
+  containers.resume();
+  for (let i = 0; i < 200; i++) containers.tick(() => {});
+  for (const at of furnaces) expect(containers.open(at)!.parts[0][2]).toMatchObject({ id: ITEM.FERRO, count: 1 });
+  db.close();
+});

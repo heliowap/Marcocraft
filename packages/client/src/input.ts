@@ -47,7 +47,11 @@ export class Input {
     this.binds = saved ? { ...DEFAULT_BINDS, ...JSON.parse(saved) } : { ...DEFAULT_BINDS };
 
     window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
+      if (e.repeat) {
+        // Segurar a tecla de soltar repete no ritmo do teclado (S-87).
+        if (this.enabled && e.code === this.binds.drop && this.keys.has(e.code)) this.pressed.add(e.code);
+        return;
+      }
       if (e.code !== 'Escape' && e.target instanceof HTMLElement &&
           !e.target.closest('#touch-controls') && e.target.closest('input,select,textarea,button,summary')) return;
       if (this.enabled && e.code === this.binds.forward) {
@@ -56,7 +60,7 @@ export class Input {
       }
       this.keys.add(e.code);
       this.pressed.add(e.code);
-      if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();
+      if (['Space', 'Tab', 'F1', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {
       if (e.code === this.binds.forward) this.doubleForward = false;
@@ -126,6 +130,8 @@ export class Input {
       (action === 'jump' && (this.hit(action) || this.pressed.has('TouchJump'))) ||
       (action === 'sprint' && this.doubleForward && this.keys.has(this.binds.forward)));
   }
+  /** Encerra a corrida por duplo toque; é preciso outro duplo toque para voltar. A tecla de correr não é afetada. */
+  endSprint(): void { this.doubleForward = false; }
   hit(action: keyof Binds): boolean { return this.pressed.has(this.binds[action]); }
   codeHit(code: string): boolean { return this.pressed.has(code); }
 

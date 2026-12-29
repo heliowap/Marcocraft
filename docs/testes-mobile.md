@@ -47,7 +47,8 @@ Para identificar a origem do bloqueio, correlacione o horário UTC e o CF-Ray ex
 
 ## Mochila, mesa e ferramentas
 
-- `inventory-use.spec.ts` cobre equipar vidro em 320 px, colocar, arrastar com mouse, trocar de inventário com Shift e recuperar uma pilha ao fechar.
+- `inventory-use.spec.ts` cobre equipar vidro em 320 px, colocar, levar com o mouse à Barra rápida, transferir com Shift e recuperar uma pilha ao fechar.
+- `window-touch.spec.ts` cobre, deitado e em pé, os alvos de 44 px, distribuir, juntar, dividir, soltar, o catálogo e o baú duplo. `window-mouse.spec.ts` cobre os gestos de mouse e teclado, um por teste.
 - `workbench-use.spec.ts` usa dez tábuas em um tablet emulado. Fabrica a mesa, coloca, abre, fabrica a porta, equipa e abre a porta pela metade superior.
 - `use-tools.spec.ts` verifica o uso da enxada e das sementes, o balde apontado para o céu e a recuperação de água pela mira.
 - `recipe-book.test.ts` verifica todas as receitas, inclusive deslocamento e espelhamento. `player-camera.test.ts` isola a altura visual da posição do corpo, simula correções do servidor e compara o deslocamento com intervalos diferentes entre quadros.

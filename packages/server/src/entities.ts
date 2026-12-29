@@ -6,7 +6,7 @@ import {
   isCollidable, blockDef, isFluid,
   B, mkStack, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
-  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, type HitWindow,
+  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
 import type { ChunkManager } from './chunks.js';
@@ -25,7 +25,7 @@ export interface Entity {
   flags: number;
   anim: number;
   dead: boolean;
-  removeAt?: number;
+  removeAt?: number;            // tick absoluto do servidor
   // física
   body: PhysicsBody;
   // mob
@@ -44,7 +44,8 @@ export interface Entity {
   regrowAt?: number;
   fuseTicks?: number;
   hitWindow?: HitWindow;
-  impulse?: ReturnType<typeof knockback>;
+  /** Recuo em curso, em blocos/s. Manda no movimento horizontal até o corpo pousar. */
+  push?: { vx: number; vz: number };
   attackCd?: number;
   shootCd?: number;
   breedCd?: number;
@@ -61,6 +62,17 @@ export interface Entity {
   playerShot?: boolean;
   // seed de wander
   wanderX?: number; wanderZ?: number; wanderAt?: number;
+}
+
+/** Direção horizontal de um golpe, sem precisar ser unitária. `sprint` soma o recuo de quem corre. */
+export interface HitDirection { dx: number; dz: number; sprint?: boolean }
+
+/** Velocidade após o golpe. Dentro da janela de proteção só o recuo de corrida empurra. */
+export function recoil(body: PhysicsBody, { dx, dz, sprint }: HitDirection, fresh: boolean) {
+  let { vx, vy, vz } = body;
+  if (fresh) ({ vx, vy, vz } = knockback(body, dx, dz));
+  if (sprint) ({ vx, vy, vz } = knockback({ vx, vy, vz, onGround: body.onGround }, dx, dz, SPRINT_KNOCKBACK));
+  return { vx, vy, vz };
 }
 
 let nextEntityId = 1;
@@ -87,8 +99,7 @@ export function makeItemDrop(x: number, y: number, z: number, s: Stack): Entity 
   e.itemDurability = s.durability;
   e.width = 0.3; e.height = 0.3;
   e.body.width = 0.3; e.body.height = 0.3;
-  e.pickupDelay = 20;
-  e.removeAt = 20 * 300; // 5 minutos
+  e.pickupDelay = 10; // minecraft.wiki/w/Item_(entity)#Behavior; item jogado pelo jogador usa 40
   return e;
 }
 
@@ -97,7 +108,6 @@ export function makeXpOrb(x: number, y: number, z: number, value: number): Entit
   e.xpValue = value;
   e.width = 0.3; e.height = 0.3;
   e.body.width = 0.3; e.body.height = 0.3;
-  e.removeAt = 20 * 300;
   return e;
 }
 
@@ -118,6 +128,11 @@ export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: 
 
 // ---- tick da entidade ------------------------------------------------------
 
+/** Itens e esferas de XP somem após 5 minutos. */
+const DROP_LIFETIME = 6000;
+/** Valores de esfera, do maior para o menor (minecraft.wiki/w/Experience#Experience_orbs). */
+const ORB_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
+
 export class EntityManager {
   entities = new Map<number, Entity>();
   constructor(private world: ChunkManager, private server: GameServer) {}
@@ -125,7 +140,16 @@ export class EntityManager {
   getBlock: WorldGetBlock = (x, y, z) => this.world.getBlock(x, y, z);
   collide: (x: number, y: number, z: number) => boolean = (x, y, z) => isCollidable(this.world.getBlock(x, y, z));
 
-  add(e: Entity): void { this.entities.set(e.id, e); }
+  add(e: Entity): void {
+    if (e.kind === MOB.ITEM_DROP || e.kind === MOB.XP_ORB) e.removeAt ??= this.server.tick + DROP_LIFETIME;
+    this.entities.set(e.id, e);
+  }
+
+  dropXp(x: number, y: number, z: number, points: number): void {
+    for (const size of ORB_SIZES) {
+      for (; points >= size; points -= size) this.add(makeXpOrb(x, y, z, size));
+    }
+  }
 
   byId(id: number): Entity | undefined { return this.entities.get(id); }
 
@@ -164,7 +188,7 @@ export class EntityManager {
 
   private applyPhysics(e: Entity, dt: number): void {
     const b = e.body;
-    stepBody(this.getBlock, b, dt, b.vx, b.vz, false, false);
+    stepBody(this.getBlock, b, dt, b.vx, b.vz);
     e.x = b.x; e.y = b.y; e.z = b.z;
     if (e.y < -20) e.dead = true;
   }
@@ -419,10 +443,10 @@ export class EntityManager {
     }
 
     b.vx = wishX; b.vz = wishZ;
-    if (e.impulse) {
-      b.vx += e.impulse.x; b.vy += e.impulse.y; b.vz += e.impulse.z;
-      e.impulse = undefined;
-    }
+    if (e.push && !b.onGround) {
+      b.vx = e.push.vx; b.vz = e.push.vz;
+      e.push.vx *= AIR_FRICTION; e.push.vz *= AIR_FRICTION;
+    } else e.push = undefined;
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
     else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
     if (!moving && e.anim === 1) e.anim = 0;
@@ -482,7 +506,8 @@ export class EntityManager {
     if (e.def?.climbs && isCollidable(this.getBlock(fx, fy, fz))) e.body.vy = 6;
   }
 
-  damage(e: Entity, amount: number, fromId: number): boolean {
+  /** `view`: direção do golpe corpo a corpo; sem ela o recuo afasta de quem causou o dano. */
+  damage(e: Entity, amount: number, fromId: number, view?: HitDirection): boolean {
     if (e.dead) return false;
     const hit = receiveHit(e.hitWindow, this.server.tick, amount);
     if (!hit.damage) return false;
@@ -493,14 +518,19 @@ export class EntityManager {
       e.targetId = fromId;
       e.provokeTime = 200;
       const from = this.server.playerMap.get(fromId) ?? this.entities.get(fromId);
-      if (from && e.riderId === undefined) e.impulse = knockback(e, from);
+      if (from && e.riderId === undefined) {
+        const { vx, vy, vz } = recoil(e.body, view ?? { dx: e.x - from.x, dz: e.z - from.z }, hit.fresh);
+        e.push = { vx, vz };
+        e.body.vy = vy;
+        if (vy > 0) e.body.onGround = false;
+      }
     }
     this.server.sendEffect(e.id, 1); // flash
     if (e.health <= 0) {
       e.dead = true;
       const rider = e.riderId === undefined ? undefined : this.server.playerMap.get(e.riderId);
       if (rider?.mountId === e.id) this.server.dismountPlayer(rider);
-      e.removeAt = 20; // corpo fica 1s
+      e.removeAt = this.server.tick + 20; // corpo fica 1s
       this.dropLoot(e);
       this.server.sendSoundAt(e.x, e.y, e.z, `mob_die_${e.kind}`, 0.6);
     } else {
@@ -518,14 +548,7 @@ export class EntityManager {
       if (n <= 0) continue;
       this.add(makeItemDrop(e.x, e.y + 0.3, e.z, mkStack(d.item, n)));
     }
-    if (def.xpDrop > 0) {
-      let xp = def.xpDrop;
-      while (xp > 0) {
-        const v = Math.min(xp, 5);
-        this.add(makeXpOrb(e.x, e.y + 0.5, e.z, v));
-        xp -= v;
-      }
-    }
+    this.dropXp(e.x, e.y + 0.5, e.z, def.xpDrop);
   }
 
   /** Spawn natural perto de jogadores. */

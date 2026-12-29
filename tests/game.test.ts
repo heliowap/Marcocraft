@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   B, ITEM, findRecipe, smeltResult, RECIPES,
-  computeChunkLight, stepBody, isCollidable, blockDef,
+  computeChunkLight, stepBody, stepPlayer, PLAYER_KEYS, type PhysicsBody, isCollidable, blockDef,
 } from '../packages/shared/src/index.js';
 import { runMesh } from '../packages/client/src/meshworker.js';
 
@@ -90,27 +90,29 @@ describe('física AABB', () => {
   it('cai e para no chão', () => {
     const get = flatWorld(60);
     const b = body(8.5, 65, 8.5);
-    for (let i = 0; i < 200; i++) stepBody(get, b, 1 / 20, 0, 0, false, false);
+    for (let i = 0; i < 200; i++) stepBody(get, b, 1 / 20, 0, 0);
     expect(b.y).toBeCloseTo(60, 1);
     expect(b.onGround).toBe(true);
   });
   it('anda e para na parede', () => {
     const get = (x: number, y: number, z: number) => (y < 60 || (x === 11 && y < 63) ? B.STONE : B.AIR);
     const b = body(8.5, 60, 8.5);
-    for (let i = 0; i < 100; i++) stepBody(get, b, 1 / 20, 4, 0, false, false);
+    for (let i = 0; i < 100; i++) stepBody(get, b, 1 / 20, 4, 0);
     expect(b.x).toBeLessThan(11.6); // face da parede em 11 - metade da largura (~0.3)
     expect(b.x).toBeGreaterThan(10);
   });
+  const press = (get: (x: number, y: number, z: number) => number, b: ReturnType<typeof body>, keys: number, ticks = 1) => {
+    let next: PhysicsBody = b;
+    for (let i = 0; i < ticks; i++) next = stepPlayer(next, { keys, yaw: 0, hunger: 20 }, get).body;
+    return next;
+  };
   it('pula quando no chão, não pula no ar', () => {
     const get = flatWorld(60);
-    const b = body(8.5, 60, 8.5);
-    stepBody(get, b, 1 / 20, 0, 0, false, false); // assenta
-    expect(b.onGround).toBe(true);
-    stepBody(get, b, 1 / 20, 0, 0, true, false);
-    expect(b.vy).toBeGreaterThan(5);
-    const vy0 = b.vy;
-    stepBody(get, b, 1 / 20, 0, 0, true, false); // já no ar
-    expect(b.vy).toBeLessThan(vy0);
+    const ground = press(get, body(8.5, 60, 8.5), 0); // assenta
+    expect(ground.onGround).toBe(true);
+    const rising = press(get, ground, PLAYER_KEYS.JUMP);
+    expect(rising.y).toBeGreaterThan(60.4);
+    expect(press(get, rising, PLAYER_KEYS.JUMP).vy).toBeLessThan(rising.vy); // já no ar
   });
   it('isCollidable: pedra sim, ar não', () => {
     expect(isCollidable(B.STONE)).toBe(true);
@@ -119,16 +121,12 @@ describe('física AABB', () => {
   it('sneak não cai da borda andando em +x (regressão eixo-X)', () => {
     // chão até x<=10; a partir de x=11 é queda
     const get = (x: number, y: number, z: number) => (y < 60 && x < 11 ? B.STONE : B.AIR);
-    const b = body(10.5, 60, 8.5);
-    stepBody(get, b, 1 / 20, 0, 0, false, false); // assenta
-    expect(b.onGround).toBe(true);
-    for (let i = 0; i < 100; i++) stepBody(get, b, 1 / 20, 4, 0, false, true);
-    expect(b.x).toBeLessThan(11); // edge-guard segurou
-    expect(b.y).toBeCloseTo(60, 1); // não caiu
-    // controle: sem sneak, cai normalmente
-    const b2 = body(10.5, 60, 8.5);
-    stepBody(get, b2, 1 / 20, 0, 0, false, false);
-    for (let i = 0; i < 100; i++) stepBody(get, b2, 1 / 20, 4, 0, false, false);
+    const b = press(get, body(10.5, 60, 8.5), PLAYER_KEYS.RIGHT | PLAYER_KEYS.SNEAK, 100);
+    expect(b.x).toBeLessThanOrEqual(11.3); // a caixa ainda toca o último bloco
+    expect(b.y).toBe(60); // não caiu
+    // controle: sem agachar, cai normalmente
+    const b2 = press(get, body(10.5, 60, 8.5), PLAYER_KEYS.RIGHT, 100);
+    expect(b2.y).toBeLessThan(60);
     expect(b2.x).toBeGreaterThan(11);
   });
 });

@@ -227,7 +227,8 @@ const sprites = {
     const d = Math.min(x, y, 23 - x, 23 - y);
     return d === 0 ? 'k' : d === 1 ? 'w' : d === 2 ? 'l' : '.';
   }),
-  crosshair: paint(15, 15, (x, y) => x === 7 || y === 7 ? 'w' : '.'),
+  // Braços de 9 px dentro de 15×15: HUD_example.png (wiki), escala 4.
+  crosshair: paint(15, 15, (x, y) => (x === 7 && y >= 3 && y <= 11) || (y === 7 && x >= 3 && x <= 11) ? 'w' : '.'),
   'ataque-fundo': paint(16, 4, (x, y) => bevel(16, 4, x, y, 'k', 'k', 's')),
   'ataque-cheio': paint(16, 4, (x, y) => bevel(16, 4, x, y, 'k', 'k', 'w')),
   'ataque-pronto': paint(16, 16, [

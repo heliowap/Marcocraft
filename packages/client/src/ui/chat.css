@@ -1,9 +1,20 @@
-/* Chat. Posição no toque: touch.css. */
-#chatlog { position: absolute; left: 8px; bottom: 10px; width: 460px; max-height: 220px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
-#chatlog div { color: #fff; font-size: 14px; text-shadow: 1px 1px 0 #000; margin-top: 2px; word-wrap: break-word; }
-#chatcompose { position: absolute; left: 8px; bottom: 8px; width: 460px; display: flex; pointer-events: auto; }
+/* Chat: canto inferior esquerdo, 320 de largura, linhas de 9 e fundo a 50% por linha. Posição no toque: touch.css. */
+/* `--chat-*` vêm das preferências (chat.ts). */
+#chatlog { --c: calc(var(--g) * var(--chat-scale, 1)); position: absolute; left: 0; bottom: calc(40 * var(--g)); width: calc((var(--chat-width, 320) + 8) * var(--c)); max-width: 100%; max-height: calc(var(--chat-unfocused, 90) * var(--c)); overflow: hidden; display: flex; flex-direction: column; font: normal calc(8 * var(--c)) / calc(9 * (1 + var(--chat-spacing, 0)) * var(--c)) Marcocraft, monospace; }
+#chatlog > div { flex: none; padding: 0 calc(4 * var(--c)); background: rgb(0 0 0 / var(--chat-background, .5)); color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+#chatlog > div:first-child { margin-top: auto; }
+#chatlog > div > span { opacity: var(--chat-opacity, 1); }
+#chatlog, #chatlog span { text-shadow: var(--c) var(--c) 0 color-mix(in srgb, currentColor 25%, #000); }
+.chat-off:not(.chat-open) #chatlog { display: none; }
+.chat-open #chatlog { max-height: min(calc(var(--chat-focused, 180) * var(--c)), calc(100% - 60 * var(--g))); pointer-events: auto; }
+.chat-open #chatlog > div { opacity: 1 !important; }
+#chatcompose { position: absolute; left: calc(2 * var(--g)); right: calc(2 * var(--g)); bottom: calc(2 * var(--g)); display: flex; pointer-events: auto; z-index: 1; }
 #chatcompose[hidden], #chatcompose button { display: none; }
-#chatinput { width: 100%; min-width: 0; padding: 6px; background: rgba(0,0,0,.75); border: 1px solid #666; color: #fff; font-family: monospace; }
+#chatinput { width: 100%; min-width: 0; height: calc(12 * var(--g)); padding: 0 calc(2 * var(--g)); background: rgba(0,0,0,.5); border: 0; outline: none; color: #e0e0e0; font: normal calc(8 * var(--g)) Marcocraft, monospace; text-shadow: var(--g) var(--g) 0 #383838; }
+#chatsuggest { position: absolute; z-index: 1; left: calc(2 * var(--g)); bottom: calc(15 * var(--g)); background: rgba(0,0,0,.8); color: #aaa; font: normal calc(8 * var(--g)) / calc(12 * var(--g)) Marcocraft, monospace; }
+#chatsuggest > div { padding: 0 calc(2 * var(--g)); white-space: nowrap; }
+#chatsuggest > .on { color: #ff0; }
 @media (pointer: coarse), (any-pointer: coarse) {
-  #chatinput { font-size: 16px; min-height: 44px; }
+  #chatinput { height: auto; min-height: 44px; font-size: 16px; background: rgba(0,0,0,.8); }
+  #chatsuggest { bottom: calc(max(8px, env(safe-area-inset-bottom), var(--chat-keyboard, 0px)) + 46px); }
 }

@@ -1,6 +1,6 @@
 import type { Stack } from '@blocaria/shared';
 
-/** Itens do jogador, como o servidor confirmou por último. `inv`: 0–26 Mochila, 27–35 Barra rápida. */
+/** Itens do jogador, com os gestos de Janela ainda não confirmados já aplicados. `inv`: 0–26 Mochila, 27–35 Barra rápida. */
 export interface PlayerItems {
   inv: Stack[];
   armor: Stack[];
