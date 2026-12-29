@@ -15,7 +15,7 @@ export const C2S = {
   PLACE_BLOCK: 0x06,
   USE_ITEM: 0x07,         // comer, beber, balde
   CHAT: 0x08,
-  INV_CLICK: 0x09,
+  // 0x09 e 0x11 foram aposentados na versão 2: não reutilize.
   INV_CLOSE: 0x0a,
   DROP_ITEM: 0x0b,
   ATTACK: 0x0c,           // atacar entidade
@@ -23,7 +23,6 @@ export const C2S = {
   RESPAWN: 0x0e,
   USE_BLOCK: 0x0f,        // abrir baú/fornalha/porta/cama/mesa
   SET_SETTINGS: 0x10,     // view distance, idioma
-  CRAFT_RECIPE: 0x11,     // livro de receitas: preencher grade
   PICK_BLOCK: 0x12,       // botão do meio no mundo
   FLIGHT_TOGGLE: 0x13,
   WINDOW_ACTION: 0x14,    // qualquer gesto numa janela (msgWindowAction)
@@ -60,7 +59,7 @@ export const S2C = {
   MAP_DATA: 0x19,
   SLEEP: 0x1a,
   SET_GAMEMODE: 0x1b,
-  HELD_SLOT: 0x1c,
+  HELD_SLOT: 0x1c,        // u8: o servidor mudou o slot ativo; nos outros casos quem escolhe é o cliente
   WINDOW_ACK: 0x1d,       // u16 com o seq da última WINDOW_ACTION processada
   HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal; só quando muda
 } as const;

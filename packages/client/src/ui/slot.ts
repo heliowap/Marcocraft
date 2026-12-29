@@ -1,116 +1,82 @@
-// Slot de item: desenho, dica e o único lugar onde um gesto do ponteiro vira ação.
+// Desenho de pilhas e os slots da Barra rápida durante a partida.
 
-import { Stack, isEmpty, itemDef, itemTile } from '@blocaria/shared';
+import { Stack, isEmpty, itemDef } from '@blocaria/shared';
 import { displayItem } from '../aurora.js';
-import { tileUrl } from '../atlas.js';
 import type { SlotAction } from '../slot-actions.js';
-
-/** Regiões que só existem na tela; os slots delas precisam de `onActivate`. */
-export const VIEW_REGION = { CATALOG: -1, RECIPE: -2, FINISH: -3 } as const;
+import { itemIcon } from './item-icon.js';
 
 export interface SlotSpec {
   region: number;
-  /** Índice do slot ou, nas regiões da tela, o id do item ou da receita. */
   index: number;
   stack: Stack | undefined;
   selected?: boolean;
-  /** Linha extra na descrição do item. */
-  note?: string;
-  /** Substitui o clique comum. O slot deixa de responder ao botão secundário. */
-  onActivate?: () => void;
-  /** Vê o gesto antes de todos. Devolva verdadeiro para consumi-lo. */
-  intercept?: (gesture: 'primary' | 'secondary', description: string) => boolean;
+  /** Clique ou toque. */
+  onActivate: () => void;
 }
 
 export interface Slots {
+  /** Slot da Barra rápida. Segurar com o dedo solta a pilha. */
   make(spec: SlotSpec): HTMLDivElement;
-  /** Chame ao remover slots da tela: o elemento removido não recebe mouseleave. */
-  hideTooltip(): void;
 }
 
-function describe(stack: Stack, note?: string): string[] {
-  const def = itemDef(stack.id);
-  const lines = [displayItem(stack.id)];
-  if (def?.durability) lines.push(`Durabilidade: ${stack.durability ?? def.durability}/${def.durability}`);
-  if (def?.food) lines.push(`+${def.food} fome`);
-  if (def?.ranged) lines.push(`Usar para disparar · ${displayItem(def.ranged.ammo)} · Dano ${def.ranged.damage}`);
-  if (def?.damage) lines.push(`Dano: ${def.damage}`);
-  if (def?.armor) lines.push(`Armadura: +${def.armor}`);
-  if (note) lines.push(note);
-  return lines;
-}
+/** Segurar o slot para soltar: cerca de 2 s (minecraft.wiki/w/Controls#Touch, marcado lá como «verificar»). */
+const HOLD_TO_DROP_MS = 2000;
 
-export function itemIcon(id: number): HTMLImageElement {
-  const img = document.createElement('img');
-  img.src = tileUrl(itemTile(id));
-  img.alt = '';
-  img.draggable = false;
-  return img;
+/** Ícone, quantidade e barra de durabilidade dentro de `el`. Só toca o DOM quando a pilha muda. */
+export function paintStack(el: HTMLElement, stack: Stack | undefined, { hideCount = false } = {}): void {
+  const item = stack && !isEmpty(stack) ? stack : undefined;
+  const count = item && !hideCount && item.count > 1 ? item.count : 0;
+  const key = item ? `${item.id}/${count}/${item.durability ?? ''}` : '';
+  if (el.dataset.painted === key) return;
+  el.dataset.painted = key;
+  if (!item) {
+    delete el.dataset.item;
+    el.replaceChildren();
+    return;
+  }
+  el.dataset.item = String(item.id);
+  const parts: HTMLElement[] = [itemIcon(item.id)];
+  const max = itemDef(item.id)?.durability;
+  if (max && item.durability !== undefined && item.durability < max) {
+    const bar = document.createElement('div');
+    bar.className = 'dur';
+    const left = item.durability / max;
+    bar.style.setProperty('--left', String(left));
+    // Largura em px do Java, para a barra de 13 px.
+    bar.style.setProperty('--dur-px', String(Math.round(13 * left)));
+    bar.style.setProperty('--hue', String(Math.round(120 * left)));
+    parts.push(bar);
+  }
+  if (count) {
+    const label = document.createElement('span');
+    label.className = 'cnt';
+    label.textContent = String(count);
+    parts.push(label);
+  }
+  el.replaceChildren(...parts);
 }
 
 export function createSlots(act: (action: SlotAction) => void): Slots {
-  const tooltip = document.createElement('div');
-  tooltip.className = 'tooltip';
-  tooltip.style.display = 'none';
-  document.body.appendChild(tooltip);
-  const hideTooltip = () => { tooltip.style.display = 'none'; };
-
-  function drawStack(el: HTMLElement, stack: Stack, lines: string[]): void {
-    el.dataset.item = String(stack.id);
-    el.setAttribute('aria-label', lines[0]);
-    el.append(itemIcon(stack.id));
-    if (stack.count > 1) {
-      const count = document.createElement('span');
-      count.className = 'cnt';
-      count.textContent = String(stack.count);
-      el.append(count);
-    }
-    const max = itemDef(stack.id)?.durability;
-    if (max && stack.durability !== undefined && stack.durability < max) {
-      const bar = document.createElement('div');
-      bar.className = 'dur';
-      const ratio = stack.durability / max;
-      bar.style.width = `calc((100% - 6px) * ${ratio})`;
-      // Para quem desenha a barra de 13 px do Java, do verde ao vermelho.
-      bar.style.setProperty('--dur-px', String(Math.round(13 * ratio)));
-      bar.style.setProperty('--dur-hue', String(Math.round(120 * ratio)));
-      el.append(bar);
-    }
-    el.addEventListener('mouseenter', () => {
-      tooltip.style.display = 'block';
-      tooltip.textContent = lines.join('\n');
-    });
-    el.addEventListener('mousemove', e => {
-      tooltip.style.left = `${e.clientX + 12}px`;
-      tooltip.style.top = `${e.clientY - 10}px`;
-    });
-    el.addEventListener('mouseleave', hideTooltip);
-  }
-
-  function make({ region, index, stack, selected = false, note, onActivate, intercept }: SlotSpec): HTMLDivElement {
-    const el = document.createElement('div');
-    el.className = 'slot' + (selected ? ' sel' : '');
-    el.dataset.region = String(region);
-    el.dataset.index = String(index);
-    const lines = stack && !isEmpty(stack) ? describe(stack, note) : ['Slot vazio'];
-    if (stack && !isEmpty(stack)) drawStack(el, stack, lines);
-
-    const gesture = (button: 0 | 1, shift: boolean) => {
-      if (intercept?.(button === 0 ? 'primary' : 'secondary', lines.join('\n'))) return;
-      if (onActivate) onActivate();
-      else act({ type: 'click', region, slot: index, button, shift });
-    };
-    el.addEventListener('click', e => gesture(0, e.shiftKey));
-    if (!onActivate) {
-      el.addEventListener('mousedown', e => {
-        if (e.button !== 2) return;
-        e.preventDefault();
-        gesture(1, e.shiftKey);
+  return {
+    make({ region, index, stack, selected = false, onActivate }) {
+      const el = document.createElement('div');
+      el.className = 'slot' + (selected ? ' sel' : '');
+      el.dataset.region = String(region);
+      el.dataset.index = String(index);
+      paintStack(el, stack);
+      const has = stack && !isEmpty(stack);
+      el.setAttribute('aria-label', has ? displayItem(stack.id) : 'Slot vazio');
+      let timer = 0;
+      const release = () => window.clearTimeout(timer);
+      el.addEventListener('pointerdown', e => {
+        if (!has || e.pointerType === 'mouse') return;
+        release();
+        timer = window.setTimeout(() => act({ type: 'drop', slot: index }), HOLD_TO_DROP_MS);
       });
-    }
-    el.addEventListener('contextmenu', e => e.preventDefault());
-    return el;
-  }
-
-  return { make, hideTooltip };
+      for (const end of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(end, release);
+      el.addEventListener('contextmenu', e => e.preventDefault());
+      el.addEventListener('click', onActivate);
+      return el;
+    },
+  };
 }

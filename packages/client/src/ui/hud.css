@@ -34,8 +34,8 @@
 #hotbar .slot img, #offhand .slot img { position: absolute; left: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin: 0; }
 #hotbar .slot .cnt, #offhand .slot .cnt { position: absolute; right: var(--u); bottom: var(--u); font: normal calc(8 * var(--u)) / calc(8 * var(--u)) Marcocraft, monospace; color: #fff; text-shadow: var(--u) var(--u) 0 #3f3f3f; }
 .mode-creative :is(#hotbar, #offhand) .cnt { display: none; }
-/* Durabilidade 13×2: trilho preto, 1 px colorido (--dur-px e --dur-hue vêm do slot). */
-#hotbar .slot .dur, #offhand .slot .dur { left: calc(4 * var(--u)); top: calc(15 * var(--u)); bottom: auto; width: calc(13 * var(--u)) !important; height: calc(2 * var(--u)); background: linear-gradient(hsl(var(--dur-hue) 100% 50%), hsl(var(--dur-hue) 100% 50%)) 0 0 / calc(var(--dur-px) * var(--u)) var(--u) no-repeat #000; }
+/* Durabilidade 13×2: trilho preto, 1 px colorido (--dur-px e --hue vêm do slot). */
+#hotbar .slot .dur, #offhand .slot .dur { left: calc(4 * var(--u)); top: calc(15 * var(--u)); bottom: auto; width: calc(13 * var(--u)) !important; height: calc(2 * var(--u)); background: linear-gradient(hsl(var(--hue) 100% 50%), hsl(var(--hue) 100% 50%)) 0 0 / calc(var(--dur-px) * var(--u)) var(--u) no-repeat #000; }
 
 /* Status: caixa de 182×49 sobre a base; ícones 9×9 a cada 8. */
 #stats { position: absolute; bottom: var(--base); left: calc(50% - 91 * var(--u)); width: calc(182 * var(--u)); height: calc(49 * var(--u)); image-rendering: pixelated; }

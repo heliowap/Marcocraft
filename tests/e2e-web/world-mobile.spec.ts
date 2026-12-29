@@ -28,15 +28,11 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
   await chat('/gamemode criativo');
   await page.waitForFunction(() => (window as any).__blocaria.player.gamemode === 1);
   await button('KeyE').tap();
-  await page.getByText('Todos',{exact:true}).tap();
   await page.getByPlaceholder('Buscar...').fill('pokebola');
   const ball = page.locator('.creative-items .slot');
   await expect(ball).toHaveCount(1);
-  await page.locator('.invinspect').tap();
   await ball.tap();
   await expect(page.locator('.invdetails')).toContainText('Pokébola');
-  await page.locator('.invinspect').tap();
-  await ball.tap();
   await expect.poll(held).toBe(1600);
   await page.getByRole('button', { name: 'Fechar inventário' }).tap();
   // Local aberto da seed 1337. Redefinir a mira herdada dos testes anteriores.
@@ -108,7 +104,7 @@ test('tablet recupera os ingredientes depois da queda e fabrica duas Pokébolas'
   await expect.poll(totals).toEqual(ready);
   const recipe = async () => {
     await page.locator('[data-code="KeyE"]').tap();
-    await page.locator('.recipes .slot[title="Pokébola"]').tap();
+    await page.locator('.recipes .slot[aria-label="Pokébola"]').tap();
     await page.waitForFunction(() => (window as any).__blocaria.ui.craftResult.id === 1600);
     await expect.poll(totals).toEqual(before);
   };
@@ -120,5 +116,7 @@ test('tablet recupera os ingredientes depois da queda e fabrica duas Pokébolas'
   await recipe();
   await page.screenshot({path: test.info().outputPath('receita.png')});
   await page.locator('.invpanel [data-region="5"]').tap();
+  await expect(page.locator('.invcursor')).toContainText('Movendo 2');
+  await page.locator('.invpanel [data-region="0"]:not([data-item])').first().tap();
   await expect.poll(totals).toEqual(before.map((count, i) => count + (i === 3 ? 2 : 0)));
 });

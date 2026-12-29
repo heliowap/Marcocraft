@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, findRecipe, itemDef, mkStack, attackStrength, rayAABB, entityAABB } from '@blocaria/shared';
+import { B, C2S, ITEM, MOB, Reader, RECIPES, REGION, Writer, findRecipe, msgWindowAction, itemDef, mkStack, attackStrength, rayAABB, entityAABB } from '@blocaria/shared';
 import { EntityManager, makeEntity, type Entity } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -18,10 +18,14 @@ it.each(equipment)('registra a receita original e consome seus ingredientes (%i)
     p.container = { kind: 'workbench', x: 0, y: 63, z: 0, slots: p.craftGrid };
   }
   recipe.pattern.filter(Boolean).forEach((material, i) => { p.inventory[i] = mkStack(material); });
-  send(C2S.CRAFT_RECIPE, new Writer().u16(recipe.id));
+  const act = (mode: 'pickup' | 'quickMove', region: number, index: number) => {
+    const w = new Writer();
+    msgWindowAction(w, 0, { mode, region, index, button: 0 });
+    send(C2S.WINDOW_ACTION, w);
+  };
+  act('pickup', REGION.RECIPE, recipe.id);
   expect(p.craftResult.id).toBe(id);
-  const click = recipe.needsTable ? new Writer().u8(3).u8(9) : new Writer().u8(5).u8(0);
-  send(C2S.INV_CLICK, click.u8(0));
+  if (recipe.needsTable) act('quickMove', REGION.STORAGE, 9); else act('quickMove', REGION.RESULT, 0);
   expect(p.inventory.filter(s => s.count)).toEqual([mkStack(id, recipe.resultCount)]);
   expect(p.craftGrid.every(s => s.count === 0)).toBe(true);
   expect(server.ents.entities.size).toBe(0);

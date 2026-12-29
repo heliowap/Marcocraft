@@ -179,7 +179,6 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
       region: INV_REGION.HOTBAR, index: i, stack: items.inv[27 + i], selected: i === items.hotbarSlot,
       onActivate: () => act({ type: 'select', slot: i }),
     });
-    slots.hideTooltip();
     hotbar.replaceChildren(...Array.from({ length: 9 }, (_, i) => slot(i)));
     offhand.hidden = isEmpty(items.offhand);
     offhand.replaceChildren(...(isEmpty(items.offhand) ? []

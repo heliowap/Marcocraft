@@ -76,8 +76,15 @@ export class Containers {
     return { parts: first ? [chest.slots, partner.slots] : [partner.slots, chest.slots] };
   }
 
-  /** Avise ao colocar um baú. `alone` (agachado) impede que ele forme par. */
-  chestPlaced(at: Position, alone: boolean): void {
+  /**
+   * Avise ao colocar qualquer bloco. Um baú ou fornalha começa vazio, mesmo que exista conteúdo
+   * gravado ali por uma versão que não o soltava ao quebrar. `alone` (agachado) impede o par.
+   */
+  placed(at: Position, alone: boolean): void {
+    const kind = blockDef(this.block(at.x, at.y, at.z)).interact;
+    if (kind !== 'chest' && kind !== 'furnace') return;
+    this.remove(at, kind);
+    if (kind === 'furnace') return;
     const chest = this.chest(at);
     chest.pair = alone ? 0 : undefined;
     if (!alone) this.link(chest, () => true);

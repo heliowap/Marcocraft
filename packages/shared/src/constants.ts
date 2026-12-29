@@ -112,7 +112,7 @@ export const NETHER_CEIL = 118;
 export const isNetherX = (wx: number): boolean => wx >= NETHER_X;
 
 /** Versão do protocolo binário — cliente e servidor devem coincidir. */
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export const ATLAS_TILE = 16;
 export const ATLAS_COLS = 16;

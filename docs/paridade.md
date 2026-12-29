@@ -38,7 +38,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 
 **Gravidade:** P0 impede ou engana o jogador (inclui perda de item); P1 diferença evidente para quem conhece o Minecraft; P2 acabamento.
 
-**Estado:** `pendente`, `servidor pronto` (o servidor já aceita e valida; falta o cliente) ou `equivalente`.
+**Estado:** `pendente`, `servidor pronto` (o servidor já aceita e valida; falta o cliente), `equivalente` ou `diferença justificada` (o motivo está em Atual).
 
 ## 1. Telas
 
@@ -122,40 +122,41 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 
 | ID | Item | Original | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| R-01 | Inventário: painel | 176×166; slot 18×18 (ícone 16) | `Inventory.png` | `ui.ts:renderInvScreen`: painel fluido com rolagem, botões «Detalhes»/«Fechar» | P1 | pendente |
-| R-02 | Inventário: posições | Armadura x=8, y=8/26/44/62; mão secundária (77,62); grade 2×2 (98,18); resultado (154,28); livro (104,61) 20×18; mochila 9×3 em (8,84); hotbar em (8,142) | `Inventory.png` | `ui.ts:renderInvScreen`: armadura em coluna à direita com a mão secundária; hotbar em seção separada | P1 | pendente |
-| R-03 | Inventário: boneco | Modelo do jogador em área ≈49×70 em (26,8) | INV (introdução); `Inventory.png` | Não há | P1 | pendente |
-| R-04 | Slots vazios de armadura/secundária | Silhueta da peça | `Inventory.png` | Slot liso | P2 | pendente |
+| R-01 | Inventário: painel | 176×166; slot 18×18 (ícone 16) | `Inventory.png` | `ui/containers.ts` e `containers.css`: painel fixo de 176×166 px de GUI, slots de 18 | P1 | equivalente |
+| R-02 | Inventário: posições | Armadura x=8, y=8/26/44/62; mão secundária (77,62); grade 2×2 (98,18); resultado (154,28); livro (104,61) 20×18; mochila 9×3 em (8,84); hotbar em (8,142) | `Inventory.png` | `ui/containers.ts:inventoryParts`, nas posições da referência | P1 | equivalente |
+| R-03 | Inventário: boneco | Modelo do jogador em área ≈49×70 em (26,8) | INV (introdução); `Inventory.png` | `ui/doll.ts`: modelo do jogador em 49×70, olha para o ponteiro. A armadura vestida não aparece nele, porque o jogo ainda não a desenha no jogador | P1 | diferença justificada |
+| R-04 | Slots vazios de armadura/secundária | Silhueta da peça | `Inventory.png` | Silhuetas próprias de `ui/sprites.ts` | P2 | equivalente |
 | R-05 | Armadura aceita só a peça certa | Capacete, peitoral, calças e botas, cada um no seu slot | INV#Slots | `shared/window.ts` recusa peça errada; `server.ts:applyWindow` aplica | P1 | equivalente |
-| R-06 | Abrir e fechar | E abre e fecha; Esc fecha | INV#Overview | `main.ts:frame` | P1 | equivalente |
+| R-06 | Abrir e fechar | E abre e fecha; Esc fecha | INV#Overview | `main.ts:frame`; Esc e E fecham, também a mesa, o baú e a fornalha | P1 | equivalente |
 | R-07 | Fechar com item no cursor ou na grade | Volta ao inventário; o que não couber cai no chão | sem fonte | `server.ts:returnItems` (`INV_CLOSE` e `closeWindow`) | P1 | equivalente |
-| R-08 | Criativo: abas | Abas com ícone em cima e embaixo do painel: blocos, coloridos, naturais, funcionais, redstone, ferramentas, combate, comida, ingredientes, ovos, busca, inventário | CRE#Java Edition | `ui.ts:renderInvScreen`: 7 botões de texto; «Redstone» mostra materiais | P2 | pendente |
-| R-09 | Criativo: painel e grade | 195×136; grade 9×5 com barra de rolagem; só a hotbar embaixo | tamanho: `Creative tab inventory gui.png`; grade 9×5: sem fonte | `ui.ts:renderInvScreen`: 9 colunas, altura 260 px CSS, mostra a mochila inteira | P1 | pendente |
-| R-10 | Criativo: aba de inventário | Aba com armadura, mochila, hotbar e boneco | CRE; `Creative tab inventory gui.png` | Não há: armadura e mochila sem a grade do jogo | P1 | pendente |
-| R-11 | Criativo: slot de destruição | Em (173,112) na aba de inventário; destrói o item do cursor; Shift+clique limpa tudo | CTL (Shift); `Creative tab inventory gui.png` | `shared/window.ts` região `DESTROY`; falta desenhar o slot | P1 | servidor pronto |
-| R-12 | Criativo: busca | Aba com campo; procura em todos os itens, sem repetição | CRE#Java Edition | `ui.ts:creativeItems` (campo em qualquer aba, ignora acentos) | P2 | equivalente |
-| R-13 | Criativo: pegar não destrói o que há na mão | O item vai para o cursor; nada no inventário é substituído sem o jogador soltar ali | CRE#Java Edition | `shared/window.ts` região `CATALOG` leva ao Cursor; o cliente ainda chama `PICK_BLOCK`, que já não sobrescreve a mão | P0 | servidor pronto |
-| R-14 | Criativo: quantidade | Cada clique soma 1 no cursor; Shift+clique pega a pilha cheia | CRE#Java Edition | `shared/window.ts` região `CATALOG`: soma 1, Shift pega a pilha cheia do item; falta o cliente enviar | P1 | servidor pronto |
-| R-15 | Criativo: ícones sem número | Sem contagem na grade | sem fonte | `ui.ts:renderInvScreen`: «64» em todos | P2 | pendente |
-| R-16 | Mesa de trabalho: layout | 176×166; título em (29,6); 3×3 em (30,17); resultado (124,35) em moldura 26×26; livro (5,34) | `Crafting_Table_GUI.png` | `ui.ts:renderInvScreen` modo `workbench`: sem título, resultado em slot comum | P1 | pendente |
-| R-17 | Resultado vai para o cursor | Clique pega o resultado no cursor; cliques repetidos acumulam na mesma pilha | INV#Managing inventory; acúmulo: sem fonte | `shared/window.ts` acumula no Cursor; `server.ts:onInvClick` ainda manda ao Inventário para o cliente atual | P1 | servidor pronto |
+| R-08 | Criativo: abas | Abas com ícone em cima e embaixo do painel: blocos, coloridos, naturais, funcionais, redstone, ferramentas, combate, comida, ingredientes, ovos, busca, inventário | CRE#Java Edition | `catalog-view.ts:DESKTOP_TABS`: abas com ícone em cima e embaixo. Os grupos seguem os itens do Marcocraft; não há ovos | P2 | diferença justificada |
+| R-09 | Criativo: painel e grade | 195×136; grade 9×5 com barra de rolagem; só a hotbar embaixo | tamanho: `Creative tab inventory gui.png`; grade 9×5: sem fonte | Painel 195×136, grade 9×5 com rolagem por linha; só as linhas visíveis entram no DOM | P1 | equivalente |
+| R-10 | Criativo: aba de inventário | Aba com armadura, mochila, hotbar e boneco | CRE; `Creative tab inventory gui.png` | Aba Inventário com armadura, mão secundária, boneco, Mochila e Barra rápida | P1 | equivalente |
+| R-11 | Criativo: slot de destruição | Em (173,112) na aba de inventário; destrói o item do cursor; Shift+clique limpa tudo | CTL (Shift); `Creative tab inventory gui.png` | Slot de destruir em (173,112); Shift limpa tudo | P1 | equivalente |
+| R-12 | Criativo: busca | Aba com campo; procura em todos os itens, sem repetição | CRE#Java Edition | Aba Buscar itens: procura em todos, ignora acentos e aceita o nome da categoria | P2 | equivalente |
+| R-13 | Criativo: pegar não destrói o que há na mão | O item vai para o cursor; nada no inventário é substituído sem o jogador soltar ali | CRE#Java Edition | Vai para o Cursor. No toque, um toque equipa sem destruir o que havia (`pickItem`) | P0 | equivalente |
+| R-14 | Criativo: quantidade | Cada clique soma 1 no cursor; Shift+clique pega a pilha cheia | CRE#Java Edition | Cada clique soma 1; Shift pega a pilha cheia | P1 | equivalente |
+| R-15 | Criativo: ícones sem número | Sem contagem na grade | sem fonte | Sem número na grade | P2 | equivalente |
+| R-16 | Mesa de trabalho: layout | 176×166; título em (29,6); 3×3 em (30,17); resultado (124,35) em moldura 26×26; livro (5,34) | `Crafting_Table_GUI.png` | `ui/containers.ts:tableParts`, nas posições da referência. Uma segunda aba abre os Acabamentos | P1 | equivalente |
+| R-17 | Resultado vai para o cursor | Clique pega o resultado no cursor; cliques repetidos acumulam na mesma pilha | INV#Managing inventory; acúmulo: sem fonte | Clique leva ao Cursor e acumula | P1 | equivalente |
 | R-18 | Grade devolve ingredientes e calcula receita | Formas, espelho e sem forma | CRA | `recipes.ts:findRecipe`, `server.ts:updateCraftResult` | P1 | equivalente |
-| R-19 | Livro: botão e painel | Fechado até clicar no ícone; painel 147×166 à esquerda | REC#Java Edition; `Crafting_Recipe_Book_(inventory).png` | `ui.ts:recipeBook`: sempre aberto, dentro do painel | P1 | pendente |
-| R-20 | Livro: abas, busca e filtro | Abas por categoria, campo de busca, alternar «mostrar todas/fabricáveis», páginas de 5×4 botões 25×25 | REC#Java Edition; `Crafting_Recipe_Book_(inventory).png` | Lista corrida sem nenhum deles | P1 | pendente |
-| R-21 | Livro: receita sem material | Botão em vermelho; clique mostra o padrão na grade | REC#Java Edition | `shared/window.ts` devolve `notice: missing` sem consumir nada; falta o botão vermelho e o padrão na grade | P1 | servidor pronto |
-| R-22 | Livro: Shift+clique | Preenche a grade com o máximo possível | REC#Java Edition | `shared/window.ts` região `RECIPE` com `quickMove`; falta o cliente enviar | P1 | servidor pronto |
-| R-23 | Livro: variantes agrupadas | Um botão por resultado; alternativas no mesmo botão | REC#Java Edition | Um botão por receita (porta, baú e picareta repetidos por madeira) | P2 | pendente |
-| R-24 | Fornalha: layout | 176×166; título centrado; entrada (56,17); combustível (56,53); saída 26×26 em torno de (116,35) | `Furnace_GUI.png` | `ui.ts:renderInvScreen` modo `furnace`: três slots em linha, sem título | P1 | pendente |
-| R-25 | Fornalha: chama e seta | Chama em (57,37) que encolhe com o combustível; seta em (80,35) que enche com o cozimento | `Furnace_GUI.png`; FUR | Servidor envia ticks reais (cozimento 0–200, fogo restante e total); o cliente ainda mostra texto | P1 | servidor pronto |
+| R-19 | Livro: botão e painel | Fechado até clicar no ícone; painel 147×166 à esquerda | REC#Java Edition; `Crafting_Recipe_Book_(inventory).png` | Fechado até clicar no livro; 147×166 à esquerda. No toque abre junto, como no Bedrock | P1 | equivalente |
+| R-20 | Livro: abas, busca e filtro | Abas por categoria, campo de busca, alternar «mostrar todas/fabricáveis», páginas de 5×4 botões 25×25 | REC#Java Edition; `Crafting_Recipe_Book_(inventory).png` | `ui/recipe-book.ts`: abas, busca, filtro e páginas de 5×4 | P1 | equivalente |
+| R-21 | Livro: receita sem material | Botão em vermelho; clique mostra o padrão na grade | REC#Java Edition | Botão vermelho; clique mostra a receita na grade, sem consumir nada | P1 | equivalente |
+| R-22 | Livro: Shift+clique | Preenche a grade com o máximo possível | REC#Java Edition | Shift preenche a grade com o máximo | P1 | equivalente |
+| R-23 | Livro: variantes agrupadas | Um botão por resultado; alternativas no mesmo botão | REC#Java Edition | Um botão por resultado; o clique direito mostra as alternativas | P2 | equivalente |
+| R-24 | Fornalha: layout | 176×166; título centrado; entrada (56,17); combustível (56,53); saída 26×26 em torno de (116,35) | `Furnace_GUI.png` | `ui/containers.ts:furnaceParts`, nas posições da referência. Sem livro de receitas próprio | P1 | diferença justificada |
+| R-25 | Fornalha: chama e seta | Chama em (57,37) que encolhe com o combustível; seta em (80,35) que enche com o cozimento | `Furnace_GUI.png`; FUR | Chama e seta desenhadas pelos ticks que o servidor envia | P1 | equivalente |
 | R-26 | Fornalha: tempo por item | 200 ticks (10 s) | FUR (cooking_time_spent) | `recipes.ts:SMELT_TICKS` = 200 | P1 | equivalente |
 | R-27 | Fornalha: saída só retira | Não se coloca item na saída | FUR (interface) | `shared/window.ts`: a saída não aceita depósito | P1 | equivalente |
 | R-28 | Fornalha: XP ao retirar | Dá experiência ao tirar o resultado | FUR (RecipesUsed) | `furnace.ts:stepFurnace` acumula, `server.ts:giveSmeltXp` entrega ao retirar, na proporção do que saiu (Smelting#Recipes) | P1 | equivalente |
 | R-29 | Fornalha: progresso sem combustível | O progresso se perde | FUR (cooking_time_spent) | `furnace.ts:stepFurnace`: sem fogo volta 2 por tick (Smelting#Furnace); troca de entrada recomeça | P2 | equivalente |
 | R-30 | Fornalha: continua após reinício | Retoma sem precisar abrir | sem fonte | `Containers.resume` retoma na partida as fornalhas ativas | P2 | equivalente |
-| R-31 | Baú: layout | 176×167; título em (8,6); baú em (8,18); rótulo «Inventário» (8,73); mochila (8,85); hotbar (8,143) | `Chest_GUI.png` | `ui.ts:renderInvScreen` modo `chest`: hotbar em seção «Barra rápida» | P1 | pendente |
+| R-31 | Baú: layout | 176×167; título em (8,6); baú em (8,18); rótulo «Inventário» (8,73); mochila (8,85); hotbar (8,143) | `Chest_GUI.png` | Painel de 176×168, nas posições da referência | P1 | equivalente |
 | R-32 | Baú e fornalha quebrados soltam o conteúdo | Itens caem no chão | CHS; FUR | `server.ts:emptyBlock` (quebra, explosão e portal) | P0 | equivalente |
-| R-33 | Recipiente quebrado fecha a tela | A tela fecha para quem estiver usando | sem fonte | `server.ts:emptyBlock` envia `CONTAINER_CLOSE`; o cliente ainda ignora esse pacote | P1 | servidor pronto |
-| R-34 | Baú grande | Dois baús vizinhos formam um de 54 slots | CHS | `server/containers.ts` une dois baús; Janela de 54 slots enviada, mas o cliente desenha só 27 | P1 | servidor pronto |
+| R-33 | Recipiente quebrado fecha a tela | A tela fecha para quem estiver usando | sem fonte | A Janela fecha com `CONTAINER_CLOSE`; um baú novo no mesmo lugar começa vazio | P1 | equivalente |
+| R-34 | Baú grande | Dois baús vizinhos formam um de 54 slots | CHS | 54 slots em painel de 176×222 | P1 | equivalente |
+| R-35 | Ícone de bloco | Bloco em perspectiva, com topo e dois lados; os demais itens planos | `Crafting_Recipe_Book_(inventory).png` | `ui/item-icon.ts`: cubo, laje e escada pela forma do bloco; também na Barra rápida | P1 | equivalente |
 
 ## 4. Interações
 
@@ -164,30 +165,30 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | I-01 | Clique esquerdo | Pega, coloca, junta iguais ou troca | INV#Managing inventory | `server.ts:onInvClick` `button 0` | P1 | equivalente |
 | I-02 | Clique direito: metade e um | Pega a metade maior; com item no cursor, coloca 1 | INV#Managing inventory | `server.ts:onInvClick` `button 1` | P1 | equivalente |
 | I-03 | Clique direito em item diferente | Troca com o cursor | INV#Managing inventory | `shared/window.ts` `pickup` | P1 | equivalente |
-| I-04 | Item no cursor | Ícone e quantidade seguem o ponteiro | sem fonte | `ui.ts:renderInvScreen`: texto «Movendo N × item» no rodapé | P1 | pendente |
+| I-04 | Item no cursor | Ícone e quantidade seguem o ponteiro | sem fonte | Ícone e quantidade seguem o ponteiro, acima de tudo | P1 | equivalente |
 | I-05 | Shift+clique mochila ↔ hotbar | Move na ordem esquerda→direita, cima→baixo | INV#Managing inventory | `server.ts:onInvClick` `quickTransfer` | P1 | equivalente |
 | I-06 | Shift+clique equipa | Armadura vai ao slot dela e volta; escudo à mão secundária | CTL (Shift) | `shared/window.ts` `quickMove`: armadura equipa e volta. Escudo não existe no jogo | P1 | equivalente |
 | I-07 | Shift+clique para a fornalha | Fundível vai à entrada, combustível ao slot de baixo; o resto não entra; nada vai à saída | CTL (Shift) | `shared/window.ts` `quickMove`: fundível na entrada, combustível embaixo, resto entre Mochila e Barra rápida | P0 | equivalente |
 | I-08 | Shift+clique do recipiente para o jogador | Começa pela hotbar, da direita para a esquerda, de baixo para cima | INV#Managing inventory | `shared/window.ts` `quickMove`: da direita para a esquerda, a partir da Barra rápida | P2 | equivalente |
 | I-09 | Shift+clique na mesa de trabalho | Item do inventário vai para a grade 3×3 | CTL (Shift) | `server.ts:onInvClick` | P2 | equivalente |
 | I-10 | Shift+clique no resultado | Fabrica o máximo (até uma pilha de cada) e manda ao inventário | CTL (Shift) | `shared/window.ts` `quickMove` no resultado: fabrica enquanto couber | P1 | equivalente |
-| I-11 | Arrastar com esquerdo | Divide por igual entre slots vazios ou do mesmo item; sobra no cursor | INV#Managing inventory | `shared/window.ts` `drag` com botão 0; falta o gesto no cliente | P1 | servidor pronto |
-| I-12 | Arrastar com direito | Coloca 1 em cada slot percorrido | INV#Managing inventory | `shared/window.ts` `drag` com botão 1; falta o gesto no cliente | P1 | servidor pronto |
-| I-13 | Duplo clique | Junta no cursor até uma pilha dos iguais | INV#Managing inventory | `shared/window.ts` `pickupAll`; falta o gesto no cliente | P1 | servidor pronto |
-| I-14 | Shift+duplo clique | Move todos os iguais entre inventário e recipiente | INV#Managing inventory | Não há | P2 | pendente |
-| I-15 | 1–9 sobre slot | Troca o slot com o da hotbar | INV#Managing inventory | `shared/window.ts` `swap` 0–8; falta a tecla no cliente | P1 | servidor pronto |
-| I-16 | F sobre slot | Troca com a mão secundária | INV#Managing inventory | `shared/window.ts` `swap` 40; falta a tecla no cliente | P1 | servidor pronto |
-| I-17 | F no jogo | Troca mão principal e secundária | INV#Slots; CTL | `server.ts` `SWAP_HANDS`; falta a tecla no cliente | P1 | servidor pronto |
+| I-11 | Arrastar com esquerdo | Divide por igual entre slots vazios ou do mesmo item; sobra no cursor | INV#Managing inventory | `ui/gestures.ts`, com prévia durante o arraste | P1 | equivalente |
+| I-12 | Arrastar com direito | Coloca 1 em cada slot percorrido | INV#Managing inventory | `ui/gestures.ts`, com prévia durante o arraste | P1 | equivalente |
+| I-13 | Duplo clique | Junta no cursor até uma pilha dos iguais | INV#Managing inventory | `ui/gestures.ts`: dois cliques em até 250 ms (tempo sem fonte) | P1 | equivalente |
+| I-14 | Shift+duplo clique | Move todos os iguais entre inventário e recipiente | INV#Managing inventory | `ui/gestures.ts:moveAlike` | P2 | equivalente |
+| I-15 | 1–9 sobre slot | Troca o slot com o da hotbar | INV#Managing inventory | `ui/gestures.ts` | P1 | equivalente |
+| I-16 | F sobre slot | Troca com a mão secundária | INV#Managing inventory | `ui/gestures.ts` | P1 | equivalente |
+| I-17 | F no jogo | Troca mão principal e secundária | INV#Slots; CTL | `main.ts:frame` envia `SWAP_HANDS` | P1 | equivalente |
 | I-18 | Q no jogo | Solta 1; Ctrl+Q solta a pilha | INV#Managing inventory | `main.ts:frame` (`ControlLeft`), `server.ts` `DROP_ITEM` | P1 | equivalente |
-| I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `input.ts`: ignora `e.repeat` | P2 | pendente |
+| I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `main.ts:frame`: repete após 500 ms (ritmo sem fonte) | P2 | equivalente |
 | I-20 | Recolher o que foi solto | 40 ticks para item jogado; 10 para os demais | ITE | 40 ticks para item jogado e 10 para os demais; todos somem após 6000 | P2 | equivalente |
-| I-21 | Q e Ctrl+Q sobre slot | Solta 1 ou a pilha do slot sob o ponteiro | INV#Managing inventory | `shared/window.ts` `throw`; falta a tecla no cliente | P1 | servidor pronto |
-| I-22 | Clique fora com item | Solta no mundo (esquerdo a pilha, direito 1) sem fechar a tela | INV#Managing inventory; direito = 1: sem fonte | `shared/window.ts` `pickup` em `OUTSIDE`; falta o gesto no cliente | P1 | servidor pronto |
-| I-23 | Clique do meio no criativo (tela) | Pega pilha cheia sem tirar do slot; arrastar preenche | INV#Managing inventory | `shared/window.ts` `clone` e `drag` com botão 2; falta o gesto no cliente | P2 | servidor pronto |
+| I-21 | Q e Ctrl+Q sobre slot | Solta 1 ou a pilha do slot sob o ponteiro | INV#Managing inventory | `ui/gestures.ts`; Q segurado repete | P1 | equivalente |
+| I-22 | Clique fora com item | Solta no mundo (esquerdo a pilha, direito 1) sem fechar a tela | INV#Managing inventory; direito = 1: sem fonte | Solta sem fechar a Janela | P1 | equivalente |
+| I-23 | Clique do meio no criativo (tela) | Pega pilha cheia sem tirar do slot; arrastar preenche | INV#Managing inventory | Botão do meio pega a pilha cheia; arrastar preenche | P2 | equivalente |
 | I-24 | Clique do meio no mundo | Seleciona o bloco se já estiver na hotbar; senão usa slot livre ou troca, sem destruir | CTL (Pick Block); seleção de slot: sem fonte | `inventory.ts:pickItem`: seleciona, usa slot vazio ou troca, sem destruir | P0 | equivalente |
-| I-25 | Tooltip: quando aparece | Sobre item, com o cursor vazio; some ao sair ou esvaziar | TTP#Item tooltips; cursor vazio: sem fonte | `ui.ts:slotEl`: aparece também com item no cursor; ao redesenhar o slot o texto antigo fica na tela | P2 | pendente |
-| I-26 | Tooltip: visual | Fundo quase preto arroxeado (#1B0C1B), borda roxa de 1 (#2C0863), texto de 8, margem total 4 | `Tooltip_item_JE.png` | `ui.ts:css .tooltip`: borda 2 `#6a2aa0`, monoespaçada 12 | P2 | pendente |
-| I-27 | Tooltip: posição | À direita e acima do ponteiro, sem sair da tela | sem fonte (TTP só diz «ao lado do cursor») | `ui.ts:slotEl`: +12/−10, sem conter nas bordas | P2 | pendente |
-| I-28 | Tooltip: ordem das linhas | Nome → (categoria do criativo) → encantamentos → atributos → durabilidade e ID só com F3+H | TTP#Description of item tooltip lines | `ui.ts:slotEl`: nome, durabilidade, fome, dano, armadura; durabilidade sempre | P2 | pendente |
-| I-29 | Tooltip: cores e atributos | Nome branco ou cor de raridade; atributos sob «Quando na mão principal/no corpo:», coloridos; comida não mostra pontos | TTP#Description of item tooltip lines; cabeçalho e cores no Java: sem fonte | Tudo branco; «+N fome» | P2 | pendente |
-| I-30 | Toque: ver detalhes do item | Tocar no item mostra o tooltip na parte de baixo | TTP#Item tooltips | `ui.ts:renderInvScreen`: exige ligar «Detalhes» antes | P2 | pendente |
+| I-25 | Tooltip: quando aparece | Sobre item, com o cursor vazio; some ao sair ou esvaziar | TTP#Item tooltips; cursor vazio: sem fonte | Só com o Cursor vazio; some ao sair ou esvaziar | P2 | equivalente |
+| I-26 | Tooltip: visual | Fundo quase preto arroxeado (#1B0C1B), borda roxa de 1 (#2C0863), texto de 8, margem total 4 | `Tooltip_item_JE.png` | `.g-tooltip`, com as cores e margens medidas | P2 | equivalente |
+| I-27 | Tooltip: posição | À direita e acima do ponteiro, sem sair da tela | sem fonte (TTP só diz «ao lado do cursor») | À direita e acima do ponteiro, sempre dentro da tela | P2 | equivalente |
+| I-28 | Tooltip: ordem das linhas | Nome → (categoria do criativo) → encantamentos → atributos → durabilidade e ID só com F3+H | TTP#Description of item tooltip lines | `ui/tooltip.ts:describeStack`; F3+H liga durabilidade e ID | P2 | equivalente |
+| I-29 | Tooltip: cores e atributos | Nome branco ou cor de raridade; atributos sob «Quando na mão principal/no corpo:», coloridos; comida não mostra pontos | TTP#Description of item tooltip lines; cabeçalho e cores no Java: sem fonte | Nome branco e atributos coloridos sob o cabeçalho; comida sem pontos. Não há raridade no jogo | P2 | equivalente |
+| I-30 | Toque: ver detalhes do item | Tocar no item mostra o tooltip na parte de baixo | TTP#Item tooltips | Tocar no item mostra a descrição no rodapé | P2 | equivalente |

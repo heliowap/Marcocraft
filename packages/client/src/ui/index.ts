@@ -6,14 +6,16 @@ import type { SlotAction } from '../slot-actions.js';
 import './base.css';
 import { createHud, type Hud } from './hud.js';
 import { createChat, type Chat } from './chat.js';
-import { createContainers, type Containers } from './containers.js';
+import { createContainers, type Containers, type ContainersDeps } from './containers.js';
 import { createScreens, type ScreenDeps, type Screens } from './screens.js';
 import { createSlots } from './slot.js';
 import type { PlayerItems } from './items.js';
 
 export interface UiDeps extends ScreenDeps {
   controls: PlayControls;
-  /** Recebe todo clique em slot, da partida e das janelas. */
+  /** Rede e entrada das Janelas. */
+  windows: Omit<ContainersDeps, 'controls' | 'onItems'>;
+  /** Slot da Barra rápida usado durante a partida. */
   onSlotAction(action: SlotAction): void;
   onChatSend(text: string): void;
 }
@@ -21,7 +23,7 @@ export interface UiDeps extends ScreenDeps {
 const empty = (): Stack => ({ id: 0, count: 0 });
 
 export class UI implements PlayerItems {
-  // Itens do jogador. Para alterar, use setItems.
+  // Itens do jogador, já com a previsão da Janela. Quem altera é `containers`.
   inv: Stack[] = [];
   armor: Stack[] = [];
   offhand = empty();
@@ -47,13 +49,16 @@ export class UI implements PlayerItems {
     this.chat = createChat(this.root, deps.controls, deps.settings, deps.onChatSend, () => this.playerNames);
     this.root.insertAdjacentHTML('beforeend', '<div id="debug"></div><div id="invroot"></div><div id="menuroot"></div>');
     for (const el of this.root.querySelectorAll<HTMLElement>('[id]')) this.els[el.id] = el;
-    this.containers = createContainers(this.els.invroot, this, slots, deps.controls, deps.onSlotAction);
+    this.containers = createContainers(this.els.invroot, this, {
+      ...deps.windows, controls: deps.controls,
+      onItems: items => { Object.assign(this, items); this.hud.refreshItems(); },
+    });
     this.screens = createScreens(this.els.menuroot, deps);
   }
 
-  /** Aplica itens confirmados pelo servidor, ou o slot escolhido, e redesenha quem os mostra. */
-  setItems(items: Partial<PlayerItems>): void {
-    Object.assign(this, items);
+  /** Troca o slot ativo. Os itens chegam por `containers.confirmItems`. */
+  selectSlot(slot: number): void {
+    this.hotbarSlot = slot;
     this.hud.refreshItems();
     this.containers.refreshItems();
   }

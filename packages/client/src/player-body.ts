@@ -109,6 +109,17 @@ export interface PlayerPose {
   hurt: boolean;
 }
 
+/** Modelo em pé, sem luz do Mundo nem item na mão. Os braços vêm na posição de descanso. */
+export function playerModel(skinSeed: number): Model {
+  const base = aurora ? auroraModel(skinSeed) : classicModel(skinSeed);
+  const armL = playerArm(skinSeed), armR = playerArm(skinSeed);
+  armL.position.set(-SHOULDER_X, SHOULDER_Y, 0);
+  armR.position.set(SHOULDER_X, SHOULDER_Y, 0);
+  base.group.add(armL, armR);
+  base.head.rotation.order = 'YXZ';
+  return { ...base, armL, armR };
+}
+
 export class PlayerBody {
   readonly group: THREE.Group;
   /** Golpe do braço direito. Inicie com `start()`; o tempo avança em `update`. */
@@ -124,12 +135,9 @@ export class PlayerBody {
 
   /** `skinSeed` define a aparência; use a mesma para o mesmo nome. */
   constructor(skinSeed: number, atlas: THREE.Texture) {
-    const base = aurora ? auroraModel(skinSeed) : classicModel(skinSeed);
-    const armL = playerArm(skinSeed), armR = playerArm(skinSeed);
-    base.group.add(armL, armR);
-    base.head.rotation.order = 'YXZ';
-    this.model = { ...base, armL, armR };
-    this.group = base.group;
+    this.model = playerModel(skinSeed);
+    this.group = this.model.group;
+    const { armR } = this.model;
     this.item = new THREE.Mesh(new THREE.BufferGeometry(), atlasMaterial(atlas));
     this.item.matrixAutoUpdate = false;
     this.item.visible = false;
