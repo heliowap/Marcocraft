@@ -53,7 +53,8 @@ export interface ServerPlayer {
   craftResult: Stack;
   container?: OpenContainer;
   cursorItem: Stack;
-  heldShown: number;           // item da mão já enviado aos outros
+  heldShown: number;           // itens das mãos já enviados aos outros
+  offhandShown: number;
   swings: number;              // golpes do braço, módulo 256
   seqAck: number;              // último input processado
   keys: number;                // bitmask de teclas
@@ -98,7 +99,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     craftGrid: Array.from({ length: CRAFT2_SIZE }, emptyStack),
     craftResult: emptyStack(),
     cursorItem: emptyStack(),
-    heldShown: 0, swings: 0,
+    heldShown: 0, offhandShown: 0, swings: 0,
     seqAck: 0, keys: 0, sprinting: false, sneaking: false, sprintSpent: false, moved: 0, ping: 0,
     lastMsgTimes: [], viewDist: 8, touch: false, sentChunks: new Set(),
     spawnX: 0, spawnY: 80, spawnZ: 0,

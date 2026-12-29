@@ -10,6 +10,8 @@ export interface EntitySnap {
   yaw: number; pitch: number; headYaw: number;
   flags: number; anim: number; name: string;
   itemId: number; itemCount: number;
+  /** Mão secundária de um jogador; 0 = vazia. */
+  offhandId: number;
 }
 
 export interface InitInfo {
@@ -60,7 +62,7 @@ export interface NetEvents {
   onKick(reason: string): void;
   onEffect(effect: number, entityId: number): void;
   /** Outro jogador trocou o item da mão; 0 = vazia. */
-  onHeldItem(entityId: number, itemId: number): void;
+  onHeldItem(entityId: number, itemId: number, offhandId: number): void;
   onFurnace(burnTicks: number, cookTicks: number, burnTotal: number): void;
   onXp(xp: number, level: number): void;
   onConnectFail(msg: string): void;
@@ -220,7 +222,7 @@ export class NetClient {
         this.ev.onEntitySpawn({
           id: r.u32(), kind: r.u8(), x: r.f32(), y: r.f32(), z: r.f32(),
           yaw: r.f32(), pitch: r.f32(), headYaw: 0, flags: 0, anim: 0,
-          name: r.str(), itemId: r.u16(), itemCount: r.u8(),
+          name: r.str(), itemId: r.u16(), itemCount: r.u8(), offhandId: r.remaining >= 2 ? r.u16() : 0,
         });
         break;
       }
@@ -297,7 +299,7 @@ export class NetClient {
         this.ev.onDamage(amt, cause, Number.isNaN(direction) ? null : direction);
         break;
       }
-      case S2C.HELD_ITEM: this.ev.onHeldItem(r.u32(), r.u16()); break;
+      case S2C.HELD_ITEM: this.ev.onHeldItem(r.u32(), r.u16(), r.remaining >= 2 ? r.u16() : 0); break;
       case S2C.DEATH: this.ev.onDeath(r.str()); break;
       case S2C.RESPAWN_OK: this.ev.onRespawn(r.f32(), r.f32(), r.f32()); break;
       case S2C.PLAYER_LIST: {

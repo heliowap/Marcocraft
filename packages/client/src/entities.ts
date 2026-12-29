@@ -314,7 +314,7 @@ export class EntityView {
     this.kind = snap.kind;
     if (snap.kind === MOB.PLAYER) {
       this.player = new PlayerBody(skinSeed, atlas);
-      this.hold(snap.itemId);
+      this.hold(snap.itemId, snap.offhandId);
       this.nameTag = makeNameTag(snap.name);
       this.group.add(this.player.group, this.nameTag);
     } else if (snap.kind === MOB.ITEM_DROP) {
@@ -353,10 +353,10 @@ export class EntityView {
   /** Caixa para a mira. */
   get box(): AABB { return entityAABB(this.volume); }
 
-  /** Item na mão de um jogador; 0 = vazia. */
-  hold(itemId: number): void {
+  /** Itens nas mãos de um jogador; 0 = vazia. */
+  hold(itemId: number, offhandId: number): void {
     this.itemId = itemId;
-    this.player?.hold(itemId);
+    this.player?.hold(itemId, offhandId);
   }
 
   /** No Tema Aurora as costas já ficam na altura do assento. */

@@ -108,6 +108,13 @@ function iconGeometry(tile: number, tint: Color): THREE.BufferGeometry {
 
 const models = new Map<number, ItemModel>();
 
+const MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1);
+
+/** A mesma pose na outra mão: troca o lado e o sentido dos giros sem inverter o desenho do item. */
+export function otherHand(pose: THREE.Matrix4): THREE.Matrix4 {
+  return pose.premultiply(MIRROR).multiply(MIRROR);
+}
+
 /** Modelo do item, montado na primeira vez e reaproveitado. Exige o atlas pronto. */
 export function itemModel(id: number): ItemModel {
   let model = models.get(id);

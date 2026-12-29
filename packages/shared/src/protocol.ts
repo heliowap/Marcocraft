@@ -61,7 +61,7 @@ export const S2C = {
   SET_GAMEMODE: 0x1b,
   HELD_SLOT: 0x1c,        // u8: o servidor mudou o slot ativo; nos outros casos quem escolhe é o cliente
   WINDOW_ACK: 0x1d,       // u16 com o seq da última WINDOW_ACTION processada
-  HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal; só quando muda
+  HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal, u16 na secundária; só quando um deles muda
   DIG_ABORT: 0x1f,        // i32 x, i16 y, i32 z: o servidor desistiu desta mineração; só para quem minerava
 } as const;
 
@@ -205,11 +205,11 @@ export function msgBlockUpdate(w: Writer, updates: Array<[number, number, number
 
 export function msgEntitySpawn(w: Writer, e: {
   id: number; kind: number; x: number; y: number; z: number; yaw: number; pitch: number;
-  name?: string; itemId?: number; itemCount?: number;
+  name?: string; itemId?: number; itemCount?: number; offhandId?: number;
 }): void {
   w.u32(e.id).u8(e.kind).f32(e.x).f32(e.y).f32(e.z).f32(e.yaw).f32(e.pitch);
   w.str(e.name ?? '');
-  w.u16(e.itemId ?? 0).u8(e.itemCount ?? 0);
+  w.u16(e.itemId ?? 0).u8(e.itemCount ?? 0).u16(e.offhandId ?? 0);
 }
 
 export function msgEntityDelta(w: Writer, list: Array<{

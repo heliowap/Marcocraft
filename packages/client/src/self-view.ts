@@ -75,6 +75,7 @@ export function createSelfView({ player, items, world, renderer, particles, sett
 
       const stack = items.inv[27 + player.hotbarSlot];
       const itemId = stack && stack.count > 0 ? stack.id : 0;
+      const offhandId = items.offhand.count > 0 ? items.offhand.id : 0;
       const present = !player.dead && player.gamemode !== GM.ESPECTADOR;
       const { visualX: x, visualZ: z, visualEyeY: eyeY, yaw, pitch } = player;
       const light = world.brightness(x, eyeY, z, renderer.day);
@@ -83,7 +84,7 @@ export function createSelfView({ player, items, world, renderer, particles, sett
       eaten = using ?? 0;
       if (crumbs) particles.crumbs({ x, y: eyeY, z }, yaw, pitch, itemId, crumbs);
 
-      body.hold(itemId);
+      body.hold(itemId, offhandId);
       // O corpo acompanha a suavização da câmera nos degraus.
       const feet = player.body.y + eyeY - player.eyeY;
       body.update(dt, {
@@ -94,7 +95,7 @@ export function createSelfView({ player, items, world, renderer, particles, sett
       body.group.visible = present && player.camMode !== 0;
       hand.update(dt, renderer.camera.aspect, {
         visible: present && player.camMode === 0 && !hudHidden,
-        itemId, charge: player.charge(itemId), swing: body.arm.progress, using, yaw, pitch, light, shake: rig.shake,
+        itemId, offhandId, charge: player.charge(itemId), swing: body.arm.progress, using, yaw, pitch, light, shake: rig.shake,
       });
     },
   };

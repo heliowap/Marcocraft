@@ -215,7 +215,7 @@ function serverEvents(): NetEvents {
         if (d.id !== player.id) entities.get(d.id)?.pushSnap(d);
       }
     },
-    onHeldItem(id, itemId) { entities.get(id)?.hold(itemId); },
+    onHeldItem(id, itemId, offhandId) { entities.get(id)?.hold(itemId, offhandId); },
     onEntityRemove(id) {
       const view = entities.get(id);
       if (!view) return;
