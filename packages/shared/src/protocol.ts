@@ -22,7 +22,7 @@ export const C2S = {
   INTERACT_ENTITY: 0x0d,  // domesticar, tosquiar, etc
   RESPAWN: 0x0e,
   USE_BLOCK: 0x0f,        // abrir baú/fornalha/porta/cama/mesa
-  SET_SETTINGS: 0x10,     // view distance, idioma
+  SET_SETTINGS: 0x10,     // u8 distância de visão; u8 opcional: 1 se joga por toque
   PICK_BLOCK: 0x12,       // botão do meio no mundo
   FLIGHT_TOGGLE: 0x13,
   WINDOW_ACTION: 0x14,    // qualquer gesto numa janela (msgWindowAction)

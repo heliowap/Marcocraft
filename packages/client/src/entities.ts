@@ -2,7 +2,7 @@
 // nametags, item drops, orbes de XP, interpolação de 100ms.
 
 import * as THREE from 'three';
-import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, entityAABB, itemDef, type AABB } from '@blocaria/shared';
+import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, blockDef, entityAABB, itemDef, type AABB } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
 import { aurora } from './aurora.js';
@@ -309,7 +309,6 @@ export class EntityView {
       this.player = new PlayerBody(skinSeed, atlas);
       this.hold(snap.itemId);
       this.nameTag = makeNameTag(snap.name);
-      this.nameTag.position.y = 2.35;
       this.group.add(this.player.group, this.nameTag);
     } else if (snap.kind === MOB.ITEM_DROP) {
       this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), tileMaterial(itemDef(snap.itemId)?.tile ?? 0)));
@@ -340,7 +339,7 @@ export class EntityView {
     const { x, y, z } = this.group.position;
     const def = MOBS[this.kind];
     return this.player
-      ? { x, y, z, width: PLAYER_WIDTH, height: this.flags & SWIMMING ? PLAYER_SWIM_HEIGHT : this.flags & SNEAKING ? PLAYER_SNEAK_HEIGHT : PLAYER_HEIGHT }
+      ? { x, y, z, width: PLAYER_WIDTH, height: this.playerHeight }
       : { x, y, z, width: def?.width ?? 0.25, height: def?.height ?? 0.25 };
   }
 
@@ -351,6 +350,11 @@ export class EntityView {
   hold(itemId: number): void {
     this.itemId = itemId;
     this.player?.hold(itemId);
+  }
+
+  /** Altura da caixa na pose atual. */
+  private get playerHeight(): number {
+    return this.flags & SWIMMING ? PLAYER_SWIM_HEIGHT : this.flags & SNEAKING ? PLAYER_SNEAK_HEIGHT : PLAYER_HEIGHT;
   }
 
   /** Um golpe acertou: vermelho por 10 ticks (minecraft.wiki, Damage#Immunity). */
@@ -387,9 +391,11 @@ export class EntityView {
     this.hurtFlash = Math.max(0, this.hurtFlash - dt * TICK_RATE);
 
     if (this.player) {
+      this.nameTag!.position.y = this.playerHeight + 0.55;
       // O corpo gira dentro do grupo, para a etiqueta e a caixa ficarem retas.
       this.player.update(dt, {
-        x, y, z, yaw, pitch: this.lastPitch ?? 0, sneaking: !!(this.flags & SNEAKING), riding: false,
+        x, y, z, yaw, pitch: this.lastPitch ?? 0, sneaking: !!(this.flags & SNEAKING), prone: !!(this.flags & SWIMMING), riding: false,
+        inWater: blockDef(world.getBlock(Math.floor(x), Math.floor(y + 0.3), Math.floor(z))).fluid === 'water',
         light: world.brightness(x, y + 1, z, day), hurt: this.hurtFlash > 0,
       });
       this.player.group.position.sub(position);

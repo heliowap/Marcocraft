@@ -8,7 +8,7 @@ type GameProbe = {
   playing: boolean;
   world: { chunks: Map<number, unknown> };
   input: { locked: boolean };
-  player: { yaw: number; pitch: number; keysDown(): number };
+  player: { yaw: number; pitch: number; keysDown(): number; reach(): { block: number } };
 };
 
 function controls(page: Page) {
@@ -16,6 +16,7 @@ function controls(page: Page) {
     const game = (window as Window & { __blocaria?: GameProbe }).__blocaria!;
     return {
       keys: game.player.keysDown(),
+      reach: game.player.reach().block,
       yaw: game.player.yaw,
       pitch: game.player.pitch,
       locked: game.input.locked && document.pointerLockElement?.id === 'game',
@@ -40,6 +41,8 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
   };
   await expect(stick).toBeVisible();
   expect((await controls(page)).pointerLockFree).toBe(true);
+  // M-27: 6 ou 12 no toque; 4,5 ou 5 no mouse, conforme o Modo de jogo.
+  expect([6, 12]).toContain((await controls(page)).reach);
 
   await page.keyboard.down('w');
   try {
@@ -51,6 +54,7 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
   await page.mouse.click(aim.x, aim.y);
   await expect.poll(async () => (await controls(page)).locked).toBe(true);
   await expect(stick).toBeHidden();
+  expect([4.5, 5]).toContain((await controls(page)).reach);
   const before = await controls(page);
   // Sob Pointer Lock, Chromium headless devolve cada movimento absoluto do CDP
   // com o deslocamento inverso. Envie o delta relativo pelo evento do canvas.
@@ -76,6 +80,7 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
     await expect.poll(async () => (await controls(page)).pointerLockFree).toBe(true);
     await expect(page.locator('#pausescr')).toBeHidden();
     await expect(stick).toBeVisible();
+    expect([6, 12]).toContain((await controls(page)).reach);
 
     const box = await stick.boundingBox();
     if (!box) throw new Error('Joystick sem posição na tela');

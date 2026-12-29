@@ -42,7 +42,7 @@ setAtlasCanvas(atlas.canvas);
 const world = new ClientWorld();
 const renderer = new Renderer(canvas, atlas.canvas);
 const input = new Input(canvas);
-const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => scale.refresh());
+const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => { scale.refresh(); sendSettings(); });
 const controls = createPlayControls(input, touch);
 const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
 const settings = createSettings(localStorage, {
@@ -129,10 +129,16 @@ particles.enabled = settings.values.particles;
 settings.subscribe((key, { viewDist, clouds, particles: showParticles }) => {
   if (key === 'viewDist') {
     renderer.setFogDist(viewDist);
-    net.setSettings(viewDist);
+    sendSettings();
   } else if (key === 'clouds') renderer.cloudMesh.visible = clouds;
   else if (key === 'particles') particles.enabled = showParticles;
 });
+
+/** Informa ao servidor a distância de visão e se o jogo está no toque, que muda o Alcance de bloco. */
+function sendSettings(): void {
+  player.touch = touch.active;
+  net.setSettings(settings.values.viewDist, touch.active);
+}
 
 // ---- eventos do servidor ---------------------------------------------------
 
@@ -159,7 +165,7 @@ function serverEvents(): NetEvents {
       if (init.health <= 0) die('Você renasceu derrotado');
       controls.release('fora');
       renderer.setFogDist(settings.values.viewDist);
-      net.setSettings(settings.values.viewDist);
+      sendSettings();
       ui.chat.add(`<yellow>${init.motd}</yellow>`);
     },
     onChunk(cx, cz, blocks, biomes) { world.addChunk(cx, cz, blocks, biomes); },

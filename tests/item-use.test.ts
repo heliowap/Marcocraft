@@ -13,7 +13,7 @@ function fixture() {
     edited.set(`${x},${y},${z}`, id);
     return true;
   };
-  server.world = { get: () => ({}), getBlock: get, setBlock: set } as unknown as typeof server.world;
+  server.world = { get: () => ({}), getBlock: get, setBlock: set, breakAttached: () => [] } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   const p = newPlayer(1, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Jogador');
   p.y = p.body.y = 64;
@@ -48,6 +48,49 @@ it('S-38: mede o Alcance de mineração dos olhos até a face mais próxima', ()
   p.x = p.body.x = .5; // face a 4,5
   dig(5);
   expect(p.digPos).toEqual([5, 65, 0, B.STONE]);
+});
+
+// Alcance no toque do Bedrock: 6, e 12 no Criativo (minecraft.wiki/w/Breaking#Reach).
+const settings = (...bytes: number[]) => bytes.reduce((w, byte) => w.u8(byte), new Writer());
+
+it('M-27: quem joga por toque minera a 6 blocos; sem o aviso, continua a 4,5', () => {
+  const { p, send, set } = fixture();
+  set(7, 65, 0, B.STONE);
+  const digFrom = (x: number) => {
+    p.x = p.body.x = x;
+    p.digPos = undefined;
+    send(C2S.DIG_START, new Writer().i32(7).i16(65).i32(0));
+    return p.digPos !== undefined;
+  };
+  expect(digFrom(1)).toBe(false);
+  send(C2S.SET_SETTINGS, settings(8)); // cliente antigo: só a distância de visão
+  expect(digFrom(1)).toBe(false);
+  send(C2S.SET_SETTINGS, settings(8, 1));
+  expect(p.viewDist).toBe(8);
+  expect(digFrom(1)).toBe(true);
+  expect(digFrom(.95)).toBe(false);
+  send(C2S.SET_SETTINGS, settings(8, 0)); // voltou ao mouse
+  expect(digFrom(1)).toBe(false);
+});
+
+it('M-27: no Criativo por toque, quebra, coloca e abre a 12 blocos, e a Janela continua aberta', () => {
+  const { server, p, get, set, send, place } = fixture();
+  p.gamemode = 1;
+  p.x = p.body.x = 1;
+  p.inventory[27] = mkStack(B.STONE, 4);
+  const wall = (z: number) => { set(13, 65, z, B.STONE); return new Writer().i32(13).i16(65).i32(z); };
+  send(C2S.BREAK_BLOCK, wall(0));
+  expect(get(13, 65, 0)).toBe(B.STONE);
+  send(C2S.SET_SETTINGS, settings(8, 1));
+  place(13, 65, 0);
+  expect(get(13, 66, 0)).toBe(B.STONE);
+  send(C2S.BREAK_BLOCK, wall(0));
+  expect(get(13, 65, 0)).toBe(B.AIR);
+
+  set(12, 65, 0, B.WORKBENCH);
+  server.useBlock(p, 12, 65, 0);
+  (server as unknown as { closeStaleWindows(): void }).closeStaleWindows();
+  expect(p.container).toMatchObject({ kind: 'workbench', x: 12 });
 });
 
 it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interrupção', () => {

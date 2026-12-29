@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { ViewEffects } from '../packages/client/src/view-effects.js';
-import { ArmSwing, crumbsDue, turnBody } from '../packages/client/src/body-motion.js';
+import { ArmSwing, crumbsDue, swimStroke, turnBody } from '../packages/client/src/body-motion.js';
 
 const still = { sprinting: false, flying: false, onGround: true, speed: 0 };
 const run = (effects: ViewEffects, motion: Partial<typeof still>, seconds: number, fps: number) => {
@@ -78,4 +78,12 @@ test('migalhas saem durante a refeição e em dobro no fim, sem depender dos qua
   expect(crumbsDue(7, 8)).toBe(5);
   expect(total(1)).toBe(total(0.25));
   expect(crumbsDue(31, 32)).toBe(16);
+});
+
+test('S-16: a braçada não dá saltos ao mudar de fase nem ao recomeçar', () => {
+  for (let phase = 0; phase < 52; phase += 0.1) {
+    const a = swimStroke(phase), b = swimStroke(phase + 0.1);
+    expect(Math.abs(a.x - b.x)).toBeLessThan(0.06);
+    expect(Math.abs(a.z - b.z)).toBeLessThan(0.06);
+  }
 });
