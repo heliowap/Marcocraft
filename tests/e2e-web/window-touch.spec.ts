@@ -92,6 +92,16 @@ for (const [name, width, height] of [['deitado', 844, 390], ['em pé', 390, 844]
     await reachable(page, '.cell');
   });
 
+  test('a Janela cobre a Barra rápida da partida', async ({ page }) => {
+    await enterWith(page, [], { touch: true });
+    await openBag(page);
+    const covered = await page.locator('#hotbar .slot.sel').evaluate(el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return !!document.elementFromPoint(x + width / 2, y + height / 2)?.closest('.invscreen');
+    });
+    expect(covered).toBe(true);
+  });
+
   test('baú duplo: todos os slots alcançáveis e a Barra rápida à vista', async ({ page }) => {
     await enterWith(page, [], { touch: true, creative: true });
     const at = await placeNear(page, B.CHEST, 2, 0);

@@ -47,33 +47,24 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     const g = (window as any).__blocaria;
     return [...g.entities.values()].some(v => v.kind === 1 && v.group.position.distanceTo(g.player.body) < 5);
   });
-  // A mira é a caixa da criatura: acompanhe o Pikachu, que é baixo e anda.
-  await page.evaluate(() => {
-    const { player, entities } = (window as any).__blocaria;
-    const aim = () => {
-      const v = Array.from<any>(entities.values()).find(v => v.kind === 1 && v.group.position.distanceTo(player.body) < 5);
-      if (!v) return;
-      const at = v.group.position, dx = at.x - player.body.x, dz = at.z - player.body.z;
+  // A criatura é baixa e anda: a mira a acompanha até a captura.
+  const aiming = await page.evaluate(() => {
+    const { entities, player } = (window as any).__blocaria;
+    return window.setInterval(() => {
+      const target = [...entities.values()].find((v: any) => v.kind === 1) as any;
+      if (!target) return;
+      const { x, y, z, height } = target.volume;
+      const dx = x - player.visualX, dy = y + height / 2 - player.visualEyeY, dz = z - player.visualZ;
       player.yaw = Math.atan2(-dx, -dz);
-      player.pitch = Math.atan2(at.y + (v.box.maxY - v.box.minY) / 2 - player.eyeY, Math.hypot(dx, dz));
-      requestAnimationFrame(aim);
-    };
-    aim();
+      player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    }, 30);
   });
   // Com a esfera vazia na mão e a criatura na mira, o botão contextual oferece a captura.
-  await expect(async () => {
-    // O Alcance de criatura é curto: se o Pikachu se afastou, volte para perto dele.
-    const far = await page.evaluate(() => {
-      const { player, entities } = (window as any).__blocaria;
-      const v = Array.from<any>(entities.values()).find(v => v.kind === 1);
-      const at = v.group.position;
-      return Math.hypot(at.x - player.body.x, at.z - player.body.z) > 2.5 ? [at.x + 1.5, at.y + .1, at.z] : null;
-    });
-    if (far) await chat(`/tp ${far.join(' ')}`);
-    await expect(button('Context')).toHaveText('Capturar', { timeout: 2000 });
-  }).toPass({ timeout: 20_000 });
+  await expect(button('Context')).toHaveText('Capturar');
   await button('Context').tap();
   await expect.poll(held).toBe(1601);
+  await page.evaluate(id => clearInterval(id), aiming);
+  await look(page, -Math.PI / 2);
   await expect(button('Context')).toBeHidden();
   await page.screenshot({path:test.info().outputPath('captura.png')});
   const cdp = await page.context().newCDPSession(page);

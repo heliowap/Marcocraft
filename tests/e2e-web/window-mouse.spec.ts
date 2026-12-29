@@ -114,11 +114,11 @@ test('no jogo, F troca as mãos e segurar Q solta um a um', async ({ page }) => 
   await page.keyboard.down('q');
   await expect.poll(() => page.evaluate(() => (window as any).drops)).toEqual([1]);
   await expect.poll(async () => (await carried(page))[0]?.[2]).toBe(39);
-  // Com a tecla já abaixada, cada `down` é uma repetição do teclado.
-  await expect.poll(async () => {
+  // Com a tecla já abaixada, cada `down` é uma repetição do teclado; o jogo lê uma por quadro.
+  for (const total of [2, 3, 4]) {
     await page.keyboard.down('q');
-    return page.evaluate(() => (window as any).drops.length);
-  }).toBeGreaterThan(3);
+    await page.waitForFunction(total => (window as any).drops.length === total, total);
+  }
   await page.keyboard.up('q');
   expect(await page.evaluate(() => (window as any).drops.every((count: number) => count === 1))).toBe(true);
 });

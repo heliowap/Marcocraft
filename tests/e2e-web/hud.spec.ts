@@ -70,10 +70,11 @@ test.describe('HUD no desktop', () => {
     // O Malho leva 19 ticks para carregar: o indicador aparece sob a mira e some.
     await page.evaluate(() => {
       const { ui } = (window as any).__blocaria;
-      ui.inv[29] = { id: 1225, count: 1 };
-      ui.hud.refreshItems();
+      const inv = [...ui.inv];
+      inv[29] = { id: 1225, count: 1 };
+      ui.containers.confirmItems({ inv, armor: ui.armor, offhand: ui.offhand, cursor: ui.cursor, craftGrid: ui.craftGrid });
+      ui.selectSlot(2);
     });
-    await page.keyboard.press('3');
     await expect(page.locator('#crosshair .charge')).toBeVisible();
     await expect(page.locator('#crosshair .charge')).toBeHidden();
 
