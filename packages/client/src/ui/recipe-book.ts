@@ -91,7 +91,12 @@ export function createRecipeBook({ table, paged, view, onClose }: {
     button.type = 'button';
     button.className = step < 0 ? 'page-arrow prev' : 'page-arrow';
     button.setAttribute('aria-label', label);
-    button.onclick = () => { memory.page += step; draw(); };
+    button.onclick = () => {
+      memory.page += step;
+      draw();
+      // Na primeira e na última página a seta some: o foco passa para a outra.
+      if (button.hidden) (step < 0 ? next : prev).focus();
+    };
     return button;
   };
   const prev = turnPage('Página anterior', -1), next = turnPage('Próxima página', 1);

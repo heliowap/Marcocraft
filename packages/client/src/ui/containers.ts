@@ -363,7 +363,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
       screen.append(panel);
     } else screen.append(...book ? [book.el] : [], panel, status, details);
     details.textContent = '';
-    const kept = focusedControl();
+    const kept = focusedControls();
     focus = createSlotFocus(screen, el => {
       const { left, right, top, bottom } = el.getBoundingClientRect();
       gestureHost.point(el, (left + right) / 2, (top + bottom) / 2, false);
@@ -374,13 +374,16 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     refresh();
     // O TypeScript não vê que makeDoll o preencheu.
     (doll as Doll | null)?.look(hovered.x, hovered.y);
-    ([...screen.querySelectorAll<HTMLElement>('button')].find(el => kept && el.getAttribute('aria-label') === kept) ?? panel)
-      .focus({ preventScroll: true });
+    const buttons = [...screen.querySelectorAll<HTMLElement>('button')].filter(el => el.getClientRects().length > 0);
+    const again = kept.map(name => buttons.find(el => el.getAttribute('aria-label') === name)).find(el => el);
+    (again ?? panel).focus({ preventScroll: true });
   }
-  /** Nome do botão em foco pelo teclado, para devolver o foco quando a Janela é refeita. Com o mouse, o foco vai para a Janela. */
-  function focusedControl(): string | null {
+  /** Botões que podem receber de volta o foco quando a Janela é refeita, do melhor ao pior. Em tela estreita, abrir e fechar o livro são botões diferentes. */
+  function focusedControls(): string[] {
     const el = document.activeElement;
-    return el && screen && root.contains(el) && el.matches('button:focus-visible') ? el.getAttribute('aria-label') : null;
+    if (!el || !root.contains(el)) return [];
+    const name = el.matches('button') ? el.getAttribute('aria-label') : null;
+    return [...name ? [name] : [], ...el.closest('.book, .book-button') ? ['Livro de receitas', 'Fechar o livro de receitas'] : []];
   }
 
   // ---- redesenho -------------------------------------------------------------------
