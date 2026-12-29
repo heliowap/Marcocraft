@@ -155,7 +155,7 @@ body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 10
 #touch-ring polygon { stroke: #0000004d; }
 #touch-ring .fill { stroke: #ffffffe6; }
 /* No Bedrock a mira só aparece no toque com arma de longo alcance (M-08). */
-body.touch-tap:not(.touch-ranged) #ui #crosshair { display: none !important; }
+body.touch-tap:not(.touch-ranged) #crosshair { display: none !important; }
 
 @media (pointer: coarse), (any-pointer: coarse) {
   #ui #chatlog {
