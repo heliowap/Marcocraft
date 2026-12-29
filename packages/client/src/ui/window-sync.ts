@@ -1,7 +1,7 @@
 // Previsão das Janelas: aplica cada gesto na hora com a regra do servidor e corrige quando ele responde.
 
 import {
-  applyWindowAction, emptyStack, isEmpty, type Stack, type WindowAction, type WindowKind, type WindowOutcome, type WindowState,
+  addToSlots, applyWindowAction, emptyStack, isEmpty, type Stack, type WindowAction, type WindowKind, type WindowOutcome, type WindowState,
 } from '@blocaria/shared';
 
 export interface WindowSync {
@@ -17,11 +17,23 @@ export interface WindowSync {
   confirmSlots(slots: Stack[]): void;
   /** O servidor terminou o gesto `seq`; tudo o que ele enviou antes disto já o inclui. */
   ack(seq: number): void;
-  /** Troca de Janela. Gestos da anterior deixam de ser previstos. */
+  /** O servidor trocou a Janela. Gestos da anterior deixam de ser previstos. */
   open(kind: WindowKind, slots?: Stack[]): void;
+  /** O jogador fechou a Janela, e quem chama avisa o servidor. Gestos ainda sem resposta continuam previstos. */
+  close(): void;
 }
 
 const slotsOf = (n: number) => Array.from({ length: n }, emptyStack);
+const inHand = ({ cursor, grid }: Pick<WindowState, 'cursor' | 'grid'>) => [cursor, ...grid].filter(s => !isEmpty(s));
+
+/** O que o servidor faz ao fechar: Cursor e grade voltam ao Inventário (`server.ts`, INV_CLOSE). O que não cabe cai no Mundo. */
+function closed(w: WindowState): WindowState {
+  const inventory = w.inventory.map(s => ({ ...s }));
+  for (const stack of inHand(w)) addToSlots(inventory, stack);
+  return { ...w, kind: 'inventory', inventory, cursor: emptyStack(), grid: slotsOf(4), storage: [] };
+}
+
+const CLOSED = 'closed';
 
 export function createWindowSync({ send, creative, onChange }: {
   send(seq: number, action: WindowAction): void;
@@ -34,7 +46,13 @@ export function createWindowSync({ send, creative, onChange }: {
   };
   let view = base;
   let seq = 0;
-  let pending: { seq: number; action: WindowAction }[] = [];
+  /** O que o servidor ainda não respondeu, na ordem de envio. `closed` é o fechamento, que não tem `seq`. */
+  let pending: ({ seq: number; action: WindowAction } | typeof CLOSED)[] = [];
+
+  function replay(): void {
+    view = pending.reduce((w, p) => p === CLOSED ? closed(w) : applyWindowAction(w, p.action, creative()).state, base);
+    onChange();
+  }
 
   /** Com gestos em voo, um estado novo só vale depois da confirmação: antes dela não se sabe o que ele já inclui. */
   function settle(): void {
@@ -58,24 +76,33 @@ export function createWindowSync({ send, creative, onChange }: {
     preview: action => applyWindowAction(view, action, creative()).state,
     confirmItems(items) {
       // O pacote do Inventário não traz a grade da mesa: ela chega em confirmSlots.
+      // Depois dos gestos anteriores, Cursor e grade vazios mostram que o fechamento já passou.
+      if (pending[0] === CLOSED && !inHand(items).length) {
+        pending.shift();
+        base = { ...base, kind: 'inventory', storage: [] };
+      }
       base = { ...base, ...items, grid: base.kind === 'workbench' ? base.grid : items.grid };
       settle();
     },
     confirmSlots(slots) {
+      if (base.kind === 'inventory') return; // atrasado: a Janela do bloco já fechou
       base = base.kind === 'workbench' ? { ...base, grid: slots.slice(0, 9) } : { ...base, storage: slots };
       settle();
     },
     ack(done) {
-      const at = pending.findIndex(p => p.seq === done);
+      const at = pending.findIndex(p => p !== CLOSED && p.seq === done);
       if (at < 0) return;
       pending = pending.slice(at + 1);
-      view = pending.reduce((w, { action }) => applyWindowAction(w, action, creative()).state, base);
-      onChange();
+      replay();
     },
     open(kind, slots = []) {
       pending = [];
       base = { ...base, kind, grid: kind === 'workbench' ? slots.slice(0, 9) : slotsOf(4), storage: kind === 'workbench' ? [] : slots };
       settle();
+    },
+    close() {
+      pending.push(CLOSED);
+      replay();
     },
   };
 }

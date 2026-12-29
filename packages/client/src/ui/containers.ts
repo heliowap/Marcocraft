@@ -472,7 +472,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     controls.hold('janela', close);
     build();
   }
-  function shut(): void {
+  function shut(byServer: boolean): void {
     open = false;
     preview = ghost = null;
     detach();
@@ -482,13 +482,13 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     book = finishView = catalog = doll = parts = null;
     root.replaceChildren();
     tooltip.hide();
-    sync.open('inventory');
+    if (byServer) sync.open('inventory'); else sync.close();
     controls.release('janela');
   }
   function close(): void {
     if (!open) return;
     deps.sendClose();
-    shut();
+    shut(false);
   }
 
   let f3 = false;
@@ -512,7 +512,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
       const { kind, grid, storage } = sync.view;
       return kind === 'workbench' ? [...grid, craftResult(grid)] : storage;
     },
-    openInventory() { sync.open('inventory'); show(); },
+    openInventory: show,
     openContainer(kind, slots) {
       finishing = false;
       furnace = { burn: 0, cook: 0, burnTotal: 1 };
@@ -521,7 +521,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
       show();
     },
     close,
-    closedByServer() { if (open) shut(); },
+    closedByServer() { if (open) shut(true); },
     dropHotbar(slot) { sync.act({ mode: 'throw', region: REGION.HOTBAR, index: slot, button: 1 }); },
     refreshItems: refresh,
     confirmItems({ inv, armor, offhand, cursor, craftGrid }) {

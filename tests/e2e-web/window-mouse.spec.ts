@@ -231,3 +231,25 @@ test('dica aparece com o Cursor vazio, some com item nele e cabe na tela', async
   await own(page, 0).click();
   await expect(tip).toBeHidden();
 });
+
+test('guardar, fechar e reabrir antes da resposta do servidor não devolve os itens ao Cursor', async ({ page }) => {
+  await enterWith(page, [[0, PEDRA, 10]]);
+  await page.keyboard.press('e');
+  await own(page, 0).click();
+  await confirmed(page);
+  await hover(page, own(page, 5));
+  // Tudo na mesma tarefa: nenhuma resposta chega no meio.
+  const held = await own(page, 5).evaluate(el => {
+    const { ui } = (window as any).__blocaria;
+    const { left, top } = el.getBoundingClientRect();
+    for (const type of ['mousedown', 'mouseup']) {
+      el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: left + 5, clientY: top + 5 }));
+    }
+    ui.containers.close();
+    ui.containers.openInventory();
+    return ui.cursor.count;
+  });
+  expect(held).toBe(0);
+  expect(await carried(page)).toEqual([[5, PEDRA, 10]]);
+  await confirmed(page);
+});
