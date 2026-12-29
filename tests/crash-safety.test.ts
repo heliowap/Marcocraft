@@ -2,8 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B, C2S, ITEM, PROTOCOL_VERSION, REGION, Reader, Writer, mkStack, msgWindowAction, type WindowAction } from '@blocaria/shared';
+import { B, C2S, ITEM, MOB, PROTOCOL_VERSION, REGION, Reader, Writer, mkStack, msgWindowAction, type WindowAction } from '@blocaria/shared';
 import { GameServer } from '../packages/server/src/server';
+import { makeEntity } from '../packages/server/src/entities';
 import type { ServerPlayer } from '../packages/server/src/player';
 
 let dir: string;
@@ -146,4 +147,18 @@ it('o conteúdo do baú quebrado continua no chão após reiniciar, com durabili
   expect([...next.server.ents.entities.values()].filter(e => e.xpValue).map(e => e.xpValue)).toEqual([3]);
   tick(20);
   expect(next.server.ents.entities.size).toBe(0);
+});
+
+it('criatura domesticada não some quando todos saem, e volta depois do reinício', async () => {
+  const before = await boot(), { x, y, z } = before.server.spawn;
+  const tame = makeEntity(MOB.LUVAR, x, y, z);
+  tame.tameOwner = 'Ana';
+  before.server.ents.add(tame);
+  before.server.ents.add(makeEntity(MOB.VUVU, x, y, z));
+  before.server.ents.trySpawn(1);
+  expect([...before.server.ents.entities.values()]).toEqual([tame]);
+  before.server.saveAll();
+  before.crash();
+  const after = await boot();
+  expect([...after.server.ents.entities.values()].map(e => e.tameOwner)).toEqual(['Ana']);
 });

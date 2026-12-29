@@ -644,9 +644,9 @@ export class EntityManager {
         this.add(e);
       }
     }
-    // despawn por distância
+    // Longe de todos, as selvagens somem; quem tem dono espera por ele.
     for (const e of this.entities.values()) {
-      if (!e.def || e.dead) continue;
+      if (!e.def || e.dead || e.tameOwner) continue;
       const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
       if (!p) { this.entities.delete(e.id); }
     }
