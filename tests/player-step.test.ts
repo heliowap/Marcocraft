@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { Input } from '../packages/client/src/input';
-import { B, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, stepPlayer, TerrainGen, blockIndex } from '@blocaria/shared';
+import { B, ITEM, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, stepPlayer, TerrainGen, blockIndex } from '@blocaria/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 
@@ -136,14 +136,27 @@ it('S-73: a lentidão dura enquanto o uso durar', () => {
   expect(walked()).toBeCloseTo(4.317, 1);
 });
 
-it('S-63: a Carga do cliente zera ao atacar e ao trocar de slot', () => {
-  const { player, advance } = predicted([]);
+it('S-63: a Carga do cliente zera ao atacar e ao trocar de item, não de slot', () => {
+  const { player } = predicted([]);
+  const hold = (itemId: number, ticks: number) => { for (let i = 0; i < ticks; i++) player.hold(itemId, 0.05); };
+  hold(ITEM.ESP_FER, 1);
+  expect(player.charge(ITEM.ESP_FER)).toBe(1);
+  player.hotbarSlot = 3;
+  player.tick(0.05);
+  hold(ITEM.ESP_FER, 1);
+  expect(player.charge(ITEM.ESP_FER)).toBe(1);
+  hold(0, 1);
+  expect(player.charge(0)).toBe(0);
+  hold(0, 5);
   expect(player.charge(0)).toBe(1);
   player.attack(0);
   expect(player.charge(0)).toBe(0);
-  advance(5);
+});
+
+it('S-63: montado, sem previsão, a Carga continua a encher', () => {
+  const { player } = predicted([]);
+  player.hold(0, 0.05);
+  player.attack(0);
+  for (let i = 0; i < 5; i++) { player.steer(); player.hold(0, 0.05); }
   expect(player.charge(0)).toBe(1);
-  player.hotbarSlot = 3;
-  advance(1);
-  expect(player.charge(0)).toBeLessThan(1);
 });

@@ -106,7 +106,6 @@ let weather = 0;
 let fps = 60;
 let lastFrame = 0;
 let lastSpace = 0;
-let lastHeld: number | undefined;
 let stepDistance = 0;
 let lastFeet: { x: number; z: number; ground: boolean; wet: boolean; vy: number } | undefined;
 
@@ -419,6 +418,10 @@ function frame(t: number): void {
   }
   handleKeys();
 
+  const inHand = ui.inv[27 + player.hotbarSlot];
+  const held = inHand?.id ?? 0;
+  if (slotKnown) player.hold(held, elapsed / 1000);
+
   // física + envio de input
   if (mounts.id && !player.dead) {
     player.steer();
@@ -433,20 +436,13 @@ function frame(t: number): void {
   const showPlayers = input.enabled && input.keys.has('Tab');
   self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
-  const inHand = ui.inv[27 + player.hotbarSlot];
   touch.update({
     mounted: !!mounts.id, flying: player.body.flying, swimming: player.body.inWater, mountNear: mounts.near,
-    held: inHand?.id ?? 0, target: interaction.sighted, dig: player.digProgress,
+    held, target: interaction.sighted, dig: player.digProgress,
     ranged: !!inHand && !!itemDef(inHand.id)?.ranged,
   });
 
   const submerged = player.submerged();
-  const held = inHand?.id ?? 0;
-  // A Carga zera quando o item da mão muda sem trocar de slot; o primeiro começa carregado.
-  if (held !== lastHeld) {
-    if (lastHeld !== undefined) player.resetCharge();
-    lastHeld = held;
-  }
   ui.hud.update({
     charge: player.charge(held),
     yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,

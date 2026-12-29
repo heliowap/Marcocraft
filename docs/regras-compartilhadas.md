@@ -22,11 +22,11 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 
 ## Combate
 
-- `attackStrength(ticks,itemId)` devolve a fração de Carga de ataque em [0,1] para o indicador. Conte ticks desde o último golpe, bloco quebrado ou troca de item. O primeiro item começa carregado. O Intervalo de disparo do Propulsor de Centelhas é independente.
+- `attackStrength(ticks,itemId)` devolve a fração de Carga de ataque em [0,1] para o indicador. Conte ticks desde o último golpe, bloco quebrado ou troca do item da mão (minecraft.wiki, Melee attack#Attack cooldown). Só o ID conta, nos dois lados: outro Slot com o mesmo item não zera. O primeiro item começa carregado. O Intervalo de disparo do Propulsor de Centelhas é independente.
 - `meleeAttack(ticks,itemId,{ falling?, sprinting?, still? })` devolve `damage` em PV antes da armadura, `wear` e `kind`: `weak`, `strong`, `knockback`, `crit` ou `sweep`. Os três últimos exigem 84,8% da Carga; `knockback` tem prioridade sobre `crit`. S-63 a S-67.
 - Cada golpe que causa dano envia `S2C.EFFECT` com o número de `HIT_EFFECT[kind]` (`crit` 5, `sweep` 6, `knockback` 7, `strong` 8, `weak` 9) e o id do alvo (`u32`). Clientes que não conhecem o número o ignoram. O som sai por `S2C.SOUND`, na posição do atacante: `attack_weak`, `attack_strong`, `attack_crit` ou `attack_sweep`; o golpe de corrida usa `attack_strong`.
 - `receiveHit(previous,tick,damage)` recebe o tick absoluto e devolve `damage` adicional, `window` para o próximo golpe e `fresh`, verdadeiro só no primeiro golpe da janela de dez ticks. `knockback(target,dx,dz,strength?)` devolve a nova velocidade do alvo em blocos/s; `strength` em blocos/tick. S-68 a S-72.
-- No cliente, chame `ClientPlayer.attack(itemId)` ao enviar um ataque e `resetCharge()` quando um bloco quebrar. `charge(itemId)` alimenta o indicador.
+- No cliente, chame `ClientPlayer.attack(itemId)` ao enviar um ataque `resetCharge()` quando um bloco quebrar e `hold(itemId, segundos)` uma vez por quadro, também montado: é ele que avança a Carga e nota a troca de item. `charge(itemId)` alimenta o indicador.
 
 ## Uso e sobrevivência
 

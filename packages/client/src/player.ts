@@ -67,7 +67,9 @@ export class ClientPlayer {
   private lastSlot = 0;
   /** Teclas do último INPUT: o servidor continua com elas até receber outro. */
   private sentKeys = 0;
+  /** Ticks desde o último golpe, bloco quebrado ou troca de item. */
   private sinceAttack = Infinity;
+  private heldItem?: number;
   private dx = 0;
   private dz = 0;
   private sprintSpent = false;
@@ -82,7 +84,17 @@ export class ClientPlayer {
   /** Carga de ataque de 0 a 1, para o indicador. */
   charge(itemId: number): number { return attackStrength(this.sinceAttack, itemId); }
 
-  /** Zera a Carga: chame quando um bloco quebrar ou o item da mão mudar sem trocar de slot. */
+  /**
+   * Uma vez por quadro, também montado ou morto: avança a Carga em tempo real e a zera quando muda o item da mão.
+   * Como no servidor, só o ID conta: ir para outro slot com o mesmo item não zera, e o primeiro item começa carregado.
+   */
+  hold(itemId: number, seconds: number): void {
+    this.sinceAttack += seconds * TICK_RATE;
+    if (this.heldItem !== undefined && this.heldItem !== itemId) this.resetCharge();
+    this.heldItem = itemId;
+  }
+
+  /** Zera a Carga: chame quando um bloco quebrar. */
   resetCharge(): void { this.sinceAttack = 0; }
 
   /** Chame ao enviar um ataque. Prevê a perda de velocidade e o fim da corrida que o servidor aplica. */
@@ -119,7 +131,6 @@ export class ClientPlayer {
     const b = this.body;
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
-    if (this.lastSlot !== this.hotbarSlot) this.resetCharge();
     if (send && this.fraction < 1 - 1e-9 &&
         (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
       this.send(keys);
@@ -152,7 +163,6 @@ export class ClientPlayer {
   private predict(keys: number, send: boolean): void {
     const b = this.body;
     const { x, y: beforeY, z } = b;
-    this.sinceAttack++;
     this.move(keys);
     if (keys & KEY_SPRINT && !this.sprinting) this.input.endSprint();
     this.sprintSpent &&= this.sprinting;
