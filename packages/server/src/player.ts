@@ -31,6 +31,8 @@ export interface ServerPlayer {
   health: number;
   hunger: number;
   saturation: number;
+  exhaustion: number;
+  foodTicks: number;           // ver HungerState
   oxygen: number;
   drowningTicks: number;
   xp: number;
@@ -56,6 +58,9 @@ export interface ServerPlayer {
   keys: number;                // bitmask de teclas
   sprinting: boolean;
   sneaking: boolean;
+  /** Já usou o recuo de corrida e ainda não parou de correr. */
+  sprintSpent: boolean;
+  moved: number;               // blocos andados na horizontal no último tick
   ping: number;
   lastMsgTimes: number[];
   viewDist: number;
@@ -80,7 +85,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     id, ws, name,
     x: 0.5, y: 80, z: 0.5, yaw: 0, pitch: 0,
     vx: 0, vy: 0, vz: 0,
-    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, oxygen: OXYGEN_MAX, drowningTicks: 0,
+    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, exhaustion: 0, foodTicks: 0, oxygen: OXYGEN_MAX, drowningTicks: 0,
     xp: 0, level: 0, gamemode: GM.SOBREVIVENCIA, op: false, dead: false,
     body: { x: 0.5, y: 80, z: 0.5, vx: 0, vy: 0, vz: 0, width: PLAYER_WIDTH, height: PLAYER_HEIGHT, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     inventory: Array.from({ length: INV_SIZE }, emptyStack),
@@ -90,7 +95,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     craftGrid: Array.from({ length: CRAFT2_SIZE }, emptyStack),
     craftResult: emptyStack(),
     cursorItem: emptyStack(),
-    seqAck: 0, keys: 0, sprinting: false, sneaking: false, ping: 0,
+    seqAck: 0, keys: 0, sprinting: false, sneaking: false, sprintSpent: false, moved: 0, ping: 0,
     lastMsgTimes: [], viewDist: 8, sentChunks: new Set(),
     spawnX: 0, spawnY: 80, spawnZ: 0,
     digProgress: 0, digReadyAt: 0,

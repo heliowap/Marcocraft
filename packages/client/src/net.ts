@@ -158,6 +158,7 @@ export class NetClient {
   invClick(region: number, slot: number, button: number): void { const w = new Writer(); w.u8(C2S.INV_CLICK).u8(region).u8(slot).u8(button); this.send(w.out()); }
   invClose(): void { const w = new Writer(); w.u8(C2S.INV_CLOSE); this.send(w.out()); }
   dropItem(count: number): void { const w = new Writer(); w.u8(C2S.DROP_ITEM).u8(count); this.send(w.out()); }
+  useStop(): void { const w = new Writer(); w.u8(C2S.USE_STOP); this.send(w.out()); }
   attack(id: number): void { const w = new Writer(); w.u8(C2S.ATTACK).u32(id); this.send(w.out()); }
   interactEntity(id: number): void { const w = new Writer(); w.u8(C2S.INTERACT_ENTITY).u32(id); this.send(w.out()); }
   respawn(): void { const w = new Writer(); w.u8(C2S.RESPAWN); this.send(w.out()); }
