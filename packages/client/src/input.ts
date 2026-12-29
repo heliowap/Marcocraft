@@ -79,7 +79,7 @@ export class Input {
   }
   unlock(): void { if (this.locked) document.exitPointerLock(); }
 
-  down(action: keyof Binds): boolean { return this.enabled && this.keys.has(this.binds[action]); }
+  down(action: keyof Binds): boolean { return this.enabled && (this.keys.has(this.binds[action]) || (action === 'jump' && this.hit(action))); }
   hit(action: keyof Binds): boolean { return this.pressed.has(this.binds[action]); }
   codeHit(code: string): boolean { return this.pressed.has(code); }
 

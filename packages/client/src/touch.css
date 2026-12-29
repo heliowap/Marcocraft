@@ -1,0 +1,76 @@
+#game, #touch-controls, #touch-controls * {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#touch-controls {
+  position: fixed;
+  inset: 0;
+  color: white;
+  pointer-events: none;
+  --base: clamp(60px, 16vh, 110px);
+  --left: max(12px, env(safe-area-inset-left));
+  --right: max(12px, env(safe-area-inset-right));
+}
+#touch-controls button, #touch-stick {
+  pointer-events: auto;
+  background: #10202dc9;
+  border: 1px solid #ffffff80;
+  box-shadow: inset 0 -3px #0003, 0 2px 6px #0003;
+  color: white;
+  border-radius: 13px;
+  font: 600 13px system-ui, sans-serif;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+}
+#touch-controls .held { background: #146c60; border-color: #84ffe3; }
+#touch-stick {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--base);
+  width: clamp(106px, 30vmin, 148px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #14243566;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#touch-stick span {
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f3fffee0;
+  box-shadow: 0 2px 8px #0006;
+}
+.touch-actions, .touch-tools {
+  display: grid;
+  position: absolute;
+  right: var(--right);
+  gap: 7px;
+}
+.touch-actions {
+  bottom: var(--base);
+  grid-template-columns: repeat(2, minmax(66px, 1fr));
+}
+.touch-actions button { min-height: clamp(46px, 13vmin, 60px) !important; }
+.touch-tools {
+  top: max(9px, env(safe-area-inset-top));
+  grid-auto-flow: column;
+}
+@media (max-width: 940px) {
+  #touch-controls .touch-tools { top: max(48px, env(safe-area-inset-top)); }
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  #mount-help { top: 100px !important; width: max-content; }
+}
+@media (max-height: 350px) {
+  #touch-controls .touch-tools { top: 5px; }
+}
+@media (max-width: 390px) {
+  #touch-controls .touch-tools { gap: 4px; }
+  #touch-controls .touch-tools button { padding: 0 6px; font-size: 12px; }
+}
