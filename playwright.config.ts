@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { WEB_URL } from './tests/e2e-web/ports.js';
 
 export default defineConfig({
   testDir: './tests/e2e-web',
@@ -7,7 +8,7 @@ export default defineConfig({
   retries: 0,
   globalSetup: './tests/e2e-web/global-setup.ts',
   use: {
-    baseURL: 'http://localhost:3100',
+    baseURL: WEB_URL,
     launchOptions: {
       args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'],
     },

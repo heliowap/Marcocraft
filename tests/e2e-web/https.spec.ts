@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
+import { GAME_SERVER } from './helpers.js';
 import { build, preview, type InlineConfig, type PreviewServer } from 'vite';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }, ignoreHTTPSErrors: true });
@@ -36,7 +37,7 @@ test('entra por toque no build HTTPS usando WebSocket na mesma origem', async ({
         host: '127.0.0.1',
         port: 0,
         https: { key: await readFile(key), cert: await readFile(cert) },
-        proxy: { '/': { target: 'ws://localhost:25566', ws: true, bypass: req => req.url } },
+        proxy: { '/': { target: `ws://${GAME_SERVER}`, ws: true, bypass: req => req.url } },
       },
     });
     const address = server.httpServer.address();

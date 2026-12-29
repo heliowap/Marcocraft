@@ -1,0 +1,53 @@
+/* Janelas de itens. */
+.invgrid { display: grid; gap: 2px; }
+.invrow { display: flex; gap: 2px; }
+.invscreen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); pointer-events: auto; }
+.invpanel { background: #c6c6c6; border: 3px solid #fff; box-shadow: 0 0 0 3px #555, 6px 6px 0 rgba(0,0,0,.4); padding: 12px; max-height: calc(100% - 24px); overflow: auto; }
+.invpanel .slot { background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; }
+.invpanel .slot.sel { border-color: #153e38; box-shadow: inset 0 0 0 2px #a9ede3; }
+.invpanel .slot[draggable="true"] { cursor: grab; }
+.invpanel .slot.drag-target { outline: 2px solid #275c55; outline-offset: -2px; }
+.invtitle { color: #333; font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+.invtop { display: flex; gap: 24px; }
+.invleft { display: flex; flex-direction: column; gap: 8px; }
+.invarmor { display: flex; flex-direction: column; gap: 2px; }
+.invclose { position: sticky; top: 0; z-index: 2; padding-bottom: 6px; background: #c6c6c6; }
+.invtools { display: flex; gap: 6px; justify-content: space-between; }
+.invinspect[aria-pressed="true"] { background: #275c55; }
+.invdetails { margin-top: 4px; padding: 5px 7px; color: #17171c; background: #e7e7e7; font-size: 13px; line-height: 1.25; overflow: auto; max-height: min(80px, 22dvh); }
+.invtransfer { position: sticky; bottom: -1px; z-index: 1; margin-top: 8px; padding: 6px 0 2px; background: #c6c6c6; border-top: 1px solid #898989; }
+.invtransfer .invtitle { margin-bottom: 4px; }
+.invcursor { display: flex; align-items: center; gap: 6px; min-height: 24px; margin-bottom: 5px; font-size: 12px; color: #24262b; }
+.invcursor.moving { padding: 2px 5px; background: #e0f0e9; color: #133a32; }
+.invcursor img { width: 20px; height: 20px; image-rendering: pixelated; }
+.invtransfer .invrow .slot { cursor: pointer; }
+.creative-items { max-height: 260px; overflow-y: auto; min-height: 40px; }
+.catalog-view { display: grid; gap: 6px; color: #262632; font-size: 13px; }
+.catalog-nav { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 4px; }
+.catalog-nav > * { min-width: 0; }
+.catalog-pager { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.catalog-view .tab { min-width: 40px; min-height: 34px; }
+.catalog-view .slot { cursor:pointer; }
+.catalog-view .tab:disabled { opacity:.55; }
+.workshop { max-width:430px; color:#222; }
+.workshop summary { cursor:pointer; font-weight:bold; padding:9px 4px; }
+.workshop button.px { width:100%; white-space:normal; padding:7px; }
+.workshop button:disabled { opacity:.65; }
+.recipes { display: flex; flex-wrap: wrap; gap: 4px; max-width: 250px; max-height: 380px; overflow-y: auto; }
+.recipes .slot { width: 34px; height: 34px; }
+.recipes .slot img { width: 28px; height: 28px; }
+.recipes .slot:hover { border-color: #ff0; }
+.tab { background: #999; border: 2px solid #555; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  .invscreen { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: pan-y; }
+  .invpanel { max-width: 100%; max-height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .invclose button { min-height: 44px; }
+  .invpanel { width: min(460px, 100%); padding: 8px; --inv-slot: clamp(21px, calc((100vw - 56px) / 9), 40px); }
+  .invtop { flex-direction: column; gap: 8px; }
+  .invarmor { flex-direction: row; }
+  .invpanel .slot { flex: 0 0 auto; width: var(--inv-slot); height: var(--inv-slot); }
+  .invpanel .slot img { width: calc(100% - 4px); height: calc(100% - 4px); }
+  .invpanel .slot .cnt { font-size: 11px; }
+  .recipes, .creative-items { max-width: 100%; max-height: min(180px, 36dvh); overflow-y: auto; }
+  .tab { min-height: 32px; }
+}

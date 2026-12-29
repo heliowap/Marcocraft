@@ -1,0 +1,96 @@
+import { expect, type Page } from '@playwright/test';
+import { GAME_SERVER } from './ports.js';
+
+export { GAME_PORT, GAME_SERVER } from './ports.js';
+
+interface Entry {
+  /** Padrão: E2ETester, a conta que recebe o papel de Operador no mundo de teste. */
+  name?: string;
+  /** Distância de renderização só desta página (`?vd=`). */
+  viewDistance?: number;
+}
+
+/** Abre o menu inicial e preenche nome e servidor, sem entrar. */
+export async function openMenu(page: Page, { name = 'E2ETester', viewDistance }: Entry = {}): Promise<void> {
+  await page.goto(viewDistance ? `/?vd=${viewDistance}` : '/');
+  await expect(page.locator('.panel h1')).toHaveText('MARCOCRAFT');
+  await page.getByLabel('Nome do jogador').fill(name);
+  await page.getByLabel('Servidor (host:porta)').fill(GAME_SERVER);
+}
+
+/** Entra no mundo e volta quando o servidor confirmou a entrada. O terreno pode ainda estar chegando. */
+export async function join(page: Page, { touch = false, ...entry }: Entry & { touch?: boolean } = {}): Promise<void> {
+  await openMenu(page, entry);
+  const enter = page.getByRole('button', { name: 'Entrar no jogo' });
+  if (touch) await enter.tap(); else await enter.click();
+  await page.waitForFunction(() => (window as any).__blocaria.playing === true, null, { timeout: 30_000 });
+}
+
+let lastChat = 0;
+/** Envia uma mensagem ou comando. O servidor aceita 4 mensagens a cada 4 s: espaça para nunca estourar. */
+export async function chat(page: Page, text: string): Promise<void> {
+  const wait = Math.max(0, 1050 - (Date.now() - lastChat));
+  if (wait) await page.waitForTimeout(wait);
+  lastChat = Date.now();
+  await page.evaluate(t => (window as any).__blocaria.net.sendChat(t), text);
+  await page.waitForTimeout(150);
+}
+
+/** Aguarda a malha da região jogável de 3×3 chunks, sem bloquear por regiões distantes. */
+export async function meshesSettled(page: Page): Promise<void> {
+  await page.waitForFunction(() => {
+    const b = (window as any).__blocaria;
+    const cx = Math.floor(b.player.body.x / 16), cz = Math.floor(b.player.body.z / 16);
+    return b.renderer.meshes.size > 5 && [-1, 0, 1].every(dx =>
+      [-1, 0, 1].every(dz => b.renderer.meshes.has((cx + dx + 32768) * 65536 + cz + dz + 32768)));
+  }, null, { timeout: 30_000 });
+}
+
+/** Volta a um ponto conhecido: o fim de uma caminhada varia conforme a taxa de quadros. */
+export async function resetTerrainPosition(page: Page): Promise<void> {
+  await chat(page, '/tp 0.5 66 -17.5');
+  await page.waitForFunction(() => {
+    const { x, y, z } = (window as any).__blocaria.player.body;
+    return Math.hypot(x - 0.5, y - 66, z + 17.5) < 0.05;
+  });
+}
+
+/** Aponta a câmera e volta quando essa direção já foi enviada; comandos seguintes valem com ela. */
+export async function look(page: Page, yaw: number, pitch = 0): Promise<void> {
+  const sent = await page.evaluate(([y, p]) => {
+    const { player } = (window as any).__blocaria;
+    player.yaw = y;
+    player.pitch = p;
+    return player.seq;
+  }, [yaw, pitch]);
+  // Não olhe `player.pending`: com poucos quadros, o servidor confirma tudo antes da próxima leitura.
+  await page.waitForFunction(seq => (window as any).__blocaria.player.seq > seq, sent);
+}
+
+/**
+ * Invoca a criatura e monta com a tecla R ou com o botão Montar, assim que a ajuda a oferece.
+ * Criaturas voadoras descem e andam: uma ida e volta ao teste entre a ajuda e o comando já pode
+ * tirá-las do Alcance. Por isso o acionamento é feito na página, e repetido se o servidor recusar.
+ * Chame com o jogador no chão, em local aberto.
+ */
+export async function summonAndMount(page: Page, command: string, name: string, touch = false): Promise<void> {
+  await page.evaluate(([command, name, touch]) => {
+    let summonAt = 0, pressAt = 0; // intervalos dentro do limite de mensagens do servidor
+    const step = (now: number) => {
+      const game = (window as any).__blocaria;
+      if (game.mountId) return;
+      const offered = document.getElementById('mount-help')!.textContent!.includes(name);
+      if (offered && now >= pressAt) {
+        pressAt = now + 1500;
+        if (touch) document.querySelector<HTMLElement>('[data-code="KeyR"]')!.click();
+        else for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyR' }));
+      } else if (!offered && now >= summonAt) {
+        summonAt = now + 4000;
+        game.net.sendChat('/summon ' + command);
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [command, name, touch] as const);
+  await page.waitForFunction(() => (window as any).__blocaria.mountId > 0, null, { timeout: 30_000 });
+}

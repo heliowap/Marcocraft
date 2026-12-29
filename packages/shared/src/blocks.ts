@@ -66,7 +66,7 @@ export interface BlockDef {
   doorOpen?: boolean;
   interact?: 'workbench' | 'furnace' | 'chest' | 'bed' | 'door' | 'switch';
   food?: boolean;          // bloco comestível (cana?) — não usado
-  soundType: 'stone' | 'wood' | 'dirt' | 'sand' | 'grass' | 'snow' | 'metal' | 'cloth' | 'glass' | 'crop' | 'water' | 'plant';
+  soundType: 'stone' | 'wood' | 'dirt' | 'sand' | 'gravel' | 'grass' | 'snow' | 'metal' | 'cloth' | 'glass' | 'crop' | 'water' | 'plant';
   itemName?: string;       // nome de exibição pt-BR
 }
 
@@ -149,7 +149,7 @@ reg(S('pedra', [1], { hardness: 1.5, tool: 'pickaxe', minTier: 1, drop: B.COBBLE
 reg(S('terra', [2], { hardness: 0.5, tool: 'shovel', soundType: 'dirt', itemName: 'Terra' }));
 reg(S('grama', [3, 4, 2], { hardness: 0.6, tool: 'shovel', soundType: 'grass', drop: B.DIRT, itemName: 'Bloco de Grama' }));
 reg(S('areia', [5], { hardness: 0.5, tool: 'shovel', soundType: 'sand', falls: true, itemName: 'Areia' }));
-reg(S('cascalho', [6], { hardness: 0.6, tool: 'shovel', soundType: 'sand', falls: true, itemName: 'Cascalho' }));
+reg(S('cascalho', [6], { hardness: 0.6, tool: 'shovel', soundType: 'gravel', falls: true, itemName: 'Cascalho' }));
 reg(S('argila', [7], { hardness: 0.6, tool: 'shovel', soundType: 'dirt', itemName: 'Argila' }));
 reg(S('grama_nevada', [8, 9, 2], { hardness: 0.6, tool: 'shovel', soundType: 'snow', drop: B.DIRT, itemName: 'Grama Nevada' }));
 reg(S('neve', [8], { hardness: 0.2, tool: 'shovel', minTier: 1, soundType: 'snow', itemName: 'Neve' }));

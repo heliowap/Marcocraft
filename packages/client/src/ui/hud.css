@@ -1,0 +1,38 @@
+/* HUD da partida, F3, lista de jogadores e mapa. */
+#crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 20px; color: rgba(255,255,255,.8); }
+#hotbar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; }
+#stats { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#bars { display: flex; gap: 60px; }
+#hearts, #foods { display: flex; gap: 1px; font-size: 18px; }
+#hearts span { color: #e33; }
+#foods span { color: #d93; }
+#armorbar { display: flex; gap: 1px; font-size: 14px; color: #aac; }
+#xpbar { width: 380px; height: 5px; background: rgba(0,0,0,.5); border: 1px solid #000; }
+#xpfill { height: 100%; background: #7e2; }
+#xplvl { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); color: #7e2; font-size: 14px; }
+#oxy { display: flex; gap: 2px; font-size: 14px; color: #7df; margin-top: 2px; }
+#compass { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 420px; height: 30px; overflow: hidden; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); }
+#compassInner { position: absolute; top: 0; height: 100%; white-space: nowrap; }
+.compm { position: absolute; top: 2px; font-size: 14px; color: #fff; transform: translateX(-50%); }
+.compm.sub { font-size: 11px; top: 15px; color: #ccc; }
+#azim { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #ffe; text-shadow: 1px 1px 0 #000; }
+#itemname { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 15px; transition: opacity .3s; }
+#debug { position: absolute; left: 8px; top: 8px; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #000; background: rgba(0,0,0,.4); padding: 8px; display: none; white-space: pre; }
+#playerlist { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); padding: 10px; display: none; min-width: 200px; }
+#playerlist div { color: #fff; font-size: 14px; display: flex; justify-content: space-between; gap: 20px; }
+#vign { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px rgba(0,0,0,.5); }
+#dmgv { position: absolute; inset: 0; pointer-events: none; background: rgba(255,0,0,0); transition: background .1s; }
+#waterfog { position: absolute; inset: 0; pointer-events: none; background: rgba(20,40,160,0); }
+#mapview { image-rendering: pixelated; border: 2px solid #444; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  #hotbar { bottom: 6px; width: min(360px, calc(100% - 12px)); height: 36px; }
+  #hotbar .slot { flex: 1 1 0; min-width: 0; height: 100%; touch-action: manipulation; }
+  #hotbar .slot img { display: block; width: min(28px, calc(100% - 2px)); height: auto; margin: 2px auto 0; }
+  #stats { bottom: 46px; width: min(360px, calc(100% - 12px)); gap: 2px; }
+  #bars { gap: clamp(8px, 4vw, 24px); }
+  #hearts, #foods { font-size: clamp(10px, 4vw, 16px); }
+  #xpbar { width: 100%; }
+  #itemname { bottom: 91px; max-width: calc(100% - 16px); text-align: center; }
+  #compass { width: min(420px, calc(100% - 112px)); }
+  #hotbar .slot .cnt { font-size: 11px; }
+}

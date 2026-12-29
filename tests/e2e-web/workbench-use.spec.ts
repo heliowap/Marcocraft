@@ -1,14 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { join } from './helpers.js';
 import { B, ITEM } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 768, height: 1024 } });
 
 test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', async ({ page }) => {
   page.setDefaultTimeout(8000);
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').tap();
+  await join(page, { viewDistance: 3, touch: true });
   const use = page.getByRole('button', { name: 'Usar', exact: true });
   await expect(use).toBeVisible();
   await page.evaluate(() => {

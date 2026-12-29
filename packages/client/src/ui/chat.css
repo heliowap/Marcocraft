@@ -1,0 +1,9 @@
+/* Chat. Posição no toque: touch.css. */
+#chatlog { position: absolute; left: 8px; bottom: 10px; width: 460px; max-height: 220px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+#chatlog div { color: #fff; font-size: 14px; text-shadow: 1px 1px 0 #000; margin-top: 2px; word-wrap: break-word; }
+#chatcompose { position: absolute; left: 8px; bottom: 8px; width: 460px; display: flex; pointer-events: auto; }
+#chatcompose[hidden], #chatcompose button { display: none; }
+#chatinput { width: 100%; min-width: 0; padding: 6px; background: rgba(0,0,0,.75); border: 1px solid #666; color: #fff; font-family: monospace; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  #chatinput { font-size: 16px; min-height: 44px; }
+}

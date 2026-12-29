@@ -1,14 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { join } from './helpers.js';
 
 test('teclado, roda e câmera funcionam quando o navegador nega Pointer Lock', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.requestPointerLock = () => Promise.reject(new DOMException('Negado', 'NotAllowedError'));
   });
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').click();
-  await page.waitForFunction(() => (window as any).__blocaria.playing);
+  await join(page, { viewDistance: 3 });
   await page.mouse.move(460, 360);
   const look = () => page.evaluate(() => {
     const { yaw, pitch, hotbarSlot } = (window as any).__blocaria.player;
