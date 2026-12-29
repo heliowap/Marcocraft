@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  actionBarOpacity, bubbles, createHealthBlink, fills, foodShake, heartShake, hudParts, itemNameOpacity, pingBars,
-} from '../packages/client/src/ui/hud-rules.js';
+  actionBarOpacity, bubbles, createHealthBlink, fills, foodShake, heartShake, hudParts, itemNameOpacity, pingBars, vignette } from '../packages/client/src/ui/hud-rules.js';
 
 describe('HUD: que ícones acendem', () => {
   it('cada ícone vale dois pontos, com metades', () => {
@@ -51,4 +50,8 @@ describe('HUD: tempos e tremores', () => {
     expect([0, 30, 35, 40, 99].map(itemNameOpacity)).toEqual([1, 1, 0.5, 0, 0]);
     expect([0, 40, 50, 60].map(actionBarOpacity)).toEqual([1, 1, 0.5, 0]);
   });
+});
+
+it('H-33: a vinheta some na luz e cresce no escuro', () => {
+  expect([1.2, 1, 0.5, 0.08].map(vignette)).toEqual([0, 0, 0.5, 0.92]);
 });

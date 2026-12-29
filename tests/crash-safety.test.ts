@@ -136,11 +136,10 @@ it('o conteúdo do baú quebrado continua no chão após reiniciar, com durabili
   expect(found()).toEqual([mkStack(ITEM.CRISTALITA, 7), mkStack(ITEM.PIC_FER, 1, 9)]);
   // Longe de todos o terreno é descarregado: o item espera, sem cair no vazio nem gastar o tempo.
   const tick = (n: number) => { for (let i = 0; i < n; i++) { next.server.world.tick(++next.server.tick); next.server.ents.tick(next.server.tick); } };
-  const { get } = next.server.world;
-  next.server.world.get = () => null;
   tick(500);
-  next.server.world.get = get;
-  next.server.world.getSync(chest[0] >> 4, chest[2] >> 4);
+  expect(next.server.world.has(chest[0] >> 4, chest[2] >> 4)).toBe(false);
+  const back = next.enter('Ana').p; // o terreno volta sozinho com quem se aproxima
+  back.x = back.body.x += 20;
   tick(90);
   expect(found()).toHaveLength(2);
   expect(next.drops()[0].y).toBeGreaterThan(chest[1] - 3);

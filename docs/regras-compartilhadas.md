@@ -46,10 +46,11 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 ## Gravação do Mundo
 
 - `GameServer.saveAll()` grava jogadores, Recipientes, entidades, itens soltos e terreno numa só transação. Roda a cada 5 minutos, em `/save`, ao desligar e sempre que alguém sai. Não grave uma dessas partes sozinha: elas trocam itens entre si. `trySave()` registra o erro e devolve `false`.
+- `ChunkManager.has()` só consulta se o terreno está carregado; `get()` e `getBlock()` contam como uso e adiam o descarte.
 - Um chunk alterado fica na memória até a próxima gravação geral.
-- Itens soltos e esferas de XP guardam o tempo que falta para sumir. Em terreno descarregado, entidades ficam paradas e esse tempo não corre.
+- Itens soltos e esferas de XP guardam o tempo que falta para sumir. A mais de 128 blocos de todos os jogadores, ou em terreno descarregado, entidades ficam paradas e esse tempo não corre.
 - Recipientes usam a chave `x,y,z`. Registros antigos, de chave numérica, passam para a nova quando o bloco é aberto, quebrado ou retomado; sem dono certo, continuam gravados.
 
 ## Limites da rede
 
-Pacote de até 64 KiB; 200 por segundo, com folga de 2000, e quem passa disso é desconectado. Giro acima de 100.000 rad é ignorado e a inclinação fica entre ±π/2. No Criativo, soltar itens tem saldo de 74 seguidos e depois um por segundo. Valores sem fonte.
+Pacote de até 64 KiB; 200 por segundo, com folga de 2000 (`INPUT` conta um quinto), e quem passa disso é desconectado. Giro acima de 100.000 rad é ignorado e a inclinação fica entre ±π/2. No Criativo, soltar itens tem saldo de 74 seguidos e depois um por segundo; sem saldo, o gesto é recusado e o item fica onde estava. Ao fechar a Janela com o Inventário cheio e ao morrer, os itens caem sempre. Valores sem fonte.

@@ -52,9 +52,11 @@ const MAX_PACKET_BYTES = 64 * 1024;
 /** Uma conexão que voltou de meio minuto parada entrega uns 600 pacotes de uma vez. */
 const PACKET_BURST = 2000;
 const PACKETS_PER_SECOND = 200;
+/** INPUT só guarda teclas e mira, e há clientes que mandam um por quadro: a 240 Hz gastam um quarto do ritmo. */
+const INPUT_COST = 0.2;
 /** Os clientes trazem o giro para ±π subtraindo voltas: um valor enorme os travaria. */
 const MAX_YAW = 1e5;
-/** No Criativo os itens vêm do nada: cada um soltado custa 20 ticks de um saldo de 1480. */
+/** No Criativo os itens vêm do nada: cada um soltado custa 20 ticks de um saldo de 1480. Sem saldo, o gesto é recusado. */
 const DROP_COST = 20, DROP_LIMIT = 1480;
 
 /** Danos que ignoram armadura e, por isso, também não causam exaustão (minecraft.wiki/w/Hunger#Energy-intensive_actions). */
@@ -312,15 +314,15 @@ export class GameServer {
     let credit = PACKET_BURST, last = Date.now(), errors = 0;
     ws.on('message', (data: ArrayBuffer | Buffer) => {
       if (credit < 0) return;
+      const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       const now = Date.now();
-      credit = Math.min(PACKET_BURST, credit + (now - last) / 1000 * PACKETS_PER_SECOND) - 1;
+      credit = Math.min(PACKET_BURST, credit + (now - last) / 1000 * PACKETS_PER_SECOND) - (buf[0] === C2S.INPUT ? INPUT_COST : 1);
       last = now;
       if (credit < 0) {
         if (player) this.kick(player, 'Pacotes demais');
         else ws.close();
         return;
       }
-      const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       try {
         const r = new Reader(buf);
         const op = r.u8();
@@ -484,7 +486,7 @@ export class GameServer {
     const awake = [...this.playerMap.values()].filter(p => !p.dead);
     if (awake.length > 0 && awake.every(p => p.sleeping) && !this.isDay()) {
       this.worldTime = 0; // vira dia
-      this.broadcastChat('<gray>A noite passou...</gray>');
+      this.broadcast(S2C.CHAT, (w) => w.str('A noite passou...').str('').str(''));
       for (const p of awake) p.sleeping = false;
       this.broadcastWorldState();
     }
@@ -920,10 +922,12 @@ export class GameServer {
         const s = heldItem(p);
         if (!p.dead && p.gamemode !== GM.ESPECTADOR && !isEmpty(s)) {
           const count = Math.min(r.u8() || 1, s.count);
-          this.throwItem(p, { ...s, count });
-          s.count -= count;
-          if (s.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-          this.sendInventory(p);
+          if (this.canDrop(p, 1)) {
+            this.throwItem(p, { ...s, count });
+            s.count -= count;
+            if (s.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+          }
+          this.sendInventory(p); // recusado, desfaz o que o cliente previu
         }
         break;
       }
@@ -950,6 +954,7 @@ export class GameServer {
       }
       case C2S.PICK_BLOCK: {
         if (p.dead || p.gamemode === GM.ESPECTADOR) break;
+        if (!this.canDrop(p, 0)) break;
         const picked = pickItem(p.inventory, p.hotbarSlot, r.u16(), p.gamemode === GM.CRIATIVO);
         if (!picked) break;
         p.inventory = picked.inventory;
@@ -1173,10 +1178,10 @@ export class GameServer {
       case 'bed': {
         p.bedX = x; p.bedY = y; p.bedZ = z;
         if (this.isDay()) {
-          this.sendChatTo(p, '<gray>Você só pode dormir à noite.</gray>');
+          this.notify(p, 'Você só pode dormir à noite.');
         } else {
           p.sleeping = true;
-          this.sendChatTo(p, '<gray>Dormindo...</gray>');
+          this.notify(p, 'Dormindo...');
         }
         break;
       }
@@ -1255,13 +1260,13 @@ export class GameServer {
     const nz = toNether ? Math.floor(p.z / NETHER_SCALE) : Math.floor(p.z * NETHER_SCALE);
     if (!validPosition(nx, 0, nz) || isNetherX(nx) !== toNether) {
       p.portalT = -60;
-      this.sendChatTo(p, '<gray>O destino do portal está fora do mundo.</gray>');
+      this.notify(p, 'O destino do portal está fora do mundo.');
       return;
     }
     this.loadTerrain(nx, nz, 12); // inclui os blocos do portal e da plataforma no limite da busca
     const arrival = this.findPortalArrival(p, nx, nz);
     this.relocatePlayer(p, arrival, -60);
-    this.sendChatTo(p, toNether ? '<dark_purple>Você atravessou para o Nether.</dark_purple>' : '<gray>Você voltou do Nether.</gray>');
+    this.notify(p, toNether ? 'Você atravessou para o Nether.' : 'Você voltou do Nether.');
   }
 
   private findPortalArrival(p: ServerPlayer, nx: number, nz: number): Position {
@@ -1328,6 +1333,14 @@ export class GameServer {
     this.send(p, S2C.CHAT, (w) => w.str(msg));
   }
 
+  /**
+   * Aviso passageiro, mostrado acima da barra rápida e fora do chat (minecraft.wiki/w/Heads-up_display#Action_bar).
+   * Texto puro; nome e texto vazios no fim de `CHAT` o distinguem.
+   */
+  notify(p: ServerPlayer, msg: string): void {
+    this.send(p, S2C.CHAT, (w) => w.str(msg).str('').str(''));
+  }
+
   // ---- itens / inventário ------------------------------------------------------
 
   private replaceHeldUnit(p: ServerPlayer, id: number): void {
@@ -1344,7 +1357,7 @@ export class GameServer {
     const survival = p.gamemode === GM.SOBREVIVENCIA;
     if (survival && !removeItems(p.inventory, ranged.ammo, 1)) {
       this.weaponReadyAt.set(p, this.tick + 6);
-      this.sendChatTo(p, 'Você precisa de Cápsulas de Centelha para disparar.');
+      this.notify(p, 'Você precisa de Cápsulas de Centelha para disparar.');
       return;
     }
     this.weaponReadyAt.set(p, this.tick + ranged.cooldownTicks);
@@ -1410,13 +1423,13 @@ export class GameServer {
         for (let bz = Math.floor(z - half); bz < z + half; bz++)
           for (let by = y; by < y + mob.height; by++)
             if (by >= CHUNK_Y || isCollidable(this.world.getBlock(bx, by, bz))) {
-              this.sendChatTo(p, 'Escolha um lugar com mais espaço.');
+              this.notify(p, 'Escolha um lugar com mais espaço.');
               return;
             }
       p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.POKEBOLA, 1);
       this.ents.add(mob);
       this.sendInventory(p);
-      this.sendChatTo(p, 'Criatura liberada.');
+      this.notify(p, 'Criatura liberada.');
       return;
     }
     if (held.id === ITEM.BALDE) {
@@ -1567,14 +1580,14 @@ export class GameServer {
       // A captura é própria do jogo e conserva o Alcance dela.
       if (held.count < 1 || Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
           !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
-        this.sendChatTo(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
+        this.notify(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
         return;
       }
       // A captura não gera drops. Valide o espaço antes de remover a entidade.
       const slot = 27 + p.hotbarSlot;
       if (held.count > 1) {
         const free = p.inventory.findIndex(isEmpty);
-        if (free < 0) { this.sendChatTo(p, 'Libere um espaço no inventário.'); return; }
+        if (free < 0) { this.notify(p, 'Libere um espaço no inventário.'); return; }
         p.inventory[free] = mkStack(ITEM.POKEBOLA, held.count - 1);
       }
       const ball = mkStack(ITEM.POKEBOLA + e.kind, 1);
@@ -1586,7 +1599,7 @@ export class GameServer {
         this.send(viewer, S2C.ENTITY_REMOVE, w => w.u32(e.id));
       }
       this.sendInventory(p);
-      this.sendChatTo(p, 'Captura concluída! Confira o inventário.');
+      this.notify(p, 'Captura concluída! Confira o inventário.');
       return;
     }
     if (distanceToBox(p.x, eyeY(p), p.z, entityAABB(e)) > reach(p.gamemode === GM.CRIATIVO, held.id).entity) return;
@@ -1594,7 +1607,7 @@ export class GameServer {
     if (def.tameItem === held.id && !e.tameOwner) {
       if (Math.random() < 0.4) {
         e.tameOwner = p.name;
-        this.sendChatTo(p, `<green>${def.name} agora é seu!</green>`);
+        this.notify(p, `${def.name} agora é seu!`);
         this.sendEffect(e.id, 3);
       }
       held.count -= 1;
@@ -1659,18 +1672,27 @@ export class GameServer {
     for (const stack of items) {
       if (isEmpty(stack)) continue;
       const rest = giveItem(p, stack);
-      if (!isEmpty(rest)) this.ents.add(makeItemDrop(p.x, p.y + 0.5, p.z, rest));
+      if (isEmpty(rest)) continue;
+      // Sem espaço, cai mesmo sem saldo: recusar destruiria o item. A dívida trava os próximos gestos.
+      this.spendDrop(p);
+      this.ents.add(makeItemDrop(p.x, p.y + 0.5, p.z, rest));
     }
   }
 
   private readonly dropSpent = new WeakMap<ServerPlayer, number>();
 
+  /** Há saldo para soltar `n` pilhas? Consulte antes de tirar o item de onde está. */
+  private canDrop(p: ServerPlayer, n: number): boolean {
+    return p.gamemode !== GM.CRIATIVO || Math.max(0, (this.dropSpent.get(p) ?? 0) - this.tick) + n * DROP_COST <= DROP_LIMIT;
+  }
+
+  private spendDrop(p: ServerPlayer): void {
+    if (p.gamemode === GM.CRIATIVO) this.dropSpent.set(p, Math.max(this.tick, this.dropSpent.get(p) ?? 0) + DROP_COST);
+  }
+
+  /** Quem chama já conferiu `canDrop`. */
   private throwItem(p: ServerPlayer, s: Stack): void {
-    if (p.gamemode === GM.CRIATIVO) {
-      const until = Math.max(this.tick, this.dropSpent.get(p) ?? 0) + DROP_COST;
-      if (until - this.tick > DROP_LIMIT) return;
-      this.dropSpent.set(p, until);
-    }
+    this.spendDrop(p);
     const e = makeItemDrop(p.x, p.y + 1.4, p.z, s);
     e.pickupDelay = THROWN_PICKUP_TICKS;
     e.body.vx = -Math.sin(p.yaw) * 4; e.body.vz = -Math.cos(p.yaw) * 4; e.body.vy = 2;
@@ -1728,7 +1750,14 @@ export class GameServer {
     };
     if (p.dead || p.gamemode === GM.ESPECTADOR) return { state: before, dropped: [], smelted: 0 };
     const outcome = applyWindowAction(before, action, p.gamemode === GM.CRIATIVO);
-    for (const s of outcome.dropped) this.throwItem(p, s);
+    const dropped = outcome.dropped.filter(s => !isEmpty(s));
+    if (!this.canDrop(p, dropped.length)) {
+      // O gesto inteiro é recusado; o cliente volta ao estado confirmado.
+      this.sendInventory(p);
+      this.sendContainerUpdate(p);
+      return { state: before, dropped: [], smelted: 0 };
+    }
+    for (const s of dropped) this.throwItem(p, s);
     const { state } = outcome;
     if (state === before) return outcome;
     // As listas são alteradas no lugar: a mesa e os Recipientes abertos apontam para elas.
@@ -1892,6 +1921,12 @@ export class GameServer {
     return best;
   }
 
+  /** Há algum jogador, vivo ou não, a essa distância horizontal? */
+  hasPlayerWithin(x: number, z: number, maxD: number): boolean {
+    for (const p of this.playerMap.values()) if (Math.hypot(p.x - x, p.z - z) <= maxD) return true;
+    return false;
+  }
+
   nearestSurvivalPlayer(x: number, y: number, z: number, maxD: number): ServerPlayer | null {
     let best: ServerPlayer | null = null, bd = maxD;
     for (const p of this.playerMap.values()) {
@@ -1997,10 +2032,12 @@ export class GameServer {
     // chunks novos por jogador (prioridade por distância)
     for (const p of this.playerMap.values()) {
       const pcx = Math.floor(p.x / 16), pcz = Math.floor(p.z / 16);
-      const vd = Math.min(p.viewDist, this.cfg.viewDistance);
+      const vd = Math.max(1, Math.min(p.viewDist, this.cfg.viewDistance));
+      // O cliente só sai do carregamento com os 3×3 chunks ao redor: com distância 1, inclua os cantos.
+      const radius = Math.max(vd, 1.5);
       // Priorize a área imediata do spawn sem aumentar o lote de quatro por tick.
       const ls = this.chunkScan.get(p) ?? { x: NaN, z: NaN, t: -9999 };
-      const interval = p.sentChunks.size < 12 && vd >= 2 ? 4 : 40;
+      const interval = p.sentChunks.size < (vd >= 2 ? 12 : 9) ? 4 : 40;
       if (ls.x === pcx && ls.z === pcz && this.tick - ls.t < interval) continue;
       this.chunkScan.set(p, { x: pcx, z: pcz, t: this.tick });
       // descarregar fora de alcance
@@ -2017,7 +2054,7 @@ export class GameServer {
       for (let dx = -vd; dx <= vd; dx++) {
         for (let dz = -vd; dz <= vd; dz++) {
           const d = Math.hypot(dx, dz);
-          if (d > vd) continue;
+          if (d > radius) continue;
           const k = this.chunkKey(pcx + dx, pcz + dz);
           if (!p.sentChunks.has(k)) pending.push([pcx + dx, pcz + dz, d]);
         }
@@ -2069,9 +2106,11 @@ export class GameServer {
           this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(q.id));
         }
       }
-      // limpar known de entidades mortas já removidas do mapa
-      for (const k of [...p.knownEntities]) {
-        if (!this.ents.entities.has(k) && !this.playerMap.has(k)) p.knownEntities.delete(k);
+      // Quem saiu do Mundo sem passar pelos casos acima: jogador que saiu, item que expirou, criatura que sumiu.
+      for (const id of [...p.knownEntities]) {
+        if (this.ents.entities.has(id) || this.playerMap.has(id)) continue;
+        p.knownEntities.delete(id);
+        this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(id));
       }
     }
 

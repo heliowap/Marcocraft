@@ -562,7 +562,8 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
       show();
     },
     close,
-    closedByServer() { if (open) shut(true); },
+    // O servidor só fecha Janelas de bloco. Se a de agora é o Inventário, o aviso é de uma que o jogador já trocou.
+    closedByServer() { if (open && sync.view.kind !== 'inventory') shut(true); },
     dropHotbar(slot) { sync.act({ mode: 'throw', region: REGION.HOTBAR, index: slot, button: 1 }); },
     refreshItems: refresh,
     confirmItems({ inv, armor, offhand, cursor, craftGrid }) {
