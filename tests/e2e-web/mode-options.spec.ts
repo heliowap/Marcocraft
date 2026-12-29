@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMenu } from './helpers.js';
 
 const modes = ['Sobrevivência', 'Criativo', 'Espectador'];
 const commands = ['sobrevivencia', 'criativo', 'espectador'];
@@ -9,26 +10,24 @@ type GameProbe = {
   input: { enabled: boolean };
   net: { sendChat(text: string): void };
 };
-type GameWindow = Window & { __blocaria?: GameProbe };
+type GameWindow = Window & { __marcocraft?: GameProbe };
 
 async function join(page: Page, name: string, touch = false): Promise<void> {
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill(name);
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
+  await openMenu(page, { name, viewDistance: 3 });
   const enter = page.getByRole('button', { name: 'Entrar no jogo' });
   if (touch) await enter.tap();
   else await enter.press('Enter');
-  await page.waitForFunction(() => (window as GameWindow).__blocaria?.playing);
+  await page.waitForFunction(() => (window as GameWindow).__marcocraft?.playing);
   await expect(page.locator('#playerlist > div').filter({ hasText: name })).toHaveCount(1);
 }
 
 async function confirmedMode(page: Page): Promise<number> {
-  return page.evaluate(() => (window as GameWindow).__blocaria!.player.gamemode);
+  return page.evaluate(() => (window as GameWindow).__marcocraft!.player.gamemode);
 }
 
 async function restoreMode(page: Page, initial: number): Promise<void> {
   if (await confirmedMode(page) === initial) return;
-  await page.evaluate(command => (window as GameWindow).__blocaria!.net.sendChat(command), `/gamemode ${commands[initial]}`);
+  await page.evaluate(command => (window as GameWindow).__marcocraft!.net.sendChat(command), `/gamemode ${commands[initial]}`);
   await expect.poll(() => confirmedMode(page)).toBe(initial);
 }
 
@@ -38,7 +37,7 @@ function optionMenus(page: Page) {
   return {
     pause,
     options,
-    openOptions: pause.getByRole('button', { name: 'Opções', exact: true }),
+    openOptions: pause.getByRole('button', { name: 'Opções...', exact: true }),
     resume: pause.getByRole('button', { name: 'Voltar ao jogo' }),
     switchMode: options.locator('#switchMode'),
   };
@@ -57,6 +56,9 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     });
     if (!releasedPointer) await page.keyboard.press('Escape');
     await expect(resume).toBeFocused();
+    // Ordem da Pausa: Voltar ao jogo, Modo de jogo, Opções.
+    await page.keyboard.press('Tab');
+    await expect(pause.locator('#switchMode')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(openOptions).toBeFocused();
     await page.keyboard.press('Enter');
@@ -72,11 +74,12 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     await expect(openOptions).toBeFocused();
     await expect(pause.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
     await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
     await expect(resume).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(pause).toHaveCount(0);
     expect(await confirmedMode(page)).toBe(target);
-    expect(await page.evaluate(() => (window as GameWindow).__blocaria!.input.enabled)).toBe(true);
+    expect(await page.evaluate(() => (window as GameWindow).__marcocraft!.input.enabled)).toBe(true);
   } finally {
     await restoreMode(page, initial);
   }
@@ -99,7 +102,7 @@ test.describe('Opções por toque', () => {
       await switchMode.tap();
       await expect(options.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
       await expect.poll(() => confirmedMode(page)).toBe(target);
-      await options.getByRole('button', { name: 'Voltar', exact: true }).tap();
+      await options.getByRole('button', { name: 'Concluído', exact: true }).tap();
       await expect(openOptions).toBeFocused();
       await expect(pause.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
       await pause.locator('#switchMode').tap();
@@ -118,6 +121,6 @@ test.describe('Opções por toque', () => {
     await expect(switchMode).toBeDisabled();
     await expect(switchMode).toHaveText('Troca restrita pelo servidor');
     await expect(options.locator('#currentMode')).toHaveText(`Modo atual · ${modes[guestMode]}`);
-    await expect(options.getByRole('button', { name: 'Voltar', exact: true })).toBeFocused();
+    await expect(options.getByRole('button', { name: 'Concluído', exact: true })).toBeFocused();
   });
 });

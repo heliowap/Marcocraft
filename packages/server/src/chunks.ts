@@ -7,7 +7,7 @@ import {
   CHUNK_X, CHUNK_Y, CHUNK_Z, GeneratedChunk, TerrainGen, blockIndex,
   compressChunk, decompressChunk, B, isFluid, blockDef, computeChunkLight,
   fluidUpdateQueue,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import { WorldDb } from './db.js';
 
 export interface Chunk {
@@ -15,7 +15,7 @@ export interface Chunk {
   blocks: Uint16Array;
   biomes: Uint8Array;
   heights: Uint8Array;
-  dirty: boolean;          // modificado em relação ao gerado (precisa salvar)
+  dirty: boolean;          // modificado em relação ao gravado (precisa salvar)
   lightDirty: boolean;     // iluminação precisa recomputar
   sky?: Uint8Array;
   blk?: Uint8Array;
@@ -69,13 +69,9 @@ export class ChunkManager {
   tick(t: number): void {
     this.now = t;
     this.pump();
-    // GC: descarregar chunks não usados há >20s
-    for (const [k, c] of this.map) {
-      if (t - c.lastUsed > 400) {
-        if (c.dirty) this.db.saveChunk(c.cx, c.cz, compressChunk(c.blocks));
-        this.map.delete(k);
-      }
-    }
+    // GC: descarregar chunks não usados há >20s. Os alterados esperam a gravação geral: gravados
+    // sozinhos, uma queda deixaria o bloco de um instante e os itens de outro.
+    for (const [k, c] of this.map) if (t - c.lastUsed > 400 && !c.dirty) this.map.delete(k);
   }
 
   private pump(): void {
@@ -112,14 +108,12 @@ export class ChunkManager {
 
   private storeGenerated(cx: number, cz: number, { blocks, biomes, heights }: GeneratedChunk): Chunk {
     const saved = this.db.loadChunk(cx, cz);
-    let dirty = false;
     if (saved) {
       try {
         blocks = decompressChunk(saved, CHUNK_X * CHUNK_Y * CHUNK_Z);
-        dirty = true;
       } catch { /* mantém gerado */ }
     }
-    const chunk: Chunk = { cx, cz, blocks, biomes, heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
+    const chunk: Chunk = { cx, cz, blocks, biomes, heights, dirty: false, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
     this.map.set(this.key(cx, cz), chunk);
     return chunk;
   }
@@ -131,7 +125,10 @@ export class ChunkManager {
     if (callbacks) for (const callback of callbacks) callback(chunk);
   }
 
-  /** Retorna chunk carregado ou null. */
+  /** Está carregado? Só consulta: ao contrário de `get`, não adia o descarte. */
+  has(cx: number, cz: number): boolean { return this.map.has(this.key(cx, cz)); }
+
+  /** Retorna chunk carregado ou null. Conta como uso e adia o descarte. */
   get(cx: number, cz: number): Chunk | null {
     const c = this.map.get(this.key(cx, cz));
     if (c) c.lastUsed = this.now;
@@ -243,13 +240,11 @@ export class ChunkManager {
     this.queue = [];
   }
 
-  saveAll(): void {
-    for (const c of this.map.values()) {
-      if (c.dirty) {
-        this.db.saveChunk(c.cx, c.cz, compressChunk(c.blocks));
-        c.dirty = false;
-      }
-    }
+  /** Grava os chunks alterados. Chame a função devolvida só depois de confirmar a transação. */
+  saveAll(): () => void {
+    const saved = [...this.map.values()].filter(c => c.dirty);
+    for (const c of saved) this.db.saveChunk(c.cx, c.cz, compressChunk(c.blocks));
+    return () => { for (const c of saved) c.dirty = false; };
   }
 
   loadedCount(): number { return this.map.size; }

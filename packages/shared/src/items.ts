@@ -1,4 +1,4 @@
-// Registro de itens do Blocária.
+// Registro de itens do Marcocraft.
 // ids < 1000 = itens-bloco (mesmo id do bloco). 1100+ = itens puros.
 
 import { B, BLOCKS, blockDef, ToolType, Tier } from './blocks.js';
@@ -25,10 +25,12 @@ export interface ItemDef {
   tool?: ToolType;
   tier?: Tier;               // velocidade/potência da ferramenta
   durability?: number;
-  damage?: number;           // dano de ataque
+  damage?: number;           // dano de ataque com Carga cheia, em PV, contando o 1 da mão
+  /** Ticks até a Carga de ataque cheia: 20 ÷ velocidade de ataque. */
   meleeCooldownTicks?: number;
+  attackWear?: number;       // durabilidade gasta por golpe que causa dano
   ranged?: RangedWeapon;
-  digSpeed?: number;         // multiplicador de mineração
+  digSpeed?: number;         // velocidade nos blocos da ferramenta; a mão tem 1
   armor?: number;            // pontos de proteção
   armorSlot?: ArmorSlot;
   food?: number;             // fome restaurada
@@ -106,32 +108,43 @@ const TOOL_NAMES: Record<string, string> = {
 };
 const TIER_NAMES: Record<Tier, string> = { 0: '', 1: 'Madeira', 2: 'Pedra', 3: 'Ferro', 4: 'Cristalita' };
 const TIER_DUR: Record<Tier, number> = { 0: 32, 1: 59, 2: 131, 3: 250, 4: 1561 };
-const TIER_SPEED: Record<Tier, number> = { 0: 1, 1: 2, 2: 4, 3: 6, 4: 9 };
-const TIER_DMG: Record<Tier, number> = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 6 };
+// Cristalita equivale a diamante. Velocidades: minecraft.wiki/w/Breaking#Mining_efficiency.
+const TIER_SPEED: Record<Tier, number> = { 0: 1, 1: 2, 2: 4, 3: 6, 4: 8 };
+/**
+ * Dano e ticks de carga por material (madeira, pedra, ferro, cristalita) e desgaste por golpe.
+ * minecraft.wiki/w/Melee_attack#Attack_damage e #Attack_cooldown; desgaste em /Durability#Tool_&_weapon_durability.
+ */
+const MELEE: Partial<Record<ToolType, { damage: number[]; ticks: number[]; wear: number }>> = {
+  sword: { damage: [4, 5, 6, 7], ticks: [12, 12, 12, 12], wear: 1 },
+  axe: { damage: [7, 9, 9, 9], ticks: [25, 25, 22, 20], wear: 2 },
+  pickaxe: { damage: [2, 3, 4, 5], ticks: [16, 16, 16, 16], wear: 2 },
+  shovel: { damage: [2.5, 3.5, 4.5, 5.5], ticks: [20, 20, 20, 20], wear: 2 },
+  hoe: { damage: [1, 1, 1, 1], ticks: [20, 10, 6, 5], wear: 2 },
+};
 
-const tools: Array<[number, ToolType, number]> = [
-  [0, 'pickaxe', 170], [1, 'axe', 175], [2, 'shovel', 180], [3, 'hoe', 185], [4, 'sword', 190],
-];
-const mats: Array<[number, Tier, number]> = [
-  [0, 1, 0], [5, 2, 5], [10, 3, 10], [15, 4, 15],
-];
-for (const [toff, tool, tile0] of tools) {
-  for (const [moff, tier, tileoff] of mats) {
-    const id = 1200 + toff + moff;
-    const tile = tile0 + tileoff;
+const tools: ToolType[] = ['pickaxe', 'axe', 'shovel', 'hoe', 'sword'];
+/** Tile da Picareta de Madeira. Depois vêm os outros materiais e, a cada quatro, a ferramenta seguinte de `tools`. */
+export const TOOL_TILES = 1300;
+for (const [toff, tool] of tools.entries()) {
+  for (const tier of [1, 2, 3, 4] as const) {
+    const id = 1200 + toff + (tier - 1) * 5;
+    const tile = TOOL_TILES + toff * 4 + tier - 1;
+    const melee = MELEE[tool]!;
     it({
       id,
       name: `${tool}_${tier}`,
       kind: 'tool', stack: 1, tool, tier,
       durability: TIER_DUR[tier],
       digSpeed: TIER_SPEED[tier],
-      damage: tool === 'sword' ? TIER_DMG[tier] + 3 : TIER_DMG[tier],
+      damage: melee.damage[tier - 1],
+      meleeCooldownTicks: melee.ticks[tier - 1],
+      attackWear: melee.wear,
       tile,
       desc: `${TOOL_NAMES[tool]} de ${TIER_NAMES[tier]}`,
     });
   }
 }
-it({ id: 1220, name: 'tesoura', kind: 'tool', stack: 1, tool: 'shears', tier: 2, durability: 238, damage: 1, tile: 196, desc: 'Tesoura' });
+it({ id: 1220, name: 'tesoura', kind: 'tool', stack: 1, tool: 'shears', tier: 2, durability: 238, digSpeed: 2, damage: 1, tile: 196, desc: 'Tesoura' });
 
 // Armaduras
 const ARMOR_SETS: Array<[number, string, number, number, number[]]> = [
@@ -204,16 +217,18 @@ export const ITEM = {
   POKEBOLA: 1600,
 } as const;
 
+// Equipamentos próprios. Cada um fica entre os níveis do Java: dano, carga e desgaste seguem a ferramenta de
+// mesmo tipo e nível. Lâmina de Maré e Malho de Brasa têm carga definida pelo jogo (8 e 19 ticks).
 it({ id: ITEM.PIC_VEIO, name: 'picareta_de_veio', kind: 'tool', stack: 1, tool: 'pickaxe', tier: 2,
-  durability: 160, digSpeed: 5.5, damage: 2, tile: 1100, desc: 'Picareta de Veio' });
+  durability: 160, digSpeed: 5.5, damage: 3, meleeCooldownTicks: 16, attackWear: 2, tile: 1100, desc: 'Picareta de Veio' });
 it({ id: ITEM.MACH_CUNHA, name: 'machado_de_cunha', kind: 'tool', stack: 1, tool: 'axe', tier: 3,
-  durability: 210, digSpeed: 7, damage: 5, tile: 1101, desc: 'Machado de Cunha' });
+  durability: 210, digSpeed: 7, damage: 9, meleeCooldownTicks: 22, attackWear: 2, tile: 1101, desc: 'Machado de Cunha' });
 it({ id: ITEM.PA_FENDA, name: 'pa_de_fenda', kind: 'tool', stack: 1, tool: 'shovel', tier: 2,
-  durability: 135, digSpeed: 6, damage: 2, tile: 1102, desc: 'Pá de Fenda' });
+  durability: 135, digSpeed: 6, damage: 3.5, meleeCooldownTicks: 20, attackWear: 2, tile: 1102, desc: 'Pá de Fenda' });
 it({ id: ITEM.LAMINA_MARE, name: 'lamina_de_mare', kind: 'tool', stack: 1, tool: 'sword', tier: 3,
-  durability: 220, damage: 6, meleeCooldownTicks: 8, tile: 1103, desc: 'Lâmina de Maré' });
+  durability: 220, damage: 6, meleeCooldownTicks: 8, attackWear: 1, tile: 1103, desc: 'Lâmina de Maré' });
 it({ id: ITEM.MALHO_BRASA, name: 'malho_de_brasa', kind: 'tool', stack: 1, tool: 'none', tier: 3,
-  durability: 280, damage: 10, meleeCooldownTicks: 19, tile: 1104, desc: 'Malho de Brasa' });
+  durability: 280, damage: 10, meleeCooldownTicks: 19, attackWear: 1, tile: 1104, desc: 'Malho de Brasa' });
 it({ id: ITEM.PROPULSOR_CENTELHAS, name: 'propulsor_de_centelhas', kind: 'tool', stack: 1, tool: 'none',
   durability: 144, tile: 1105, desc: 'Propulsor de Centelhas',
   ranged: { ammo: ITEM.CAPSULA_CENTELHA, damage: 5, cooldownTicks: 12, speed: 23 } });

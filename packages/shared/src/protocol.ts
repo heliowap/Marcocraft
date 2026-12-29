@@ -1,8 +1,9 @@
-// Protocolo binário do Blocária: 1 byte de opcode + payload.
+// Protocolo binário do Marcocraft: 1 byte de opcode + payload.
 // Chunks comprimidos com RLE + pako (deflate).
 
 import { deflate, inflate } from 'pako';
 import { Stack } from './items.js';
+import { WINDOW_MODES, type SlotRef, type WindowAction } from './window.js';
 
 // ---- opcodes ------------------------------------------------------------
 export const C2S = {
@@ -14,17 +15,20 @@ export const C2S = {
   PLACE_BLOCK: 0x06,
   USE_ITEM: 0x07,         // comer, beber, balde
   CHAT: 0x08,
-  INV_CLICK: 0x09,
+  // 0x09 e 0x11 foram aposentados na versão 2: não reutilize.
   INV_CLOSE: 0x0a,
   DROP_ITEM: 0x0b,
   ATTACK: 0x0c,           // atacar entidade
   INTERACT_ENTITY: 0x0d,  // domesticar, tosquiar, etc
   RESPAWN: 0x0e,
   USE_BLOCK: 0x0f,        // abrir baú/fornalha/porta/cama/mesa
-  SET_SETTINGS: 0x10,     // view distance, idioma
-  CRAFT_RECIPE: 0x11,     // livro de receitas: preencher grade
-  PICK_BLOCK: 0x12,       // botão do meio (criativo)
+  SET_SETTINGS: 0x10,     // u8 distância de visão; u8 opcional: 1 se joga por toque
+  PICK_BLOCK: 0x12,       // botão do meio no mundo
   FLIGHT_TOGGLE: 0x13,
+  WINDOW_ACTION: 0x14,    // qualquer gesto numa janela (msgWindowAction)
+  SWAP_HANDS: 0x15,       // F no jogo: mão principal ↔ secundária
+  USE_STOP: 0x16,         // sem carga: cancela o uso contínuo iniciado por USE_ITEM
+  SWING: 0x17,            // sem carga: o braço golpeou; os outros veem pelo contador `anim`
 } as const;
 
 export const S2C = {
@@ -32,20 +36,20 @@ export const S2C = {
   CHUNK: 0x02,
   UNLOAD_CHUNK: 0x03,
   BLOCK_UPDATE: 0x04,
-  ENTITY_SPAWN: 0x05,
-  ENTITY_DELTA: 0x06,     // batch de entidades
+  ENTITY_SPAWN: 0x05,     // repetido para uma entidade já vista: a pilha no chão mudou de tamanho
+  ENTITY_DELTA: 0x06,     // batch de entidades; `flags` em docs/regras-compartilhadas.md
   ENTITY_REMOVE: 0x07,
-  PLAYER_STATE: 0x08,     // reconciliação do próprio jogador
+  PLAYER_STATE: 0x08,     // oxygen: u16 em pontos (0–20; 2 por bolha), não ticks
   INVENTORY: 0x09,        // inventário completo do jogador
   CONTAINER_OPEN: 0x0a,
   CONTAINER_UPDATE: 0x0b,
   CONTAINER_CLOSE: 0x0c,
-  CHAT: 0x0d,
+  CHAT: 0x0d,             // str; fala de jogador acrescenta nome e texto crus; os dois vazios: aviso acima da barra rápida
   WORLD_STATE: 0x0e,      // tempo, clima, spawn
   SOUND: 0x0f,
   PARTICLES: 0x10,
   DIG_PROGRESS: 0x11,
-  DAMAGE: 0x12,           // dano sofrido (tela pisca)
+  DAMAGE: 0x12,           // f32 dano, str causa, f32 ângulo até o agressor (NaN sem agressor)
   DEATH: 0x13,
   RESPAWN_OK: 0x14,
   PLAYER_LIST: 0x15,
@@ -55,8 +59,14 @@ export const S2C = {
   MAP_DATA: 0x19,
   SLEEP: 0x1a,
   SET_GAMEMODE: 0x1b,
-  HELD_SLOT: 0x1c,
+  HELD_SLOT: 0x1c,        // u8: o servidor mudou o slot ativo; nos outros casos quem escolhe é o cliente
+  WINDOW_ACK: 0x1d,       // u16 com o seq da última WINDOW_ACTION processada
+  HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal, u16 na secundária; só quando um deles muda
+  DIG_ABORT: 0x1f,        // i32 x, i16 y, i32 z: o servidor desistiu desta mineração; só para quem minerava
 } as const;
+
+/** Bit de `ENTITY_DELTA.flags` de uma criatura que leva um cavaleiro. */
+export const ENTITY_RIDDEN = 1;
 
 // ---- Writer/Reader -------------------------------------------------------
 
@@ -105,15 +115,15 @@ export class Reader {
   f32(): number { const v = this.dv.getFloat32(this.pos, true); this.pos += 4; return v; }
   bool(): boolean { return this.u8() !== 0; }
   str(): string {
-    const n = this.u16();
-    const bytes = new Uint8Array(this.dv.buffer, this.dv.byteOffset + this.pos, n);
-    this.pos += n;
-    return new TextDecoder().decode(bytes);
+    return new TextDecoder().decode(this.view(this.u16()));
   }
-  bytes(n: number): Uint8Array {
+  bytes(n: number): Uint8Array { return new Uint8Array(this.view(n)); }
+  /** O tamanho vem de quem enviou: passar do fim leria a memória vizinha do buffer. */
+  private view(n: number): Uint8Array {
+    if (n > this.remaining) throw new RangeError('pacote cortado');
     const b = new Uint8Array(this.dv.buffer, this.dv.byteOffset + this.pos, n);
     this.pos += n;
-    return new Uint8Array(b);
+    return b;
   }
   stack(): Stack {
     const id = this.u16();
@@ -195,11 +205,11 @@ export function msgBlockUpdate(w: Writer, updates: Array<[number, number, number
 
 export function msgEntitySpawn(w: Writer, e: {
   id: number; kind: number; x: number; y: number; z: number; yaw: number; pitch: number;
-  name?: string; itemId?: number; itemCount?: number;
+  name?: string; itemId?: number; itemCount?: number; offhandId?: number;
 }): void {
   w.u32(e.id).u8(e.kind).f32(e.x).f32(e.y).f32(e.z).f32(e.yaw).f32(e.pitch);
   w.str(e.name ?? '');
-  w.u16(e.itemId ?? 0).u8(e.itemCount ?? 0);
+  w.u16(e.itemId ?? 0).u8(e.itemCount ?? 0).u16(e.offhandId ?? 0);
 }
 
 export function msgEntityDelta(w: Writer, list: Array<{
@@ -223,4 +233,22 @@ export function msgContainerUpdate(w: Writer, index: number, s: Stack | null): v
 
 export function msgWorldState(w: Writer, time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void {
   w.u32(time).u8(weather).f32(spawnX).f32(spawnY).f32(spawnZ).bool(sleeping);
+}
+
+/** Mais que os 90 slots do baú duplo com o inventário. */
+export const MAX_DRAG_SLOTS = 96;
+
+/** `seq` volta em WINDOW_ACK depois do estado resultante, inclusive quando a ação foi recusada. */
+export function msgWindowAction(w: Writer, seq: number, { mode, region, index, button, slots = [] }: WindowAction): void {
+  w.u16(seq).u8(WINDOW_MODES.indexOf(mode)).u8(region).u16(index).u8(button).u8(slots.length);
+  for (const slot of slots) w.u8(slot.region).u8(slot.index);
+}
+
+/** Devolve null se o pacote estiver cortado, com sobra, com modo desconhecido ou lista acima do limite. */
+export function readWindowAction(r: Reader): { seq: number; action: WindowAction } | null {
+  if (r.remaining < 8) return null;
+  const seq = r.u16(), mode = WINDOW_MODES[r.u8()], region = r.u8(), index = r.u16(), button = r.u8(), n = r.u8();
+  if (!mode || n > MAX_DRAG_SLOTS || r.remaining !== n * 2) return null;
+  const slots: SlotRef[] = Array.from({ length: n }, () => ({ region: r.u8(), index: r.u8() }));
+  return { seq, action: { mode, region, index, button, slots } };
 }

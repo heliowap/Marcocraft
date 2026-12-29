@@ -1,18 +1,20 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, PROTOCOL_VERSION, Reader, RECIPES, S2C, Writer, countItem, isEmpty, mkStack } from '@blocaria/shared';
+import { B, C2S, ITEM, PROTOCOL_VERSION, REGION, Reader, RECIPES, S2C, Writer, countItem, isEmpty, mkStack, msgWindowAction } from '@marcocraft/shared';
 import { GameServer } from '../packages/server/src/server';
 import { EntityManager } from '../packages/server/src/entities';
 import type { ServerPlayer } from '../packages/server/src/player';
 
 function fixture() {
   const server = new GameServer();
-  server.world = { get: () => ({}), getBlock: (_x: number, y: number) => y === 79 ? B.WORKBENCH : B.AIR } as unknown as typeof server.world;
+  server.world = { saveAll: () => () => {}, get: () => ({}), getBlock: (_x: number, y: number) => y === 79 ? B.WORKBENCH : B.AIR } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   server.cfg = { seed: 0, viewDistance: 2, maxPlayers: 4, motd: '' } as typeof server.cfg;
   const saved = new Map<string, string>();
   server.db.loadPlayer = name => saved.get(name) ?? null;
   server.db.savePlayer = (name, json) => { saved.set(name, json); };
   server.db.setMeta = () => {};
+  server.db.saveEntities = () => {};
+  server.db.transaction = write => write();
   const handlers = server as unknown as {
     onHello(ws: ServerPlayer['ws'], reader: Reader): ServerPlayer;
     onLeave(player: ServerPlayer): void;
@@ -56,7 +58,7 @@ it('devolve materiais ao abrir bancada e ao fechar bancada ou grade pessoal', ()
   server.useBlock(p, x, y, z);
   expect(countItem(p.inventory, B.DIRT)).toBe(2);
   expect(countItem(p.inventory, B.STONE)).toBe(3);
-  expect(p.container?.slots).toBe(p.craftGrid);
+  expect(p.container?.parts[0]).toBe(p.craftGrid);
   p.craftGrid[8] = mkStack(B.DIRT, 5);
   p.cursorItem = mkStack(B.STONE, 7);
   receive(p, C2S.INV_CLOSE);
@@ -83,8 +85,13 @@ it('envia resultado pela bancada e mantém privadas as grades de dois jogadores'
   a.p.hotbarSlot = 7;
   b.packets.length = 0;
   const recipe = RECIPES.find(r => r.result === ITEM.PIC_PED)!;
-  receive(a.p, C2S.CRAFT_RECIPE, new Writer().u16(recipe.id));
-  expect(a.p.container?.slots).toBe(a.p.craftGrid);
+  const act = (mode: 'pickup' | 'quickMove', region: number, index: number) => {
+    const w = new Writer();
+    msgWindowAction(w, 0, { mode, region, index, button: 0 });
+    receive(a.p, C2S.WINDOW_ACTION, w);
+  };
+  act('pickup', REGION.RECIPE, recipe.id);
+  expect(a.p.container?.parts[0]).toBe(a.p.craftGrid);
   expect(b.p.craftGrid.every(isEmpty)).toBe(true);
   expect(b.packets).toHaveLength(0);
 
@@ -100,8 +107,8 @@ it('envia resultado pela bancada e mantém privadas as grades de dois jogadores'
   expect(update.stack().id).toBe(ITEM.PIC_PED);
   expect(update.remaining).toBe(0);
 
-  receive(a.p, C2S.INV_CLICK, new Writer().u8(3).u8(9).u8(0));
-  receive(a.p, C2S.INV_CLICK, new Writer().u8(3).u8(9).u8(0));
+  act('quickMove', REGION.STORAGE, 9);
+  act('quickMove', REGION.STORAGE, 9);
   expect(countItem(a.p.inventory, ITEM.PIC_PED)).toBe(1);
   expect(a.p.craftGrid.every(isEmpty)).toBe(true);
   expect(b.packets).toHaveLength(0);

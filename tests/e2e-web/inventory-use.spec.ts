@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { join, tapCenter } from './helpers.js';
 
 const GLASS = 33;
 const STONE = 1;
@@ -19,17 +20,12 @@ interface Game {
   ui: { inv: { id: number; count: number }[] };
   world: { getBlock(x: number, y: number, z: number): number };
 }
-type GameWindow = Window & { __blocaria: Game };
+type GameWindow = Window & { __marcocraft: Game };
 
 async function enter(page: Page, touch: boolean) {
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  const join = page.getByRole('button', { name: 'Entrar no jogo' });
-  if (touch) await join.tap(); else await join.click();
-  await page.waitForFunction(() => (window as unknown as GameWindow).__blocaria.playing);
+  await join(page, { viewDistance: 3, touch });
   await page.evaluate(() => {
-    const { net } = (window as unknown as GameWindow).__blocaria;
+    const { net } = (window as unknown as GameWindow).__marcocraft;
     net.sendChat('/gamemode sobrevivencia');
     net.sendChat('/clear');
     net.sendChat('/give E2ETester vidro 2');
@@ -37,7 +33,7 @@ async function enter(page: Page, touch: boolean) {
     net.sendChat('/tp 11.5 73 -52.5');
   });
   await page.waitForFunction(glass => {
-    const { player, ui, world } = (window as unknown as GameWindow).__blocaria;
+    const { player, ui, world } = (window as unknown as GameWindow).__marcocraft;
     return player.gamemode === 0 && ui.inv.some(s => s.id === glass && s.count === 2) &&
       Math.hypot(player.body.x - 11.5, player.body.y - 73, player.body.z + 52.5) < 0.4 &&
       world.getBlock(11, 72, -53) !== 0;
@@ -49,23 +45,24 @@ test.describe('mochila em tela de toque', () => {
 
   test('leva uma pilha até a barra, fecha a mochila e usa o bloco selecionado', async ({ page }) => {
     await enter(page, true);
-    await page.getByRole('button', { name: 'Mochila' }).tap();
-    const footer = page.locator('.invtransfer');
+    await page.getByRole('button', { name: 'Inventário' }).tap();
+    const footer = page.locator('.win-foot');
+    const moving = page.locator('.invcursor');
     await expect(footer).toBeInViewport();
     await page.locator(stack(0, GLASS)).tap();
-    await expect(footer.getByRole('status')).toContainText(/Movendo 2.*Vidro/i);
+    await expect(moving).toContainText(/Movendo 2.*Vidro/i);
     const destination = page.locator(slot(1, 5));
     await expect(destination).toBeInViewport();
     await page.screenshot({ path: test.info().outputPath('mochila.png') });
     await destination.tap();
     await expect(destination).toHaveAttribute('data-item', String(GLASS));
     await expect(destination).toHaveClass(/\bsel\b/);
-    await expect(footer.getByRole('status')).not.toContainText('Movendo');
+    await expect(moving).not.toContainText('Movendo');
     await page.getByRole('button', { name: 'Fechar inventário' }).tap();
     await expect(page.locator('#hotbar .slot[data-index="5"].sel')).toHaveAttribute('data-item', String(GLASS));
 
     const aimed = await page.waitForFunction(() => {
-      const { player, world } = (window as unknown as GameWindow).__blocaria;
+      const { player, world } = (window as unknown as GameWindow).__marcocraft;
       for (const pitch of [-0.55, -0.75, -0.9]) {
         for (let heading = 0; heading < 8; heading++) {
           player.pitch = pitch;
@@ -81,26 +78,30 @@ test.describe('mochila em tela de toque', () => {
     });
     const target = await aimed.jsonValue();
     if (!target) throw new Error('Sem espaço livre para colocar o bloco.');
-    await page.getByRole('button', { name: 'Usar', exact: true }).tap();
+    await tapCenter(page);
     await expect.poll(() => page.evaluate(({ x, y, z }) =>
-      (window as unknown as GameWindow).__blocaria.world.getBlock(x, y, z), target)).toBe(GLASS);
+      (window as unknown as GameWindow).__marcocraft.world.getBlock(x, y, z), target)).toBe(GLASS);
     await expect(page.locator('#hotbar .slot[data-index="5"] .cnt')).toHaveCount(0);
   });
 });
 
-test('mouse arrasta para a barra e fechar devolve o cursor à mochila', async ({ page }) => {
+test('mouse leva para a Barra rápida, Shift alterna o lado e fechar devolve o Cursor', async ({ page }) => {
   await enter(page, false);
   await page.keyboard.press('e');
   await expect(page.locator(inventory)).toBeVisible();
   const destination = page.locator(slot(1, 6));
-  await page.locator(stack(0, GLASS)).dragTo(destination);
+  await page.locator(stack(0, GLASS)).click();
+  const status = page.locator('.invcursor');
+  await expect(status).toContainText(/Movendo 2.*Vidro/i);
+  await destination.click();
   await expect(destination).toHaveAttribute('data-item', String(GLASS));
-  await expect(destination).toHaveClass(/\bsel\b/);
+  await expect(status).toBeEmpty();
 
   await page.locator(stack(0, STONE)).click();
-  await expect(page.locator('.invtransfer').getByRole('status')).toContainText(/Movendo 1.*Pedra/i);
-  await page.getByRole('button', { name: 'Fechar inventário' }).click();
-  await expect(page.locator('#hotbar .slot[data-index="6"].sel')).toHaveAttribute('data-item', String(GLASS));
+  await expect(status).toContainText(/Movendo 1.*Pedra/i);
+  await page.keyboard.press('e');
+  await expect(page.locator(inventory)).toHaveCount(0);
+  await expect(page.locator('#hotbar .slot[data-index="6"]')).toHaveAttribute('data-item', String(GLASS));
   await page.keyboard.press('e');
   await expect(page.locator(stack(0, STONE))).toBeVisible();
   await page.locator(stack(0, STONE)).click({ modifiers: ['Shift'] });
@@ -109,5 +110,5 @@ test('mouse arrasta para a barra e fechar devolve o cursor à mochila', async ({
   await page.locator(stack(1, STONE)).click({ modifiers: ['Shift'] });
   await expect(page.locator(stack(0, STONE))).toBeVisible();
   await expect(page.locator(stack(1, STONE))).toHaveCount(0);
-  await expect(page.locator('.invtransfer').getByRole('status')).not.toContainText('Movendo');
+  await expect(status).toBeEmpty();
 });

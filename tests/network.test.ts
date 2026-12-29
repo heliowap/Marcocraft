@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NetClient, defaultServerAddress, resolveServerUrl, type NetEvents } from '../packages/client/src/net.js';
-import { S2C, Writer } from '@blocaria/shared';
+import { S2C, Writer } from '@marcocraft/shared';
 
 class Socket {
   static CLOSING = 2;
@@ -50,6 +50,19 @@ it('só expira a partida depois de 15 segundos sem mensagens', () => {
   vi.advanceTimersByTime(1000);
   expect(net.connected).toBe(false);
   expect(events.onConnectFail).toHaveBeenCalledOnce();
+});
+
+it('H-28: separa aviso passageiro, fala de jogador e linha do sistema', () => {
+  const { ws, events } = setup();
+  const chat = (w: Writer) => ws.onmessage({ data: w.out() });
+  chat(new Writer().u8(S2C.CHAT).str('Ana entrou'));
+  chat(new Writer().u8(S2C.CHAT).str('legado').str('Ana').str('oi'));
+  chat(new Writer().u8(S2C.CHAT).str('Dormindo...').str('').str(''));
+  expect(events.onChat.mock.calls).toEqual([
+    ['Ana entrou', undefined, false],
+    ['legado', { name: 'Ana', text: 'oi' }, false],
+    ['Dormindo...', undefined, true],
+  ]);
 });
 
 it('preserva o motivo de expulsão e não dispara outra desconexão', () => {

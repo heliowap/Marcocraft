@@ -1,4 +1,4 @@
-# Blocária
+# Marcocraft
 
 Jogo sandbox voxel 3D multiplayer para navegador — sobrevivência + criativo.
 O visual clássico é o padrão. No menu inicial, escolha **Pokémon · Expedição Aurora** para ativar os modelos voxel adaptados das imagens enviadas, o traje de exploração, a vegetação, os minerais e os itens temáticos. A seleção recarrega a página e conserva nome e endereço.
@@ -16,8 +16,8 @@ O visual clássico é o padrão. No menu inicial, escolha **Pokémon · Expediç
 
 ## Construção e equipamentos
 
-- **Criativo** — abra a mochila, escolha uma categoria ou busque por palavras como `farol marfim`. A busca ignora acentos e abrange todas as categorias. Selecione um item para equipá-lo na barra. Use as setas para navegar pelas páginas de até 36 itens e **Todos** para limpar os filtros.
-- **Sobrevivência** — abra uma mesa de trabalho e expanda **Acabamentos de blocos**. Escolha entre 636 variações de pedra, madeira, cerâmica, tecido, vidro, iluminação, minerais, natureza e utilidades. Confira o material indicado antes de confirmar. Cada conversão consome uma unidade da mochila e devolve uma peça acabada.
+- **Criativo** — abra o Inventário e escolha uma aba, ou use a de busca com palavras como `farol marfim`. A busca ignora acentos e abrange todos os itens. No mouse, cada clique soma uma unidade no Cursor e Shift + clique pega a pilha cheia; depois clique no slot de destino. No toque, um toque no item já o equipa.
+- **Sobrevivência** — abra uma mesa de trabalho e passe para a aba **Acabamentos de blocos**. Escolha entre 636 variações de pedra, madeira, cerâmica, tecido, vidro, iluminação, minerais, natureza e utilidades. Confira o material indicado antes de confirmar. Cada conversão consome uma unidade da mochila e devolve uma peça acabada.
 - **Lajes e escadas** — use duas tábuas iguais ou dois pedregulhos lado a lado para fazer quatro lajes. Na mesa, use seis peças em forma de escada para fabricar quatro escadas. Coloque uma escada sozinha na grade para girá-la em 90°.
 - **Circuitos** — coloque um interruptor junto a uma lâmpada de cristal ou ligue os dois com até sete condutores de cobre, encostados pelas faces. Mire no interruptor e pressione **Usar** ou o botão direito para alternar a luz.
 - **Equipamentos** — procure a Picareta de Veio, o Machado de Cunha, a Pá de Fenda, a Lâmina de Maré, o Malho de Brasa e o Propulsor de Centelhas no livro de receitas da mesa. Para disparar, equipe o propulsor e pressione **Usar** ou o botão direito. Em sobrevivência, cada disparo consome uma Cápsula de Centelha. Combine cascalho e Pó de Lume para obter quatro cápsulas.
@@ -53,6 +53,8 @@ npm run dev
 
 Sirva `packages/client/dist` na raiz do domínio e encaminhe o upgrade de WebSocket em `/` ao processo do jogo na porta interna 25565. A página HTTPS usa automaticamente o mesmo domínio e porta em WSS. Também é possível informar um endereço como `wss://jogo.example/partida`. Se o navegador guardou a porta antiga, apague o conteúdo de **Servidor** para voltar ao padrão.
 
+Para publicar atrás de um proxy HTTPS, use `npm run build:public` e defina `MARCOCRAFT_ORIGIN` com o endereço público (por exemplo, `https://jogo.exemplo`). O servidor passa a entregar a página e o WebSocket na mesma porta, só em `127.0.0.1`, recusa conexões de outros endereços e não dá permissão de operador a ninguém, porque apelido sem senha não identifica o dono.
+
 Após o build, rode `node scripts/check-deploy.mjs https://marcocraft.intra.ia.br/` para comparar os arquivos publicados com os locais e verificar o upgrade WebSocket. A verificação não cria jogador e não identifica a revisão do backend.
 
 O servidor identifica jogadores pelo nome e dá poderes de operador ao primeiro jogador. Restrinja o acesso ao grupo autorizado tanto para HTTP quanto para WebSocket. Preserve o diretório do mundo e o arquivo de configuração ao atualizar o servidor.
@@ -87,15 +89,17 @@ scripts/e2e.mjs   # teste de integração contra servidor real (2 clientes WS)
 
 ### Celular e tablet
 
-- Arraste o joystick da esquerda para andar e deslize outro dedo na cena para mirar. É possível pular enquanto anda e olha ao redor.
+- Arraste o joystick da esquerda para andar e deslize outro dedo na cena para olhar. Empurre o joystick até a borda, para a frente, para correr.
 - Caminhe contra um degrau de um bloco para subir automaticamente. Deixe espaço livre acima da cabeça e solte o comando de agachar.
-- Toque na mira central para atacar a criatura ou minerar um único bloco. Mantenha a mira no bloco até ele quebrar. Arraste para olhar ao redor. Segure **Atacar** para minerar continuamente. Toque em **Usar** para colocar um bloco, interagir ou usar uma Pokébola. Toque em um dos nove espaços da barra inferior para trocar o item.
-- **Mochila** abre o inventário e as receitas. Com **Detalhes** desligado, toque na pilha e depois em um espaço da **Barra rápida**. O jogo seleciona esse espaço. Feche a mochila, mire e toque em **Usar**. **Ⅱ** abre a pausa e a troca de modo.
+- Toque na cena para colocar um bloco, abrir um baú ou porta e usar o item no ponto tocado. Toque numa criatura para atacar. Segure o dedo parado sobre um bloco para minerar; o anel mostra o progresso. Segure sobre uma criatura para interagir e, com comida na mão, para comer.
+- O botão de agachar vale enquanto seguro; um toque duplo o trava, e outro o solta. Em **Criativo**, um toque duplo em **Pular** voa, e um toque duplo em **Subir** ou **Descer** encerra o voo.
+- Acima da barra rápida aparecem **Montar**, **Sair**, **Capturar**, **Ordenhar**, **Tosquiar**, **Alimentar** e **Domesticar** quando há o que fazer. O botão **⋯**, ao lado da barra, abre o inventário; no alto ficam a pausa e o chat.
+- O botão **⋯** abre o Inventário e as receitas. Toque na pilha e depois em um slot da **Barra rápida**: o jogo já o seleciona. Arraste por vários slots para distribuir, toque duas vezes para juntar os iguais e segure uma pilha para escolher quanto levar. Tocar fora do painel solta no Mundo a pilha que está no Cursor. A descrição do item tocado aparece embaixo. Na partida, segurar um slot da Barra rápida por 2 s solta a pilha. **Ⅱ** abre a pausa e a troca de modo.
 - Ative **Detalhes** e toque em um item ou receita para ler os atributos e ingredientes sem mover nada. Desative **Detalhes** para voltar a manipular os itens. No criativo, a busca aceita `pokebola` em qualquer aba.
-- Para construir uma porta, faça uma **Mesa de Trabalho** com quatro tábuas do mesmo tipo. Coloque a mesa no chão, mire nela e toque em **Usar**. Escolha a receita de porta que combina com suas seis tábuas restantes e recolha o resultado. Use a porta pela parte de cima ou de baixo para abrir e fechar.
-- Mire na face superior da terra ou grama e use a enxada. Troque para as sementes e use no solo arado. Para encher um balde, mire na fonte de água ou lava. Com o balde cheio, mire na face de um bloco para despejar.
+- Para construir uma porta, faça uma **Mesa de Trabalho** com quatro tábuas do mesmo tipo. Toque no chão para colocar a mesa e toque nela para abrir. Escolha a receita de porta que combina com suas seis tábuas restantes e recolha o resultado. Use a porta pela parte de cima ou de baixo para abrir e fechar.
+- Com a enxada, toque na face superior da terra ou grama. Troque para as sementes e toque no solo arado. Com o balde vazio, toque na fonte de água ou lava. Com o balde cheio, toque na face de um bloco para despejar.
 - Em sobrevivência, use uma areia, um pedregulho e um graveto na receita de Pokébola. Toque no resultado para recolher as duas bolas.
-- Se a conexão cair, toque em **Reconectar**. Ao voltar, confira a mochila. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
+- Se a conexão cair, toque em **Reconectar**. Ao voltar, confira o inventário. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
 - No tema Pokémon, use **Registrar** com a mira sobre a criatura. Toque em **Montar** perto de Charizard ou Zekrom. Use **Subir** e **Descer** durante o voo e **Sair** para desmontar.
 - Selecione **Tela cheia** no menu inicial ou na pausa, em navegadores compatíveis. Para mais espaço, jogue com o celular na horizontal. A distância inicial no toque é de cinco chunks. O menu de opções permite ajustar esse valor.
 
@@ -105,15 +109,19 @@ Clique na cena para controlar a câmera pelo mouse. Toque na cena para voltar ao
 
 ### Teclado e mouse
 
-Na mochila (E), arraste a pilha para a barra rápida ou clique na origem e depois no destino. Shift + clique transfere entre a mochila e a barra quando não há recipiente aberto. Feche a mochila, selecione o espaço com 1–9 e use o botão direito.
+No Inventário (E), clique na pilha e depois no destino. O botão direito pega metade ou coloca uma unidade; arrastar com a pilha no Cursor distribui; duplo clique junta os iguais; Shift + clique transfere. Com o ponteiro sobre um slot, 1–9 troca com a Barra rápida, F com a mão secundária e Q solta (Ctrl + Q solta a pilha). Clicar fora do painel solta o que está no Cursor.
+
+Sem mouse, as setas andam pelos slots, Tab pula entre as regiões da Janela, Enter ou Espaço clicam no slot em foco e Shift + Enter transfere. 1–9, F e Q agem nesse slot.
+
+Estas são as teclas padrão. Em **Opções → Controles → Atribuição de teclas**, qualquer ação, inclusive atacar, usar e escolher bloco, aceita uma tecla ou um botão do mouse.
 
 WASD mover · Espaço pular · Shift agachar · Ctrl correr · mouse olhar (clique p/ pointer lock)
-Esq quebrar/atacar · Dir colocar/usar · roda ou 1–9 hotbar · E inventário · Q soltar item
+Esq quebrar/atacar · Dir colocar/usar · Meio escolher bloco (Criativo) · roda ou 1–9 hotbar · E inventário · Q soltar item · F trocar as mãos
 T chat · `/` comando · Esc menu · F1 HUD · F3 debug · F5 1ª/3ª pessoa · M mapa · C bússola
 
 ## Comandos (op)
 
-`/gamemode sobrevivencia|criativo|espectador [alvo]` · `/tp x y z|jogador` · `/time set dia|noite|<ticks>`
+`/gamemode sobrevivencia|criativo|espectador [alvo]` · `/tp x y z|jogador` · `/time set dia|meio-dia|noite|meia-noite|<ticks>`
 `/weather limpar|chuva|neve` · `/give [jog] item [n]` · `/summon <mob>` · `/kill [jog]`
 `/setspawn` · `/seed` · `/op <jog>` · `/kick <jog>` · `/ban <jog>` · `/save` · `/heal` · `/clear`
 

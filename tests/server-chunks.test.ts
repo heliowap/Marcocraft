@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { B, type GeneratedChunk } from '@blocaria/shared';
+import { B, type GeneratedChunk } from '@marcocraft/shared';
 import { ChunkManager } from '../packages/server/src/chunks.js';
 import type { WorldDb } from '../packages/server/src/db.js';
 import { EntityManager } from '../packages/server/src/entities.js';
@@ -51,7 +51,11 @@ it('recarrega o piso expirado antes de simular a queda do jogador', () => {
   expect(world.setBlock(16, 220, 0, B.OBSIDIANA)).toBe(true);
   world.tick(400);
   expect(world.get(1, 0)).not.toBeNull();
+  // Alterado, ele fica até a gravação geral, para o disco nunca misturar instantes.
   world.tick(801);
+  expect(world.get(1, 0)).not.toBeNull();
+  world.saveAll()();
+  world.tick(1202);
   expect(world.get(1, 0)).toBeNull();
 
   const server = new GameServer();

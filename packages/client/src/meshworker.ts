@@ -2,7 +2,8 @@
 // Entrada: região 18x256x18 (chunk 16 + borda 1) + biomas 18x18 + cores de bioma.
 // Saída: buffers transferíveis (opaco, cutout, translúcido, cross).
 
-import { B, blockDef, isOpaque } from '@blocaria/shared';
+import { B, blockDef, isOpaque, type AABB } from '@marcocraft/shared';
+import { targetBoxes } from './block-look.js';
 
 import { ATLAS_SIZE, COLS } from './atlas-layout.js';
 
@@ -271,19 +272,30 @@ export function runMesh(j: Job): {
               [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
           }
         } else {
-          const th = 0.1875;
-          const open = def.doorOpen;
-          const v = open
-            ? [[x, y, z], [x, y, z + th], [x, y + 1, z + th], [x, y + 1, z]]
-            : [[x, y, z], [x + th, y, z], [x + th, y + 1, z], [x, y + 1, z]];
-          quad(cutout, v, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
-          quad(cutout, [v[3], v[2], v[1], v[0]], [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], col, lt, [3, 3, 3, 3]);
+          for (const box of targetBoxes(id)) drawBox(opaque, x, y, z, box, t, lt);
         }
       }
     }
   }
 
   return { opaque, cutout, trans, cross: crossG };
+}
+
+/** Caixa fina com o recorte do tile que cabe em cada face; `t` cobre o bloco inteiro. */
+function drawBox(g: Geom, x: number, y: number, z: number, box: AABB, t: number, light: [number, number][]): void {
+  const x0 = x + box.minX, y0 = y + box.minY, z0 = z + box.minZ, x1 = x + box.maxX, y1 = y + box.maxY, z1 = z + box.maxZ;
+  const [u0, v0, u1, v1] = tileUVs(t);
+  const face = (v: number[][], along: 0 | 2, up: 1 | 2) => {
+    const origin = [x, y, z];
+    quad(g, v, v.map(p => [u0 + (u1 - u0) * (p[along] - origin[along]), v0 + (v1 - v0) * (p[up] - origin[up])]),
+      [1, 1, 1], light, [3, 3, 3, 3]);
+  };
+  face([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], 0, 1);
+  face([[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], 0, 1);
+  face([[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], 2, 1);
+  face([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], 2, 1);
+  face([[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], 0, 2);
+  face([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], 0, 2);
 }
 
 function shapeCell(mask: number, x: number, y: number, z: number): boolean {

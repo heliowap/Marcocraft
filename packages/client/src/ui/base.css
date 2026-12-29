@@ -1,0 +1,17 @@
+/* Peças comuns: fonte, botões e campos antigos (.px), slots e dica de item. */
+#ui { position: fixed; inset: 0; pointer-events: none; font-family: Marcocraft, 'Courier New', monospace; user-select: none; }
+#ui * { box-sizing: border-box; }
+.slot { width: 46px; height: 46px; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.25); position: relative; image-rendering: pixelated; }
+.slot.sel { border-color: #fff; box-shadow: 0 0 6px rgba(255,255,255,.7); }
+.slot img { width: 38px; height: 38px; margin: 2px; image-rendering: pixelated; }
+.slot .cnt { position: absolute; right: 3px; bottom: 1px; color: #fff; font-size: 14px; font-weight: bold; text-shadow: 1px 1px 0 #000; }
+.slot .dur { position: absolute; left: 3px; bottom: 1px; height: 3px; background: #4f4; }
+button.px { background: #4a4a55; color: #fff; border: 2px solid #222; box-shadow: 0 0 0 2px #777 inset, 0 3px 0 #222; padding: 9px 18px; font-family: monospace; font-weight: bold; font-size: 15px; cursor: pointer; }
+button.px:hover { background: #5a5a68; }
+button.px:active { transform: translateY(2px); box-shadow: 0 0 0 2px #777 inset; }
+select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; padding: 8px; font-family: monospace; font-size: 14px; }
+.tooltip { position: fixed; background: rgba(16,0,16,.92); border: 2px solid #6a2aa0; color: #fff; padding: 5px 8px; font-size: 12px; pointer-events: none; z-index: 99; white-space: pre; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  input.px, select.px { font-size: 16px; min-height: 44px; }
+  .tooltip { display: none !important; }
+}

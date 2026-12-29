@@ -4,11 +4,13 @@
 import {
   MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
   isCollidable, blockDef, isFluid,
-  B, mkStack, Stack, hasGround, hash2,
+  B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
-  CHUNK_X, CHUNK_Z, type AABB,
-} from '@blocaria/shared';
+  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
+  isDarkOutside,
+} from '@marcocraft/shared';
 import { findPath } from './ai.js';
+import { gaze } from './gaze.js';
 import type { ChunkManager } from './chunks.js';
 import type { GameServer } from './server.js';
 
@@ -25,7 +27,7 @@ export interface Entity {
   flags: number;
   anim: number;
   dead: boolean;
-  removeAt?: number;
+  removeAt?: number;            // tick absoluto do servidor
   // física
   body: PhysicsBody;
   // mob
@@ -36,14 +38,20 @@ export interface Entity {
   pathIdx?: number;
   repathAt?: number;
   targetId?: number;
-  provokeTime?: number;
+  /** Tick em que a neutra esquece `targetId`, e o próximo em que ela chama o grupo. */
+  angryUntil?: number;
+  alarmAt?: number;
+  /** Tick em que termina a fuga (`aiState` 'flee'). */
+  fleeUntil?: number;
   tameOwner?: string;
   isBaby?: boolean;
   ageTicks?: number;
   sheared?: boolean;
   regrowAt?: number;
   fuseTicks?: number;
-  hurtTimer?: number;
+  hitWindow?: HitWindow;
+  /** Recuo em curso, em blocos/s. Manda no movimento horizontal até o corpo pousar. */
+  push?: { vx: number; vz: number };
   attackCd?: number;
   shootCd?: number;
   breedCd?: number;
@@ -60,6 +68,17 @@ export interface Entity {
   playerShot?: boolean;
   // seed de wander
   wanderX?: number; wanderZ?: number; wanderAt?: number;
+}
+
+/** Direção horizontal de um golpe, sem precisar ser unitária. `sprint` soma o recuo de quem corre. */
+export interface HitDirection { dx: number; dz: number; sprint?: boolean }
+
+/** Velocidade após o golpe. Dentro da janela de proteção só o recuo de corrida empurra. */
+export function recoil(body: PhysicsBody, { dx, dz, sprint }: HitDirection, fresh: boolean) {
+  let { vx, vy, vz } = body;
+  if (fresh) ({ vx, vy, vz } = knockback(body, dx, dz));
+  if (sprint) ({ vx, vy, vz } = knockback({ vx, vy, vz, onGround: body.onGround }, dx, dz, SPRINT_KNOCKBACK));
+  return { vx, vy, vz };
 }
 
 let nextEntityId = 1;
@@ -86,8 +105,7 @@ export function makeItemDrop(x: number, y: number, z: number, s: Stack): Entity 
   e.itemDurability = s.durability;
   e.width = 0.3; e.height = 0.3;
   e.body.width = 0.3; e.body.height = 0.3;
-  e.pickupDelay = 20;
-  e.removeAt = 20 * 300; // 5 minutos
+  e.pickupDelay = 10; // minecraft.wiki/w/Item_(entity)#Behavior; item jogado pelo jogador usa 40
   return e;
 }
 
@@ -96,7 +114,6 @@ export function makeXpOrb(x: number, y: number, z: number, value: number): Entit
   e.xpValue = value;
   e.width = 0.3; e.height = 0.3;
   e.body.width = 0.3; e.body.height = 0.3;
-  e.removeAt = 20 * 300;
   return e;
 }
 
@@ -115,25 +132,60 @@ export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: 
   return e;
 }
 
-/** Primeiro encontro do segmento com a caixa, em fração de um passo. */
-function projectileHit(e: Entity, dx: number, dy: number, dz: number, box: AABB): number {
-  let enter = 0, exit = 1;
-  for (const [origin, delta, min, max] of [
-    [e.x, dx, box.minX, box.maxX], [e.y, dy, box.minY, box.maxY], [e.z, dz, box.minZ, box.maxZ],
-  ]) {
-    if (delta === 0) {
-      if (origin < min || origin > max) return Infinity;
-      continue;
-    }
-    const from = (min - origin) / delta, to = (max - origin) / delta;
-    enter = Math.max(enter, Math.min(from, to));
-    exit = Math.min(exit, Math.max(from, to));
-    if (enter > exit) return Infinity;
+/** O que vai para o banco, ou undefined para o que não se grava (disparos e o que já morreu). */
+export function entityRecord(e: Entity, tick: number): object | undefined {
+  if (e.dead) return undefined;
+  const { kind, x, y, z, yaw } = e;
+  if (kind === MOB.ITEM_DROP) return { kind, x, y, z, itemId: e.itemId, itemCount: e.itemCount, itemDurability: e.itemDurability, pickupDelay: e.pickupDelay, left: timeLeft(e, tick) };
+  if (kind === MOB.XP_ORB) return { kind, x, y, z, xpValue: e.xpValue, left: timeLeft(e, tick) };
+  return e.def && { kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby };
+}
+
+const timeLeft = (e: Entity, tick: number) => (e.removeAt ?? tick + DROP_LIFETIME) - tick;
+
+/** Refaz a entidade de `entityRecord`, ou undefined se o registro não servir mais. */
+export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: number): Entity | undefined {
+  const { kind = 0, x = NaN, y = NaN, z = NaN } = d;
+  if (![x, y, z].every(Number.isFinite)) return undefined;
+  if (kind === MOB.ITEM_DROP || kind === MOB.XP_ORB) {
+    const item = kind === MOB.ITEM_DROP;
+    if (item ? !itemDef(d.itemId ?? 0) || !(d.itemCount! > 0) : !(d.xpValue! > 0)) return undefined;
+    const e = item ? makeItemDrop(x, y, z, { id: d.itemId!, count: d.itemCount!, durability: d.itemDurability }) : makeXpOrb(x, y, z, d.xpValue!);
+    if (item) e.pickupDelay = d.pickupDelay ?? 0;
+    e.removeAt = tick + (d.left ?? DROP_LIFETIME);
+    return e;
   }
-  return enter;
+  const e = makeEntity(kind, x, y, z);
+  e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
+  e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
+  return e;
 }
 
 // ---- tick da entidade ------------------------------------------------------
+
+/** Itens e esferas de XP somem após 5 minutos. */
+const DROP_LIFETIME = 6000;
+/** Valores de esfera, do maior para o menor (minecraft.wiki/w/Experience#Experience_orbs). */
+const ORB_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
+
+/** Distância em que uma criatura olha para um jogador, em blocos, e altura do olho dela, em parte da altura. Sem fonte. */
+const LOOK_RANGE = 8, MOB_EYE = 0.85;
+
+/**
+ * Passiva ferida: corre em direções aleatórias (minecraft.wiki/w/Mob#Behavior), 25% mais rápida e por alguns segundos
+ * (minecraft.wiki/w/Cow#Behavior, que marca a velocidade como não verificada). Duração exata e trechos sem fonte.
+ */
+const FLEE_SPEED = 1.25, FLEE_TICKS = 100, FLEE_LEG = 5, FLEE_LEG_TICKS = 40;
+
+/**
+ * Raiva das neutras (minecraft.wiki/w/Zombified_Piglin#Hostility): seguem até 35 blocos, perdoam de 20 a 40 s depois de
+ * perder o alvo e repetem o chamado a cada 4 a 6 s. A wiki não dá prazo para lobos e ursos; aqui é o mesmo.
+ */
+const FOLLOW_RANGE = 35;
+const forgiveness = () => 400 + Math.floor(Math.random() * 400);
+const alarmDelay = () => 80 + Math.floor(Math.random() * 41);
+/** Ticks entre duas consultas da linha de visão, sem fonte. */
+const SIGHT_CHECK = 10;
 
 export class EntityManager {
   entities = new Map<number, Entity>();
@@ -142,7 +194,16 @@ export class EntityManager {
   getBlock: WorldGetBlock = (x, y, z) => this.world.getBlock(x, y, z);
   collide: (x: number, y: number, z: number) => boolean = (x, y, z) => isCollidable(this.world.getBlock(x, y, z));
 
-  add(e: Entity): void { this.entities.set(e.id, e); }
+  add(e: Entity): void {
+    if (e.kind === MOB.ITEM_DROP || e.kind === MOB.XP_ORB) e.removeAt ??= this.server.tick + DROP_LIFETIME;
+    this.entities.set(e.id, e);
+  }
+
+  dropXp(x: number, y: number, z: number, points: number): void {
+    for (const size of ORB_SIZES) {
+      for (; points >= size; points -= size) this.add(makeXpOrb(x, y, z, size));
+    }
+  }
 
   byId(id: number): Entity | undefined { return this.entities.get(id); }
 
@@ -163,11 +224,22 @@ export class EntityManager {
         if (e.removeAt !== undefined && t >= e.removeAt) this.entities.delete(e.id);
         continue;
       }
+      // Longe de todos a entidade espera, e o terreno dela pode ser descarregado. Perto de alguém, ele volta
+      // antes dela: sem o chunk o chão é lido como ar e tudo cairia no vazio. O relógio de sumir também para
+      // (minecraft.wiki/w/Item_(entity)#Despawning).
+      if (e.kind !== MOB.ARROW) {
+        const cx = Math.floor(e.x / CHUNK_X), cz = Math.floor(e.z / CHUNK_Z);
+        const near = this.server.hasPlayerWithin(e.x, e.z, MOB_DESPAWN_DIST);
+        if (near && !this.world.has(cx, cz)) this.world.request(cx, cz);
+        if (!near || !this.world.has(cx, cz)) {
+          if (e.removeAt !== undefined) e.removeAt++;
+          continue;
+        }
+      }
       if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
       if (e.kind === MOB.ARROW) { this.tickArrow(e); continue; }
       if (e.riderId !== undefined) {
         if (this.server.playerMap.get(e.riderId)?.mountId === e.id) {
-          if (e.hurtTimer) e.hurtTimer--;
           continue;
         }
         e.riderId = undefined;
@@ -182,7 +254,7 @@ export class EntityManager {
 
   private applyPhysics(e: Entity, dt: number): void {
     const b = e.body;
-    stepBody(this.getBlock, b, dt, b.vx, b.vz, false, false);
+    stepBody(this.getBlock, b, dt, b.vx, b.vz);
     e.x = b.x; e.y = b.y; e.z = b.z;
     if (e.y < -20) e.dead = true;
   }
@@ -191,7 +263,7 @@ export class EntityManager {
     if (e.pickupDelay !== undefined && e.pickupDelay > 0) e.pickupDelay--;
     // atração por jogadores próximos
     if (e.pickupDelay === 0) {
-      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2);
+      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2, true);
       if (p) {
         const dx = p.x - e.x, dy = p.y + 0.5 - e.y, dz = p.z - e.z;
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -199,7 +271,10 @@ export class EntityManager {
           const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount!, durability: e.itemDurability });
           this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
           if (rest.count <= 0) { e.dead = true; return; }
-          e.itemCount = rest.count;
+          if (rest.count !== e.itemCount) {
+            e.itemCount = rest.count;
+            this.server.resendEntity(e);
+          }
           e.pickupDelay = 10;
         } else {
           const pull = 8;
@@ -210,7 +285,7 @@ export class EntityManager {
   }
 
   private tickXpOrb(e: Entity): void {
-    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5);
+    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5, true);
     if (p) {
       const dx = p.x - e.x, dy = p.y + 1 - e.y, dz = p.z - e.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -238,15 +313,13 @@ export class EntityManager {
     if (nearest > 0) {
       for (const mob of this.entities.values()) {
         if (!mob.def || mob.dead || mob.id === e.ownerId || mob.riderId === e.ownerId) continue;
-        const radius = mob.width / 2 + 0.1;
-        const distance = projectileHit(e, dx, dy, dz, { minX: mob.x - radius, maxX: mob.x + radius,
-          minY: mob.y - 0.1, maxY: mob.y + mob.height + 0.1, minZ: mob.z - radius, maxZ: mob.z + radius });
+        const distance = rayAABB(e.x, e.y, e.z, dx, dy, dz, entityAABB(mob, 0.1), 1);
         if (distance < nearest) { nearest = distance; hit = mob.id; }
       }
       if (!e.playerShot || this.server.cfg.pvp) {
         for (const p of this.server.playerMap.values()) {
           if (p.id === e.ownerId || p.dead || p.gamemode !== 0) continue;
-          const distance = projectileHit(e, dx, dy, dz, playerAABB(p.x, p.y, p.z, p.body.height));
+          const distance = rayAABB(e.x, e.y, e.z, dx, dy, dz, playerAABB(p.x, p.y, p.z, p.body.height), 1);
           if (distance < nearest) { nearest = distance; hit = p.id; }
         }
       }
@@ -256,6 +329,7 @@ export class EntityManager {
     e.vy = b.vy;
     if (hit !== undefined) this.server.damageEntity(hit, e.arrowDamage ?? 3, e.ownerId ?? -1,
       e.playerShot ? 'centelha' : 'flechada');
+    if (nearest <= 1) this.server.sendSoundAt(e.x, e.y, e.z, 'arrow_hit', .6);
     if (nearest <= 1 || e.y < -20) { e.dead = true; e.removeAt = 0; }
   }
 
@@ -263,7 +337,6 @@ export class EntityManager {
 
   private tickMob(e: Entity, t: number): void {
     const def = e.def!;
-    if (e.hurtTimer !== undefined && e.hurtTimer > 0) e.hurtTimer--;
     if (e.attackCd !== undefined && e.attackCd > 0) e.attackCd--;
     if (e.shootCd !== undefined && e.shootCd > 0) e.shootCd--;
     if (e.breedCd !== undefined && e.breedCd > 0) e.breedCd--;
@@ -282,13 +355,13 @@ export class EntityManager {
       }
     }
 
-    const target = this.pickTarget(e);
+    const target = this.pickTarget(e, t);
     const b = e.body;
     let wishX = 0, wishZ = 0, moving = false;
 
     switch (e.aiState) {
       case 'idle': case 'wander': {
-        if (target) { e.aiState = this.aggroState(def); break; }
+        if (target) { e.aiState = 'chase'; break; }
         if (e.wanderAt === undefined || t >= e.wanderAt) {
           // escolhe novo destino
           const r = hash2(e.id * 31 + t, 0, 0);
@@ -342,21 +415,25 @@ export class EntityManager {
         break;
       }
       case 'flee': {
-        if (target) {
-          const dx = e.x - target.x, dz = e.z - target.z;
-          const d = Math.sqrt(dx * dx + dz * dz) || 1;
-          wishX = dx / d * def.speed * 1.5; wishZ = dz / d * def.speed * 1.5; moving = true;
-          e.yaw = Math.atan2(dx, dz);
-          this.jumpIfNeeded(e, dx / d, dz / d);
-          if (d > 24) { e.aiState = 'wander'; e.targetId = undefined; }
-        } else e.aiState = 'wander';
+        if (t >= (e.fleeUntil ?? 0)) { e.aiState = 'wander'; e.wanderAt = undefined; break; }
+        let dx = (e.wanderX ?? e.x) - e.x, dz = (e.wanderZ ?? e.z) - e.z;
+        if (e.wanderAt === undefined || t >= e.wanderAt || Math.hypot(dx, dz) < 0.8) {
+          const a = hash2(e.id * 131 + t, 7, 13) * Math.PI * 2;
+          dx = Math.sin(a) * FLEE_LEG; dz = Math.cos(a) * FLEE_LEG;
+          e.wanderX = e.x + dx; e.wanderZ = e.z + dz;
+          e.wanderAt = t + FLEE_LEG_TICKS;
+        }
+        const d = Math.hypot(dx, dz);
+        wishX = dx / d * def.speed * FLEE_SPEED; wishZ = dz / d * def.speed * FLEE_SPEED; moving = true;
+        e.yaw = Math.atan2(dx, dz);
+        this.jumpIfNeeded(e, dx / d, dz / d);
         break;
       }
       case 'chase': {
         if (!target) { e.aiState = 'wander'; break; }
         const dx = target.x - e.x, dz = target.z - e.z;
         const dd = Math.sqrt(dx * dx + dz * dz);
-        if (dd > 32 || (target.y - e.y) > 8) { e.aiState = 'wander'; e.targetId = undefined; break; }
+        if (dd > FOLLOW_RANGE || (def.category === 'hostile' && target.y - e.y > 8)) { e.aiState = 'wander'; e.targetId = undefined; break; }
         // A* ocasional
         if (e.repathAt === undefined || t >= e.repathAt) {
           e.path = findPath(this.collide, e.x, e.y, e.z, target.x, target.y, target.z) ?? undefined;
@@ -373,7 +450,6 @@ export class EntityManager {
         const d = Math.sqrt(ddx * ddx + ddz * ddz) || 1;
         wishX = ddx / d * def.speed; wishZ = ddz / d * def.speed; moving = true;
         e.yaw = Math.atan2(ddx, ddz);
-        e.headYaw = e.yaw;
         this.jumpIfNeeded(e, ddx / d, ddz / d);
 
         const pd = Math.sqrt(dx * dx + dz * dz + (target.y - e.y) ** 2);
@@ -439,25 +515,95 @@ export class EntityManager {
     }
 
     b.vx = wishX; b.vz = wishZ;
+    if (e.push && !b.onGround) {
+      b.vx = e.push.vx; b.vz = e.push.vz;
+      e.push.vx *= AIR_FRICTION; e.push.vz *= AIR_FRICTION;
+    } else e.push = undefined;
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
     else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
     if (!moving && e.anim === 1) e.anim = 0;
+    Object.assign(e, gaze(e, this.lookTarget(e, target?.id), !moving));
   }
 
-  private aggroState(def: MobDef): AIState {
-    return def.fleesWhenProvoked ? 'flee' : 'chase';
+  /** Do olho da criatura ao de quem ela persegue ou, sem isso, ao do jogador mais próximo. Quem foge e os peixes olham em frente. */
+  private lookTarget(e: Entity, targetId?: number): { dx: number; dy: number; dz: number } | null {
+    if (e.aiState === 'flee' || e.def!.aquatic) return null;
+    const prey = targetId === undefined ? undefined : this.entities.get(targetId);
+    const p = prey ? null : this.server.playerMap.get(targetId ?? -1) ?? this.server.nearestPlayer(e.x, e.y, e.z, LOOK_RANGE, true);
+    if (!prey && !p) return null;
+    const { x, y, z } = prey ?? p!;
+    const eye = prey ? prey.height * MOB_EYE : playerEye(p!.body);
+    return { dx: x - e.x, dy: y + eye - e.y - e.height * MOB_EYE, dz: z - e.z };
   }
 
-  private pickTarget(e: Entity): { id: number; x: number; y: number; z: number } | null {
+  /** Reação a um golpe, já descontado da vida: a passiva foge, a neutra revida e chama o grupo. */
+  private react(e: Entity, fromId: number): void {
+    const { def } = e;
+    // A domesticada não reage ao dono.
+    if (!def || def.category === 'hostile' || (e.tameOwner && this.server.playerMap.get(fromId)?.name === e.tameOwner)) return;
+    if (!def.provokedOnly) {
+      e.aiState = 'flee';
+      e.fleeUntil = this.server.tick + FLEE_TICKS;
+      e.wanderAt = undefined;
+      return;
+    }
+    this.anger(e, fromId, this.server.tick);
+    // Quem morre no golpe não avisa os outros.
+    if (e.health > 0) this.rally(e, fromId, this.server.tick);
+  }
+
+  private anger(e: Entity, foeId: number, t: number): void {
+    if (!this.canFight(e, foeId)) return;
+    e.targetId = foeId;
+    e.angryUntil = t + forgiveness();
+    e.alarmAt = t + alarmDelay();
+  }
+
+  /** As da mesma Espécie em volta, ainda calmas e de pé, se voltam contra `foeId`. */
+  private rally(e: Entity, foeId: number, t: number): void {
+    const area = e.def!.rally;
+    if (!area) return;
+    for (const mate of this.entities.values()) {
+      if (mate.kind !== e.kind || mate === e || mate.dead || mate.id === foeId || mate.targetId !== undefined || mate.aiState === 'sit') continue;
+      if (Math.max(Math.abs(mate.x - e.x), Math.abs(mate.z - e.z)) > area.across || Math.abs(mate.y - e.y) > area.up) continue;
+      this.anger(mate, foeId, t);
+    }
+  }
+
+  /** Falso para quem morreu ou saiu, para jogador fora da Sobrevivência ou no Pacífico, e para o dono. */
+  private canFight(e: Entity, foeId: number): boolean {
+    const p = this.server.playerMap.get(foeId);
+    if (!p) return this.entities.get(foeId)?.dead === false;
+    return !p.dead && p.gamemode === 0 && this.server.difficulty !== 0 && p.name !== e.tameOwner;
+  }
+
+  /** De quem a neutra tem raiva, se estiver ao alcance. O prazo do perdão só corre com o alvo longe ou fora da vista. */
+  private foeOf(e: Entity, t: number): { id: number; x: number; y: number; z: number } | null {
+    if (e.targetId === undefined) return null;
+    if (t >= (e.angryUntil ?? 0) || !this.canFight(e, e.targetId)) { e.targetId = undefined; return null; }
+    const p = this.server.playerMap.get(e.targetId), foe = p ?? this.entities.get(e.targetId)!;
+    const dx = foe.x - e.x, dy = foe.y - e.y, dz = foe.z - e.z;
+    if (Math.hypot(dx, dy, dz) > FOLLOW_RANGE) return null;
+    if ((t + e.id) % SIGHT_CHECK === 0) {
+      const rise = dy + (p ? playerEye(p.body) : (foe as Entity).height * MOB_EYE) - e.height * MOB_EYE;
+      const far = Math.hypot(dx, rise, dz) || 1;
+      if (!raycast(e.x, e.y + e.height * MOB_EYE, e.z, dx / far, rise / far, dz / far, far, this.collide)) {
+        e.angryUntil = t + forgiveness();
+        if (e.def!.rally?.alarm && t >= (e.alarmAt ?? 0)) {
+          this.rally(e, e.targetId, t);
+          e.alarmAt = t + alarmDelay();
+        }
+      }
+    }
+    return { id: foe.id, x: foe.x, y: foe.y, z: foe.z };
+  }
+
+  private pickTarget(e: Entity, t: number): { id: number; x: number; y: number; z: number } | null {
     const def = e.def!;
     // provocado: ataca quem bateu
     if (def.provokedOnly) {
-      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
-        const t = this.entities.get(e.targetId);
-        if (t && !t.dead) return t;
-        const p = this.server.entityNear(e.x, e.y, e.z, 32, e.id, e.targetId);
-        return p ? { id: p.id, x: p.x, y: p.y, z: p.z } : null;
-      }
+      const foe = this.foeOf(e, t);
+      if (foe) return foe;
       // luvar domesticado defende o dono
       if (e.tameOwner) {
         const owner = this.server.playerByName(e.tameOwner);
@@ -468,15 +614,7 @@ export class EntityManager {
       }
       return null;
     }
-    if (def.category !== 'hostile') {
-      // passivos fogem quando atacados
-      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
-        e.aiState = 'flee';
-        const t = this.entities.get(e.targetId);
-        if (t && !t.dead) return t;
-      }
-      return null;
-    }
+    if (def.category !== 'hostile') return null;
     // hostis: jogador sobrevivência mais próximo, à noite ou no escuro
     const p = this.server.nearestSurvivalPlayer(e.x, e.y, e.z, 24);
     if (!p) return null;
@@ -498,20 +636,22 @@ export class EntityManager {
     if (e.def?.climbs && isCollidable(this.getBlock(fx, fy, fz))) e.body.vy = 6;
   }
 
-  damage(e: Entity, amount: number, fromId: number): void {
-    if (e.dead) return;
-    if (e.hurtTimer !== undefined && e.hurtTimer > 0) return;
-    e.hurtTimer = 10;
-    e.health -= amount;
+  /** `view`: direção do golpe corpo a corpo; sem ela o recuo afasta de quem causou o dano. */
+  damage(e: Entity, amount: number, fromId: number, view?: HitDirection): boolean {
+    if (e.dead) return false;
+    const hit = receiveHit(e.hitWindow, this.server.tick, amount);
+    if (!hit.damage) return false;
+    e.hitWindow = hit.window;
+    e.health -= hit.damage;
     e.anim = 3;
     if (fromId >= 0) {
-      e.targetId = fromId;
-      e.provokeTime = 200;
-      const from = this.entities.get(fromId);
-      if (from) {
-        const dx = e.x - from.x, dz = e.z - from.z;
-        const d = Math.sqrt(dx * dx + dz * dz) || 1;
-        e.body.vx += dx / d * 6; e.body.vz += dz / d * 6; e.body.vy += 3;
+      this.react(e, fromId);
+      const from = this.server.playerMap.get(fromId) ?? this.entities.get(fromId);
+      if (from && e.riderId === undefined) {
+        const { vx, vy, vz } = recoil(e.body, view ?? { dx: e.x - from.x, dz: e.z - from.z }, hit.fresh);
+        e.push = { vx, vz };
+        e.body.vy = vy;
+        if (vy > 0) e.body.onGround = false;
       }
     }
     this.server.sendEffect(e.id, 1); // flash
@@ -519,12 +659,13 @@ export class EntityManager {
       e.dead = true;
       const rider = e.riderId === undefined ? undefined : this.server.playerMap.get(e.riderId);
       if (rider?.mountId === e.id) this.server.dismountPlayer(rider);
-      e.removeAt = 20; // corpo fica 1s
+      e.removeAt = this.server.tick + 20; // corpo fica 1s
       this.dropLoot(e);
-      this.server.sendSoundAt(e.x, e.y, e.z, 'mob_die', 0.6);
+      this.server.sendSoundAt(e.x, e.y, e.z, `mob_die_${e.kind}`, 0.6);
     } else {
       this.server.sendSoundAt(e.x, e.y, e.z, `mob_hurt_${e.kind}`, 0.5);
     }
+    return true;
   }
 
   private dropLoot(e: Entity): void {
@@ -536,14 +677,7 @@ export class EntityManager {
       if (n <= 0) continue;
       this.add(makeItemDrop(e.x, e.y + 0.3, e.z, mkStack(d.item, n)));
     }
-    if (def.xpDrop > 0) {
-      let xp = def.xpDrop;
-      while (xp > 0) {
-        const v = Math.min(xp, 5);
-        this.add(makeXpOrb(e.x, e.y + 0.5, e.z, v));
-        xp -= v;
-      }
-    }
+    this.dropXp(e.x, e.y + 0.5, e.z, def.xpDrop);
   }
 
   /** Spawn natural perto de jogadores. */
@@ -551,7 +685,7 @@ export class EntityManager {
     const difficulty = this.server.difficulty;
     if (difficulty === 0) return;
     for (const p of this.server.players()) {
-      const day = this.server.isDay();
+      const day = !isDarkOutside(this.server.worldTime);
       if ((t + p.id) % 80 !== 0) continue;
       // contar mobs no raio
       let count = 0;
@@ -604,9 +738,9 @@ export class EntityManager {
         this.add(e);
       }
     }
-    // despawn por distância
+    // Longe de todos, as selvagens somem; quem tem dono espera por ele.
     for (const e of this.entities.values()) {
-      if (!e.def || e.dead) continue;
+      if (!e.def || e.dead || e.tameOwner) continue;
       const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
       if (!p) { this.entities.delete(e.id); }
     }

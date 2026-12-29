@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest';
-import { B, fluidUpdateQueue } from '@blocaria/shared';
+import { B, fluidTick, fluidUpdateQueue } from '@marcocraft/shared';
+
+it('ao recolher a fonte, o fluxo sem suporte seca antes de voltar a encher o espaço do balde', () => {
+  const row = [B.AIR as number, B.WATER_0 + 1, B.WATER_0 + 2];
+  const get = (x: number, y: number, z: number) => y === 1 && z === 0 ? row[x] ?? B.STONE : B.STONE;
+  fluidTick(get, (x, _y, _z, id) => { row[x] = id; }, 1, 1, 0);
+  expect(row).toEqual([B.AIR, B.AIR, B.WATER_0 + 2]);
+});
 
 it.each([[B.WATER_0, 7], [B.LAVA_0, 4]])('o fluido %i chega ao nível 7 e para em piso plano', (source, radius) => {
   const row = new Map([[0, source as number]]);

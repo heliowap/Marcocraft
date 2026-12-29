@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { join } from './helpers.js';
 import { KEY_FWD, KEY_LEFT } from '../../packages/client/src/input.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
@@ -7,14 +8,15 @@ type GameProbe = {
   playing: boolean;
   world: { chunks: Map<number, unknown> };
   input: { locked: boolean };
-  player: { yaw: number; pitch: number; keysDown(): number };
+  player: { yaw: number; pitch: number; keysDown(): number; reach(): { block: number } };
 };
 
 function controls(page: Page) {
   return page.evaluate(() => {
-    const game = (window as Window & { __blocaria?: GameProbe }).__blocaria!;
+    const game = (window as Window & { __marcocraft?: GameProbe }).__marcocraft!;
     return {
       keys: game.player.keysDown(),
+      reach: game.player.reach().block,
       yaw: game.player.yaw,
       pitch: game.player.pitch,
       locked: game.input.locked && document.pointerLockElement?.id === 'game',
@@ -24,12 +26,9 @@ function controls(page: Page) {
 }
 
 test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('textbox', { name: 'Nome do jogador' }).fill('E2ETester');
-  await page.getByRole('textbox', { name: 'Servidor (host:porta)' }).fill('localhost:25566');
-  await page.getByRole('button', { name: 'Entrar no jogo' }).tap();
+  await join(page, { touch: true });
   await page.waitForFunction(() => {
-    const game = (window as Window & { __blocaria?: GameProbe }).__blocaria;
+    const game = (window as Window & { __marcocraft?: GameProbe }).__marcocraft;
     return !!game?.playing && game.world.chunks.size > 0;
   });
 
@@ -42,6 +41,8 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
   };
   await expect(stick).toBeVisible();
   expect((await controls(page)).pointerLockFree).toBe(true);
+  // M-27: 6 ou 12 no toque; 4,5 ou 5 no mouse, conforme o Modo de jogo.
+  expect([6, 12]).toContain((await controls(page)).reach);
 
   await page.keyboard.down('w');
   try {
@@ -53,9 +54,12 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
   await page.mouse.click(aim.x, aim.y);
   await expect.poll(async () => (await controls(page)).locked).toBe(true);
   await expect(stick).toBeHidden();
+  expect([4.5, 5]).toContain((await controls(page)).reach);
   const before = await controls(page);
   // Sob Pointer Lock, Chromium headless devolve cada movimento absoluto do CDP
   // com o deslocamento inverso. Envie o delta relativo pelo evento do canvas.
+  // O primeiro movimento depois de prender o ponteiro é ignorado.
+  await page.locator('#game').dispatchEvent('mousemove', { movementX: 75, movementY: 32 });
   await page.locator('#game').dispatchEvent('mousemove', { movementX: 75, movementY: 32 });
   await expect.poll(async () => {
     const { yaw, pitch } = await controls(page);
@@ -78,6 +82,7 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
     await expect.poll(async () => (await controls(page)).pointerLockFree).toBe(true);
     await expect(page.locator('#pausescr')).toBeHidden();
     await expect(stick).toBeVisible();
+    expect([6, 12]).toContain((await controls(page)).reach);
 
     const box = await stick.boundingBox();
     if (!box) throw new Error('Joystick sem posição na tela');

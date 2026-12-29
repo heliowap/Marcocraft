@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
+import { GAME_SERVER } from './helpers.js';
 import { build, preview, type InlineConfig, type PreviewServer } from 'vite';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }, ignoreHTTPSErrors: true });
@@ -13,7 +14,7 @@ const run = promisify(execFile);
 const clientRoot = fileURLToPath(new URL('../../packages/client/', import.meta.url));
 
 test('entra por toque no build HTTPS usando WebSocket na mesma origem', async ({ page }) => {
-  const temp = await mkdtemp(join(tmpdir(), 'blocaria-https-'));
+  const temp = await mkdtemp(join(tmpdir(), 'marcocraft-https-'));
   let server: PreviewServer | undefined;
   try {
     const key = join(temp, 'tls-key.pem');
@@ -36,7 +37,7 @@ test('entra por toque no build HTTPS usando WebSocket na mesma origem', async ({
         host: '127.0.0.1',
         port: 0,
         https: { key: await readFile(key), cert: await readFile(cert) },
-        proxy: { '/': { target: 'ws://localhost:25566', ws: true, bypass: req => req.url } },
+        proxy: { '/': { target: `ws://${GAME_SERVER}`, ws: true, bypass: req => req.url } },
       },
     });
     const address = server.httpServer.address();
@@ -45,15 +46,16 @@ test('entra por toque no build HTTPS usando WebSocket na mesma origem', async ({
     const response = await page.goto(`https://${host}/`);
     expect(response?.ok()).toBe(true);
 
+    await page.getByRole('button', { name: 'Multijogador...' }).tap();
     await page.getByLabel('Nome do jogador').fill('E2ETester');
     await expect(page.getByLabel('Servidor (host:porta)')).toHaveValue(host);
     const [socket] = await Promise.all([
       page.waitForEvent('websocket', { timeout: 10_000 }),
-      page.getByRole('button', { name: 'Entrar no jogo' }).tap(),
+      page.getByRole('button', { name: 'Entrar no servidor' }).tap(),
     ]);
     expect(socket.url()).toBe(`wss://${host}/`);
     await expect(page.locator('#touch-stick')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('button', { name: 'Entrar no jogo' })).toHaveCount(0);
+    await expect(page.locator('#menuroot > *')).toHaveCount(0);
   } finally {
     try {
       await page.close();

@@ -1,6 +1,6 @@
-# Blocária
+# Marcocraft
 
-Jogo sandbox voxel multiplayer para navegador. Este glossário fixa as palavras usadas na interface, na documentação e nas conversas sobre o jogo. Marcocraft é o nome do repositório e do endereço publicado; o jogo se chama Blocária.
+Jogo sandbox voxel multiplayer para navegador. Este glossário fixa as palavras usadas na interface, na documentação e nas conversas sobre o jogo. O jogo se chamava Marcocraft até dezembro de 2026; identificadores internos ainda usam `marcocraft`.
 
 ## Language
 

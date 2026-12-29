@@ -1,4 +1,4 @@
-import type { CatalogPaint } from '@blocaria/shared';
+import type { CatalogPaint } from '@marcocraft/shared';
 import { TILE } from './atlas-layout.js';
 
 function mix(color: string, other: string, weight: number): string {

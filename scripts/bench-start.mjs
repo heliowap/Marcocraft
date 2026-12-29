@@ -5,7 +5,7 @@ import { once } from 'node:events';
 const samples = [];
 for (let i = 0; i < 5; i++) {
   const start = performance.now();
-  const ws = new WebSocket('ws://127.0.0.1:' + (process.env.BLOCARIA_TEST_PORT ?? 25565));
+  const ws = new WebSocket('ws://127.0.0.1:' + (process.env.MARCOCRAFT_TEST_PORT ?? 25565));
   const timer = setTimeout(() => ws.terminate(), 15000);
   const chunks = new Set();
   const name = Buffer.from('Bench' + i);

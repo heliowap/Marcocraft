@@ -1,10 +1,10 @@
-// Comandos de operador do Blocária.
+// Comandos de operador do Marcocraft.
 
 import type { GameServer } from './server.js';
 import type { ServerPlayer } from './player.js';
 import { GM } from './player.js';
 import { makeEntity, makeItemDrop } from './entities.js';
-import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, emptyStack, isEmpty } from '@blocaria/shared';
+import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, emptyStack, isEmpty } from '@marcocraft/shared';
 
 const USAGE = 'Uso: /gamemode /montar /desmontar /tp /time /weather /give /summon /kill /setspawn /seed /op /kick /ban /save';
 
@@ -26,11 +26,11 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
         say('Uso: /montar <id>');
         break;
       }
-      say(sv.mountPlayer(p, id));
+      sv.notify(p, sv.mountPlayer(p, id));
       break;
     }
     case 'desmontar': {
-      say(sv.dismountPlayer(p) ? 'Você desmontou.' : 'Você não está montado.');
+      sv.notify(p, sv.dismountPlayer(p) ? 'Você desmontou.' : 'Você não está montado.');
       break;
     }
     case 'gamemode': case 'gm': {
@@ -70,13 +70,10 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
     case 'time': {
       if (needOp(cmd)) return;
       const v = parts[0] === 'set' ? parts[1] : parts[0];
-      if (v === 'dia' || v === 'day') sv.worldTime = 1000;
-      else if (v === 'noite' || v === 'night') sv.worldTime = 14000;
-      else {
-        const n = parseInt(v ?? '', 10);
-        if (isNaN(n)) { say('Uso: /time set dia|noite|<ticks>'); return; }
-        sv.worldTime = n % DAY_LENGTH_TICKS;
-      }
+      const name = { day: 'dia', noon: 'meio-dia', night: 'noite', midnight: 'meia-noite' }[v ?? ''] ?? v ?? '';
+      const n = NAMED_TIMES[name] ?? parseInt(name, 10);
+      if (!(n >= 0)) { say('Uso: /time set dia|meio-dia|noite|meia-noite|<ticks>'); return; }
+      sv.worldTime = n % DAY_LENGTH_TICKS;
       sv.broadcastWorldState();
       say(`Hora: ${sv.worldTime}`);
       break;
@@ -165,8 +162,7 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
     }
     case 'save': {
       if (needOp(cmd)) return;
-      sv.saveAll();
-      say('Mundo salvo.');
+      say(sv.trySave() ? 'Mundo salvo.' : 'Falha ao salvar. Veja o registro do servidor.');
       break;
     }
     case 'clear': {

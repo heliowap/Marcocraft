@@ -29,7 +29,7 @@ it('libera a troca individual em mundos novos, preservando restrições existent
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
   const { loadConfig } = await import('../packages/server/src/config');
-  const dir = mkdtempSync(join(tmpdir(), 'modo-blocaria-'));
+  const dir = mkdtempSync(join(tmpdir(), 'modo-marcocraft-'));
   try {
     expect(loadConfig(dir).allowSelfModeChange).toBe(true);
     for (const raw of [{allowSelfModeChange:false},{}]) {

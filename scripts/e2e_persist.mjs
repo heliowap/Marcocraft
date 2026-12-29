@@ -6,9 +6,9 @@ class Wr{constructor(){this.b=[]}u8(v){this.b.push(v&255);return this}u16(v){thi
 class R{constructor(b){this.dv=new DataView(b.buffer,b.byteOffset,b.byteLength);this.p=0}u8(){return this.dv.getUint8(this.p++)}i16(){const v=this.dv.getInt16(this.p,true);this.p+=2;return v}u16(){const v=this.dv.getUint16(this.p,true);this.p+=2;return v}u32(){const v=this.dv.getUint32(this.p,true);this.p+=4;return v}i32(){const v=this.dv.getInt32(this.p,true);this.p+=4;return v}f32(){const v=this.dv.getFloat32(this.p,true);this.p+=4;return v}str(){const n=this.u16();const x=new Uint8Array(this.dv.buffer,this.dv.byteOffset+this.p,n);this.p+=n;return new TextDecoder().decode(x)}bytes(n){const x=new Uint8Array(this.dv.buffer,this.dv.byteOffset+this.p,n);this.p+=n;return x}}
 function rleDec(d,l){const o=new Uint16Array(l);let i=0,p=0;while(p<l&&i+3<d.length+1){const v=d[i]|d[i+1]<<8;const r=d[i+2]|d[i+3]<<8;o.fill(v,p,p+r);p+=r;i+=4}return o}
 const chunks=new Map();let pos=null,init=null;
-const ws=new WebSocket('ws://localhost:' + (process.env.BLOCARIA_TEST_PORT ?? 25565));ws.binaryType='arraybuffer';
+const ws=new WebSocket('ws://localhost:' + (process.env.MARCOCRAFT_TEST_PORT ?? 25565));ws.binaryType='arraybuffer';
 const send=(op,f)=>{const w=new Wr().u8(op);if(f)f(w);ws.send(w.out())};
-ws.on('open',()=>send(1,w=>w.u8(1).str('PersistProbe')));
+ws.on('open',()=>send(1,w=>w.u8(2).str('PersistProbe')));
 let t0=Date.now();
 ws.on('message',d=>{const r=new R(new Uint8Array(d));const op=r.u8();
 if(op===1){const id=r.u32();const seed=r.u32();r.f32();r.f32();r.f32();const gm=r.u8();const time=r.u32();r.u8();r.str();const h=r.u8();const hu=r.u8();r.u8();r.u16();r.u16();const x=r.f32(),y=r.f32(),z=r.f32();init={id,seed,gm,time,h,hu,x,y,z};console.log('INIT',JSON.stringify(init));}

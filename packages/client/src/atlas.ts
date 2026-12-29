@@ -1,7 +1,7 @@
-// Atlas de texturas 100% procedural do Blocária,
+// Atlas de texturas 100% procedural do Marcocraft,
 // tiles 16x16 com ruído e variação pixel-art. Nenhum arquivo externo.
 
-import { CATALOG_BLOCKS, mulberry } from '@blocaria/shared';
+import { CATALOG_BLOCKS, TOOL_TILES, mulberry } from '@marcocraft/shared';
 import { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 import { aurora } from './aurora.js';
 import { paintCatalogTile } from './catalogAtlas.js';
@@ -233,10 +233,13 @@ function paintAuroraTiles(): void {
   def(225, sprite(['#5a3f63', '#ac768d', '#edb49d', '#9ae5c6'], ['......33..', '.....31...', '....31....', '..23122...', '.23...32..', '13.....31.', '13.....31.', '.23...32..', '..23122...', '....2244..', '......224.', '........22']));
 }
 
+/** Canvas lido de volta fica na memória comum: na GPU, cada leitura espera todos os quadros pendentes e congela a página. */
+export const IN_MEMORY: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const canvas = document.createElement('canvas');
   canvas.width = ATLAS_SIZE; canvas.height = ATLAS_SIZE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', IN_MEMORY)!;
   const rand = mulberry(424242);
 
   // 0: vazio
@@ -527,15 +530,11 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   def(167, icon(null, (c, x, y) => { c.fillStyle = '#e07838'; c.fillRect(x + 3, y + 7, 10, 3); c.fillRect(x + 12, y + 5, 2, 7); c.fillStyle = '#000'; c.fillRect(x + 4, y + 7, 1, 1); }));
   def(168, icon(null, (c, x, y) => { c.fillStyle = '#c8a060'; c.fillRect(x + 3, y + 7, 10, 3); c.fillRect(x + 12, y + 5, 2, 7); c.fillStyle = '#000'; c.fillRect(x + 4, y + 7, 1, 1); }));
 
-  // ferramentas: base 170..195 — tile = toolTile + materialOffset(0,5,10,15)
-  const matColors = ['#a07a48', '#8a8a8a', '#d8d8d8', '#5adfe8']; // madeira, pedra, ferro, cristalita
-  for (let m = 0; m < 4; m++) {
-    def(170 + m * 5, pickI('#6a4a28', matColors[m]));
-    def(175 + m * 5, axeI('#6a4a28', matColors[m]));
-    def(180 + m * 5, shovelI('#6a4a28', matColors[m]));
-    def(185 + m * 5, hoeI('#6a4a28', matColors[m]));
-    def(190 + m * 5, swordI(matColors[m], '#6a4a28'));
-  }
+  // ferramentas, na ordem de TOOL_TILES; pintadas no fim, porque ficam depois dos 256 tiles antigos
+  // madeira, pedra, ferro, cristalita; a pedra precisa aparecer nos slots das Janelas, #8b8b8b, e na Barra rápida, escura
+  const matColors = ['#a07a48', '#b2b2b2', '#d8d8d8', '#5adfe8'];
+  const tools = [pickI, axeI, shovelI, hoeI, (handle: string, blade: string) => swordI(blade, handle)]
+    .flatMap(shape => matColors.map(color => shape('#6a4a28', color)));
   def(196, icon(null, (c, x, y) => {
     c.strokeStyle = '#c8c8c8';
     c.beginPath(); c.moveTo(x + 3, y + 3); c.lineTo(x + 8, y + 10); c.stroke();
@@ -620,7 +619,7 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const legacy = document.createElement('canvas');
   const legacyCols = 16;
   legacy.width = legacy.height = legacyCols * TILE;
-  const legacyCtx = legacy.getContext('2d')!;
+  const legacyCtx = legacy.getContext('2d', IN_MEMORY)!;
   for (let i = 0; i < painters.length; i++) {
     const ox = (i % legacyCols) * TILE, oy = Math.floor(i / legacyCols) * TILE;
     const p = painters[i];
@@ -637,6 +636,10 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
     const [u, v] = tileUV(tile);
     paintCatalogTile(ctx, u * TILE, v * TILE, block.paint, mulberry(tile * 777 + 1));
   }
+  tools.forEach((paint, i) => {
+    const [u, v] = tileUV(TOOL_TILES + i);
+    paint(ctx, u * TILE, v * TILE, mulberry(i * 777 + 1));
+  });
   return { canvas, ctx };
 }
 
@@ -665,7 +668,7 @@ export function tileUrl(tile: number): string {
 export function tileCanvas(tile: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = TILE; c.height = TILE;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', IN_MEMORY)!;
   if (atlasCanvasRef) {
     const [u, v] = tileUV(tile);
     ctx.drawImage(atlasCanvasRef, u * TILE, v * TILE, TILE, TILE, 0, 0, TILE, TILE);

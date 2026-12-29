@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { B, NETHER_X, type WorldGetBlock } from '@blocaria/shared';
+import { B, NETHER_X, type WorldGetBlock } from '@marcocraft/shared';
 import { GameServer } from '../packages/server/src/server';
 import { EntityManager } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';

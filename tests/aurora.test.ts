@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { MOB } from '@blocaria/shared';
+import { MOB } from '@marcocraft/shared';
 import { FieldGuide } from '../packages/client/src/aurora';
 
 function memory(value = '[]') {
   return {
     getItem: () => value,
-    setItem: (_: string, data: string) => { value = data; },
+    setItem: (_: string, data: string) => { value = data; return true; },
   };
 }
 
@@ -21,7 +21,7 @@ it('registra uma vez por espécie e restaura o diário', () => {
 
 it('ignora dados inválidos e mantém descobertas se faltar espaço', () => {
   const storage = memory('{');
-  storage.setItem = () => { throw new Error('quota'); };
+  storage.setItem = () => false;
   const guide = new FieldGuide(storage);
   expect(guide.record(MOB.LAMBARI)).toContain('sessão');
   expect(guide.has(MOB.LAMBARI)).toBe(true);

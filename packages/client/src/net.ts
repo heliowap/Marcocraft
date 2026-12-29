@@ -2,14 +2,16 @@
 
 import {
   PROTOCOL_VERSION, Writer, Reader, C2S, S2C, Stack,
-  decompressChunk, CHUNK_X, CHUNK_Y, CHUNK_Z,
-} from '@blocaria/shared';
+  msgWindowAction, type WindowAction, decompressChunk, CHUNK_X, CHUNK_Y, CHUNK_Z,
+} from '@marcocraft/shared';
 
 export interface EntitySnap {
   id: number; kind: number; x: number; y: number; z: number;
   yaw: number; pitch: number; headYaw: number;
   flags: number; anim: number; name: string;
   itemId: number; itemCount: number;
+  /** Mão secundária de um jogador; 0 = vazia. */
+  offhandId: number;
 }
 
 export interface InitInfo {
@@ -40,17 +42,27 @@ export interface NetEvents {
   onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void;
   onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void;
   onContainerUpdate(slots: Stack[]): void;
-  onChat(text: string): void;
+  onContainerClose(): void;
+  onWindowAck(seq: number): void;
+  onHeldSlot(slot: number): void;
+  /** `from` vem nas falas de jogador; `text` as repete formatadas. */
+  /** `notice`: aviso passageiro, fora do chat. */
+  onChat(text: string, from?: { name: string; text: string }, notice?: boolean): void;
   onWorldState(time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void;
   onSound(name: string, x: number, y: number, z: number, vol: number): void;
   onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void;
   onDigProgress(x: number, y: number, z: number, stage: number): void;
-  onDamage(amt: number, cause: string): void;
+  /** O servidor desistiu da mineração deste jogador. */
+  onDigAbort(x: number, y: number, z: number): void;
+  /** `direction`: ângulo do mundo até o agressor, em radianos (0 = -Z), ou null sem agressor. */
+  onDamage(amt: number, cause: string, direction: number | null): void;
   onDeath(cause: string): void;
   onRespawn(x: number, y: number, z: number): void;
   onPlayerList(players: { id: number; name: string; gamemode: number; ping: number; op: boolean }[]): void;
   onKick(reason: string): void;
   onEffect(effect: number, entityId: number): void;
+  /** Outro jogador trocou o item da mão; 0 = vazia. */
+  onHeldItem(entityId: number, itemId: number, offhandId: number): void;
   onFurnace(burnTicks: number, cookTicks: number, burnTotal: number): void;
   onXp(xp: number, level: number): void;
   onConnectFail(msg: string): void;
@@ -104,9 +116,9 @@ export class NetClient {
     const socket = this.ws;
     let lastMessage = performance.now();
     const finish = (reason?: string) => {
+      window.clearInterval(watchdog);
       if (this.ws !== socket) return;
       this.ws = null;
-      window.clearInterval(watchdog);
       const joined = this.connected;
       this.connected = false;
       if (socket.readyState < WebSocket.CLOSING) socket.close();
@@ -140,6 +152,14 @@ export class NetClient {
     };
   }
 
+  /** Desiste da conexão sem avisar os eventos. */
+  cancel(): void {
+    const socket = this.ws;
+    this.ws = null;
+    this.connected = false;
+    socket?.close();
+  }
+
   send(b: Uint8Array): void { if (this.ws && this.ws.readyState === 1) this.ws.send(b); }
 
   // ---- C2S helpers --------------------------------------------------------
@@ -155,14 +175,17 @@ export class NetClient {
   placeBlock(x: number, y: number, z: number, face: number): void { const w = new Writer(); w.u8(C2S.PLACE_BLOCK).i32(x).i16(y).i32(z).u8(face); this.send(w.out()); }
   useItem(x: number, y: number, z: number, face: number): void { const w = new Writer(); w.u8(C2S.USE_ITEM).i32(x).i16(y).i32(z).u8(face); this.send(w.out()); }
   useBlock(x: number, y: number, z: number): void { const w = new Writer(); w.u8(C2S.USE_BLOCK).i32(x).i16(y).i32(z); this.send(w.out()); }
-  invClick(region: number, slot: number, button: number): void { const w = new Writer(); w.u8(C2S.INV_CLICK).u8(region).u8(slot).u8(button); this.send(w.out()); }
+  windowAction(seq: number, action: WindowAction): void { const w = new Writer(); w.u8(C2S.WINDOW_ACTION); msgWindowAction(w, seq, action); this.send(w.out()); }
+  swapHands(): void { const w = new Writer(); w.u8(C2S.SWAP_HANDS); this.send(w.out()); }
   invClose(): void { const w = new Writer(); w.u8(C2S.INV_CLOSE); this.send(w.out()); }
   dropItem(count: number): void { const w = new Writer(); w.u8(C2S.DROP_ITEM).u8(count); this.send(w.out()); }
+  /** Avisa que o braço golpeou, para os outros verem. */
+  swing(): void { const w = new Writer(); w.u8(C2S.SWING); this.send(w.out()); }
+  useStop(): void { const w = new Writer(); w.u8(C2S.USE_STOP); this.send(w.out()); }
   attack(id: number): void { const w = new Writer(); w.u8(C2S.ATTACK).u32(id); this.send(w.out()); }
   interactEntity(id: number): void { const w = new Writer(); w.u8(C2S.INTERACT_ENTITY).u32(id); this.send(w.out()); }
   respawn(): void { const w = new Writer(); w.u8(C2S.RESPAWN); this.send(w.out()); }
-  setSettings(viewDist: number): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist); this.send(w.out()); }
-  craftRecipe(id: number): void { const w = new Writer(); w.u8(C2S.CRAFT_RECIPE).u16(id); this.send(w.out()); }
+  setSettings(viewDist: number, touch: boolean): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist).u8(touch ? 1 : 0); this.send(w.out()); }
   pickBlock(id: number): void { const w = new Writer(); w.u8(C2S.PICK_BLOCK).u16(id); this.send(w.out()); }
   flightToggle(): void { const w = new Writer(); w.u8(C2S.FLIGHT_TOGGLE); this.send(w.out()); }
 
@@ -199,7 +222,7 @@ export class NetClient {
         this.ev.onEntitySpawn({
           id: r.u32(), kind: r.u8(), x: r.f32(), y: r.f32(), z: r.f32(),
           yaw: r.f32(), pitch: r.f32(), headYaw: 0, flags: 0, anim: 0,
-          name: r.str(), itemId: r.u16(), itemCount: r.u8(),
+          name: r.str(), itemId: r.u16(), itemCount: r.u8(), offhandId: r.remaining >= 2 ? r.u16() : 0,
         });
         break;
       }
@@ -255,8 +278,14 @@ export class NetClient {
         this.ev.onContainerUpdate(slots);
         break;
       }
-      case S2C.CONTAINER_CLOSE: r.u8(); break;
-      case S2C.CHAT: this.ev.onChat(r.str()); break;
+      case S2C.CONTAINER_CLOSE: r.u8(); this.ev.onContainerClose(); break;
+      case S2C.WINDOW_ACK: this.ev.onWindowAck(r.u16()); break;
+      case S2C.CHAT: {
+        const text = r.str();
+        const from = r.remaining ? { name: r.str(), text: r.str() } : undefined;
+        this.ev.onChat(text, from?.name ? from : undefined, from?.name === '');
+        break;
+      }
       case S2C.WORLD_STATE: {
         this.ev.onWorldState(r.u32(), r.u8(), r.f32(), r.f32(), r.f32(), r.bool());
         break;
@@ -264,7 +293,13 @@ export class NetClient {
       case S2C.SOUND: this.ev.onSound(r.str(), r.f32(), r.f32(), r.f32(), r.f32()); break;
       case S2C.PARTICLES: this.ev.onParticles(r.str(), r.f32(), r.f32(), r.f32(), r.u8(), r.u16()); break;
       case S2C.DIG_PROGRESS: this.ev.onDigProgress(r.i32(), r.i16(), r.i32(), r.u8()); break;
-      case S2C.DAMAGE: { const amt = r.f32(); this.ev.onDamage(amt, r.str()); break; }
+      case S2C.DIG_ABORT: this.ev.onDigAbort(r.i32(), r.i16(), r.i32()); break;
+      case S2C.DAMAGE: {
+        const amt = r.f32(), cause = r.str(), direction = r.remaining >= 4 ? r.f32() : NaN;
+        this.ev.onDamage(amt, cause, Number.isNaN(direction) ? null : direction);
+        break;
+      }
+      case S2C.HELD_ITEM: this.ev.onHeldItem(r.u32(), r.u16(), r.remaining >= 2 ? r.u16() : 0); break;
       case S2C.DEATH: this.ev.onDeath(r.str()); break;
       case S2C.RESPAWN_OK: this.ev.onRespawn(r.f32(), r.f32(), r.f32()); break;
       case S2C.PLAYER_LIST: {
@@ -283,7 +318,7 @@ export class NetClient {
       case S2C.MAP_DATA: { const cx = r.i32(), cz = r.i32(); r.bytes(256); void cx; void cz; break; }
       case S2C.SLEEP: r.u8(); break;
       case S2C.SET_GAMEMODE: r.u8(); break;
-      case S2C.HELD_SLOT: r.u8(); break;
+      case S2C.HELD_SLOT: this.ev.onHeldSlot(r.u8()); break;
     }
   }
 }

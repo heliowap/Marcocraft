@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { B, CHUNK_X, CHUNK_Y } from '@blocaria/shared';
+import { B, CHUNK_X, CHUNK_Y } from '@marcocraft/shared';
 import { runMesh, type Job } from '../packages/client/src/meshworker';
 
 const width = CHUNK_X + 2;

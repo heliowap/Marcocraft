@@ -1,4 +1,4 @@
-// Receitas de crafting do Blocária — com forma (shaped) e sem forma (shapeless).
+// Receitas de crafting do Marcocraft — com forma (shaped) e sem forma (shapeless).
 // Grade 2x2 (inventário) ou 3x3 (mesa de trabalho). 0 = slot vazio.
 
 import { B } from './blocks.js';
@@ -205,19 +205,22 @@ export function findRecipe(grid: number[], gw: number, gh: number): Recipe | nul
 }
 
 // ---- fornalha ------------------------------------------------------------
-export interface SmeltRule { in: number; out: number; xp: number; time: number }
+/** Ticks para fundir um item (minecraft.wiki/w/Furnace, cooking_time_spent). */
+export const SMELT_TICKS = 200;
+/** `xp` por unidade, conforme minecraft.wiki/w/Smelting#Recipes; pode ser fração. */
+export interface SmeltRule { in: number; out: number; xp: number }
 export const SMELT: SmeltRule[] = [
-  { in: B.ORE_IRON, out: ITEM.FERRO, xp: 1, time: 160 },
-  { in: ITEM.COBRE_BRUTO, out: ITEM.COBRE, xp: 1, time: 160 },
-  { in: B.ORE_GOLD, out: ITEM.OURO, xp: 2, time: 160 },
-  { in: B.COBBLE, out: B.STONE, xp: 0, time: 160 },
-  { in: B.SAND, out: B.GLASS, xp: 0, time: 160 },
-  { in: 1400, out: 1401, xp: 1, time: 160 },       // carne crua -> assada
-  { in: 1407, out: 1408, xp: 1, time: 160 },       // peixe cru -> assado
-  { in: B.CLAY, out: B.STONE_BRICKS, xp: 0, time: 160 },
-  { in: B.LOG_TRAU, out: ITEM.CARVAO, xp: 0, time: 160 },
-  { in: B.LOG_PINHO, out: ITEM.CARVAO, xp: 0, time: 160 },
-  { in: B.LOG_SALIX, out: ITEM.CARVAO, xp: 0, time: 160 },
+  { in: B.ORE_IRON, out: ITEM.FERRO, xp: 0.7 },
+  { in: ITEM.COBRE_BRUTO, out: ITEM.COBRE, xp: 0.7 },
+  { in: B.ORE_GOLD, out: ITEM.OURO, xp: 1 },
+  { in: B.COBBLE, out: B.STONE, xp: 0.1 },
+  { in: B.SAND, out: B.GLASS, xp: 0.1 },
+  { in: 1400, out: 1401, xp: 0.35 },       // carne crua -> assada
+  { in: 1407, out: 1408, xp: 0.35 },       // peixe cru -> assado
+  { in: B.CLAY, out: B.STONE_BRICKS, xp: 0.35 }, // como argila -> terracota
+  { in: B.LOG_TRAU, out: ITEM.CARVAO, xp: 0.15 },
+  { in: B.LOG_PINHO, out: ITEM.CARVAO, xp: 0.15 },
+  { in: B.LOG_SALIX, out: ITEM.CARVAO, xp: 0.15 },
 ];
 export function smeltResult(id: number): SmeltRule | null {
   return SMELT.find(r => r.in === id) ?? null;

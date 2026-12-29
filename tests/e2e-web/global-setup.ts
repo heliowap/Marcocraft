@@ -5,9 +5,8 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import net from 'node:net';
+import { GAME_PORT, WEB_PORT, WEB_URL } from './ports.js';
 
-export const GAME_PORT = 25566;
-export const VITE_PORT = 3100;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const ART = join(ROOT, 'tests/e2e-web/.artifacts');
 
@@ -38,7 +37,7 @@ function waitHttp(url: string, ms = 30_000): Promise<void> {
 export default async function globalSetup() {
   mkdirSync(ART, { recursive: true });
   const procs: ChildProcess[] = [];
-  const worldCwd = mkdtempSync(join(tmpdir(), 'blocaria-e2e-'));
+  const worldCwd = mkdtempSync(join(tmpdir(), 'marcocraft-e2e-'));
   const cleanup = async () => {
     await Promise.all(procs.map(p => new Promise<void>(resolve => {
       if (!p.pid || p.exitCode !== null || p.signalCode !== null) return resolve();
@@ -57,21 +56,21 @@ export default async function globalSetup() {
     const serverLog = createWriteStream(join(ART, 'server.log'));
     const server = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), join(ROOT, 'packages/server/src/index.ts')], {
       cwd: worldCwd,
-      env: { ...process.env, BLOCARIA_PERF: '1' },
+      env: { ...process.env, MARCOCRAFT_PERF: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     server.stdout.pipe(serverLog); server.stderr.pipe(serverLog);
     procs.push(server);
 
     const viteLog = createWriteStream(join(ART, 'vite.log'));
-    const vite = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(VITE_PORT), '--strictPort'], {
+    const vite = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(WEB_PORT), '--strictPort'], {
       cwd: join(ROOT, 'packages/client'),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     vite.stdout.pipe(viteLog); vite.stderr.pipe(viteLog);
     procs.push(vite);
 
-    await Promise.all([waitTcp(GAME_PORT), waitHttp(`http://localhost:${VITE_PORT}/`)]);
+    await Promise.all([waitTcp(GAME_PORT), waitHttp(WEB_URL)]);
     return cleanup;
   } catch (e) {
     await cleanup();

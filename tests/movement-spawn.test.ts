@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, TerrainGen, blockIndex, isCollidable, isFluid, moveRelative } from '@blocaria/shared';
+import { B, TerrainGen, blockIndex, isCollidable, isFluid, moveRelative } from '@marcocraft/shared';
 import { GameServer, findInitialSpawn } from '../packages/server/src/server';
 import { EntityManager } from '../packages/server/src/entities';
 import { GM, KEY, newPlayer } from '../packages/server/src/player';

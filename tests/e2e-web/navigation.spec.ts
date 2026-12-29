@@ -1,9 +1,9 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { GAME_SERVER, join } from './helpers.js';
 import { Reader, S2C } from '../../packages/shared/src/protocol.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
-const gameServer = 'localhost:25566';
 const modes = ['sobrevivencia', 'criativo', 'espectador'];
 const radiansPerPixel = 0.0022 * 2.6;
 
@@ -11,7 +11,7 @@ type Point = { x: number; y: number };
 type Position = { x: number; y: number; z: number };
 type Motion = Position & { vx: number; vz: number };
 type GameWindow = Window & {
-  __blocaria: {
+  __marcocraft: {
     player: { gamemode: number; yaw: number; body: { flying: boolean } };
     net: { sendChat(command: string): void };
   };
@@ -20,7 +20,7 @@ type GameWindow = Window & {
 function watchServerMovement(page: Page): () => Motion | undefined {
   let current: Motion | undefined;
   page.on('websocket', socket => {
-    if (new URL(socket.url()).host !== gameServer) return;
+    if (new URL(socket.url()).host !== GAME_SERVER) return;
     socket.on('framereceived', ({ payload }) => {
       if (typeof payload === 'string' || payload[0] !== S2C.PLAYER_STATE) return;
       const packet = new Reader(payload);
@@ -58,23 +58,20 @@ function distance(a: Position | undefined, b: Position): number {
 test('joystick para frente segue leste, norte e oeste após girar por toque', async ({ page }) => {
   test.setTimeout(20_000);
   const serverMovement = watchServerMovement(page);
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill(gameServer);
-  await page.getByRole('button', { name: 'Entrar no jogo' }).tap();
+  await join(page, { viewDistance: 3, touch: true });
   const joystick = page.locator('#touch-stick');
   await expect(joystick).toBeVisible();
   await expect.poll(() => serverMovement()).toBeDefined();
 
   const originalPosition = serverMovement()!;
   const readMode = () => page.evaluate(() => {
-    const { player } = (window as GameWindow).__blocaria;
+    const { player } = (window as GameWindow).__marcocraft;
     return { mode: player.gamemode, flying: player.body.flying };
   });
-  const readYaw = () => page.evaluate(() => (window as GameWindow).__blocaria.player.yaw);
+  const readYaw = () => page.evaluate(() => (window as GameWindow).__marcocraft.player.yaw);
   const { mode: originalMode } = await readMode();
   const originalYaw = await readYaw();
-  const command = (text: string) => page.evaluate(value => (window as GameWindow).__blocaria.net.sendChat(value), text);
+  const command = (text: string) => page.evaluate(value => (window as GameWindow).__marcocraft.net.sendChat(value), text);
   const cdp = await page.context().newCDPSession(page);
 
   try {
@@ -128,7 +125,7 @@ test('joystick para frente segue leste, norte e oeste após girar por toque', as
       await command(`/gamemode ${modes[originalMode]}`);
       await expect.poll(async () => (await readMode()).mode).toBe(originalMode);
       await expect.poll(() => distance(serverMovement(), originalPosition)).toBeLessThan(1);
-      await page.evaluate(yaw => { (window as GameWindow).__blocaria.player.yaw = yaw; }, originalYaw);
+      await page.evaluate(yaw => { (window as GameWindow).__marcocraft.player.yaw = yaw; }, originalYaw);
     } finally {
       await cdp.detach();
     }

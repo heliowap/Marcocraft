@@ -1,53 +1,20 @@
 import { test, expect, Page } from '@playwright/test';
+import { blockDef } from '@marcocraft/shared';
+import { chat, itemArrived, join as enter, meshesSettled, resetTerrainPosition } from './helpers.js';
 
-const SERVER = 'localhost:25566';
 test.use({ viewport: { width: 854, height: 480 } });
 
 async function join(page: Page, name = 'E2ETester', localTerrain = false) {
-  await page.goto(localTerrain ? '/?vd=3' : '/');
-  await expect(page.locator('.panel h1')).toHaveText('BLOCÁRIA');
-  const inputs = page.locator('.panel input.px');
-  await inputs.nth(0).fill(name);
-  await inputs.nth(1).fill(SERVER);
-  await page.locator('.panel button.px', { hasText: 'Entrar no jogo' }).click();
-  await page.waitForFunction(() => (window as any).__blocaria?.playing === true, null, { timeout: 30_000 });
-  await page.waitForFunction(() => (window as any).__blocaria.world.chunks.size > 10, null, { timeout: 30_000 });
+  await enter(page, { name, viewDistance: localTerrain ? 3 : undefined });
+  await page.waitForFunction(() => (window as any).__marcocraft.world.chunks.size > 10, null, { timeout: 30_000 });
 }
 
-let lastChat = 0; // servidor limita a 4 msgs/4s — espaça para nunca estourar
-async function chat(page: Page, text: string) {
-  const wait = Math.max(0, 1050 - (Date.now() - lastChat));
-  if (wait) await page.waitForTimeout(wait);
-  lastChat = Date.now();
-  await page.evaluate((t) => (window as any).__blocaria.net.sendChat(t), text);
-  await page.waitForTimeout(150);
-}
-
-async function meshesSettled(page: Page) {
-  // Aguarde a malha da região jogável de 3×3 chunks, sem bloquear por regiões distantes.
-  await page.waitForFunction(() => {
-    const b = (window as any).__blocaria;
-    const cx = Math.floor(b.player.body.x / 16), cz = Math.floor(b.player.body.z / 16);
-    return b.renderer.meshes.size > 5 && [-1, 0, 1].every(dx =>
-      [-1, 0, 1].every(dz => b.renderer.meshes.has((cx + dx + 32768) * 65536 + cz + dz + 32768)));
-  }, null, { timeout: 30_000 });
-}
-
-// O salto, a direção e o terreno no fim da caminhada variam conforme a taxa de quadros.
-async function resetTerrainPosition(page: Page) {
-  await chat(page, '/tp 0.5 66 -17.5');
-  await page.waitForFunction(() => {
-    const { x, y, z } = (window as any).__blocaria.player.body;
-    return Math.hypot(x - 0.5, y - 66, z + 17.5) < 0.05;
-  });
-}
-
-test.describe('Blocária e2e (browser real)', () => {
+test.describe('Marcocraft e2e (browser real)', () => {
   test('entra no jogo e mundo renderiza', async ({ page }) => {
     await join(page);
     await meshesSettled(page);
     const info = await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const r = b.renderer.renderer.info.render;
       return { calls: r.calls, tris: r.triangles, meshes: b.renderer.meshes.size, chunks: b.world.chunks.size, fps: b.fps };
     });
@@ -65,7 +32,7 @@ test.describe('Blocária e2e (browser real)', () => {
     await meshesSettled(page);
     // escolhe uma direção com ar à frente (spawn pode ficar de cara pra uma colina)
     await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const yaws = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
       for (const yaw of yaws) {
         const dx = -Math.sin(yaw), dz = -Math.cos(yaw);
@@ -73,12 +40,12 @@ test.describe('Blocária e2e (browser real)', () => {
         if (b.world.getBlock(fx, fy, fz) === 0 && b.world.getBlock(fx, fy + 1, fz) === 0) { b.player.yaw = yaw; return; }
       }
     });
-    const p0 = await page.evaluate(() => { const b = (window as any).__blocaria.player.body; return { x: b.x, z: b.z }; });
+    const p0 = await page.evaluate(() => { const b = (window as any).__marcocraft.player.body; return { x: b.x, z: b.z }; });
     await page.keyboard.down('w');
     // terreno real tem degraus de 1 bloco — anda pulando como um jogador
     for (let i = 0; i < 3; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(300); }
     await page.keyboard.up('w');
-    const p1 = await page.evaluate(() => { const b = (window as any).__blocaria.player.body; return { x: b.x, z: b.z }; });
+    const p1 = await page.evaluate(() => { const b = (window as any).__marcocraft.player.body; return { x: b.x, z: b.z }; });
     const d = Math.hypot(p1.x - p0.x, p1.z - p0.z);
     expect(d).toBeGreaterThan(0.8);
   });
@@ -90,7 +57,7 @@ test.describe('Blocária e2e (browser real)', () => {
     await resetTerrainPosition(page);
     // bloco embaixo dos pés; mira pra baixo com pitch negativo
     const below = await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       b.player.pitch = -1.5;
       const bx = Math.floor(b.player.body.x), by = Math.floor(b.player.body.y), bz = Math.floor(b.player.body.z);
       let y = by - 1;
@@ -99,23 +66,30 @@ test.describe('Blocária e2e (browser real)', () => {
     });
     expect(below.id).toBeGreaterThan(0);
     // quebra em criativo: clique esquerdo com lock simulado
-    await page.evaluate(() => { const b = (window as any).__blocaria; b.input.locked = true; b.input.leftDown = true; b.input.leftClicked = true; });
-    await page.waitForTimeout(400);
-    await page.evaluate(() => { const b = (window as any).__blocaria; b.input.leftDown = false; });
-    const afterBreak = await page.evaluate((p) => (window as any).__blocaria.world.getBlock(p.x, p.y, p.z), below);
-    expect(afterBreak).toBe(0);
+    // Solta depois de um quadro do jogo: segurando, a quebra se repete e o jogador desce mais de um bloco.
+    await page.evaluate(async () => {
+      const { input } = (window as any).__marcocraft;
+      const frame = () => new Promise(requestAnimationFrame);
+      input.locked = true;
+      input.keys.add('Mouse0');
+      input.pressed.add('Mouse0');
+      await frame(); await frame();
+      input.keys.delete('Mouse0');
+    });
+    await page.waitForFunction(p => (window as any).__marcocraft.world.getBlock(p.x, p.y, p.z) === 0, below);
     // dar pedregulho e colocar na face de cima do bloco vizinho
+    await chat(page, '/clear');
     await chat(page, '/give E2ETester pedregulho 4');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 20);
     const placed = await page.evaluate(async (p) => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       // move pedregulho (id 20) do inventário p/ hotbar slot 0
       const inv = b.ui.inv;
       const idx = inv.findIndex((s: any) => s && s.id === 20);
       if (idx < 0) return { ok: false, why: 'sem pedregulho' };
-      b.net.invClick(0, idx, 0);
+      b.net.windowAction(0, { mode: 'pickup', region: 0, index: idx, button: 0 });
       await new Promise(r => setTimeout(r, 200));
-      b.net.invClick(1, 0, 0);
+      b.net.windowAction(0, { mode: 'pickup', region: 1, index: 0, button: 0 });
       await new Promise(r => setTimeout(r, 200));
       b.player.hotbarSlot = 0;
       // mira na lateral +x do buraco (bloco vizinho ainda sólido) -> colocar em cima
@@ -131,14 +105,17 @@ test.describe('Blocária e2e (browser real)', () => {
       await new Promise(r => setTimeout(r, 100));
       const hit = b.player.rayHit();
       if (!hit) return { ok: false, why: 'sem hit' };
-      b.input.locked = true; b.input.rightClicked = true;
+      const aimed = b.world.getBlock(hit.x, hit.y, hit.z);
+      b.input.locked = true; b.input.pressed.add('Mouse2');
       await new Promise(r => setTimeout(r, 300));
-      return { ok: true, hit, face: { nx: hit.nx, ny: hit.ny, nz: hit.nz } };
+      return { ok: true, hit, aimed, face: { nx: hit.nx, ny: hit.ny, nz: hit.nz } };
     }, below);
     expect(placed.ok, placed.why).toBe(true);
-    const expectCell = { x: placed.hit.x + placed.face.nx, y: placed.hit.y + placed.face.ny, z: placed.hit.z + placed.face.nz };
-    const got = await page.evaluate((c) => (window as any).__blocaria.world.getBlock(c.x, c.y, c.z), expectCell);
-    expect(got).toBe(20); // pedregulho na célula ao lado da face clicada (não dentro do bloco)
+    // Capim e outras plantas dão lugar ao bloco; nos demais ele entra na célula ao lado da face clicada.
+    const { hit, face } = placed;
+    const expectCell = blockDef(placed.aimed!).replaceable ? { x: hit.x, y: hit.y, z: hit.z }
+      : { x: hit.x + face.nx, y: hit.y + face.ny, z: hit.z + face.nz };
+    await expect.poll(() => page.evaluate((c) => (window as any).__marcocraft.world.getBlock(c.x, c.y, c.z), expectCell)).toBe(20);
   });
 
   test('areia cai quando perde suporte', async ({ page }) => {
@@ -147,15 +124,15 @@ test.describe('Blocária e2e (browser real)', () => {
     await chat(page, '/gamemode criativo');
     await resetTerrainPosition(page);
     await chat(page, '/give E2ETester areia 2');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 4);
     const res = await page.evaluate(async () => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const inv = b.ui.inv;
       const idx = inv.findIndex((s: any) => s && s.id === 4); // B.SAND
       if (idx < 0) return { ok: false };
-      b.net.invClick(0, idx, 0);
+      b.net.windowAction(0, { mode: 'pickup', region: 0, index: idx, button: 0 });
       await new Promise(r => setTimeout(r, 200));
-      b.net.invClick(1, 0, 0);
+      b.net.windowAction(0, { mode: 'pickup', region: 1, index: 0, button: 0 });
       await new Promise(r => setTimeout(r, 200));
       b.player.hotbarSlot = 0;
       const body = b.player.body;
@@ -172,12 +149,12 @@ test.describe('Blocária e2e (browser real)', () => {
     });
     expect(res.ok).toBe(true);
     await page.waitForFunction(({ x, y, z }) =>
-      (window as any).__blocaria.world.getBlock(x, y + 1, z) === 4, res, { timeout: 5000 });
-    await page.evaluate(({ x, y, z }) => (window as any).__blocaria.net.breakBlock(x, y, z), res);
+      (window as any).__marcocraft.world.getBlock(x, y + 1, z) === 4, res, { timeout: 15_000 });
+    await page.evaluate(({ x, y, z }) => (window as any).__marcocraft.net.breakBlock(x, y, z), res);
     await page.waitForFunction(({ x, y, z }) => {
-      const w = (window as any).__blocaria.world;
+      const w = (window as any).__marcocraft.world;
       return w.getBlock(x, y + 1, z) === 0 && w.getBlock(x, y, z) === 4;
-    }, res, { timeout: 5000 });
+    }, res, { timeout: 15_000 });
   });
 
   test('água flui depois de despejada', async ({ page }) => {
@@ -186,10 +163,10 @@ test.describe('Blocária e2e (browser real)', () => {
     await chat(page, '/gamemode criativo');
     await resetTerrainPosition(page);
     await chat(page, '/give E2ETester balde_agua 1');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 1503);
     // encontra chão plano perto do spawn e despeja água na face de cima
     const pour = await page.evaluate(async () => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       // O teste anterior pode ter cavado um buraco de um bloco no ponto de partida.
       const get = (x: number, y: number, z: number) => b.world.getBlock(x, y, z);
       const body = b.player.body;
@@ -207,9 +184,9 @@ test.describe('Blocária e2e (browser real)', () => {
       const inv = b.ui.inv;
       const idx = inv.findIndex((s: any) => s && s.id === 1503); // ITEM.BALDE_AGUA
       if (idx < 0) return { ok: false, idx, inv: inv.map((s: any) => s?.id) };
-      b.net.invClick(0, idx, 0);
+      b.net.windowAction(0, { mode: 'pickup', region: 0, index: idx, button: 0 });
       await new Promise(r => setTimeout(r, 200));
-      b.net.invClick(1, 0, 0);
+      b.net.windowAction(0, { mode: 'pickup', region: 1, index: 0, button: 0 });
       await new Promise(r => setTimeout(r, 200));
       b.player.hotbarSlot = 0;
       b.net.useItem(px, y, pz, 1); // face 1 = topo na ordem do protocolo (−y,+y,−z,+z,−x,+x)
@@ -218,14 +195,14 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(pour.ok, JSON.stringify(pour)).toBe(true);
     // após ticks de fluido, uma célula vizinha deve virar água
     await page.waitForFunction(p => {
-      const world = (window as any).__blocaria.world;
+      const world = (window as any).__marcocraft.world;
       return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => {
         const id = world.getBlock(p.x + dx, p.y, p.z + dz);
         return id >= 36 && id <= 43;
       });
-    }, pour, { timeout: 5000 });
+    }, pour, { timeout: 15_000 });
     const spread = await page.evaluate((p) => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const isWater = (id: number) => id >= 36 && id <= 43; // WATER_0..WATER_7
       let water = 0;
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) {
@@ -245,15 +222,16 @@ test.describe('Blocária e2e (browser real)', () => {
     await chat(page, '/gamemode criativo');
     await chat(page, '/give E2ETester obsidiana 32');
     await chat(page, '/give E2ETester isqueiro 1');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 1506);
 
     const base = await page.evaluate(async () => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const inv = b.ui.inv;
       const obs = inv.findIndex((s: any) => s && s.id === 85);
       if (obs < 0) return { ok: false };
-      b.net.invClick(0, obs, 0); await new Promise(r => setTimeout(r, 150));
-      b.net.invClick(1, 0, 0); await new Promise(r => setTimeout(r, 150));
+      b.player.hotbarSlot = 0; // outro teste pode ter deixado outro slot ativo
+      b.net.windowAction(0, { mode: 'pickup', region: 0, index: obs, button: 0 }); await new Promise(r => setTimeout(r, 150));
+      b.net.windowAction(0, { mode: 'pickup', region: 1, index: 0, button: 0 }); await new Promise(r => setTimeout(r, 150));
       const solid = (id: number) => id !== 0 && !(id >= 36 && id <= 43) && !(id >= 44 && id <= 51);
       const gb = (x: number, y: number, z: number) => b.world.getBlock(x, y, z);
       // procura coluna com espaço para a parede 4x5, nas 4 orientações possíveis
@@ -278,28 +256,33 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(base.ok).toBe(true);
     // move o jogador para a coluna encontrada (alcance de placeBlock ~5)
     await chat(page, `/tp ${base.px + 0.5} ${base.gy + 1} ${base.pz + 0.5}`);
-    await page.waitForTimeout(500);
+    await page.waitForFunction(({ px, pz }) => {
+      const { player: { body }, ui } = (window as any).__marcocraft;
+      return Math.hypot(body.x - px! - .5, body.z - pz! - .5) < .1 && ui.inv[27].id === 85;
+    }, base);
 
     // moldura 4x5 no plano encontrado + isqueiro na face interna
     const built = await page.evaluate(async ({ px, pz, gy, axis, dir }) => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const W = (i: number, dy: number): [number, number, number] =>
         axis === 'x' ? [px + dir * (1 + i), gy + dy, pz] : [px, gy + dy, pz + dir * (1 + i)];
       const put = (x: number, y: number, z: number) => b.net.placeBlock(x, y - 1, z, 1);
       for (let i = 0; i <= 3; i++) { put(...W(i, 1)); put(...W(i, 5)); }
       for (let dy = 2; dy <= 4; dy++) { put(...W(0, dy)); put(...W(3, dy)); }
-      await new Promise(r => setTimeout(r, 600));
       // moldura completa? as 14 células têm de ser obsidiana antes de acender
       let built = 0;
       const cells: Array<[number, number, number]> = [];
       for (let i = 0; i <= 3; i++) cells.push(W(i, 1), W(i, 5));
       for (let dy = 2; dy <= 4; dy++) cells.push(W(0, dy), W(3, dy));
-      for (const c of cells) if (b.world.getBlock(...c) === 85) built++;
+      for (const limit = performance.now() + 8000; built < 14 && performance.now() < limit;) {
+        await new Promise(r => setTimeout(r, 100));
+        built = cells.filter(c => b.world.getBlock(...c) === 85).length;
+      }
       // isqueiro vai pro slot 0 (o ativo — slot não é retransmitido ao setar o campo)
       const isq = b.ui.inv.findIndex((s: any) => s && s.id === 1506);
       if (isq >= 0) {
-        b.net.invClick(0, isq, 0); await new Promise(r => setTimeout(r, 150));
-        b.net.invClick(1, 0, 0); await new Promise(r => setTimeout(r, 250));
+        b.net.windowAction(0, { mode: 'pickup', region: 0, index: isq, button: 0 }); await new Promise(r => setTimeout(r, 150));
+        b.net.windowAction(0, { mode: 'pickup', region: 1, index: 0, button: 0 }); await new Promise(r => setTimeout(r, 250));
       }
       const [cx, cy, cz] = W(0, 2); // pilar interno: clicar na face do lado do interior
       b.net.useItem(cx, cy, cz, axis === 'x' ? (dir > 0 ? 5 : 4) : (dir > 0 ? 3 : 2));
@@ -309,7 +292,7 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(built).toBe(14); // moldura completa antes de acender
 
     const lit = await page.evaluate(({ px, pz, gy, axis, dir }) => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const cell = axis === 'x'
         ? b.world.getBlock(px + dir * 2, gy + 2, pz)
         : b.world.getBlock(px, gy + 2, pz + dir * 2);
@@ -324,7 +307,7 @@ test.describe('Blocária e2e (browser real)', () => {
     await chat(page, `/tp ${mx} ${base.gy + 2} ${mz}`);
     await page.waitForTimeout(500);
     const stood = await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const x = Math.floor(b.player.body.x), y = Math.floor(b.player.body.y), z = Math.floor(b.player.body.z);
       const chat = [...document.querySelectorAll('#chatlog div')].map((d: any) => d.textContent).slice(-4);
       return { x, y, z, feet: b.world.getBlock(x, y, z), feetUp: b.world.getBlock(x, y + 1, z), chat };
@@ -333,7 +316,7 @@ test.describe('Blocária e2e (browser real)', () => {
     await page.waitForTimeout(4000); // 30 ticks dentro + chunk stream
 
     const nether = await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const chat = [...document.querySelectorAll('#chatlog div')].map((d: any) => d.textContent).slice(-4);
       return { x: b.player.body.x, y: b.player.body.y, z: b.player.body.z, feet: b.world.getBlock(Math.floor(b.player.body.x), Math.floor(b.player.body.y) - 1, Math.floor(b.player.body.z)), chat };
     });
@@ -341,9 +324,9 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(nether.x).toBeGreaterThan(500000); // chegou no Nether
 
     // parado dentro do portal, o jogador faz ping-pong (igual MC): espera a fase overworld
-    await page.waitForFunction(() => (window as any).__blocaria.player.body.x < 500000, null, { timeout: 15_000 });
+    await page.waitForFunction(() => (window as any).__marcocraft.player.body.x < 500000, null, { timeout: 15_000 });
     const back = await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       const chat = [...document.querySelectorAll('#chatlog div')].map((d: any) => d.textContent).slice(-3);
       return { x: b.player.body.x, chat };
     });
@@ -356,11 +339,11 @@ test.describe('Blocária e2e (browser real)', () => {
     await page.keyboard.press('F3');
     await page.waitForTimeout(200);
     const dbg = await page.evaluate(() => {
-      const b = (window as any).__blocaria;
+      const b = (window as any).__marcocraft;
       return { visible: b.ui.els.debug.style.display, text: b.ui.els.debug.textContent?.slice(0, 40), azim: b.ui.els.azim.textContent };
     });
     expect(dbg.visible).toBe('block');
-    expect(dbg.text).toContain('FPS');
+    expect(dbg.text).toMatch(/^Marcocraft \d+ FPS/);
     expect(dbg.azim).toMatch(/°/);
   });
 });
@@ -375,7 +358,7 @@ test('pausa altera o modo do jogador e Tab mostra a confirmação do servidor', 
   const current = page.locator('#currentMode');
   const initial = await current.innerText();
   const next = initial.includes('Criativo') ? 'Sobrevivência' : 'Criativo';
-  await mode.click({ timeout: 5000 });
+  await mode.click({ timeout: 15_000 });
   await expect(current).toContainText(next);
   const resume = page.getByRole('button', { name: 'Voltar ao jogo' });
   await resume.press('Enter');

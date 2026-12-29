@@ -1,0 +1,289 @@
+/* Janelas de itens. Medidas em px de GUI: calc(N * var(--g)); posições em --x e --y vêm de containers.ts.
+   Fontes das medidas: docs/paridade.md, seção 3. Cores próprias, sem fonte, salvo indicação. */
+.invscreen {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  gap: calc(2 * var(--g)); overflow: hidden; pointer-events: auto; touch-action: none;
+  background: linear-gradient(rgba(16,16,20,.72), rgba(12,12,16,.82));
+  font: normal calc(8 * var(--g))/calc(8 * var(--g)) Marcocraft, 'Courier New', monospace;
+  color: #404040;
+}
+.invscreen button { font: inherit; }
+.invscreen img, .win-cursor img { image-rendering: pixelated; pointer-events: none; }
+.slot .block-icon, .invscreen .block-icon, .win-cursor .block-icon { image-rendering: auto; }
+.invpanel, .book-page {
+  position: relative; flex: none; border-style: solid; border-width: calc(4 * var(--g));
+  border-image: var(--spr-painel) 4 fill / calc(4 * var(--g)) stretch; image-rendering: pixelated;
+}
+.java .invpanel { width: calc(176 * var(--g)); height: calc(var(--h) * var(--g)); }
+.java .invpanel.creative { width: calc(195 * var(--g)); }
+.java .upper, .java .bag, .java .craft, .java .smelt, .java .win-tabs, .java .finishes { display: contents; }
+/* A moldura é borda: as posições contam a partir do canto de fora do painel. */
+.java .at { position: absolute; left: calc((var(--x) - 4) * var(--g)); top: calc((var(--y) - 4) * var(--g)); }
+.win-label { white-space: nowrap; }
+.java .win-label.centered { left: calc(-4 * var(--g)); width: calc(176 * var(--g)); text-align: center; }
+
+/* ---- slots ---- */
+.grp { display: grid; grid-template-columns: var(--cell); }
+.invscreen { --cell: calc(18 * var(--g)); }
+.grp.nine { grid-template-columns: repeat(9, var(--cell)); }
+.grp.two { grid-template-columns: repeat(2, var(--cell)); }
+.grp.three { grid-template-columns: repeat(3, var(--cell)); }
+.invscreen .slot {
+  position: relative; display: block; width: var(--cell); height: var(--cell); margin: 0; padding: 0; border: 0;
+  background: #8b8b8f; box-shadow: inset var(--g) var(--g) 0 #37373d, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #fff;
+}
+.java .slot.at { position: absolute; }
+.invscreen .slot.big { width: calc(26 * var(--g)); height: calc(26 * var(--g)); }
+.invscreen .slot > img, .win-cursor > img {
+  position: absolute; left: 50%; top: 50%; width: calc(16 * var(--g)); height: calc(16 * var(--g)); margin: 0;
+  transform: translate(-50%, -50%);
+}
+.invscreen .slot > .cnt, .win-cursor > .cnt {
+  position: absolute; right: calc(50% - 9 * var(--g)); bottom: calc(50% - 9 * var(--g)); z-index: 1;
+  font: normal calc(8 * var(--g))/calc(8 * var(--g)) Marcocraft, 'Courier New', monospace;
+  color: #fff; text-shadow: var(--g) var(--g) 0 #3f3f3f; pointer-events: none;
+}
+/* Barra de durabilidade: 13×2 na base do ícone, do verde ao vermelho (minecraft.wiki/w/Durability). */
+.invscreen .slot > .dur, .win-cursor > .dur {
+  position: absolute; left: calc(50% - 6 * var(--g)); top: calc(50% + 5 * var(--g)); bottom: auto;
+  width: calc(13 * var(--g)); height: calc(2 * var(--g)); background: #000; pointer-events: none;
+}
+.invscreen .dur::after, .win-cursor .dur::after {
+  content: ''; display: block; height: 50%; width: calc(100% * var(--left)); background: hsl(var(--hue), 100%, 50%);
+}
+.cell:not([data-item])::before {
+  content: ''; position: absolute; inset: 0; margin: auto; width: calc(16 * var(--g)); height: calc(16 * var(--g));
+  background: var(--empty, none) center/100% 100% no-repeat; image-rendering: pixelated; opacity: .8;
+}
+.cell::after, .recipe::after, .finish::after { content: ''; position: absolute; inset: var(--g); pointer-events: none; }
+.invpanel:focus { outline: none; }
+/* Só para quem chega pelo teclado: com o mouse o foco não passa pelos slots. */
+.invscreen [data-region]:focus { outline: none; }
+.invscreen [data-region]:focus-visible { outline: max(2px, var(--g)) solid #fff; outline-offset: calc(-1 * max(2px, var(--g))); z-index: 1; }
+.invscreen [data-region]:focus-visible::after { background: rgba(255,255,255,.5); }
+.cell.dragged::after { background: rgba(255,255,255,.5); }
+@media (any-hover: hover) { .java .cell:hover::after { background: rgba(255,255,255,.5); } }
+.cell.ghost { background-color: #a87678; }
+.cell.ghost > img { opacity: .45; }
+.cell[data-region="8"] { background-color: #a98084; }
+
+/* ---- Cursor e dica: acima de tudo ---- */
+.win-cursor { position: fixed; left: 0; top: 0; z-index: 98; width: 0; height: 0; pointer-events: none; }
+.win-cursor.finger { margin-top: calc(-14 * var(--g)); }
+.g-tooltip {
+  position: fixed; z-index: 99; pointer-events: none; white-space: nowrap; color: #fff;
+  font: normal calc(8 * var(--g))/calc(8 * var(--g)) Marcocraft, 'Courier New', monospace;
+  text-shadow: var(--g) var(--g) 0 rgba(0,0,0,.75);
+  /* Cores e margem medidas em Tooltip_item_JE.png: docs/paridade.md, I-26. */
+  background: #1b0c1bf2; padding: calc(3 * var(--g)); border: var(--g) solid #2c0863;
+  outline: var(--g) solid #1b0c1bf2;
+}
+.g-tooltip div + div { margin-top: calc(2 * var(--g)); }
+.g-tooltip[hidden] { display: none; }
+.invscreen.java .invcursor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.java .invdetails { position: absolute; bottom: calc(26 * var(--g)); left: 0; right: 0; text-align: center; color: #fff; text-shadow: var(--g) var(--g) 0 #3f3f3f; pointer-events: none; }
+
+/* ---- peças ---- */
+.arrow { width: calc(22 * var(--g)); height: calc(15 * var(--g)); background: var(--spr-seta-fabricacao) 0 0/calc(22 * var(--g)) 100% no-repeat; image-rendering: pixelated; }
+.arrow.short { width: calc(16 * var(--g)); background-position: right; }
+.arrow.cook { width: calc(24 * var(--g)); height: calc(16 * var(--g)); background-size: calc(22 * var(--g)) calc(15 * var(--g)); }
+.arrow.cook > div { width: calc(var(--fill, 0) * var(--g)); height: 100%; background: var(--spr-seta-progresso) 0 0/calc(24 * var(--g)) 100% no-repeat; }
+.flame { position: relative; width: calc(14 * var(--g)); height: calc(14 * var(--g)); background: var(--spr-chama-vazia) 0 0/100% 100%; image-rendering: pixelated; }
+.flame > div { position: absolute; inset: auto 0 0; height: calc(var(--fill, 0) * var(--g)); background: var(--spr-chama) bottom/100% calc(14 * var(--g)) no-repeat; }
+.doll-box { width: calc(var(--w) * var(--g)); height: calc(var(--h) * var(--g)); background: #050507; box-shadow: calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #37373d, var(--g) var(--g) 0 #fff; }
+.doll { display: block; width: 100%; height: 100%; }
+.book-button { width: calc(20 * var(--g)); height: calc(18 * var(--g)); padding: 0; border: 0; background: var(--spr-livro-receitas) 0 0/100% 100%; image-rendering: pixelated; cursor: pointer; }
+.book-button:hover, .book-button:focus-visible { background-image: var(--spr-livro-receitas-foco); outline: none; }
+.win-tab { width: calc(26 * var(--g)); height: calc(32 * var(--g)); padding: 0; border: 0; cursor: pointer; color: #303036; background: var(--spr-aba-criativo-cima-inativa) 0 0/100% 100% no-repeat; image-rendering: pixelated; }
+.win-tab.top[aria-selected="true"] { background-image: var(--spr-aba-criativo-cima-ativa); }
+.win-tab.bottom { background-image: var(--spr-aba-criativo-baixo-inativa); }
+.win-tab.bottom[aria-selected="true"] { background-image: var(--spr-aba-criativo-baixo-ativa); }
+/* A moldura fica num pseudo-elemento: as abas inativas passam por trás dela e a ativa cobre a borda e parece aberta. */
+.java .invpanel { z-index: 0; border-image: none; border-color: transparent; }
+.java .invpanel::before {
+  content: ''; position: absolute; z-index: -1; inset: calc(-4 * var(--g)); border: calc(4 * var(--g)) solid;
+  border-image: var(--spr-painel) 4 fill / calc(4 * var(--g)) stretch; image-rendering: pixelated;
+}
+.java .win-tab { z-index: -2; }
+.java .win-tab[aria-selected="true"] { z-index: -1; }
+.win-tab img { width: calc(16 * var(--g)); height: calc(16 * var(--g)); vertical-align: middle; }
+.java .win-tab.top img { margin-top: calc(-1 * var(--g)); }
+.win-tab:focus-visible, .book-tab:focus-visible { outline: var(--g) solid #fff; outline-offset: calc(-4 * var(--g)); }
+
+/* ---- catálogo e listas roláveis ---- */
+.creative-items { position: relative; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.creative-items::-webkit-scrollbar { display: none; }
+.creative-items > div { position: relative; }
+.creative-items .invrow { position: absolute; left: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 0; width: 100%; height: var(--row); }
+.java .creative.invpanel .creative-items { width: calc(162 * var(--g)); height: calc(90 * var(--g)); }
+.scrollbar { position: relative; width: calc(14 * var(--g)); height: calc(90 * var(--g)); touch-action: none; background: #8b8b8f; box-shadow: inset var(--g) var(--g) 0 #37373d, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #fff; }
+.java .creative .scrollbar { height: calc(112 * var(--g)); }
+.scrollbar > div { position: absolute; left: var(--g); top: calc(var(--g) + var(--at, 0) * (100% - 17 * var(--g))); width: calc(12 * var(--g)); height: calc(15 * var(--g)); background: var(--spr-rolagem) 0 0/100% 100%; image-rendering: pixelated; }
+.scrollbar.off > div { background-image: var(--spr-rolagem-inativa); }
+.invscreen .g-field { font-family: Marcocraft, 'Courier New', monospace; user-select: text; }
+.java .invpanel .g-field { width: calc(89 * var(--g)); height: calc(12 * var(--g)); padding: 0 calc(3 * var(--g)); }
+.invscreen .g-field::-webkit-search-cancel-button { display: none; }
+
+/* ---- livro de receitas ---- */
+.book { position: relative; flex: none; }
+.java .book { margin-left: calc(30 * var(--g)); width: calc(147 * var(--g)); height: calc(166 * var(--g)); }
+.java.with-book .invpanel { margin-right: calc(1 * var(--g)); }
+.java .book-page { width: 100%; height: 100%; }
+.java .book-page::before { content: ''; position: absolute; inset: calc(3 * var(--g)); background: #35353c; box-shadow: inset var(--g) var(--g) 0 #1e1e24, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #fff; }
+.java .book-tabs { position: absolute; left: calc(-29 * var(--g)); top: calc(3 * var(--g)); display: grid; }
+.book-tab { padding: 0; border: 0; cursor: pointer; image-rendering: pixelated; }
+.java .book-tab { width: calc(32 * var(--g)); height: calc(27 * var(--g)); text-align: center; border-style: solid; border-width: calc(3 * var(--g)) 0 calc(3 * var(--g)) calc(3 * var(--g)); border-image: var(--spr-painel) 4 4 4 4 fill / calc(4 * var(--g)) 0 calc(4 * var(--g)) calc(4 * var(--g)) stretch; filter: brightness(.76); }
+.java .book-tab[aria-selected="true"] { filter: none; z-index: 1; }
+.book-tab img { width: calc(16 * var(--g)); height: calc(16 * var(--g)); vertical-align: middle; }
+.java .book .g-field { position: absolute; left: calc(21 * var(--g)); top: calc(9 * var(--g)); width: calc(81 * var(--g)); height: calc(14 * var(--g)); padding: 0 calc(3 * var(--g)); }
+.book-filter { padding: 0; border: 0; cursor: pointer; background: #6d6d75; box-shadow: inset var(--g) var(--g) 0 #c3c3c9, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #3a3a41; }
+.java .book-filter { position: absolute; left: calc(106 * var(--g)); top: calc(8 * var(--g)); width: calc(26 * var(--g)); height: calc(16 * var(--g)); }
+.book-filter img { width: calc(12 * var(--g)); height: calc(12 * var(--g)); vertical-align: middle; }
+.book-filter::before { content: '×'; color: #ff6058; margin-right: calc(2 * var(--g)); vertical-align: middle; }
+.book-filter[aria-pressed="true"]::before { content: '✓'; color: #7dff72; }
+.book-filter:hover { background: #7f88a8; }
+.java .recipes { position: absolute; left: calc(7 * var(--g)); top: calc(27 * var(--g)); width: calc(125 * var(--g)); display: grid; grid-template-columns: repeat(5, 1fr); }
+.recipes, .creative-items > div { color: #d6d6dc; text-align: center; }
+.invscreen .recipe { background: #8b8b8f; cursor: pointer; box-shadow: inset 0 0 0 var(--g) #17171b, inset calc(2 * var(--g)) calc(2 * var(--g)) 0 #fff, inset calc(-2 * var(--g)) calc(-2 * var(--g)) 0 #c6c6cc; }
+.invscreen .recipe.missing { background: #6e6063; box-shadow: inset 0 0 0 var(--g) #17171b, inset calc(2 * var(--g)) calc(2 * var(--g)) 0 #8f2b2b, inset calc(-2 * var(--g)) calc(-2 * var(--g)) 0 #c94b4b; }
+.java .recipe { width: calc(25 * var(--g)); height: calc(25 * var(--g)); }
+.recipe.many::before { content: ''; position: absolute; right: calc(3 * var(--g)); top: calc(3 * var(--g)); width: calc(3 * var(--g)); height: calc(3 * var(--g)); background: #ffe39a; box-shadow: 0 0 0 calc(.5 * var(--g)) #4a3b18; }
+@media (any-hover: hover) { .java .recipe:hover::after, .java .finish:hover::after { background: rgba(255,255,255,.3); } }
+.java .book-pager { position: absolute; left: 0; right: 0; top: calc(132 * var(--g)); height: calc(17 * var(--g)); display: flex; align-items: center; justify-content: center; gap: calc(8 * var(--g)); color: #fff; text-shadow: var(--g) var(--g) 0 #3f3f3f; }
+.book-pager span { min-width: calc(24 * var(--g)); text-align: center; }
+.page-arrow { width: calc(12 * var(--g)); height: calc(17 * var(--g)); padding: 0; border: 0; cursor: pointer; background: #d8d8de; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.page-arrow.prev { transform: scaleX(-1); }
+.page-arrow:hover { background: #fff; }
+.page-arrow[hidden] { display: block; visibility: hidden; }
+.book-closer { display: none; }
+.java.narrow .invpanel { display: none; }
+.java.narrow .book-closer { display: block; position: absolute; right: calc(5 * var(--g)); bottom: calc(4 * var(--g)); }
+.alternatives { position: absolute; z-index: 2; left: calc(2 * var(--g)); right: calc(2 * var(--g)); top: calc(27 * var(--g)); display: flex; flex-wrap: wrap; gap: calc(1 * var(--g)); padding: calc(4 * var(--g)); background: #c6c6c6; box-shadow: 0 0 0 var(--g) #101014, inset var(--g) var(--g) 0 #fff, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #55555b; }
+.alternatives[hidden] { display: none; }
+.invscreen .recipe.pattern { display: grid; grid-template: repeat(3, calc(7 * var(--g))) / repeat(3, calc(7 * var(--g))); place-content: center; }
+.invscreen .recipe.pattern > img { position: static; transform: none; width: calc(7 * var(--g)); height: calc(7 * var(--g)); }
+
+/* ---- Acabamentos: inspirado em Stonecutter_GUI.png, com lista clara em bancada de ardósia ---- */
+.java .finish-material { position: absolute; left: calc(15 * var(--g)); top: calc(28 * var(--g)); width: calc(18 * var(--g)); height: calc(18 * var(--g)); }
+.finish-material { padding: 0; border: 0; cursor: pointer; color: #fff; background: #6d7785; box-shadow: inset var(--g) var(--g) 0 #29303a, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #dfe6ef; }
+.finish-material img { width: calc(16 * var(--g)); height: calc(16 * var(--g)); display: block; margin: auto; }
+.java .finishes .g-field { position: absolute; left: calc(68 * var(--g)); top: 0; width: calc(96 * var(--g)); height: calc(11 * var(--g)); }
+.finishes .creative-items { background: #3b4452; }
+.java .finishes .creative-items { position: absolute; left: calc(48 * var(--g)); top: calc(12 * var(--g)); width: calc(64 * var(--g)); height: calc(54 * var(--g)); outline: var(--g) solid #29303a; }
+.java .finishes .scrollbar { position: absolute; left: calc(114 * var(--g)); top: calc(11 * var(--g)); height: calc(56 * var(--g)); }
+.invscreen .finish { width: 100%; height: 100%; background: #a7b1bf; cursor: pointer; box-shadow: inset 0 0 0 calc(.5 * var(--g)) #29303a, inset var(--g) var(--g) 0 #dfe6ef, inset calc(-1 * var(--g)) calc(-1 * var(--g)) 0 #6d7785; }
+.invscreen .finish.sel { background: #5d7f9f; box-shadow: inset 0 0 0 var(--g) #fff; }
+.java .finish > img { width: calc(14 * var(--g)); height: calc(14 * var(--g)); }
+.java .finish-output { position: absolute; left: calc(134 * var(--g)); top: calc(24 * var(--g)); cursor: pointer; }
+.finish-output:disabled { filter: saturate(.3) brightness(.8); cursor: default; }
+.java .finish-all { display: none; }
+
+/* ---- toque: alvos de pelo menos 44 px ---- */
+.touch {
+  --cols: 9; --cell: clamp(44px, min(5.1vw, 12.4dvh), 58px); --icon: calc(var(--cell) * .74);
+  font-size: 14px; line-height: 16px;
+  padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+}
+.touch .invpanel {
+  width: calc(100% - 24px); height: 100%; max-width: 1040px; max-height: 720px; min-height: 0; display: grid; gap: 4px 8px;
+  grid-template: "tabs close" 44px "upper bag" auto "book bag" minmax(0, 1fr) "book foot" auto / minmax(0, 1fr) auto;
+}
+.touch .win-tabs { grid-area: tabs; display: flex; gap: 4px; }
+.touch .win-close { grid-area: close; justify-self: end; width: 48px; height: 44px; padding: 0; border: 0; font-size: 28px; color: #fff; background: #6b6b74; box-shadow: inset 2px 2px 0 #a5a5ae, inset -2px -2px 0 #4a4a52; }
+.touch .upper { grid-area: upper; min-width: 0; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
+.touch .bag { grid-area: bag; align-self: start; display: grid; gap: 4px; }
+.touch .bag .hotbar { margin-top: 4px; }
+.touch .grp { width: max-content; }
+.touch .grp.nine { grid-template-columns: repeat(var(--cols), var(--cell)); }
+.touch .slot { touch-action: none; }
+.touch .slot.sel { outline: 2px solid #1d6a5d; outline-offset: -2px; }
+.touch .slot.big { width: calc(var(--cell) * 1.2); height: calc(var(--cell) * 1.2); }
+.touch .slot > img { width: var(--icon); height: var(--icon); }
+.touch .slot > .cnt { right: 3px; bottom: 2px; font-size: 14px; line-height: 14px; text-shadow: 1px 1px 0 #3f3f3f; }
+.touch .slot > .dur { left: 14%; right: 14%; width: auto; top: auto; bottom: 4px; height: 4px; }
+.touch .cell:not([data-item])::before { width: var(--icon); height: var(--icon); }
+.touch .craft, .touch .smelt { display: grid; align-items: center; gap: 4px 8px; }
+.touch .craft { grid-template: "label label label" auto "grid arrow result" auto / auto auto auto; }
+.touch .craft .win-label { grid-area: label; }
+.touch .smelt { grid-template: "in . ." auto "fire arrow out" auto "fuel . ." auto / auto auto auto; justify-items: center; }
+.touch .smelt .grp.input { grid-area: in; } .touch .smelt .grp.fuel { grid-area: fuel; }
+.touch .smelt .flame { grid-area: fire; } .touch .smelt .arrow { grid-area: arrow; } .touch .smelt .big { grid-area: out; }
+.touch .furnace .upper > .win-label { width: 100%; text-align: center; }
+.touch .upper:first-of-type { grid-row: tabs / upper; }
+.touch .chest .upper { flex-direction: column; flex-wrap: nowrap; justify-content: start; grid-row: tabs / -1; overflow: auto; touch-action: pan-y; }
+.touch .doll-box { width: calc(var(--cell) * 2); height: calc(var(--cell) * 2 * var(--h) / var(--w)); }
+.touch .upper .book-button { width: 48px; height: 44px; }
+.touch .book { grid-area: book; min-height: 0; display: grid; grid-template-rows: 44px minmax(0, 1fr); gap: 4px; }
+.touch .book-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.touch .book-tab { background: #9b9ba2; box-shadow: inset 2px 2px 0 #d5d5da, inset -2px -2px 0 #55555b; }
+.touch .book-tab[aria-selected="true"], .touch .win-tab[aria-selected="true"] { background: #ececf0; box-shadow: inset 0 -4px 0 #1d6a5d; }
+.touch .book-tab img, .touch .win-tab img { width: 28px; height: 28px; }
+.touch .book-page { border: 0; border-image: none; background: #35353c; padding: 4px; display: grid; grid-template: 44px minmax(0, 1fr) / minmax(0, 1fr) 64px; gap: 4px; }
+.touch .book-pager { display: none; }
+.touch .book-filter img { width: 26px; height: 26px; }
+.touch .g-field { width: 100%; height: 44px; font-size: 16px; padding: 0 10px; border-width: 2px; }
+.touch .recipes { grid-column: 1 / -1; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); grid-auto-rows: 48px; align-content: start; }
+.touch .recipe, .touch .finish, .touch .creative-items .cell { width: 100%; height: 100%; touch-action: pan-y; }
+.touch .recipe { box-shadow: inset 0 0 0 1px #17171b, inset 3px 3px 0 #fff, inset -3px -3px 0 #c6c6cc; }
+.touch .recipe.missing { box-shadow: inset 0 0 0 1px #17171b, inset 3px 3px 0 #8f2b2b, inset -3px -3px 0 #c94b4b; }
+.touch.with-book .armor, .touch.with-book .doll-box, .touch.with-book .offhand { display: none; }
+.touch .win-foot { grid-area: foot; min-height: 44px; display: flex; gap: 12px; align-items: center; color: #26262b; }
+.touch .invcursor:not(:empty) { display: flex; align-items: center; gap: 6px; padding: 2px 6px; background: #d9efe7; color: #133a32; flex: none; }
+.touch .invcursor img { width: 20px; height: 20px; }
+.win-drop { display: none; flex: none; min-width: 72px; height: 44px; border: 0; padding: 0 10px; color: #fff; background: #8a3b3b; box-shadow: inset 2px 2px 0 #c77, inset -2px -2px 0 #5a2323; }
+.touch.holding .win-drop { display: block; }
+.touch .invdetails { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.touch .win-tab { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; width: auto; flex: 0 1 auto; padding: 0 8px; height: 44px; background: #9b9ba2; box-shadow: inset 2px 2px 0 #d5d5da, inset -2px -2px 0 #55555b; overflow: hidden; }
+/* Catálogo no toque: abas na lateral quando deitado. */
+.touch .creative .upper { grid-row: upper / -1; padding-top: 3px; display: grid; grid-template: auto 44px minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; gap: 4px; }
+.touch .creative .creative-items { min-height: 0; background: #8b8b8f; touch-action: pan-y; }
+.touch .creative.own .upper { display: flex; place-content: center; place-items: center; }
+.touch .scrollbar { display: none; }
+.touch .finishing .upper { grid-row: upper / -1; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; }
+.touch .finishes { min-height: 0; display: grid; gap: 4px; grid-template: "material search search" 48px "list list list" minmax(0, 1fr) "all . output" auto / 48px minmax(0, 1fr) auto; }
+.touch .finish-material { grid-area: material; } .touch .finish-material img { width: 34px; height: 34px; }
+.touch .finishes .g-field { grid-area: search; height: 48px; }
+.touch .finishes .creative-items { grid-area: list; min-height: 0; touch-action: pan-y; }
+.touch .finish-output { grid-area: output; }
+.touch .finish-all { grid-area: all; height: 44px; width: 64px; border: 0; color: #fff; background: #4a5666; box-shadow: inset 2px 2px 0 #8d9bad, inset -2px -2px 0 #29303a; }
+.touch .finish-all:disabled { opacity: .5; }
+.split { position: fixed; z-index: 97; transform: translateX(-50%); width: 160px; height: 34px; display: grid; place-items: center; color: #fff; font-size: 15px; pointer-events: none; text-shadow: 1px 1px 0 #000; border: 2px solid #101014;
+  background: linear-gradient(90deg, #3e9c55 calc(100% * var(--part, .5)), #3a3a41 0); }
+.win-cursor:not(.finger) { display: block; }
+.touch ~ .win-cursor:not(.finger) { display: none; }
+.touch ~ .win-cursor.finger { opacity: .9; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .touch .creative.invpanel { grid-template: "tabs upper close" 44px "tabs upper bag" auto "tabs upper bag" minmax(0, 1fr) "tabs upper foot" auto / 48px minmax(0, 1fr) auto; }
+  .touch .creative .upper { grid-area: 1 / 2 / 5 / 3; }
+  .touch .creative .win-tabs { flex-direction: column; }
+  .touch .creative .win-tab { padding: 0; }
+}
+@media (orientation: landscape) and (max-width: 700px), (max-width: 419px) {
+  .touch { --cols: 6; }
+}
+@media (orientation: portrait) {
+  .touch { --cell: clamp(44px, min((100vw - 24px) / var(--cols), 6dvh), 58px); }
+  .touch .invpanel { grid-template: "tabs close" 44px "upper upper" auto "book book" minmax(0, 1fr) "bag bag" auto "foot foot" auto / minmax(0, 1fr) auto; }
+  .touch .bag { justify-self: center; }
+  .touch .upper:first-of-type { grid-row: 2; }
+  .touch .chest .upper, .touch .creative .upper, .touch .finishing .upper { grid-row: 2 / 4; }
+  /* No retrato o catálogo fica com a altura da Mochila; ela está na aba Inventário. */
+  .touch .creative:not(.own) .backpack, .touch .creative:not(.own) .bag-title { display: none; }
+  .touch .win-tab { padding: 0 4px; }
+  .touch .invpanel { width: 100%; max-height: none; }
+  .touch :not(.creative) > .win-tabs .win-tab img { display: none; }
+}
+/* Em pé e baixo: armadura em linha, sem boneco; com o livro aberto, a Mochila dá lugar a ele. */
+@media (orientation: portrait) and (max-height: 699px) {
+  .touch .armor { grid-template-columns: repeat(4, var(--cell)); }
+  .touch .doll-box { display: none; }
+  .touch.with-book .backpack, .touch.with-book .bag-title { display: none; }
+}
+/* Seis abas de 44 px não cabem ao lado do botão de fechar. */
+@media (max-width: 359px) {
+  .touch .creative .win-tabs { grid-area: 1 / 1 / 2 / 3; }
+  .touch .creative .win-tab { flex: 1 1 0; }
+  .touch .creative .win-close { grid-area: 2 / 2; align-self: start; margin-top: 20px; z-index: 1; }
+  .touch .creative .g-field { width: calc(100% - 52px); }
+  .touch .win-tab { font-size: 12px; line-height: 13px; }
+}

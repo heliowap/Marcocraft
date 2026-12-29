@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { B, ITEM, RECIPES, findRecipe } from '@blocaria/shared';
+import { B, ITEM, RECIPES, findRecipe } from '@marcocraft/shared';
 
 it('reconhece todas as receitas do livro nas grades permitidas, inclusive espelhadas', () => {
   for (const recipe of RECIPES) {

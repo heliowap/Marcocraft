@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_VIEW_DISTANCE, MAX_PLAYERS } from '@blocaria/shared';
+import { DEFAULT_VIEW_DISTANCE, MAX_PLAYERS } from '@marcocraft/shared';
 
 export interface ServerConfig {
   port: number;
@@ -14,13 +14,15 @@ export interface ServerConfig {
   allowSelfModeChange: boolean;
 }
 
+export const MAX_VIEW_DISTANCE = 12;
+
 const DEFAULT_CONFIG: ServerConfig = {
   port: 25565,
   seed: 1337,
   maxPlayers: MAX_PLAYERS,
   viewDistance: DEFAULT_VIEW_DISTANCE,
   difficulty: 'normal',
-  motd: 'Servidor Blocária',
+  motd: 'Servidor Marcocraft',
   worldDir: './world',
   pvp: true,
   allowSelfModeChange: true,
@@ -34,7 +36,10 @@ export function loadConfig(dir: string): ServerConfig {
   }
   try {
     const raw = JSON.parse(readFileSync(path, 'utf-8'));
-    return { ...DEFAULT_CONFIG, allowSelfModeChange: false, ...raw };
+    const cfg: ServerConfig = { ...DEFAULT_CONFIG, allowSelfModeChange: false, ...raw };
+    const chunks = Math.floor(Number(cfg.viewDistance));
+    cfg.viewDistance = Number.isNaN(chunks) ? DEFAULT_CONFIG.viewDistance : Math.max(1, Math.min(MAX_VIEW_DISTANCE, chunks));
+    return cfg;
   } catch (e) {
     console.error('server.config.json inválido, usando padrões restritos:', e);
     return { ...DEFAULT_CONFIG, allowSelfModeChange: false };

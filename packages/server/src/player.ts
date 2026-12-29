@@ -1,24 +1,24 @@
 // Estado do jogador no servidor: física, inventário, crafting, containers.
 
 import {
-  Stack, mkStack, emptyStack, isEmpty, INV_SIZE, HOTBAR_SIZE, ARMOR_SLOTS,
+  Stack, emptyStack, isEmpty, INV_SIZE, HOTBAR_SIZE, ARMOR_SLOTS,
   MAX_HEALTH, MAX_HUNGER, OXYGEN_MAX, PhysicsBody,
-  PLAYER_HEIGHT, PLAYER_WIDTH, addToSlots, craft,
-  itemDef, findRecipe, CRAFT2_SIZE,
-} from '@blocaria/shared';
+  PLAYER_HEIGHT, PLAYER_WIDTH, addToSlots, craftResult,
+  itemDef, CRAFT2_SIZE,
+} from '@marcocraft/shared';
 import type { WebSocket } from 'ws';
+import type { Furnace } from './containers.js';
 
 export type GameMode = 0 | 1 | 2; // sobrevivencia, criativo, espectador
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
 
+/** Janela de um bloco. O inventário pessoal não conta: sem bloco aberto, `container` fica indefinido. */
 export interface OpenContainer {
-  kind: 'chest' | 'furnace' | 'workbench' | 'inventory';
+  kind: 'chest' | 'furnace' | 'workbench';
   x: number; y: number; z: number;
-  slots: Stack[];              // slots do container (exclui inventário)
-  // fornalha
-  burnTicks?: number;
-  cookTicks?: number;
-  burnTotal?: number;
+  /** Listas vivas de slots, na ordem da Janela. Altere-as no lugar: outros jogadores podem vê-las. */
+  parts: Stack[][];
+  furnace?: Furnace;
 }
 
 export interface ServerPlayer {
@@ -31,7 +31,10 @@ export interface ServerPlayer {
   health: number;
   hunger: number;
   saturation: number;
+  exhaustion: number;
+  foodTicks: number;           // ver HungerState
   oxygen: number;
+  drowningTicks: number;
   xp: number;
   level: number;
   gamemode: GameMode;
@@ -50,20 +53,28 @@ export interface ServerPlayer {
   craftResult: Stack;
   container?: OpenContainer;
   cursorItem: Stack;
-  heldBlockId?: number;        // item segurado p/ outros verem
+  heldShown: number;           // itens das mãos já enviados aos outros
+  offhandShown: number;
+  swings: number;              // golpes do braço, módulo 256
   seqAck: number;              // último input processado
   keys: number;                // bitmask de teclas
   sprinting: boolean;
   sneaking: boolean;
+  /** Já usou o recuo de corrida e ainda não parou de correr. */
+  sprintSpent: boolean;
+  moved: number;               // blocos andados na horizontal no último tick
   ping: number;
   lastMsgTimes: number[];
   viewDist: number;
+  /** O cliente informou que joga por toque: Alcance de bloco do Bedrock. */
+  touch: boolean;
   sentChunks: Set<number>;
   spawnX: number; spawnY: number; spawnZ: number;
   bedX?: number; bedY?: number; bedZ?: number;
   digPos?: [number, number, number, number]; // x, y, z, bloco inicial
   digProgress: number;
-  digTicks: number;
+  digReadyAt: number;
+  eating?: { slot: number; stack: Stack; started: number };
   fallStartY?: number;
   skinPng?: string;            // base64 opcional
   sleeping: boolean;
@@ -71,14 +82,14 @@ export interface ServerPlayer {
   portalT: number;             // ticks parado dentro de um portal
 }
 
-export const KEY = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
+export { PLAYER_KEYS as KEY } from '@marcocraft/shared';
 
 export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer {
   return {
     id, ws, name,
     x: 0.5, y: 80, z: 0.5, yaw: 0, pitch: 0,
     vx: 0, vy: 0, vz: 0,
-    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, oxygen: OXYGEN_MAX,
+    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, exhaustion: 0, foodTicks: 0, oxygen: OXYGEN_MAX, drowningTicks: 0,
     xp: 0, level: 0, gamemode: GM.SOBREVIVENCIA, op: false, dead: false,
     body: { x: 0.5, y: 80, z: 0.5, vx: 0, vy: 0, vz: 0, width: PLAYER_WIDTH, height: PLAYER_HEIGHT, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     inventory: Array.from({ length: INV_SIZE }, emptyStack),
@@ -88,10 +99,11 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     craftGrid: Array.from({ length: CRAFT2_SIZE }, emptyStack),
     craftResult: emptyStack(),
     cursorItem: emptyStack(),
-    seqAck: 0, keys: 0, sprinting: false, sneaking: false, ping: 0,
-    lastMsgTimes: [], viewDist: 8, sentChunks: new Set(),
+    heldShown: 0, offhandShown: 0, swings: 0,
+    seqAck: 0, keys: 0, sprinting: false, sneaking: false, sprintSpent: false, moved: 0, ping: 0,
+    lastMsgTimes: [], viewDist: 8, touch: false, sentChunks: new Set(),
     spawnX: 0, spawnY: 80, spawnZ: 0,
-    digProgress: 0, digTicks: 0,
+    digProgress: 0, digReadyAt: 0,
     sleeping: false,
     knownEntities: new Set(),
     portalT: 0,
@@ -103,27 +115,9 @@ export function heldItem(p: ServerPlayer): Stack {
   return p.inventory[INV_SIZE - HOTBAR_SIZE + p.hotbarSlot] ?? emptyStack();
 }
 
-/** Recalcula resultado da grade de craft (2x2 ou 3x3 conforme container). */
+/** Recalcula o resultado da grade de fabricação. */
 export function updateCraftResult(p: ServerPlayer): void {
-  const size = p.container?.kind === 'workbench' ? 3 : 2;
-  const grid = p.craftGrid.slice(0, size * size);
-  const ids = grid.map(s => isEmpty(s) ? 0 : s.id);
-  const r = findRecipe(ids, size, size);
-  p.craftResult = r ? mkStack(r.result, r.resultCount) : emptyStack();
-}
-
-export function takeCraftResult(p: ServerPlayer): Stack | null {
-  if (isEmpty(p.craftResult)) return null;
-  const size = p.container?.kind === 'workbench' ? 3 : 2;
-  const r = craft(p.craftGrid.slice(0, size * size), size, size);
-  if (!r) return null;
-  for (let i = 0; i < size * size; i++) {
-    const s = p.craftGrid[i];
-    if (!isEmpty(s)) { s.count -= 1; if (s.count <= 0) p.craftGrid[i] = emptyStack(); }
-  }
-  const out = p.craftResult;
-  updateCraftResult(p);
-  return out;
+  p.craftResult = craftResult(p.craftGrid);
 }
 
 export function giveItem(p: ServerPlayer, s: Stack): Stack {

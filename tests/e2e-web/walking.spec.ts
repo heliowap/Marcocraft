@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { GAME_SERVER, join } from './helpers.js';
 import { Reader, S2C } from '../../packages/shared/src/protocol.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
@@ -11,7 +12,7 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
   let returning = false;
   let arrival: number[] | undefined;
   page.on('websocket', socket => {
-    if (new URL(socket.url()).port !== '25566') return;
+    if (new URL(socket.url()).host !== GAME_SERVER) return;
     socket.on('framereceived', ({ payload }) => {
       if (typeof payload === 'string') return;
       const r = new Reader(payload);
@@ -28,15 +29,12 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
       }
     });
   });
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').tap();
+  await join(page, { viewDistance: 3, touch: true });
   const stick = page.locator('#touch-stick');
   await expect(stick).toBeVisible();
   // Trilha da seed 1337. O servidor envia a posição real a cada tick.
   await page.evaluate(() => {
-    const { net, player } = (window as any).__blocaria;
+    const { net, player } = (window as any).__marcocraft;
     player.yaw = -Math.PI / 2;
     player.pitch = -0.2;
     net.sendChat('/tp 11.5 73 -52.5');
@@ -44,7 +42,7 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
   });
   await expect.poll(() => [x, y]).toEqual([11.5, 73]);
   await page.waitForFunction(() => {
-    const { world, player } = (window as any).__blocaria;
+    const { world, player } = (window as any).__marcocraft;
     return player.gamemode === 0 && world.get(0, -4) && world.get(1, -4) && world.getBlock(16, 71, -53);
   });
   const box = await stick.boundingBox();

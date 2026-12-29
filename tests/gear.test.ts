@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, findRecipe, itemDef, mkStack } from '@blocaria/shared';
+import { B, C2S, ITEM, MOB, Reader, RECIPES, REGION, Writer, findRecipe, msgWindowAction, itemDef, mkStack, attackStrength, rayAABB, entityAABB } from '@marcocraft/shared';
 import { EntityManager, makeEntity, type Entity } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -18,10 +18,14 @@ it.each(equipment)('registra a receita original e consome seus ingredientes (%i)
     p.container = { kind: 'workbench', x: 0, y: 63, z: 0, slots: p.craftGrid };
   }
   recipe.pattern.filter(Boolean).forEach((material, i) => { p.inventory[i] = mkStack(material); });
-  send(C2S.CRAFT_RECIPE, new Writer().u16(recipe.id));
+  const act = (mode: 'pickup' | 'quickMove', region: number, index: number) => {
+    const w = new Writer();
+    msgWindowAction(w, 0, { mode, region, index, button: 0 });
+    send(C2S.WINDOW_ACTION, w);
+  };
+  act('pickup', REGION.RECIPE, recipe.id);
   expect(p.craftResult.id).toBe(id);
-  const click = recipe.needsTable ? new Writer().u8(3).u8(9) : new Writer().u8(5).u8(0);
-  send(C2S.INV_CLICK, click.u8(0));
+  if (recipe.needsTable) act('quickMove', REGION.STORAGE, 9); else act('quickMove', REGION.RESULT, 0);
   expect(p.inventory.filter(s => s.count)).toEqual([mkStack(id, recipe.resultCount)]);
   expect(p.craftGrid.every(s => s.count === 0)).toBe(true);
   expect(server.ents.entities.size).toBe(0);
@@ -31,7 +35,7 @@ function fixture() {
   const server = new GameServer();
   server.cfg = { pvp: true } as typeof server.cfg;
   let wall = false;
-  server.world = { get: () => ({}), getBlock: (x: number, y: number) =>
+  server.world = { get: () => ({}), has: () => true, getBlock: (x: number, y: number) =>
     y < 64 || (wall && x === 2 && y < 68) ? B.STONE : B.AIR } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   const p = newPlayer(1000, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Atirador');
@@ -105,7 +109,24 @@ it('respeita PVP ao mirar em outro jogador', () => {
   expect(target.health).toBe(15);
 });
 
-it('gasta durabilidade e aguarda a recuperação do malho antes de outro golpe', () => {
+it('S-40: usa a caixa da Criatura e limita o raio ao primeiro obstáculo', () => {
+  const mob = makeEntity(MOB.GELURSO, 2, 64, 0.5);
+  const box = entityAABB(mob);
+  const d = 2 - mob.width / 2;
+  expect(rayAABB(0, 64, .5, 1, 0, 0, box, d)).toBeCloseTo(d);
+  expect(rayAABB(0, 64, .5, 1, 0, 0, box, d - .01)).toBe(Infinity);
+  expect(rayAABB(0, 64 + mob.height + .01, .5, 1, 0, 0, box, 5)).toBe(Infinity);
+  expect(rayAABB(2, 64, .5, -1, 0, 0, box, 5)).toBe(0);
+});
+
+it.each([[ITEM.LAMINA_MARE, 8], [ITEM.MALHO_BRASA, 19]])('S-63: Carga de ataque do item %i', (id, ticks) => {
+  expect(attackStrength(0, id)).toBe(0);
+  expect(attackStrength(ticks - 1, id)).toBeLessThan(1);
+  expect(attackStrength(ticks, id)).toBe(1);
+  expect(attackStrength(ticks + 1, id)).toBe(1);
+});
+
+it('S-64/S-72: o golpe adiantado do malho é mais fraco e gasta durabilidade', () => {
   const { server, p, send } = fixture();
   const malho = itemDef(ITEM.MALHO_BRASA)!;
   p.inventory[27] = mkStack(malho.id, 1, 3);
@@ -117,9 +138,55 @@ it('gasta durabilidade e aguarda a recuperação do malho antes de outro golpe',
   hit(first);
   hit(second);
   expect(first.health).toBe(first.def!.health - malho.damage!);
-  expect(second.health).toBe(second.def!.health);
-  expect(p.inventory[27].durability).toBe(2);
+  expect(second.health).toBeCloseTo(second.def!.health - 2, 1);
+  expect(p.inventory[27].durability).toBe(1);
   server.tick += malho.meleeCooldownTicks!;
   hit(second);
-  expect(second.health).toBe(second.def!.health - malho.damage!);
+  expect(second.health).toBeCloseTo(second.def!.health - 2 - malho.damage!, 1);
+  expect(p.inventory[27].count).toBe(0);
+});
+
+it('S-70: PvP só aplica a diferença do golpe maior e trocar de arma reinicia a carga', () => {
+  const { server, p } = fixture();
+  const target = newPlayer(1001, p.ws, 'Segundo');
+  target.x = target.body.x = 2;
+  target.y = target.body.y = 64;
+  server.playerMap.set(target.id, target);
+  server.attackEntity(p, target.id);
+  server.attackEntity(p, target.id);
+  expect(target.health).toBe(19);
+  server.tick += 2;
+  p.inventory[27] = mkStack(ITEM.MALHO_BRASA);
+  server.attackEntity(p, target.id);
+  expect(target.health).toBe(18);
+  expect(target.body.vx).toBeGreaterThan(0);
+});
+
+it('S-68: a IA não descarta o recuo antes da física', () => {
+  const { server, p } = fixture();
+  const mob = makeEntity(MOB.GELURSO, 2, 64, .5);
+  mob.wanderAt = 100;
+  mob.body.onGround = true;
+  server.ents.add(mob);
+  server.attackEntity(p, mob.id);
+  server.ents.tick(++server.tick);
+  expect(mob.x).toBeCloseTo(2.4); // 0,4 bloco/tick
+  expect(mob.y).toBeGreaterThan(64);
+});
+
+it.each([
+  { mode: 0, held: 0, limit: 3 }, { mode: 0, held: ITEM.ESP_PED, limit: 3 },
+  { mode: 1, held: 0, limit: 3 }, { mode: 1, held: ITEM.ESP_PED, limit: 5 },
+] as const)('S-39: Alcance $limit até a superfície da caixa no modo $mode com item $held', ({ mode, held, limit }) => {
+  const { server, p } = fixture();
+  p.gamemode = mode;
+  p.inventory[27] = mkStack(held, held ? 1 : 0);
+  const mob = makeEntity(MOB.GELURSO, 2, 64.5, .5);
+  server.ents.add(mob);
+  mob.x = mob.body.x = p.x + limit + mob.width / 2 + .05;
+  server.attackEntity(p, mob.id);
+  expect(mob.health).toBe(mob.def!.health);
+  mob.x = mob.body.x = p.x + limit + mob.width / 2;
+  server.attackEntity(p, mob.id);
+  expect(mob.health).toBeLessThan(mob.def!.health);
 });

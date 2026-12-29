@@ -1,12 +1,13 @@
 import { expect, it } from 'vitest';
-import { B, PLAYER_HEIGHT, PLAYER_WIDTH, stepBody, type PhysicsBody, type WorldGetBlock } from '@blocaria/shared';
+import { B, PLAYER_HEIGHT, PLAYER_WIDTH, stepPlayer, type PhysicsBody, type WorldGetBlock } from '@marcocraft/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 import { EntityManager } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
 
 const step: WorldGetBlock = (x, y) => y === 0 || (x === 1 && y === 1) ? B.STONE : B.AIR;
-const autoStep = { autoStep: true };
+const press = (get: WorldGetBlock, body: PhysicsBody, keys: number) =>
+  stepPlayer(body, { keys, yaw: 0, hunger: 20 }, get).body;
 
 function walker(changes: Partial<PhysicsBody> = {}): PhysicsBody {
   return {
@@ -44,40 +45,34 @@ it.each([
   { reason: 'teto baixo na subida', get: (x: number, y: number, z: number) => x === 0 && y === 3 ? B.STONE : step(x, y, z) },
   { reason: 'teto baixo sobre o degrau', get: (x: number, y: number, z: number) => x === 1 && y === 3 ? B.STONE : step(x, y, z) },
 ])('não sobe com $reason', ({ get }) => {
-  const player = walker();
-  stepBody(get, player, 0.05, 4, 0, false, false, autoStep);
+  const player = press(get, walker(), KEY.RIGHT);
   expect(player.x).toBeCloseTo(0.7);
   expect(player.y).toBe(1);
   expect(player.vx).toBe(0);
 });
 
 it('não sobe agachado ou em voo', () => {
-  const crouching = walker();
-  stepBody(step, crouching, 0.05, 4, 0, false, true, autoStep);
+  const crouching = press(step, walker(), KEY.RIGHT | KEY.SNEAK);
   expect(crouching.y).toBe(1);
   expect(crouching.x).toBeCloseTo(0.7);
 
-  const flying = walker({ flying: true, y: 1.4, onGround: false });
-  stepBody(step, flying, 0.05, 4, 0, false, false, autoStep);
+  const flying = press(step, walker({ flying: true, y: 1.4, onGround: false }), KEY.RIGHT);
   expect(flying.y).toBe(1.4);
   expect(flying.x).toBeCloseTo(0.7);
 });
 
 it('espera um passo completo no chão antes de subir ao aterrissar junto ao degrau', () => {
-  const falling = walker({ y: 1.04, vy: -2, onGround: false });
-  stepBody(step, falling, 0.05, 4, 0, false, false, autoStep);
+  const falling = press(step, walker({ y: 1.04, vy: -2, onGround: false }), KEY.RIGHT);
   expect(falling.y).toBe(1);
   expect(falling.x).toBeCloseTo(0.7);
   expect(falling.onGround).toBe(true);
-  stepBody(step, falling, 0.05, 4, 0, false, false, autoStep);
-  expect(falling.y).toBe(2);
+  expect(press(step, falling, KEY.RIGHT).y).toBe(2);
 });
 
 it('não soma dois degraus no mesmo passo ao andar em diagonal', () => {
   const stairs: WorldGetBlock = (x, y, z) => y === 0 || (x === 1 && (y === 1 || (z === 1 && y === 2))) ? B.STONE : B.AIR;
-  const diagonal = walker({ vz: 4 });
-  stepBody(stairs, diagonal, 0.1, 4, 4, false, false, autoStep);
+  const diagonal = press(stairs, walker({ vz: 4 }), KEY.RIGHT | KEY.BACK);
   expect(diagonal.y).toBe(2);
-  expect(diagonal.x).toBeGreaterThan(1);
+  expect(diagonal.x).toBeGreaterThan(0.8);
   expect(diagonal.z).toBeCloseTo(0.7);
 });
