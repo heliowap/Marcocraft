@@ -2,11 +2,12 @@
 // nametags, item drops, orbes de XP, interpolação de 100ms.
 
 import * as THREE from 'three';
-import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, itemDef, type AABB } from '@blocaria/shared';
+import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, type AABB } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
 import { aurora } from './aurora.js';
 import { Gait, crumbsDue } from './body-motion.js';
+import { DroppedItem } from './dropped-item.js';
 import { approach } from './view-effects.js';
 import type { Particles } from './particles.js';
 import { PlayerBody } from './player-body.js';
@@ -298,6 +299,7 @@ export class EntityView {
   /** Só em jogadores. */
   readonly player?: PlayerBody;
   private readonly model?: MobModel;
+  private readonly drop?: DroppedItem;
   private readonly gait = new Gait();
   private readonly lit = new LitMaterials();
   private flags = 0;
@@ -318,7 +320,8 @@ export class EntityView {
       this.nameTag = makeNameTag(snap.name);
       this.group.add(this.player.group, this.nameTag);
     } else if (snap.kind === MOB.ITEM_DROP) {
-      this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), tileMaterial(itemDef(snap.itemId)?.tile ?? 0)));
+      this.drop = new DroppedItem(snap.itemId, snap.itemCount, snap.id, atlas);
+      this.group.add(this.drop.mesh);
     } else if (snap.kind === MOB.XP_ORB) {
       this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshBasicMaterial({ color: 0x7bff6a })));
     } else if (snap.kind === MOB.ARROW) {
@@ -335,7 +338,7 @@ export class EntityView {
         }
       }
     }
-    if (!this.player) this.lit.add(this.group);
+    if (!this.player && !this.drop) this.lit.add(this.group);
     this.group.position.set(snap.x, snap.y, snap.z);
     this.snapA = { x: snap.x, y: snap.y, z: snap.z, yaw: snap.yaw, t: performance.now() };
     this.snapB = { ...this.snapA };
@@ -358,6 +361,9 @@ export class EntityView {
     this.itemId = itemId;
     this.player?.hold(itemId, offhandId);
   }
+
+  /** O servidor mandou de novo uma entidade já vista: a pilha no chão mudou de tamanho. */
+  restack(count: number): void { this.drop?.restack(count); }
 
   /** No Tema Aurora as costas já ficam na altura do assento. */
   private get riddenLift(): number {
@@ -416,6 +422,11 @@ export class EntityView {
       return;
     }
 
+    if (this.drop) {
+      this.drop.update(performance.now() / 1000, world.brightness(x, y + 0.25, z, day));
+      return;
+    }
+
     this.group.rotation.y = yaw + Math.PI; // modelos olham -Z; o yaw das criaturas aponta para +Z
     const m = this.model;
     if (m) {
@@ -434,10 +445,6 @@ export class EntityView {
         m.head.rotation.x = this.lastPitch ?? 0;
       }
       if (m.tail) m.tail.rotation.y = Math.sin(performance.now() / 300) * 0.5;
-    }
-    if (this.kind === MOB.ITEM_DROP) {
-      this.group.rotation.y = now / 500;
-      position.y = y + Math.sin(now / 400) * 0.1 + 0.2;
     }
     const middle = y + (MOBS[this.kind]?.height ?? 1) / 2;
     this.lit.set(world.brightness(x, middle, z, day), this.hurtFlash > 0);
@@ -459,7 +466,7 @@ export class EntityView {
   }
 
   dispose(): void {
-    disposeModel(this.group);
+    if (!this.drop) disposeModel(this.group);
     // Cada etiqueta tem textura própria; a geometria dos sprites é uma só para todos e fica.
     this.nameTag?.material.map?.dispose();
     this.nameTag?.material.dispose();

@@ -36,7 +36,7 @@ export const S2C = {
   CHUNK: 0x02,
   UNLOAD_CHUNK: 0x03,
   BLOCK_UPDATE: 0x04,
-  ENTITY_SPAWN: 0x05,
+  ENTITY_SPAWN: 0x05,     // repetido para uma entidade já vista: a pilha no chão mudou de tamanho
   ENTITY_DELTA: 0x06,     // batch de entidades; `flags` em docs/regras-compartilhadas.md
   ENTITY_REMOVE: 0x07,
   PLAYER_STATE: 0x08,     // oxygen: u16 em pontos (0–20; 2 por bolha), não ticks

@@ -2081,10 +2081,7 @@ export class GameServer {
         const known = p.knownEntities.has(e.id);
         if (!e.dead && d < VIEW_E && !known) {
           p.knownEntities.add(e.id);
-          this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
-            id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch,
-            itemId: e.itemId, itemCount: e.itemCount,
-          }));
+          this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
         } else if (known && (e.dead || d > VIEW_E + 16)) {
           p.knownEntities.delete(e.id);
           this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(e.id));
@@ -2155,10 +2152,12 @@ export class GameServer {
 
   spawnEntity(e: Entity): void {
     this.ents.add(e);
-    this.broadcast(S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
-      id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch,
-      itemId: e.itemId, itemCount: e.itemCount,
-    }));
+    this.broadcast(S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
+  }
+
+  /** Conta a quem já vê a entidade que o item dela mudou. */
+  resendEntity(e: Entity): void {
+    for (const p of this.playerMap.values()) if (p.knownEntities.has(e.id)) this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
   }
 
   // pings periódicos

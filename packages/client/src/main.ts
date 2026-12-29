@@ -205,7 +205,9 @@ function serverEvents(): NetEvents {
       }
     },
     onEntitySpawn(e) {
-      if (e.id === player.id || entities.has(e.id)) return;
+      if (e.id === player.id) return;
+      const known = entities.get(e.id);
+      if (known) { known.restack(e.itemCount); return; }
       const view = new EntityView(e, skinSeed(e.name), renderer.atlasTex);
       entities.set(e.id, view);
       renderer.entityGroup.add(view.group);

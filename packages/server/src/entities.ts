@@ -246,7 +246,10 @@ export class EntityManager {
           const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount!, durability: e.itemDurability });
           this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
           if (rest.count <= 0) { e.dead = true; return; }
-          e.itemCount = rest.count;
+          if (rest.count !== e.itemCount) {
+            e.itemCount = rest.count;
+            this.server.resendEntity(e);
+          }
           e.pickupDelay = 10;
         } else {
           const pull = 8;
