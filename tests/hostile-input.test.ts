@@ -188,3 +188,22 @@ it('Ctrl+Q, soltar fora da Janela, fechar com itens na mão e morrer não destro
   expect(total()).toBe(before + 128);
   expect(p.inventory.every(s => s.count === 0)).toBe(true);
 });
+
+it('cliente honesto a 240 Hz, montado, olhando e clicando sem parar, fica longe do limite', () => {
+  vi.useFakeTimers({ now: 0, toFake: ['Date'] });
+  const { raw, ws } = connect('Dono');
+  const packets = (perSecond: number) => {
+    // Dois minutos: um INPUT por quadro e, 20 vezes por segundo, golpe e gesto na Janela.
+    for (let i = 0; i < 120 * perSecond && ws.readyState === 1; i++) {
+      vi.advanceTimersByTime(1000 / perSecond);
+      raw(new Writer().u8(C2S.INPUT).u32(i).u8(1).f32(i / 100).f32(0).u8(0).out());
+      if (i % (perSecond / 20) === 0) { raw(new Writer().u8(C2S.SWING).out()); raw(windowAction({})); }
+    }
+    return ws.readyState;
+  };
+  expect(packets(240)).toBe(1);
+  expect(packets(500)).toBe(1); // folga: o dobro do pedido ainda passa
+  // INPUT barato não é INPUT livre.
+  for (let i = 0; i < 12_000; i++) raw(new Writer().u8(C2S.INPUT).u32(i).u8(0).f32(0).f32(0).u8(0).out());
+  expect(ws.readyState).toBe(3);
+});

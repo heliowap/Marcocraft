@@ -51,4 +51,4 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 
 ## Limites da rede
 
-Pacote de até 64 KiB; 200 por segundo, com folga de 2000, e quem passa disso é desconectado. Giro acima de 100.000 rad é ignorado e a inclinação fica entre ±π/2. No Criativo, soltar itens tem saldo de 74 seguidos e depois um por segundo; sem saldo, o gesto é recusado e o item fica onde estava. Ao fechar a Janela com o Inventário cheio e ao morrer, os itens caem sempre. Valores sem fonte.
+Pacote de até 64 KiB; 200 por segundo, com folga de 2000 (`INPUT` conta um quinto), e quem passa disso é desconectado. Giro acima de 100.000 rad é ignorado e a inclinação fica entre ±π/2. No Criativo, soltar itens tem saldo de 74 seguidos e depois um por segundo; sem saldo, o gesto é recusado e o item fica onde estava. Ao fechar a Janela com o Inventário cheio e ao morrer, os itens caem sempre. Valores sem fonte.

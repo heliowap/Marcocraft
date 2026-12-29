@@ -52,6 +52,8 @@ const MAX_PACKET_BYTES = 64 * 1024;
 /** Uma conexão que voltou de meio minuto parada entrega uns 600 pacotes de uma vez. */
 const PACKET_BURST = 2000;
 const PACKETS_PER_SECOND = 200;
+/** INPUT só guarda teclas e mira, e há clientes que mandam um por quadro: a 240 Hz gastam um quarto do ritmo. */
+const INPUT_COST = 0.2;
 /** Os clientes trazem o giro para ±π subtraindo voltas: um valor enorme os travaria. */
 const MAX_YAW = 1e5;
 /** No Criativo os itens vêm do nada: cada um soltado custa 20 ticks de um saldo de 1480. Sem saldo, o gesto é recusado. */
@@ -311,15 +313,15 @@ export class GameServer {
     let credit = PACKET_BURST, last = Date.now(), errors = 0;
     ws.on('message', (data: ArrayBuffer | Buffer) => {
       if (credit < 0) return;
+      const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       const now = Date.now();
-      credit = Math.min(PACKET_BURST, credit + (now - last) / 1000 * PACKETS_PER_SECOND) - 1;
+      credit = Math.min(PACKET_BURST, credit + (now - last) / 1000 * PACKETS_PER_SECOND) - (buf[0] === C2S.INPUT ? INPUT_COST : 1);
       last = now;
       if (credit < 0) {
         if (player) this.kick(player, 'Pacotes demais');
         else ws.close();
         return;
       }
-      const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       try {
         const r = new Reader(buf);
         const op = r.u8();
