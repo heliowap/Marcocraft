@@ -180,7 +180,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | I-16 | F sobre slot | Troca com a mão secundária | INV#Managing inventory | `ui/gestures.ts` | P1 | equivalente |
 | I-17 | F no jogo | Troca mão principal e secundária | INV#Slots; CTL | `main.ts:frame` envia `SWAP_HANDS` | P1 | equivalente |
 | I-18 | Q no jogo | Solta 1; Ctrl+Q solta a pilha | INV#Managing inventory | `main.ts:frame` (`ControlLeft`), `server.ts` `DROP_ITEM` | P1 | equivalente |
-| I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `main.ts:frame`: repete após 500 ms (ritmo sem fonte) | P2 | equivalente |
+| I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `input.ts` repete no ritmo do teclado; `main.ts:handleKeys` envia | P2 | equivalente |
 | I-20 | Recolher o que foi solto | 40 ticks para item jogado; 10 para os demais | ITE | 40 ticks para item jogado e 10 para os demais; todos somem após 6000 | P2 | equivalente |
 | I-21 | Q e Ctrl+Q sobre slot | Solta 1 ou a pilha do slot sob o ponteiro | INV#Managing inventory | `ui/gestures.ts`; Q segurado repete | P1 | equivalente |
 | I-22 | Clique fora com item | Solta no mundo (esquerdo a pilha, direito 1) sem fechar a tela | INV#Managing inventory; direito = 1: sem fonte | Solta sem fechar a Janela | P1 | equivalente |
