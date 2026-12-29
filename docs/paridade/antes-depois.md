@@ -1,6 +1,6 @@
 # Antes e depois
 
-«Antes» é a base `f5edf35`; «depois», a paridade integrada. Geradas por `scripts/capture-ui.mjs` (mundo temporário, seed 1337, navegador sem GPU) e reduzidas à metade da resolução.
+«Antes» é a base `f5edf35`; «depois», a paridade integrada. Geradas por `scripts/capture-ui.mjs` (mundo temporário, seed 1337, navegador sem GPU) e reduzidas à metade da resolução. Só `criativo*`, `inventario-tooltip`, `acabamentos` (844x390), `menu-opcoes` e `opcoes*` foram refeitas depois do último ajuste do til; as demais cenas são de antes dele.
 
 Defeitos da base: [observacoes-antes.md](observacoes-antes.md). Os IDs levam à linha de [paridade.md](../paridade.md). «—» marca cena ou tamanho sem captura.
 
