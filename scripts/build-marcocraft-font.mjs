@@ -5,11 +5,11 @@ import { glyphs } from './marcocraft.mjs';
 const px = 128;
 function glyph(char, lines) {
   const rows = lines.map(line => line.replace('/', ''));
-  const width = rows[0].length;
+  const width = rows.at(-1).length; // só o til passa dela, sobre o espaço até a próxima letra
   const top = rows.length - Number(lines.at(-1).startsWith('/'));
   const contours = [];
   for (const [i, row] of rows.entries()) {
-    if (row.length !== width || /[^.#]/.test(row)) throw Error(`Linha inválida em ${char}: ${row}`);
+    if (row.length < width || row.length > width + 1 || /[^.#]/.test(row)) throw Error(`Linha inválida em ${char}: ${row}`);
     // Um retângulo horário por sequência contínua da linha.
     for (const run of row.matchAll(/#+/g)) {
       const left = run.index, right = left + run[0].length, y = top - i;
@@ -22,7 +22,7 @@ function glyph(char, lines) {
   return {
     name: code ? `u${code.toString(16).padStart(4, '0')}` : '.notdef',
     unicode: code ? [code] : [], contours, advanceWidth: (width + 1) * px, leftSideBearing: 0,
-    xMin: 0, xMax: contours.length ? width * px : 0,
+    xMin: 0, xMax: Math.max(0, ...points.map(p => p.x)),
     yMin: Math.min(0, ...points.map(p => p.y)), yMax: Math.max(0, ...points.map(p => p.y)),
   };
 }

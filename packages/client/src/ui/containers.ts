@@ -505,7 +505,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     stored: deps.selectSlot,
     point(el: HTMLElement | null, x: number, y: number, touch: boolean) {
       if (touch && el && !details.classList.contains('notice')) {
-        details.textContent = linesFor(el).map(line => line.text.trim()).filter(Boolean).join(' · ');
+        details.textContent = linesFor(el).map(line => line.text.trim()).filter(Boolean).join(' · ').replaceAll(': · ', ': ');
       }
       hovered = { el, x, y, touch };
       cursorEl.style.transform = `translate(${x}px, ${y}px)`;

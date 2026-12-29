@@ -84,10 +84,16 @@ for (const [name, width, height] of [['deitado', 844, 390], ['em pé', 390, 844]
     await enterWith(page, [], { touch: true, creative: true });
     await openBag(page);
     await reachable(page, '.win-tab, .bag .cell, .g-field');
+    const cut = await page.locator('.creative-items').evaluate(el => {
+      const row = parseFloat(getComputedStyle(el).getPropertyValue('--row')), rows = el.getBoundingClientRect().height / row;
+      return Math.abs(rows - Math.round(rows)) * row;
+    });
+    expect(cut, 'pedaço de linha cortado no fim da lista').toBeLessThan(1);
     await page.getByRole('tab', { name: 'Equipamento', exact: true }).tap();
     await page.locator(`.creative-items [data-item="${ITEM.PROPULSOR_CENTELHAS}"]`).tap();
     await expect(page.locator('#hotbar .sel')).toHaveAttribute('data-item', String(ITEM.PROPULSOR_CENTELHAS));
     await expect(page.locator('.invdetails')).toContainText('Dano do disparo');
+    await expect(page.locator('.invdetails')).not.toContainText(': ·');
     await page.getByRole('tab', { name: 'Inventário', exact: true }).tap();
     await reachable(page, '.cell');
   });

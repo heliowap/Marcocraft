@@ -181,12 +181,11 @@ for (const char of 'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâã
     glyphs.set(char, [...rows, base === 'C' ? '/.##..' : '/.##.']);
     continue;
   }
-  // Sobre letra de 4 px, o til de 5 px ficaria torto e alargaria a letra.
-  const accent = mark === '\u0303' && rows[0].length <= 4 ? ['##.#', '#.##'] : accents[mark];
-  const lines = [...accent, '.', ...(base === 'i' ? rows.slice(2) : rows)];
-  const width = Math.max(...lines.map(line => line.replace('/', '').length));
+  const lines = [...accents[mark], '.', ...(base === 'i' ? rows.slice(2) : rows)];
+  // Sobre letra de 4 px, o til de 5 px avança sobre o espaço entre letras: com 4, pareceria trema.
+  const width = mark === '\u0303' ? rows[0].length : Math.max(...lines.map(line => line.replace('/', '').length));
   glyphs.set(char, lines.map(line => {
     const body = line.replace('/', '');
-    return (line.startsWith('/') ? '/' : '') + ('.'.repeat(Math.floor((width - body.length) / 2)) + body).padEnd(width, '.');
+    return (line.startsWith('/') ? '/' : '') + ('.'.repeat(Math.max(0, Math.floor((width - body.length) / 2))) + body).padEnd(width, '.');
   }));
 }
