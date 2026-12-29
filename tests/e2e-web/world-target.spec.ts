@@ -143,8 +143,12 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     aim();
     return v.snap.id;
   }, null, { timeout: 15_000 });
-  await page.touchscreen.tap(center.x, center.y);
-  await expect.poll(() => hits).toContain(await mob.jsonValue());
+  // A criatura anda: num quadro lento, um toque pode cair ao lado dela.
+  const target = await mob.jsonValue();
+  await expect(async () => {
+    await page.touchscreen.tap(center.x, center.y);
+    await expect.poll(() => hits, { timeout: 2000 }).toContain(target);
+  }).toPass({ timeout: 20_000 });
   expect(actions).toContain(C2S.ATTACK);
   expect(actions).not.toContain(C2S.DIG_START);
 });

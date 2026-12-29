@@ -60,7 +60,11 @@ it('S-33: mostra o item na mão ao aparecer e avisa só quando ele muda', () => 
   for (let i = 0; i < 5; i++) spawn.f32();
   spawn.str();
   expect(spawn.u16()).toBe(ITEM.PIC_FER);
+  spawn.u8();
+  expect(spawn.u16()).toBe(0);
   a.hotbarSlot = 1;
   snapshot(); snapshot();
-  expect(inbox(b, S2C.HELD_ITEM).map(r => [r.u32(), r.u16()])).toEqual([[a.id, ITEM.PIC_FER], [a.id, 0]]);
+  a.offhand = mkStack(B.TORCH, 3);
+  snapshot(); snapshot();
+  expect(inbox(b, S2C.HELD_ITEM).map(r => [r.u32(), r.u16(), r.u16()])).toEqual([[a.id, ITEM.PIC_FER, 0], [a.id, 0, 0], [a.id, 0, B.TORCH]]);
 });

@@ -55,8 +55,9 @@ export interface MobDef {
   tameItem?: number;
   /** ai flags */
   burnsInSun: boolean;    // pega fogo/foge ao sol
-  fleesWhenProvoked?: boolean;
   provokedOnly?: boolean; // só ataca se provocado (neutro hostil)
+  /** As da mesma Espécie que reagem juntas, até tantos blocos da atingida; com `alarm`, ela repete o chamado enquanto vê o alvo. */
+  rally?: { across: number; up: number; alarm?: boolean };
   explodes?: boolean;
   explodesRadius?: number;
   shootsArrows?: boolean;
@@ -73,7 +74,11 @@ export interface MobDef {
    * clássico quando não chega ao assento; esse modelo é desenhado mais alto enquanto leva alguém.
    */
   mount?: { seat: number; back?: number };
-  bodyParts: BoxPart[];   // cabeça primeiro? convenção: [body, head, legFL, legFR, legBL, legBR, extra...]
+  bodyParts: BoxPart[];
+  /** Índices em `bodyParts`: o que gira com a cabeça (a primeira é o eixo), o que balança ao andar e o rabo. */
+  head: number[];
+  limbs: number[];
+  tail?: number;
 }
 
 const q = (x: number, y: number, z: number, w: number, h: number, d: number, tile: number, tint?: [number, number, number]): BoxPart =>
@@ -86,6 +91,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     drops: [{ item: 1400, min: 1, max: 2, chance: 1 }],
     foodItem: ITEM.TRIGO, burnsInSun: false, canShear: true,
     shearDrops: [ITEM.FIBRA], babyScale: 0.55, nightSpawn: false,
+    head: [1], limbs: [2, 3, 4, 5],
     bodyParts: [
       q(0, 0.55, 0, 0.9, 0.6, 1.1, 232),                    // corpo lanoso
       q(0, 0.85, -0.62, 0.5, 0.5, 0.45, 233),              // cabeça escura
@@ -100,6 +106,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 12, speed: 0.85, damage: 0, width: 1.0, height: 1.3, xpDrop: 4,
     drops: [{ item: 1400, min: 1, max: 3, chance: 1 }, { item: ITEM.COURO, min: 0, max: 2, chance: 0.8 }],
     foodItem: ITEM.TRIGO, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    head: [1, 6, 7], limbs: [2, 3, 4, 5],
     bodyParts: [
       q(0, 0.65, 0, 1.0, 0.65, 1.3, 234),
       q(0, 0.95, -0.75, 0.55, 0.5, 0.5, 235),
@@ -116,6 +123,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 4, speed: 1.1, damage: 0, width: 0.4, height: 0.7, xpDrop: 2,
     drops: [{ item: ITEM.PLUMA, min: 0, max: 2, chance: 1 }, { item: 1405, min: 0, max: 1, chance: 0.4 }],
     foodItem: ITEM.SEMENTES, burnsInSun: false, babyScale: 0.5, nightSpawn: false,
+    head: [1, 2], limbs: [3, 4], tail: 5,
     bodyParts: [
       q(0, 0.35, 0, 0.4, 0.35, 0.5, 237),
       q(0, 0.55, -0.3, 0.28, 0.28, 0.28, 238),
@@ -130,6 +138,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 10, speed: 0.95, damage: 0, width: 0.9, height: 0.8, xpDrop: 3,
     drops: [{ item: 1400, min: 1, max: 3, chance: 1 }],
     foodItem: ITEM.SEMENTES, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    head: [1, 2], limbs: [3, 4, 5, 6],
     bodyParts: [
       q(0, 0.45, 0, 0.95, 0.55, 1.1, 239),
       q(0, 0.62, -0.65, 0.55, 0.5, 0.5, 240),
@@ -145,6 +154,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 3, speed: 1.2, damage: 0, width: 0.5, height: 0.3, xpDrop: 1,
     drops: [{ item: 1407, min: 1, max: 1, chance: 1 }, { item: ITEM.ESCAMA, min: 0, max: 1, chance: 0.3 }],
     burnsInSun: false, aquatic: true, babyScale: 0.6, nightSpawn: false,
+    head: [], limbs: [], tail: 1,
     bodyParts: [
       q(0, 0.15, 0, 0.4, 0.25, 0.7, 242),
       q(0, 0.15, 0.45, 0.06, 0.2, 0.25, 242),     // cauda
@@ -157,6 +167,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     mount: { seat: 1.1, back: 0.29 },
     drops: [{ item: ITEM.PENA, min: 0, max: 2, chance: 1 }],
     burnsInSun: false, flying: true, babyScale: 0.6, nightSpawn: false,
+    head: [1, 2], limbs: [],
     bodyParts: [
       q(0, 0.15, 0, 0.3, 0.28, 0.4, 244),
       q(0, 0.32, -0.22, 0.22, 0.22, 0.22, 245),
@@ -169,7 +180,9 @@ export const MOBS: Record<MobKind, MobDef> = {
     kind: MOB.LUVAR, name: 'Luvar', category: 'neutral',
     health: 16, speed: 1.5, damage: 4, width: 0.7, height: 0.8, xpDrop: 3,
     drops: [],
-    tameItem: ITEM.OSSO, provokedOnly: true, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    tameItem: ITEM.OSSO, provokedOnly: true, rally: { across: 16, up: 10 }, // minecraft.wiki/w/Wolf#Behavior
+    burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    head: [1, 2, 3, 4], limbs: [5, 6, 7, 8], tail: 9,
     bodyParts: [
       q(0, 0.42, 0, 0.55, 0.5, 0.95, 246),
       q(0, 0.6, -0.55, 0.4, 0.4, 0.4, 247),
@@ -188,6 +201,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 30, speed: 1.1, damage: 6, width: 1.2, height: 1.4, xpDrop: 6,
     drops: [{ item: 1407, min: 0, max: 2, chance: 0.6 }],
     provokedOnly: true, burnsInSun: false, babyScale: 0.5, nightSpawn: false,
+    head: [1, 2, 7, 8], limbs: [3, 4, 5, 6],
     bodyParts: [
       q(0, 0.7, 0, 1.1, 0.8, 1.5, 249),
       q(0, 1.05, -0.85, 0.6, 0.55, 0.5, 249),
@@ -205,6 +219,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 20, speed: 1.05, damage: 3, width: 0.6, height: 1.8, xpDrop: 5,
     drops: [{ item: ITEM.FIO, min: 0, max: 2, chance: 0.6 }],
     burnsInSun: true, babyScale: 0.5, nightSpawn: true,
+    head: [1], limbs: [2, 3, 4, 5],
     bodyParts: [
       q(0, 1.1, 0, 0.5, 0.7, 0.28, 228),          // torso
       q(0, 1.62, 0, 0.42, 0.42, 0.42, 229),       // cabeça
@@ -219,6 +234,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 16, speed: 1.15, damage: 3, width: 0.6, height: 1.8, xpDrop: 5,
     drops: [{ item: ITEM.OSSO, min: 0, max: 2, chance: 1 }],
     burnsInSun: true, shootsArrows: true, babyScale: 0.5, nightSpawn: true,
+    head: [1], limbs: [2, 3, 4, 5],
     bodyParts: [
       q(0, 1.1, 0, 0.45, 0.65, 0.24, 226),
       q(0, 1.62, 0, 0.4, 0.4, 0.4, 227),
@@ -233,6 +249,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 16, speed: 1.2, damage: 0, width: 0.5, height: 1.2, xpDrop: 5,
     drops: [{ item: ITEM.PO_TROVAO, min: 0, max: 2, chance: 1 }],
     burnsInSun: false, explodes: true, explodesRadius: 3, babyScale: 0.5, nightSpawn: true,
+    head: [1], limbs: [2, 3, 4, 5],
     bodyParts: [
       q(0, 0.6, 0, 0.45, 1.0, 0.45, 251),         // corpo cilíndrico alto cinza
       q(0, 1.25, 0, 0.5, 0.35, 0.5, 252),         // cabeça larga
@@ -247,6 +264,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 14, speed: 1.4, damage: 2, width: 1.2, height: 0.7, xpDrop: 4,
     drops: [{ item: ITEM.FIO, min: 1, max: 3, chance: 1 }],
     burnsInSun: false, climbs: true, babyScale: 0.5, nightSpawn: true,
+    head: [1], limbs: [2, 3, 4, 5, 6, 7],
     bodyParts: [
       q(0, 0.45, 0, 1.0, 0.4, 0.9, 253),
       q(0, 0.5, -0.55, 0.45, 0.35, 0.35, 254),
@@ -262,7 +280,9 @@ export const MOBS: Record<MobKind, MobDef> = {
     kind: MOB.PORCAO, name: 'Porção', category: 'neutral',
     health: 16, speed: 1.2, damage: 5, width: 0.7, height: 1.6, xpDrop: 5,
     drops: [{ item: ITEM.COURO, min: 0, max: 2, chance: 0.7 }, { item: ITEM.OURO, min: 0, max: 1, chance: 0.3 }],
-    provokedOnly: true, burnsInSun: false, babyScale: 0.55, nightSpawn: true,
+    provokedOnly: true, rally: { across: 33, up: 10, alarm: true }, // minecraft.wiki/w/Zombified_Piglin#Hostility
+    burnsInSun: false, babyScale: 0.55, nightSpawn: true,
+    head: [1, 2, 3, 4], limbs: [5, 6, 7, 8],
     bodyParts: [
       q(0, 0.85, 0, 0.55, 0.75, 0.32, 234, [0.85, 0.5, 0.5]),   // torso rosado
       q(0, 1.5, 0, 0.5, 0.5, 0.42, 235, [0.85, 0.55, 0.55]),    // cabeça com focinho
@@ -281,6 +301,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     mount: { seat: 1.1 },
     drops: [{ item: ITEM.PO_TROVAO, min: 0, max: 2, chance: 0.8 }, { item: ITEM.GELO_ETERNO, min: 0, max: 1, chance: 0.2 }],
     burnsInSun: false, shootsArrows: true, flying: true, babyScale: 0.5, nightSpawn: true,
+    head: [0], limbs: [],
     bodyParts: [
       q(0, 1.35, 0, 0.35, 0.35, 0.35, 149, [1.0, 0.75, 0.2]),    // cabeça incandescente
       q(-0.3, 0.9, 0, 0.08, 0.8, 0.08, 140, [1.0, 0.8, 0.3]),    // bastões girando
@@ -296,6 +317,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     health: 12, speed: 0.8, damage: 0, width: 0.8, height: 0.7, xpDrop: 3,
     drops: [{ item: 1400, min: 0, max: 2, chance: 0.8 }],
     foodItem: ITEM.CANA, burnsInSun: false, babyScale: 0.6, nightSpawn: false,
+    head: [1, 2, 7, 8], limbs: [3, 4, 5, 6],
     bodyParts: [
       q(0, 0.4, 0, 0.85, 0.5, 1.15, 78, [0.75, 0.55, 0.35]),     // corpo marrom
       q(0, 0.55, -0.68, 0.45, 0.4, 0.4, 78, [0.7, 0.5, 0.32]),   // cabeça grande

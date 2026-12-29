@@ -122,16 +122,13 @@ const MELEE: Partial<Record<ToolType, { damage: number[]; ticks: number[]; wear:
   hoe: { damage: [1, 1, 1, 1], ticks: [20, 10, 6, 5], wear: 2 },
 };
 
-const tools: Array<[number, ToolType, number]> = [
-  [0, 'pickaxe', 170], [1, 'axe', 175], [2, 'shovel', 180], [3, 'hoe', 185], [4, 'sword', 190],
-];
-const mats: Array<[number, Tier, number]> = [
-  [0, 1, 0], [5, 2, 5], [10, 3, 10], [15, 4, 15],
-];
-for (const [toff, tool, tile0] of tools) {
-  for (const [moff, tier, tileoff] of mats) {
-    const id = 1200 + toff + moff;
-    const tile = tile0 + tileoff;
+const tools: ToolType[] = ['pickaxe', 'axe', 'shovel', 'hoe', 'sword'];
+/** Tile da Picareta de Madeira. Depois vêm os outros materiais e, a cada quatro, a ferramenta seguinte de `tools`. */
+export const TOOL_TILES = 1300;
+for (const [toff, tool] of tools.entries()) {
+  for (const tier of [1, 2, 3, 4] as const) {
+    const id = 1200 + toff + (tier - 1) * 5;
+    const tile = TOOL_TILES + toff * 4 + tier - 1;
     const melee = MELEE[tool]!;
     it({
       id,

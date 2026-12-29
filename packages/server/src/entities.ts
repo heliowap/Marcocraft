@@ -6,10 +6,11 @@ import {
   isCollidable, blockDef, isFluid,
   B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
-  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
+  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
   isDarkOutside,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
+import { gaze } from './gaze.js';
 import type { ChunkManager } from './chunks.js';
 import type { GameServer } from './server.js';
 
@@ -37,7 +38,11 @@ export interface Entity {
   pathIdx?: number;
   repathAt?: number;
   targetId?: number;
-  provokeTime?: number;
+  /** Tick em que a neutra esquece `targetId`, e o próximo em que ela chama o grupo. */
+  angryUntil?: number;
+  alarmAt?: number;
+  /** Tick em que termina a fuga (`aiState` 'flee'). */
+  fleeUntil?: number;
   tameOwner?: string;
   isBaby?: boolean;
   ageTicks?: number;
@@ -151,7 +156,7 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
     return e;
   }
   const e = makeEntity(kind, x, y, z);
-  e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
+  e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
   e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
   return e;
 }
@@ -162,6 +167,25 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
 const DROP_LIFETIME = 6000;
 /** Valores de esfera, do maior para o menor (minecraft.wiki/w/Experience#Experience_orbs). */
 const ORB_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
+
+/** Distância em que uma criatura olha para um jogador, em blocos, e altura do olho dela, em parte da altura. Sem fonte. */
+const LOOK_RANGE = 8, MOB_EYE = 0.85;
+
+/**
+ * Passiva ferida: corre em direções aleatórias (minecraft.wiki/w/Mob#Behavior), 25% mais rápida e por alguns segundos
+ * (minecraft.wiki/w/Cow#Behavior, que marca a velocidade como não verificada). Duração exata e trechos sem fonte.
+ */
+const FLEE_SPEED = 1.25, FLEE_TICKS = 100, FLEE_LEG = 5, FLEE_LEG_TICKS = 40;
+
+/**
+ * Raiva das neutras (minecraft.wiki/w/Zombified_Piglin#Hostility): seguem até 35 blocos, perdoam de 20 a 40 s depois de
+ * perder o alvo e repetem o chamado a cada 4 a 6 s. A wiki não dá prazo para lobos e ursos; aqui é o mesmo.
+ */
+const FOLLOW_RANGE = 35;
+const forgiveness = () => 400 + Math.floor(Math.random() * 400);
+const alarmDelay = () => 80 + Math.floor(Math.random() * 41);
+/** Ticks entre duas consultas da linha de visão, sem fonte. */
+const SIGHT_CHECK = 10;
 
 export class EntityManager {
   entities = new Map<number, Entity>();
@@ -247,7 +271,10 @@ export class EntityManager {
           const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount!, durability: e.itemDurability });
           this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
           if (rest.count <= 0) { e.dead = true; return; }
-          e.itemCount = rest.count;
+          if (rest.count !== e.itemCount) {
+            e.itemCount = rest.count;
+            this.server.resendEntity(e);
+          }
           e.pickupDelay = 10;
         } else {
           const pull = 8;
@@ -328,13 +355,13 @@ export class EntityManager {
       }
     }
 
-    const target = this.pickTarget(e);
+    const target = this.pickTarget(e, t);
     const b = e.body;
     let wishX = 0, wishZ = 0, moving = false;
 
     switch (e.aiState) {
       case 'idle': case 'wander': {
-        if (target) { e.aiState = this.aggroState(def); break; }
+        if (target) { e.aiState = 'chase'; break; }
         if (e.wanderAt === undefined || t >= e.wanderAt) {
           // escolhe novo destino
           const r = hash2(e.id * 31 + t, 0, 0);
@@ -388,21 +415,25 @@ export class EntityManager {
         break;
       }
       case 'flee': {
-        if (target) {
-          const dx = e.x - target.x, dz = e.z - target.z;
-          const d = Math.sqrt(dx * dx + dz * dz) || 1;
-          wishX = dx / d * def.speed * 1.5; wishZ = dz / d * def.speed * 1.5; moving = true;
-          e.yaw = Math.atan2(dx, dz);
-          this.jumpIfNeeded(e, dx / d, dz / d);
-          if (d > 24) { e.aiState = 'wander'; e.targetId = undefined; }
-        } else e.aiState = 'wander';
+        if (t >= (e.fleeUntil ?? 0)) { e.aiState = 'wander'; e.wanderAt = undefined; break; }
+        let dx = (e.wanderX ?? e.x) - e.x, dz = (e.wanderZ ?? e.z) - e.z;
+        if (e.wanderAt === undefined || t >= e.wanderAt || Math.hypot(dx, dz) < 0.8) {
+          const a = hash2(e.id * 131 + t, 7, 13) * Math.PI * 2;
+          dx = Math.sin(a) * FLEE_LEG; dz = Math.cos(a) * FLEE_LEG;
+          e.wanderX = e.x + dx; e.wanderZ = e.z + dz;
+          e.wanderAt = t + FLEE_LEG_TICKS;
+        }
+        const d = Math.hypot(dx, dz);
+        wishX = dx / d * def.speed * FLEE_SPEED; wishZ = dz / d * def.speed * FLEE_SPEED; moving = true;
+        e.yaw = Math.atan2(dx, dz);
+        this.jumpIfNeeded(e, dx / d, dz / d);
         break;
       }
       case 'chase': {
         if (!target) { e.aiState = 'wander'; break; }
         const dx = target.x - e.x, dz = target.z - e.z;
         const dd = Math.sqrt(dx * dx + dz * dz);
-        if (dd > 32 || (target.y - e.y) > 8) { e.aiState = 'wander'; e.targetId = undefined; break; }
+        if (dd > FOLLOW_RANGE || (def.category === 'hostile' && target.y - e.y > 8)) { e.aiState = 'wander'; e.targetId = undefined; break; }
         // A* ocasional
         if (e.repathAt === undefined || t >= e.repathAt) {
           e.path = findPath(this.collide, e.x, e.y, e.z, target.x, target.y, target.z) ?? undefined;
@@ -419,7 +450,6 @@ export class EntityManager {
         const d = Math.sqrt(ddx * ddx + ddz * ddz) || 1;
         wishX = ddx / d * def.speed; wishZ = ddz / d * def.speed; moving = true;
         e.yaw = Math.atan2(ddx, ddz);
-        e.headYaw = e.yaw;
         this.jumpIfNeeded(e, ddx / d, ddz / d);
 
         const pd = Math.sqrt(dx * dx + dz * dz + (target.y - e.y) ** 2);
@@ -492,22 +522,88 @@ export class EntityManager {
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
     else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
     if (!moving && e.anim === 1) e.anim = 0;
+    Object.assign(e, gaze(e, this.lookTarget(e, target?.id), !moving));
   }
 
-  private aggroState(def: MobDef): AIState {
-    return def.fleesWhenProvoked ? 'flee' : 'chase';
+  /** Do olho da criatura ao de quem ela persegue ou, sem isso, ao do jogador mais próximo. Quem foge e os peixes olham em frente. */
+  private lookTarget(e: Entity, targetId?: number): { dx: number; dy: number; dz: number } | null {
+    if (e.aiState === 'flee' || e.def!.aquatic) return null;
+    const prey = targetId === undefined ? undefined : this.entities.get(targetId);
+    const p = prey ? null : this.server.playerMap.get(targetId ?? -1) ?? this.server.nearestPlayer(e.x, e.y, e.z, LOOK_RANGE, true);
+    if (!prey && !p) return null;
+    const { x, y, z } = prey ?? p!;
+    const eye = prey ? prey.height * MOB_EYE : playerEye(p!.body);
+    return { dx: x - e.x, dy: y + eye - e.y - e.height * MOB_EYE, dz: z - e.z };
   }
 
-  private pickTarget(e: Entity): { id: number; x: number; y: number; z: number } | null {
+  /** Reação a um golpe, já descontado da vida: a passiva foge, a neutra revida e chama o grupo. */
+  private react(e: Entity, fromId: number): void {
+    const { def } = e;
+    // A domesticada não reage ao dono.
+    if (!def || def.category === 'hostile' || (e.tameOwner && this.server.playerMap.get(fromId)?.name === e.tameOwner)) return;
+    if (!def.provokedOnly) {
+      e.aiState = 'flee';
+      e.fleeUntil = this.server.tick + FLEE_TICKS;
+      e.wanderAt = undefined;
+      return;
+    }
+    this.anger(e, fromId, this.server.tick);
+    // Quem morre no golpe não avisa os outros.
+    if (e.health > 0) this.rally(e, fromId, this.server.tick);
+  }
+
+  private anger(e: Entity, foeId: number, t: number): void {
+    if (!this.canFight(e, foeId)) return;
+    e.targetId = foeId;
+    e.angryUntil = t + forgiveness();
+    e.alarmAt = t + alarmDelay();
+  }
+
+  /** As da mesma Espécie em volta, ainda calmas e de pé, se voltam contra `foeId`. */
+  private rally(e: Entity, foeId: number, t: number): void {
+    const area = e.def!.rally;
+    if (!area) return;
+    for (const mate of this.entities.values()) {
+      if (mate.kind !== e.kind || mate === e || mate.dead || mate.id === foeId || mate.targetId !== undefined || mate.aiState === 'sit') continue;
+      if (Math.max(Math.abs(mate.x - e.x), Math.abs(mate.z - e.z)) > area.across || Math.abs(mate.y - e.y) > area.up) continue;
+      this.anger(mate, foeId, t);
+    }
+  }
+
+  /** Falso para quem morreu ou saiu, para jogador fora da Sobrevivência ou no Pacífico, e para o dono. */
+  private canFight(e: Entity, foeId: number): boolean {
+    const p = this.server.playerMap.get(foeId);
+    if (!p) return this.entities.get(foeId)?.dead === false;
+    return !p.dead && p.gamemode === 0 && this.server.difficulty !== 0 && p.name !== e.tameOwner;
+  }
+
+  /** De quem a neutra tem raiva, se estiver ao alcance. O prazo do perdão só corre com o alvo longe ou fora da vista. */
+  private foeOf(e: Entity, t: number): { id: number; x: number; y: number; z: number } | null {
+    if (e.targetId === undefined) return null;
+    if (t >= (e.angryUntil ?? 0) || !this.canFight(e, e.targetId)) { e.targetId = undefined; return null; }
+    const p = this.server.playerMap.get(e.targetId), foe = p ?? this.entities.get(e.targetId)!;
+    const dx = foe.x - e.x, dy = foe.y - e.y, dz = foe.z - e.z;
+    if (Math.hypot(dx, dy, dz) > FOLLOW_RANGE) return null;
+    if ((t + e.id) % SIGHT_CHECK === 0) {
+      const rise = dy + (p ? playerEye(p.body) : (foe as Entity).height * MOB_EYE) - e.height * MOB_EYE;
+      const far = Math.hypot(dx, rise, dz) || 1;
+      if (!raycast(e.x, e.y + e.height * MOB_EYE, e.z, dx / far, rise / far, dz / far, far, this.collide)) {
+        e.angryUntil = t + forgiveness();
+        if (e.def!.rally?.alarm && t >= (e.alarmAt ?? 0)) {
+          this.rally(e, e.targetId, t);
+          e.alarmAt = t + alarmDelay();
+        }
+      }
+    }
+    return { id: foe.id, x: foe.x, y: foe.y, z: foe.z };
+  }
+
+  private pickTarget(e: Entity, t: number): { id: number; x: number; y: number; z: number } | null {
     const def = e.def!;
     // provocado: ataca quem bateu
     if (def.provokedOnly) {
-      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
-        const t = this.entities.get(e.targetId);
-        if (t && !t.dead) return t;
-        const p = this.server.entityNear(e.x, e.y, e.z, 32, e.id, e.targetId);
-        return p ? { id: p.id, x: p.x, y: p.y, z: p.z } : null;
-      }
+      const foe = this.foeOf(e, t);
+      if (foe) return foe;
       // luvar domesticado defende o dono
       if (e.tameOwner) {
         const owner = this.server.playerByName(e.tameOwner);
@@ -518,15 +614,7 @@ export class EntityManager {
       }
       return null;
     }
-    if (def.category !== 'hostile') {
-      // passivos fogem quando atacados
-      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
-        e.aiState = 'flee';
-        const t = this.entities.get(e.targetId);
-        if (t && !t.dead) return t;
-      }
-      return null;
-    }
+    if (def.category !== 'hostile') return null;
     // hostis: jogador sobrevivência mais próximo, à noite ou no escuro
     const p = this.server.nearestSurvivalPlayer(e.x, e.y, e.z, 24);
     if (!p) return null;
@@ -557,8 +645,7 @@ export class EntityManager {
     e.health -= hit.damage;
     e.anim = 3;
     if (fromId >= 0) {
-      e.targetId = fromId;
-      e.provokeTime = 200;
+      this.react(e, fromId);
       const from = this.server.playerMap.get(fromId) ?? this.entities.get(fromId);
       if (from && e.riderId === undefined) {
         const { vx, vy, vz } = recoil(e.body, view ?? { dx: e.x - from.x, dz: e.z - from.z }, hit.fresh);

@@ -209,7 +209,9 @@ function serverEvents(): NetEvents {
       }
     },
     onEntitySpawn(e) {
-      if (e.id === player.id || entities.has(e.id)) return;
+      if (e.id === player.id) return;
+      const known = entities.get(e.id);
+      if (known) { known.restack(e.itemCount); return; }
       const view = new EntityView(e, skinSeed(e.name), renderer.atlasTex);
       entities.set(e.id, view);
       renderer.entityGroup.add(view.group);
@@ -219,7 +221,7 @@ function serverEvents(): NetEvents {
         if (d.id !== player.id) entities.get(d.id)?.pushSnap(d);
       }
     },
-    onHeldItem(id, itemId) { entities.get(id)?.hold(itemId); },
+    onHeldItem(id, itemId, offhandId) { entities.get(id)?.hold(itemId, offhandId); },
     onEntityRemove(id) {
       const view = entities.get(id);
       if (!view) return;

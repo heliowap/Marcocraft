@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { aurora } from './aurora.js';
 import { TICK_RATE, clamp } from '@blocaria/shared';
 import { ArmSwing, Gait, swimStroke, turnBody } from './body-motion.js';
-import { atlasMaterial, itemModel } from './item-model.js';
+import { atlasMaterial, itemModel, otherHand } from './item-model.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart } from './voxels.js';
 
 const SHOULDER_X = 0.36, SHOULDER_Y = 1.44;
@@ -161,8 +161,8 @@ export class PlayerBody {
   private readonly model: Model;
   private readonly gait = new Gait();
   private readonly lit = new LitMaterials();
-  private readonly item: THREE.Mesh;
-  private itemId = 0;
+  /** Mão principal, à direita, e secundária. */
+  private readonly hands: { mesh: THREE.Mesh; itemId: number }[];
   private bodyYaw?: number;
   /** De 0, em pé, a 1, deitado. */
   private lying = 0;
@@ -173,25 +173,31 @@ export class PlayerBody {
   constructor(skinSeed: number, atlas: THREE.Texture) {
     this.model = playerModel(skinSeed);
     this.group = this.model.group;
-    const { armR } = this.model;
-    this.item = new THREE.Mesh(new THREE.BufferGeometry(), atlasMaterial(atlas));
-    this.item.matrixAutoUpdate = false;
-    this.item.visible = false;
-    this.item.userData.shared = true;
-    armR.add(this.item);
+    this.hands = [this.model.armR, this.model.armL].map(arm => {
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), atlasMaterial(atlas));
+      mesh.matrixAutoUpdate = false;
+      mesh.visible = false;
+      mesh.userData.shared = true;
+      arm.add(mesh);
+      return { mesh, itemId: 0 };
+    });
     this.lit.add(this.group);
   }
 
-  /** Item da mão principal; 0 = vazia. */
-  hold(itemId: number): void {
-    if (itemId === this.itemId) return;
-    this.itemId = itemId;
-    this.item.visible = itemId > 0;
-    if (!itemId) return;
-    const model = itemModel(itemId);
-    this.item.geometry = model.geometry;
-    this.item.matrix.copy(GRIP).multiply(model.thirdPerson);
-    this.item.matrixWorldNeedsUpdate = true;
+  /** Itens da mão principal e da secundária; 0 = vazia. */
+  hold(...itemIds: [main: number, off: number]): void {
+    this.hands.forEach((hand, side) => {
+      const itemId = itemIds[side], { mesh } = hand;
+      if (itemId === hand.itemId) return;
+      hand.itemId = itemId;
+      mesh.visible = itemId > 0;
+      if (!itemId) return;
+      const model = itemModel(itemId);
+      mesh.geometry = model.geometry;
+      mesh.matrix.copy(GRIP).multiply(model.thirdPerson);
+      if (side) otherHand(mesh.matrix, model);
+      mesh.matrixWorldNeedsUpdate = true;
+    });
   }
 
   /** Uma vez por quadro, com a posição já interpolada. */
@@ -220,8 +226,9 @@ export class PlayerBody {
     const leg = this.gait.leg, breath = performance.now() / 50;
     const sway = Math.cos(breath * 0.09) * 0.05 + 0.05, nod = Math.sin(breath * 0.067) * 0.05;
     const reach = riding ? 0.8 : 0;
-    armR.rotation.set(reach - leg / 1.4 * (this.itemId ? 0.5 : 1) + (this.itemId ? Math.PI / 10 : 0) + nod, twist, sway);
-    armL.rotation.set(reach + leg / 1.4 - nod, twist, -sway);
+    const [right, left] = this.hands.map(({ itemId }) => itemId ? { stride: 0.5, raise: Math.PI / 10 } : { stride: 1, raise: 0 });
+    armR.rotation.set(reach - leg / 1.4 * right.stride + right.raise + nod, twist, sway);
+    armL.rotation.set(reach + leg / 1.4 * left.stride + left.raise - nod, twist, -sway);
     if (swing > 0) {
       const lift = Math.sin((1 - (1 - swing) ** 4) * Math.PI), arc = Math.sin(swing * Math.PI);
       armR.rotation.x += lift * 1.2 + arc * (pitch + 0.7) * 0.75;

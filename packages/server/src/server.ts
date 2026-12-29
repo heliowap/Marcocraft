@@ -574,7 +574,6 @@ export class GameServer {
       mount.riderId = undefined;
       mount.aiState = 'idle';
       mount.targetId = undefined;
-      mount.provokeTime = 0;
       mount.path = undefined;
       mount.anim = 0;
     }
@@ -601,7 +600,9 @@ export class GameServer {
     mount.vx = mount.body.vx = p.vx;
     mount.vy = mount.body.vy = p.vy;
     mount.vz = mount.body.vz = p.vz;
-    mount.yaw = mount.headYaw = p.yaw;
+    // Nos jogadores, yaw 0 aponta para -Z; nas criaturas, para +Z.
+    mount.yaw = mount.headYaw = p.yaw + Math.PI;
+    mount.pitch = 0;
     mount.body.onGround = p.body.onGround;
     mount.anim = Math.hypot(p.vx, p.vy, p.vz) > 0.1 ? 1 : 0;
   }
@@ -2092,10 +2093,7 @@ export class GameServer {
         const known = p.knownEntities.has(e.id);
         if (!e.dead && d < VIEW_E && !known) {
           p.knownEntities.add(e.id);
-          this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
-            id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch,
-            itemId: e.itemId, itemCount: e.itemCount,
-          }));
+          this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
         } else if (known && (e.dead || d > VIEW_E + 16)) {
           p.knownEntities.delete(e.id);
           this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(e.id));
@@ -2110,7 +2108,7 @@ export class GameServer {
           p.knownEntities.add(q.id);
           this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
             id: q.id, kind: MOB.PLAYER, x: q.x, y: q.y, z: q.z, yaw: q.yaw, pitch: q.pitch, name: q.name,
-            itemId: heldItem(q).id,
+            itemId: heldItem(q).id, offhandId: q.offhand.id,
           }));
         } else if (known && d > VIEW_E + 16) {
           p.knownEntities.delete(q.id);
@@ -2132,10 +2130,11 @@ export class GameServer {
     }
     // players também são entidades para os outros
     for (const p of this.playerMap.values()) {
-      const held = heldItem(p).id;
-      if (held !== p.heldShown) {
+      const held = heldItem(p).id, offhand = p.offhand.id;
+      if (held !== p.heldShown || offhand !== p.offhandShown) {
         p.heldShown = held;
-        this.broadcast(S2C.HELD_ITEM, (w) => w.u32(p.id).u16(held));
+        p.offhandShown = offhand;
+        this.broadcast(S2C.HELD_ITEM, (w) => w.u32(p.id).u16(held).u16(offhand));
       }
       deltaList.push({ id: p.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, flags: (p.sprinting ? 1 : 0) | (p.sneaking ? 2 : 0) | (p.body.height <= PLAYER_SWIM_HEIGHT ? 4 : 0) | (p.eating ? 8 : 0), anim: p.swings, headYaw: p.yaw });
     }
@@ -2165,10 +2164,12 @@ export class GameServer {
 
   spawnEntity(e: Entity): void {
     this.ents.add(e);
-    this.broadcast(S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
-      id: e.id, kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch,
-      itemId: e.itemId, itemCount: e.itemCount,
-    }));
+    this.broadcast(S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
+  }
+
+  /** Conta a quem já vê a entidade que o item dela mudou. */
+  resendEntity(e: Entity): void {
+    for (const p of this.playerMap.values()) if (p.knownEntities.has(e.id)) this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
   }
 
   // pings periódicos
