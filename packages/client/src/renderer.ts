@@ -61,6 +61,8 @@ uniform float uDay;      // 0..1 intensidade do sol
 uniform vec3 uBlockLightColor;
 uniform float uAlphaTest;
 uniform float uOpacity;
+uniform float uGamma;    // expoente da luz: 1 é o brilho padrão
+uniform float uAo;       // 0 desliga a oclusão nos cantos
 varying vec2 vUv;
 varying vec3 vCol;
 varying vec2 vLight;
@@ -86,8 +88,8 @@ void main() {
   vec3 lightRGB = vec3(0.09)
     + skyL * (uDay * vec3(0.68, 0.78, 0.92) + sun * uSunColor)
     + blkL * uBlockLightColor;
-  lightRGB = min(lightRGB, vec3(1.25));
-  vec3 col = tex.rgb * vCol * lightRGB * mix(0.60, 1.0, vAo / 3.0);
+  lightRGB = pow(min(lightRGB, vec3(1.25)), vec3(uGamma));
+  vec3 col = tex.rgb * vCol * lightRGB * mix(1.0, mix(0.60, 1.0, vAo / 3.0), uAo);
   // O atlas sRGB foi linearizado na amostragem. A neblina e o céu usam cores de tela.
   col = linearToOutputTexel(vec4(col, 1.0)).rgb;
   float alpha = tex.a * uOpacity;
@@ -197,6 +199,10 @@ export class Renderer {
   showSelect = false;
   crackCanvas: HTMLCanvasElement;
 
+  /** Uniforme comum a todos os materiais de bloco: 1 liga a iluminação suave. */
+  readonly smoothLighting = { value: 1 };
+  private readonly lightGamma = { value: 1 };
+
   private readonly adaptive: boolean;
   private readonly maxRatio: number;
   private sampleMs = 0;
@@ -247,6 +253,8 @@ export class Renderer {
           uBlockLightColor: { value: new THREE.Color(1.0, 0.78, 0.45) },
           uAlphaTest: { value: extra.alphaTest ?? 0 },
           uOpacity: { value: extra.opacity ?? 1 },
+          uAo: this.smoothLighting,
+          uGamma: this.lightGamma,
           uTime: { value: 0 },
           uWave: { value: extra.wave ?? 0 },
           uWind: { value: extra.wind ?? 0 },
@@ -434,6 +442,9 @@ export class Renderer {
       this.particles.push(p);
     }
   }
+
+  /** Brilho das Opções, de 0 a 1. Em 0,5 a luz fica como foi calculada. */
+  setBrightness(value: number): void { this.lightGamma.value = 2 ** (0.5 - value); }
 
   private _sunDir = new THREE.Vector3();
 
