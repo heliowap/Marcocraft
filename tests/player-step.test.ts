@@ -92,7 +92,7 @@ it('S-12/S-13: acelera em voo e desliga ao pousar, exceto em Montaria', () => {
   expect(distance * 20).toBeCloseTo(21.6, 2);
   const down = { ...input, keys: KEY.SNEAK };
   expect(stepPlayer({ ...b, y: 1.01 }, down, floor).body.flying).toBe(false);
-  expect(stepPlayer({ ...b, y: 2.11 }, { ...down, mounted: true }, floor).body.flying).toBe(true);
+  expect(stepPlayer({ ...b, y: 2.11 }, { ...down, seat: 1.1 }, floor).body.flying).toBe(true);
 });
 
 function predicted(keys: string[]) {

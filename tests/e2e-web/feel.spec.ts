@@ -5,6 +5,7 @@ import { GAME_SERVER, chat, join, look, meshesSettled } from './helpers.js';
 type Game = any;
 
 test('o corpo aparece em F5 e o botão de usar repete, come e para ao soltar', async ({ page }) => {
+  test.setTimeout(150_000); // Leva de 20 a 60 s, conforme a máquina.
   const sent: number[] = [];
   page.on('websocket', socket => {
     if (new URL(socket.url()).host !== GAME_SERVER) return;

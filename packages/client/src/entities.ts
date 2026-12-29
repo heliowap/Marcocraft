@@ -2,11 +2,12 @@
 // nametags, item drops, orbes de XP, interpolação de 100ms.
 
 import * as THREE from 'three';
-import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, blockDef, entityAABB, itemDef, type AABB } from '@blocaria/shared';
+import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, itemDef, type AABB } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
 import { aurora } from './aurora.js';
 import { Gait, crumbsDue } from './body-motion.js';
+import { approach } from './view-effects.js';
 import type { Particles } from './particles.js';
 import { PlayerBody } from './player-body.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart, type Voxel } from './voxels.js';
@@ -276,6 +277,8 @@ function makeNameTag(name: string): THREE.Sprite {
 }
 
 const HURT_TICKS = 10;
+/** Quanto o cavaleiro afunda nas costas, como na sela do Charizard: topo a 1,15 e assento a 1,1. */
+const SEAT_SINK = 0.05;
 /** Bits de `flags` dos jogadores. */
 const SPRINTING = 1, SNEAKING = 2, SWIMMING = 4, EATING = 8;
 
@@ -299,6 +302,8 @@ export class EntityView {
   private swings?: number;
   private itemId = 0;
   private eaten = 0;
+  /** Quanto o modelo está acima do lugar da criatura, para encostar no cavaleiro. */
+  private lift = 0;
   private clock = 0;
   private lastX = NaN;
   private lastZ = NaN;
@@ -336,7 +341,7 @@ export class EntityView {
 
   /** Pés e tamanho da Espécie ou do jogador, na posição desenhada. */
   get volume(): { x: number; y: number; z: number; width: number; height: number } {
-    const { x, y, z } = this.group.position;
+    const { x, z } = this.group.position, y = this.group.position.y + this.lift;
     const def = MOBS[this.kind];
     return this.player
       ? { x, y, z, width: PLAYER_WIDTH, height: this.playerHeight }
@@ -350,6 +355,12 @@ export class EntityView {
   hold(itemId: number): void {
     this.itemId = itemId;
     this.player?.hold(itemId);
+  }
+
+  /** No Tema Aurora as costas já ficam na altura do assento. */
+  private get riddenLift(): number {
+    const mount = MOBS[this.kind]?.mount;
+    return !aurora && mount?.back !== undefined && this.flags & ENTITY_RIDDEN ? mount.seat + SEAT_SINK - mount.back : 0;
   }
 
   /** Altura da caixa na pose atual. */
@@ -406,6 +417,8 @@ export class EntityView {
     this.group.rotation.y = yaw + Math.PI; // modelos olham -Z; o yaw das criaturas aponta para +Z
     const m = this.model;
     if (m) {
+      this.lift += (this.riddenLift - this.lift) * approach(0.5, dt);
+      m.group.position.y = this.lift;
       this.gait.advance(dt, moved);
       if (m.wings) {
         this.group.rotation.y = yaw;

@@ -67,6 +67,12 @@ export interface MobDef {
   shearDrops?: number[];
   babyScale?: number;
   nightSpawn?: boolean;
+  /**
+   * Só nas Espécies que servem de Montaria. `seat`: do pé da criatura ao pé do cavaleiro, em blocos; vale para a física e
+   * para os dois Temas, porque cada jogador escolhe o seu e o servidor não o conhece. `back`: altura das costas do modelo
+   * clássico quando não chega ao assento; esse modelo é desenhado mais alto enquanto leva alguém.
+   */
+  mount?: { seat: number; back?: number };
   bodyParts: BoxPart[];   // cabeça primeiro? convenção: [body, head, legFL, legFR, legBL, legBR, extra...]
 }
 
@@ -148,6 +154,7 @@ export const MOBS: Record<MobKind, MobDef> = {
   [MOB.PIRRE]: {
     kind: MOB.PIRRE, name: 'Pirrê', category: 'ambient',
     health: 3, speed: 2.0, damage: 0, width: 0.35, height: 0.3, xpDrop: 1,
+    mount: { seat: 1.1, back: 0.29 },
     drops: [{ item: ITEM.PENA, min: 0, max: 2, chance: 1 }],
     burnsInSun: false, flying: true, babyScale: 0.6, nightSpawn: false,
     bodyParts: [
@@ -271,6 +278,7 @@ export const MOBS: Record<MobKind, MobDef> = {
   [MOB.BRASILHA]: {
     kind: MOB.BRASILHA, name: 'Brasilha', category: 'hostile',
     health: 14, speed: 0.9, damage: 4, width: 0.6, height: 1.6, xpDrop: 8,
+    mount: { seat: 1.1 },
     drops: [{ item: ITEM.PO_TROVAO, min: 0, max: 2, chance: 0.8 }, { item: ITEM.GELO_ETERNO, min: 0, max: 1, chance: 0.2 }],
     burnsInSun: false, shootsArrows: true, flying: true, babyScale: 0.5, nightSpawn: true,
     bodyParts: [

@@ -4,7 +4,7 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 
 ## Passo do jogador
 
-- `stepPlayer(body, { keys, yaw, pitch?, hunger, creative?, mounted?, using? }, getBlock)` avança um tick e devolve `{ body, sprinting, sneaking, swimming, distance, exhaustion }`. `PLAYER_KEYS` define a máscara de teclas. A posição é em blocos, com Y nos pés; ângulos em radianos. `flying` e `noClip` já devem refletir o Modo de jogo. Quem está em Montaria tem `mounted` e `flying` verdadeiros. `using` indica comida em uso.
+- `stepPlayer(body, { keys, yaw, pitch?, hunger, creative?, seat?, using? }, getBlock)` avança um tick e devolve `{ body, sprinting, sneaking, swimming, distance, exhaustion }`. `PLAYER_KEYS` define a máscara de teclas. A posição é em blocos, com Y nos pés; ângulos em radianos. `flying` e `noClip` já devem refletir o Modo de jogo. Quem está em Montaria tem `mounted` e `flying` verdadeiros. `using` indica comida em uso.
 - `body.vx`, `vy` e `vz` são blocos/s **depois** do atrito do passo, como no Java. Para passos, balanço e campo de visão, use `distance` (blocos no tick).
 - `body.height` é a pose: 1,8 em pé, 1,5 agachado, 0,6 nadando ou rastejando. `playerEye(body)` dá a altura dos olhos. S-06, S-16.
 - `SPRINT` é a intenção de correr; `sprinting` é o resultado. A corrida para com fome abaixo de 7, ao bater a mais de 8°, ao comer e na lava. S-04.
@@ -39,7 +39,9 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 
 ## Pose dos outros jogadores
 
-`ENTITY_DELTA.flags` de um jogador: 1 correndo, 2 agachado, 4 nadando ou rastejando.
+`ENTITY_DELTA.flags` de um jogador: 1 correndo, 2 agachado, 4 nadando ou rastejando, 8 comendo. De uma criatura: 1 (`ENTITY_RIDDEN`) levando um cavaleiro.
+
+`MobDef.mount` diz se a Espécie serve de Montaria. `seat` é a altura do assento, em blocos, usada pelo servidor, pela colisão (`stepPlayer`) e pelo cliente. Ela é da Espécie, não do Tema: Pirrê e Charizard são a mesma criatura. `back` é a altura das costas do modelo clássico quando não alcança o assento; o cliente então desenha o modelo encostado no cavaleiro.
 
 ## Gravação do Mundo
 

@@ -37,7 +37,7 @@ export const S2C = {
   UNLOAD_CHUNK: 0x03,
   BLOCK_UPDATE: 0x04,
   ENTITY_SPAWN: 0x05,
-  ENTITY_DELTA: 0x06,     // batch de entidades
+  ENTITY_DELTA: 0x06,     // batch de entidades; `flags` em docs/regras-compartilhadas.md
   ENTITY_REMOVE: 0x07,
   PLAYER_STATE: 0x08,     // oxygen: u16 em pontos (0–20; 2 por bolha), não ticks
   INVENTORY: 0x09,        // inventário completo do jogador
@@ -64,6 +64,9 @@ export const S2C = {
   HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal; só quando muda
   DIG_ABORT: 0x1f,        // i32 x, i16 y, i32 z: o servidor desistiu desta mineração; só para quem minerava
 } as const;
+
+/** Bit de `ENTITY_DELTA.flags` de uma criatura que leva um cavaleiro. */
+export const ENTITY_RIDDEN = 1;
 
 // ---- Writer/Reader -------------------------------------------------------
 

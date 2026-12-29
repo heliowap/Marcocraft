@@ -33,7 +33,6 @@ export interface PhysicsBody {
 export type WorldGetBlock = (x: number, y: number, z: number) => number;
 
 export const PLAYER_KEYS = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
-export const MOUNT_SEAT_OFFSET = 1.1;
 
 /** Raio em blocos que precisa estar carregado antes de simular o próximo tick. */
 export function playerTerrainRadius(b: PhysicsBody): number {
@@ -51,17 +50,18 @@ export function playerEye({ height }: { height: number }): number {
  * Um tick do jogador, igual no cliente e no servidor. Não altera `state`.
  *
  * `yaw` e `pitch` em radianos (pitch positivo olha para cima). `hunger` em pontos. `using` indica
- * item em uso contínuo, como comida. Quem está em Montaria tem `mounted` e `flying` verdadeiros.
+ * item em uso contínuo, como comida. Em Montaria, `seat` é a altura do assento (`MobDef.mount`) e `flying`, verdadeiro.
  * A tecla SPRINT é a intenção de correr; o resultado diz se correu.
  *
  * Devolve o corpo novo, a pose, `distance` (blocos percorridos na horizontal) e `exhaustion` (a somar em Sobrevivência).
  * Fórmula por tick: velocidade += aceleração; move; velocidade *= atrito (minecraft.wiki/w/Player#Movement_speed).
  */
 export function stepPlayer(state: PhysicsBody, input: {
-  keys: number; yaw: number; pitch?: number; hunger: number; mounted?: boolean; creative?: boolean; using?: boolean;
+  keys: number; yaw: number; pitch?: number; hunger: number; seat?: number; creative?: boolean; using?: boolean;
 }, get: WorldGetBlock) {
   const b = { ...state };
-  const { keys, yaw, mounted, using } = input;
+  const { keys, yaw, seat, using } = input;
+  const mounted = seat !== undefined;
   const k = PLAYER_KEYS;
   const x = Number(!!(keys & k.RIGHT)) - Number(!!(keys & k.LEFT));
   const z = Number(!!(keys & k.BACK)) - Number(!!(keys & k.FWD));
@@ -140,8 +140,8 @@ export function stepPlayer(state: PhysicsBody, input: {
     b.onGround = false;
   } else {
     if (mounted) {
-      b.y -= MOUNT_SEAT_OFFSET;
-      b.height += MOUNT_SEAT_OFFSET;
+      b.y -= seat;
+      b.height += seat;
     }
     const climb = grounded && !jump && !down && !crawling && !liquid && !ladder && (x !== 0 || z !== 0);
     const contact = moveWithCollisions(get, b, 1 / TICK_RATE, down && !free, free ? 0 : climb ? AUTO_STEP_HEIGHT : STEP_HEIGHT);
@@ -149,7 +149,7 @@ export function stepPlayer(state: PhysicsBody, input: {
     // Quem acabou de passar da borda ainda pode pular no tick seguinte.
     if (contact.floor) b.onGround = true;
     if (mounted) {
-      b.y += MOUNT_SEAT_OFFSET;
+      b.y += seat;
       b.height = state.height;
     } else if (b.onGround) b.flying = false;
   }

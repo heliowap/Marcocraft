@@ -12,7 +12,7 @@ import {
   pickItem, REGION, type WindowAction, type WindowOutcome, type WindowState, REACH_DISTANCE, MAX_HUNGER, reach, HIT_EFFECT,
   MAX_HEALTH, OXYGEN_MAX, moveRelative, isCollidable, isOpaque, feetInFluid, aabbOverlap, playerAABB,
   blockAABB, isDoor, removeItems, type RangedWeapon, oxygenForHud, stepBreathing, playerTerrainRadius,
-  stepPlayer, MOUNT_SEAT_OFFSET, playerEye, PLAYER_SWIM_HEIGHT, mining, headInFluid, eatFood, gainXp, xpOnDeath, entityAABB,
+  stepPlayer, MOBS, ENTITY_RIDDEN, playerEye, PLAYER_SWIM_HEIGHT, mining, headInFluid, eatFood, gainXp, xpOnDeath, entityAABB,
   stepHunger, EXHAUSTION,
   distanceToBox,
   CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
@@ -65,9 +65,10 @@ const SPRINT_HIT_SLOWDOWN = 0.6;
 
 function eyeY(p: ServerPlayer): number { return p.y + playerEye(p.body); }
 
-function isMountable(entity: Entity): boolean {
-  return !entity.dead && (entity.kind === MOB.PIRRE || entity.kind === MOB.BRASILHA);
-}
+/** Altura do assento, ou undefined se a Espécie não serve de Montaria. */
+function seatOf(entity: Entity): number | undefined { return MOBS[entity.kind]?.mount?.seat; }
+
+function isMountable(entity: Entity): boolean { return !entity.dead && seatOf(entity) !== undefined; }
 
 function isNearMount(p: ServerPlayer, mount: Entity): boolean {
   return isNetherX(Math.floor(p.x)) === isNetherX(Math.floor(mount.x)) &&
@@ -527,7 +528,8 @@ export class GameServer {
 
     const b = p.body;
     const half = b.width / 2;
-    const top = mount.y + MOUNT_SEAT_OFFSET + b.height;
+    const seat = seatOf(mount)!;
+    const top = mount.y + seat + b.height;
     for (let y = Math.floor(mount.y); y < Math.ceil(top); y++) {
       for (let z = Math.floor(mount.z - half); z < Math.ceil(mount.z + half); z++) {
         for (let x = Math.floor(mount.x - half); x < Math.ceil(mount.x + half); x++) {
@@ -542,7 +544,7 @@ export class GameServer {
     b.flying = true;
     p.fallStartY = undefined;
     p.x = b.x = mount.x;
-    p.y = b.y = mount.y + MOUNT_SEAT_OFFSET;
+    p.y = b.y = mount.y + seat;
     p.z = b.z = mount.z;
     p.vx = b.vx = 0;
     p.vy = b.vy = 0;
@@ -581,7 +583,7 @@ export class GameServer {
 
   private syncMount(p: ServerPlayer, mount: Entity): void {
     mount.x = mount.body.x = p.x;
-    mount.y = mount.body.y = p.y - MOUNT_SEAT_OFFSET;
+    mount.y = mount.body.y = p.y - seatOf(mount)!;
     mount.z = mount.body.z = p.z;
     mount.vx = mount.body.vx = p.vx;
     mount.vy = mount.body.vy = p.vy;
@@ -605,7 +607,7 @@ export class GameServer {
     this.loadTerrain(b.x, b.z, playerTerrainRadius(b));
 
     const step = stepPlayer(b, { keys: p.keys, yaw: p.yaw, pitch: p.pitch, hunger: p.hunger,
-      mounted: !!mount, creative: p.gamemode === GM.CRIATIVO, using: !!p.eating }, this.ents.getBlock);
+      seat: mount && seatOf(mount), creative: p.gamemode === GM.CRIATIVO, using: !!p.eating }, this.ents.getBlock);
     Object.assign(b, step.body);
     p.sneaking = step.sneaking;
     p.sprinting = step.sprinting;
@@ -2076,7 +2078,7 @@ export class GameServer {
     // deltas de entidades
     const deltaList: Array<{ id: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; anim: number; headYaw: number }> = [];
     for (const e of this.ents.entities.values()) {
-      deltaList.push({ id: e.id, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch, flags: e.flags, anim: e.anim, headYaw: e.headYaw });
+      deltaList.push({ id: e.id, x: e.x, y: e.y, z: e.z, yaw: e.yaw, pitch: e.pitch, flags: e.riderId === undefined ? 0 : ENTITY_RIDDEN, anim: e.anim, headYaw: e.headYaw });
     }
     // players também são entidades para os outros
     for (const p of this.playerMap.values()) {

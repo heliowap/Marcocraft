@@ -1,7 +1,7 @@
 // Montaria: procura, câmera e ajuda na tela. O servidor decide quem monta.
 
 import * as THREE from 'three';
-import { MOB } from '@blocaria/shared';
+import { MOB, MOBS } from '@blocaria/shared';
 import { aurora } from './aurora.js';
 import type { EntityView } from './entities.js';
 import type { ClientPlayer } from './player.js';
@@ -91,7 +91,7 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
     const { x, y, z } = player.body;
     const mount = entities.get(id);
     if (mount) {
-      mount.group.position.set(x, y - 1.1, z);
+      mount.group.position.set(x, y - MOBS[mount.kind]!.mount!.seat, z);
       mount.group.rotation.y = player.yaw;
     }
   }
