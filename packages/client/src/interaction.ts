@@ -16,7 +16,7 @@ import type { TargetOverlay } from './target-overlay.js';
 import type { PlayerItems } from './ui/items.js';
 import type { ClientWorld } from './world.js';
 
-/** Espera, além da ida e volta, até repetir um pedido de quebra que o servidor não confirmou. */
+/** Silêncio do servidor, além da ida e volta, até repetir um pedido de quebra. Ele informa o andamento a cada tick. */
 const DIG_RETRY_MS = 700;
 
 export interface Interaction {
@@ -59,7 +59,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
 }): Interaction {
   let sighted: number | null = null;
   let nextHit = 0;
-  let dig: { x: number; y: number; z: number; id: number; sentAt: number; confirmed: boolean } | null = null;
+  let dig: { x: number; y: number; z: number; id: number; heardAt: number } | null = null;
   /** Próxima quebra no Criativo com o botão segurado. */
   let nextBreak = 0;
   /** Ação do botão de usar que se repete enquanto ele fica apertado com o mesmo item. */
@@ -104,7 +104,6 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return { origin: [ex, ey, ez], dir: dir.toArray() };
   }
 
-  /** Criatura ou jogador mais próximo na mira, ou em `ray`, antes de `limit` blocos e dentro do Alcance, contado dos olhos. */
   /** Criatura na mira ao alcance do golpe. */
   function entityInSight(limit: number, ray?: Ray): number | null {
     return entityWithin(player.reach(held()?.id).entity, limit, ray);
@@ -115,6 +114,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return entityWithin(player.reach(held()?.id).use, limit, ray);
   }
 
+  /** Criatura ou jogador mais próximo na mira, ou em `ray`, antes de `limit` blocos e a até `reach` dos olhos. */
   function entityWithin(reach: number, limit: number, ray?: Ray): number | null {
     const eye = [player.visualX, player.visualEyeY, player.visualZ];
     const { origin: [ex, ey, ez], dir: [dx, dy, dz] } = ray ?? { origin: eye, dir: player.lookDir() };
@@ -173,12 +173,12 @@ export function createInteraction({ player, items, world, entities, overlay, par
       nextBreak = now + (delay + 1) * TICK_MS;
     } else if (player.gamemode === GM.SOBREVIVENCIA && blockDef(block).hardness >= 0) {
       if (!dig) {
-        dig = { x, y, z, id: block, sentAt: now, confirmed: false };
+        dig = { x, y, z, id: block, heardAt: now };
         net.digStart(x, y, z);
       }
-      if (!dig.confirmed && now - dig.sentAt > DIG_RETRY_MS + net.ping * 2) {
-        // O pedido pode ter chegado cedo demais ou de longe demais. Sem repetir, a mira ficaria presa neste bloco.
-        dig.sentAt = now;
+      if (now - dig.heardAt > DIG_RETRY_MS + net.ping * 2) {
+        // O servidor ignora um pedido cedo ou longe demais e abandona a quebra sem avisar. Repetir não perde o progresso.
+        dig.heardAt = now;
         net.digStart(x, y, z);
       }
       swing();
@@ -315,7 +315,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     get sighted() { return sighted; },
     confirmDig(x, y, z, stage) {
       if (dig && dig.x === x && dig.y === y && dig.z === z) {
-        dig.confirmed = true;
+        dig.heardAt = performance.now();
         player.digProgress = stage / 10;
       }
       overlay.crack(x, y, z, world.getBlock(x, y, z), stage);
