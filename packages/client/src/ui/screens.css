@@ -16,7 +16,8 @@ body:not(.in-game) #ui > :not(#menuroot) { visibility: hidden; }
 .brand { position: absolute; top: calc(30 * var(--g)); left: 50%; width: min(calc(256 * var(--g)), 100% - 8 * var(--g)); transform: translateX(-50%); }
 .logo { margin: 0; aspect-ratio: 256 / 44; background: var(--spr-logo) 0 0 / 100% 100%; image-rendering: pixelated; }
 .aurora .logo { background-image: var(--spr-logo-aurora); }
-.subtitle { margin: calc(4 * var(--g)) auto 0; }
+/* Colado no logotipo: a ponta da frase amarela passa logo abaixo. */
+.subtitle { margin: calc(-1 * var(--g)) auto 0; }
 .splash {
   position: absolute; left: min(calc(251 * var(--g)), 50% + 50vw - 44 * var(--g)); top: calc(39 * var(--g)); width: 0; height: 0;
   opacity: 0; transform: rotate(-20deg) scale(var(--fit, 1));
