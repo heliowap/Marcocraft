@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
+import { B, C2S, ITEM, MOB, Reader, S2C, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
 import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -91,6 +91,24 @@ it('M-27: no Criativo por toque, quebra, coloca e abre a 12 blocos, e a Janela c
   server.useBlock(p, 12, 65, 0);
   (server as unknown as { closeStaleWindows(): void }).closeStaleWindows();
   expect(p.container).toMatchObject({ kind: 'workbench', x: 12 });
+});
+
+it('avisa quem minerava quando o servidor desiste, e não quando o bloco quebra', () => {
+  const { p, send, set, advance } = fixture();
+  const aborted: number[][] = [];
+  p.ws.send = ((data: Uint8Array) => {
+    const r = new Reader(data.subarray(1));
+    if (data[0] === S2C.DIG_ABORT) aborted.push([r.i32(), r.i16(), r.i32()]);
+  }) as typeof p.ws.send;
+  const dig = () => { set(2, 65, 0, B.DIRT); send(C2S.DIG_START, new Writer().i32(2).i16(65).i32(0)); };
+  dig();
+  advance(60);
+  expect([p.digPos, aborted]).toEqual([undefined, []]);
+  dig();
+  advance(2);
+  p.x = p.body.x = -20;
+  advance(2);
+  expect([p.digPos, aborted]).toEqual([undefined, [[2, 65, 0]]]);
 });
 
 it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interrupção', () => {

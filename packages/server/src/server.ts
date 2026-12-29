@@ -1023,13 +1023,13 @@ export class GameServer {
     const id = this.world.getBlock(x, y, z);
     if (id === B.AIR || id !== original || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA ||
         !this.canReachBlock(p, x, y, z)) {
-      p.digPos = undefined;
+      this.abortDig(p);
       return;
     }
     const held = heldItem(p);
     const submerged = headInFluid(this.ents.getBlock, p.body, playerEye(p.body)) === 'water';
     const { ticks, progress, stage, harvest, delay, wear } = mining(id, held.id, { onGround: p.body.onGround, submerged }, p.digProgress);
-    if (!Number.isFinite(ticks)) { p.digPos = undefined; return; }
+    if (!Number.isFinite(ticks)) { this.abortDig(p); return; }
     p.digProgress = progress;
     this.broadcast(S2C.DIG_PROGRESS, (w) => { w.i32(x).i16(y).i32(z).u8(stage); });
     if (progress === 1) {
@@ -1043,6 +1043,13 @@ export class GameServer {
       }
       p.digPos = undefined;
     }
+  }
+
+  /** Avisa quem minerava: sem isto o cliente continuaria a animação sem quebrar nada. */
+  private abortDig(p: ServerPlayer): void {
+    const [x, y, z] = p.digPos!;
+    p.digPos = undefined;
+    this.send(p, S2C.DIG_ABORT, (w) => w.i32(x).i16(y).i32(z));
   }
 
   breakBlock(x: number, y: number, z: number, p: ServerPlayer | null, canDrop: boolean): void {
