@@ -5,6 +5,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import net from 'node:net';
+import { WorldDb } from '../../packages/server/src/db.js';
 import { GAME_PORT, WEB_PORT, WEB_URL } from './ports.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -53,6 +54,11 @@ export default async function globalSetup() {
       port: GAME_PORT, seed: 1337, maxPlayers: 8, viewDistance: 8,
       difficulty: 'normal', motd: 'e2e', worldDir: './world', pvp: true,
     }));
+    // Num mundo novo, o primeiro a entrar vira Operador: sem isto, o papel dependeria da ordem dos testes.
+    const db = new WorldDb();
+    await db.open(join(worldCwd, 'world'));
+    db.setMeta('ops', JSON.stringify(['e2etester']));
+    db.close();
     const serverLog = createWriteStream(join(ART, 'server.log'));
     const server = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), join(ROOT, 'packages/server/src/index.ts')], {
       cwd: worldCwd,
