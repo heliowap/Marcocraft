@@ -1,7 +1,7 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { B } from '@blocaria/shared';
 import { S2C } from '../../packages/shared/src/protocol.js';
-import { GAME_SERVER, join, meshesSettled, openMenu, RELOAD, setTheme } from './helpers.js';
+import { closeMenus, GAME_SERVER, join, meshesSettled, openMenu, RELOAD, setTheme } from './helpers.js';
 import { carried, enterWith, own } from './window-helpers.js';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -295,15 +295,17 @@ test('atacar e usar numa tecla e inventário num botão lateral valem na partida
   await page.evaluate(() => {
     const { player, net } = (window as any).__blocaria;
     player.pitch = -1.2;
-    (window as any).digs = 0;
+    (window as any).digs = (window as any).places = 0;
+    const place = net.placeBlock.bind(net);
+    net.placeBlock = (...args: unknown[]) => { (window as any).places++; place(...args); };
     const start = net.digStart.bind(net);
     net.digStart = (...args: unknown[]) => { (window as any).digs++; start(...args); };
     Object.defineProperty(player, 'hunger', { get: () => 10, set() {} });
   });
   const state = (name: string) => page.evaluate(name => (window as any).__blocaria.player[name] as number, name);
-  const stones = async () => (await carried(page)).find(([slot]) => slot === 27)?.[2] ?? 0;
   await page.keyboard.down('k');
-  await expect.poll(stones).toBeLessThan(19);
+  await expect.poll(() => page.evaluate(() => (window as any).places as number)).toBeGreaterThanOrEqual(3);
+  await expect.poll(async () => (await carried(page))[0][2]).toBeLessThan(20);
   await page.keyboard.up('k');
   await page.keyboard.press('2');
   await page.keyboard.down('k');
@@ -384,9 +386,15 @@ test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   await button(page, 'Opções...').click();
   await button(page, 'Acessibilidade...').click();
   await button(page, 'Legendas: Desligado').click();
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
+  await closeMenus(page);
+  // As cores vistas na página, quadro a quadro: a leitura de fora pode chegar depois de a linha sumir.
+  await page.evaluate(() => {
+    const shades = (window as any).shades = [] as number[];
+    new MutationObserver(() => {
+      const line = document.querySelector<HTMLElement>('#captions > div');
+      if (line?.style.color) shades.push(Number(/\d+/.exec(line.style.color)![0]));
+    }).observe(document.querySelector('#captions')!, { subtree: true, childList: true, attributes: true });
+  });
   await emit();
   await expect(row('Baú se abre')).toHaveText('Baú se abre>');
   await expect(row('Porta range')).toHaveText('<Porta range');
@@ -395,8 +403,10 @@ test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   const box = (await page.locator('#captions').boundingBox())!, view = page.viewportSize()!;
   expect(box.x).toBeGreaterThan(view.width / 2);
   expect(box.y).toBeGreaterThan(view.height / 2);
-  await expect(row('Baú se abre')).not.toHaveCSS('color', 'rgb(255, 255, 255)');
   await expect(row('Baú se abre')).toHaveCount(0, { timeout: 10_000 });
+  const shades = await page.evaluate(() => (window as any).shades as number[]);
+  expect(Math.min(...shades)).toBeLessThan(200);
+  expect(shades).toEqual([...shades].sort((a, b) => b - a));
 });
 
 test('brilho clareia o terreno', async ({ page }) => {
