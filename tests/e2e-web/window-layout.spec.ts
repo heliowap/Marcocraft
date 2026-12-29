@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { B, ITEM } from '@marcocraft/shared';
 import { chat } from './helpers.js';
-import { cursor, enterWith, openBlock, own, placeNear, setItems, type Setup } from './window-helpers.js';
+import { breakAt, cursor, enterWith, openBlock, own, placeNear, setItems, type Setup } from './window-helpers.js';
 
 /** Nome mais longo do catálogo («Bloco estratificado · Calcário de Concha») e descrição mais longa. */
 const LONGEST: Setup = [[27, 195, 12], [28, ITEM.PROPULSOR_CENTELHAS, 1]];
@@ -85,6 +85,7 @@ for (const theme of ['classic', 'aurora'] as const) for (const [width, height] o
           await holdsStill(page, 'acabamentos');
         } else await holdsStill(page, name);
         await close.tap();
+        await breakAt(page, at); // um baú esquecido faria par com os de outros testes
       }
 
       await chat(page, '/gamemode sobrevivencia');
@@ -115,6 +116,7 @@ for (const theme of ['classic', 'aurora'] as const) for (const [width, height] o
       expect((await search.boundingBox())!.width).toBeGreaterThanOrEqual(80);
       await list.locator('.recipe').last().scrollIntoViewIfNeeded();
       await expect(list.locator('.recipe').last()).toBeInViewport({ ratio: 0.95 });
+      await breakAt(page, at);
     });
   });
 }
