@@ -13,6 +13,14 @@ export function bubbles(oxygen: number): number | null {
   return oxygen >= 20 ? null : Math.ceil(oxygen / 2);
 }
 
+/**
+ * Força da vinheta, de 0 a 1, pela luz nos olhos (`ClientWorld.brightness`): só aparece no escuro
+ * (minecraft.wiki/w/Options#Graphics, modo Fancy). A curva linear é própria.
+ */
+export function vignette(light: number): number {
+  return Math.round(Math.min(1, Math.max(0, 1 - light)) * 50) / 50;
+}
+
 /** Partes que o modo mostra: no Criativo não há barras de status; no Espectador, nem barra rápida nem mira. */
 export function hudParts(gamemode: number): { hotbar: boolean; status: boolean; crosshair: boolean } {
   return { hotbar: gamemode !== 2, status: gamemode === 0, crosshair: gamemode !== 2 };

@@ -483,7 +483,7 @@ export class GameServer {
     const awake = [...this.playerMap.values()].filter(p => !p.dead);
     if (awake.length > 0 && awake.every(p => p.sleeping) && !this.isDay()) {
       this.worldTime = 0; // vira dia
-      this.broadcastChat('<gray>A noite passou...</gray>');
+      this.broadcast(S2C.CHAT, (w) => w.str('A noite passou...').str('').str(''));
       for (const p of awake) p.sleeping = false;
       this.broadcastWorldState();
     }
@@ -1171,10 +1171,10 @@ export class GameServer {
       case 'bed': {
         p.bedX = x; p.bedY = y; p.bedZ = z;
         if (this.isDay()) {
-          this.sendChatTo(p, '<gray>Você só pode dormir à noite.</gray>');
+          this.notify(p, 'Você só pode dormir à noite.');
         } else {
           p.sleeping = true;
-          this.sendChatTo(p, '<gray>Dormindo...</gray>');
+          this.notify(p, 'Dormindo...');
         }
         break;
       }
@@ -1253,13 +1253,13 @@ export class GameServer {
     const nz = toNether ? Math.floor(p.z / NETHER_SCALE) : Math.floor(p.z * NETHER_SCALE);
     if (!validPosition(nx, 0, nz) || isNetherX(nx) !== toNether) {
       p.portalT = -60;
-      this.sendChatTo(p, '<gray>O destino do portal está fora do mundo.</gray>');
+      this.notify(p, 'O destino do portal está fora do mundo.');
       return;
     }
     this.loadTerrain(nx, nz, 12); // inclui os blocos do portal e da plataforma no limite da busca
     const arrival = this.findPortalArrival(p, nx, nz);
     this.relocatePlayer(p, arrival, -60);
-    this.sendChatTo(p, toNether ? '<dark_purple>Você atravessou para o Nether.</dark_purple>' : '<gray>Você voltou do Nether.</gray>');
+    this.notify(p, toNether ? 'Você atravessou para o Nether.' : 'Você voltou do Nether.');
   }
 
   private findPortalArrival(p: ServerPlayer, nx: number, nz: number): Position {
@@ -1326,6 +1326,14 @@ export class GameServer {
     this.send(p, S2C.CHAT, (w) => w.str(msg));
   }
 
+  /**
+   * Aviso passageiro, mostrado acima da barra rápida e fora do chat (minecraft.wiki/w/Heads-up_display#Action_bar).
+   * Texto puro; nome e texto vazios no fim de `CHAT` o distinguem.
+   */
+  notify(p: ServerPlayer, msg: string): void {
+    this.send(p, S2C.CHAT, (w) => w.str(msg).str('').str(''));
+  }
+
   // ---- itens / inventário ------------------------------------------------------
 
   private replaceHeldUnit(p: ServerPlayer, id: number): void {
@@ -1342,7 +1350,7 @@ export class GameServer {
     const survival = p.gamemode === GM.SOBREVIVENCIA;
     if (survival && !removeItems(p.inventory, ranged.ammo, 1)) {
       this.weaponReadyAt.set(p, this.tick + 6);
-      this.sendChatTo(p, 'Você precisa de Cápsulas de Centelha para disparar.');
+      this.notify(p, 'Você precisa de Cápsulas de Centelha para disparar.');
       return;
     }
     this.weaponReadyAt.set(p, this.tick + ranged.cooldownTicks);
@@ -1408,13 +1416,13 @@ export class GameServer {
         for (let bz = Math.floor(z - half); bz < z + half; bz++)
           for (let by = y; by < y + mob.height; by++)
             if (by >= CHUNK_Y || isCollidable(this.world.getBlock(bx, by, bz))) {
-              this.sendChatTo(p, 'Escolha um lugar com mais espaço.');
+              this.notify(p, 'Escolha um lugar com mais espaço.');
               return;
             }
       p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.POKEBOLA, 1);
       this.ents.add(mob);
       this.sendInventory(p);
-      this.sendChatTo(p, 'Criatura liberada.');
+      this.notify(p, 'Criatura liberada.');
       return;
     }
     if (held.id === ITEM.BALDE) {
@@ -1565,14 +1573,14 @@ export class GameServer {
       // A captura é própria do jogo e conserva o Alcance dela.
       if (held.count < 1 || Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
           !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
-        this.sendChatTo(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
+        this.notify(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
         return;
       }
       // A captura não gera drops. Valide o espaço antes de remover a entidade.
       const slot = 27 + p.hotbarSlot;
       if (held.count > 1) {
         const free = p.inventory.findIndex(isEmpty);
-        if (free < 0) { this.sendChatTo(p, 'Libere um espaço no inventário.'); return; }
+        if (free < 0) { this.notify(p, 'Libere um espaço no inventário.'); return; }
         p.inventory[free] = mkStack(ITEM.POKEBOLA, held.count - 1);
       }
       const ball = mkStack(ITEM.POKEBOLA + e.kind, 1);
@@ -1584,7 +1592,7 @@ export class GameServer {
         this.send(viewer, S2C.ENTITY_REMOVE, w => w.u32(e.id));
       }
       this.sendInventory(p);
-      this.sendChatTo(p, 'Captura concluída! Confira o inventário.');
+      this.notify(p, 'Captura concluída! Confira o inventário.');
       return;
     }
     if (distanceToBox(p.x, eyeY(p), p.z, entityAABB(e)) > reach(p.gamemode === GM.CRIATIVO, held.id).entity) return;
@@ -1592,7 +1600,7 @@ export class GameServer {
     if (def.tameItem === held.id && !e.tameOwner) {
       if (Math.random() < 0.4) {
         e.tameOwner = p.name;
-        this.sendChatTo(p, `<green>${def.name} agora é seu!</green>`);
+        this.notify(p, `${def.name} agora é seu!`);
         this.sendEffect(e.id, 3);
       }
       held.count -= 1;

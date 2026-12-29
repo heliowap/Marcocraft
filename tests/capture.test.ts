@@ -13,7 +13,7 @@ it('protege capturas e conserva a pilha de bolas, inclusive em tentativas repeti
   const server = Object.assign(Object.create(GameServer.prototype), {
     ents: { entities, byId: (id: number) => entities.get(id) },
     world: { getBlock: (x: number) => blocked && x === 2 ? B.STONE : B.AIR },
-    playerMap: new Map(), sendInventory: vi.fn(), sendChatTo: vi.fn(),
+    playerMap: new Map(), sendInventory: vi.fn(), notify: vi.fn(),
   }) as GameServer;
   p.inventory.fill(mkStack(B.STONE, 1));
   p.inventory[27] = mkStack(ITEM.POKEBOLA, 2);
