@@ -2,6 +2,7 @@
 // interações de bloco, containers, comandos, autosave.
 
 import { WebSocketServer, WebSocket } from 'ws';
+import { serveGame } from './web.js';
 import {
   C2S, S2C, Writer, Reader, PROTOCOL_VERSION, meleeAttack, receiveHit, SWEEP_DAMAGE, type HitWindow,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
@@ -159,6 +160,7 @@ export class GameServer {
   nameIndex = new Map<string, number>();
   banned = new Set<string>();
   ops = new Set<string>();
+  private readonly publicOrigin = process.env.BLOCARIA_ORIGIN;
 
   tick = 0;
   worldTime = 6000; // começa ~manhã
@@ -183,7 +185,9 @@ export class GameServer {
     this.difficulty = { pacifico: 0, facil: 1, normal: 2, dificil: 3 }[this.cfg.difficulty] as 0 | 1 | 2 | 3;
     await this.openWorld(new URL('./genworker.js', import.meta.url).pathname);
 
-    this.wss = new WebSocketServer({ port: this.cfg.port, maxPayload: MAX_PACKET_BYTES });
+    this.wss = this.publicOrigin
+      ? serveGame(this.cfg.port, this.publicOrigin, this.cfg.maxPlayers, MAX_PACKET_BYTES).wss
+      : new WebSocketServer({ port: this.cfg.port, maxPayload: MAX_PACKET_BYTES });
     this.wss.on('connection', (ws) => this.onConnection(ws));
     console.log(`[blocaria] servidor na porta ${this.cfg.port} (seed ${this.cfg.seed})`);
 
@@ -310,6 +314,7 @@ export class GameServer {
   private onConnection(ws: WebSocket): void {
     this.sockets.add(ws);
     let player: ServerPlayer | null = null;
+    const deadline = setTimeout(() => { if (!player) ws.terminate(); }, 10000);
     ws.binaryType = 'arraybuffer';
     let credit = PACKET_BURST, last = Date.now(), errors = 0;
     ws.on('message', (data: ArrayBuffer | Buffer) => {
@@ -335,11 +340,13 @@ export class GameServer {
       } catch (e) {
         // Poucos por conexão, para um cliente quebrado não encher o registro.
         if (++errors <= 3) console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
+        if (this.publicOrigin) ws.terminate();
       }
     });
     ws.on('close', () => {
+      clearTimeout(deadline);
       this.sockets.delete(ws);
-      if (player) this.onLeave(player);
+      if (player && this.playerMap.has(player.id)) this.onLeave(player);
     });
     ws.on('pong', () => {
       if (player) {
@@ -379,13 +386,19 @@ export class GameServer {
     // reconexão com mesmo nome: derruba sessão anterior
     const oldId = this.nameIndex.get(low);
     if (oldId !== undefined) {
+      if (this.publicOrigin) {
+        this.send(ws, S2C.KICK, (w) => w.str('Nome em uso. Escolha outro nome.'));
+        ws.close();
+        return null;
+      }
       const old = this.playerMap.get(oldId);
       if (old) this.kick(old, 'Reconectado em outra sessão');
     }
 
     const p = newPlayer(this.allocId(), ws, name);
-    p.op = this.ops.has(low);
-    if (this.ops.size === 0) { // primeiro jogador vira op para bootstrap de permissões
+    // Em servidor público, um apelido sem senha não autentica um operador.
+    p.op = !this.publicOrigin && this.ops.has(low);
+    if (!this.publicOrigin && this.ops.size === 0) {
       this.ops.add(low);
       p.op = true;
       this.db.setMeta('ops', JSON.stringify([...this.ops]));

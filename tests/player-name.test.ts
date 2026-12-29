@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { PROTOCOL_VERSION, Reader, S2C, Writer } from '@blocaria/shared';
 import { GameServer } from '../packages/server/src/server';
 
@@ -22,4 +22,23 @@ it.each(['<svg onload=alert(1)>', '<b>', 'a\u0007b', 'zero\u200bwidth'])('recusa
 
 it.each(['E2ETester', 'João D\'Ávila', 'ana_2-b.c', '名前'])('aceita o nome %s', name => {
   expect(refusal(name)).toBeUndefined();
+});
+
+afterEach(() => { vi.unstubAllEnvs(); });
+
+/** Entra num mundo novo e diz se o jogador virou operador. */
+function firstPlayerIsOp(origin: string): boolean {
+  vi.stubEnv('BLOCARIA_ORIGIN', origin);
+  const server = new GameServer();
+  server.cfg = { maxPlayers: 8 } as typeof server.cfg;
+  const saved: string[] = [];
+  server.db = { setMeta: (key: string) => { saved.push(key); }, loadPlayer: () => { throw new Error('parou aqui'); } } as never;
+  const hello = new Reader(new Writer().u8(PROTOCOL_VERSION).str('Ana').out());
+  expect(() => (server as unknown as { onHello(ws: unknown, r: Reader): unknown }).onHello({}, hello)).toThrow('parou aqui');
+  return saved.includes('ops');
+}
+
+it('num servidor público o primeiro apelido não vira operador', () => {
+  expect(firstPlayerIsOp('')).toBe(true);
+  expect(firstPlayerIsOp('https://jogo.exemplo')).toBe(false);
 });
