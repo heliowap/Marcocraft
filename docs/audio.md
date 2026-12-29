@@ -11,7 +11,7 @@ Para ouvir sem abrir uma partida, execute `node scripts/export-audio.mjs` na rai
 
 ## Fontes e escolhas de desenho
 
-As referências de volume, altura e alcance estão em [S-47 a S-53 e S-86](paridade-jogo.md). Os outros números abaixo são escolhas do projeto, sem fonte de paridade. Todo sinal nasce de osciladores e ruído filtrado; não há gravações ou melodias externas.
+As referências de volume, altura e alcance estão em [S-47 a S-53 e S-86](paridade.md). Os outros números abaixo são escolhas do projeto, sem fonte de paridade. Todo sinal nasce de osciladores e ruído filtrado; não há gravações ou melodias externas.
 
 `audio/events.ts` liga cada ação à ressonância e ao atrito do material. `plant` inclui folhas, `cloth` inclui lã e fibra. `mob_idle_N`, `mob_hurt_N` e `mob_die_N` usam o número da Espécie nos dois Temas: 1 Vuvu, 2 Buvana, 3 Pinpim, 4 Fofão, 5 Lambari, 6 Pirrê, 7 Luvar, 8 Gelurso, 9 Esquálido, 10 Ossarco, 11 Surrão, 12 Tecenho, 13 Porção, 14 Brasilha, 15 Capivara. O catálogo aceita `attack_weak`, `attack_strong`, `attack_crit` e `attack_sweep`. Eventos de combate vêm do servidor. Não há som na seleção da Barra rápida.
 
