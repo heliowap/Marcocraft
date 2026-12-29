@@ -501,6 +501,7 @@ export class GameServer {
       return 'Aproxime-se a até 5 blocos de uma criatura voadora que possa ser montada.';
     }
     if (mount.riderId !== undefined) return 'Essa criatura já está montada.';
+    if (!this.clearSight(p, mount.x, mount.y + mount.height / 2, mount.z)) return 'Há um bloco entre você e a criatura.';
 
     const b = p.body;
     const half = b.width / 2;
