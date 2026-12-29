@@ -13,7 +13,7 @@ import type { Particles } from './particles.js';
 import { PlayerBody } from './player-body.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart, type Voxel } from './voxels.js';
 
-type MobModel = { wings?: THREE.Mesh[]; group: THREE.Group; head?: THREE.Mesh; legs: THREE.Mesh[]; tail?: THREE.Mesh };
+type MobModel = { wings?: THREE.Mesh[]; group: THREE.Group; head?: THREE.Object3D; legs: THREE.Mesh[]; tail?: THREE.Mesh };
 type AuroraCreature = {
   body: Voxel[];
   wing?: Voxel[];
@@ -241,23 +241,27 @@ function makeMobModel(def: MobDef): MobModel {
   const alternate = aurora ? auroraCreatures[def.kind] : undefined;
   if (alternate) return makeAuroraMob(alternate);
   const g = new THREE.Group();
-  let head: THREE.Mesh | undefined;
-  const legs: THREE.Mesh[] = [];
-  let tail: THREE.Mesh | undefined;
-  def.bodyParts.forEach((p, i) => {
-    const geo = new THREE.BoxGeometry(p.w, p.h, p.d);
-    const mesh = new THREE.Mesh(geo, tileMaterial(p.tile, p.tint));
+  const meshes = def.bodyParts.map(p => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), tileMaterial(p.tile, p.tint));
     mesh.position.set(p.x, p.y, p.z);
-    // pernas: pivô no topo (convenção: índices 2-5 são pernas)
-    if (i >= 2 && i <= 5 && def.bodyParts.length >= 6) {
-      geo.translate(0, -p.h / 2 + 0.05, 0);
-      mesh.position.y = p.y + p.h / 2 - 0.05;
-      legs.push(mesh);
-    }
-    if (i === 1) head = mesh;
-    if (i === def.bodyParts.length - 1 && def.bodyParts.length > 6) tail = mesh;
     g.add(mesh);
+    return mesh;
   });
+  const legs = def.limbs.map(i => {
+    // O eixo fica no topo do membro.
+    const { h } = def.bodyParts[i], mesh = meshes[i];
+    mesh.geometry.translate(0, -h / 2 + 0.05, 0);
+    mesh.position.y += h / 2 - 0.05;
+    return mesh;
+  });
+  let head: THREE.Group | undefined;
+  if (def.head.length) {
+    head = new THREE.Group();
+    head.position.copy(meshes[def.head[0]].position);
+    for (const i of def.head) { meshes[i].position.sub(head.position); head.add(meshes[i]); }
+    g.add(head);
+  }
+  const tail = def.tail === undefined ? undefined : meshes[def.tail];
   return { group: g, head, legs, tail };
 }
 
@@ -285,17 +289,18 @@ const SEAT_SINK = 0.05;
 /** Bits de `flags` dos jogadores. */
 const SPRINTING = 1, SNEAKING = 2, SWIMMING = 4, EATING = 8;
 
+/** Menor giro de um ângulo a outro, de -π a π. */
+const turnTo = (from: number, to: number): number => THREE.MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI;
+
 export class EntityView {
   group = new THREE.Group();
-  snapA = { x: 0, y: 0, z: 0, yaw: 0, t: 0 };
-  snapB = { x: 0, y: 0, z: 0, yaw: 0, t: 0 };
+  snapA = { x: 0, y: 0, z: 0, yaw: 0, headYaw: 0, pitch: 0, t: 0 };
+  snapB = { ...this.snapA };
   kind: number;
   nameTag?: THREE.Sprite;
   /** Ticks de vermelho que faltam. */
   hurtFlash = 0;
   deathT = -1;
-  lastHeadYaw?: number;
-  lastPitch?: number;
   /** Só em jogadores. */
   readonly player?: PlayerBody;
   private readonly model?: MobModel;
@@ -340,7 +345,7 @@ export class EntityView {
     }
     if (!this.player && !this.drop) this.lit.add(this.group);
     this.group.position.set(snap.x, snap.y, snap.z);
-    this.snapA = { x: snap.x, y: snap.y, z: snap.z, yaw: snap.yaw, t: performance.now() };
+    this.snapA = { x: snap.x, y: snap.y, z: snap.z, yaw: snap.yaw, headYaw: snap.yaw, pitch: snap.pitch, t: performance.now() };
     this.snapB = { ...this.snapA };
   }
 
@@ -382,9 +387,7 @@ export class EntityView {
   /** Estado do servidor. `anim` de jogadores conta os golpes do braço. */
   pushSnap({ x, y, z, yaw, pitch, headYaw, flags, anim }: Pick<EntitySnap, 'x' | 'y' | 'z' | 'yaw' | 'pitch' | 'headYaw' | 'flags' | 'anim'>): void {
     this.snapA = this.snapB;
-    this.snapB = { x, y, z, yaw, t: performance.now() };
-    this.lastHeadYaw = headYaw;
-    this.lastPitch = pitch;
+    this.snapB = { x, y, z, yaw, headYaw, pitch, t: performance.now() };
     this.flags = flags;
     if (this.player && this.swings !== undefined && this.swings !== anim) this.player.arm.start();
     this.swings = anim;
@@ -399,10 +402,7 @@ export class EntityView {
     const x = a.x + (b.x - a.x) * t;
     const y = a.y + (b.y - a.y) * t;
     const z = a.z + (b.z - a.z) * t;
-    let dy = b.yaw - a.yaw;
-    while (dy > Math.PI) dy -= Math.PI * 2;
-    while (dy < -Math.PI) dy += Math.PI * 2;
-    const yaw = a.yaw + dy * t;
+    const yaw = a.yaw + turnTo(a.yaw, b.yaw) * t;
     const { position } = this.group;
     const moved = Number.isNaN(this.lastX) ? 0 : Math.hypot(x - this.lastX, z - this.lastZ);
     this.lastX = x; this.lastZ = z;
@@ -413,7 +413,7 @@ export class EntityView {
       this.nameTag!.position.y = this.playerHeight + 0.55;
       // O corpo gira dentro do grupo, para a etiqueta e a caixa ficarem retas.
       this.player.update(dt, {
-        x, y, z, yaw, pitch: this.lastPitch ?? 0, sneaking: !!(this.flags & SNEAKING), prone: !!(this.flags & SWIMMING), riding: false,
+        x, y, z, yaw, pitch: b.pitch, sneaking: !!(this.flags & SNEAKING), prone: !!(this.flags & SWIMMING), riding: false,
         inWater: blockDef(world.getBlock(Math.floor(x), Math.floor(y + 0.3), Math.floor(z))).fluid === 'water',
         light: world.brightness(x, y + 1, z, day), hurt: this.hurtFlash > 0,
       });
@@ -434,15 +434,14 @@ export class EntityView {
       m.group.position.y = this.lift;
       this.gait.advance(dt, moved);
       if (m.wings) {
-        this.group.rotation.y = yaw;
         const flap = Math.sin(now * .005 + this.snap.id) * .36;
         m.wings[0].rotation.z = -flap;
         m.wings[1].rotation.z = flap;
       }
       if (m.legs.length >= 2) m.legs.forEach((leg, i) => { leg.rotation.x = this.gait.leg * (i % 2 === 0 ? 1 : -1); });
-      if (m.head && this.lastHeadYaw !== undefined) {
-        m.head.rotation.y = THREE.MathUtils.clamp(this.lastHeadYaw - yaw, -1.1, 1.1) * -1;
-        m.head.rotation.x = this.lastPitch ?? 0;
+      if (m.head) {
+        const headYaw = a.headYaw + turnTo(a.headYaw, b.headYaw) * t;
+        m.head.rotation.set(a.pitch + (b.pitch - a.pitch) * t, turnTo(yaw, headYaw), 0, 'YXZ');
       }
       if (m.tail) m.tail.rotation.y = Math.sin(performance.now() / 300) * 0.5;
     }
@@ -456,7 +455,7 @@ export class EntityView {
     const before = this.eaten;
     this.eaten = this.flags & EATING ? before + dt * TICK_RATE : 0;
     const crumbs = this.eaten && crumbsDue(before, this.eaten);
-    if (crumbs) particles.crumbs({ x, y: y + PLAYER_EYE, z }, yaw, this.lastPitch ?? 0, this.itemId, crumbs);
+    if (crumbs) particles.crumbs({ x, y: y + PLAYER_EYE, z }, yaw, this.snapB.pitch, this.itemId, crumbs);
 
     const ticks = Math.floor(this.clock + dt * TICK_RATE);
     this.clock += dt * TICK_RATE - ticks;

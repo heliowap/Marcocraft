@@ -590,7 +590,9 @@ export class GameServer {
     mount.vx = mount.body.vx = p.vx;
     mount.vy = mount.body.vy = p.vy;
     mount.vz = mount.body.vz = p.vz;
-    mount.yaw = mount.headYaw = p.yaw;
+    // Nos jogadores, yaw 0 aponta para -Z; nas criaturas, para +Z.
+    mount.yaw = mount.headYaw = p.yaw + Math.PI;
+    mount.pitch = 0;
     mount.body.onGround = p.body.onGround;
     mount.anim = Math.hypot(p.vx, p.vy, p.vz) > 0.1 ? 1 : 0;
   }

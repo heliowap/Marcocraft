@@ -6,9 +6,10 @@ import {
   isCollidable, blockDef, isFluid,
   B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
-  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
+  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
+import { gaze } from './gaze.js';
 import type { ChunkManager } from './chunks.js';
 import type { GameServer } from './server.js';
 
@@ -150,7 +151,7 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
     return e;
   }
   const e = makeEntity(kind, x, y, z);
-  e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
+  e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
   e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
   return e;
 }
@@ -161,6 +162,9 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
 const DROP_LIFETIME = 6000;
 /** Valores de esfera, do maior para o menor (minecraft.wiki/w/Experience#Experience_orbs). */
 const ORB_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
+
+/** Distância em que uma criatura olha para um jogador, em blocos, e altura do olho dela, em parte da altura. Sem fonte. */
+const LOOK_RANGE = 8, MOB_EYE = 0.85;
 
 export class EntityManager {
   entities = new Map<number, Entity>();
@@ -421,7 +425,6 @@ export class EntityManager {
         const d = Math.sqrt(ddx * ddx + ddz * ddz) || 1;
         wishX = ddx / d * def.speed; wishZ = ddz / d * def.speed; moving = true;
         e.yaw = Math.atan2(ddx, ddz);
-        e.headYaw = e.yaw;
         this.jumpIfNeeded(e, ddx / d, ddz / d);
 
         const pd = Math.sqrt(dx * dx + dz * dz + (target.y - e.y) ** 2);
@@ -494,6 +497,18 @@ export class EntityManager {
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
     else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
     if (!moving && e.anim === 1) e.anim = 0;
+    Object.assign(e, gaze(e, this.lookTarget(e, target?.id), !moving));
+  }
+
+  /** Do olho da criatura ao de quem ela persegue ou, sem isso, ao do jogador mais próximo. Quem foge e os peixes olham em frente. */
+  private lookTarget(e: Entity, targetId?: number): { dx: number; dy: number; dz: number } | null {
+    if (e.aiState === 'flee' || e.def!.aquatic) return null;
+    const prey = targetId === undefined ? undefined : this.entities.get(targetId);
+    const p = prey ? null : this.server.playerMap.get(targetId ?? -1) ?? this.server.nearestPlayer(e.x, e.y, e.z, LOOK_RANGE, true);
+    if (!prey && !p) return null;
+    const { x, y, z } = prey ?? p!;
+    const eye = prey ? prey.height * MOB_EYE : playerEye(p!.body);
+    return { dx: x - e.x, dy: y + eye - e.y - e.height * MOB_EYE, dz: z - e.z };
   }
 
   private aggroState(def: MobDef): AIState {
