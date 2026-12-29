@@ -123,7 +123,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `PLAYER_STATE.oxygen` em pontos de 0 a 20 (2 por bolha); 20 só com a reserva cheia | P0 | equivalente |
 | S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | `stepBreathing` devolve 7,5 ticks de ar por tick: uma bolha a cada 4 | P2 | equivalente |
 | S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Um estalo por bolha perdida (2 pontos de oxigênio), dez alturas crescentes | P2 | equivalente |
-| S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | Segurar a tecla repete no ritmo do teclado; o servidor recusa morto e Espectador. Falta `main.ts` aceitar o Ctrl direito | P2 | parcial |
+| S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | Segurar a tecla repete no ritmo do teclado; o servidor recusa morto e Espectador. Aceita os dois Ctrl | P2 | equivalente |
 
 ## 6. Toque
 
