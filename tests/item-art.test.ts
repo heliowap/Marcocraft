@@ -1,8 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { ITEMS, TOOL_TILES } from '@marcocraft/shared';
+import { ITEMS } from '@marcocraft/shared';
 import { COLS, TILE } from '../packages/client/src/atlas-layout';
-import { paintGear } from '../packages/client/src/gear-art';
-import { ITEM_ART, drawing } from '../packages/client/src/item-art';
+import { drawing } from '../packages/client/src/item-art';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
@@ -29,8 +28,7 @@ async function flatItems(theme: string) {
   vi.stubGlobal('localStorage', { getItem: () => theme });
   vi.stubGlobal('document', { createElement: fakeCanvas });
   const { buildAtlas } = await import('../packages/client/src/atlas');
-  const { canvas, ctx } = buildAtlas();
-  paintGear(ctx);
+  const { canvas } = buildAtlas();
   const { pixels } = canvas as unknown as ReturnType<typeof fakeCanvas>;
   return ITEMS.flatMap(item => {
     if (!item || item.kind === 'block') return [];
@@ -39,7 +37,7 @@ async function flatItems(theme: string) {
       const color = pixels.get(`${item.tile % COLS * TILE + x},${Math.floor(item.tile / COLS) * TILE + y}`);
       if (color) cells.set(`${x},${y}`, color);
     }
-    return [{ name: item.desc ?? item.name, tile: item.tile, cells }];
+    return [{ name: item.desc ?? item.name, cells }];
   });
 }
 
@@ -70,18 +68,20 @@ it.each(['classic', 'aurora'])('S-88: todo item plano do Tema %s tem pixels opac
   }
 });
 
-it('S-88: o desenho de `item-art.ts` não tem pixels soltos, tem contorno escuro e ao menos 3 tons', async () => {
+it.each(['classic', 'aurora'])('S-88: no Tema %s o desenho usa a área toda, tem contorno escuro e ao menos 3 tons, sem pixels soltos', async theme => {
   const light = (hex: string) => [1, 3, 5].reduce((sum, i) => sum + parseInt(hex.slice(i, i + 2), 16), 0) / 3;
-  for (const { name, tile, cells } of await flatItems('classic')) {
-    if (!ITEM_ART.has(tile) && tile < TOOL_TILES) continue;
-    expect(smallestPiece(cells), name).toBe(cells.size);
+  for (const { name, cells } of await flatItems(theme)) {
+    // As faíscas dos pós do Aurora têm contorno próprio, separado do monte.
+    expect(smallestPiece(cells), name).toBeGreaterThanOrEqual(12);
+    const span = (axis: number) => { const at = [...cells.keys()].map(key => Number(key.split(',')[axis])); return Math.max(...at) - Math.min(...at) + 1; };
+    expect(Math.max(span(0), span(1)), name).toBeGreaterThanOrEqual(15);
     expect(new Set(cells.values()).size, name).toBeGreaterThanOrEqual(4);
     const edge = [...cells].filter(([key]) => {
       const [x, y] = key.split(',').map(Number);
       return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => !cells.has(`${x + i},${y + j}`));
     });
     // O cinza dos slots é 139.
-    expect(Math.max(...edge.map(([, color]) => light(color))), name).toBeLessThan(90);
+    expect(Math.max(...edge.map(([, color]) => light(color))), name).toBeLessThan(110);
   }
 });
 

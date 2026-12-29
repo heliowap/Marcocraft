@@ -1,4 +1,4 @@
-// Ícones 16×16 dos itens planos do Tema clássico, em texto. Cada linha é uma fileira de pixels e cada letra, um tom.
+// Ícones 16×16 dos itens planos, em texto. Cada linha é uma fileira de pixels e cada letra, um tom.
 // O contorno não é escrito: `drawing` o acrescenta em volta da silhueta, e por isso o miolo tem até 14×14 (só `#` pode passar disso).
 
 /** Tons do mais claro ao mais escuro, pelas letras `abcd`, e outras cores por letra. `#` é a do contorno. */
@@ -273,10 +273,34 @@ abbbbbbbbbccb.
 ..eeeeeec...ca
 ....ccc.......`;
 
+// ---- esferas -------------------------------------------------------------------
+
+const CAPSULE = `
+.....tttt.....
+...thhttttu...
+..thhhttttuu..
+.thhttttttuuu.
+.thttttttttuu.
+ttttt####uuuuu
+#####yyyy#####
+bbbb#yyyy#bbbd
+bbbbb####bbbdd
+.bbbbbbbbbbdd.
+.bbbbbbbbbddd.
+..bbbbbbbddd..
+...bbbbdddd...
+.....dddd.....`;
+/** Esfera vazia e com criatura: fecho de cristal e anel de cobre. Iguais nos dois Temas. */
+const CAPSULES: [number, Drawing][] = [
+  [216, drawing({ '#': '#242635', b: '#86502f', d: '#643a26', t: '#46c6bf', u: '#2f979d', h: '#cafff0', y: '#f4d878' }, CAPSULE)],
+  [217, drawing({ '#': '#242635', b: '#754081', d: '#562f66', t: '#f59a4e', u: '#cf733f', h: '#ffedb6', y: '#faf9ff' }, CAPSULE)],
+];
+
 // ---- um por tile ---------------------------------------------------------------
 
 export const ITEM_ART: ReadonlyMap<number, Drawing> = new Map<number, Drawing>([
   ...ARMOR,
+  ...CAPSULES,
   // Carvão
   [130, drawing(ramp('#0d0e13', '#7c8292', '#4a4e5b', '#30333d', '#1f212a'), `
 .....aaab.....
@@ -680,4 +704,256 @@ abb.......bbc.
 .....cbc.abb..
 ..........cbb.
 ...........cb.`)],
+]);
+
+// ---- ferramentas especiais, iguais nos dois Temas -------------------------------
+
+const GEAR_WOOD = { w: '#a56b48', k: '#6b412f' };
+const NIGHT = '#273044', amber = '#fbd780', mint = '#c9fff1';
+
+export const GEAR_ART: ReadonlyMap<number, Drawing> = new Map([
+  // Picareta de Veio
+  [1100, drawing({ '#': NIGHT, ...GEAR_WOOD, a: '#ce8a5a', c: '#3a928a', d: '#286b6e', h: mint }, `
+...ahhhhc.....
+.aahcccccca...
+...dddccccaw..
+......ddcaaw..
+........aachc.
+.......wkdcchc
+......wk..dchc
+.....wa...dcch
+....wk.....dch
+...wk......dca
+..wa.......daa
+.wk.........a.
+wk............
+k.............`)],
+  // Machado de Cunha
+  [1101, drawing({ '#': NIGHT, ...GEAR_WOOD, a: '#cf8a60', c: '#8e9dae', d: '#66758a', h: '#eef0e2' }, `
+....hhhc...wk.
+..hhcccca.wk..
+.hccccccawkc..
+hhccccdawkaa..
+hcccccawkac...
+hccccdwkad....
+.hccdwk.......
+..hdwa........
+...wk.........
+..wk..........
+.wa...........
+wk............
+k.............`)],
+  // Pá de Fenda
+  [1102, drawing({ '#': NIGHT, ...GEAR_WOOD, a: '#ce8a5a', c: '#758b9d', d: '#566a7e', h: '#e5eee6' }, `
+..........hh..
+.........hhhc.
+........hhc#cc
+.......hhc#ccc
+......hhc#ccd.
+......hccccd..
+.......acdd...
+......aaa.....
+.....wk.......
+....wk........
+...wa.........
+.wwk..........
+.kwk..........
+..kk..........`)],
+  // Lâmina de Maré
+  [1103, drawing({ '#': NIGHT, w: '#27545e', a: amber, b: '#d39a55', c: '#64a6bd', d: '#417f9b', h: mint }, `
+...........hhc
+..........hhcd
+.........hhcd.
+........hhcd..
+.......hhcd...
+.aa...hhcd....
+.baa.hhcd.....
+..aahhcd......
+...aacd.......
+...waaa.......
+..wwbaaa......
+.ww..bab......
+aaw...........
+ab............`)],
+  // Malho de Brasa
+  [1104, drawing({ '#': NIGHT, ...GEAR_WOOD, a: '#e36e4b', c: '#6b4a59', d: '#4c3547', h: amber }, `
+.......cccc...
+.....cchaacc..
+....chaccahhc.
+....cacchhacac
+...ccaahhhaacc
+...ccaahhhaacd
+....caccahhacd
+....cchaccacd.
+.....ccaacdd..
+....wkdddd....
+...wa.........
+..wk..........
+.wk...........
+wk............`)],
+  // Propulsor de Centelhas
+  [1105, drawing({ '#': NIGHT, w: '#96566a', k: '#5f3547', a: '#d88f61', b: '#a9643f', c: '#25858a', h: amber, y: '#fff3c4' }, `
+.....ccccc....
+....chhhhhc...
+...cchyyhhccaa
+..acchyhhccaaa
+.aaacchhcccaab
+aaaccccchccab.
+aaaccchhccaab.
+.aabcccccaab..
+..bbwwkbbab...
+....waak......
+...wwkkk......
+..waak........
+.wwwk.........
+.kkkk.........`)],
+  // Cápsula de Centelha
+  [1106, drawing({ '#': NIGHT, a: '#d88f61', b: '#a9643f', c: '#4ea5a1', d: '#357a80', h: amber }, `
+.........hhc..
+........hhccc.
+.......hhhcccd
+......hhhcccdd
+.....ahhcccdd.
+....aaahccdd..
+...aahaabdd...
+..aahhaabb....
+.aahhcaab.....
+.ahhcccbb.....
+.hhcccdd......
+.hcccdd.......
+..ccdd........`)],
+]);
+
+// ---- Tema Aurora ---------------------------------------------------------------
+
+/** Achados e instrumentos da expedição: no Tema Aurora, tomam o lugar dos de `ITEM_ART`. */
+export const AURORA_ITEM_ART: ReadonlyMap<number, Drawing> = new Map([
+  // Cristalita
+  [132, drawing(ramp('#284c67', '#d1ffe1', '#71d8c2', '#468da5'), `
+......a.......
+.....aab......
+.....aabb.....
+....aabbbc....
+....aabbbc....
+...aaabbbcc...
+...aabbbbcc...
+...aabbbbcc...
+.b.abbbbccc.b.
+ab.abbbbcc.abc
+abbcbbbbcc.abc
+.abccbbcc.abc.
+..bcc.ccc.bc..
+......cc......`)],
+  // Pó de Lume
+  [133, drawing(ramp('#7a5369', '#ffe8a0', '#e9a26c', '#c07a66'), `
+..........a...
+..a......aaa..
+.aaa......a...
+..a...b.......
+.....bab......
+.....bab..b...
+...bbaabbbab..
+..bbaaabbaab..
+.bbaaaaabaabb.
+.baaaaaaaaabb.
+bbaaabaaaabbbb
+bbbabbbaabbbbc
+.cbbbbbbbbbcc.
+...cccccccc...`)],
+  // Pó de Trovão
+  [147, drawing(ramp('#403759', '#fff0ff', '#d9b0ff', '#956aca'), `
+.........a....
+.........a....
+.......aaaaa..
+..a......a....
+.aba.....a....
+..a..b........
+....bab...b...
+..bbbabb.bab..
+.bbaabbbbbabb.
+bbaabbcbbaabbc
+baabbccbaabbcc
+bbbbccbbbbbccc
+.cbbbbbbbcccc.
+...ccccccc....`)],
+  // Escama de Lambari
+  [151, drawing(ramp('#315575', '#e1fff3', '#8dded0', '#57a3b9'), `
+........bbbbb.
+......bbaaabbb
+....bbaaaabbbc
+...baaaabbbbcc
+..baaaabbbbbcc
+..baaabbbbbbc.
+.baaabbcbbbcc.
+.baabbcbbbcc..
+.babbcbbbccc..
+bbbbcbbbcc....
+bbbcbbccc.....
+bbcccccc......
+bccc..........
+cc............`)],
+  // Gelo Eterno
+  [155, drawing(ramp('#385b86', '#effff8', '#a1eced', '#619dc4'), `
+......a.......
+.....aab......
+....aaabb.....
+....aabbc.....
+.a..aabbc..a..
+aab.aabbc.abb.
+aabbaaabbcabbc
+.abbaaabbcbbc.
+.aabbaabbbbcc.
+..abbaabbbcc..
+...abbabbcc...
+....bbabcc....
+.....bbcc.....
+......bc......`)],
+  // Bússola
+  [220, drawing({ '#': '#473653', c: '#b77963', g: '#f0c794', t: '#5daeb3', w: '#defff0' }, `
+......gg......
+...ggggggcc...
+..gg######cc..
+.gg#ttwwtt#cc.
+.g#tttwwttt#c.
+.g#ttwwwwtt#c.
+gg#wwwggwww#cc
+gg#wwwggwww#cc
+.g#ttwwwwtt#c.
+.g#tttwwttt#c.
+.gg#ttwwtt#cc.
+..gg######cc..
+...gccccccc...
+......cc......`)],
+  // Mapa
+  [221, drawing({ '#': '#634a62', c: '#be8f80', p: '#eed1a5', t: '#579b9b', y: '#ffd177' }, `
+cc..........cc
+cpccccccccccpc
+cppppppppppppc
+.cpppptttpppc.
+.cppttttttppc.
+.cpttttyytppc.
+.cptttyyyytpc.
+.cpttttyyttpc.
+.cppttttttppc.
+.cpppttttpppc.
+.cppppttppppc.
+cppppppppppppc
+cpccccccccccpc
+cc..........cc`)],
+  // Laço
+  [225, drawing({ '#': '#5a3f63', b: '#edb49d', c: '#ac768d', m: '#9ae5c6' }, `
+.........bb...
+........bb....
+...bbbbbbc....
+..bbccccbbc...
+.bbc....cbbc..
+.bc......cbc..
+bbc......cbbc.
+bbc......cbbc.
+.bc......cbc..
+.bbc....cbbc..
+..bbccccbbc...
+...cbbbbbmm...
+......c..mmm..
+..........mm..`)],
 ]);

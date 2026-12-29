@@ -5,7 +5,7 @@ import { CATALOG_BLOCKS, TOOL_TILES, mulberry } from '@marcocraft/shared';
 import { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 import { aurora } from './aurora.js';
 import { paintCatalogTile } from './catalogAtlas.js';
-import { ITEM_ART, TOOL_ART, type Drawing } from './item-art.js';
+import { AURORA_ITEM_ART, GEAR_ART, ITEM_ART, TOOL_ART, type Drawing } from './item-art.js';
 
 export { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 
@@ -228,15 +228,7 @@ function paintAuroraTiles(): void {
     speckle(c, x, y, r, ['#d1fff0'], 7);
   });
 
-  // Achados e instrumentos da expedição.
-  def(132, sprite(['#284c67', '#468da5', '#71d8c2', '#d1ffe1'], ['....1....', '...131...', '..13421..', '..13421..', '.1343221.', '113432211', '123432221', '.1323221.', '.132221..', '..1221...', '...11....']));
-  def(133, sprite(['#7a5369', '#e9a26c', '#ffe8a0'], ['.......3.', '...3..323', '..232..3.', '.22322...', '12333221.', '12232211.', '.122211..', '..1111...', '.2......2'], 4));
-  def(147, sprite(['#403759', '#956aca', '#d9b0ff', '#fff0ff'], ['......4..', '.....434.', '..2...4..', '..23.....', '.23231.3.', '123432131', '122322321', '.1222321.', '.112221..', '..1111...'], 3));
-  def(151, sprite(['#315575', '#57a3b9', '#8dded0', '#e1fff3'], ['.....11..', '....1331.', '...133421', '..133421.', '.133421..', '134421...', '134221...', '.1221....', '..11.....'], 3));
-  def(155, sprite(['#385b86', '#619dc4', '#a1eced', '#effff8'], ['....4....', '...343...', '..13421..', '.1334321.', '113333211', '.1343321.', '113433211', '.1233221.', '..12221..', '...121...', '....1....']));
-  def(220, sprite(['#473653', '#b77963', '#f0c794', '#5daeb3', '#defff0'], ['....333....', '...32123...', '..2115112..', '.211454112.', '32145454123', '31554545513', '32145454123', '.211454112.', '..2115112..', '...32123...', '....333....']));
-  def(221, sprite(['#634a62', '#be8f80', '#eed1a5', '#579b9b', '#ffd177'], ['111.....111', '12311111321', '12333333321', '12334433321', '12344544321', '12334444321', '12333443321', '12333333321', '12311111321', '111.....111'], 3));
-  def(225, sprite(['#5a3f63', '#ac768d', '#edb49d', '#9ae5c6'], ['......33..', '.....31...', '....31....', '..23122...', '.23...32..', '13.....31.', '13.....31.', '.23...32..', '..23122...', '....2244..', '......224.', '........22']));
+  for (const [tile, art] of AURORA_ITEM_ART) def(tile, plate(art));
 }
 
 /** Canvas lido de volta fica na memória comum: na GPU, cada leitura espera todos os quadros pendentes e congela a página. */
@@ -472,12 +464,6 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   def(254, mobTex('#6a5a68', '#5a4a58', '#c83030')); // tecenho cabeça c/ olhos
   def(255, mobTex('#8a6848', '#7a5838'));        // madeira p/ player
 
-  // Esferas facetadas com fecho de cristal e anel de cobre.
-  const capsule = ['....1111....','..11233211..','.1234433321.','123433333321',
-    '123331133321','111115511111','122215512221','122221122221',
-    '122222222221','.1222222221.','..11222211..','....1111....'];
-  def(216, sprite(['#242635','#86502f','#46c6bf','#cafff0','#f4d878'], capsule));
-  def(217, sprite(['#242635','#754081','#f59a4e','#ffedb6','#faf9ff'], capsule));
   if (aurora) paintAuroraTiles();
 
   // Mantém os pixels do atlas original, inclusive os limites dos desenhos antigos.
@@ -501,11 +487,11 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
     const [u, v] = tileUV(tile);
     paintCatalogTile(ctx, u * TILE, v * TILE, block.paint, mulberry(tile * 777 + 1));
   }
-  // As ferramentas ficam depois dos 256 tiles antigos.
-  TOOL_ART.forEach((art, i) => {
-    const [u, v] = tileUV(TOOL_TILES + i);
+  // Estes ficam depois dos 256 tiles antigos.
+  for (const [tile, art] of [...GEAR_ART, ...TOOL_ART.map((art, i) => [TOOL_TILES + i, art] as const)]) {
+    const [u, v] = tileUV(tile);
     plate(art)(ctx, u * TILE, v * TILE);
-  });
+  }
   return { canvas, ctx };
 }
 
