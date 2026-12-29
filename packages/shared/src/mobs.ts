@@ -56,6 +56,8 @@ export interface MobDef {
   /** ai flags */
   burnsInSun: boolean;    // pega fogo/foge ao sol
   provokedOnly?: boolean; // só ataca se provocado (neutro hostil)
+  /** As da mesma Espécie que reagem juntas, até tantos blocos da atingida; com `alarm`, ela repete o chamado enquanto vê o alvo. */
+  rally?: { across: number; up: number; alarm?: boolean };
   explodes?: boolean;
   explodesRadius?: number;
   shootsArrows?: boolean;
@@ -178,7 +180,8 @@ export const MOBS: Record<MobKind, MobDef> = {
     kind: MOB.LUVAR, name: 'Luvar', category: 'neutral',
     health: 16, speed: 1.5, damage: 4, width: 0.7, height: 0.8, xpDrop: 3,
     drops: [],
-    tameItem: ITEM.OSSO, provokedOnly: true, burnsInSun: false, babyScale: 0.55, nightSpawn: false,
+    tameItem: ITEM.OSSO, provokedOnly: true, rally: { across: 16, up: 10 }, // minecraft.wiki/w/Wolf#Behavior
+    burnsInSun: false, babyScale: 0.55, nightSpawn: false,
     head: [1, 2, 3, 4], limbs: [5, 6, 7, 8], tail: 9,
     bodyParts: [
       q(0, 0.42, 0, 0.55, 0.5, 0.95, 246),
@@ -277,7 +280,8 @@ export const MOBS: Record<MobKind, MobDef> = {
     kind: MOB.PORCAO, name: 'Porção', category: 'neutral',
     health: 16, speed: 1.2, damage: 5, width: 0.7, height: 1.6, xpDrop: 5,
     drops: [{ item: ITEM.COURO, min: 0, max: 2, chance: 0.7 }, { item: ITEM.OURO, min: 0, max: 1, chance: 0.3 }],
-    provokedOnly: true, burnsInSun: false, babyScale: 0.55, nightSpawn: true,
+    provokedOnly: true, rally: { across: 33, up: 10, alarm: true }, // minecraft.wiki/w/Zombified_Piglin#Hostility
+    burnsInSun: false, babyScale: 0.55, nightSpawn: true,
     head: [1, 2, 3, 4], limbs: [5, 6, 7, 8],
     bodyParts: [
       q(0, 0.85, 0, 0.55, 0.75, 0.32, 234, [0.85, 0.5, 0.5]),   // torso rosado

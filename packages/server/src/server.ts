@@ -563,7 +563,6 @@ export class GameServer {
       mount.riderId = undefined;
       mount.aiState = 'idle';
       mount.targetId = undefined;
-      mount.provokeTime = 0;
       mount.path = undefined;
       mount.anim = 0;
     }
