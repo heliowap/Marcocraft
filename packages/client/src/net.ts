@@ -49,6 +49,8 @@ export interface NetEvents {
   onSound(name: string, x: number, y: number, z: number, vol: number): void;
   onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void;
   onDigProgress(x: number, y: number, z: number, stage: number): void;
+  /** O servidor desistiu da mineração deste jogador. */
+  onDigAbort(x: number, y: number, z: number): void;
   /** `direction`: ângulo do mundo até o agressor, em radianos (0 = -Z), ou null sem agressor. */
   onDamage(amt: number, cause: string, direction: number | null): void;
   onDeath(cause: string): void;
@@ -279,6 +281,7 @@ export class NetClient {
       case S2C.SOUND: this.ev.onSound(r.str(), r.f32(), r.f32(), r.f32(), r.f32()); break;
       case S2C.PARTICLES: this.ev.onParticles(r.str(), r.f32(), r.f32(), r.f32(), r.u8(), r.u16()); break;
       case S2C.DIG_PROGRESS: this.ev.onDigProgress(r.i32(), r.i16(), r.i32(), r.u8()); break;
+      case S2C.DIG_ABORT: this.ev.onDigAbort(r.i32(), r.i16(), r.i32()); break;
       case S2C.DAMAGE: {
         const amt = r.f32(), cause = r.str(), direction = r.remaining >= 4 ? r.f32() : NaN;
         this.ev.onDamage(amt, cause, Number.isNaN(direction) ? null : direction);

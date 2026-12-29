@@ -18,12 +18,16 @@ import type { ClientWorld } from './world.js';
 
 /** Silêncio do servidor, além da ida e volta, até repetir um pedido de quebra. Ele informa o andamento a cada tick. */
 const DIG_RETRY_MS = 700;
+/** Pausa depois de o servidor desistir, para não trocar pedidos e recusas sem parar. Sem fonte. */
+const DIG_ABORT_TICKS = 5;
 
 export interface Interaction {
   /** Uma vez por quadro, depois do movimento e antes de `input.endFrame()`. */
   update(dt: number): void;
   /** Rachadura confirmada pelo servidor, de 0 a 9, de qualquer jogador. */
   confirmDig(x: number, y: number, z: number, stage: number): void;
+  /** O servidor desistiu deste bloco: com o botão ainda apertado, a mineração recomeça do zero. */
+  abortDig(x: number, y: number, z: number): void;
   /** Espécie da criatura ou jogador na mira central, ao Alcance, ou null. */
   readonly sighted: number | null;
 }
@@ -60,6 +64,8 @@ export function createInteraction({ player, items, world, entities, overlay, par
   let sighted: number | null = null;
   let nextHit = 0;
   let dig: { x: number; y: number; z: number; id: number; heardAt: number } | null = null;
+  /** Antes disso, uma mineração abandonada pelo servidor não recomeça. */
+  let nextDig = 0;
   /** Próxima quebra no Criativo com o botão segurado. */
   let nextBreak = 0;
   /** Ação do botão de usar que se repete enquanto ele fica apertado com o mesmo item. */
@@ -75,13 +81,14 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return stack && !isEmpty(stack) ? stack : null;
   };
 
-  function stopDig(): void {
+  /** `tell`: avisa o servidor; dispensável quando foi ele que desistiu. */
+  function stopDig(tell = true): void {
     if (!dig) return;
     overlay.crack(dig.x, dig.y, dig.z, dig.id, -1);
     dig = null;
     nextHit = 0;
     player.digProgress = 0;
-    net.digStop();
+    if (tell) net.digStop();
   }
   /** `finished`: o tempo acabou e o servidor consome sozinho. */
   function stopMeal(finished = false): void {
@@ -174,11 +181,12 @@ export function createInteraction({ player, items, world, entities, overlay, par
       nextBreak = now + (delay + 1) * TICK_MS;
     } else if (player.gamemode === GM.SOBREVIVENCIA && blockDef(block).hardness >= 0) {
       if (!dig) {
+        if (now < nextDig) return;
         dig = { x, y, z, id: block, heardAt: now };
         net.digStart(x, y, z);
       }
       if (now - dig.heardAt > DIG_RETRY_MS + net.ping * 2) {
-        // O servidor ignora um pedido cedo ou longe demais e abandona a quebra sem avisar. Repetir não perde o progresso.
+        // O servidor ignora sem avisar um pedido cedo ou longe demais. Repetir não perde o progresso.
         dig.heardAt = now;
         net.digStart(x, y, z);
       }
@@ -314,6 +322,11 @@ export function createInteraction({ player, items, world, entities, overlay, par
       }
     },
     get sighted() { return sighted; },
+    abortDig(x, y, z) {
+      if (dig?.x !== x || dig.y !== y || dig.z !== z) return;
+      stopDig(false);
+      nextDig = performance.now() + DIG_ABORT_TICKS * TICK_MS;
+    },
     confirmDig(x, y, z, stage) {
       if (dig && dig.x === x && dig.y === y && dig.z === z) {
         dig.heardAt = performance.now();

@@ -255,6 +255,7 @@ function serverEvents(): NetEvents {
     onSound(name, x, y, z, vol) { audio.play(name, x, y, z, vol); },
     onParticles(kind, x, y, z, count, arg) { particles.emit(kind, x, y, z, count, arg); },
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
+    onDigAbort(x, y, z) { interaction.abortDig(x, y, z); },
     onDamage(_amount, _cause, direction) {
       self.tilt(direction);
     },

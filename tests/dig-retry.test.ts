@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B, C2S, Reader, Writer } from '@blocaria/shared';
+import { B, C2S, Reader, S2C, Writer } from '@blocaria/shared';
 import { createInteraction } from '../packages/client/src/interaction.js';
+import { NetClient, type NetEvents } from '../packages/client/src/net.js';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
 
@@ -31,7 +32,7 @@ function mine() {
       interaction.update(.05);
     }
   };
-  return { net, run };
+  return { net, run, player, input, interaction };
 }
 
 it('S-54: repete o pedido se o servidor abandona a mineração depois de confirmada', () => {
@@ -46,6 +47,33 @@ it('S-54: uma mineração lenta, sempre no mesmo estágio, não é pedida de nov
   const { net, run } = mine();
   run(10_000, true);
   expect(net.digStart).toHaveBeenCalledTimes(1);
+});
+
+it('S-54: quando o servidor desiste, descarta o andamento e recomeça só com o botão apertado', () => {
+  const { net, run, player, input, interaction } = mine();
+  run(500, true);
+  interaction.confirmDig(0, 0, 0, 4);
+  interaction.abortDig(5, 0, 0);
+  expect(player.digProgress).toBe(.4);
+  interaction.abortDig(0, 0, 0);
+  expect(player.digProgress).toBe(0);
+  expect(net.digStop).not.toHaveBeenCalled();
+  run(50, false);
+  expect(net.digStart).toHaveBeenCalledTimes(1);
+  run(400, false);
+  expect(net.digStart).toHaveBeenCalledTimes(2);
+  interaction.abortDig(0, 0, 0);
+  input.leftDown = false;
+  run(2000, false);
+  expect(net.digStart).toHaveBeenCalledTimes(2);
+});
+
+it('S-54: o cliente entende o aviso de desistência', () => {
+  const onDigAbort = vi.fn();
+  const net = new NetClient({ onDigAbort } as unknown as NetEvents);
+  const r = new Reader(new Writer().i32(-7).i16(63).i32(9).out());
+  (net as unknown as { handle(r: Reader, op: number): void }).handle(r, S2C.DIG_ABORT);
+  expect(onDigAbort).toHaveBeenCalledWith(-7, 63, 9);
 });
 
 it('S-54: no servidor, repetir o pedido em andamento não perde o progresso; soltar perde', () => {
