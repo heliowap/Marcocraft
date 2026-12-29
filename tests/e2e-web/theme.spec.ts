@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { GAME_SERVER } from './helpers.js';
 
 test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e volta ao clássico', async ({ page }) => {
   await page.goto('/?vd=5');
@@ -8,10 +9,10 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   await page.keyboard.press('Tab');
   const server = page.getByLabel('Servidor (host:porta)');
   await expect(server).toBeFocused();
-  await server.fill('localhost:25566');
+  await server.fill(GAME_SERVER);
   await theme.selectOption('aurora');
   await expect(page.locator('summary')).toContainText('0/');
-  await expect(server).toHaveValue('localhost:25566');
+  await expect(server).toHaveValue(GAME_SERVER);
   await page.locator("#start").screenshot({ path: test.info().outputPath("pokemon.png") });
   await expect(page.getByLabel('Nome do jogador')).toHaveValue('E2ETester');
   await page.getByText('Entrar no jogo').click();

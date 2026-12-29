@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMenu } from './helpers.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
 async function enter(page: Page, name: string) {
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill(name);
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
+  await openMenu(page, { name, viewDistance: 3 });
   await page.locator('select').selectOption('aurora');
   await expect(page.locator('summary')).toContainText('Pokédex');
   await page.getByText('Entrar no jogo').tap();

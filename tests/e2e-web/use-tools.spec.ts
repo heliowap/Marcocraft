@@ -1,14 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { join } from './helpers.js';
 import { B, ITEM } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
 async function prepare(page: Page, items: number[]) {
   page.setDefaultTimeout(8000);
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').tap();
+  await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(ids => {
     const {net} = (window as any).__blocaria;

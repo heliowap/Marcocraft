@@ -1,14 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { join } from './helpers.js';
 import { B, ITEM, CATALOG_BLOCKS } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
 test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por toque', async ({page}) => {
   page.setDefaultTimeout(10000);
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').tap();
+  await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(() => {
     const {net} = (window as any).__blocaria;

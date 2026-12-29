@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { GAME_SERVER, join } from './helpers.js';
 import { Reader, S2C } from '../../packages/shared/src/protocol.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
@@ -11,7 +12,7 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
   let returning = false;
   let arrival: number[] | undefined;
   page.on('websocket', socket => {
-    if (new URL(socket.url()).port !== '25566') return;
+    if (new URL(socket.url()).host !== GAME_SERVER) return;
     socket.on('framereceived', ({ payload }) => {
       if (typeof payload === 'string') return;
       const r = new Reader(payload);
@@ -28,10 +29,7 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
       }
     });
   });
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').tap();
+  await join(page, { viewDistance: 3, touch: true });
   const stick = page.locator('#touch-stick');
   await expect(stick).toBeVisible();
   // Trilha da seed 1337. O servidor envia a posição real a cada tick.
