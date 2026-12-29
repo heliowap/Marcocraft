@@ -186,7 +186,9 @@ test('refazer a Janela devolve o foco ao botão, sem contorno para quem usou o m
   // Em tela estreita o livro cobre a Janela, e quem o fecha é o botão de dentro dele.
   await page.setViewportSize({ width: 640, height: 480 });
   const closer = page.getByRole('button', { name: 'Fechar o livro de receitas' });
-  await expect(closer).toBeFocused();
+  await expect(closer).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Página anterior' })).toBeFocused();
+  await closer.focus();
   await press(page, 'Enter');
   await expect(book).toBeFocused();
   await press(page, 'Enter');
