@@ -19,6 +19,7 @@ import { Audio } from './audio.js';
 import { local, session } from './storage.js';
 import { HOTBAR_BINDS } from './keybinds.js';
 import { createTerrainGate } from './terrain-gate.js';
+import { createPickups } from './pickups.js';
 import { createPanorama, type Panorama } from './panorama.js';
 import { EntityView } from './entities.js';
 import { createSettings } from './settings.js';
@@ -64,6 +65,13 @@ const scale = installGuiScale(settings, () => touch.active);
 touch.useSettings(settings);
 const audio = new Audio(settings);
 const entities = new Map<number, EntityView>();
+const pickups = createPickups();
+/** Meio do corpo de um jogador à vista, ou null. */
+function middleOf(id: number): { x: number; y: number; z: number } | null {
+  if (id === player.id) return { x: player.visualX, y: (player.body.y + player.visualEyeY) / 2, z: player.visualZ };
+  const other = entities.get(id)?.group.position;
+  return other ? { x: other.x, y: other.y + 0.8, z: other.z } : null;
+}
 const net = new NetClient(serverEvents());
 const player = new ClientPlayer(world, net, input);
 const ui = new UI({
@@ -224,12 +232,13 @@ function serverEvents(): NetEvents {
       }
     },
     onHeldItem(id, itemId, offhandId) { entities.get(id)?.hold(itemId, offhandId); },
-    onEntityRemove(id) {
+    onEntityRemove(id, collector) {
       const view = entities.get(id);
       if (!view) return;
-      renderer.entityGroup.remove(view.group);
-      view.dispose();
       entities.delete(id);
+      const gone = () => { renderer.entityGroup.remove(view.group); view.dispose(); };
+      if (collector) pickups.add(view.group.position, () => middleOf(collector), gone);
+      else gone();
     },
     onPlayerState(s) {
       const modeChanged = player.gamemode !== s.gamemode;
@@ -506,6 +515,7 @@ function frame(t: number): void {
   meshes.update();
 
   for (const view of entities.values()) view.update(dt, world, renderer.day, particles);
+  pickups.update(dt);
   const showPlayers = input.down('playerList');
   self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);

@@ -1705,9 +1705,11 @@ export class GameServer {
   /** Quem chama já conferiu `canDrop`. */
   private throwItem(p: ServerPlayer, s: Stack): void {
     this.spendDrop(p);
-    const e = makeItemDrop(p.x, p.y + 1.4, p.z, s);
+    const e = makeItemDrop(p.x, eyeY(p) - 0.3, p.z, s);
     e.pickupDelay = THROWN_PICKUP_TICKS;
-    e.body.vx = -Math.sin(p.yaw) * 4; e.body.vz = -Math.cos(p.yaw) * 4; e.body.vy = 2;
+    // Para onde o jogador olha, um pouco para cima. Velocidades sem fonte.
+    const flat = Math.cos(p.pitch) * 6;
+    e.body.vx = -Math.sin(p.yaw) * flat; e.body.vz = -Math.cos(p.yaw) * flat; e.body.vy = Math.sin(p.pitch) * 6 + 2;
     this.ents.add(e);
   }
 
@@ -2096,7 +2098,7 @@ export class GameServer {
           this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, e));
         } else if (known && (e.dead || d > VIEW_E + 16)) {
           p.knownEntities.delete(e.id);
-          this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(e.id));
+          this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(e.id).u32(e.collectedBy ?? 0));
         }
       }
       // outros jogadores como entidades

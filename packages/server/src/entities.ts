@@ -7,12 +7,13 @@ import {
   B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
-  isDarkOutside,
+  isDarkOutside, feetInFluid, maxStack, stepDrop,
 } from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
 import type { ChunkManager } from './chunks.js';
 import type { GameServer } from './server.js';
+import { GM, type ServerPlayer } from './player.js';
 
 export type AIState = 'idle' | 'wander' | 'flee' | 'chase' | 'attack' | 'followFood' | 'breed' | 'follow' | 'sit' | 'exploding' | 'dead';
 
@@ -38,6 +39,8 @@ export interface Entity {
   pathIdx?: number;
   repathAt?: number;
   targetId?: number;
+  /** Jogador que recolheu o item ou a esfera. */
+  collectedBy?: number;
   /** Tick em que a neutra esquece `targetId`, e o próximo em que ela chama o grupo. */
   angryUntil?: number;
   alarmAt?: number;
@@ -187,6 +190,13 @@ const alarmDelay = () => 80 + Math.floor(Math.random() * 41);
 /** Ticks entre duas consultas da linha de visão, sem fonte. */
 const SIGHT_CHECK = 10;
 
+/** Caixa do jogador com 1 bloco a mais dos lados e 0,5 acima e abaixo; as bordas verticais não contam. */
+function withinPickup(p: ServerPlayer, e: Entity): boolean {
+  const reach = 1 + (p.body.width + e.width) / 2;
+  return Math.abs(e.x - p.x) <= reach && Math.abs(e.z - p.z) <= reach
+    && e.y < p.y + p.body.height + 0.5 && e.y + e.height > p.y - 0.5;
+}
+
 export class EntityManager {
   entities = new Map<number, Entity>();
   constructor(private world: ChunkManager, private server: GameServer) {}
@@ -244,9 +254,10 @@ export class EntityManager {
         }
         e.riderId = undefined;
       }
-      if (e.kind === MOB.ITEM_DROP) this.tickItemDrop(e);
-      else if (e.kind === MOB.XP_ORB) this.tickXpOrb(e);
+      if (e.kind === MOB.ITEM_DROP) this.tickItemDrop(e, t);
+      else if (e.kind === MOB.XP_ORB) this.tickXpOrb(e, t);
       else if (e.def) this.tickMob(e, t);
+      if (e.dead) continue;
       // aplica física base
       this.applyPhysics(e, 0.05);
     }
@@ -254,44 +265,62 @@ export class EntityManager {
 
   private applyPhysics(e: Entity, dt: number): void {
     const b = e.body;
-    stepBody(this.getBlock, b, dt, b.vx, b.vz);
+    if (e.def) stepBody(this.getBlock, b, dt, b.vx, b.vz);
+    else stepDrop(this.getBlock, b);
     e.x = b.x; e.y = b.y; e.z = b.z;
     if (e.y < -20) e.dead = true;
   }
 
-  private tickItemDrop(e: Entity): void {
-    if (e.pickupDelay !== undefined && e.pickupDelay > 0) e.pickupDelay--;
-    // atração por jogadores próximos
-    if (e.pickupDelay === 0) {
-      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2, true);
-      if (p) {
-        const dx = p.x - e.x, dy = p.y + 0.5 - e.y, dz = p.z - e.z;
-        const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (d < 0.7) {
-          const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount!, durability: e.itemDurability });
-          this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
-          if (rest.count <= 0) { e.dead = true; return; }
-          if (rest.count !== e.itemCount) {
-            e.itemCount = rest.count;
-            this.server.resendEntity(e);
-          }
-          e.pickupDelay = 10;
-        } else {
-          const pull = 8;
-          e.body.vx = dx / d * pull; e.body.vy = dy / d * pull + 2; e.body.vz = dz / d * pull;
-        }
-      }
+  /** Quem encosta a caixa de recolher no item leva o que couber. O item não é atraído (minecraft.wiki/w/Item_(entity)#Behavior). */
+  private tickItemDrop(e: Entity, t: number): void {
+    if (feetInFluid(this.getBlock, e.body) === 'lava') { this.collect(e, undefined, t); return; }
+    if (e.pickupDelay) e.pickupDelay--;
+    if (!e.pickupDelay) for (const p of this.server.playerMap.values()) {
+      if (p.dead || p.gamemode === GM.ESPECTADOR || !withinPickup(p, e)) continue;
+      const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount!, durability: e.itemDurability });
+      if (rest.count === e.itemCount) { e.pickupDelay = 10; continue; } // mochila cheia: tenta de novo em meio segundo
+      this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
+      if (rest.count <= 0) { this.collect(e, p.id, t); return; }
+      e.itemCount = rest.count;
+      this.server.resendEntity(e);
+    }
+    const moved = Math.abs(e.body.vx) + Math.abs(e.body.vy) + Math.abs(e.body.vz) > 1;
+    if ((t + e.id) % (moved ? 2 : 40) === 0) this.mergeDrop(e, t);
+  }
+
+  /** Some no próximo tick; até lá, o aviso de remoção diz quem recolheu. */
+  private collect(e: Entity, playerId: number | undefined, t: number): void {
+    e.dead = true;
+    e.collectedBy = playerId;
+    e.removeAt = t + 1;
+  }
+
+  /** Junta itens iguais e próximos na pilha maior (minecraft.wiki/w/Item_(entity)#Merging). */
+  private mergeDrop(e: Entity, t: number): void {
+    const max = maxStack(e.itemId!);
+    if (e.itemCount! >= max) return;
+    for (const o of this.entities.values()) {
+      if (o === e || o.dead || o.kind !== MOB.ITEM_DROP || o.itemId !== e.itemId || o.itemDurability !== e.itemDurability) continue;
+      if (Math.abs(o.x - e.x) > 0.5 + e.width || Math.abs(o.z - e.z) > 0.5 + e.width || Math.abs(o.y - e.y) > 0.25) continue;
+      if (o.itemCount! + e.itemCount! > max) continue;
+      const [keep, gone] = o.itemCount! > e.itemCount! ? [o, e] : [e, o];
+      keep.itemCount! += gone.itemCount!;
+      keep.pickupDelay = Math.max(keep.pickupDelay ?? 0, gone.pickupDelay ?? 0);
+      keep.removeAt = Math.max(keep.removeAt ?? 0, gone.removeAt ?? 0);
+      this.collect(gone, undefined, t);
+      this.server.resendEntity(keep);
+      if (gone === e) return;
     }
   }
 
-  private tickXpOrb(e: Entity): void {
+  private tickXpOrb(e: Entity, t: number): void {
     const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5, true);
     if (p) {
       const dx = p.x - e.x, dy = p.y + 1 - e.y, dz = p.z - e.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       if (d < 0.8) {
         this.server.addXp(p.id, e.xpValue ?? 1);
-        e.dead = true;
+        this.collect(e, p.id, t);
         return;
       }
       const pull = 10;

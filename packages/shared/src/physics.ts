@@ -341,6 +341,21 @@ export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: 
   moveWithCollisions(get, b, dt, false, STEP_HEIGHT);
 }
 
+/**
+ * Um tick de item ou esfera de XP: acelera, move e freia, com gravidade 0,04 e arrasto 0,98 por tick
+ * (minecraft.wiki/w/Entity#Motion). No chão freia também pelo escorregar do bloco. Na água quase para e sobe devagar (sem fonte).
+ */
+export function stepDrop(get: WorldGetBlock, b: PhysicsBody): void {
+  const wet = feetInFluid(get, b) !== null;
+  if (wet) {
+    b.vx *= 0.99; b.vz *= 0.99;
+    b.vy = b.vy < 1.2 ? b.vy * 0.8 + 0.1 : b.vy * 0.99;
+  } else b.vy -= 0.04 * TICK_RATE;
+  moveWithCollisions(get, b, 1 / TICK_RATE, false, 0);
+  const slip = b.onGround ? blockDef(get(Math.floor(b.x), Math.floor(b.y - 0.01), Math.floor(b.z))).slipperiness ?? GROUND_SLIP : 1;
+  b.vx *= 0.98 * slip; b.vz *= 0.98 * slip; b.vy *= 0.98;
+}
+
 /** `floor`: tocou o chão ao descer. `side`: bateu em algo na horizontal. */
 function moveWithCollisions(get: WorldGetBlock, b: PhysicsBody, dt: number, sneak: boolean, stepHeight: number) {
   const dy = b.vy * dt;

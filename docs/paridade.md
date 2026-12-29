@@ -183,7 +183,7 @@ Nas seções 5 e 6, `W:` abrevia `https://minecraft.wiki/w/`.
 | I-17 | F no jogo | Troca mão principal e secundária | INV#Slots; CTL | `main.ts:frame` envia `SWAP_HANDS` | P1 | equivalente |
 | I-18 | Q no jogo | Solta 1; Ctrl+Q solta a pilha | INV#Managing inventory | `main.ts:frame` (`ControlLeft`), `server.ts` `DROP_ITEM` | P1 | equivalente |
 | I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `input.ts` repete no ritmo do teclado; `main.ts:handleKeys` envia | P2 | equivalente |
-| I-20 | Recolher o que foi solto | 40 ticks para item jogado; 10 para os demais | ITE | 40 ticks para item jogado e 10 para os demais; todos somem após 6000 | P2 | equivalente |
+| I-20 | Recolher o que foi solto | 40 ticks para item jogado, 10 para os demais; caixa do jogador mais 1 bloco dos lados e 0,5 em cima e embaixo; itens iguais a 0,5 bloco se juntam; gravidade 0,04 e arrasto 0,98 | ITE | `entities.ts:tickItemDrop` e `physics.ts:stepDrop`: mesmos números; todos somem após 6000 ticks. Antes o item deslizava sem parar e um ímã de 2,2 blocos o devolvia a quem o jogou. O recolhido voa até o jogador em 3 ticks (sem fonte), como a velocidade do arremesso e a subida na água | P1 | equivalente |
 | I-21 | Q e Ctrl+Q sobre slot | Solta 1 ou a pilha do slot sob o ponteiro | INV#Managing inventory | `ui/gestures.ts`; Q segurado repete | P1 | equivalente |
 | I-22 | Clique fora com item | Solta no mundo (esquerdo a pilha, direito 1) sem fechar a tela | INV#Managing inventory; direito = 1: sem fonte | Solta sem fechar a Janela | P1 | equivalente |
 | I-23 | Clique do meio no criativo (tela) | Pega pilha cheia sem tirar do slot; arrastar preenche | INV#Managing inventory | Botão do meio pega a pilha cheia; arrastar preenche | P2 | equivalente |
