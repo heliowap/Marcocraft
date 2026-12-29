@@ -443,5 +443,10 @@ export class EntityView {
     for (let i = 0; i < ticks; i++) particles.sprint({ x, y, z, width: PLAYER_WIDTH, height: PLAYER_HEIGHT }, under);
   }
 
-  dispose(): void { disposeModel(this.group); }
+  dispose(): void {
+    disposeModel(this.group);
+    // Cada etiqueta tem textura própria; a geometria dos sprites é uma só para todos e fica.
+    this.nameTag?.material.map?.dispose();
+    this.nameTag?.material.dispose();
+  }
 }
