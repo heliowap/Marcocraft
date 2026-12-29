@@ -37,7 +37,8 @@ export interface NetEvents {
   onBlockUpdate(updates: [number, number, number, number][]): void;
   onEntitySpawn(e: EntitySnap): void;
   onEntityDelta(deltas: { id: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; anim: number; headYaw: number }[]): void;
-  onEntityRemove(id: number): void;
+  /** `collector`: jogador que recolheu o item, ou 0. */
+  onEntityRemove(id: number, collector: number): void;
   onPlayerState(state: PlayerStateInfo): void;
   onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void;
   onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void;
@@ -238,7 +239,7 @@ export class NetClient {
         this.ev.onEntityDelta(deltas);
         break;
       }
-      case S2C.ENTITY_REMOVE: this.ev.onEntityRemove(r.u32()); break;
+      case S2C.ENTITY_REMOVE: this.ev.onEntityRemove(r.u32(), r.remaining >= 4 ? r.u32() : 0); break;
       case S2C.PLAYER_STATE: {
         this.ev.onPlayerState({
           x: r.f32(), y: r.f32(), z: r.f32(), vx: r.f32(), vy: r.f32(), vz: r.f32(),

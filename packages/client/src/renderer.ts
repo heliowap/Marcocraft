@@ -88,7 +88,8 @@ void main() {
   vec3 lightRGB = vec3(0.09)
     + skyL * (uDay * vec3(0.68, 0.78, 0.92) + sun * uSunColor)
     + blkL * uBlockLightColor;
-  lightRGB = pow(min(lightRGB, vec3(1.25)), vec3(uGamma));
+  // Medido contra o teto: acima de 1, um expoente maior clarearia em vez de escurecer.
+  lightRGB = 1.25 * pow(min(lightRGB / 1.25, vec3(1.0)), vec3(uGamma));
   vec3 col = tex.rgb * vCol * lightRGB * mix(1.0, mix(0.60, 1.0, vAo / 3.0), uAo);
   // O atlas sRGB foi linearizado na amostragem. A neblina e o céu usam cores de tela.
   col = linearToOutputTexel(vec4(col, 1.0)).rgb;

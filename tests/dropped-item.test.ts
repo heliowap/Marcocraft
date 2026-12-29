@@ -73,3 +73,72 @@ it('S-90: recolher parte da pilha avisa quem a vê', () => {
   });
   expect(again).toEqual([[drop.id, MOB.ITEM_DROP, B.STONE, 36]]);
 });
+
+function field(fluid: number = B.AIR) {
+  const server = new GameServer();
+  server.world = { get: () => ({}), has: () => true, getBlock: (_x: number, y: number) => y < 64 ? B.STONE : y < 68 ? fluid : B.AIR, request() {} } as unknown as typeof server.world;
+  server.ents = new EntityManager(server.world, server);
+  const p = newPlayer(1, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Ana');
+  Object.assign(p, { x: 0, y: 64, z: 0 });
+  Object.assign(p.body, { x: 0, y: 64, z: 0 });
+  server.playerMap.set(1, p);
+  const tick = (n: number) => { for (let i = 0; i < n; i++) server.ents.tick(++server.tick); };
+  const loose = () => [...server.ents.entities.values()].filter(e => !e.dead);
+  return { server, p, tick, loose };
+}
+
+it('I-20: o item jogado para longe do jogador, freia e não volta sozinho', () => {
+  const { server, p, tick, loose } = field();
+  p.inventory[27] = mkStack(B.STONE, 5);
+  (server as unknown as { throwItem(p: ServerPlayer, s: unknown): void }).throwItem(p, mkStack(B.STONE, 1));
+  tick(60);
+  const [item] = loose(), { x, z } = item;
+  expect(Math.hypot(x, z)).toBeGreaterThan(2);
+  expect(Math.hypot(x, z)).toBeLessThan(6);
+  tick(100);
+  expect(Math.hypot(item.x - x, item.z - z)).toBeLessThan(0.05);
+  expect(p.inventory[27].count).toBe(5);
+  p.x = item.x; p.z = item.z;
+  tick(1);
+  expect([p.inventory[27].count, loose().length, item.collectedBy]).toEqual([6, 0, 1]);
+  tick(1);
+  expect(server.ents.byId(item.id)).toBeUndefined();
+});
+
+it('I-20: a caixa de recolher passa 1 bloco dos lados e 0,5 em cima e embaixo', () => {
+  for (const [x, y, taken] of [[1.44, 64, true], [1.46, 64, false], [0, 66.29, true], [0, 66.31, false]] as const) {
+    const { server, tick, loose } = field();
+    const drop = makeItemDrop(x, y, 0, mkStack(B.DIRT));
+    drop.pickupDelay = 0;
+    server.ents.add(drop);
+    tick(1);
+    expect(loose().length, `${x} ${y}`).toBe(taken ? 0 : 1);
+  }
+});
+
+it('I-20: itens iguais e próximos se juntam até o limite da pilha', () => {
+  const { server, tick, loose } = field();
+  const add = (x: number, id: number, count: number) => server.ents.add(makeItemDrop(x, 64, 0, mkStack(id, count)));
+  add(10, B.DIRT, 5); add(10.4, B.DIRT, 9); add(10.2, B.STONE, 3); // iguais juntam; o outro fica
+  add(20, B.DIRT, 40); add(20.3, B.DIRT, 40); // passaria de 64
+  add(30, B.DIRT, 1); add(31.5, B.DIRT, 1); // longe
+  tick(45);
+  expect(loose().map(e => [e.itemId, e.itemCount]).sort()).toEqual([
+    [B.DIRT, 14], [B.STONE, 3], [B.DIRT, 40], [B.DIRT, 40], [B.DIRT, 1], [B.DIRT, 1]].sort());
+});
+
+it('na água o item sobe até a superfície', () => {
+  const { server, tick } = field(B.WATER_0);
+  const drop = makeItemDrop(10, 64, 0, mkStack(B.DIRT));
+  server.ents.add(drop);
+  tick(400);
+  expect(drop.y).toBeGreaterThan(67);
+  expect(drop.y).toBeLessThan(68.3);
+});
+
+it('a lava destrói o item', () => {
+  const { server, tick, loose } = field(B.LAVA_0);
+  server.ents.add(makeItemDrop(10, 64, 0, mkStack(B.DIRT)));
+  tick(1);
+  expect(loose()).toEqual([]);
+});
