@@ -16,11 +16,19 @@ export interface Settings {
   guiScale: number;
   /** Toque: `toque` age no ponto tocado; `mira` usa a mira central e os botões Atacar e Usar. */
   touchScheme: 'toque' | 'mira';
+  /** Toque: empurrar o joystick até o fim para a frente corre. Desligado, aparece o botão de correr. */
+  joystickSprint: boolean;
+  /** Toque: botão que alterna as três câmeras. */
+  perspectiveButton: boolean;
+  /** Tamanho e opacidade dos controles de toque, como multiplicadores. */
+  touchSize: number;
+  touchOpacity: number;
 }
 
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true,
   lang: 'pt', invertY: false, guiScale: 0, touchScheme: 'toque',
+  joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
 };
 
 /** Limites aceitos para as preferências numéricas. Use-os também nos controles deslizantes. */
@@ -29,6 +37,8 @@ export const SETTING_LIMITS = {
   fov: { min: 50, max: 110, step: 1 },
   sens: { min: 0.1, max: 3, step: 0.1 },
   guiScale: { min: 0, max: 16, step: 1 },
+  touchSize: { min: 0.7, max: 1.3, step: 0.05 },
+  touchOpacity: { min: 0.2, max: 1, step: 0.05 },
 } as const;
 
 /** Valores aceitos para as preferências de escolha. */
