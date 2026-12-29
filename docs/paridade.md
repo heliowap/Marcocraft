@@ -71,52 +71,52 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | T-25 | Morte: mensagem | Frase completa com o nome («Fulano caiu de um lugar alto») | DEA#Player effects; texto pt-BR: sem fonte | `server.ts:damagePlayer`: só a causa («fome», «lava») | P2 | pendente |
 | T-26 | Texto de jogador nas telas é literal | Nome e causa nunca são interpretados como marcação | sem fonte (requisito de segurança) | `ui.ts:showDeath` (causa inclui nome do atacante) e `main.ts:onPlayerList` usam `innerHTML` sem escape; `server.ts:onHello` não filtra o nome | P0 | pendente |
 | T-27 | Chat: abrir, enviar, fechar | T abre; «/» abre com barra; Enter envia; Esc fecha; até 256 caracteres | CHT#Usage, #Commands; 256: sem fonte | `main.ts:frame`, `ui.ts:openChat` | P2 | equivalente |
-| T-28 | Chat: histórico de enviados | Setas ↑/↓ repetem mensagens enviadas | CHT#Message history | `ui.ts` (`chatinput` keydown): só trata Esc | P1 | pendente |
-| T-29 | Chat: rolagem | Roda ou PageUp/PageDown; guarda 100 mensagens | CHT#Message history | `ui.ts:chat` mantém 12 linhas, `overflow: hidden` | P1 | pendente |
-| T-30 | Chat: completar com Tab | Tab completa comando e nome, com sugestões | CHT#Commands | Não há | P2 | pendente |
-| T-31 | Chat: geometria e formato | Canto inferior esquerdo, largura 320, fundo por linha a 50%; mensagem `<Nome> texto` | OPT#Chat Settings; CHT#Communication | `ui.ts:css #chatlog`: 460 px CSS, sem fundo; `server.ts:onChat`: `Nome: texto` | P2 | pendente |
-| T-32 | Chat: some sozinho | Linhas somem após alguns segundos e voltam ao abrir o chat | CHT#Usage (3 s; para Java, 10 s: sem fonte) | `ui.ts:chat`: 12 s, sem transição; depois de abrir e fechar o chat, as linhas antigas ficam na tela para sempre (`closeChat` não as esconde) | P1 | pendente |
+| T-28 | Chat: histórico de enviados | Setas ↑/↓ repetem mensagens enviadas | CHT#Message history | `ui/chat.ts`, `chat-rules.ts:createHistory`: ↑/↓, rascunho preservado, 100 entradas | P1 | equivalente |
+| T-29 | Chat: rolagem | Roda ou PageUp/PageDown; guarda 100 mensagens | CHT#Message history | `ui/chat.ts`: roda (7 linhas; 1 com Shift), PageUp/PageDown, 100 mensagens. Passos da roda e da página: sem fonte | P1 | equivalente |
+| T-30 | Chat: completar com Tab | Tab completa comando e nome, com sugestões | CHT#Commands | `chat-rules.ts:completions`: comandos, argumentos e nomes; Tab e Shift+Tab percorrem a lista. Só aparece ao apertar Tab (sem sugestão automática) e não completa coordenadas | P2 | equivalente |
+| T-31 | Chat: geometria e formato | Canto inferior esquerdo, largura 320, fundo por linha a 50%; mensagem `<Nome> texto` | OPT#Chat Settings; CHT#Communication | `ui/chat.css`: canto inferior esquerdo, 320 + 4 de cada lado, linhas de 9, fundo a 50% por linha, base a 40 (sem fonte); fala `<Nome> texto` como texto puro (`CHAT` leva nome e texto ao fim) | P2 | equivalente |
+| T-32 | Chat: some sozinho | Linhas somem após alguns segundos e voltam ao abrir o chat | CHT#Usage (3 s; para Java, 10 s: sem fonte) | `chat-rules.ts:chatOpacity`: 10 s, sumindo no último (10 s no Java: sem fonte); o chat aberto mostra todas | P1 | equivalente |
 | T-33 | Lista Tab: exibição | Segurar Tab mostra a lista no topo | PLY#Java Edition | `main.ts:frame` | P2 | equivalente |
-| T-34 | Lista Tab: linha | Rosto do jogador, nome e ícone de barras de ping (faixas 150/300/600/1000 ms) | PLY#Java Edition | `main.ts:onPlayerList`: nome, modo e «ms» em texto | P2 | pendente |
+| T-34 | Lista Tab: linha | Rosto do jogador, nome e ícone de barras de ping (faixas 150/300/600/1000 ms) | PLY#Java Edition | `ui/playerlist.ts`: rosto próprio, nome e barras pelas faixas; Espectador em itálico cinza. O modo fica só no texto acessível | P2 | equivalente |
 
 ## 2. HUD
 
 | ID | Item | Original | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| H-01 | Hotbar: geometria | 182×22, centrada, encostada na base; passo de 20 por slot; ícone 16×16; moldura de seleção maior que o slot | `HUD_example.png`, `HUD.png` | `ui.ts:css #hotbar .slot`: 46 px CSS soltos, vão de 2, base a 8 | P1 | pendente |
+| H-01 | Hotbar: geometria | 182×22, centrada, encostada na base; passo de 20 por slot; ícone 16×16; moldura de seleção maior que o slot | `HUD_example.png`, `HUD.png` | `ui/hud.css #hotbar`: 182×22 na base, passo 20, ícone 16, seleção 24×24 | P1 | equivalente |
 | H-02 | Hotbar: teclas 1–9 e roda | 1–9 escolhem; roda percorre e dá a volta | INV#Slots; CTL | `main.ts:frame` | P1 | equivalente |
-| H-03 | Hotbar: slot da mão secundária | Slot separado ao lado, só quando há item | HUD#Hotbar | `ui.ts:renderHotbar`: não mostra `offhand` | P1 | pendente |
-| H-04 | Hotbar: sem contagem no criativo | Pilhas não mostram número | HUD#Hotbar | `ui.ts:slotEl`: mostra quando > 1 | P2 | pendente |
-| H-05 | Barra de durabilidade | Barra na base do ícone, parte vazia cinza, cor de verde a amarelo, laranja e vermelho | DUR (barra de durabilidade) | `ui.ts:css .slot .dur`: sempre verde, sem fundo | P1 | pendente |
-| H-06 | HUD de status por modo | Vida, fome, armadura, ar e XP só em Sobrevivência/Aventura | HUD#Status bars | `ui.ts:updateStats`: visíveis também em Criativo e Espectador | P1 | pendente |
-| H-07 | Vida: ícones | 10 corações de 9×9, passo 8 (largura 81), alinhados à esquerda da hotbar, topo a 39 da base; meio coração distinto | HEA#Health bar; `HUD_example.png` | `ui.ts:updateStats`: glifos ♥ ♡ 🖤, centralizados | P1 | pendente |
-| H-08 | Vida: piscar no dano | Barra pisca por 1 s e mostra em tom pálido o que foi perdido | DMG (dano sofrido pelo jogador) | `ui.ts:damageFlash`: tela vermelha por 150 ms; barra não pisca | P1 | pendente |
-| H-09 | Vida: tremor | Treme com 4 pontos ou menos | HEA#Health bar | Não há | P2 | pendente |
-| H-10 | Fome: meio ícone | 20 pontos = 10 ícones com metades | HUN | `ui.ts:updateStats`: `food > i*2` acende o ícone inteiro (19 parece cheio) | P1 | pendente |
-| H-11 | Fome: posição e sentido | Alinhada à direita da hotbar, mesma linha dos corações; esvazia da esquerda para a direita | HUD#Status bars; `HUD_example.png`; sentido: sem fonte | `ui.ts:css #bars`: vão fixo, esvazia da direita para a esquerda | P2 | pendente |
-| H-12 | Fome: tremor sem saturação | A barra treme periodicamente com saturação 0 | HUN | Não há | P2 | pendente |
+| H-03 | Hotbar: slot da mão secundária | Slot separado ao lado, só quando há item | HUD#Hotbar | `ui/hud.css #offhand`: 22×22 a 29 px à esquerda, só com item (posição: sem fonte) | P1 | equivalente |
+| H-04 | Hotbar: sem contagem no criativo | Pilhas não mostram número | HUD#Hotbar | Contagem escondida no Criativo | P2 | equivalente |
+| H-05 | Barra de durabilidade | Barra na base do ícone, parte vazia cinza, cor de verde a amarelo, laranja e vermelho | DUR (barra de durabilidade) | 13×2 sobre preto em (2,13) do ícone, do verde ao vermelho (preto em vez de cinza: DUR#History, 1.11) | P1 | equivalente |
+| H-06 | HUD de status por modo | Vida, fome, armadura, ar e XP só em Sobrevivência/Aventura | HUD#Status bars | `hud-rules.ts:hudParts`: status só em Sobrevivência; Espectador sem barra rápida e mira | P1 | equivalente |
+| H-07 | Vida: ícones | 10 corações de 9×9, passo 8 (largura 81), alinhados à esquerda da hotbar, topo a 39 da base; meio coração distinto | HEA#Health bar; `HUD_example.png` | Sprites 9×9 nas posições de `HUD_example.png`, com meio coração | P1 | equivalente |
+| H-08 | Vida: piscar no dano | Barra pisca por 1 s e mostra em tom pálido o que foi perdido | DMG (dano sofrido pelo jogador) | `hud-rules.ts:createHealthBlink`: contorno pisca 1 s e o perdido aparece pálido; a tela ainda pisca vermelha até existir a inclinação da câmera (frente sensação) | P1 | equivalente |
+| H-09 | Vida: tremor | Treme com 4 pontos ou menos | HEA#Health bar | `hud-rules.ts:heartShake` (amplitude: sem fonte) | P2 | equivalente |
+| H-10 | Fome: meio ícone | 20 pontos = 10 ícones com metades | HUN | `hud-rules.ts:fills` | P1 | equivalente |
+| H-11 | Fome: posição e sentido | Alinhada à direita da hotbar, mesma linha dos corações; esvazia da esquerda para a direita | HUD#Status bars; `HUD_example.png`; sentido: sem fonte | Alinhada à direita, primeiro ícone na ponta direita | P2 | equivalente |
+| H-12 | Fome: tremor sem saturação | A barra treme periodicamente com saturação 0 | HUN | `hud-rules.ts:foodShake` (período: sem fonte) | P2 | equivalente |
 | H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `stepPlayer` verifica a fome nos dois lados em Sobrevivência | P1 | equivalente |
 | H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `server.ts:tickSurvival`: ambos a cada 40 ticks | P1 | pendente |
-| H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | `ui.ts:updateStats`: «▣▣ N» centrado | P1 | pendente |
-| H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | `oxygenForHud` envia 19 na primeira perda de ar e 20 ao completar; posição do HUD a conferir | P0 | parcial |
+| H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | 10 ícones com metades a 49 da base | P1 | equivalente |
+| H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | 10 bolhas acima da fome enquanto `oxygen` < 20, com estouro ao perder uma | P0 | equivalente |
 | H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `stepBreathing` conta segundos completos sem ar | P0 | equivalente |
 | H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `server.ts:tickSurvival`: +4 por tick (cheio em 75 ticks em vez de 40) | P2 | pendente |
-| H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | `gainXp` recalcula `xpForLevel` a cada nível ganho; curva de Blocária 7L+7 preservada. Falta usar `xp / xpForLevel(level)` no HUD | P0 | parcial |
-| H-20 | XP: geometria | Barra de 182×5, topo a 29 da base, número do nível em verde acima | `HUD_example.png`, `HUD.png`; HUD#Experience bar | `ui.ts:css #xpbar`: 380 px CSS | P2 | pendente |
+| H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | Barra mostra `xp / xpForLevel(level)`; curva própria 7L+7 | P0 | diferença intencional |
+| H-20 | XP: geometria | Barra de 182×5, topo a 29 da base, número do nível em verde acima | `HUD_example.png`, `HUD.png`; HUD#Experience bar | 182×5 a 29 da base, nível em verde com contorno (altura do número: sem fonte) | P2 | equivalente |
 | H-21 | XP: valor ao entrar e ao morrer | Barra reflete o XP real | XP | `INIT` na entrada e `S2C.XP` zerado ao morrer | P1 | equivalente |
-| H-22 | Mira: forma | Cruz de 9×9 que inverte as cores do fundo | HUD#Crosshair; `HUD_example.png` | `ui.ts:css #crosshair`: «+» de 20 px branco translúcido | P2 | pendente |
+| H-22 | Mira: forma | Cruz de 9×9 que inverte as cores do fundo | HUD#Crosshair; `HUD_example.png` | Braços de 9 px, `mix-blend-mode: difference`, fora de `#ui` | P2 | equivalente |
 | H-23 | Mira: só em 1ª pessoa | Some em 3ª pessoa | HUD#Crosshair (histórico) | `main.ts:frame` | P2 | equivalente |
-| H-24 | Indicador de ataque | Sob a mira (padrão) ou ao lado da hotbar; some quando cheio; «+» com alvo ao alcance | HUD#Attack indicator; OPT#Preferences | Não há | P1 | pendente |
+| H-24 | Indicador de ataque | Sob a mira (padrão) ou ao lado da hotbar; some quando cheio; «+» com alvo ao alcance | HUD#Attack indicator; OPT#Preferences | `ui/hud.ts:drawCrosshair`: barra 16×4 sob a mira; «+» com alvo ao alcance e arma de carga lenta. Sem a opção «ao lado da hotbar» | P1 | equivalente |
 | H-25 | Recarga de ataque | T = 20/velocidade ticks (mão 5, espada 12); dano × 0,2 + ((t+0,5)/T)²×0,8 | MEL#Attack cooldown | `server.ts:attackEntity`: dano cheio a cada clique | P1 | pendente |
-| H-26 | Nome do item: gatilho | Aparece só ao trocar o item na mão | HUD#Item text | `ui.ts:renderHotbar` reinicia o tempo a cada atualização de inventário; trocar para slot vazio mantém o nome antigo | P2 | pendente |
-| H-27 | Nome do item: tempo e posição | Acima do nível de XP, some com transição (≈40 ticks) | HUD#Item text; duração: sem fonte | `main.ts:frame`: corta em 2 s; `#itemname` a 64 px CSS da base sobrepõe `#stats` | P2 | pendente |
-| H-28 | Balão de ações | Texto curto acima da hotbar para avisos contextuais | HUD#Action bar | Não há; avisos vão para o chat (`server.ts:sendChatTo`) | P2 | pendente |
-| H-29 | Dano não escreve no chat | Só som, inclinação e barra | DMG | `main.ts:onDamage`: «−x PV · causa» no chat a cada dano | P1 | pendente |
-| H-30 | F1 | Esconde o HUD (inclusive chat) | HUD#Description | `main.ts:frame`: chat e ajuda de montaria continuam | P2 | pendente |
-| H-31 | F3: conteúdo | XYZ, Block, Chunk (3 eixos), direção, bioma, luz; duas colunas, fundo por linha | DBG#Information lines (player_position, biome, light_levels) | `main.ts:frame`: uma coluna, sem Block, Chunk só X/Z | P2 | pendente |
+| H-26 | Nome do item: gatilho | Aparece só ao trocar o item na mão | HUD#Item text | Só quando o id do item na mão muda; slot vazio apaga | P2 | equivalente |
+| H-27 | Nome do item: tempo e posição | Acima do nível de XP, some com transição (≈40 ticks) | HUD#Item text; duração: sem fonte | 59 da base (45 no Criativo), 2 s, sumindo no último meio segundo (duração: sem fonte) | P2 | equivalente |
+| H-28 | Balão de ações | Texto curto acima da hotbar para avisos contextuais | HUD#Action bar | `#actionbar`: avisos do cliente (registro da Pokédex), 3 s. Avisos do servidor continuam no chat | P2 | pendente |
+| H-29 | Dano não escreve no chat | Só som, inclinação e barra | DMG | Dano não escreve no chat | P1 | equivalente |
+| H-30 | F1 | Esconde o HUD (inclusive chat) | HUD#Description | F1 esconde HUD, mira, chat fechado, lista, F3, bússola e ajuda da montaria; contorno do bloco e mão são da frente sensação | P2 | equivalente |
+| H-31 | F3: conteúdo | XYZ, Block, Chunk (3 eixos), direção, bioma, luz; duas colunas, fundo por linha | DBG#Information lines (player_position, biome, light_levels) | `ui/debug.ts`: duas colunas com fundo por linha; XYZ, Bloco, Chunk com 3 eixos, direção, luz, bioma, bloco mirado, memória e tela. Rótulos em português | P2 | equivalente |
 | H-32 | F3: abrir e fechar | F3 alterna | DBG | `main.ts:frame` | P2 | equivalente |
 | H-33 | Vinheta | Escurece conforme a escuridão; opção liga/desliga | OPT#Video Settings, #Preferences (Show Vignette) | `ui.ts:css #vign`: fixa | P2 | pendente |
-| H-34 | Bússola no topo | Não existe no HUD do jogador (recurso próprio do projeto; preservar, avaliar opção para ocultar) | HUD#Compass (só no Editor) | `ui.ts:updateCompass` sempre visível | P2 | pendente |
+| H-34 | Bússola no topo | Não existe no HUD do jogador (recurso próprio do projeto; preservar, avaliar opção para ocultar) | HUD#Compass (só no Editor) | Mantida; some sob a lista de jogadores e com F1 | P2 | diferença intencional |
 
 ## 3. Recipientes
 
