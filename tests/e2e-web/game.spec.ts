@@ -218,6 +218,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
       const inv = b.ui.inv;
       const obs = inv.findIndex((s: any) => s && s.id === 85);
       if (obs < 0) return { ok: false };
+      b.player.hotbarSlot = 0; // outro teste pode ter deixado outro slot ativo
       b.net.invClick(0, obs, 0); await new Promise(r => setTimeout(r, 150));
       b.net.invClick(1, 0, 0); await new Promise(r => setTimeout(r, 150));
       const solid = (id: number) => id !== 0 && !(id >= 36 && id <= 43) && !(id >= 44 && id <= 51);
