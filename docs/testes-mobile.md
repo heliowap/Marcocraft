@@ -23,7 +23,7 @@ O Playwright usa Chromium com toque emulado e WebGL via SwiftShader. O servidor 
 
 ## Reprodução
 
-Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts`. Cada execução web precisa das portas 3100 e 25566. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
+Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts inventory-use.spec.ts fullscreen.spec.ts world-target.spec.ts`. Cada execução web precisa das portas 3100 e 25566. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
 
 ## Publicação
 
@@ -33,4 +33,4 @@ Atualize o servidor e o cliente juntos. A entrada automática antiga da seed 133
 
 O cliente pode continuar mostrando um trecho já removido do cache do servidor. O teste `terrain-residency.test.ts` simula 420 ticks em repouso (21 segundos), deixa expirar o trecho vizinho e avança sobre um piso salvo com lava embaixo. Antes da correção, a posição vertical caiu de 80 para 19,15 no plano e nos dois desníveis. A regressão exige altura mínima de 80, 79 ou 78 conforme o piso e nenhum evento de dano.
 
-O servidor carrega os trechos alcançáveis antes da colisão. No cliente, a falta de dados adia a previsão do movimento. O teste `walking.spec.ts` parte de `(11.5, 73, -52.5)` na seed 1337, atravessa a divisa X=16 com o joystick e confere a altura e os eventos de dano recebidos pela rede. Para repetir apenas esse cenário, rode `npm run test:web -- walking.spec.ts`.
+O servidor carrega os trechos alcançáveis antes da colisão. No cliente, a falta de dados adia a previsão do movimento. O teste `walking.spec.ts` parte de `(11.5, 73, -52.5)` na seed 1337, atravessa a divisa X=16 com o joystick e confere a altura e os eventos de dano recebidos pela rede. Na volta, a tecla S leva o jogador de Y=71 a Y=73 passando por Y=72, sem salto e sem perder vida. Para repetir apenas esse cenário, rode `npm run test:web -- walking.spec.ts`.

@@ -84,7 +84,7 @@ export class ClientPlayer {
   }
 
   applyStep(get: (x: number, y: number, z: number) => number, dt: number, wishX: number, wishZ: number, jump: boolean, sneak: boolean): void {
-    stepBody(get, this.body, dt, wishX, wishZ, jump, sneak);
+    stepBody(get, this.body, dt, wishX, wishZ, jump, sneak, { autoStep: true });
   }
 
   private move(dt: number, keys: number, yaw = this.yaw): void {

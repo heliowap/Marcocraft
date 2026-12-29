@@ -552,7 +552,7 @@ export class GameServer {
       stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak);
       b.y += MOUNT_SEAT_OFFSET;
       b.height = playerHeight;
-    } else stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak);
+    } else stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak, { autoStep: true });
     p.x = b.x; p.y = b.y; p.z = b.z;
 
     // validação anti-cheat básica de velocidade
@@ -759,6 +759,7 @@ export class GameServer {
     p.vx = b.vx = 0; p.vy = b.vy = 0; p.vz = b.vz = 0;
     b.onGround = b.inWater = b.wasInWater = b.onLadder = false;
     p.fallStartY = undefined;
+    p.digPos = undefined;
     p.portalT = portalCooldown;
     p.sentChunks.clear();
     this.chunkScan.delete(p);
@@ -783,7 +784,9 @@ export class GameServer {
       case C2S.DIG_START: {
         const x = r.i32(), y = r.i16(), z = r.i32();
         if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
-        p.digPos = [x, y, z];
+        if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) break;
+        this.loadTerrain(x, z, 0);
+        p.digPos = [x, y, z, this.world.getBlock(x, y, z)];
         p.digProgress = 0; p.digTicks = 0;
         break;
       }
@@ -923,11 +926,10 @@ export class GameServer {
   // ---- blocos ----------------------------------------------------------------
 
   private tickDig(p: ServerPlayer): void {
-    const [x, y, z] = p.digPos!;
+    const [x, y, z, original] = p.digPos!;
     const id = this.world.getBlock(x, y, z);
-    if (id === B.AIR) { p.digPos = undefined; return; }
-    if (p.gamemode === GM.CRIATIVO) {
-      this.breakBlock(x, y, z, p, true);
+    if (id === B.AIR || id !== original || p.gamemode !== GM.SOBREVIVENCIA ||
+        Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) {
       p.digPos = undefined;
       return;
     }
@@ -1350,7 +1352,7 @@ export class GameServer {
     const e = this.ents.byId(targetId);
     if (!e || e.dead) return;
     const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
-    if (d > REACH_DISTANCE + e.width) return;
+    if (p.dead || d > REACH_DISTANCE + e.width || !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) return;
     const held = heldItem(p);
     const heldDef = itemDef(held.id);
     let dmg = heldDef?.damage ?? 1;
@@ -1562,11 +1564,15 @@ export class GameServer {
     if (!cur) return;
 
     if (button === 2) {
-      // shift-click: inventário <-> container, ou craft grid -> inventário
-      const dest = region < 2 ? p.container?.slots : p.inventory;
-      if (!dest) return;
+      // Sem recipiente aberto, o atalho move entre a mochila e a barra rápida.
+      const quickTransfer = region < 2 && !p.container;
+      const start = region === 0 ? 27 : 0;
+      const end = region === 0 ? p.inventory.length : 27;
+      const dest = quickTransfer ? p.inventory.slice(start, end)
+        : region < 2 ? p.container!.slots : p.inventory;
       const rest = addToSlots(dest, cur);
       if (rest.count !== cur.count) {
+        if (quickTransfer) p.inventory.splice(start, dest.length, ...dest);
         setSlot(region, slot, rest.count > 0 ? rest : emptyStack());
       }
     } else if (button === 0) {
@@ -1578,15 +1584,18 @@ export class GameServer {
       } else if (isEmpty(cur)) {
         setSlot(region, slot, c);
         setCursor(emptyStack());
+        if (region === 1) p.hotbarSlot = slot;
       } else if (cur.id === c.id && cur.durability === c.durability) {
-        const room = (itemDef(cur.id)?.stack ?? 64) - cur.count;
+        const room = Math.max(0, (itemDef(cur.id)?.stack ?? 64) - cur.count);
         const take = Math.min(room, c.count);
         cur.count += take;
         c.count -= take;
         if (c.count <= 0) setCursor(emptyStack());
+        if (take > 0 && region === 1) p.hotbarSlot = slot;
       } else {
         setSlot(region, slot, c);
         setCursor(cur);
+        if (region === 1) p.hotbarSlot = slot;
       }
     } else {
       // clique direito: metade / soltar 1

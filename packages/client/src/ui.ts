@@ -9,6 +9,7 @@ import { aurora, dex, displayItem, guide, themeKey } from './aurora.js';
 import { itemName } from '@blocaria/shared';
 import { tileCanvas } from './atlas.js';
 import { NetClient, defaultServerAddress, resolveServerUrl } from './net.js';
+import { fullscreenControl } from './fullscreen.js';
 import { GM } from './player.js';
 import { azimuthToCardinal, yawToAzimuth } from '@blocaria/shared';
 
@@ -78,16 +79,25 @@ select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; 
 .invrow { display: flex; gap: 2px; }
 #uibig { display: none; }
 .invscreen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); pointer-events: auto; }
-.invpanel { background: #c6c6c6; border: 3px solid #fff; box-shadow: 0 0 0 3px #555, 6px 6px 0 rgba(0,0,0,.4); padding: 12px; }
+.invpanel { background: #c6c6c6; border: 3px solid #fff; box-shadow: 0 0 0 3px #555, 6px 6px 0 rgba(0,0,0,.4); padding: 12px; max-height: calc(100% - 24px); overflow: auto; }
 .invpanel .slot { background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; }
+.invpanel .slot.sel { border-color: #153e38; box-shadow: inset 0 0 0 2px #a9ede3; }
+.invpanel .slot[draggable="true"] { cursor: grab; }
+.invpanel .slot.drag-target { outline: 2px solid #275c55; outline-offset: -2px; }
 .invtitle { color: #333; font-size: 14px; font-weight: bold; margin-bottom: 6px; }
 .invtop { display: flex; gap: 24px; }
 .invleft { display: flex; flex-direction: column; gap: 8px; }
 .invarmor { display: flex; flex-direction: column; gap: 2px; }
-.invclose { display: none; }
+.invclose { position: sticky; top: 0; z-index: 2; padding-bottom: 6px; background: #c6c6c6; }
 .invtools { display: flex; gap: 6px; justify-content: space-between; }
 .invinspect[aria-pressed="true"] { background: #275c55; }
 .invdetails { margin-top: 4px; padding: 5px 7px; color: #17171c; background: #e7e7e7; font-size: 13px; line-height: 1.25; overflow: auto; max-height: min(80px, 22dvh); }
+.invtransfer { position: sticky; bottom: -1px; z-index: 1; margin-top: 8px; padding: 6px 0 2px; background: #c6c6c6; border-top: 1px solid #898989; }
+.invtransfer .invtitle { margin-bottom: 4px; }
+.invcursor { display: flex; align-items: center; gap: 6px; min-height: 24px; margin-bottom: 5px; font-size: 12px; color: #24262b; }
+.invcursor.moving { padding: 2px 5px; background: #e0f0e9; color: #133a32; }
+.invcursor img { width: 20px; height: 20px; image-rendering: pixelated; }
+.invtransfer .invrow .slot { cursor: pointer; }
 .creative-items { max-height: 260px; overflow-y: auto; }
 .recipes { display: flex; flex-wrap: wrap; gap: 4px; max-width: 250px; max-height: 380px; overflow-y: auto; }
 .recipes .slot { width: 34px; height: 34px; }
@@ -123,7 +133,6 @@ kbd { background: #333; border: 1px solid #666; padding: 1px 5px; font-size: 12p
   .panel input.px, .panel select.px { min-width: 0; }
   .panel button.px, .invclose button { min-height: 44px; }
   .invpanel { width: min(460px, 100%); padding: 8px; --inv-slot: clamp(21px, calc((100vw - 56px) / 9), 40px); }
-  .invclose { position: sticky; top: 0; z-index: 1; display: block; padding-bottom: 6px; background: #c6c6c6; }
   .invtop { flex-direction: column; gap: 8px; }
   .invarmor { flex-direction: row; }
   .invpanel .slot { flex: 0 0 auto; width: var(--inv-slot); height: var(--inv-slot); }
@@ -295,6 +304,7 @@ export class UI {
       d.dataset.item = String(s.id);
       const img = document.createElement('img');
       img.src = tileCanvas(itemTile(s.id)).toDataURL();
+      img.draggable = false;
       d.appendChild(img);
       if (s.count > 1) {
         const c = document.createElement('span');
@@ -336,7 +346,7 @@ export class UI {
     });
     if (!activate) {
       d.addEventListener('mousedown', e => {
-        if (e.button !== 2) return;
+        if (e.button !== 2 || (this.inspecting && d.closest('.invpanel'))) return;
         e.preventDefault();
         this.onInvAction?.(region, index, 1);
       });
@@ -638,12 +648,37 @@ export class UI {
     invWrap.style.marginTop = '10px';
     const main = this.inv.slice(0, 27);
     invWrap.appendChild(grid(main, INV_REGION.INV, 9, 'Inventário'));
+    p.appendChild(invWrap);
+
+    const transfer = document.createElement('div');
+    transfer.className = 'invtransfer';
+    const cursor = document.createElement('div');
+    cursor.className = 'invcursor';
+    cursor.setAttribute('role', 'status');
+    if (isEmpty(this.cursor)) {
+      cursor.textContent = 'Selecione uma pilha e escolha onde guardar.';
+    } else {
+      cursor.classList.add('moving');
+      const icon = document.createElement('img');
+      icon.src = tileCanvas(itemTile(this.cursor.id)).toDataURL();
+      icon.alt = '';
+      cursor.append(icon, `Movendo ${this.cursor.count} × ${displayItem(this.cursor.id)}`);
+    }
+    const hotbarTitle = document.createElement('div');
+    hotbarTitle.className = 'invtitle';
+    hotbarTitle.textContent = 'Barra rápida';
     const hbRow = document.createElement('div');
     hbRow.className = 'invrow';
-    hbRow.style.marginTop = '6px';
-    for (let i = 0; i < 9; i++) hbRow.appendChild(this.slotEl(INV_REGION.HOTBAR, i, this.inv[27 + i]));
-    invWrap.appendChild(hbRow);
-    p.appendChild(invWrap);
+    for (let i = 0; i < 9; i++) {
+      const stack = this.inv[27 + i];
+      const active = i === this.hotbarSlot;
+      const cell = this.slotEl(INV_REGION.HOTBAR, i, stack, active);
+      const item = isEmpty(stack) ? 'vazio' : displayItem(stack.id);
+      cell.setAttribute('aria-label', `Barra rápida ${i + 1}, ${item}${active ? ', em uso' : ''}`);
+      hbRow.appendChild(cell);
+    }
+    transfer.append(cursor, hotbarTitle, hbRow);
+    p.appendChild(transfer);
 
     // armadura + offhand
     const armorCol = document.createElement('div');
@@ -651,6 +686,47 @@ export class UI {
     for (let i = 0; i < 4; i++) armorCol.appendChild(this.slotEl(INV_REGION.ARMOR, i, this.armor[i]));
     armorCol.appendChild(this.slotEl(INV_REGION.OFFHAND, 0, this.offhand));
     topRow.appendChild(armorCol);
+
+    if (matchMedia('(any-pointer: fine)').matches && isEmpty(this.cursor)) {
+      const cells = new Map<HTMLElement, SlotDef>();
+      for (const cell of p.querySelectorAll<HTMLElement>('.slot[data-region][data-index]')) {
+        const region = Number(cell.dataset.region), index = Number(cell.dataset.index);
+        if (region < 0 || region === INV_REGION.RESULT ||
+            (region === INV_REGION.CONTAINER && ((mode === 'workbench' && index === 9) || (mode === 'furnace' && index === 2)))) continue;
+        cells.set(cell, { region, index });
+        cell.draggable = Boolean(cell.dataset.item);
+      }
+      const target = (e: DragEvent) => (e.target as HTMLElement | null)?.closest<HTMLElement>('.slot');
+      let source: HTMLElement | undefined;
+      p.addEventListener('dragstart', e => {
+        const cell = target(e);
+        if (this.inspecting || !cell || !cells.has(cell) || !e.dataTransfer) { e.preventDefault(); return; }
+        source = cell;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', 'slot');
+      });
+      p.addEventListener('dragover', e => {
+        const cell = target(e);
+        if (source && cell && cell !== source && cells.has(cell)) {
+          e.preventDefault();
+          cell.classList.add('drag-target');
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        }
+      });
+      p.addEventListener('dragleave', e => target(e)?.classList.remove('drag-target'));
+      p.addEventListener('dragend', () => { source = undefined; p.querySelector('.drag-target')?.classList.remove('drag-target'); });
+      p.addEventListener('drop', e => {
+        const cell = target(e);
+        const from = source && cells.get(source);
+        const to = cell && cells.get(cell);
+        if (!cell || !from || !to || cell === source) return;
+        e.preventDefault();
+        cell.classList.remove('drag-target');
+        source = undefined;
+        this.onInvAction?.(from.region, from.index, 0);
+        this.onInvAction?.(to.region, to.index, 0);
+      });
+    }
 
     root.appendChild(scr);
     p.scrollTop = panelScroll;
@@ -761,9 +837,10 @@ export class UI {
     host.setAttribute('aria-label', host.placeholder);
     p.append(name, host, theme);
     if (guide) p.append(this.journal());
-    p.append(btn);
+    p.append(btn, fullscreenControl());
     scr.appendChild(p);
     root.appendChild(scr);
+    btn.focus({ preventScroll: true });
   }
 
   private journal(): HTMLElement {
@@ -833,7 +910,7 @@ export class UI {
     const b3 = document.createElement('button'); b3.className = 'px'; b3.textContent = 'Sair do mundo';
     b3.onclick = onQuit;
     if (guide) p.append(this.journal());
-    p.append(b1, b2, b3);
+    p.append(b1, b2, fullscreenControl(), b3);
     scr.appendChild(p);
     root.appendChild(scr);
     b1.focus();

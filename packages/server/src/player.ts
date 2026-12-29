@@ -61,7 +61,7 @@ export interface ServerPlayer {
   sentChunks: Set<number>;
   spawnX: number; spawnY: number; spawnZ: number;
   bedX?: number; bedY?: number; bedZ?: number;
-  digPos?: [number, number, number];
+  digPos?: [number, number, number, number]; // x, y, z, bloco inicial
   digProgress: number;
   digTicks: number;
   fallStartY?: number;
