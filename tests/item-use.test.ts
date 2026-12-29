@@ -18,18 +18,36 @@ function fixture() {
   const p = newPlayer(1, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Jogador');
   p.y = p.body.y = 64;
   server.playerMap.set(p.id, p);
-  const handler = server as unknown as { onPacket(p: ServerPlayer, op: number, r: Reader): void };
+  const handler = server as unknown as {
+    onPacket(p: ServerPlayer, op: number, r: Reader): void;
+    tickPlayer(p: ServerPlayer): void;
+  };
+  const advance = (n: number) => {
+    for (let i = 0; i < n; i++) { server.tick++; handler.tickPlayer(p); }
+  };
   const send = (op: number, body: Writer) => handler.onPacket(p, op, new Reader(body.out()));
   const click = (region: number, slot: number, button = 0) => send(C2S.INV_CLICK, new Writer().u8(region).u8(slot).u8(button));
   const at = (op: number, x: number, y: number, z: number, face: number) =>
     send(op, new Writer().i32(x).i16(y).i32(z).u8(face));
   const use = (x: number, y: number, z: number, face: number) => at(C2S.USE_ITEM, x, y, z, face);
   const place = (x: number, y: number, z: number) => at(C2S.PLACE_BLOCK, x, y, z, 1);
-  return { server, p, get, set, send, click, use, place };
+  return { server, p, get, set, send, click, use, place, advance };
 }
 
-it('fabrica pão, equipa na barra e come mirando no ar', () => {
-  const { p, send, click, use } = fixture();
+it('S-38: mede o Alcance de mineração dos olhos até a face mais próxima', () => {
+  const { p, send, set } = fixture();
+  p.x = p.body.x = .8;
+  const dig = (x: number) => send(C2S.DIG_START, new Writer().i32(x).i16(65).i32(0));
+  set(6, 65, 0, B.STONE);
+  set(5, 65, 0, B.STONE);
+  dig(6);
+  expect(p.digPos).toBeUndefined();
+  dig(5);
+  expect(p.digPos).toEqual([5, 65, 0, B.STONE]);
+});
+
+it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interrupção', () => {
+  const { p, send, click, use, advance } = fixture();
   const bread = RECIPES.find(recipe => recipe.name === 'Pão')!;
   p.inventory[0] = mkStack(ITEM.TRIGO, 3);
   send(C2S.CRAFT_RECIPE, new Writer().u16(bread.id));
@@ -42,6 +60,17 @@ it('fabrica pão, equipa na barra e come mirando no ar', () => {
   expect(p.inventory[32].id).toBe(bread.result);
   p.hunger = 12;
   use(0, 64, 0, 255);
+  advance(31);
+  expect(p.hunger).toBe(12);
+  send(C2S.USE_STOP, new Writer());
+  advance(1);
+  expect(p.hunger).toBe(12);
+  use(0, 64, 0, 255);
+  advance(16);
+  use(0, 64, 0, 255);
+  advance(15);
+  expect(p.hunger).toBe(12);
+  advance(1);
   expect(p.hunger).toBe(17);
   expect(isEmpty(p.inventory[32])).toBe(true);
 });

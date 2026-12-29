@@ -6,7 +6,7 @@ import {
   isCollidable, blockDef, isFluid,
   B, mkStack, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
-  CHUNK_X, CHUNK_Z, type AABB,
+  CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, type HitWindow,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
 import type { ChunkManager } from './chunks.js';
@@ -43,7 +43,8 @@ export interface Entity {
   sheared?: boolean;
   regrowAt?: number;
   fuseTicks?: number;
-  hurtTimer?: number;
+  hitWindow?: HitWindow;
+  impulse?: ReturnType<typeof knockback>;
   attackCd?: number;
   shootCd?: number;
   breedCd?: number;
@@ -115,24 +116,6 @@ export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: 
   return e;
 }
 
-/** Primeiro encontro do segmento com a caixa, em fração de um passo. */
-function projectileHit(e: Entity, dx: number, dy: number, dz: number, box: AABB): number {
-  let enter = 0, exit = 1;
-  for (const [origin, delta, min, max] of [
-    [e.x, dx, box.minX, box.maxX], [e.y, dy, box.minY, box.maxY], [e.z, dz, box.minZ, box.maxZ],
-  ]) {
-    if (delta === 0) {
-      if (origin < min || origin > max) return Infinity;
-      continue;
-    }
-    const from = (min - origin) / delta, to = (max - origin) / delta;
-    enter = Math.max(enter, Math.min(from, to));
-    exit = Math.min(exit, Math.max(from, to));
-    if (enter > exit) return Infinity;
-  }
-  return enter;
-}
-
 // ---- tick da entidade ------------------------------------------------------
 
 export class EntityManager {
@@ -167,7 +150,6 @@ export class EntityManager {
       if (e.kind === MOB.ARROW) { this.tickArrow(e); continue; }
       if (e.riderId !== undefined) {
         if (this.server.playerMap.get(e.riderId)?.mountId === e.id) {
-          if (e.hurtTimer) e.hurtTimer--;
           continue;
         }
         e.riderId = undefined;
@@ -238,15 +220,13 @@ export class EntityManager {
     if (nearest > 0) {
       for (const mob of this.entities.values()) {
         if (!mob.def || mob.dead || mob.id === e.ownerId || mob.riderId === e.ownerId) continue;
-        const radius = mob.width / 2 + 0.1;
-        const distance = projectileHit(e, dx, dy, dz, { minX: mob.x - radius, maxX: mob.x + radius,
-          minY: mob.y - 0.1, maxY: mob.y + mob.height + 0.1, minZ: mob.z - radius, maxZ: mob.z + radius });
+        const distance = rayAABB(e.x, e.y, e.z, dx, dy, dz, entityAABB(mob, 0.1), 1);
         if (distance < nearest) { nearest = distance; hit = mob.id; }
       }
       if (!e.playerShot || this.server.cfg.pvp) {
         for (const p of this.server.playerMap.values()) {
           if (p.id === e.ownerId || p.dead || p.gamemode !== 0) continue;
-          const distance = projectileHit(e, dx, dy, dz, playerAABB(p.x, p.y, p.z, p.body.height));
+          const distance = rayAABB(e.x, e.y, e.z, dx, dy, dz, playerAABB(p.x, p.y, p.z, p.body.height), 1);
           if (distance < nearest) { nearest = distance; hit = p.id; }
         }
       }
@@ -263,7 +243,6 @@ export class EntityManager {
 
   private tickMob(e: Entity, t: number): void {
     const def = e.def!;
-    if (e.hurtTimer !== undefined && e.hurtTimer > 0) e.hurtTimer--;
     if (e.attackCd !== undefined && e.attackCd > 0) e.attackCd--;
     if (e.shootCd !== undefined && e.shootCd > 0) e.shootCd--;
     if (e.breedCd !== undefined && e.breedCd > 0) e.breedCd--;
@@ -439,6 +418,10 @@ export class EntityManager {
     }
 
     b.vx = wishX; b.vz = wishZ;
+    if (e.impulse) {
+      b.vx += e.impulse.x; b.vy += e.impulse.y; b.vz += e.impulse.z;
+      e.impulse = undefined;
+    }
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
     else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
     if (!moving && e.anim === 1) e.anim = 0;
@@ -498,21 +481,18 @@ export class EntityManager {
     if (e.def?.climbs && isCollidable(this.getBlock(fx, fy, fz))) e.body.vy = 6;
   }
 
-  damage(e: Entity, amount: number, fromId: number): void {
-    if (e.dead) return;
-    if (e.hurtTimer !== undefined && e.hurtTimer > 0) return;
-    e.hurtTimer = 10;
-    e.health -= amount;
+  damage(e: Entity, amount: number, fromId: number): boolean {
+    if (e.dead) return false;
+    const hit = receiveHit(e.hitWindow, this.server.tick, amount);
+    if (!hit.damage) return false;
+    e.hitWindow = hit.window;
+    e.health -= hit.damage;
     e.anim = 3;
     if (fromId >= 0) {
       e.targetId = fromId;
       e.provokeTime = 200;
-      const from = this.entities.get(fromId);
-      if (from) {
-        const dx = e.x - from.x, dz = e.z - from.z;
-        const d = Math.sqrt(dx * dx + dz * dz) || 1;
-        e.body.vx += dx / d * 6; e.body.vz += dz / d * 6; e.body.vy += 3;
-      }
+      const from = this.server.playerMap.get(fromId) ?? this.entities.get(fromId);
+      if (from && e.riderId === undefined) e.impulse = knockback(e, from);
     }
     this.server.sendEffect(e.id, 1); // flash
     if (e.health <= 0) {
@@ -525,6 +505,7 @@ export class EntityManager {
     } else {
       this.server.sendSoundAt(e.x, e.y, e.z, `mob_hurt_${e.kind}`, 0.5);
     }
+    return true;
   }
 
   private dropLoot(e: Entity): void {

@@ -32,6 +32,7 @@ export interface ServerPlayer {
   hunger: number;
   saturation: number;
   oxygen: number;
+  drowningTicks: number;
   xp: number;
   level: number;
   gamemode: GameMode;
@@ -63,7 +64,8 @@ export interface ServerPlayer {
   bedX?: number; bedY?: number; bedZ?: number;
   digPos?: [number, number, number, number]; // x, y, z, bloco inicial
   digProgress: number;
-  digTicks: number;
+  digReadyAt: number;
+  eating?: { slot: number; stack: Stack; started: number };
   fallStartY?: number;
   skinPng?: string;            // base64 opcional
   sleeping: boolean;
@@ -71,14 +73,14 @@ export interface ServerPlayer {
   portalT: number;             // ticks parado dentro de um portal
 }
 
-export const KEY = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
+export { PLAYER_KEYS as KEY } from '@blocaria/shared';
 
 export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer {
   return {
     id, ws, name,
     x: 0.5, y: 80, z: 0.5, yaw: 0, pitch: 0,
     vx: 0, vy: 0, vz: 0,
-    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, oxygen: OXYGEN_MAX,
+    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, oxygen: OXYGEN_MAX, drowningTicks: 0,
     xp: 0, level: 0, gamemode: GM.SOBREVIVENCIA, op: false, dead: false,
     body: { x: 0.5, y: 80, z: 0.5, vx: 0, vy: 0, vz: 0, width: PLAYER_WIDTH, height: PLAYER_HEIGHT, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     inventory: Array.from({ length: INV_SIZE }, emptyStack),
@@ -91,7 +93,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     seqAck: 0, keys: 0, sprinting: false, sneaking: false, ping: 0,
     lastMsgTimes: [], viewDist: 8, sentChunks: new Set(),
     spawnX: 0, spawnY: 80, spawnZ: 0,
-    digProgress: 0, digTicks: 0,
+    digProgress: 0, digReadyAt: 0,
     sleeping: false,
     knownEntities: new Set(),
     portalT: 0,

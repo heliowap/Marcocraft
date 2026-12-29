@@ -14,19 +14,19 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 |---|---|---|---|---|---|---|
 | S-01 | Velocidade ao andar | 4,317 m/s | W:Walking#Speed | `shared/constants.ts` `WALK_SPEED` 4.317; `client/player.ts:move` | — | equivalente |
 | S-02 | Velocidade ao correr | 5,612 m/s | W:Sprinting#Usage | cliente `SPEED.sprint` 5.6; `server.ts:moveSpeed` 5.612 | — | equivalente |
-| S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | Só `ControlLeft` (`input.ts:DEFAULT_BINDS`). Sem duplo toque. No navegador, Ctrl+W (correr andando) fecha a aba; não há `keyboard.lock` nem `beforeunload` | P0 | pendente |
-| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `server.ts:moveSpeed` e `player.ts:move` aplicam corrida a qualquer direção e com fome 0; nada a encerra | P1 | pendente |
+| S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
+| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` verifica fome, direção e postura; falta interrupção por colisão, ataque e comida | P1 | parcial |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
-| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | Câmera vai a 1.27 sem transição (`player.ts:eyeY`); hitbox continua 1,8 (`physics.ts:stepBody`), não passa em vãos de 1,5; boneco remoto não se curva | P1 | pendente |
+| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço; falta pose remota | P1 | parcial |
 | S-07 | Proteção de borda ao agachar | Não cai de desníveis > 0,6 | W:Sneaking#Effects | `physics.ts:moveAxis` bloqueia a saída do apoio | — | equivalente |
-| S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `JUMP_VELOCITY` 8.8, `GRAVITY` 27: ≈1,66 no servidor (20 Hz) e ≈1,51 no cliente a 60 fps (integração depende do passo) | P1 | pendente |
+| S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `stepPlayer` a 20 Hz nos dois lados, com impulso de Blocária (8,8 blocos/s) | P1 | parcial |
 | S-09 | Corrida com pulo | Média de 7,127 m/s | W:Sprinting#Usage | Sem impulso no pulo (`stepBody`, aceleração aérea 0.12); máximo 5,612 | P1 | pendente |
 | S-10 | Subida de degraus | `step_height` 0,6; auto-pulo desligado por padrão | W:Attribute#Step Height; W:Options#Controls | `stepBody(autoStep)` sobe 1 bloco com câmera suave (`player.ts:advanceCamera`) | — | diferença intencional |
 | S-11 | Voo: alternar | Toque duplo no pulo (criativo) | W:Flying#Controls | `main.ts:frame`, janela de 280 ms | — | equivalente |
-| S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | Continua voando no chão | P1 | pendente |
-| S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | Servidor 10.89/21.6; o cliente ignora a corrida (`player.ts:move` usa `SPEED.fly` 10.9), o que gera correção contínua ao voar com Ctrl | P1 | pendente |
+| S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | `stepPlayer` desliga ao pousar descendo, exceto em Montaria | P1 | equivalente |
+| S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,89/21,6 nos dois lados | P1 | equivalente |
 | S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Aceleração 0.12/tick no ar; subida e descida ±6 m/s | P2 | pendente |
-| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | 2.2 no cliente e 2.4 no servidor (divergem); vy +3,5 ou −2,0; agachar não altera | P2 | pendente |
+| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | `stepPlayer` usa 2,4 nos dois lados; agachar não altera a velocidade vertical | P2 | parcial |
 | S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | Não existe | P1 | pendente |
 | S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | `move`/`moveSpeed` só reduzem em água; na lava anda a 4,317 | P1 | pendente |
 | S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `areia_alma` usa `slipperiness` 0.6 (só atrasa a aceleração), sem redução de velocidade | P2 | pendente |
@@ -54,9 +54,9 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-35 | Rachaduras | 10 estágios proporcionais ao progresso | W:Breaking#Basics of breaking (contagem de 10: sem fonte no texto) | `server.ts:tickDig` envia 0..9; `renderer.ts:setCrack` gera a textura; só uma rachadura visível por vez | — | equivalente |
 | S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `renderer.ts:selectBox` é sempre cubo 1,002 | P1 | pendente |
 | S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | Preto, opacidade 0,7, linha de 1 px | P2 | pendente |
-| S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; servidor aceita até 6 do pé ao centro | P1 | pendente |
-| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | `main.ts:raycastEntity` até 5 (6 ao usar); `server.ts:attackEntity` 5 + largura | P1 | pendente |
-| S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `raycastEntity` usa raio 0,7 e altura 1,4 para todas | P1 | pendente |
+| S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; mineração, colocação e uso de item medem dos olhos à caixa, inclusive em lajes. `useBlock` mantém a validação anterior | P1 | parcial |
+| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). Falta integrar a mira do cliente | P1 | parcial |
+| S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `rayAABB` e `entityAABB` compartilhadas com projéteis; falta ligar `main.ts` | P1 | parcial |
 
 ### Partículas e sons
 
@@ -80,13 +80,13 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-54 | Tempo base | dureza × 1,5 s se pode colher, × 5 se não, ÷ velocidade, arredondado para cima em ticks. Pedra: 7,5 s à mão, 1,15 s com picareta de madeira; terra 0,75 s | W:Breaking#Mining efficiency | `server.ts:tickDig` `round(dureza×20/mult)`: pedra 1,5 s à mão e 0,75 s com madeira; terra 0,5 s | P1 | pendente |
+| S-54 | Tempo base | dureza × 1,5 s se pode colher, × 5 se não, ÷ velocidade, arredondado para cima em ticks. Pedra: 7,5 s à mão, 1,15 s com picareta de madeira; terra 0,75 s | W:Breaking#Mining efficiency | `mining` arredonda para cima e acumula progresso por tick. Mantém dureza em segundos de Blocária, sem multiplicador por colheita | P1 | parcial |
 | S-55 | Velocidade por material | mão 1, madeira 2, pedra 4, ferro 6, diamante 8; tesoura 2 (lã 5, folhas 15); espada 1,5 | W:Breaking#Mining efficiency | `items.ts:TIER_SPEED` 1,2,4,6,9; sem bônus de espada/tesoura por bloco | P2 | pendente |
-| S-56 | "Pode colher" | Ferramenta e nível mínimos para obter o drop | W:Breaking#Basics of breaking | `tickDig` `canDrop` | — | equivalente |
-| S-57 | Penalidade na água | ×5 com a cabeça submersa | W:Breaking#Mining efficiency | Não existe | P1 | pendente |
-| S-58 | Penalidade no ar | ×5 sem pés no chão (25× flutuando) | W:Breaking#Mining efficiency | Não existe | P1 | pendente |
-| S-59 | Atraso entre blocos | 6 ticks, salvo quebra instantânea | W:Breaking#Instant breaking | Nenhum: o bloco seguinte começa no quadro seguinte | P1 | pendente |
-| S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | `handleInteraction` manda `breakBlock` **a cada quadro** com o botão seguro e o servidor não limita; um clique comum pode abrir vários blocos | P0 | pendente |
+| S-56 | "Pode colher" | Ferramenta e nível mínimos para obter o drop | W:Breaking#Basics of breaking | `mining` retorna `harvest` a partir do catálogo | — | equivalente |
+| S-57 | Penalidade na água | ×5 com a cabeça submersa | W:Breaking#Mining efficiency | `mining` recebe submersão na altura dos olhos | P1 | equivalente |
+| S-58 | Penalidade no ar | ×5 sem pés no chão (25× flutuando) | W:Breaking#Mining efficiency | `mining` acumula as duas penalidades | P1 | equivalente |
+| S-59 | Atraso entre blocos | 6 ticks, salvo quebra instantânea | W:Breaking#Instant breaking | `tickDig` aguarda 6 ticks após quebra não instantânea | P1 | equivalente |
+| S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | Servidor bloqueia espadas e limita a uma quebra em 4 ticks (sem fonte, por analogia com S-75); cliente ainda envia por quadro | P0 | parcial |
 | S-61 | Progresso reinicia | Ao soltar ou mudar de bloco | W:Breaking#Basics of breaking | `handleInteraction`/`stopDig` | — | equivalente |
 | S-62 | Desgaste em bloco instantâneo | Não gasta durabilidade | W:Breaking#Best tools | `tickDig` gasta 1 em qualquer bloco | P2 | pendente |
 
@@ -94,33 +94,33 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-63 | Recarga do ataque | 20 ÷ velocidade de ataque (mão 5 ticks, espada 12, picareta 16, machado 20–25); indicador sob a mira | W:Melee attack#Attack cooldown | `server.ts:attackEntity` não tem recarga; sem indicador | P1 | pendente |
-| S-64 | Dano por carga | base × (0,2 + 0,8p²) | W:Melee attack#Attack cooldown | Sempre dano cheio | P1 | pendente |
+| S-63 | Carga de ataque | 20 ÷ velocidade de ataque (mão 5 ticks, espada 12, picareta 16, machado 20–25); indicador sob a mira | W:Melee attack#Attack cooldown | `attackStrength`: Lâmina de Maré 8 e Malho de Brasa 19 (catálogo próprio, sem fonte externa); demais 5. Falta indicador | P1 | parcial |
+| S-64 | Dano por carga | base × (0,2 + 0,8p²) | W:Melee attack#Attack cooldown | `meleeAttack` calcula o dano antes da armadura | P1 | equivalente |
 | S-65 | Dano por arma | Ver tabela auxiliar | W:Melee attack#Attack damage | `items.ts:TIER_DMG` | P1 | pendente |
 | S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | Não existe | P1 | pendente |
 | S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | Não existe | P2 | pendente |
-| S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | `server/entities.ts:damage` +6 horizontal e +3 vertical; sem bônus de corrida | P2 | pendente |
-| S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `damagePlayer` não empurra (só explosão) | P1 | pendente |
-| S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | Criaturas têm (`hurtTimer` 10); jogadores não: PvP aceita um golpe por clique | P1 | pendente |
+| S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | Impulso de Blocária após a IA: 6 horizontal e 3 vertical em blocos/s, sem bônus de corrida | P2 | parcial |
+| S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Blocária também ao jogador | P1 | equivalente |
+| S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks em combate; efeito visual pendente | P1 | parcial |
 | S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `entities.ts:update` `hurtFlash` −0,05 por quadro (varia com o fps) | P2 | pendente |
-| S-72 | Desgaste da arma | Golpe que acerta gasta durabilidade | W:Durability (Weapons with durability take damage from attacks) | `attackEntity` não gasta | P1 | pendente |
+| S-72 | Desgaste da arma | Golpe que acerta gasta durabilidade | W:Durability (Weapons with durability take damage from attacks) | `attackEntity` gasta uma unidade em Sobrevivência quando o golpe causa dano | P1 | equivalente |
 
 ### Comer, usar e sobrevivência
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | `server.ts:useItem` consome no clique (`player.useTicks` não faz nada) | P1 | pendente |
+| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | Servidor conta 32 ticks desde `USE_ITEM`. Falta cliente emitir `USE_STOP` ao soltar, animar e aplicar lentidão | P1 | parcial |
 | S-74 | Comer no criativo | Não gasta o item | sem fonte | `useItem` gasta em qualquer modo | P2 | pendente |
-| S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `handleInteraction` só age em `rightClicked` | P1 | pendente |
+| S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `USE_REPEAT_TICKS` disponível; falta repetição em `handleInteraction` | P1 | parcial |
 | S-76 | Regeneração | Fome ≥ 18: 1 PV a cada 80 ticks; fome 20 com saturação: 1 PV a cada 10 ticks, gastando saturação | W:Hunger#Natural regeneration; W:Hunger#Saturation boost | `tickSurvival`: 1 PV a cada 40 ticks, −0,6 saturação; a fome nunca cai por curar | P1 | pendente |
 | S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Só corrida: 0,1 de saturação por segundo | P1 | pendente |
 | S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV/40 ticks até morrer | P1 | pendente |
 | S-79 | Sinais na HUD | Fome treme com saturação 0; corações tremem com ≤ 4 PV; piscam 1 s ao levar dano | W:Hunger#Saturation; W:Health#Health bar | `ui.ts:updateStats` estático | P2 | pendente |
 | S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | `main.ts:onDamage` escreve "−N PV · causa" no chat | P2 | pendente |
 | S-81 | Dano de queda | `floor(distância − 3)` | W:Damage#Fall damage | `server.ts:tickPlayer` | — | equivalente |
-| S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | `applyArmor` reduz todo dano, mínimo 0,5 | P1 | pendente |
-| S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `tickSurvival` aplica 2 PV **por tick** com ar ≤ 0: mata em 0,5 s | P0 | pendente |
-| S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `ui.ts:updateStats` mostra só com `oxy < 20` (ticks de 300): aparecem no último segundo | P0 | pendente |
+| S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | Queda, fome e afogamento ignoram armadura | P1 | equivalente |
+| S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `stepBreathing` reinicia a contagem ao respirar | P0 | equivalente |
+| S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `PLAYER_STATE.oxygen` em pontos de 0 a 20 (2 por bolha); 20 só com a reserva cheia | P0 | equivalente |
 | S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | +4 ticks de ar por tick (≈1 bolha a cada 7,5 ticks) | P2 | pendente |
 | S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Não existe | P2 | pendente |
 | S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | `main.ts:frame`; `input.ts` ignora repetição, e Ctrl+Q usa só Ctrl esquerdo | P2 | pendente |

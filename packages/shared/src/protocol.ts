@@ -28,6 +28,7 @@ export const C2S = {
   FLIGHT_TOGGLE: 0x13,
   WINDOW_ACTION: 0x14,    // qualquer gesto numa janela (msgWindowAction)
   SWAP_HANDS: 0x15,       // F no jogo: mão principal ↔ secundária
+  USE_STOP: 0x16,         // sem carga: cancela o uso contínuo iniciado por USE_ITEM
 } as const;
 
 export const S2C = {
@@ -38,7 +39,7 @@ export const S2C = {
   ENTITY_SPAWN: 0x05,
   ENTITY_DELTA: 0x06,     // batch de entidades
   ENTITY_REMOVE: 0x07,
-  PLAYER_STATE: 0x08,     // reconciliação do próprio jogador
+  PLAYER_STATE: 0x08,     // oxygen: u16 em pontos (0–20; 2 por bolha), não ticks
   INVENTORY: 0x09,        // inventário completo do jogador
   CONTAINER_OPEN: 0x0a,
   CONTAINER_UPDATE: 0x0b,

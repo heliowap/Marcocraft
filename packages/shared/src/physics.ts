@@ -2,6 +2,8 @@
 
 import {
   GRAVITY, TERMINAL_VELOCITY, JUMP_VELOCITY, STEP_HEIGHT,
+  FLY_SPEED, FLY_SPRINT_SPEED, SWIM_SPEED, SNEAK_SPEED, SPRINT_SPEED, WALK_SPEED,
+  PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, TICK_RATE,
 } from './constants.js';
 import { BLOCKS, blockDef, isFluid } from './blocks.js';
 import type { AABB } from './math.js';
@@ -19,6 +21,51 @@ export interface PhysicsBody {
 }
 
 export type WorldGetBlock = (x: number, y: number, z: number) => number;
+
+export const PLAYER_KEYS = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
+export const MOUNT_SEAT_OFFSET = 1.1;
+
+/** Raio em blocos que precisa estar carregado antes de simular o próximo tick. */
+export function playerTerrainRadius(b: PhysicsBody): number {
+  const maxSpeed = b.flying ? FLY_SPRINT_SPEED : SPRINT_SPEED;
+  return b.width / 2 + Math.max(Math.abs(b.vx), Math.abs(b.vz), maxSpeed) / TICK_RATE;
+}
+
+/** Um tick. Y nos pés do jogador, velocidades em blocos/s e yaw em radianos. */
+export function stepPlayer(state: PhysicsBody, input: {
+  keys: number; yaw: number; hunger: number; mounted?: boolean; creative?: boolean;
+}, get: WorldGetBlock) {
+  const b = { ...state };
+  const { keys, mounted } = input;
+  const k = PLAYER_KEYS;
+  const x = Number(!!(keys & k.RIGHT)) - Number(!!(keys & k.LEFT));
+  const z = Number(!!(keys & k.BACK)) - Number(!!(keys & k.FWD));
+  const jump = !!(keys & k.JUMP);
+  const down = !!(keys & k.SNEAK);
+  const crouch = down && !b.flying && !b.noClip;
+  if (crouch) b.height = PLAYER_SNEAK_HEIGHT;
+  else if (b.height < PLAYER_HEIGHT && (b.noClip ||
+      sweepAxis(get, b, 'y', PLAYER_HEIGHT - b.height).travel >= PLAYER_HEIGHT - b.height - EPSILON)) {
+    b.height = PLAYER_HEIGHT;
+  }
+  const sneaking = b.height === PLAYER_SNEAK_HEIGHT;
+  const sprinting = !!(keys & k.SPRINT) && z < 0 && !sneaking && !mounted &&
+    (b.flying || !!input.creative || input.hunger >= 7);
+  const speed = b.noClip ? 8 : b.flying ? (sprinting ? FLY_SPRINT_SPEED : FLY_SPEED)
+    : feetInFluid(get, b) === 'water' ? SWIM_SPEED
+    : sneaking ? SNEAK_SPEED : sprinting ? SPRINT_SPEED : WALK_SPEED;
+  const [vx, vz] = moveRelative(input.yaw, x, z, speed);
+  if (mounted) {
+    b.y -= MOUNT_SEAT_OFFSET;
+    b.height += MOUNT_SEAT_OFFSET;
+  }
+  stepBody(get, b, 1 / TICK_RATE, vx, vz, jump, down || sneaking, { autoStep: !mounted });
+  if (mounted) {
+    b.y += MOUNT_SEAT_OFFSET;
+    b.height = state.height;
+  } else if (b.flying && b.onGround && down) b.flying = false;
+  return { body: b, sprinting, sneaking };
+}
 
 /** Converte e normaliza os eixos locais, com frente em -Z e direita em +X. */
 export function moveRelative(yaw: number, x: number, z: number, speed: number): [number, number] {

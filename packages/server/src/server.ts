@@ -3,23 +3,24 @@
 
 import { WebSocketServer, WebSocket } from 'ws';
 import {
-  C2S, S2C, Writer, Reader, PROTOCOL_VERSION,
+  C2S, S2C, Writer, Reader, PROTOCOL_VERSION, meleeAttack, receiveHit, knockback, type HitWindow,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
-  ITEM, FINISH_RECIPE, MOB, MOBS, capturable, capturedKind, raycast,
-  applyWindowAction, readWindowAction, pickItem, REGION, type WindowAction, type WindowOutcome, type WindowState,
-  REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
-  OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
-  aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
+  ITEM, FINISH_RECIPE, MOB, capturable, capturedKind, raycast, applyWindowAction, readWindowAction,
+  pickItem, REGION, type WindowAction, type WindowOutcome, type WindowState, REACH_DISTANCE, MAX_HUNGER,
+  MAX_HEALTH, OXYGEN_MAX, moveRelative, isCollidable, isOpaque, feetInFluid, aabbOverlap, playerAABB,
+  blockAABB, isDoor, removeItems, type RangedWeapon, oxygenForHud, stepBreathing, playerTerrainRadius,
+  stepPlayer, MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid, eatFood, gainXp, entityAABB,
+  distanceToBox,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { EntityManager, Entity, makeArrow, makeEntity, makeItemDrop, makeXpOrb } from './entities.js';
-import { ServerPlayer, OpenContainer, newPlayer, GM, KEY, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
+import { ServerPlayer, OpenContainer, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
 import { WorldDb } from './db.js';
@@ -42,7 +43,6 @@ const WINDOW_REACH = 8;
 const THROWN_PICKUP_TICKS = 40;
 
 const MOUNT_REACH = 5;
-const MOUNT_SEAT_OFFSET = 1.1;
 
 function isMountable(entity: Entity): boolean {
   return !entity.dead && (entity.kind === MOB.PIRRE || entity.kind === MOB.BRASILHA);
@@ -151,6 +151,8 @@ export class GameServer {
   rng = Math.random;
   playerColor = 0;
   private readonly weaponReadyAt = new WeakMap<ServerPlayer, number>();
+  private readonly attackStart = new WeakMap<ServerPlayer, { id: number; tick: number }>();
+  private readonly hitWindows = new WeakMap<ServerPlayer, HitWindow>();
 
   async start(): Promise<void> {
     this.cfg = loadConfig(process.cwd());
@@ -530,35 +532,21 @@ export class GameServer {
   private tickPlayer(p: ServerPlayer): void {
     const mount = this.activeMount(p);
     if (p.dead) return;
-    const dt = 1 / 20;
+    this.trackWeapon(p);
+    if (p.eating) this.tickEating(p);
     const b = p.body;
     b.flying = !!mount || (p.gamemode === GM.CRIATIVO && b.flying);
     b.noClip = p.gamemode === GM.ESPECTADOR;
 
-    // velocidade desejada a partir das teclas
-    const speed = mount ? FLY_SPEED : this.moveSpeed(p);
-    const x = Number(!!(p.keys & KEY.RIGHT)) - Number(!!(p.keys & KEY.LEFT));
-    const z = Number(!!(p.keys & KEY.BACK)) - Number(!!(p.keys & KEY.FWD));
-    const [wishX, wishZ] = moveRelative(p.yaw, x, z, speed);
-    const jump = (p.keys & KEY.JUMP) !== 0;
-    const sneak = (p.keys & KEY.SNEAK) !== 0;
-    p.sneaking = sneak;
-    p.sprinting = (p.keys & KEY.SPRINT) !== 0;
-
     const beforeY = b.y;
     // O cache pode ter descartado chunks que o cliente ainda tem em memória.
-    const travel = Math.max(Math.abs(b.vx), Math.abs(b.vz), speed) * dt;
-    this.loadTerrain(b.x, b.z, b.width / 2 + travel);
+    this.loadTerrain(b.x, b.z, playerTerrainRadius(b));
 
-    if (mount) {
-      // O mesmo AABB cobre a base da montaria e o topo do jogador.
-      const playerHeight = b.height;
-      b.y -= MOUNT_SEAT_OFFSET;
-      b.height = playerHeight + MOUNT_SEAT_OFFSET;
-      stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak);
-      b.y += MOUNT_SEAT_OFFSET;
-      b.height = playerHeight;
-    } else stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak, { autoStep: true });
+    const step = stepPlayer(b, { keys: p.keys, yaw: p.yaw, hunger: p.hunger,
+      mounted: !!mount, creative: p.gamemode === GM.CRIATIVO }, this.ents.getBlock);
+    Object.assign(b, step.body);
+    p.sneaking = step.sneaking;
+    p.sprinting = step.sprinting;
     p.x = b.x; p.y = b.y; p.z = b.z;
 
     // validação anti-cheat básica de velocidade
@@ -572,7 +560,7 @@ export class GameServer {
       else this.dismountPlayer(p);
     }
 
-    if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p, dt);
+    if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p);
 
     if (p.dead) return;
     if (mount || b.flying || b.noClip || b.onLadder || b.inWater || feetInFluid(this.ents.getBlock, b) === 'water') {
@@ -600,15 +588,7 @@ export class GameServer {
     if (p.y < -30) this.damagePlayer(p, 1000, 'void');
   }
 
-  private moveSpeed(p: ServerPlayer): number {
-    if (p.gamemode === GM.ESPECTADOR) return 8;
-    if (p.body.flying) return p.sprinting ? 21.6 : 10.89;
-    if (p.body.inWater) return 2.4;
-    if (p.sneaking) return 1.31;
-    return p.sprinting ? 5.612 : 4.317;
-  }
-
-  private tickSurvival(p: ServerPlayer, dt: number): void {
+  private tickSurvival(p: ServerPlayer): void {
     // fome/saturação
     const moving = Math.hypot(p.vx, p.vz) > 0.1;
     if (moving && p.sprinting && this.tick % 20 === 0) {
@@ -622,21 +602,20 @@ export class GameServer {
     if (p.hunger <= 0 && this.tick % 40 === 0) this.damagePlayer(p, 1, 'fome');
 
     // afogamento
-    const headY = Math.floor(p.y + PLAYER_EYE);
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
+    const headY = Math.floor(eye);
     const inWaterHead = isFluid(this.world.getBlock(Math.floor(p.x), headY, Math.floor(p.z))) === 'water';
-    if (inWaterHead) {
-      p.oxygen -= 1;
-      if (p.oxygen <= 0) { this.damagePlayer(p, 2, 'afogamento'); p.oxygen = 0; }
-    } else p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 4);
+    const breath = stepBreathing(p, inWaterHead);
+    p.oxygen = breath.oxygen;
+    p.drowningTicks = breath.drowningTicks;
+    if (breath.damage) this.damagePlayer(p, breath.damage, 'afogamento');
 
     // lava
     const feetFluid = isFluid(this.world.getBlock(Math.floor(p.x), Math.floor(p.y + 0.2), Math.floor(p.z)));
     if (feetFluid === 'lava' && this.tick % 10 === 0) this.damagePlayer(p, 4, 'lava');
-    if (feetFluid === 'water') p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 0);
 
     if (this.tick % 10 === 0) {
       // Bordas tocadas pela cabeça e blocos transparentes não sufocam.
-      const eye = p.y + PLAYER_EYE;
       const x = Math.floor(p.x), z = Math.floor(p.z);
       const low = this.world.getBlock(x, Math.floor(eye - 0.05), z);
       const high = this.world.getBlock(x, Math.floor(eye + 0.05), z);
@@ -654,20 +633,34 @@ export class GameServer {
     }
   }
 
-  damagePlayer(p: ServerPlayer, dmg: number, cause: string): void {
-    if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) return;
-    const real = applyArmor(p, dmg);
+  damagePlayer(p: ServerPlayer, dmg: number, cause: string, fromId = -1): boolean {
+    if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) return false;
+    if (fromId >= 0) {
+      const hit = receiveHit(this.hitWindows.get(p), this.tick, dmg);
+      if (!hit.damage) return false;
+      this.hitWindows.set(p, hit.window);
+      dmg = hit.damage;
+      p.lastAttackerId = fromId;
+      const from = this.playerMap.get(fromId) ?? this.ents.byId(fromId);
+      if (from) {
+        const push = knockback(p, from);
+        p.body.vx += push.x; p.body.vz += push.z; p.body.vy += push.y;
+      }
+    }
+    const real = cause === 'queda' || cause === 'fome' || cause === 'afogamento' ? dmg : applyArmor(p, dmg);
     p.health -= real;
     this.send(p, S2C.DAMAGE, (w) => w.f32(real).str(cause));
     this.sendSoundAt(p.x, p.y, p.z, 'hurt', 0.7);
     if (p.health <= 0) {
       p.health = 0;
       p.dead = true;
+      p.eating = undefined;
       this.dismountPlayer(p);
       this.dropInventory(p);
-      this.broadcastChat(`<red>${p.name} morreu (${cause})</red>`);
+      this.broadcastChat(`${p.name} morreu (${cause})`);
       this.send(p, S2C.DEATH, (w) => w.str(cause));
     }
+    return true;
   }
 
   private dropInventory(p: ServerPlayer): void {
@@ -683,16 +676,20 @@ export class GameServer {
     const orbs = Math.min(5, Math.ceil(p.level / 2));
     for (let i = 0; i < orbs; i++) this.ents.add(makeXpOrb(p.x, p.y + 0.5, p.z, 3));
     p.xp = 0; p.level = 0;
+    this.sendXp(p);
   }
 
   respawn(p: ServerPlayer): void {
     if (!p.dead) return;
     const arrival = this.respawnPosition(p);
     p.dead = false;
+    this.hitWindows.delete(p);
+    this.attackStart.delete(p);
     p.health = MAX_HEALTH;
     p.hunger = MAX_HUNGER;
     p.saturation = 5;
     p.oxygen = OXYGEN_MAX;
+    p.drowningTicks = 0;
     this.relocatePlayer(p, arrival);
     this.sendInventory(p);
   }
@@ -767,6 +764,7 @@ export class GameServer {
     p.fallStartY = undefined;
     p.digPos = undefined;
     p.portalT = portalCooldown;
+    p.eating = undefined;
     p.sentChunks.clear();
     this.chunkScan.delete(p);
     this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(x).f32(y).f32(z); });
@@ -785,27 +783,30 @@ export class GameServer {
         p.yaw = yaw; p.pitch = pitch;
         p.seqAck = seq;
         p.hotbarSlot = hotbarSlot;
+        if (p.eating && p.eating.slot !== hotbarSlot) p.eating = undefined;
+        this.trackWeapon(p);
         break;
       }
       case C2S.DIG_START: {
         const x = r.i32(), y = r.i16(), z = r.i32();
-        if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
-        if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) break;
+        if (p.dead || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA || !this.canReachBlock(p, x, y, z)) break;
         this.loadTerrain(x, z, 0);
         p.digPos = [x, y, z, this.world.getBlock(x, y, z)];
-        p.digProgress = 0; p.digTicks = 0;
+        p.digProgress = 0;
         break;
       }
       case C2S.DIG_STOP:
         p.digPos = undefined;
         break;
       case C2S.BREAK_BLOCK: {
-        if (p.gamemode !== GM.CRIATIVO) break;
+        if (p.dead || p.sleeping || p.gamemode !== GM.CRIATIVO || this.tick < p.digReadyAt) break;
         const x = r.i32(), y = r.i16(), z = r.i32();
-        if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
+        if (!this.canReachBlock(p, x, y, z)) break;
         const id = this.world.getBlock(x, y, z);
-        if (id === B.BEDROCK) break;
-        this.breakBlock(x, y, z, p, true);
+        const result = mining(id, heldItem(p).id, { onGround: true, submerged: false, creative: true });
+        if (!Number.isFinite(result.ticks)) break;
+        this.breakBlock(x, y, z, p, result.harvest);
+        p.digReadyAt = this.tick + result.delay;
         break;
       }
       case C2S.PLACE_BLOCK: {
@@ -813,6 +814,9 @@ export class GameServer {
         this.placeBlock(p, x, y, z, face);
         break;
       }
+      case C2S.USE_STOP:
+        p.eating = undefined;
+        break;
       case C2S.USE_ITEM: {
         this.useItem(p, r.i32(), r.i16(), r.i32(), r.u8());
         break;
@@ -946,28 +950,33 @@ export class GameServer {
 
   // ---- blocos ----------------------------------------------------------------
 
+  private canReachBlock(p: ServerPlayer, x: number, y: number, z: number): boolean {
+    if (y < 0 || y >= CHUNK_Y) return false;
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
+    if (distanceToBox(p.x, eye, p.z, blockAABB(x, y, z)) > REACH_DISTANCE) return false;
+    const shape = blockDef(this.world.getBlock(x, y, z)).shape;
+    return !shape || shape.boxes.some(box => distanceToBox(p.x - x, eye - y, p.z - z, box) <= REACH_DISTANCE);
+  }
+
   private tickDig(p: ServerPlayer): void {
+    if (this.tick < p.digReadyAt) return;
     const [x, y, z, original] = p.digPos!;
     const id = this.world.getBlock(x, y, z);
-    if (id === B.AIR || id !== original || p.gamemode !== GM.SOBREVIVENCIA ||
-        Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) {
+    if (id === B.AIR || id !== original || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA ||
+        !this.canReachBlock(p, x, y, z)) {
       p.digPos = undefined;
       return;
     }
-    const def = blockDef(id);
-    if (def.hardness < 0) { p.digPos = undefined; return; }
     const held = heldItem(p);
-    const heldDef = itemDef(held.id);
-    const toolOk = def.tool === 'none' || heldDef?.tool === def.tool;
-    const speedMult = toolOk ? (heldDef?.digSpeed ?? 1) : 1;
-    const breakTicks = Math.max(1, Math.round(def.hardness * 20 / Math.max(1, speedMult)));
-    p.digTicks++;
-    const stage = Math.min(9, Math.floor((p.digTicks / breakTicks) * 10));
+    const submerged = headInFluid(this.ents.getBlock, p.body, p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE) === 'water';
+    const { ticks, progress, stage, harvest, delay } = mining(id, held.id, { onGround: p.body.onGround, submerged }, p.digProgress);
+    if (!Number.isFinite(ticks)) { p.digPos = undefined; return; }
+    p.digProgress = progress;
     this.broadcast(S2C.DIG_PROGRESS, (w) => { w.i32(x).i16(y).i32(z).u8(stage); });
-    if (p.digTicks >= breakTicks) {
-      const canDrop = def.minTier === 0 || (toolOk && (heldDef?.tier ?? 0) >= def.minTier);
-      this.breakBlock(x, y, z, p, canDrop);
-      if (heldDef?.durability) {
+    if (progress === 1) {
+      p.digReadyAt = this.tick + delay + 1;
+      this.breakBlock(x, y, z, p, harvest);
+      if (itemDef(held.id)?.durability) {
         const s = held;
         if (damageItem(s)) {
           p.inventory[27 + p.hotbarSlot] = emptyStack();
@@ -1020,7 +1029,7 @@ export class GameServer {
     const f = BLOCK_FACE_OFFSETS[face];
     if (!f || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const tx = x + f[0], ty = y + f[1], tz = z + f[2];
-    if (ty < 0 || ty >= CHUNK_Y || Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    if (ty < 0 || ty >= CHUNK_Y || !this.canReachBlock(p, x, y, z)) return;
     const held = heldItem(p);
     if (isEmpty(held)) return;
     const idef = itemDef(held.id);
@@ -1283,6 +1292,23 @@ export class GameServer {
     }
   }
 
+  private tickEating(p: ServerPlayer): void {
+    const use = p.eating!;
+    const held = heldItem(p);
+    if (p.sleeping || p.gamemode === GM.ESPECTADOR || p.hunger >= MAX_HUNGER ||
+        use.slot !== p.hotbarSlot || use.stack !== held || isEmpty(held)) {
+      p.eating = undefined;
+      return;
+    }
+    const result = eatFood(held.id, this.tick - use.started, p.hunger, p.saturation);
+    if (!result) return;
+    p.eating = undefined;
+    Object.assign(p, result);
+    if (p.gamemode === GM.SOBREVIVENCIA && --held.count === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+    this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
+    this.sendInventory(p);
+  }
+
   private useItem(p: ServerPlayer, tx: number, ty: number, tz: number, face: number): void {
     if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const held = heldItem(p);
@@ -1292,16 +1318,11 @@ export class GameServer {
     if (def.ranged) { this.fireGear(p, held, def.ranged); return; }
     if (def.kind === 'food') {
       if (p.hunger >= MAX_HUNGER) return;
-      p.hunger = Math.min(MAX_HUNGER, p.hunger + (def.food ?? 0));
-      p.saturation = Math.min(20, p.saturation + (def.saturation ?? 0));
-      if (--held.count === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-      this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
-      this.sendInventory(p);
+      if (p.eating?.stack !== held) p.eating = { slot: p.hotbarSlot, stack: held, started: this.tick };
       return;
     }
     const direction = BLOCK_FACE_OFFSETS[face];
-    if (!direction || ty < 0 || ty >= CHUNK_Y ||
-        Math.hypot(tx + 0.5 - p.x, ty + 0.5 - p.y, tz + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    if (!direction || !this.canReachBlock(p, tx, ty, tz)) return;
     this.loadTerrain(p.x, p.z, REACH_DISTANCE + 2);
     // Mire na face clicada. Usar o centro do bloco pode atravessar o chão antes de chegar à face de cima.
     if (!this.clearSight(p, tx + 0.5 + direction[0] * 0.5, ty + 0.5 + direction[1] * 0.5,
@@ -1386,38 +1407,49 @@ export class GameServer {
     }
   }
 
+  private trackWeapon(p: ServerPlayer) {
+    const id = heldItem(p).id;
+    const previous = this.attackStart.get(p);
+    if (previous?.id === id) return previous;
+    const start = { id, tick: previous ? this.tick : -Infinity };
+    this.attackStart.set(p, start);
+    return start;
+  }
+
   attackEntity(p: ServerPlayer, targetId: number): void {
-    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || this.tick < (this.weaponReadyAt.get(p) ?? 0)) return;
+    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const target = this.playerMap.get(targetId);
     const mob = this.ents.byId(targetId);
     if (target && (target === p || target.dead || target.gamemode !== GM.SOBREVIVENCIA || !this.cfg.pvp)) return;
-    if (!target && (!mob?.def || mob.dead || (mob.hurtTimer ?? 0) > 0)) return;
+    if (!target && (!mob?.def || mob.dead)) return;
     const victim = target ?? mob!;
-    const size = target?.body ?? mob!;
-    if (Math.hypot(victim.x - p.x, victim.y - p.y, victim.z - p.z) > REACH_DISTANCE + size.width ||
-        !this.clearSight(p, victim.x, victim.y + size.height / 2, victim.z)) return;
+    const box = target ? playerAABB(target.x, target.y, target.z, target.body.height) : entityAABB(mob!);
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
+    if (distanceToBox(p.x, eye, p.z, box) > REACH_DISTANCE ||
+        !this.clearSight(p, victim.x, (box.minY + box.maxY) / 2, victim.z)) return;
 
     const held = heldItem(p);
-    const heldDef = itemDef(held.id);
-    const damage = heldDef?.damage ?? 1;
-    if (target) {
-      this.damagePlayer(target, damage, `ataque de ${p.name}`);
-      target.lastAttackerId = p.id;
-    } else this.ents.damage(mob!, damage, p.id);
-    if (heldDef?.meleeCooldownTicks) this.weaponReadyAt.set(p, this.tick + heldDef.meleeCooldownTicks);
-    if (p.gamemode === GM.SOBREVIVENCIA && heldDef?.damage && held.durability !== undefined) {
+    const start = this.trackWeapon(p);
+    const { damage, wear } = meleeAttack(this.tick - start.tick, held.id);
+    start.tick = this.tick;
+    const hit = target ? this.damagePlayer(target, damage, `ataque de ${p.name}`, p.id)
+      : this.ents.damage(mob!, damage, p.id);
+    if (hit && p.gamemode === GM.SOBREVIVENCIA && wear && held.durability !== undefined) {
       if (damageItem(held)) p.inventory[27 + p.hotbarSlot] = emptyStack();
       this.sendInventory(p);
     }
   }
 
   private clearSight(p: ServerPlayer, x: number, y: number, z: number, target?: Position): boolean {
-    const eye = p.y + PLAYER_EYE;
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
     const dx = x - p.x, dy = y - eye, dz = z - p.z;
     const distance = Math.hypot(dx, dy, dz);
     return !distance || !raycast(p.x, eye, p.z, dx / distance, dy / distance, dz / distance,
-      distance, (bx, by, bz) => (!target || bx !== target.x || by !== target.y || bz !== target.z) &&
-        isCollidable(this.world.getBlock(bx, by, bz)));
+      distance, (bx, by, bz) => {
+        if (target && bx === target.x && by === target.y && bz === target.z) return false;
+        const id = this.world.getBlock(bx, by, bz);
+        return isCollidable(id) && (blockDef(id).shape?.boxes ?? true);
+      });
   }
 
   interactEntity(p: ServerPlayer, targetId: number): void {
@@ -1795,7 +1827,7 @@ export class GameServer {
 
   damageEntity(id: number, amount: number, fromId: number, cause: string): void {
     const p = this.playerMap.get(id);
-    if (p) { this.damagePlayer(p, amount, cause); if (fromId >= 0) p.lastAttackerId = fromId; return; }
+    if (p) { this.damagePlayer(p, amount, cause, fromId); return; }
     const e = this.ents.byId(id);
     if (e?.def) this.ents.damage(e, amount, fromId);
   }
@@ -1811,9 +1843,11 @@ export class GameServer {
   addXp(playerId: number, xp: number): void {
     const p = this.playerMap.get(playerId);
     if (!p) return;
-    p.xp += xp;
-    const need = p.level * 7 + 7;
-    while (p.xp >= need) { p.xp -= need; p.level++; }
+    Object.assign(p, gainXp(p.level, p.xp, xp));
+    this.sendXp(p);
+  }
+
+  private sendXp(p: ServerPlayer): void {
     this.send(p, S2C.XP, (w) => { w.u16(p.xp).u16(p.level); });
   }
 
@@ -1954,7 +1988,7 @@ export class GameServer {
       this.send(p, S2C.PLAYER_STATE, (w) => {
         w.f32(p.x).f32(p.y).f32(p.z).f32(p.vx).f32(p.vy).f32(p.vz)
           .u8(Math.max(0, Math.min(255, Math.round(p.health)))).u8(Math.round(p.hunger)).u8(Math.round(p.saturation))
-          .u16(p.oxygen).u8(p.gamemode).u32(p.seqAck).bool(p.body.flying).u32(p.mountId ?? 0);
+          .u16(oxygenForHud(p.oxygen)).u8(p.gamemode).u32(p.seqAck).bool(p.body.flying).u32(p.mountId ?? 0);
       });
     }
 

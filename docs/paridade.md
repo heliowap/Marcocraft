@@ -95,15 +95,15 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-10 | Fome: meio ícone | 20 pontos = 10 ícones com metades | HUN | `ui.ts:updateStats`: `food > i*2` acende o ícone inteiro (19 parece cheio) | P1 | pendente |
 | H-11 | Fome: posição e sentido | Alinhada à direita da hotbar, mesma linha dos corações; esvazia da esquerda para a direita | HUD#Status bars; `HUD_example.png`; sentido: sem fonte | `ui.ts:css #bars`: vão fixo, esvazia da direita para a esquerda | P2 | pendente |
 | H-12 | Fome: tremor sem saturação | A barra treme periodicamente com saturação 0 | HUN | Não há | P2 | pendente |
-| H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `server.ts:moveSpeed`, `player.ts:move`: sem limite | P1 | pendente |
+| H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `stepPlayer` verifica a fome nos dois lados em Sobrevivência | P1 | equivalente |
 | H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `server.ts:tickSurvival`: ambos a cada 40 ticks | P1 | pendente |
 | H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | `ui.ts:updateStats`: «▣▣ N» centrado | P1 | pendente |
-| H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | `ui.ts:updateStats` desenha só se `oxy < 20`, mas o servidor conta 300 ticks: a barra aparece no último segundo | P0 | pendente |
-| H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `server.ts:tickSurvival`: com `oxygen` em 0, 2 pontos **por tick** (morte em meio segundo) | P0 | pendente |
+| H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | `oxygenForHud` envia 19 na primeira perda de ar e 20 ao completar; posição do HUD a conferir | P0 | parcial |
+| H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `stepBreathing` conta segundos completos sem ar | P0 | equivalente |
 | H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `server.ts:tickSurvival`: +4 por tick (cheio em 75 ticks em vez de 40) | P2 | pendente |
-| H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | `ui.ts:updateStats` usa `xp % 100`; `server.ts:addXp` usa 7L+7 | P0 | pendente |
+| H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | `gainXp` recalcula `xpForLevel` a cada nível ganho; curva de Blocária 7L+7 preservada. Falta usar `xp / xpForLevel(level)` no HUD | P0 | parcial |
 | H-20 | XP: geometria | Barra de 182×5, topo a 29 da base, número do nível em verde acima | `HUD_example.png`, `HUD.png`; HUD#Experience bar | `ui.ts:css #xpbar`: 380 px CSS | P2 | pendente |
-| H-21 | XP: valor ao entrar e ao morrer | Barra reflete o XP real | XP | `main.ts:onInit` atualiza; `server.ts:dropInventory` zera sem enviar `S2C.XP` (número antigo na tela) | P1 | pendente |
+| H-21 | XP: valor ao entrar e ao morrer | Barra reflete o XP real | XP | `INIT` na entrada e `S2C.XP` zerado ao morrer | P1 | equivalente |
 | H-22 | Mira: forma | Cruz de 9×9 que inverte as cores do fundo | HUD#Crosshair; `HUD_example.png` | `ui.ts:css #crosshair`: «+» de 20 px branco translúcido | P2 | pendente |
 | H-23 | Mira: só em 1ª pessoa | Some em 3ª pessoa | HUD#Crosshair (histórico) | `main.ts:frame` | P2 | equivalente |
 | H-24 | Indicador de ataque | Sob a mira (padrão) ou ao lado da hotbar; some quando cheio; «+» com alvo ao alcance | HUD#Attack indicator; OPT#Preferences | Não há | P1 | pendente |
