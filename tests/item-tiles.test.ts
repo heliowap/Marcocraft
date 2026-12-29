@@ -42,8 +42,8 @@ it('todo tile de item e de criatura é desenhado', () => {
   const modern = canvases.find(c => c.canvas === canvas)!.painted;
   const legacy = canvases.find(c => c.canvas !== canvas && c.painted.size > 100)!.painted;
   const drawn = (tile: number) => tile < 256 ? legacy.has(`${tile % 16},${Math.floor(tile / 16)}`) : modern.has(`${tile % COLS},${Math.floor(tile / COLS)}`);
-  // Equipamentos (1100 a 1106) e circuitos (1200 a 1204) são pintados por cima, em `gear-art.ts` e `circuit-art.ts`.
-  const elsewhere = (tile: number) => tile >= 1100 && tile <= 1204;
+  // Os circuitos são pintados por cima, em `circuit-art.ts`.
+  const elsewhere = (tile: number) => tile >= 1200 && tile <= 1204;
   const items = ITEMS.filter(i => i && !elsewhere(i.tile) && !drawn(i.tile)).map(i => i!.desc ?? i!.name);
   const mobs = Object.values(MOBS).flatMap(m => m.bodyParts.filter(p => !drawn(p.tile)).map(p => `${m.name} ${p.tile}`));
   expect([items, mobs]).toEqual([[], []]);

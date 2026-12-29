@@ -5,6 +5,7 @@ import { CATALOG_BLOCKS, TOOL_TILES, mulberry } from '@marcocraft/shared';
 import { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 import { aurora } from './aurora.js';
 import { paintCatalogTile } from './catalogAtlas.js';
+import { AURORA_ITEM_ART, GEAR_ART, ITEM_ART, TOOL_ART, type Drawing } from './item-art.js';
 
 export { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 
@@ -123,6 +124,11 @@ function sprite(colors: string[], rows: string[], top = 2): Painter {
   };
 }
 
+const plate = (art: Drawing) => (ctx: Ctx, ox: number, oy: number): void => {
+  ctx.clearRect(ox, oy, TILE, TILE);
+  art.forEach((row, y) => row.forEach((color, x) => { if (color) px(ctx, ox, oy, x, y, color); }));
+};
+
 function paintAuroraTiles(): void {
   const mistRock = stone('#57647f', '#485872', '#758398');
   const loam = stone('#69516a', '#5b435d', '#886583');
@@ -222,15 +228,7 @@ function paintAuroraTiles(): void {
     speckle(c, x, y, r, ['#d1fff0'], 7);
   });
 
-  // Achados e instrumentos da expedição.
-  def(132, sprite(['#284c67', '#468da5', '#71d8c2', '#d1ffe1'], ['....1....', '...131...', '..13421..', '..13421..', '.1343221.', '113432211', '123432221', '.1323221.', '.132221..', '..1221...', '...11....']));
-  def(133, sprite(['#7a5369', '#e9a26c', '#ffe8a0'], ['.......3.', '...3..323', '..232..3.', '.22322...', '12333221.', '12232211.', '.122211..', '..1111...', '.2......2'], 4));
-  def(147, sprite(['#403759', '#956aca', '#d9b0ff', '#fff0ff'], ['......4..', '.....434.', '..2...4..', '..23.....', '.23231.3.', '123432131', '122322321', '.1222321.', '.112221..', '..1111...'], 3));
-  def(151, sprite(['#315575', '#57a3b9', '#8dded0', '#e1fff3'], ['.....11..', '....1331.', '...133421', '..133421.', '.133421..', '134421...', '134221...', '.1221....', '..11.....'], 3));
-  def(155, sprite(['#385b86', '#619dc4', '#a1eced', '#effff8'], ['....4....', '...343...', '..13421..', '.1334321.', '113333211', '.1343321.', '113433211', '.1233221.', '..12221..', '...121...', '....1....']));
-  def(220, sprite(['#473653', '#b77963', '#f0c794', '#5daeb3', '#defff0'], ['....333....', '...32123...', '..2115112..', '.211454112.', '32145454123', '31554545513', '32145454123', '.211454112.', '..2115112..', '...32123...', '....333....']));
-  def(221, sprite(['#634a62', '#be8f80', '#eed1a5', '#579b9b', '#ffd177'], ['111.....111', '12311111321', '12333333321', '12334433321', '12344544321', '12334444321', '12333443321', '12333333321', '12311111321', '111.....111'], 3));
-  def(225, sprite(['#5a3f63', '#ac768d', '#edb49d', '#9ae5c6'], ['......33..', '.....31...', '....31....', '..23122...', '.23...32..', '13.....31.', '13.....31.', '.23...32..', '..23122...', '....2244..', '......224.', '........22']));
+  for (const [tile, art] of AURORA_ITEM_ART) def(tile, plate(art));
 }
 
 /** Canvas lido de volta fica na memória comum: na GPU, cada leitura espera todos os quadros pendentes e congela a página. */
@@ -240,7 +238,6 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const canvas = document.createElement('canvas');
   canvas.width = ATLAS_SIZE; canvas.height = ATLAS_SIZE;
   const ctx = canvas.getContext('2d', IN_MEMORY)!;
-  const rand = mulberry(424242);
 
   // 0: vazio
   def(0, (c, x, y) => c.clearRect(x, y, TILE, TILE));
@@ -428,149 +425,9 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
     }
     speckle(c, x, y, r, ['#d0a0ff'], 6);
   });
-  def(156, (c, x, y, r) => { // isqueiro
-    c.clearRect(x, y, TILE, TILE);
-    c.fillStyle = '#8a8a8a'; c.fillRect(x + 5, y + 8, 7, 6);
-    c.fillStyle = '#5a5a5a'; c.fillRect(x + 5, y + 8, 7, 2);
-    c.fillStyle = '#c8c8c8'; c.fillRect(x + 6, y + 4, 4, 4);
-    c.fillStyle = '#f8a020'; c.fillRect(x + 8, y + 2, 2, 3);
-    px(c, x, y, 8, 1, '#f8d040');
-  });
-
-  // ---- ícones de itens (130+) --------------------------------------------------
-  const icon = (bg: string | null, draw: (c: Ctx, x: number, y: number, r: () => number) => void): Painter =>
-    (c, x, y, r) => { if (bg) fill(c, x, y, bg); else c.clearRect(x, y, TILE, TILE); draw(c, x, y, r); };
-  const gem = (a: string, b: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = a;
-    c.beginPath(); c.moveTo(x + 8, y + 2); c.lineTo(x + 13, y + 8); c.lineTo(x + 8, y + 14); c.lineTo(x + 3, y + 8); c.fill();
-    c.fillStyle = b; c.fillRect(x + 7, y + 6, 2, 3);
-  });
-  const ingot = (a: string, b: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = a; c.fillRect(x + 3, y + 6, 10, 6);
-    c.fillStyle = b; c.fillRect(x + 3, y + 6, 10, 2); c.fillRect(x + 3, y + 6, 2, 6);
-    c.fillStyle = '#00000033'; c.fillRect(x + 3, y + 10, 10, 2); c.fillRect(x + 11, y + 6, 2, 6);
-  });
-  const lump = (a: string): Painter => icon(null, (c, x, y, r) => {
-    for (let i = 0; i < 5; i++) { c.fillStyle = a; c.fillRect(x + 3 + ((r() * 8) | 0), y + 5 + ((r() * 6) | 0), 4, 4); }
-  });
-  const stickI = (): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = '#7a5a30';
-    for (let i = 0; i < 8; i++) c.fillRect(x + 4 + i, y + 12 - i, 2, 2);
-  });
-  const toolI = (handle: string, head: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = handle;
-    for (let i = 0; i < 8; i++) c.fillRect(x + 4 + i, y + 12 - i, 2, 2);
-    c.fillStyle = head; c.fillRect(x + 8, y + 2, 6, 3); c.fillRect(x + 10, y + 5, 3, 3);
-  });
-  const swordI = (blade: string, guard: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = blade;
-    for (let i = 0; i < 9; i++) c.fillRect(x + 3 + i, y + 11 - i, 2, 2);
-    c.fillStyle = guard; c.fillRect(x + 3, y + 11, 4, 2);
-    c.fillStyle = '#5a3a20'; c.fillRect(x + 1, y + 12, 3, 3);
-  });
-  const axeI = (handle: string, head: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = handle;
-    for (let i = 0; i < 8; i++) c.fillRect(x + 4 + i, y + 12 - i, 2, 2);
-    c.fillStyle = head; c.fillRect(x + 8, y + 2, 5, 5); c.fillRect(x + 6, y + 4, 4, 2);
-  });
-  const shovelI = (handle: string, head: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = handle;
-    for (let i = 0; i < 8; i++) c.fillRect(x + 4 + i, y + 12 - i, 2, 2);
-    c.fillStyle = head; c.fillRect(x + 9, y + 1, 5, 6); c.fillRect(x + 10, y + 7, 3, 2);
-  });
-  const hoeI = (handle: string, head: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = handle;
-    for (let i = 0; i < 8; i++) c.fillRect(x + 4 + i, y + 12 - i, 2, 2);
-    c.fillStyle = head; c.fillRect(x + 9, y + 1, 5, 3); c.fillRect(x + 12, y + 4, 2, 4);
-  });
-  const pickI = (handle: string, head: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = handle;
-    for (let i = 0; i < 8; i++) c.fillRect(x + 4 + i, y + 12 - i, 2, 2);
-    c.fillStyle = head; c.fillRect(x + 5, y + 2, 9, 3); c.fillRect(x + 5, y + 5, 2, 2); c.fillRect(x + 12, y + 5, 2, 2);
-  });
-  const armorI = (a: string): Painter => icon(null, (c, x, y) => {
-    c.fillStyle = a; c.fillRect(x + 3, y + 4, 10, 8);
-    c.fillStyle = '#00000033'; c.fillRect(x + 3, y + 10, 10, 2);
-  });
-
-  def(130, lump('#2a2a2a'));
-  def(131, ingot('#c8783a', '#e09858'));
-  def(132, gem('#5adfe8', '#a8f0f8'));
-  def(133, icon(null, (c, x, y, r) => { for (let i = 0; i < 12; i++) px(c, x, y, 3 + ((r() * 10) | 0), 4 + ((r() * 8) | 0), '#e8d838'); }));
-  def(134, ingot('#c8c8c8', '#e8e8e8'));
-  def(135, ingot('#e8c84a', '#f8e878'));
-  def(136, ingot('#c8783a', '#e09858'));
-  def(137, stickI());
-  def(138, icon(null, (c, x, y) => { c.fillStyle = '#e8e0d0'; c.fillRect(x + 4, y + 6, 8, 3); c.fillRect(x + 3, y + 5, 3, 3); c.fillRect(x + 10, y + 5, 3, 3); }));
-  def(139, icon(null, (c, x, y, r) => { c.fillStyle = '#e8e4da'; for (let i = 0; i < 8; i++) c.fillRect(x + 3 + i, y + 4 + i, 5 - i / 2, 1); }));
-  def(140, icon(null, (c, x, y, r) => { for (let i = 0; i < 6; i++) { c.fillStyle = '#c8a838'; c.fillRect(x + 4 + i * 2, y + 8 + ((r() * 4) | 0), 1, 3); } }));
-  def(141, icon(null, (c, x, y) => { c.fillStyle = '#6aaa4a'; c.fillRect(x + 5, y + 1, 3, 14); c.fillStyle = '#4a8a30'; for (let yy = 3; yy < 14; yy += 4) c.fillRect(x + 5, y + yy, 3, 1); }));
-  def(142, icon(null, (c, x, y) => { c.fillStyle = '#d0b040'; c.fillRect(x + 4, y + 2, 2, 10); c.fillRect(x + 7, y + 2, 2, 10); c.fillRect(x + 10, y + 2, 2, 10); }));
-  def(143, (c, x, y, r) => planks('#6a5230', '#523e22')(c, x, y, r));
-  def(144, icon(null, (c, x, y, r) => { c.fillStyle = '#e8e4da'; c.fillRect(x + 3, y + 3, 10, 10); speckle(c, x, y, r, ['#d8d2c4'], 14); }));
-  def(145, icon(null, (c, x, y) => { c.fillStyle = '#8a5a30'; c.fillRect(x + 3, y + 3, 10, 10); c.fillStyle = '#6a4424'; c.fillRect(x + 5, y + 5, 6, 6); }));
-  def(146, icon(null, (c, x, y) => { c.strokeStyle = '#e8e4da'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + 8, y + 8, 3 + i * 2, 0, Math.PI * 2); c.stroke(); } }));
-  def(147, icon(null, (c, x, y, r) => { for (let i = 0; i < 10; i++) px(c, x, y, 3 + ((r() * 10) | 0), 3 + ((r() * 10) | 0), '#888'); c.fillStyle = '#aaa'; c.fillRect(x + 5, y + 5, 6, 6); }));
-  def(148, gem('#7a4ae0', '#a070f0'));
-  def(149, gem('#e0b028', '#f0d058'));
-  def(150, gem('#a8a8e8', '#d0d0f8'));
-  def(151, icon(null, (c, x, y) => { c.fillStyle = '#c8d8e0'; for (let i = 0; i < 3; i++) c.fillRect(x + 4 + i * 3, y + 6 + i, 2, 2); }));
-  def(152, icon(null, (c, x, y, r) => { c.fillStyle = '#8ab8d8'; for (let i = 0; i < 8; i++) c.fillRect(x + 3 + i, y + 4 + i, 5 - i / 2, 1); }));
-  def(153, icon(null, (c, x, y) => { c.fillStyle = '#f0ead8'; c.fillRect(x + 3, y + 2, 10, 12); c.fillStyle = '#c0b8a0'; for (let yy = 4; yy < 12; yy += 3) c.fillRect(x + 5, y + yy, 6, 1); }));
-  def(154, icon(null, (c, x, y) => { c.fillStyle = '#8a2828'; c.fillRect(x + 3, y + 2, 10, 12); c.fillStyle = '#f0ead8'; c.fillRect(x + 5, y + 4, 6, 8); }));
-  def(155, gem('#a8e0f8', '#d0f0ff'));
-  // comida
-  def(160, icon(null, (c, x, y) => { c.fillStyle = '#b05048'; c.fillRect(x + 4, y + 5, 8, 7); c.fillStyle = '#8a3830'; c.fillRect(x + 4, y + 9, 8, 3); }));
-  def(161, icon(null, (c, x, y) => { c.fillStyle = '#8a5a30'; c.fillRect(x + 4, y + 5, 8, 7); c.fillStyle = '#5a3a1c'; c.fillRect(x + 4, y + 9, 8, 3); }));
-  def(162, icon(null, (c, x, y) => { c.fillStyle = '#c89850'; c.fillRect(x + 3, y + 5, 10, 7); c.fillStyle = '#a87838'; c.fillRect(x + 3, y + 9, 10, 3); }));
-  def(163, icon(null, (c, x, y) => { c.fillStyle = '#f0c838'; c.fillRect(x + 5, y + 6, 7, 7); c.fillStyle = '#f8e078'; c.fillRect(x + 6, y + 7, 3, 3); c.fillStyle = '#4a8a2e'; c.fillRect(x + 7, y + 3, 2, 3); }));
-  def(164, icon(null, (c, x, y) => { c.fillStyle = '#a84878'; c.fillRect(x + 5, y + 6, 7, 7); c.fillStyle = '#d06898'; c.fillRect(x + 6, y + 7, 3, 3); c.fillStyle = '#4a8a2e'; c.fillRect(x + 7, y + 3, 2, 3); }));
-  def(165, icon(null, (c, x, y) => { c.fillStyle = '#f0e8d8'; c.fillRect(x + 5, y + 5, 7, 8); c.fillStyle = '#d8d0c0'; c.fillRect(x + 6, y + 10, 5, 3); }));
-  def(166, icon(null, (c, x, y) => { c.fillStyle = '#8a8a8a'; c.fillRect(x + 4, y + 3, 8, 11); c.fillStyle = '#f8f8f0'; c.fillRect(x + 5, y + 5, 6, 8); }));
-  def(167, icon(null, (c, x, y) => { c.fillStyle = '#e07838'; c.fillRect(x + 3, y + 7, 10, 3); c.fillRect(x + 12, y + 5, 2, 7); c.fillStyle = '#000'; c.fillRect(x + 4, y + 7, 1, 1); }));
-  def(168, icon(null, (c, x, y) => { c.fillStyle = '#c8a060'; c.fillRect(x + 3, y + 7, 10, 3); c.fillRect(x + 12, y + 5, 2, 7); c.fillStyle = '#000'; c.fillRect(x + 4, y + 7, 1, 1); }));
-
-  // ferramentas, na ordem de TOOL_TILES; pintadas no fim, porque ficam depois dos 256 tiles antigos
-  // madeira, pedra, ferro, cristalita; a pedra precisa aparecer nos slots das Janelas, #8b8b8b, e na Barra rápida, escura
-  const matColors = ['#a07a48', '#b2b2b2', '#d8d8d8', '#5adfe8'];
-  const tools = [pickI, axeI, shovelI, hoeI, (handle: string, blade: string) => swordI(blade, handle)]
-    .flatMap(shape => matColors.map(color => shape('#6a4a28', color)));
-  def(196, icon(null, (c, x, y) => {
-    c.strokeStyle = '#c8c8c8';
-    c.beginPath(); c.moveTo(x + 3, y + 3); c.lineTo(x + 8, y + 10); c.stroke();
-    c.beginPath(); c.moveTo(x + 13, y + 3); c.lineTo(x + 8, y + 10); c.stroke();
-    c.strokeStyle = '#6a4a28'; c.strokeRect(x + 6, y + 10, 4, 4);
-  }));
-
-  // armadura ícones: tiles 200-215 (couro 0, ferro 1, cristalita 2 por peça)
-  const armorC = ['#8a5a30', '#c8c8c8', '#5adfe8'];
-  const helmet = (a: string): Painter => icon(null, (c, x, y) => { c.fillStyle = a; c.fillRect(x + 4, y + 3, 8, 5); c.fillRect(x + 4, y + 8, 2, 3); c.fillRect(x + 10, y + 8, 2, 3); });
-  const chest = (a: string): Painter => icon(null, (c, x, y) => { c.fillStyle = a; c.fillRect(x + 3, y + 4, 10, 9); c.fillStyle = '#00000022'; c.fillRect(x + 3, y + 4, 10, 2); });
-  const legs = (a: string): Painter => icon(null, (c, x, y) => { c.fillStyle = a; c.fillRect(x + 3, y + 4, 10, 4); c.fillRect(x + 3, y + 8, 4, 6); c.fillRect(x + 9, y + 8, 4, 6); });
-  const boots = (a: string): Painter => icon(null, (c, x, y) => { c.fillStyle = a; c.fillRect(x + 3, y + 8, 5, 5); c.fillRect(x + 9, y + 8, 5, 5); });
-  for (let m = 0; m < 3; m++) {
-    def(200 + m, helmet(armorC[m]));
-    def(204 + m, chest(armorC[m]));
-    def(208 + m, legs(armorC[m]));
-    def(212 + m, boots(armorC[m]));
-  }
-
-  // especiais
-  def(220, icon(null, (c, x, y) => {
-    c.fillStyle = '#c8c8c8'; c.beginPath(); c.arc(x + 8, y + 8, 6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#d83030'; c.beginPath(); c.moveTo(x + 8, y + 8); c.lineTo(x + 8, y + 3); c.lineTo(x + 10, y + 8); c.fill();
-    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 8, y + 8); c.lineTo(x + 8, y + 13); c.lineTo(x + 6, y + 8); c.fill();
-  }));
-  def(221, icon(null, (c, x, y) => {
-    c.fillStyle = '#d8c898'; c.fillRect(x + 2, y + 2, 12, 12);
-    c.fillStyle = '#8a8a5a'; c.fillRect(x + 4, y + 4, 4, 4);
-    c.fillStyle = '#4a8ab8'; c.fillRect(x + 8, y + 8, 4, 4);
-    c.fillStyle = '#5a9a4a'; c.fillRect(x + 5, y + 9, 3, 3);
-  }));
-  def(222, icon(null, (c, x, y) => { c.fillStyle = '#8a8a8a'; c.fillRect(x + 4, y + 4, 8, 9); c.fillStyle = '#555'; c.fillRect(x + 5, y + 5, 6, 4); c.strokeStyle = '#aaa'; c.strokeRect(x + 3, y + 2, 10, 3); }));
-  def(223, icon(null, (c, x, y) => { c.fillStyle = '#8a8a8a'; c.fillRect(x + 4, y + 4, 8, 9); c.fillStyle = '#3050c8'; c.fillRect(x + 5, y + 5, 6, 5); }));
-  def(224, icon(null, (c, x, y) => { c.fillStyle = '#8a8a8a'; c.fillRect(x + 4, y + 4, 8, 9); c.fillStyle = '#e06010'; c.fillRect(x + 5, y + 5, 6, 5); }));
-  def(225, icon(null, (c, x, y) => { c.strokeStyle = '#8a6a44'; c.beginPath(); c.arc(x + 8, y + 9, 4, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(x + 8, y + 5); c.lineTo(x + 8, y + 2); c.stroke(); }));
+  // ---- ícones de itens (130 a 225) ---------------------------------------------
+  for (const [tile, art] of ITEM_ART) def(tile, plate(art));
+  def(143, planks('#6a5230', '#523e22')); // porta
 
   // ---- texturas de mobs (226-255) ------------------------------------------
   const mobTex = (a: string, b: string, c2?: string): Painter => (ctx, ox, oy, r) => {
@@ -607,12 +464,6 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   def(254, mobTex('#6a5a68', '#5a4a58', '#c83030')); // tecenho cabeça c/ olhos
   def(255, mobTex('#8a6848', '#7a5838'));        // madeira p/ player
 
-  // Esferas facetadas com fecho de cristal e anel de cobre.
-  const capsule = ['....1111....','..11233211..','.1234433321.','123433333321',
-    '123331133321','111115511111','122215512221','122221122221',
-    '122222222221','.1222222221.','..11222211..','....1111....'];
-  def(216, sprite(['#242635','#86502f','#46c6bf','#cafff0','#f4d878'], capsule));
-  def(217, sprite(['#242635','#754081','#f59a4e','#ffedb6','#faf9ff'], capsule));
   if (aurora) paintAuroraTiles();
 
   // Mantém os pixels do atlas original, inclusive os limites dos desenhos antigos.
@@ -636,10 +487,11 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
     const [u, v] = tileUV(tile);
     paintCatalogTile(ctx, u * TILE, v * TILE, block.paint, mulberry(tile * 777 + 1));
   }
-  tools.forEach((paint, i) => {
-    const [u, v] = tileUV(TOOL_TILES + i);
-    paint(ctx, u * TILE, v * TILE, mulberry(i * 777 + 1));
-  });
+  // Estes ficam depois dos 256 tiles antigos.
+  for (const [tile, art] of [...GEAR_ART, ...TOOL_ART.map((art, i) => [TOOL_TILES + i, art] as const)]) {
+    const [u, v] = tileUV(tile);
+    plate(art)(ctx, u * TILE, v * TILE);
+  }
   return { canvas, ctx };
 }
 
