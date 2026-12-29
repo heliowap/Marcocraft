@@ -325,6 +325,29 @@ test('atacar e usar numa tecla e inventário num botão lateral valem na partida
   expect(page.url()).toBe(url);
 });
 
+for (const [title, reach, ground] of [
+  ['com cinco chunks entra com o que há', 1, true], ['sem nenhum chunk mostra o erro com saída', -1, false],
+] as const) test(`terreno incompleto: ${title}`, async ({ page }) => {
+  await openMenu(page, { viewDistance: 3 });
+  await page.evaluate(reach => {
+    const { net, player } = (window as any).__blocaria, add = net.ev.onChunk;
+    net.ev.onChunk = (cx: number, cz: number, ...rest: unknown[]) => {
+      const { x, z } = player.body;
+      if (Math.abs(cx - Math.floor(x / 16)) + Math.abs(cz - Math.floor(z / 16)) <= reach) add(cx, cz, ...rest);
+    };
+  }, reach);
+  await button(page, 'Entrar no jogo').click();
+  if (ground) {
+    await page.waitForFunction(() => (window as any).__blocaria.playing, null, { timeout: 40_000 });
+    await expect(page.locator('#menuroot > *')).toHaveCount(0);
+  } else {
+    await expect(page.locator('#errorscr')).toContainText('não enviou o terreno', { timeout: 40_000 });
+    await expect(button(page, 'Reconectar')).toBeVisible();
+    await button(page, 'Voltar ao início').click();
+    await expect(button(page, 'Entrar no jogo')).toBeVisible(RELOAD);
+  }
+});
+
 test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   const emit = () => page.evaluate(() => {
