@@ -15,7 +15,7 @@ function player(getBlock = stairs, action = 'right'): ClientPlayer {
 
 function visualEye(client: ClientPlayer): number {
   // A oscilação de caminhada é separada da suavização de degraus.
-  return client.cameraPos()[1] - Math.sin(client.bobPhase) * 0.05;
+  return client.cameraPos()[1];
 }
 
 it('amortece apenas a câmera enquanto o corpo sobe o degrau imediatamente', () => {

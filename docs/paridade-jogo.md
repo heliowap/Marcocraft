@@ -17,7 +17,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
 | S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` verifica fome, direção e postura; falta interrupção por colisão, ataque e comida | P1 | parcial |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
-| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço; falta pose remota | P1 | parcial |
+| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço; a pose aparece nos outros e em F5 | P1 | parcial |
 | S-07 | Proteção de borda ao agachar | Não cai de desníveis > 0,6 | W:Sneaking#Effects | `physics.ts:moveAxis` bloqueia a saída do apoio | — | equivalente |
 | S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `stepPlayer` a 20 Hz nos dois lados, com impulso de Blocária (8,8 blocos/s) | P1 | parcial |
 | S-09 | Corrida com pulo | Média de 7,127 m/s | W:Sprinting#Usage | Sem impulso no pulo (`stepBody`, aceleração aérea 0.12); máximo 5,612 | P1 | pendente |
@@ -32,42 +32,42 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `areia_alma` usa `slipperiness` 0.6 (só atrasa a aceleração), sem redução de velocidade | P2 | pendente |
 | S-19 | Escada de mão | 3,00 m/s na horizontal; descida ~3 blocos/s | W:Walking#Speed; W:Player#Climbing | `stepBody`: sobe 2.2, desce 1.5, horizontal 4,317 | P2 | pendente |
 | S-20 | Mesma física no cliente e no servidor | Movimento consistente, sem puxões | sem fonte (requisito do jogo) | Constantes duplicadas em `player.ts:SPEED` e `server.ts:moveSpeed`; cliente integra por quadro e servidor por tick | P2 | pendente |
-| S-21 | FOV padrão | 70° vertical ("Normal") | W:Options#Video Settings | `main.ts:settings.fov` 75 | P2 | pendente |
-| S-22 | FOV ao correr | Alarga um pouco; multiplicador: sem fonte. Há opção "Efeitos de FOV" (100%) | W:Sprinting; W:Options#Accessibility Settings | `player.ts:tick` soma +12° enquanto Ctrl está apertado, mesmo parado; sem opção | P1 | pendente |
-| S-23 | FOV ao voar | +10%; maior ainda correndo | W:Flying#Controls | Nenhum (`fovKick` zera em voo) | P1 | pendente |
+| S-21 | FOV padrão | 70° vertical ("Normal") | W:Options#Video Settings | `settings.ts` 70, de 30 a 110 | P2 | equivalente |
+| S-22 | FOV ao correr | Alarga um pouco; multiplicador: sem fonte. Há opção "Efeitos de FOV" (100%) | W:Sprinting; W:Options#Accessibility Settings | `view-effects.ts`: 1,15 com a corrida confirmada pelo passo (valor sem fonte), transição de metade da distância por tick; opção `fovEffects` | P1 | equivalente |
+| S-23 | FOV ao voar | +10%; maior ainda correndo | W:Flying#Controls | `view-effects.ts`: 1,1, que multiplica o da corrida | P1 | equivalente |
 | S-24 | FOV ao puxar arco | Aproxima levemente; multiplicador: sem fonte | W:Bow#Attacking | O jogo não tem arco para o jogador | P2 | pendente |
-| S-25 | Balanço de câmera | "View Bobbing" ligado por padrão e desligável; fórmula: sem fonte | W:Options#Accessibility Settings | `player.ts:visualEyeY` soma ±0,05 só na vertical e **desloca a mira**; a fase congela ao parar (olho fica fora do lugar); sem opção | P1 | pendente |
-| S-26 | Inclinação ao levar dano | A tela inclina na direção da origem; opção "Damage Tilt" 100% | W:Health#Health bar; W:Damage#Effects | Só véu vermelho de 150 ms (`ui.ts:damageFlash`) | P1 | pendente |
+| S-25 | Balanço de câmera | "View Bobbing" ligado por padrão e desligável; fórmula: sem fonte | W:Options#Accessibility Settings | `view-effects.ts`, por distância percorrida; a mira não se desloca; opção `viewBobbing`. A mão usa o mesmo balanço. Fórmula sem fonte | P1 | equivalente |
+| S-26 | Inclinação ao levar dano | A tela inclina na direção da origem; opção "Damage Tilt" 100% | W:Health#Health bar; W:Damage#Effects | `S2C.DAMAGE` leva o ângulo do agressor; sem agressor repete o último lado. 14° por 10 ticks (sem fonte); opção `damageTilt` | P1 | equivalente |
 | S-27 | F5: ciclo | 1ª → 3ª de costas → 3ª de frente | W:First-person view#Usage | `main.ts:frame` `camMode` 0..2 | — | equivalente |
-| S-28 | F5: distância e colisão | 4 blocos, encurtada por blocos | W:First-person view#Usage | `player.ts:cameraPos` `maxD` 4 com raycast | — | equivalente |
-| S-29 | F5: o próprio personagem | Aparece na tela | W:First-person view#Usage | Não é desenhado: `main.ts:onEntitySpawn` ignora `myId`; só há `rider` quando montado | P0 | pendente |
-| S-30 | F5: câmera frontal | Olha de frente para o jogador em qualquer inclinação | W:First-person view#Usage | `main.ts:frame` soma π ao yaw sem inverter o pitch; o jogador sai do centro ao olhar para cima ou baixo | P1 | pendente |
+| S-28 | F5: distância e colisão | 4 blocos, encurtada por blocos | W:First-person view#Usage | `camera.ts:cameraDistance`: 4 blocos, nove raios, forma real dos blocos; vidro não encurta | — | equivalente |
+| S-29 | F5: o próprio personagem | Aparece na tela | W:First-person view#Usage | `self-view.ts` desenha o corpo com `player-body.ts`, o mesmo dos outros jogadores | P0 | equivalente |
+| S-30 | F5: câmera frontal | Olha de frente para o jogador em qualquer inclinação | W:First-person view#Usage | `player.ts:cameraPos` gira meia volta e inverte a inclinação | P1 | equivalente |
 | S-31 | Montarias e captura | Próprias do jogo | — | `main.ts:applyMount`, `server.ts:interactEntity` | — | diferença intencional |
 
 ### Mão, item e mira
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-32 | Mão em 1ª pessoa | Mão sempre visível à direita | W:Heads-up display#Hand | Não existe | P1 | pendente |
-| S-33 | Item na mão | O item selecionado substitui a mão; animação de troca | W:Heads-up display#Hand | Não existe em 1ª pessoa; `entities.ts:heldAnchor` nunca é preenchido (outros jogadores sem item) | P1 | pendente |
-| S-34 | Balanço do braço | Balança ao bater, minerar, colocar e usar; duração: sem fonte | W:Breaking#Basics of breaking | `player.swing` é calculado e nunca desenhado; remotos só balançam ao andar | P1 | pendente |
-| S-35 | Rachaduras | 10 estágios proporcionais ao progresso | W:Breaking#Basics of breaking (contagem de 10: sem fonte no texto) | `server.ts:tickDig` envia 0..9; `renderer.ts:setCrack` gera a textura; só uma rachadura visível por vez | — | equivalente |
-| S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `renderer.ts:selectBox` é sempre cubo 1,002 | P1 | pendente |
-| S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | Preto, opacidade 0,7, linha de 1 px | P2 | pendente |
+| S-32 | Mão em 1ª pessoa | Mão sempre visível à direita | W:Heads-up display#Hand | `hand.ts`: braço com a aparência do jogador, em cena própria com FOV 70. Some com F1, morto e no Espectador | P1 | equivalente |
+| S-33 | Item na mão | O item selecionado substitui a mão; animação de troca | W:Heads-up display#Hand | `hand.ts` e `item-model.ts`: blocos em 3D, demais itens com 1/16 de espessura, troca pela altura da mão. `S2C.HELD_ITEM` mostra o item dos outros. Mão secundária não é desenhada | P1 | equivalente |
+| S-34 | Balanço do braço | Balança ao bater, minerar, colocar e usar; duração: sem fonte | W:Breaking#Basics of breaking | `body-motion.ts:ArmSwing`, 6 ticks; `C2S.SWING` e o contador `anim` levam o golpe aos outros | P1 | equivalente |
+| S-35 | Rachaduras | 10 estágios proporcionais ao progresso | W:Breaking#Basics of breaking (contagem de 10: sem fonte no texto) | `target-overlay.ts`: 10 estágios cumulativos, na forma do bloco, em vários blocos ao mesmo tempo | — | equivalente |
+| S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `block-look.ts:targetBoxes` serve à mira, ao contorno e à rachadura. Cama, cerca e escada de mão continuam com a forma que o jogo desenha | P1 | equivalente |
+| S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | `target-overlay.ts`: preto a 40%, 2,5 px em 1920 de largura (sem fonte) | P2 | equivalente |
 | S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; mineração, colocação e uso de item medem dos olhos à caixa, inclusive em lajes. `useBlock` mantém a validação anterior | P1 | parcial |
-| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). Falta integrar a mira do cliente | P1 | parcial |
-| S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `rayAABB` e `entityAABB` compartilhadas com projéteis; falta ligar `main.ts` | P1 | parcial |
+| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). A mira do cliente usa o mesmo valor por `player.reach` | P1 | parcial |
+| S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `interaction.ts:entityInSight` usa `rayAABB` com a caixa desenhada da Espécie | P1 | equivalente |
 
 ### Partículas e sons
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-41 | Partículas de quebra | Pedaços com a textura do bloco | W:Particles (Block or item particles) | `renderer.ts:spawnParticles` cria cor aleatória por hash (servidor manda id, cliente manda tile: cores diferentes); duplicadas (8 do servidor + 12 do cliente) | P1 | pendente |
-| S-42 | Partículas ao minerar | Saem da face batida | W:Particles (Block or item particles); ritmo: sem fonte | `handleInteraction`: 30% por quadro, no centro do bloco (ficam escondidas dentro dele) | P2 | pendente |
-| S-43 | Partículas de corrida | Nos pés, só ao correr, com textura do bloco | W:Sprinting#Usage | Aparecem também andando (50% por passo) | P2 | pendente |
-| S-44 | Partículas de crítico | Emissor próprio no alvo | W:Particles (critical_hit_emitter) | Não existe | P1 | pendente |
-| S-45 | Partículas de varredura | Rajada `sweep_attack` | W:Particles (sweep_attack) | Não existe | P2 | pendente |
-| S-46 | Partículas ao comer | Pedaços do item | W:Particles (breaking_item_icon) | Não existe | P2 | pendente |
+| S-41 | Partículas de quebra | Pedaços com a textura do bloco | W:Particles (Block or item particles) | `particles.ts:breakBlock`: recortes de 4×4 px do tile, 64 por bloco inteiro, uma vez por quebra | P1 | equivalente |
+| S-42 | Partículas ao minerar | Saem da face batida | W:Particles (Block or item particles); ritmo: sem fonte | `particles.ts:chip`: um pedaço por tick, na face mirada | P2 | equivalente |
+| S-43 | Partículas de corrida | Nos pés, só ao correr, com textura do bloco | W:Sprinting#Usage | `particles.ts:sprint`: um pedaço por tick, só correndo no chão, também nos outros jogadores | P2 | equivalente |
+| S-44 | Partículas de crítico | Emissor próprio no alvo | W:Particles (critical_hit_emitter) | `particles.ts:critical` pronta; depende de o servidor enviar `S2C.EFFECT` 5 | P1 | parcial |
+| S-45 | Partículas de varredura | Rajada `sweep_attack` | W:Particles (sweep_attack) | `particles.ts:sweep` pronta; depende de o servidor enviar `S2C.EFFECT` 6 | P2 | parcial |
+| S-46 | Partículas ao comer | Pedaços do item | W:Particles (breaking_item_icon) | `particles.ts:crumbs`: 5 a cada 4 ticks e 16 no fim (sem fonte) | P2 | equivalente |
 | S-47 | Sons posicionados | Audíveis perto do jogador, em geral até 16 blocos | W:Sound#Gameplay | `audio/mixer.ts`: ouvinte na posição e orientação da câmera por quadro; atenuação linear entre 2 e 16 blocos. Teste estéreo no Nether | P0 | equivalente |
 | S-48 | Som de passo | Volume 0,15, tom 1,0; não toca para si ao agachar | W:Sound#Gameplay; template W:Template:Sound_table/Block/Stone/JE; W:Sneaking#Effects | Passo por distância horizontal (1,65 bloco, sem fonte), volume 0,15 e tom base 1; silencioso ao agachar | P2 | equivalente |
 | S-49 | Som de mineração | "Block breaking": volume 0,25, tom 0,5, repetido enquanto bate | W:Template:Sound_table/Block/Stone/JE; W:Breaking#Basics of breaking | `interaction.ts`: batida por material com volume 0,25 e tom base 0,5, intervalo de 200 ms (sem fonte) | P1 | equivalente |
@@ -86,7 +86,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-57 | Penalidade na água | ×5 com a cabeça submersa | W:Breaking#Mining efficiency | `mining` recebe submersão na altura dos olhos | P1 | equivalente |
 | S-58 | Penalidade no ar | ×5 sem pés no chão (25× flutuando) | W:Breaking#Mining efficiency | `mining` acumula as duas penalidades | P1 | equivalente |
 | S-59 | Atraso entre blocos | 6 ticks, salvo quebra instantânea | W:Breaking#Instant breaking | `tickDig` aguarda 6 ticks após quebra não instantânea | P1 | equivalente |
-| S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | Servidor bloqueia espadas e limita a uma quebra em 4 ticks (sem fonte, por analogia com S-75); cliente ainda envia por quadro | P0 | parcial |
+| S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | O clique quebra na hora; segurando, o intervalo é o de `mining().delay` mais 1 tick; espada só golpeia | P0 | equivalente |
 | S-61 | Progresso reinicia | Ao soltar ou mudar de bloco | W:Breaking#Basics of breaking | `handleInteraction`/`stopDig` | — | equivalente |
 | S-62 | Desgaste em bloco instantâneo | Não gasta durabilidade | W:Breaking#Best tools | `tickDig` gasta 1 em qualquer bloco | P2 | pendente |
 
@@ -101,17 +101,17 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | Não existe | P2 | pendente |
 | S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | Impulso de Blocária após a IA: 6 horizontal e 3 vertical em blocos/s, sem bônus de corrida | P2 | parcial |
 | S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Blocária também ao jogador | P1 | equivalente |
-| S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks em combate; efeito visual pendente | P1 | parcial |
-| S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `entities.ts:update` `hurtFlash` −0,05 por quadro (varia com o fps) | P2 | pendente |
+| S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks; o alvo fica vermelho, inclusive jogadores | P1 | equivalente |
+| S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `EntityView.hurt`: 10 ticks por tempo decorrido | P2 | equivalente |
 | S-72 | Desgaste da arma | Golpe que acerta gasta durabilidade | W:Durability (Weapons with durability take damage from attacks) | `attackEntity` gasta uma unidade em Sobrevivência quando o golpe causa dano | P1 | equivalente |
 
 ### Comer, usar e sobrevivência
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | Servidor conta 32 ticks desde `USE_ITEM`. Falta cliente emitir `USE_STOP` ao soltar, animar e aplicar lentidão | P1 | parcial |
+| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | Animação, migalhas e `USE_STOP` ao soltar, trocar de item, perder o foco ou abrir janela. Falta a lentidão no passo | P1 | parcial |
 | S-74 | Comer no criativo | Não gasta o item | sem fonte | `useItem` gasta em qualquer modo | P2 | pendente |
-| S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `USE_REPEAT_TICKS` disponível; falta repetição em `handleInteraction` | P1 | parcial |
+| S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `interaction.ts:useHeld` repete a cada 4 ticks com o mesmo item. Portas, alavancas, criaturas, captura e disparo pedem um clique por ação | P1 | equivalente |
 | S-76 | Regeneração | Fome ≥ 18: 1 PV a cada 80 ticks; fome 20 com saturação: 1 PV a cada 10 ticks, gastando saturação | W:Hunger#Natural regeneration; W:Hunger#Saturation boost | `tickSurvival`: 1 PV a cada 40 ticks, −0,6 saturação; a fome nunca cai por curar | P1 | pendente |
 | S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Só corrida: 0,1 de saturação por segundo | P1 | pendente |
 | S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV/40 ticks até morrer | P1 | pendente |

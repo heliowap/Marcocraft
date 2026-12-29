@@ -6,6 +6,7 @@ import { aurora, guide } from './aurora.js';
 import { B, BIOME, blockDef, capturedKind } from '@blocaria/shared';
 import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
+import { paintEffects } from './effect-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
 import { ClientWorld } from './world.js';
 import { Renderer } from './renderer.js';
@@ -20,6 +21,10 @@ import { sendSlotAction, type SlotAction } from './slot-actions.js';
 import { createMeshes } from './meshes.js';
 import { createMounts } from './mounts.js';
 import { createInteraction } from './interaction.js';
+import { createParticles, isPlant } from './particles.js';
+import { skinSeed } from './player-body.js';
+import { createSelfView } from './self-view.js';
+import { createTargetOverlay } from './target-overlay.js';
 import { UI } from './ui/index.js';
 import { createDebug } from './ui/debug.js';
 import { createMap } from './ui/map.js';
@@ -31,6 +36,7 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const atlas = buildAtlas();
 paintGear(atlas.ctx);
 paintCircuit(atlas.ctx);
+paintEffects(atlas.ctx);
 setAtlasCanvas(atlas.canvas);
 
 const world = new ClientWorld();
@@ -66,9 +72,16 @@ const mounts = createMounts({
   player, entities, renderer, helpRoot: ui.root,
   isTouch: () => touch.active, sendCommand: command => net.sendChat(command),
 });
+const overlay = createTargetOverlay(renderer.scene, renderer.atlasTex);
+const particles = createParticles({
+  scene: renderer.scene, atlas: renderer.atlasTex, getBlock: (x, y, z) => world.getBlock(x, y, z),
+  brightness: (x, y, z) => world.brightness(x, y, z, renderer.day),
+});
+const self = createSelfView({ player, items: ui, world, renderer, particles, settings: settings.values });
 const interaction = createInteraction({
-  player, items: ui, world, entities, renderer, net, input, controls, audio,
+  player, items: ui, world, entities, overlay, particles, net, input, controls, audio,
   mountId: () => mounts.id, announce: ui.hud.announce, attacked: ui.hud.attacked,
+  swing: () => { if (self.swing()) net.swing(); },
 });
 const debug = createDebug(ui.els.debug, world, player);
 const map = createMap(world);
@@ -100,14 +113,19 @@ function onSlotAction(action: SlotAction): void {
 }
 
 renderer.cloudMesh.visible = settings.values.clouds;
-settings.subscribe((key, { viewDist, clouds }) => {
+particles.enabled = settings.values.particles;
+settings.subscribe((key, { viewDist, clouds, particles: showParticles }) => {
   if (key === 'viewDist') {
     renderer.setFogDist(viewDist);
     net.setSettings(viewDist);
   } else if (key === 'clouds') renderer.cloudMesh.visible = clouds;
+  else if (key === 'particles') particles.enabled = showParticles;
 });
 
 // ---- eventos do servidor ---------------------------------------------------
+
+/** Golpes especiais em `S2C.EFFECT`; o id é o do alvo. */
+const CRITICAL_HIT = 5, SWEEP_HIT = 6;
 
 function serverEvents(): NetEvents {
   return {
@@ -123,6 +141,7 @@ function serverEvents(): NetEvents {
       player.health = init.health; player.hunger = init.hunger;
       player.saturation = init.saturation; player.xp = init.xp; player.level = init.level;
       timeTicks = init.time;
+      self.enter(destination[1]);
       refreshMode();
       playing = true;
       ui.screens.close();
@@ -141,8 +160,10 @@ function serverEvents(): NetEvents {
       for (const [x, y, z, id] of updates) {
         const old = world.getBlock(x, y, z);
         world.setBlock(x, y, z, id);
+        overlay.crack(x, y, z, id, -1);
         if (id === B.AIR && old !== B.AIR) {
-          renderer.spawnParticles(x + 0.5, y + 0.5, z + 0.5, 'block', 12, blockDef(old).tiles[0]);
+          // Os demais blocos soltam pedaços com o aviso de quebra do servidor.
+          if (isPlant(old)) particles.breakBlock(x, y, z, old);
         } else if ((old === B.SWITCH && id === B.SWITCH_ON) || (old === B.SWITCH_ON && id === B.SWITCH)) {
           audio.play('lever', x + .5, y + .5, z + .5);
         } else if ((old === B.LAMP && id === B.LAMP_ON) || (old === B.LAMP_ON && id === B.LAMP)) {
@@ -152,19 +173,16 @@ function serverEvents(): NetEvents {
     },
     onEntitySpawn(e) {
       if (e.id === player.id || entities.has(e.id)) return;
-      const view = new EntityView(e, e.name ? [...e.name].reduce((a, c) => a + c.charCodeAt(0) * 31, 7) : 0);
+      const view = new EntityView(e, skinSeed(e.name), renderer.atlasTex);
       entities.set(e.id, view);
       renderer.entityGroup.add(view.group);
     },
     onEntityDelta(deltas) {
       for (const d of deltas) {
-        const view = d.id === player.id ? undefined : entities.get(d.id);
-        if (!view) continue;
-        view.pushSnap(d.x, d.y, d.z, d.yaw);
-        view.lastHeadYaw = d.headYaw;
-        view.lastPitch = d.pitch;
+        if (d.id !== player.id) entities.get(d.id)?.pushSnap(d);
       }
     },
+    onHeldItem(id, itemId) { entities.get(id)?.hold(itemId); },
     onEntityRemove(id) {
       const view = entities.get(id);
       if (!view) return;
@@ -217,11 +235,10 @@ function serverEvents(): NetEvents {
       if (sleeping) ui.chat.add('<gray>Dormindo…</gray>');
     },
     onSound(name, x, y, z, vol) { audio.play(name, x, y, z, vol); },
-    onParticles(kind, x, y, z, count, arg) {
-      if (settings.values.particles) renderer.spawnParticles(x, y, z, kind, count, arg);
-    },
+    onParticles(kind, x, y, z, count, arg) { particles.emit(kind, x, y, z, count, arg); },
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
-    onDamage() {
+    onDamage(_amount, _cause, direction) {
+      self.tilt(direction);
       ui.hud.flashDamage();
     },
     onDeath(cause) {
@@ -249,10 +266,15 @@ function serverEvents(): NetEvents {
     },
     onKick(reason) { disconnect(reason, false); },
     onEffect(effect, entityId) {
+      const own = entityId === player.id;
       const view = entities.get(entityId);
-      if (!view) return;
-      if (effect === 0 || effect === 1) view.hurtFlash = 1;
-      if (effect === 2) renderer.spawnParticles(view.group.position.x, view.group.position.y + 1, view.group.position.z, 'heart', 5);
+      if (!view && !own) return;
+      const { x, y, z, width, height } = view ? view.volume : player.body;
+      const target = { x, y, z, width, height };
+      if (effect === 0 || effect === 1) view ? view.hurt() : self.flash();
+      else if (effect === 2) particles.emit('heart', x, y + 1, z, 5, 0);
+      else if (effect === CRITICAL_HIT) particles.critical(target);
+      else if (effect === SWEEP_HIT) particles.sweep(target, renderer.camera.position);
     },
     onFurnace(burn, cook, burnTotal) { ui.containers.setFurnace({ burn, cook, burnTotal }); },
     onXp(xp, level) {
@@ -301,7 +323,7 @@ function disconnect(message: string, retry: boolean): void {
 // ---- laço principal --------------------------------------------------------
 
 function screenshot(): void {
-  renderer.render();
+  renderer.render(self.hand);
   const link = document.createElement('a');
   link.download = `marcocraft-${Date.now()}.png`;
   link.href = canvas.toDataURL();
@@ -340,19 +362,6 @@ function handleKeys(): void {
   for (let i = 0; i < 9; i++) if (input.codeHit('Digit' + (i + 1))) selectSlot(i);
 }
 
-function moveCamera(): [x: number, y: number, z: number] {
-  const [x, y, z, yaw, pitch] = player.cameraPos();
-  if (!mounts.id) renderer.camera.position.set(x, y, z);
-  renderer.camera.rotation.y = yaw + (player.camMode === 2 ? Math.PI : 0);
-  renderer.camera.rotation.x = pitch;
-  const fov = settings.values.fov + player.fovKick;
-  if (renderer.camera.fov !== fov) {
-    renderer.camera.fov = fov;
-    renderer.camera.updateProjectionMatrix();
-  }
-  return [x, y, z];
-}
-
 function footsteps(submerged: boolean): void {
   const { x, y, z, vy, onGround, inWater } = player.body;
   const previous = lastFeet;
@@ -368,7 +377,6 @@ function footsteps(submerged: boolean): void {
   if (stepDistance >= 1.65) {
     stepDistance %= 1.65;
     audio.play(inWater ? 'swim' : 'step_' + under.soundType);
-    if (!inWater && settings.values.particles && Math.random() < 0.5) renderer.spawnParticles(x, y + 0.1, z, 'block', 1, under.tiles[0]);
   }
 }
 
@@ -400,9 +408,9 @@ function frame(t: number): void {
   interaction.update(dt);
   meshes.update();
 
-  for (const view of entities.values()) view.update(world, renderer.day);
+  for (const view of entities.values()) view.update(dt, world, renderer.day, particles);
   const showPlayers = input.enabled && input.keys.has('Tab');
-  const [cameraX, cameraY, cameraZ] = moveCamera();
+  self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
   touch.update(!!mounts.id, player.body.flying);
 
@@ -424,13 +432,14 @@ function frame(t: number): void {
 
   renderer.updateSky(timeTicks, renderer.camera.position, visibleWeather);
   timeTicks += dt * 20; // avanço local entre os envios do servidor
-  renderer.updateParticles(dt, cameraX, cameraZ, visibleWeather);
+  particles.update(dt, renderer.camera, visibleWeather);
+  overlay.update(renderer.camera.position);
   const camera = renderer.camera;
   audio.setListener(camera.position.x, camera.position.y, camera.position.z, camera.rotation.y, camera.rotation.x);
   audio.surroundings(world, entities.values(), renderer.day < .4, visibleWeather === 1 && !submerged);
   footsteps(submerged === 'water');
 
-  renderer.render();
+  renderer.render(self.hand);
   input.endFrame();
   const frameMs = performance.now() - frameT0;
   perf.frames++;
@@ -468,7 +477,7 @@ input.onUnlock = () => { if (!touch.active && controls.active) ui.screens.showPa
 
 // Sonda dos testes e das medições; não afeta a partida.
 Object.assign(window, { __blocaria: {
-  world, renderer, entities, settings: settings.values, perf, input, net, player, ui,
+  world, renderer, entities, particles, settings: settings.values, perf, input, net, player, ui,
   get meshIdle() { return meshes.idle; },
   get mountId() { return mounts.id; },
   get playing() { return playing; }, get fps() { return fps; },

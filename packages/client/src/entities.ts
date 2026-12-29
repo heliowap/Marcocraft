@@ -2,143 +2,14 @@
 // nametags, item drops, orbes de XP, interpolação de 100ms.
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MobDef, MOBS, MOB, itemDef } from '@blocaria/shared';
+import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, entityAABB, itemDef, type AABB } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
-import { tileCanvas } from './atlas.js';
 import { aurora } from './aurora.js';
-
-const tileTexCache = new Map<number, THREE.Texture>();
-function tileTexture(tile: number): THREE.Texture {
-  let t = tileTexCache.get(tile);
-  if (!t) {
-    t = new THREE.CanvasTexture(tileCanvas(tile));
-    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
-    t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
-    tileTexCache.set(tile, t);
-  }
-  return t;
-}
-
-export function tileMaterial(tile: number, tint?: [number, number, number]): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ map: tileTexture(tile) });
-  if (tint) m.color.setRGB(tint[0], tint[1], tint[2]);
-  return m;
-}
-
-type Voxel = { x: number; y: number; z: number; w: number; h: number; d: number; color: THREE.ColorRepresentation };
-const voxel = (x: number, y: number, z: number, w: number, h: number, d: number, color: THREE.ColorRepresentation): Voxel =>
-  ({ x, y, z, w, h, d, color });
-
-const faceLight = [0.85, 0.73, 1, 0.54, 0.7, 0.92];
-const midnight = '#142337';
-const ivory = '#fff2cd';
-
-// Uma malha por pivô animado, com tons por face para destacar os volumes.
-function voxelPart(parent: THREE.Group, x: number, y: number, z: number, ...boxes: Voxel[]): THREE.Mesh {
-  const geometries = boxes.map(box => {
-    const geometry = new THREE.BoxGeometry(box.w, box.h, box.d);
-    geometry.translate(box.x, box.y, box.z);
-    const color = new THREE.Color(box.color);
-    const colors = new Float32Array(geometry.attributes.position.count * 3);
-    for (let i = 0; i < colors.length / 3; i++) {
-      const shade = faceLight[Math.floor(i / 4)];
-      colors[i * 3] = color.r * shade;
-      colors[i * 3 + 1] = color.g * shade;
-      colors[i * 3 + 2] = color.b * shade;
-    }
-    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    return geometry;
-  });
-  const geometry = mergeGeometries(geometries);
-  geometries.forEach(part => part.dispose());
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true }));
-  mesh.position.set(x, y, z);
-  parent.add(mesh);
-  return mesh;
-}
-
-function makeAuroraPlayer(skinC: [number, number, number], seed: number) {
-  const group = new THREE.Group();
-  const skin = new THREE.Color().setRGB(...skinC);
-  const jackets = ['#126875', '#8f4a64', '#3d567e', '#3e745b'];
-  const jacket = jackets[Math.abs(seed % jackets.length)];
-  const gold = '#efba62';
-  const leather = '#47415b';
-  const lens = '#6ed3d1';
-  voxelPart(group, 0, 1.14, 0,
-    voxel(0, 0, 0, 0.5, 0.68, 0.28, jacket),
-    voxel(0, 0.23, -0.03, 0.41, 0.13, 0.28, ivory),
-    voxel(0, -0.23, -0.14, 0.51, 0.075, 0.035, leather),
-    voxel(0, -0.23, -0.17, 0.11, 0.085, 0.035, gold),
-    voxel(0.13, 0.01, -0.16, 0.095, 0.095, 0.035, gold),
-    voxel(0, 0.02, 0.19, 0.39, 0.49, 0.23, leather),
-    voxel(0, 0.18, 0.32, 0.4, 0.12, 0.08, gold),
-    voxel(0, -0.08, 0.31, 0.29, 0.13, 0.05, jacket));
-  const head = voxelPart(group, 0, 1.72, 0,
-    voxel(0, 0, 0, 0.44, 0.43, 0.41, skin),
-    voxel(0, 0.2, 0.02, 0.48, 0.11, 0.48, jacket),
-    voxel(0, 0.16, -0.22, 0.5, 0.05, 0.19, leather),
-    voxel(0, 0.06, -0.18, 0.46, 0.13, 0.09, midnight),
-    voxel(-0.11, 0.065, -0.23, 0.17, 0.08, 0.04, lens),
-    voxel(0.11, 0.065, -0.23, 0.17, 0.08, 0.04, lens),
-    voxel(-0.148, 0.085, -0.253, 0.055, 0.027, 0.008, '#d5fff1'));
-  const arm = (side: number) => voxelPart(group, side * 0.36, 1.44, 0,
-    voxel(0, -0.24, 0, 0.2, 0.57, 0.21, jacket),
-    voxel(0, -0.47, 0, 0.205, 0.075, 0.215, ivory),
-    voxel(0, -0.58, 0, 0.17, 0.17, 0.18, skin));
-  const leg = (side: number) => voxelPart(group, side * 0.13, 0.78, 0,
-    voxel(0, -0.28, 0, 0.21, 0.62, 0.22, midnight),
-    voxel(0, -0.5, -0.115, 0.15, 0.11, 0.035, jacket),
-    voxel(0, -0.65, -0.04, 0.225, 0.2, 0.31, leather),
-    voxel(0, -0.74, -0.045, 0.23, 0.07, 0.32, gold));
-  const armL = arm(-1), armR = arm(1), legL = leg(-1), legR = leg(1);
-  const heldAnchor = new THREE.Group();
-  heldAnchor.position.set(0, -0.55, -0.15);
-  armR.add(heldAnchor);
-  return { group, head, armL, armR, legL, legR, heldAnchor };
-}
-
-/** modelo humanóide (jogadores) */
-export function makePlayerModel(skinSeed: number): { group: THREE.Group; head: THREE.Mesh; armL: THREE.Mesh; armR: THREE.Mesh; legL: THREE.Mesh; legR: THREE.Mesh; heldAnchor: THREE.Group } {
-  const rnd = (() => { let s = skinSeed || 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
-  const skinC = [0.55 + rnd() * 0.35, 0.45 + rnd() * 0.3, 0.35 + rnd() * 0.25] as [number, number, number];
-  if (aurora) return makeAuroraPlayer(skinC, skinSeed);
-  const shirtC = [rnd(), rnd(), rnd()].map(v => 0.3 + v * 0.6) as [number, number, number];
-  const pantsC = [rnd() * 0.4, rnd() * 0.4, 0.4 + rnd() * 0.4] as [number, number, number];
-  const g = new THREE.Group();
-
-  const mk = (w: number, h: number, d: number, x: number, y: number, z: number, tile: number, tint: [number, number, number]) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), tileMaterial(tile, tint));
-    m.position.set(x, y, z); g.add(m); return m;
-  };
-  // tronco
-  mk(0.5, 0.72, 0.26, 0, 1.14, 0, 227, shirtC);
-  const head = mk(0.48, 0.48, 0.48, 0, 1.72, 0, 228, skinC);
-  // braços (pivô no ombro): geometria deslocada
-  const mkArm = (side: number) => {
-    const geo = new THREE.BoxGeometry(0.2, 0.72, 0.2);
-    geo.translate(0, -0.3, 0);
-    const m = new THREE.Mesh(geo, tileMaterial(227, shirtC));
-    m.position.set(side * 0.36, 1.44, 0);
-    g.add(m); return m;
-  };
-  const armL = mkArm(-1), armR = mkArm(1);
-  const mkLeg = (side: number) => {
-    const geo = new THREE.BoxGeometry(0.22, 0.78, 0.24);
-    geo.translate(0, -0.36, 0);
-    const m = new THREE.Mesh(geo, tileMaterial(229, pantsC));
-    m.position.set(side * 0.13, 0.78, 0);
-    g.add(m); return m;
-  };
-  const legL = mkLeg(-1), legR = mkLeg(1);
-  // item na mão direita
-  const heldAnchor = new THREE.Group();
-  heldAnchor.position.set(0, -0.55, -0.15);
-  armR.add(heldAnchor);
-  return { group: g, head, armL, armR, legL, legR, heldAnchor };
-}
+import { Gait, crumbsDue } from './body-motion.js';
+import type { Particles } from './particles.js';
+import { PlayerBody } from './player-body.js';
+import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart, type Voxel } from './voxels.js';
 
 type MobModel = { wings?: THREE.Mesh[]; group: THREE.Group; head?: THREE.Mesh; legs: THREE.Mesh[]; tail?: THREE.Mesh };
 type AuroraCreature = {
@@ -404,67 +275,100 @@ function makeNameTag(name: string): THREE.Sprite {
   return s;
 }
 
+const HURT_TICKS = 10;
+/** Bits de `flags` dos jogadores. */
+const SPRINTING = 1, SNEAKING = 2, EATING = 8;
+
 export class EntityView {
   group = new THREE.Group();
   snapA = { x: 0, y: 0, z: 0, yaw: 0, t: 0 };
   snapB = { x: 0, y: 0, z: 0, yaw: 0, t: 0 };
-  walkPhase = 0;
   kind: number;
-  model: { wings?: THREE.Mesh[]; head?: THREE.Mesh; legs: THREE.Mesh[]; tail?: THREE.Mesh; armL?: THREE.Mesh; armR?: THREE.Mesh; heldAnchor?: THREE.Group };
   nameTag?: THREE.Sprite;
+  /** Ticks de vermelho que faltam. */
   hurtFlash = 0;
   deathT = -1;
-  itemId = 0;
-  lightCol = new THREE.Color(1, 1, 1);
+  lastHeadYaw?: number;
+  lastPitch?: number;
+  /** Só em jogadores. */
+  readonly player?: PlayerBody;
+  private readonly model?: MobModel;
+  private readonly gait = new Gait();
+  private readonly lit = new LitMaterials();
+  private flags = 0;
+  private swings?: number;
+  private itemId = 0;
+  private eaten = 0;
+  private clock = 0;
+  private lastX = NaN;
+  private lastZ = NaN;
 
-  constructor(public snap: EntitySnap, skinSeed = 0) {
+  constructor(public snap: EntitySnap, skinSeed: number, atlas: THREE.Texture) {
     this.kind = snap.kind;
     if (snap.kind === MOB.PLAYER) {
-      const m = makePlayerModel(skinSeed);
-      this.model = { head: m.head, armL: m.armL, armR: m.armR, legs: [m.legL, m.legR], heldAnchor: m.heldAnchor };
-      this.group.add(m.group);
+      this.player = new PlayerBody(skinSeed, atlas);
+      this.hold(snap.itemId);
       this.nameTag = makeNameTag(snap.name);
       this.nameTag.position.y = 2.35;
-      this.group.add(this.nameTag);
+      this.group.add(this.player.group, this.nameTag);
     } else if (snap.kind === MOB.ITEM_DROP) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), tileMaterial(itemDef(snap.itemId)?.tile ?? 0));
-      this.model = { legs: [] };
-      this.group.add(m);
+      this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), tileMaterial(itemDef(snap.itemId)?.tile ?? 0)));
     } else if (snap.kind === MOB.XP_ORB) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshBasicMaterial({ color: 0x7bff6a }));
-      this.model = { legs: [] };
-      this.group.add(m);
+      this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshBasicMaterial({ color: 0x7bff6a })));
     } else if (snap.kind === MOB.ARROW) {
-      const geo = new THREE.BoxGeometry(0.05, 0.05, 0.7);
-      const m = new THREE.Mesh(geo, tileMaterial(172));
-      this.model = { legs: [] };
-      this.group.add(m);
+      this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.7), tileMaterial(172)));
     } else {
       const def = MOBS[snap.kind];
       if (def) {
-        const m = makeMobModel(def);
-        this.model = m;
-        this.group.add(m.group);
+        this.model = makeMobModel(def);
+        this.group.add(this.model.group);
         if (snap.name) {
           this.nameTag = makeNameTag(snap.name);
           this.nameTag.position.y = def.height + 0.5;
           this.group.add(this.nameTag);
         }
-      } else this.model = { legs: [] };
+      }
     }
+    if (!this.player) this.lit.add(this.group);
     this.group.position.set(snap.x, snap.y, snap.z);
     this.snapA = { x: snap.x, y: snap.y, z: snap.z, yaw: snap.yaw, t: performance.now() };
     this.snapB = { ...this.snapA };
   }
 
-  pushSnap(x: number, y: number, z: number, yaw: number): void {
-    this.snapA = this.snapB;
-    this.snapB = { x, y, z, yaw, t: performance.now() };
-    const moved = Math.hypot(x - this.snapA.x, z - this.snapA.z);
-    this.walkPhase += moved * 2.5;
+  /** Pés e tamanho da Espécie ou do jogador, na posição desenhada. */
+  get volume(): { x: number; y: number; z: number; width: number; height: number } {
+    const { x, y, z } = this.group.position;
+    const def = MOBS[this.kind];
+    return this.player
+      ? { x, y, z, width: PLAYER_WIDTH, height: this.flags & SNEAKING ? PLAYER_SNEAK_HEIGHT : PLAYER_HEIGHT }
+      : { x, y, z, width: def?.width ?? 0.25, height: def?.height ?? 0.25 };
   }
 
-  update(world: ClientWorld, day: number): void {
+  /** Caixa para a mira. */
+  get box(): AABB { return entityAABB(this.volume); }
+
+  /** Item na mão de um jogador; 0 = vazia. */
+  hold(itemId: number): void {
+    this.itemId = itemId;
+    this.player?.hold(itemId);
+  }
+
+  /** Um golpe acertou: vermelho por 10 ticks (minecraft.wiki, Damage#Immunity). */
+  hurt(): void { this.hurtFlash = HURT_TICKS; }
+
+  /** Estado do servidor. `anim` de jogadores conta os golpes do braço. */
+  pushSnap({ x, y, z, yaw, pitch, headYaw, flags, anim }: Pick<EntitySnap, 'x' | 'y' | 'z' | 'yaw' | 'pitch' | 'headYaw' | 'flags' | 'anim'>): void {
+    this.snapA = this.snapB;
+    this.snapB = { x, y, z, yaw, t: performance.now() };
+    this.lastHeadYaw = headYaw;
+    this.lastPitch = pitch;
+    this.flags = flags;
+    if (this.player && this.swings !== undefined && this.swings !== anim) this.player.arm.start();
+    this.swings = anim;
+  }
+
+  /** Uma vez por quadro. `dt` em segundos. */
+  update(dt: number, world: ClientWorld, day: number, particles: Particles): void {
     const now = performance.now() - 100; // atraso de interpolação
     const a = this.snapA, b = this.snapB;
     const span = Math.max(1, b.t - a.t);
@@ -476,62 +380,62 @@ export class EntityView {
     while (dy > Math.PI) dy -= Math.PI * 2;
     while (dy < -Math.PI) dy += Math.PI * 2;
     const yaw = a.yaw + dy * t;
-    this.group.position.set(x, y, z);
-    this.group.rotation.y = yaw + Math.PI; // modelos olham -Z; yaw 0 = -Z
+    const { position } = this.group;
+    const moved = Number.isNaN(this.lastX) ? 0 : Math.hypot(x - this.lastX, z - this.lastZ);
+    this.lastX = x; this.lastZ = z;
+    position.set(x, y, z);
+    this.hurtFlash = Math.max(0, this.hurtFlash - dt * TICK_RATE);
 
+    if (this.player) {
+      // O corpo gira dentro do grupo, para a etiqueta e a caixa ficarem retas.
+      this.player.update(dt, {
+        x, y, z, yaw, pitch: this.lastPitch ?? 0, sneaking: !!(this.flags & SNEAKING), riding: false,
+        light: world.brightness(x, y + 1, z, day), hurt: this.hurtFlash > 0,
+      });
+      this.player.group.position.sub(position);
+      this.shed(dt, moved, yaw, world, particles);
+      return;
+    }
+
+    this.group.rotation.y = yaw + Math.PI; // modelos olham -Z; o yaw das criaturas aponta para +Z
     const m = this.model;
-    if (m.wings) {
-      this.group.rotation.y = yaw;
-      const flap = Math.sin(now * .005 + this.snap.id) * .36;
-      m.wings[0].rotation.z = -flap;
-      m.wings[1].rotation.z = flap;
+    if (m) {
+      this.gait.advance(dt, moved);
+      if (m.wings) {
+        this.group.rotation.y = yaw;
+        const flap = Math.sin(now * .005 + this.snap.id) * .36;
+        m.wings[0].rotation.z = -flap;
+        m.wings[1].rotation.z = flap;
+      }
+      if (m.legs.length >= 2) m.legs.forEach((leg, i) => { leg.rotation.x = this.gait.leg * (i % 2 === 0 ? 1 : -1); });
+      if (m.head && this.lastHeadYaw !== undefined) {
+        m.head.rotation.y = THREE.MathUtils.clamp(this.lastHeadYaw - yaw, -1.1, 1.1) * -1;
+        m.head.rotation.x = this.lastPitch ?? 0;
+      }
+      if (m.tail) m.tail.rotation.y = Math.sin(performance.now() / 300) * 0.5;
     }
-    const swing = Math.sin(this.walkPhase) * 0.6;
-    if (m.legs.length >= 2) {
-      m.legs.forEach((l, i) => l.rotation.x = swing * (i % 2 === 0 ? 1 : -1));
-    }
-    if (m.armL && m.armR) {
-      m.armL.rotation.x = swing; m.armR.rotation.x = -swing;
-    }
-    if (m.head && this.lastHeadYaw !== undefined) {
-      m.head.rotation.y = THREE.MathUtils.clamp(this.lastHeadYaw - yaw, -1.1, 1.1) * -1;
-      m.head.rotation.x = this.lastPitch ?? 0;
-    }
-    if (m.tail) m.tail.rotation.y = Math.sin(performance.now() / 300) * 0.5;
     if (this.kind === MOB.ITEM_DROP) {
       this.group.rotation.y = now / 500;
-      this.group.position.y = y + Math.sin(now / 400) * 0.1 + 0.2;
+      position.y = y + Math.sin(now / 400) * 0.1 + 0.2;
     }
-    // flash de dano / morte
-    if (this.hurtFlash > 0) this.hurtFlash -= 0.05;
-    const def = MOBS[this.kind];
-    if (this.deathT >= 0) {
-      this.deathT += 0.05;
-      this.group.rotation.z = Math.min(Math.PI / 2, this.deathT * 3);
-      if (this.deathT > 1) this.group.position.y -= 0.02;
-    }
-    // iluminação: amostra de luz na posição
-    const sky = world.skyAt(Math.floor(x), Math.floor(y + (def?.height ?? 1) / 2), Math.floor(z));
-    const blk = world.blkAt(Math.floor(x), Math.floor(y + 1), Math.floor(z));
-    const br = Math.min(1.2, 0.08 + (sky / 15) * day + (blk / 15) * 0.9);
-    const flash = this.hurtFlash > 0 ? this.hurtFlash : 0;
-    this.lightCol.setRGB(br + flash * 0.8, br * (1 - flash * 0.7), br * (1 - flash * 0.7));
-    this.group.traverse((o: THREE.Object3D) => {
-      const mesh = o as THREE.Mesh;
-      if (mesh.isMesh && (mesh.material as THREE.MeshBasicMaterial).color) {
-        const mat = mesh.material as THREE.MeshBasicMaterial;
-        if (!mesh.userData.base) mesh.userData.base = mat.color.clone();
-        (mat.color as THREE.Color).copy(mesh.userData.base as THREE.Color).multiply(this.lightCol);
-      }
-    });
+    const middle = y + (MOBS[this.kind]?.height ?? 1) / 2;
+    this.lit.set(world.brightness(x, middle, z, day), this.hurtFlash > 0);
   }
 
-  lastHeadYaw?: number;
-  lastPitch?: number;
-  dispose(): void {
-    this.group.traverse((o: THREE.Object3D) => {
-      const mesh = o as THREE.Mesh;
-      if (mesh.isMesh) { mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose(); }
-    });
+  /** Migalhas de quem come e poeira de quem corre. */
+  private shed(dt: number, moved: number, yaw: number, world: ClientWorld, particles: Particles): void {
+    const { x, y, z } = this.group.position;
+    const before = this.eaten;
+    this.eaten = this.flags & EATING ? before + dt * TICK_RATE : 0;
+    const crumbs = this.eaten && crumbsDue(before, this.eaten);
+    if (crumbs) particles.crumbs({ x, y: y + PLAYER_EYE, z }, yaw, this.lastPitch ?? 0, this.itemId, crumbs);
+
+    const ticks = Math.floor(this.clock + dt * TICK_RATE);
+    this.clock += dt * TICK_RATE - ticks;
+    if (!(this.flags & SPRINTING) || moved < dt) return;
+    const under = world.getBlock(Math.floor(x), Math.floor(y - 0.1), Math.floor(z));
+    for (let i = 0; i < ticks; i++) particles.sprint({ x, y, z, width: PLAYER_WIDTH, height: PLAYER_HEIGHT }, under);
   }
+
+  dispose(): void { disposeModel(this.group); }
 }
