@@ -136,7 +136,7 @@ test('E fecha a Janela com o foco no botão do livro de receitas', async ({ page
   const book = page.getByRole('button', { name: 'Livro de receitas', exact: true });
   await book.click();
   await expect(page.locator('.book')).toBeVisible();
-  await book.focus(); // abrir o livro refaz a Janela
+  await expect(book).toBeFocused();
   await press(page, 'e');
   await expect(page.locator('.invpanel')).toBeHidden();
 });
