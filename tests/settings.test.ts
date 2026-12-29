@@ -13,7 +13,7 @@ function storage(initial?: string) {
 
 test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s cai nos padrões', content => {
   expect(createSettings(storage(content)).values).toEqual({
-    viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true, lang: 'pt', invertY: false, guiScale: 0,
+    viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true, lang: 'pt', invertY: false, guiScale: 0, touchScheme: 'toque',
   });
 });
 

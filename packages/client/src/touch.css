@@ -139,3 +139,12 @@
   #ui:not(.chat-open) #chatlog { top: 150px; max-height: 48px; }
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: 184px; }
 }
+
+/* Anel de mineração no dedo (M-07). Tamanho: sem fonte. */
+#touch-ring { position: fixed; width: 92px; height: 92px; transform: translate(-50%, -50%); fill: none; stroke-width: 8; }
+#touch-ring[hidden] { display: none; }
+#touch-ring polygon { stroke: #0000004d; }
+#touch-ring .fill { stroke: #ffffffe6; }
+/* No Bedrock a mira só aparece no toque com arma de longo alcance (M-08). */
+body.touch-tap:not(.touch-ranged) #ui #crosshair { display: none !important; }
+#touch-controls button[hidden] { display: none; }

@@ -14,11 +14,13 @@ export interface Settings {
   invertY: boolean;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
+  /** Toque: `toque` age no ponto tocado; `mira` usa a mira central e os botões Atacar e Usar. */
+  touchScheme: 'toque' | 'mira';
 }
 
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true,
-  lang: 'pt', invertY: false, guiScale: 0,
+  lang: 'pt', invertY: false, guiScale: 0, touchScheme: 'toque',
 };
 
 /** Limites aceitos para as preferências numéricas. Use-os também nos controles deslizantes. */
@@ -28,6 +30,9 @@ export const SETTING_LIMITS = {
   sens: { min: 0.1, max: 3, step: 0.1 },
   guiScale: { min: 0, max: 16, step: 1 },
 } as const;
+
+/** Valores aceitos para as preferências de escolha. */
+const CHOICES = { lang: ['pt', 'en'], touchScheme: ['toque', 'mira'] } as const;
 
 const STORAGE_KEY = 'blocaria.settings';
 
@@ -45,7 +50,8 @@ export interface SettingsStore {
 
 /** O valor aceito para a chave, ou undefined quando o tipo não serve. */
 function accept(key: Key, value: unknown): Settings[Key] | undefined {
-  if (key === 'lang') return value === 'pt' || value === 'en' ? value : undefined;
+  const options = CHOICES[key as keyof typeof CHOICES];
+  if (options) return (options as readonly unknown[]).includes(value) ? value as Settings[Key] : undefined;
   if (typeof DEFAULTS[key] === 'boolean') return typeof value === 'boolean' ? value : undefined;
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
   const { min, max } = SETTING_LIMITS[key as keyof typeof SETTING_LIMITS];

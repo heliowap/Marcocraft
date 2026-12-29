@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openMenu } from './helpers.js';
+import { openMenu, tapCenter } from './helpers.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
@@ -54,15 +54,19 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     const g = (window as any).__blocaria;
     return [...g.entities.values()].some(v => v.kind === 1 && v.group.position.distanceTo(g.player.body) < 5);
   });
-  await button('Use').tap();
+  // Toque longo na criatura interage; o curto atacaria.
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:422,y:195}]});
   await expect.poll(held).toBe(1601);
+  await session.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+  await session.detach();
   await page.screenshot({path:test.info().outputPath('captura.png')});
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:395,y:115}]});
   await cdp.send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{x:395,y:322}]});
   await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(() => (window as any).__blocaria.player.lastHit?.ny === 1);
-  await button('Use').tap();
+  await tapCenter(page);
   await expect.poll(held).toBe(1600);
   await page.setViewportSize({width:320,height:640});
   await chat('/summon charizard');

@@ -54,3 +54,20 @@ export async function resetTerrainPosition(page: Page): Promise<void> {
     return Math.hypot(x - 0.5, y - 66, z + 17.5) < 0.05;
   });
 }
+
+/** `/give` enche a mochila primeiro: leva a pilha do slot `from` dela para o slot `to` da barra rápida. */
+export async function toHotbar(page: Page, from: number, to: number): Promise<void> {
+  const item = await page.evaluate(([from, to]) => {
+    const { net, ui } = (window as any).__blocaria;
+    net.invClick(0, from, 0);
+    net.invClick(1, to, 0);
+    return ui.inv[from].id;
+  }, [from, to]);
+  await page.waitForFunction(([item, to]) => (window as any).__blocaria.ui.inv[27 + to].id === item, [item, to]);
+}
+
+/** Toque curto no meio da tela: usa ou coloca onde o olhar aponta. */
+export async function tapCenter(page: Page): Promise<void> {
+  const { width, height } = page.viewportSize()!;
+  await page.touchscreen.tap(width / 2, height / 2);
+}

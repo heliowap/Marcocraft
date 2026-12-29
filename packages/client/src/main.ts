@@ -3,7 +3,7 @@
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
-import { B, BIOME, blockDef, capturedKind } from '@blocaria/shared';
+import { B, BIOME, blockDef, capturedKind, itemDef } from '@blocaria/shared';
 import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
@@ -44,6 +44,7 @@ const settings = createSettings(localStorage, {
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
 const scale = installGuiScale(settings, () => touch.active);
+touch.useSettings(settings);
 const audio = new Audio();
 const entities = new Map<number, EntityView>();
 const net = new NetClient(serverEvents());
@@ -389,7 +390,11 @@ function frame(t: number): void {
   const showPlayers = input.enabled && input.keys.has('Tab');
   const [cameraX, cameraY, cameraZ] = moveCamera();
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
-  touch.update(!!mounts.id, player.body.flying);
+  const inHand = ui.inv[27 + player.hotbarSlot];
+  touch.update({
+    mounted: !!mounts.id, flying: player.body.flying, dig: player.digProgress,
+    ranged: !!inHand && !!itemDef(inHand.id)?.ranged,
+  });
 
   const submerged = player.submerged();
   ui.hud.update({

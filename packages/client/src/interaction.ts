@@ -1,5 +1,6 @@
 // O que o jogador faz com o que está na mira: minerar, atacar, usar, colocar e registrar.
 
+import * as THREE from 'three';
 import { B, ITEM, MOB, REACH_DISTANCE, blockDef, isEmpty, itemDef, type RayHit } from '@blocaria/shared';
 import type { Audio } from './audio.js';
 import { guide } from './aurora.js';
@@ -7,7 +8,7 @@ import type { EntityView } from './entities.js';
 import type { Input } from './input.js';
 import type { NetClient } from './net.js';
 import type { PlayControls } from './play-controls.js';
-import { GM, type ClientPlayer } from './player.js';
+import { GM, type ClientPlayer, type Ray } from './player.js';
 import type { Renderer } from './renderer.js';
 import type { PlayerItems } from './ui/items.js';
 import type { ClientWorld } from './world.js';
@@ -46,8 +47,9 @@ export function createInteraction({ player, items, world, entities, renderer, ne
   announce: (text: string) => void;
 }): Interaction {
   let crackUntil = 0;
-  /** `single`: começou por um toque na mira e continua sem botão pressionado. */
-  let dig: { x: number; y: number; z: number; id: number; single: boolean } | null = null;
+  let dig: { x: number; y: number; z: number; id: number } | null = null;
+  /** O que o dedo segurado faz, decidido quando começa. */
+  let holding: 'mine' | 'use' | 'entity' | null = null;
 
   const held = () => {
     const stack = items.inv[27 + player.hotbarSlot];
@@ -65,9 +67,17 @@ export function createInteraction({ player, items, world, entities, renderer, ne
   window.addEventListener('blur', stopDig);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopDig(); });
 
-  function entityInSight(limit: number): number | null {
-    const [dx, dy, dz] = player.lookDir();
-    const ex = player.body.x, ey = player.visualEyeY, ez = player.body.z;
+  /** Raio que passa pelo ponto tocado, calculado do estado do jogador e não do quadro já desenhado. */
+  function screenRay({ x, y }: { x: number; y: number }): Ray {
+    const [ex, ey, ez, yaw, pitch] = player.cameraPos();
+    const dir = new THREE.Vector3(x, y, .5).applyMatrix4(renderer.camera.projectionMatrixInverse).normalize()
+      .applyEuler(new THREE.Euler(pitch, yaw + (player.camMode === 2 ? Math.PI : 0), 0, 'YXZ'));
+    return { origin: [ex, ey, ez], dir: dir.toArray() };
+  }
+
+  function entityInSight(limit: number, ray?: Ray): number | null {
+    const [dx, dy, dz] = ray?.dir ?? player.lookDir();
+    const [ex, ey, ez] = ray?.origin ?? [player.body.x, player.visualEyeY, player.body.z];
     // Cilindro aproximado em volta de cada criatura.
     const radius = 0.7, height = 1.4;
     let best: number | null = null;
@@ -93,51 +103,75 @@ export function createInteraction({ player, items, world, entities, renderer, ne
     box.position.set(hit.x + (part.maxX + part.minX) / 2, hit.y + (part.maxY + part.minY) / 2, hit.z + (part.maxZ + part.minZ) / 2);
   }
 
-  function attackOrDig(hit: RayHit | null): void {
-    // Um toque inicia uma única ação. Segurar Atacar continua minerando.
-    const tap = input.aimTapped;
-    const pressed = tap || input.leftClicked;
-    const acting = pressed || input.leftDown || dig !== null;
-    const entity = controls.active && acting ? entityInSight(hit?.dist ?? REACH_DISTANCE) : null;
+  function attack(entity: number): void {
+    net.attack(entity);
+    player.swing = 1;
+    audio.play('swing');
+  }
+
+  function attackOrDig(hit: RayHit | null, ray: Ray | undefined): void {
+    const holdMine = input.aimHeld && holding === 'mine';
+    const pressed = input.leftClicked;
+    const mining = input.leftDown || holdMine;
+    const entity = controls.active && (mining || pressed || dig !== null)
+      ? entityInSight(hit?.dist ?? REACH_DISTANCE, ray) : null;
     const block = hit ? world.getBlock(hit.x, hit.y, hit.z) : 0;
-    if (dig && (!controls.active || !hit || entity !== null || input.rightClicked ||
-        player.gamemode !== GM.SOBREVIVENCIA || (!dig.single && !input.leftDown) ||
+    if (dig && (!controls.active || !hit || entity !== null || input.rightClicked || !mining ||
+        player.gamemode !== GM.SOBREVIVENCIA ||
         hit.x !== dig.x || hit.y !== dig.y || hit.z !== dig.z || block !== dig.id)) {
       stopDig();
     }
     if (!controls.active) return;
     if (entity !== null) {
-      if (!pressed) return;
-      net.attack(entity);
-      player.swing = 1;
-      audio.play('swing');
+      if (pressed) attack(entity);
       return;
     }
-    if (!hit || !block || !(pressed || input.leftDown || dig)) return;
+    if (!hit || !block || !(pressed || mining)) return;
     const { x, y, z } = hit;
     if (player.gamemode === GM.CRIATIVO) {
       net.breakBlock(x, y, z);
       player.swing = 1;
     } else if (player.gamemode === GM.SOBREVIVENCIA && blockDef(block).hardness >= 0) {
       if (!dig) {
-        dig = { x, y, z, id: block, single: tap };
+        dig = { x, y, z, id: block };
         net.digStart(x, y, z);
-      } else if (tap) dig.single = true;
+      }
       player.swing = 0.5 + Math.sin(performance.now() / 80) * 0.5;
       if (Math.random() < .3) renderer.spawnParticles(x + .5, y + .5, z + .5, 'block', 1, blockDef(block).tiles[0]);
     }
   }
 
-  function useOrPlace(aimed: RayHit | null): void {
+  /** Toque curto: ataca a criatura sob o dedo; sem criatura, usa ou coloca. */
+  function tap(hit: RayHit | null, ray: Ray | undefined): void {
+    const def = held() && itemDef(held()!.id);
+    const entity = def?.ranged ? null : entityInSight(hit?.dist ?? REACH_DISTANCE, ray);
+    if (entity !== null) attack(entity);
+    else useOrPlace(hit, ray, !!def?.food && !(hit && blockDef(world.getBlock(hit.x, hit.y, hit.z)).interact));
+  }
+
+  /** Toque longo: interage com a criatura, come ou dispara; no resto, minera. */
+  function hold(hit: RayHit | null, ray: Ray | undefined): void {
+    if (!input.aimHeld) { holding = null; return; }
+    if (holding || !controls.active) return;
+    const def = held() && itemDef(held()!.id);
+    const entity = entityInSight(hit?.dist ?? REACH_DISTANCE, ray);
+    holding = entity !== null ? 'entity' : def?.food || def?.ranged ? 'use' : 'mine';
+    if (entity !== null) net.interactEntity(entity);
+    else if (holding === 'use') useOrPlace(hit, ray);
+  }
+
+  /** `skip`: toque curto com comida não come; só segurando. */
+  function useOrPlace(aimed: RayHit | null, ray?: Ray, skip = false): void {
+    if (skip) return;
     const stack = held();
     const def = stack && itemDef(stack.id);
     const useInAir = () => net.useItem(
       Math.floor(player.body.x), Math.floor(player.body.y), Math.floor(player.body.z), NO_FACE);
     if (def?.ranged) { useInAir(); return; }
     // O balde vazio mira a fonte, mesmo quando o fundo está fora de alcance.
-    const hit = stack?.id === ITEM.BALDE ? player.rayHit(REACH_DISTANCE, true) : aimed;
+    const hit = stack?.id === ITEM.BALDE ? player.rayHit(REACH_DISTANCE, true, ray) : aimed;
     const sneaking = input.down('sneak');
-    const entity = entityInSight(hit?.dist ?? REACH_DISTANCE + 1);
+    const entity = entityInSight(hit?.dist ?? REACH_DISTANCE + 1, ray);
     if (entity && !sneaking) { net.interactEntity(entity); return; }
     if (!hit) {
       if (def?.food) useInAir();
@@ -160,19 +194,24 @@ export function createInteraction({ player, items, world, entities, renderer, ne
         renderer.setCrack(0, 0, 0, -1);
         crackUntil = 0;
       }
-      const hit = player.lastHit = player.rayHit();
-      outline(hit);
+      player.lastHit = player.rayHit();
+      // Toque: o raio sai do ponto do dedo, e sem dedo na cena não há contorno.
+      const ray = input.aim ? screenRay(input.aim) : undefined;
+      const hit = ray ? player.rayHit(REACH_DISTANCE, false, ray) : player.lastHit;
+      outline(input.pointAim && !input.aim ? null : hit);
 
       if (guide && controls.active && input.codeHit('KeyG')) {
         const id = entityInSight(hit?.dist ?? REACH_DISTANCE);
         announce(guide.record(id === null ? 0 : entities.get(id)!.kind));
       }
-      attackOrDig(hit);
+      if (controls.active && input.aimTapped) tap(hit, ray);
+      hold(hit, ray);
+      attackOrDig(hit, ray);
       if (controls.active && input.rightClicked) useOrPlace(hit);
 
       // Comer é decidido pelo servidor; aqui só fica o estado para a animação.
       const stack = held();
-      const eating = controls.active && input.rightDown && !!stack && !!itemDef(stack.id)?.food;
+      const eating = controls.active && (input.rightDown || (input.aimHeld && holding === 'use')) && !!stack && !!itemDef(stack.id)?.food;
       player.using = eating;
       player.useTicks = eating && player.useTicks + dt <= 0.3 ? player.useTicks + dt : 0;
 

@@ -25,7 +25,14 @@ export class Input {
   private doubleForward = false;
   mouseDX = 0; mouseDY = 0;
   leftDown = false; rightDown = false;
+  /** Toque: ponto da tela (-1 a 1, y para cima) de onde sai o raio; nulo usa a mira central. */
+  aim: { x: number; y: number } | null = null;
+  /** Toque curto em `aim` neste quadro. */
   aimTapped = false;
+  /** Dedo parado e segurado em `aim`. */
+  aimHeld = false;
+  /** Toque no esquema "tocar para interagir": sem dedo na cena não há alvo marcado. */
+  pointAim = false;
   leftClicked = false; rightClicked = false; middleClicked = false;
   wheelDelta = 0;
   pressed = new Set<string>();   // borda de subida neste frame
@@ -125,6 +132,7 @@ export class Input {
   /** chama no fim do frame */
   endFrame(): void {
     this.pressed.clear();
+    if (this.aimTapped && !this.aimHeld) this.aim = null;
     this.aimTapped = false;
     this.mouseDX = 0; this.mouseDY = 0;
     this.leftClicked = this.rightClicked = this.middleClicked = false;

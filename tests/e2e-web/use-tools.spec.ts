@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { join } from './helpers.js';
+import { join, tapCenter } from './helpers.js';
 import { B, ITEM } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -31,7 +31,6 @@ async function prepare(page: Page, items: number[]) {
   await page.getByRole('button', {name: 'Fechar inventário'}).tap();
   await page.locator('#hotbar [data-index="0"]').tap();
   await expect(page.locator('#hotbar .sel')).toHaveAttribute('data-item', String(items[0]));
-  return page.getByRole('button', {name:'Usar', exact:true});
 }
 
 async function aim(page: Page) {
@@ -50,26 +49,26 @@ async function aim(page: Page) {
 }
 
 test('usa enxada, troca para as sementes e planta por toque', async ({page}) => {
-  const use = await prepare(page, [ITEM.ENX_PED, ITEM.SEMENTES]);
+  await prepare(page, [ITEM.ENX_PED, ITEM.SEMENTES]);
   const target = await aim(page);
-  await use.tap();
+  await tapCenter(page);
   await page.waitForFunction(({x,y,z,ids}) => ids.includes((window as any).__blocaria.world.getBlock(x,y,z)),
     {...target, ids:[B.FARMLAND, B.FARMLAND_WET]});
   await page.locator('#hotbar [data-index="1"]').tap();
-  await use.tap();
+  await tapCenter(page);
   await page.waitForFunction(({x,y,z,id}) => (window as any).__blocaria.world.getBlock(x,y+1,z) === id, {...target,id:B.TRIGO_0});
   await expect(page.locator('#hotbar .sel')).not.toHaveAttribute('data-item', /.+/);
 });
 
 test('balde não despeja no ar e recolhe a água colocada por toque', async ({page}) => {
-  const use = await prepare(page, [ITEM.BALDE_AGUA]);
+  await prepare(page, [ITEM.BALDE_AGUA]);
   const selected = page.locator('#hotbar .sel');
   await page.evaluate(() => { (window as any).__blocaria.player.pitch = 1.5; });
-  await use.tap();
-  await page.waitForFunction(() => !(window as any).__blocaria.input.rightClicked);
+  await tapCenter(page);
+  await page.waitForFunction(() => !(window as any).__blocaria.input.aimTapped);
   await expect(selected).toHaveAttribute('data-item', String(ITEM.BALDE_AGUA));
   const target = await aim(page);
-  await use.tap();
+  await tapCenter(page);
   await expect(selected).toHaveAttribute('data-item', String(ITEM.BALDE));
   await page.evaluate(({x,y,z}) => {
     const {player} = (window as any).__blocaria;
@@ -77,7 +76,7 @@ test('balde não despeja no ar e recolhe a água colocada por toque', async ({pa
     player.yaw = Math.atan2(-dx, -dz);
     player.pitch = Math.atan2(y + 1.5 - player.eyeY, Math.hypot(dx, dz));
   }, target);
-  await use.tap();
+  await tapCenter(page);
   await expect(selected).toHaveAttribute('data-item', String(ITEM.BALDE_AGUA));
   await page.screenshot({path:test.info().outputPath('balde.png')});
 });

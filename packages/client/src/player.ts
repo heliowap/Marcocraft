@@ -23,6 +23,8 @@ const REST_SPEED = 0.05;
 /** Parte do desvio corrigida a cada estado do servidor (20 por segundo) com o jogador parado. */
 const REST_CORRECTION = 0.3;
 
+export interface Ray { origin: number[]; dir: number[] }
+
 export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number }
 
 export class ClientPlayer {
@@ -203,10 +205,13 @@ export class ClientPlayer {
     this.cameraHold = 0;
   }
 
-  rayHit(maxDist = REACH_DISTANCE, includeSources = false): RayHit | null {
-    const [dx, dy, dz] = this.lookDir();
+  /** Sem `ray`, segue o olhar. Com ele, o alcance continua contado a partir dos olhos. */
+  rayHit(maxDist = REACH_DISTANCE, includeSources = false, ray?: Ray): RayHit | null {
+    const eye = [this.visualX, this.visualEyeY, this.visualZ];
+    const { origin, dir } = ray ?? { origin: eye, dir: this.lookDir() };
     return raycast(
-      this.visualX, this.visualEyeY, this.visualZ, dx, dy, dz, maxDist,
+      origin[0], origin[1], origin[2], dir[0], dir[1], dir[2],
+      maxDist + Math.hypot(origin[0] - eye[0], origin[1] - eye[1], origin[2] - eye[2]),
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
         const def = blockDef(id);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { join } from './helpers.js';
+import { join, tapCenter } from './helpers.js';
 import { B, ITEM } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 768, height: 1024 } });
@@ -7,8 +7,7 @@ test.use({ hasTouch: true, isMobile: true, viewport: { width: 768, height: 1024 
 test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', async ({ page }) => {
   page.setDefaultTimeout(8000);
   await join(page, { viewDistance: 3, touch: true });
-  const use = page.getByRole('button', { name: 'Usar', exact: true });
-  await expect(use).toBeVisible();
+  await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(() => {
     const { net } = (window as any).__blocaria;
     net.sendChat('/gamemode sobrevivencia');
@@ -45,7 +44,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
       }
       throw Error('Nenhum espaço livre para construir');
     });
-    await use.tap();
+    await tapCenter(page);
     await page.waitForFunction(({x, y, z, id}) => (window as any).__blocaria.world.getBlock(x, y, z) === id, { ...target, id });
     await expect(page.locator('#hotbar .sel')).not.toHaveAttribute('data-item', /.+/);
     return target;
@@ -54,7 +53,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   await page.getByRole('button', {name:'Mochila'}).tap();
   await craft(B.WORKBENCH, '[data-region="5"]');
   await place(B.WORKBENCH);
-  await use.tap();
+  await tapCenter(page);
   await page.getByText('Acabamentos de blocos').tap();
   await page.getByLabel('Buscar itens').fill('parquete trau');
   const finish = page.locator('.creative-items .slot').first();
@@ -70,7 +69,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
     player.yaw = Math.atan2(player.body.x - x - .5, player.body.z - z - .5);
     player.pitch = 0;
   }, door);
-  await use.tap();
+  await tapCenter(page);
   await expect.poll(() => page.evaluate(({x, y, z}) => {
     const {world} = (window as any).__blocaria;
     return [world.getBlock(x,y,z), world.getBlock(x,y+1,z)];
