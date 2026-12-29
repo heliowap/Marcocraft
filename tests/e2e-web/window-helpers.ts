@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { MOB } from '@marcocraft/shared';
 import { chat, join } from './helpers.js';
 
 /** Inventário de quem entra: `[slot 0–35, ID, quantidade]`. */
@@ -17,11 +18,34 @@ export async function enterWith(page: Page, items: Setup, { creative = false, to
     const { player, world } = (window as any).__marcocraft;
     return player.gamemode === 1 && Math.hypot(player.body.x - x, player.body.z - z) < 0.5 && world.getBlock(11, 72, -53);
   }, PLACE);
+  await clearGround(page);
   await setItems(page, items);
   if (!creative) {
     await chat(page, '/gamemode sobrevivencia');
     await page.waitForFunction(() => (window as any).__marcocraft.player.gamemode === 0);
   }
+}
+
+/** Recolhe o que outro teste soltou aqui: no meio deste, entraria sozinho no Inventário. */
+async function clearGround(page: Page): Promise<void> {
+  await page.waitForTimeout(300); // as entidades próximas chegam depois do terreno
+  const dropped = () => page.evaluate(({ kind, x, z }) => Array.from<any>((window as any).__marcocraft.entities.values())
+    .filter(v => v.kind === kind).map(v => v.snapB).filter(at => Math.hypot(at.x - x, at.z - z) < 12)
+    .map(({ x, y, z }) => ({ x, y, z })), { kind: MOB.ITEM_DROP, ...PLACE });
+  let moved = false;
+  for (let i = 0; i < 6; i++) {
+    const before = await dropped();
+    if (!before.length) break;
+    moved = true;
+    await chat(page, `/tp ${before[0].x} ${Math.ceil(before[0].y - 0.2)} ${before[0].z}`);
+    await expect.poll(async () => (await dropped()).length, { timeout: 4000 }).toBeLessThan(before.length).catch(() => { /* fora de alcance: tenta o próximo */ });
+  }
+  if (!moved) return;
+  await chat(page, `/tp ${PLACE.x} ${PLACE.y} ${PLACE.z}`);
+  await page.waitForFunction(({ x, z }) => {
+    const { body } = (window as any).__marcocraft.player;
+    return Math.hypot(body.x - x, body.z - z) < 0.5;
+  }, PLACE);
 }
 
 /** Troca o Inventário inteiro pelos próprios gestos do Criativo, para cada item cair no slot pedido. */
