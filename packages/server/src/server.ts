@@ -1678,6 +1678,7 @@ export class GameServer {
     p.offhand = state.offhand;
     p.cursorItem = state.cursor;
     updateCraftResult(p);
+    if (container?.furnace) this.containers.touched(container.furnace);
     if (outcome.smelted > 0 && container?.furnace) this.giveSmeltXp(p, container.furnace, outcome.smelted);
     this.sendInventory(p);
     this.sendContainerUpdate(p);
@@ -1732,8 +1733,8 @@ export class GameServer {
   // ---- fornalha ---------------------------------------------------------------
 
   private tickFurnaces(): void {
-    this.containers.tick((furnace, slotsChanged) => {
-      if (!slotsChanged && this.tick % 4 !== 0) return;
+    this.containers.tick((furnace, slotsChanged, stopped) => {
+      if (!slotsChanged && !stopped && this.tick % 4 !== 0) return;
       const { x, y, z } = furnace;
       const cur = this.world.getBlock(x, y, z);
       const want = furnace.burnTicks > 0 ? B.FURNACE_LIT : B.FURNACE;

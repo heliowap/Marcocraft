@@ -50,6 +50,8 @@ function cells(saved: unknown, size: number): Stack[] {
 export class Containers {
   private readonly chests = new Map<string, Chest>();
   private readonly furnaces = new Map<string, Furnace>();
+  /** Fornalhas que ainda podem mudar sozinhas. As outras não custam nada por tick nem seguram o terreno. */
+  private readonly active = new Set<Furnace>();
   private readonly removed = new Set<string>();
 
   constructor(private readonly meta: MetaStore, private readonly block: (x: number, y: number, z: number) => number) {}
@@ -106,7 +108,8 @@ export class Containers {
   remove(at: Position, kind: 'chest' | 'furnace'): { slots: Stack[]; xp: number } {
     const key = keyOf(at);
     if (kind === 'furnace') {
-      const { slots, xp = 0 } = this.furnace(at);
+      const furnace = this.furnace(at), { slots, xp = 0 } = furnace;
+      this.active.delete(furnace);
       this.furnaces.delete(key);
       this.removed.add(`furn_${key}`);
       return { slots, xp };
@@ -118,9 +121,17 @@ export class Containers {
     return { slots: chest.slots, xp: 0 };
   }
 
-  /** Avança 1 tick em cada fornalha aberta ou retomada desde o início do servidor. */
-  tick(after: (furnace: Furnace, slotsChanged: boolean) => void): void {
-    for (const furnace of this.furnaces.values()) after(furnace, stepFurnace(furnace));
+  /** Avise depois de mexer nos slots de uma fornalha aberta: ela pode ter o que fazer de novo. */
+  touched(furnace: Furnace): void { this.active.add(furnace); }
+
+  /** Avança 1 tick nas fornalhas em atividade. `stopped`: este foi o último tick até a próxima mexida. */
+  tick(after: (furnace: Furnace, slotsChanged: boolean, stopped: boolean) => void): void {
+    for (const furnace of this.active) {
+      const changed = stepFurnace(furnace);
+      const stopped = !changed && furnace.burnTicks === 0 && furnace.cookTicks === 0;
+      if (stopped) this.active.delete(furnace);
+      after(furnace, changed, stopped);
+    }
   }
 
   save(): void {
@@ -183,6 +194,7 @@ export class Containers {
       const saved = (this.read(`furn_${key}`) ?? this.claim(`furn_${legacyKeyOf({ x, y, z })}`)) as Partial<FurnaceState> | undefined;
       furnace = { burnTicks: 0, burnTotal: 0, cookTicks: 0, ...saved, slots: cells(saved?.slots, 3), x, y, z };
       this.furnaces.set(key, furnace);
+      this.active.add(furnace);
     }
     return furnace;
   }

@@ -252,6 +252,35 @@ describe('fornalha', () => {
     expect(waiting.open({ x: 0, y: 80, z: 30000 })!.parts[0].every(isEmpty)).toBe(true);
   });
 
+  it('parada, não toca no terreno; apaga na hora e volta ao mexer nela', () => {
+    const { server, set, get, enter, internals } = fixture();
+    set(2, 64, 0, B.FURNACE);
+    const a = enter(1);
+    a.p.inventory[27] = mkStack(B.SAND, 2);
+    a.p.inventory[28] = mkStack(ITEM.GRAVETO, 1);
+    a.open(2);
+    const reads = () => {
+      let n = 0;
+      const { getBlock } = server.world;
+      server.world.getBlock = (...at) => { n++; return getBlock(...at); };
+      for (let i = 0; i < 20; i++) internals.tickFurnaces();
+      server.world.getBlock = getBlock;
+      return n;
+    };
+    internals.tickFurnaces();
+    expect(reads()).toBe(0);
+    for (const index of [0, 1]) a.act({ mode: 'quickMove', region: REGION.HOTBAR, index });
+    server.tick = 1; // fora do múltiplo de 4 em que o bloco costuma ser conferido
+    expect(reads()).toBeGreaterThan(0);
+    expect(a.p.container!.furnace!.burnTicks).toBeGreaterThan(0);
+    server.tick = 4;
+    internals.tickFurnaces();
+    expect(get(2, 64, 0)).toBe(B.FURNACE_LIT);
+    server.tick = 5;
+    for (let i = 0; i < 200; i++) internals.tickFurnaces();
+    expect([a.p.container!.furnace!.burnTicks, get(2, 64, 0), reads()]).toEqual([0, B.FURNACE, 0]);
+  });
+
   it('quebrada solta os três slots', () => {
     const { server, set, drops } = fixture(new Map([[`furn_${key(2)}`,
       JSON.stringify({ slots: [mkStack(B.SAND, 3), mkStack(ITEM.CARVAO, 2), mkStack(B.GLASS, 4)], burnTicks: 0, cookTicks: 0, burnTotal: 0 })]]));
