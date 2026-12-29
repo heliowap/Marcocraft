@@ -1,10 +1,10 @@
 // Câmera da partida: posição, terceira pessoa, campo de visão, balanço e inclinação ao levar dano.
 
 import * as THREE from 'three';
-import { B, blockDef, isCollidable, raycast, type RayHit, type WorldGetBlock } from '@blocaria/shared';
+import { B, blockDef, isCollidable, playerEye, raycast, type RayHit, type WorldGetBlock } from '@blocaria/shared';
 import type { ClientPlayer } from './player.js';
 import type { Settings } from './settings.js';
-import { ViewEffects } from './view-effects.js';
+import { ViewEffects, approach } from './view-effects.js';
 
 const THIRD_PERSON_DISTANCE = 4;
 /** Folga do plano próximo da câmera até a parede. */
@@ -54,6 +54,8 @@ export function createCameraRig({ camera, player, settings }: {
   settings: Readonly<Settings>;
 }): CameraRig {
   const effects = new ViewEffects();
+  /** Altura dos olhos na tela: agachar, deitar e levantar levam alguns ticks. A mira usa a altura real. */
+  let eye = playerEye(player.body);
   const shake = new THREE.Matrix4();
   const part = new THREE.Matrix4();
   const inverse = new THREE.Matrix4();
@@ -73,7 +75,9 @@ export function createCameraRig({ camera, player, settings }: {
       });
 
       const [x, y, z, yaw, pitch] = player.cameraPos();
-      if (!mounted) camera.position.set(x, y, z);
+      const height = playerEye(player.body);
+      eye = mounted ? height : eye + (height - eye) * approach(0.5, dt);
+      if (!mounted) camera.position.set(x, y + eye - height, z);
       camera.rotation.set(pitch, yaw, 0);
 
       const tilt = effects.tilt(settings.damageTilt);

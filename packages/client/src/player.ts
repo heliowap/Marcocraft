@@ -2,7 +2,7 @@
 
 import {
   CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, playerEye,
-  PLAYER_WIDTH, PLAYER_HEIGHT, reach, EAT_TICKS, MAX_HUNGER, attackStrength, meleeAttack,
+  PLAYER_WIDTH, PLAYER_HEIGHT, reach, attackStrength, meleeAttack,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth, playerTerrainRadius,
 } from '@blocaria/shared';
@@ -53,7 +53,7 @@ export class ClientPlayer {
   spawnSet = false;
   lastHit: RayHit | null = null;
   digProgress = 0;   // 0..1 do lado do cliente (survival display)
-  /** Usando o item da mão de forma contínua (comendo). A interação liga, desliga e avisa o servidor. */
+  /** Comendo o item da mão, o que deixa o passo lento. A interação liga, desliga, conta o tempo e avisa o servidor. */
   using = false;
   useTicks = 0;      // ticks desde o início do uso
   /** Corrida confirmada pelo último passo, não a tecla. */
@@ -66,8 +66,6 @@ export class ClientPlayer {
   private sinceAttack = Infinity;
   private dx = 0;
   private dz = 0;
-  /** Ticks comendo; Infinity depois de terminar ou trocar de slot, até soltar o botão. */
-  private eating = 0;
   private sprintSpent = false;
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
@@ -117,10 +115,7 @@ export class ClientPlayer {
     const b = this.body;
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
-    if (this.lastSlot !== this.hotbarSlot) {
-      this.resetCharge();
-      if (this.eating) this.eating = Infinity;
-    }
+    if (this.lastSlot !== this.hotbarSlot) this.resetCharge();
     if (send && this.fraction < 1 - 1e-9 &&
         (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
       this.lastSlot = this.hotbarSlot;
@@ -136,7 +131,6 @@ export class ClientPlayer {
   private predict(keys: number, send: boolean): void {
     const b = this.body;
     const { x, y: beforeY, z } = b;
-    this.trackEating();
     this.sinceAttack++;
     this.move(keys);
     if (keys & KEY_SPRINT && !this.sprinting) this.input.endSprint();
@@ -153,23 +147,13 @@ export class ClientPlayer {
       this.seq++;
       this.lastSlot = this.hotbarSlot;
       this.net.sendInput(this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
-      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch, using: this.isEating });
+      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch, using: this.using });
       if (this.pending.length > 120) this.pending.shift();
     }
 
   }
 
-  private get isEating(): boolean { return this.eating > 0 && this.eating <= EAT_TICKS; }
-
-  /** O servidor conta os mesmos 32 ticks a partir do clique; aqui a contagem só prevê a lentidão. */
-  private trackEating(): void {
-    if (this.using && (this.hunger < MAX_HUNGER || this.gamemode === GM.CRIATIVO)) this.eating++;
-    else if (this.eating) {
-      this.eating = this.using ? Infinity : 0;
-    }
-  }
-
-  private move(keys: number, yaw = this.yaw, pitch = this.pitch, using = this.isEating): void {
+  private move(keys: number, yaw = this.yaw, pitch = this.pitch, using = this.using): void {
     const b = this.body;
     if (!b.noClip) {
       const r = playerTerrainRadius(b);

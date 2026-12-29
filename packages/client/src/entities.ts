@@ -2,7 +2,7 @@
 // nametags, item drops, orbes de XP, interpolação de 100ms.
 
 import * as THREE from 'three';
-import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, entityAABB, itemDef, type AABB } from '@blocaria/shared';
+import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, blockDef, entityAABB, itemDef, type AABB } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
 import { aurora } from './aurora.js';
@@ -389,7 +389,8 @@ export class EntityView {
     if (this.player) {
       // O corpo gira dentro do grupo, para a etiqueta e a caixa ficarem retas.
       this.player.update(dt, {
-        x, y, z, yaw, pitch: this.lastPitch ?? 0, sneaking: !!(this.flags & SNEAKING), riding: false,
+        x, y, z, yaw, pitch: this.lastPitch ?? 0, sneaking: !!(this.flags & SNEAKING), prone: !!(this.flags & SWIMMING), riding: false,
+        inWater: blockDef(world.getBlock(Math.floor(x), Math.floor(y + 0.3), Math.floor(z))).fluid === 'water',
         light: world.brightness(x, y + 1, z, day), hurt: this.hurtFlash > 0,
       });
       this.player.group.position.sub(position);

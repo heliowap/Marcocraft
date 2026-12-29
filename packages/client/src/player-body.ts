@@ -2,7 +2,8 @@
 
 import * as THREE from 'three';
 import { aurora } from './aurora.js';
-import { ArmSwing, Gait, turnBody } from './body-motion.js';
+import { TICK_RATE, clamp } from '@blocaria/shared';
+import { ArmSwing, Gait, swimStroke, turnBody } from './body-motion.js';
 import { atlasMaterial, itemModel } from './item-model.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart } from './voxels.js';
 
@@ -102,6 +103,10 @@ export interface PlayerPose {
   /** Olhar, em radianos: yaw 0 = -Z, pitch positivo para cima. */
   yaw: number; pitch: number;
   sneaking: boolean;
+  /** Deitado, nadando ou rastejando. */
+  prone: boolean;
+  /** Na água, o corpo deitado acompanha a inclinação do olhar. */
+  inWater: boolean;
   riding: boolean;
   /** Luz do lugar, de 0 a pouco mais de 1. */
   light: number;
@@ -120,6 +125,10 @@ export function playerModel(skinSeed: number): Model {
   return { ...base, armL, armR };
 }
 
+/** Parte do caminho entre em pé e deitado por tick. */
+const LIE_RATE = 0.09;
+const LYING = new THREE.Vector3();
+
 export class PlayerBody {
   readonly group: THREE.Group;
   /** Golpe do braço direito. Inicie com `start()`; o tempo avança em `update`. */
@@ -130,6 +139,8 @@ export class PlayerBody {
   private readonly item: THREE.Mesh;
   private itemId = 0;
   private bodyYaw?: number;
+  /** De 0, em pé, a 1, deitado. */
+  private lying = 0;
   private x = 0;
   private z = 0;
 
@@ -160,7 +171,8 @@ export class PlayerBody {
 
   /** Uma vez por quadro, com a posição já interpolada. */
   update(dt: number, pose: PlayerPose): void {
-    const { x, y, z, yaw, pitch, sneaking, riding } = pose;
+    const { x, y, z, yaw, pitch, riding, prone, inWater } = pose;
+    const sneaking = pose.sneaking && !prone;
     const first = this.bodyYaw === undefined;
     const dx = first ? 0 : x - this.x, dz = first ? 0 : z - this.z;
     this.x = x; this.z = z;
@@ -199,7 +211,32 @@ export class PlayerBody {
     legL.rotation.set(riding ? 1.14 : -leg, 0, riding ? -0.38 : 0);
     legR.position.z = legL.position.z = sneaking ? 4 * PIXEL : 0;
 
+    this.lie(prone, inWater ? pitch : 0, dt);
     this.lit.set(pose.light, pose.hurt);
+  }
+
+  /** Deita o corpo já posado, aos poucos, com as braçadas e a batida de pernas. */
+  private lie(prone: boolean, tilt: number, dt: number): void {
+    const step = LIE_RATE * dt * TICK_RATE;
+    this.lying += clamp(Number(prone) - this.lying, -step, step);
+    const amount = this.lying;
+    const { head, armL, armR, legL, legR } = this.model;
+    const { group } = this;
+    group.rotation.set((tilt - Math.PI / 2) * amount, this.bodyYaw!, 0, 'YXZ');
+    armL.rotation.order = armR.rotation.order = amount ? 'ZYX' : 'XYZ';
+    if (!amount) return;
+    // O eixo do corpo passa pelo meio dele, a 0,3 bloco do chão.
+    group.position.add(LYING.set(0, -1, 0.3).multiplyScalar(amount).applyEuler(group.rotation));
+    const blend = (from: number, to: number) => from + (to - from) * amount;
+    head.rotation.x = blend(head.rotation.x, Math.PI / 4);
+    const { x, z } = swimStroke(this.gait.phase);
+    if (!this.arm.progress) {
+      armR.rotation.set(blend(armR.rotation.x, x), blend(armR.rotation.y, -Math.PI), blend(armR.rotation.z, z));
+      armL.rotation.set(blend(armL.rotation.x, x), blend(armL.rotation.y, Math.PI), blend(armL.rotation.z, -z));
+    }
+    const kick = 0.3 * Math.cos(this.gait.phase / 3);
+    legR.rotation.x = blend(legR.rotation.x, kick);
+    legL.rotation.x = blend(legL.rotation.x, -kick);
   }
 
   dispose(): void { disposeModel(this.group); }
