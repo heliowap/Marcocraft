@@ -127,21 +127,23 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
 
   // Toque na criatura ataca.
   actions.length = 0;
-  // A criatura anda: a mira acompanha a mais próxima, e outra é chamada se ela sair do alcance do golpe.
+  // `/summon` a cria a 3 blocos, no limite do golpe, e ela anda: o jogador vai até onde ela está, e a mira a acompanha.
   await page.evaluate(() => {
     const { player, entities, net } = (window as any).__marcocraft;
-    let summonAt = 0;
+    net.sendChat('/summon vuvu');
+    let moveAt = 0;
     const aim = (now: number) => {
       const [near] = Array.from<any>(entities.values()).filter(v => v.kind === 1)
         .map(v => ({ v, distance: v.group.position.distanceTo(player.body) })).sort((a, b) => a.distance - b.distance);
       if (near?.v.hurtFlash > 0) return;
-      if (near?.distance < 3) {
+      if (near) {
         const at = near.v.group.position, dx = at.x - player.body.x, dz = at.z - player.body.z;
         player.yaw = Math.atan2(-dx, -dz);
         player.pitch = Math.atan2(at.y + .65 - player.eyeY, Math.hypot(dx, dz));
-      } else if (now >= summonAt) {
-        summonAt = now + 4000;
-        net.sendChat('/summon vuvu');
+        if (near.distance > 2 && now >= moveAt) {
+          moveAt = now + 3000;
+          net.sendChat(`/tp ${at.x} ${at.y} ${at.z}`);
+        }
       }
       requestAnimationFrame(aim);
     };
