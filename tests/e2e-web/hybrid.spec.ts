@@ -58,6 +58,8 @@ test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async 
   const before = await controls(page);
   // Sob Pointer Lock, Chromium headless devolve cada movimento absoluto do CDP
   // com o deslocamento inverso. Envie o delta relativo pelo evento do canvas.
+  // O primeiro movimento depois de prender o ponteiro é ignorado.
+  await page.locator('#game').dispatchEvent('mousemove', { movementX: 75, movementY: 32 });
   await page.locator('#game').dispatchEvent('mousemove', { movementX: 75, movementY: 32 });
   await expect.poll(async () => {
     const { yaw, pitch } = await controls(page);

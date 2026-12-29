@@ -61,3 +61,17 @@ test('os botões de toque acionam a ação mesmo com ela em outra tecla ou sem t
   input.enabled = false;
   expect(input.down('attack')).toBe(false);
 });
+
+test('prender o ponteiro não gira a câmera com o salto do primeiro movimento', () => {
+  setup();
+  const canvas = new FakeElement();
+  const input = new Input(canvas as never);
+  const move = (movementX: number) => window.dispatchEvent(Object.assign(new Event('mousemove'), { movementX, movementY: 0 }));
+  Object.assign(document, { pointerLockElement: canvas });
+  Object.assign(input, { wantsLock: true });
+  document.dispatchEvent(new Event('pointerlockchange'));
+  move(880);
+  expect(input.mouseDX).toBe(0);
+  move(5);
+  expect(input.mouseDX).toBe(-5);
+});
