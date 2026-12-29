@@ -49,6 +49,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
   announce: (text: string) => void;
 }): Interaction {
   let crackUntil = 0;
+  let nextHit = 0;
   let dig: { x: number; y: number; z: number; id: number } | null = null;
   /** O que o dedo segurado faz, decidido quando começa. */
   let holding: 'mine' | 'use' | 'entity' | null = null;
@@ -62,6 +63,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
     if (!dig) return;
     renderer.setCrack(dig.x, dig.y, dig.z, -1);
     dig = null;
+    nextHit = 0;
     player.digProgress = 0;
     net.digStop();
   }
@@ -108,7 +110,6 @@ export function createInteraction({ player, items, world, entities, renderer, ne
   function attack(entity: number): void {
     net.attack(entity);
     player.swing = 1;
-    audio.play('swing');
   }
 
   function attackOrDig(hit: RayHit | null, ray: Ray | undefined): void {
@@ -137,6 +138,10 @@ export function createInteraction({ player, items, world, entities, renderer, ne
       if (!dig) {
         dig = { x, y, z, id: block };
         net.digStart(x, y, z);
+      }
+      if (performance.now() >= nextHit) {
+        audio.play('hit_' + blockDef(block).soundType, x + .5, y + .5, z + .5);
+        nextHit = performance.now() + 200;
       }
       player.swing = 0.5 + Math.sin(performance.now() / 80) * 0.5;
       if (Math.random() < .3) renderer.spawnParticles(x + .5, y + .5, z + .5, 'block', 1, blockDef(block).tiles[0]);
@@ -204,7 +209,10 @@ export function createInteraction({ player, items, world, entities, renderer, ne
 
       if (guide && controls.active && input.codeHit('KeyG')) {
         const id = entityInSight(hit?.dist ?? REACH_DISTANCE);
-        announce(guide.record(id === null ? 0 : entities.get(id)!.kind));
+        const kind = id === null ? 0 : entities.get(id)!.kind;
+        const known = guide.has(kind);
+        announce(guide.record(kind));
+        if (!known && guide.has(kind)) audio.play('discovery');
       }
       // O botão contextual do toque age na criatura da mira central, mesmo agachado.
       if (controls.active && input.codeHit('Interact')) {

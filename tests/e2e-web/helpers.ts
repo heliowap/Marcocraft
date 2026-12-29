@@ -71,3 +71,43 @@ export async function tapCenter(page: Page): Promise<void> {
   const { width, height } = page.viewportSize()!;
   await page.touchscreen.tap(width / 2, height / 2);
 }
+
+/** Aponta a câmera e volta quando essa direção já foi enviada; comandos seguintes valem com ela. */
+export async function look(page: Page, yaw: number, pitch = 0): Promise<void> {
+  const sent = await page.evaluate(([y, p]) => {
+    const { player } = (window as any).__blocaria;
+    player.yaw = y;
+    player.pitch = p;
+    return player.seq;
+  }, [yaw, pitch]);
+  // Não olhe `player.pending`: com poucos quadros, o servidor confirma tudo antes da próxima leitura.
+  await page.waitForFunction(seq => (window as any).__blocaria.player.seq > seq, sent);
+}
+
+/**
+ * Invoca a criatura e monta com a tecla R ou com o botão Montar, assim que a ajuda a oferece.
+ * Criaturas voadoras descem e andam: uma ida e volta ao teste entre a ajuda e o comando já pode
+ * tirá-las do Alcance. Por isso o acionamento é feito na página, e repetido se o servidor recusar.
+ * Chame com o jogador no chão, em local aberto.
+ */
+export async function summonAndMount(page: Page, command: string, name: string, touch = false): Promise<void> {
+  await page.evaluate(([command, name, touch]) => {
+    let summonAt = 0, pressAt = 0; // intervalos dentro do limite de mensagens do servidor
+    const step = (now: number) => {
+      const game = (window as any).__blocaria;
+      if (game.mountId) return;
+      const offered = document.getElementById('mount-help')!.textContent!.includes(name);
+      if (offered && now >= pressAt) {
+        pressAt = now + 1500;
+        if (touch) document.querySelector<HTMLElement>('[data-code="KeyR"]')!.click();
+        else for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyR' }));
+      } else if (!offered && now >= summonAt) {
+        summonAt = now + 4000;
+        game.net.sendChat('/summon ' + command);
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [command, name, touch] as const);
+  await page.waitForFunction(() => (window as any).__blocaria.mountId > 0, null, { timeout: 30_000 });
+}

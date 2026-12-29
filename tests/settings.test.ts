@@ -15,6 +15,7 @@ test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s 
   expect(createSettings(storage(content)).values).toEqual({
     viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true, lang: 'pt', invertY: false, guiScale: 0, touchScheme: 'toque',
     joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
+    volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
   });
 });
 
