@@ -1838,10 +1838,11 @@ export class GameServer {
 
   // ---- queries auxiliares para IA ------------------------------------------------
 
-  nearestPlayer(x: number, y: number, z: number, maxD: number): ServerPlayer | null {
+  /** `collecting`: só quem pode recolher itens e XP; o Espectador não pode (minecraft.wiki/w/Spectator). */
+  nearestPlayer(x: number, y: number, z: number, maxD: number, collecting = false): ServerPlayer | null {
     let best: ServerPlayer | null = null, bd = maxD;
     for (const p of this.playerMap.values()) {
-      if (p.dead) continue;
+      if (p.dead || (collecting && p.gamemode === GM.ESPECTADOR)) continue;
       const d = Math.hypot(p.x - x, p.y - y, p.z - z);
       if (d < bd) { bd = d; best = p; }
     }

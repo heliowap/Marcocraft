@@ -232,7 +232,7 @@ export class EntityManager {
     if (e.pickupDelay !== undefined && e.pickupDelay > 0) e.pickupDelay--;
     // atração por jogadores próximos
     if (e.pickupDelay === 0) {
-      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2);
+      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2, true);
       if (p) {
         const dx = p.x - e.x, dy = p.y + 0.5 - e.y, dz = p.z - e.z;
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -251,7 +251,7 @@ export class EntityManager {
   }
 
   private tickXpOrb(e: Entity): void {
-    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5);
+    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5, true);
     if (p) {
       const dx = p.x - e.x, dy = p.y + 1 - e.y, dz = p.z - e.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);

@@ -260,3 +260,21 @@ it('I-20: item que não foi jogado pode ser recolhido após 10 ticks e dura 5 mi
   server.ents.tick(server.tick + 6000);
   expect(server.ents.byId(far.id)).toBeUndefined();
 });
+
+it('Espectador não recolhe itens nem XP, nem tira a vez de quem pode', () => {
+  const { server, p } = fixture();
+  p.gamemode = 2;
+  const item = makeItemDrop(p.x, 64.5, p.z, mkStack(B.DIRT, 3));
+  server.ents.add(item);
+  server.ents.dropXp(p.x, 65, p.z, 1);
+  const tick = (n: number) => { for (let i = 0; i < n; i++) server.ents.tick(++server.tick); };
+  const loose = () => [...server.ents.entities.values()].filter(e => !e.dead).length;
+  tick(40);
+  expect([countItem(p.inventory, B.DIRT), p.xp, loose()]).toEqual([0, 0, 2]);
+  const other = newPlayer(2, p.ws, 'Outro');
+  other.x = other.body.x = p.x + 1;
+  other.y = other.body.y = 64;
+  server.playerMap.set(other.id, other);
+  tick(40);
+  expect([countItem(other.inventory, B.DIRT), other.xp, loose()]).toEqual([3, 1, 0]);
+});
