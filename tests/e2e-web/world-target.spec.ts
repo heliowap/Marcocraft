@@ -37,9 +37,8 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   });
   await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
-  // No esquema de tocar para interagir não há botões de atacar e usar, nem mira central.
+  // No esquema de tocar para interagir não há botões de atacar e usar.
   await expect(page.locator('[data-code="Mine"], [data-code="Use"]').filter({ visible: true })).toHaveCount(0);
-  await expect(page.locator('#crosshair')).toBeHidden();
   const look = () => page.evaluate(() => {
     const { player } = (window as any).__blocaria;
     player.yaw = -Math.PI / 2;
@@ -58,6 +57,8 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     return player.gamemode === 0 && player.body.x === 11.5 && player.lastHit?.x === 12 && ui.inv[0].id === id;
   }, B.STONE);
   await toHotbar(page, 0, 0);
+  // Conferida com um bloco na mão: arma de disparo mostra a mira.
+  await expect(page.locator('#crosshair')).toBeHidden();
   await page.locator('#hotbar [data-index="0"]').tap();
   const session = await page.context().newCDPSession(page);
   const center = { x: 422, y: 195 };
@@ -79,7 +80,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     const { world, player, renderer } = (window as any).__blocaria;
     const V = renderer.camera.position.constructor;
     for (let y = 72; y >= 68; y--) for (const z of [-52, -54, -51, -55]) for (const x of [12, 13]) {
-      if (!world.getBlock(x, y, z) || world.getBlock(x, y + 1, z)) continue;
+      if (!player.solid(x, y, z) || world.getBlock(x, y + 1, z)) continue;
       const v = new V(x + .5, y + 1, z + .5).project(renderer.camera);
       const at = { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
       if (Math.abs(at.x - innerWidth / 2) < 60 || Math.abs(at.x - innerWidth / 2) > 220 || Math.abs(at.y - 190) > 120) continue;

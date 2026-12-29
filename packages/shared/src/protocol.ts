@@ -62,6 +62,7 @@ export const S2C = {
   HELD_SLOT: 0x1c,        // u8: o servidor mudou o slot ativo; nos outros casos quem escolhe é o cliente
   WINDOW_ACK: 0x1d,       // u16 com o seq da última WINDOW_ACTION processada
   HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal; só quando muda
+  DIG_ABORT: 0x1f,        // i32 x, i16 y, i32 z: o servidor desistiu desta mineração; só para quem minerava
 } as const;
 
 // ---- Writer/Reader -------------------------------------------------------
@@ -111,15 +112,15 @@ export class Reader {
   f32(): number { const v = this.dv.getFloat32(this.pos, true); this.pos += 4; return v; }
   bool(): boolean { return this.u8() !== 0; }
   str(): string {
-    const n = this.u16();
-    const bytes = new Uint8Array(this.dv.buffer, this.dv.byteOffset + this.pos, n);
-    this.pos += n;
-    return new TextDecoder().decode(bytes);
+    return new TextDecoder().decode(this.view(this.u16()));
   }
-  bytes(n: number): Uint8Array {
+  bytes(n: number): Uint8Array { return new Uint8Array(this.view(n)); }
+  /** O tamanho vem de quem enviou: passar do fim leria a memória vizinha do buffer. */
+  private view(n: number): Uint8Array {
+    if (n > this.remaining) throw new RangeError('pacote cortado');
     const b = new Uint8Array(this.dv.buffer, this.dv.byteOffset + this.pos, n);
     this.pos += n;
-    return new Uint8Array(b);
+    return b;
   }
   stack(): Stack {
     const id = this.u16();

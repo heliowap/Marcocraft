@@ -33,6 +33,7 @@ it.each([0, 1, 2])('atravessa terreno visível após expiração com desnível d
       chunk.dirty = true;
       p.sentChunks.add((cx + 32768) * 65536 + 32768);
     }
+    world.saveAll()();
     for (let i = 0; i < 420; i++) tick();
     expect(world.get(1, 0)).toBeNull();
     p.keys = KEY.FWD;

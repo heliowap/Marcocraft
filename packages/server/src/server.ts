@@ -21,7 +21,7 @@ import {
 import type { AABB } from '@blocaria/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
-import { EntityManager, Entity, makeArrow, makeEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
+import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
@@ -45,6 +45,17 @@ const WINDOW_REACH = 8;
 const THROWN_PICKUP_TICKS = 40;
 
 const MOUNT_REACH = 5;
+
+// Limites contra clientes hostis, folgados para o jogo normal (cerca de 20 a 60 pacotes por segundo). Sem fonte.
+/** O maior pacote legítimo tem poucas centenas de bytes. */
+const MAX_PACKET_BYTES = 64 * 1024;
+/** Uma conexão que voltou de meio minuto parada entrega uns 600 pacotes de uma vez. */
+const PACKET_BURST = 2000;
+const PACKETS_PER_SECOND = 200;
+/** Os clientes trazem o giro para ±π subtraindo voltas: um valor enorme os travaria. */
+const MAX_YAW = 1e5;
+/** No Criativo os itens vêm do nada: cada um soltado custa 20 ticks de um saldo de 1480. */
+const DROP_COST = 20, DROP_LIMIT = 1480;
 
 /** Danos que ignoram armadura e, por isso, também não causam exaustão (minecraft.wiki/w/Hunger#Energy-intensive_actions). */
 const UNARMORED = ['queda', 'fome', 'afogamento'];
@@ -167,40 +178,9 @@ export class GameServer {
   async start(): Promise<void> {
     this.cfg = loadConfig(process.cwd());
     this.difficulty = { pacifico: 0, facil: 1, normal: 2, dificil: 3 }[this.cfg.difficulty] as 0 | 1 | 2 | 3;
-    await this.db.open(this.cfg.worldDir);
-    const workerFile = new URL('./genworker.js', import.meta.url).pathname;
-    this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
-    this.ents = new EntityManager(this.world, this);
+    await this.openWorld(new URL('./genworker.js', import.meta.url).pathname);
 
-    const savedSpawn = this.db.getMeta('spawn');
-    const previous = savedSpawn ? JSON.parse(savedSpawn) : null;
-    // Só a entrada automática antiga da seed padrão ficava encostada na parede.
-    // /setspawn usa coordenadas inteiras. Não mover posições salvas de jogadores.
-    const oldDefault = this.cfg.seed === 1337 && previous?.x === -7.5 &&
-      previous.y === 59 && previous.z === -7.5;
-    this.spawn = previous && !oldDefault ? previous : findInitialSpawn(this.world);
-    this.world.getSync(Math.floor(this.spawn.x / 16), Math.floor(this.spawn.z / 16));
-    const t = this.db.getMeta('time');
-    if (t) this.worldTime = parseInt(t, 10);
-    const w = this.db.getMeta('weather');
-    if (w) this.weather = parseInt(w, 10);
-    const bn = this.db.getMeta('banned'); if (bn) this.banned = new Set(JSON.parse(bn));
-    const op = this.db.getMeta('ops'); if (op) this.ops = new Set(JSON.parse(op));
-
-    // restaurar entidades persistidas
-    for (const r of this.db.loadEntities()) {
-      try {
-        const d = JSON.parse(r.json);
-        const e = makeEntity(d.kind, d.x, d.y, d.z);
-        e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
-        e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
-        this.ents.add(e);
-      } catch { /* ignora */ }
-    }
-
-    this.containers.resume();
-
-    this.wss = new WebSocketServer({ port: this.cfg.port });
+    this.wss = new WebSocketServer({ port: this.cfg.port, maxPayload: MAX_PACKET_BYTES });
     this.wss.on('connection', (ws) => this.onConnection(ws));
     console.log(`[blocaria] servidor na porta ${this.cfg.port} (seed ${this.cfg.seed})`);
 
@@ -236,23 +216,82 @@ export class GameServer {
     process.on('SIGTERM', () => this.shutdown());
   }
 
-  shutdown(): void {
-    console.log('[blocaria] salvando e saindo...');
-    this.saveAll();
-    for (const p of this.playerMap.values()) this.kick(p, 'Servidor fechado');
-    this.world.dispose();
-    this.db.close();
-    process.exit(0);
+  /** Abre o Mundo de `cfg.worldDir` e retoma o que estava gravado. Sem `workerFile`, gera o terreno neste processo. */
+  async openWorld(workerFile: string | null): Promise<void> {
+    await this.db.open(this.cfg.worldDir);
+    this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
+    this.ents = new EntityManager(this.world, this);
+
+    const savedSpawn = this.db.getMeta('spawn');
+    const previous = savedSpawn ? JSON.parse(savedSpawn) : null;
+    // Só a entrada automática antiga da seed padrão ficava encostada na parede.
+    // /setspawn usa coordenadas inteiras. Não mover posições salvas de jogadores.
+    const oldDefault = this.cfg.seed === 1337 && previous?.x === -7.5 &&
+      previous.y === 59 && previous.z === -7.5;
+    this.spawn = previous && !oldDefault ? previous : findInitialSpawn(this.world);
+    this.world.getSync(Math.floor(this.spawn.x / 16), Math.floor(this.spawn.z / 16));
+    const t = this.db.getMeta('time');
+    if (t) this.worldTime = parseInt(t, 10);
+    const w = this.db.getMeta('weather');
+    if (w) this.weather = parseInt(w, 10);
+    const bn = this.db.getMeta('banned'); if (bn) this.banned = new Set(JSON.parse(bn));
+    const op = this.db.getMeta('ops'); if (op) this.ops = new Set(JSON.parse(op));
+
+    // restaurar entidades persistidas
+    for (const r of this.db.loadEntities()) {
+      try {
+        const e = restoreEntity(JSON.parse(r.json), this.tick);
+        if (e) this.ents.add(e);
+      } catch { /* ignora */ }
+    }
+
+    this.containers.resume();
   }
 
+  shutdown(): void {
+    console.log('[blocaria] salvando e saindo...');
+    const saved = this.trySave();
+    for (const p of this.playerMap.values()) {
+      this.send(p, S2C.KICK, (w) => w.str('Servidor fechado'));
+      p.ws.close();
+    }
+    this.world.dispose();
+    this.db.close();
+    process.exit(saved ? 0 : 1);
+  }
+
+  /** Fichas de quem já saiu e ainda não estão no banco. */
+  private readonly departed = new Map<string, string>();
+
+  /**
+   * Grava o Mundo inteiro num só instante. Jogadores, Recipientes, itens soltos e terreno trocam itens
+   * entre si: gravar só uma parte perderia ou duplicaria o que estava no meio do caminho.
+   * Se algo falhar, nada muda no banco, o erro sobe e a próxima chamada tenta tudo de novo.
+   */
   saveAll(): void {
-    this.world.saveAll();
-    for (const p of this.playerMap.values()) this.persistPlayer(p);
+    const confirm = this.db.transaction(() => this.writeAll());
+    for (const done of confirm) done();
+    this.departed.clear();
+  }
+
+  /** `saveAll` que registra o erro e devolve false, para não derrubar o servidor. */
+  trySave(): boolean {
+    try {
+      this.saveAll();
+      return true;
+    } catch (e) {
+      console.error('[blocaria] falha ao salvar; nada foi gravado:', e);
+      return false;
+    }
+  }
+
+  private writeAll(): Array<() => void> {
+    for (const [name, json] of this.departed) this.db.savePlayer(name, json);
+    for (const p of this.playerMap.values()) this.db.savePlayer(p.name.toLowerCase(), playerRecord(p));
     const rows: Array<{ id: number; json: string }> = [];
     for (const e of this.ents.entities.values()) {
-      if (e.def && !e.dead) {
-        rows.push({ id: e.id, json: JSON.stringify({ kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby }) });
-      }
+      const record = entityRecord(e, this.tick);
+      if (record) rows.push({ id: e.id, json: JSON.stringify(record) });
     }
     this.db.saveEntities(rows);
     this.db.setMeta('time', String(this.worldTime));
@@ -260,7 +299,7 @@ export class GameServer {
     this.db.setMeta('spawn', JSON.stringify(this.spawn));
     this.db.setMeta('banned', JSON.stringify([...this.banned]));
     this.db.setMeta('ops', JSON.stringify([...this.ops]));
-    this.containers.save();
+    return [this.world.saveAll(), this.containers.save()];
   }
 
   // ---- conexão ------------------------------------------------------------
@@ -269,7 +308,17 @@ export class GameServer {
     this.sockets.add(ws);
     let player: ServerPlayer | null = null;
     ws.binaryType = 'arraybuffer';
+    let credit = PACKET_BURST, last = Date.now(), errors = 0;
     ws.on('message', (data: ArrayBuffer | Buffer) => {
+      if (credit < 0) return;
+      const now = Date.now();
+      credit = Math.min(PACKET_BURST, credit + (now - last) / 1000 * PACKETS_PER_SECOND) - 1;
+      last = now;
+      if (credit < 0) {
+        if (player) this.kick(player, 'Pacotes demais');
+        else ws.close();
+        return;
+      }
       const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       try {
         const r = new Reader(buf);
@@ -281,7 +330,8 @@ export class GameServer {
         // Uma sessão derrubada ainda pode enviar pacotes até o socket fechar, e o inventário dela já foi gravado.
         if (this.playerMap.get(player.id) === player) this.onPacket(player, op, r);
       } catch (e) {
-        console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
+        // Poucos por conexão, para um cliente quebrado não encher o registro.
+        if (++errors <= 3) console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
       }
     });
     ws.on('close', () => {
@@ -339,7 +389,8 @@ export class GameServer {
     }
     const retained: Stack[] = [];
     let needsSpawn = true;
-    const saved = this.db.loadPlayer(low);
+    const saved = this.departed.get(low) ?? this.db.loadPlayer(low);
+    this.departed.delete(low);
     if (saved) {
       try {
         const d = JSON.parse(saved);
@@ -396,9 +447,10 @@ export class GameServer {
   private onLeave(p: ServerPlayer): void {
     if (this.playerMap.get(p.id) !== p) return;
     this.dismountPlayer(p);
-    this.persistPlayer(p);
+    this.departed.set(p.name.toLowerCase(), playerRecord(p));
     this.playerMap.delete(p.id);
     this.nameIndex.delete(p.name.toLowerCase());
+    this.trySave();
     this.broadcastChat(`<yellow>${p.name} saiu do jogo</yellow>`);
   }
 
@@ -407,17 +459,6 @@ export class GameServer {
     let id = 1_000_000 + Math.floor(Math.random() * 1_000_000);
     while (this.playerMap.has(id)) id++;
     return id;
-  }
-
-  persistPlayer(p: ServerPlayer): void {
-    this.db.savePlayer(p.name.toLowerCase(), JSON.stringify({
-      x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
-      health: p.health, hunger: p.hunger, saturation: p.saturation, exhaustion: p.exhaustion, foodTicks: p.foodTicks,
-      xp: p.xp, level: p.level, gamemode: p.gamemode,
-      inventory: p.inventory, armor: p.armor, offhand: p.offhand,
-      cursorItem: p.cursorItem, craftGrid: p.craftGrid,
-      bedX: p.bedX, bedY: p.bedY, bedZ: p.bedZ,
-    }));
   }
 
   // ---- loop de tick ---------------------------------------------------------
@@ -458,7 +499,7 @@ export class GameServer {
 
     if (this.tick - this.lastAutosave > AUTOSAVE_INTERVAL_MS / TICK_MS) {
       this.lastAutosave = this.tick;
-      this.saveAll();
+      this.trySave();
     }
   }
 
@@ -482,6 +523,7 @@ export class GameServer {
       return 'Aproxime-se a até 5 blocos de uma criatura voadora que possa ser montada.';
     }
     if (mount.riderId !== undefined) return 'Essa criatura já está montada.';
+    if (!this.clearSight(p, mount.x, mount.y + mount.height / 2, mount.z)) return 'Há um bloco entre você e a criatura.';
 
     const b = p.body;
     const half = b.width / 2;
@@ -797,9 +839,9 @@ export class GameServer {
         const seq = r.u32();
         const keys = r.u8(), yaw = r.f32(), pitch = r.f32();
         const hotbarSlot = r.u8() % 9;
-        if (!Number.isFinite(yaw) || !Number.isFinite(pitch)) break;
+        if (!(Math.abs(yaw) <= MAX_YAW) || !Number.isFinite(pitch)) break;
         p.keys = keys;
-        p.yaw = yaw; p.pitch = pitch;
+        p.yaw = yaw; p.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
         p.seqAck = seq;
         p.hotbarSlot = hotbarSlot;
         if (p.eating && p.eating.slot !== hotbarSlot) p.eating = undefined;
@@ -825,6 +867,8 @@ export class GameServer {
         const result = mining(id, heldItem(p).id, { onGround: true, submerged: false, creative: true });
         if (!Number.isFinite(result.ticks)) break;
         this.breakBlock(x, y, z, p, result.harvest);
+        // Quebrar um bloco zera a Carga em qualquer Modo de jogo (minecraft.wiki/w/Melee_attack#Attack_cooldown).
+        if (id !== B.AIR) this.trackWeapon(p).tick = this.tick;
         p.digReadyAt = this.tick + result.delay;
         break;
       }
@@ -979,13 +1023,13 @@ export class GameServer {
     const id = this.world.getBlock(x, y, z);
     if (id === B.AIR || id !== original || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA ||
         !this.canReachBlock(p, x, y, z)) {
-      p.digPos = undefined;
+      this.abortDig(p);
       return;
     }
     const held = heldItem(p);
     const submerged = headInFluid(this.ents.getBlock, p.body, playerEye(p.body)) === 'water';
     const { ticks, progress, stage, harvest, delay, wear } = mining(id, held.id, { onGround: p.body.onGround, submerged }, p.digProgress);
-    if (!Number.isFinite(ticks)) { p.digPos = undefined; return; }
+    if (!Number.isFinite(ticks)) { this.abortDig(p); return; }
     p.digProgress = progress;
     this.broadcast(S2C.DIG_PROGRESS, (w) => { w.i32(x).i16(y).i32(z).u8(stage); });
     if (progress === 1) {
@@ -999,6 +1043,13 @@ export class GameServer {
       }
       p.digPos = undefined;
     }
+  }
+
+  /** Avisa quem minerava: sem isto o cliente continuaria a animação sem quebrar nada. */
+  private abortDig(p: ServerPlayer): void {
+    const [x, y, z] = p.digPos!;
+    p.digPos = undefined;
+    this.send(p, S2C.DIG_ABORT, (w) => w.i32(x).i16(y).i32(z));
   }
 
   breakBlock(x: number, y: number, z: number, p: ServerPlayer | null, canDrop: boolean): void {
@@ -1607,7 +1658,14 @@ export class GameServer {
     }
   }
 
+  private readonly dropSpent = new WeakMap<ServerPlayer, number>();
+
   private throwItem(p: ServerPlayer, s: Stack): void {
+    if (p.gamemode === GM.CRIATIVO) {
+      const until = Math.max(this.tick, this.dropSpent.get(p) ?? 0) + DROP_COST;
+      if (until - this.tick > DROP_LIMIT) return;
+      this.dropSpent.set(p, until);
+    }
     const e = makeItemDrop(p.x, p.y + 1.4, p.z, s);
     e.pickupDelay = THROWN_PICKUP_TICKS;
     e.body.vx = -Math.sin(p.yaw) * 4; e.body.vz = -Math.cos(p.yaw) * 4; e.body.vy = 2;
@@ -1678,6 +1736,7 @@ export class GameServer {
     p.offhand = state.offhand;
     p.cursorItem = state.cursor;
     updateCraftResult(p);
+    if (container?.furnace) this.containers.touched(container.furnace);
     if (outcome.smelted > 0 && container?.furnace) this.giveSmeltXp(p, container.furnace, outcome.smelted);
     this.sendInventory(p);
     this.sendContainerUpdate(p);
@@ -1732,8 +1791,8 @@ export class GameServer {
   // ---- fornalha ---------------------------------------------------------------
 
   private tickFurnaces(): void {
-    this.containers.tick((furnace, slotsChanged) => {
-      if (!slotsChanged && this.tick % 4 !== 0) return;
+    this.containers.tick((furnace, slotsChanged, stopped) => {
+      if (!slotsChanged && !stopped && this.tick % 4 !== 0) return;
       const { x, y, z } = furnace;
       const cur = this.world.getBlock(x, y, z);
       const want = furnace.burnTicks > 0 ? B.FURNACE_LIT : B.FURNACE;
@@ -1817,10 +1876,11 @@ export class GameServer {
 
   // ---- queries auxiliares para IA ------------------------------------------------
 
-  nearestPlayer(x: number, y: number, z: number, maxD: number): ServerPlayer | null {
+  /** `collecting`: só quem pode recolher itens e XP; o Espectador não pode (minecraft.wiki/w/Spectator). */
+  nearestPlayer(x: number, y: number, z: number, maxD: number, collecting = false): ServerPlayer | null {
     let best: ServerPlayer | null = null, bd = maxD;
     for (const p of this.playerMap.values()) {
-      if (p.dead) continue;
+      if (p.dead || (collecting && p.gamemode === GM.ESPECTADOR)) continue;
       const d = Math.hypot(p.x - x, p.y - y, p.z - z);
       if (d < bd) { bd = d; best = p; }
     }
@@ -2063,6 +2123,17 @@ export class GameServer {
       try { (p.ws as unknown as { ping(): void }).ping?.(); } catch { /* ignore */ }
     }
   }
+}
+
+function playerRecord(p: ServerPlayer): string {
+  return JSON.stringify({
+    x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
+    health: p.health, hunger: p.hunger, saturation: p.saturation, exhaustion: p.exhaustion, foodTicks: p.foodTicks,
+    xp: p.xp, level: p.level, gamemode: p.gamemode,
+    inventory: p.inventory, armor: p.armor, offhand: p.offhand,
+    cursorItem: p.cursorItem, craftGrid: p.craftGrid,
+    bedX: p.bedX, bedY: p.bedY, bedZ: p.bedZ,
+  });
 }
 
 /** Alcance de bloco em blocos, conforme o Modo de jogo e a forma de jogar. */

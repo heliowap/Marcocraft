@@ -92,6 +92,18 @@ for (const [name, width, height] of [['deitado', 844, 390], ['em pé', 390, 844]
     await reachable(page, '.cell');
   });
 
+  test('com item no Cursor, um toque demorado também coloca', async ({ page }) => {
+    await enterWith(page, [[0, PEDRA, 5]], { touch: true });
+    await openBag(page);
+    await own(page, 0).tap();
+    const { x, y, width, height } = (await own(page, 5).boundingBox())!;
+    const cdp = await page.context().newCDPSession(page);
+    await touch(cdp, 'touchStart', { x: x + width / 2, y: y + height / 2 });
+    await page.waitForTimeout(700);
+    await touch(cdp, 'touchEnd');
+    await expect.poll(() => carried(page)).toEqual([[5, PEDRA, 5]]);
+  });
+
   test('a Janela cobre a Barra rápida da partida', async ({ page }) => {
     await enterWith(page, [], { touch: true });
     await openBag(page);

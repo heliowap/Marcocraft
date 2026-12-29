@@ -201,11 +201,12 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     finger = { id: e.pointerId, el, ref, x: e.clientX, y: e.clientY, spent: false, dragging: false, timer: 0 };
     if (!el) return;
     finger.timer = window.setTimeout(() => {
-      if (!finger) return;
+      // Com item no Cursor não há o que dividir: por mais lento que seja, o toque coloca.
+      if (!finger || holding()) return;
       finger.spent = true;
       host.point(el, e.clientX, e.clientY, true);
       const stack = host.stackAt(ref);
-      if (!isStore(ref.region) || holding() || !stack || stack.count < 2) return;
+      if (!isStore(ref.region) || !stack || stack.count < 2) return;
       const bar = document.createElement('div');
       bar.className = 'split';
       bar.setAttribute('role', 'status');

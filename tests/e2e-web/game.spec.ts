@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { blockDef } from '@blocaria/shared';
 import { chat, itemArrived, join as enter, meshesSettled, resetTerrainPosition } from './helpers.js';
 
 test.use({ viewport: { width: 854, height: 480 } });
@@ -75,6 +76,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
     });
     await page.waitForFunction(p => (window as any).__blocaria.world.getBlock(p.x, p.y, p.z) === 0, below);
     // dar pedregulho e colocar na face de cima do bloco vizinho
+    await chat(page, '/clear');
     await chat(page, '/give E2ETester pedregulho 4');
     await itemArrived(page, 20);
     const placed = await page.evaluate(async (p) => {
@@ -101,13 +103,17 @@ test.describe('Marcocraft e2e (browser real)', () => {
       await new Promise(r => setTimeout(r, 100));
       const hit = b.player.rayHit();
       if (!hit) return { ok: false, why: 'sem hit' };
+      const aimed = b.world.getBlock(hit.x, hit.y, hit.z);
       b.input.locked = true; b.input.rightClicked = true;
       await new Promise(r => setTimeout(r, 300));
-      return { ok: true, hit, face: { nx: hit.nx, ny: hit.ny, nz: hit.nz } };
+      return { ok: true, hit, aimed, face: { nx: hit.nx, ny: hit.ny, nz: hit.nz } };
     }, below);
     expect(placed.ok, placed.why).toBe(true);
-    const expectCell = { x: placed.hit.x + placed.face.nx, y: placed.hit.y + placed.face.ny, z: placed.hit.z + placed.face.nz };
-    await expect.poll(() => page.evaluate((c) => (window as any).__blocaria.world.getBlock(c.x, c.y, c.z), expectCell)).toBe(20); // pedregulho na célula ao lado da face clicada (não dentro do bloco)
+    // Capim e outras plantas dão lugar ao bloco; nos demais ele entra na célula ao lado da face clicada.
+    const { hit, face } = placed;
+    const expectCell = blockDef(placed.aimed!).replaceable ? { x: hit.x, y: hit.y, z: hit.z }
+      : { x: hit.x + face.nx, y: hit.y + face.ny, z: hit.z + face.nz };
+    await expect.poll(() => page.evaluate((c) => (window as any).__blocaria.world.getBlock(c.x, c.y, c.z), expectCell)).toBe(20);
   });
 
   test('areia cai quando perde suporte', async ({ page }) => {
@@ -248,7 +254,10 @@ test.describe('Marcocraft e2e (browser real)', () => {
     expect(base.ok).toBe(true);
     // move o jogador para a coluna encontrada (alcance de placeBlock ~5)
     await chat(page, `/tp ${base.px + 0.5} ${base.gy + 1} ${base.pz + 0.5}`);
-    await page.waitForTimeout(500);
+    await page.waitForFunction(({ px, pz }) => {
+      const { player: { body }, ui } = (window as any).__blocaria;
+      return Math.hypot(body.x - px! - .5, body.z - pz! - .5) < .1 && ui.inv[27].id === 85;
+    }, base);
 
     // moldura 4x5 no plano encontrado + isqueiro na face interna
     const built = await page.evaluate(async ({ px, pz, gy, axis, dir }) => {
@@ -258,13 +267,15 @@ test.describe('Marcocraft e2e (browser real)', () => {
       const put = (x: number, y: number, z: number) => b.net.placeBlock(x, y - 1, z, 1);
       for (let i = 0; i <= 3; i++) { put(...W(i, 1)); put(...W(i, 5)); }
       for (let dy = 2; dy <= 4; dy++) { put(...W(0, dy)); put(...W(3, dy)); }
-      await new Promise(r => setTimeout(r, 600));
       // moldura completa? as 14 células têm de ser obsidiana antes de acender
       let built = 0;
       const cells: Array<[number, number, number]> = [];
       for (let i = 0; i <= 3; i++) cells.push(W(i, 1), W(i, 5));
       for (let dy = 2; dy <= 4; dy++) cells.push(W(0, dy), W(3, dy));
-      for (const c of cells) if (b.world.getBlock(...c) === 85) built++;
+      for (const limit = performance.now() + 8000; built < 14 && performance.now() < limit;) {
+        await new Promise(r => setTimeout(r, 100));
+        built = cells.filter(c => b.world.getBlock(...c) === 85).length;
+      }
       // isqueiro vai pro slot 0 (o ativo — slot não é retransmitido ao setar o campo)
       const isq = b.ui.inv.findIndex((s: any) => s && s.id === 1506);
       if (isq >= 0) {

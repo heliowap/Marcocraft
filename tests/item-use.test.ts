@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, Reader, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
-import { EntityManager, makeItemDrop } from '../packages/server/src/entities';
+import { B, C2S, ITEM, MOB, Reader, S2C, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
+import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
 
@@ -91,6 +91,24 @@ it('M-27: no Criativo por toque, quebra, coloca e abre a 12 blocos, e a Janela c
   server.useBlock(p, 12, 65, 0);
   (server as unknown as { closeStaleWindows(): void }).closeStaleWindows();
   expect(p.container).toMatchObject({ kind: 'workbench', x: 12 });
+});
+
+it('avisa quem minerava quando o servidor desiste, e não quando o bloco quebra', () => {
+  const { p, send, set, advance } = fixture();
+  const aborted: number[][] = [];
+  p.ws.send = ((data: Uint8Array) => {
+    const r = new Reader(data.subarray(1));
+    if (data[0] === S2C.DIG_ABORT) aborted.push([r.i32(), r.i16(), r.i32()]);
+  }) as typeof p.ws.send;
+  const dig = () => { set(2, 65, 0, B.DIRT); send(C2S.DIG_START, new Writer().i32(2).i16(65).i32(0)); };
+  dig();
+  advance(60);
+  expect([p.digPos, aborted]).toEqual([undefined, []]);
+  dig();
+  advance(2);
+  p.x = p.body.x = -20;
+  advance(2);
+  expect([p.digPos, aborted]).toEqual([undefined, [[2, 65, 0]]]);
 });
 
 it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interrupção', () => {
@@ -259,4 +277,42 @@ it('I-20: item que não foi jogado pode ser recolhido após 10 ticks e dura 5 mi
   expect(server.ents.byId(far.id)).toBe(far);
   server.ents.tick(server.tick + 6000);
   expect(server.ents.byId(far.id)).toBeUndefined();
+});
+
+it('Espectador não recolhe itens nem XP, nem tira a vez de quem pode', () => {
+  const { server, p } = fixture();
+  p.gamemode = 2;
+  const item = makeItemDrop(p.x, 64.5, p.z, mkStack(B.DIRT, 3));
+  server.ents.add(item);
+  server.ents.dropXp(p.x, 65, p.z, 1);
+  const tick = (n: number) => { for (let i = 0; i < n; i++) server.ents.tick(++server.tick); };
+  const loose = () => [...server.ents.entities.values()].filter(e => !e.dead).length;
+  tick(40);
+  expect([countItem(p.inventory, B.DIRT), p.xp, loose()]).toEqual([0, 0, 2]);
+  const other = newPlayer(2, p.ws, 'Outro');
+  other.x = other.body.x = p.x + 1;
+  other.y = other.body.y = 64;
+  server.playerMap.set(other.id, other);
+  tick(40);
+  expect([countItem(other.inventory, B.DIRT), other.xp, loose()]).toEqual([3, 1, 0]);
+});
+
+it('S-63: quebrar um bloco no Criativo zera a Carga; quebrar o ar não', () => {
+  const { server, p, send, set } = fixture();
+  p.gamemode = 1;
+  p.inventory[27] = mkStack(ITEM.MACH_FER);
+  const hit = (block: number) => {
+    const mob = makeEntity(MOB.GELURSO, p.x, 64, p.z - 2);
+    server.ents.add(mob);
+    server.attackEntity(p, mob.id); // o primeiro golpe só marca o início da Carga
+    server.tick += 100;
+    set(2, 65, 0, block);
+    send(C2S.BREAK_BLOCK, new Writer().i32(2).i16(65).i32(0));
+    const before = mob.health;
+    server.attackEntity(p, mob.id);
+    server.ents.entities.delete(mob.id);
+    return before - mob.health;
+  };
+  expect(hit(B.AIR)).toBe(9);
+  expect(hit(B.STONE)).toBeLessThan(9 * 0.3); // 20% do dano com a Carga vazia
 });
