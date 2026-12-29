@@ -46,6 +46,17 @@ const THROWN_PICKUP_TICKS = 40;
 
 const MOUNT_REACH = 5;
 
+// Limites contra clientes hostis, folgados para o jogo normal (cerca de 20 a 60 pacotes por segundo). Sem fonte.
+/** O maior pacote legítimo tem poucas centenas de bytes. */
+const MAX_PACKET_BYTES = 64 * 1024;
+/** Uma conexão que voltou de meio minuto parada entrega uns 600 pacotes de uma vez. */
+const PACKET_BURST = 2000;
+const PACKETS_PER_SECOND = 200;
+/** Os clientes trazem o giro para ±π subtraindo voltas: um valor enorme os travaria. */
+const MAX_YAW = 1e5;
+/** No Criativo os itens vêm do nada: cada um soltado custa 20 ticks de um saldo de 1480. */
+const DROP_COST = 20, DROP_LIMIT = 1480;
+
 /** Danos que ignoram armadura e, por isso, também não causam exaustão (minecraft.wiki/w/Hunger#Energy-intensive_actions). */
 const UNARMORED = ['queda', 'fome', 'afogamento'];
 
@@ -169,7 +180,7 @@ export class GameServer {
     this.difficulty = { pacifico: 0, facil: 1, normal: 2, dificil: 3 }[this.cfg.difficulty] as 0 | 1 | 2 | 3;
     await this.openWorld(new URL('./genworker.js', import.meta.url).pathname);
 
-    this.wss = new WebSocketServer({ port: this.cfg.port });
+    this.wss = new WebSocketServer({ port: this.cfg.port, maxPayload: MAX_PACKET_BYTES });
     this.wss.on('connection', (ws) => this.onConnection(ws));
     console.log(`[blocaria] servidor na porta ${this.cfg.port} (seed ${this.cfg.seed})`);
 
@@ -297,7 +308,17 @@ export class GameServer {
     this.sockets.add(ws);
     let player: ServerPlayer | null = null;
     ws.binaryType = 'arraybuffer';
+    let credit = PACKET_BURST, last = Date.now(), errors = 0;
     ws.on('message', (data: ArrayBuffer | Buffer) => {
+      if (credit < 0) return;
+      const now = Date.now();
+      credit = Math.min(PACKET_BURST, credit + (now - last) / 1000 * PACKETS_PER_SECOND) - 1;
+      last = now;
+      if (credit < 0) {
+        if (player) this.kick(player, 'Pacotes demais');
+        else ws.close();
+        return;
+      }
       const buf = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
       try {
         const r = new Reader(buf);
@@ -309,7 +330,8 @@ export class GameServer {
         // Uma sessão derrubada ainda pode enviar pacotes até o socket fechar, e o inventário dela já foi gravado.
         if (this.playerMap.get(player.id) === player) this.onPacket(player, op, r);
       } catch (e) {
-        console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
+        // Poucos por conexão, para um cliente quebrado não encher o registro.
+        if (++errors <= 3) console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
       }
     });
     ws.on('close', () => {
@@ -817,9 +839,9 @@ export class GameServer {
         const seq = r.u32();
         const keys = r.u8(), yaw = r.f32(), pitch = r.f32();
         const hotbarSlot = r.u8() % 9;
-        if (!Number.isFinite(yaw) || !Number.isFinite(pitch)) break;
+        if (!(Math.abs(yaw) <= MAX_YAW) || !Number.isFinite(pitch)) break;
         p.keys = keys;
-        p.yaw = yaw; p.pitch = pitch;
+        p.yaw = yaw; p.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
         p.seqAck = seq;
         p.hotbarSlot = hotbarSlot;
         if (p.eating && p.eating.slot !== hotbarSlot) p.eating = undefined;
@@ -1629,7 +1651,14 @@ export class GameServer {
     }
   }
 
+  private readonly dropSpent = new WeakMap<ServerPlayer, number>();
+
   private throwItem(p: ServerPlayer, s: Stack): void {
+    if (p.gamemode === GM.CRIATIVO) {
+      const until = Math.max(this.tick, this.dropSpent.get(p) ?? 0) + DROP_COST;
+      if (until - this.tick > DROP_LIMIT) return;
+      this.dropSpent.set(p, until);
+    }
     const e = makeItemDrop(p.x, p.y + 1.4, p.z, s);
     e.pickupDelay = THROWN_PICKUP_TICKS;
     e.body.vx = -Math.sin(p.yaw) * 4; e.body.vz = -Math.cos(p.yaw) * 4; e.body.vy = 2;
