@@ -81,8 +81,13 @@ export async function placeNear(page: Page, id: number, dx = 2, dz = 0): Promise
     const { ui } = (window as any).__marcocraft;
     return ui.inv[27 + ui.hotbarSlot].id === id;
   }, id);
-  await page.evaluate(({ x, y, z }) => (window as any).__marcocraft.net.placeBlock(x, y - 1, z, 1), at);
-  await page.waitForFunction(({ x, y, z }) => (window as any).__marcocraft.world.getBlock(x, y, z) !== 0, at);
+  // Insiste: o servidor recusa enquanto houver uma criatura no lugar.
+  await expect.poll(() => page.evaluate(({ x, y, z }) => {
+    const { net, world } = (window as any).__marcocraft;
+    const placed = world.getBlock(x, y, z) !== 0;
+    if (!placed) net.placeBlock(x, y - 1, z, 1);
+    return placed;
+  }, at), { intervals: [500], timeout: 20_000 }).toBe(true);
   return at;
 }
 

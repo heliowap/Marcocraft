@@ -417,12 +417,18 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     }
     paintStack(cursorEl, w.cursor);
     screen.classList.toggle('holding', !isEmpty(w.cursor));
-    status.replaceChildren(...isEmpty(w.cursor) ? [] : [itemIcon(w.cursor.id), `Movendo ${w.cursor.count} × ${displayItem(w.cursor.id)}`]);
+    status.replaceChildren(...isEmpty(w.cursor) ? [] : [itemIcon(w.cursor.id), movingLabel(w.cursor)]);
     book?.refresh();
     finishView?.refresh();
     focus.refresh();
     refreshFurnace();
     refreshTooltip();
+  }
+
+  function movingLabel({ id, count }: Stack): HTMLElement {
+    const el = document.createElement('span');
+    el.textContent = `Movendo ${count} × ${displayItem(id)}`;
+    return el;
   }
 
   function refreshFurnace(): void {
