@@ -64,7 +64,7 @@ Geradas por `scripts/capture-ui.mjs` (mundo temporário, seed 1337, resolução 
 - [hud-oxigenio-1920x1080](hud-oxigenio-1920x1080.webp) (75 KB)
 - [hud-oxigenio-844x390](hud-oxigenio-844x390.webp) (67 KB)
 - [inventario-1366x768](inventario-1366x768.webp) (47 KB)
-- [inventario-1920x1080](inventario-1920x1080.webp) (33 KB)
+- [inventario-1920x1080](inventario-1920x1080.webp) (74 KB)
 - [inventario-844x390](inventario-844x390.webp) (43 KB)
 - [inventario-tooltip-1366x768](inventario-tooltip-1366x768.webp) (48 KB)
 - [inventario-tooltip-1920x1080](inventario-tooltip-1920x1080.webp) (74 KB)
