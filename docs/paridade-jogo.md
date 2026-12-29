@@ -118,9 +118,9 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-79 | Sinais na HUD | Fome treme com saturação 0; corações tremem com ≤ 4 PV; piscam 1 s ao levar dano | W:Hunger#Saturation; W:Health#Health bar | `ui.ts:updateStats` estático | P2 | pendente |
 | S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | `main.ts:onDamage` escreve "−N PV · causa" no chat | P2 | pendente |
 | S-81 | Dano de queda | `floor(distância − 3)` | W:Damage#Fall damage | `server.ts:tickPlayer` | — | equivalente |
-| S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | `applyArmor` reduz todo dano, mínimo 0,5 | P1 | pendente |
-| S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `tickSurvival` aplica 2 PV **por tick** com ar ≤ 0: mata em 0,5 s | P0 | pendente |
-| S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `ui.ts:updateStats` mostra só com `oxy < 20` (ticks de 300): aparecem no último segundo | P0 | pendente |
+| S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | Queda, fome e afogamento ignoram armadura | P1 | equivalente |
+| S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `stepBreathing` reinicia a contagem ao respirar | P0 | equivalente |
+| S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `PLAYER_STATE.oxygen` em pontos de 0 a 20 (2 por bolha); 20 só com a reserva cheia | P0 | equivalente |
 | S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | +4 ticks de ar por tick (≈1 bolha a cada 7,5 ticks) | P2 | pendente |
 | S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Não existe | P2 | pendente |
 | S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | `main.ts:frame`; `input.ts` ignora repetição, e Ctrl+Q usa só Ctrl esquerdo | P2 | pendente |

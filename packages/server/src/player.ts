@@ -32,6 +32,7 @@ export interface ServerPlayer {
   hunger: number;
   saturation: number;
   oxygen: number;
+  drowningTicks: number;
   xp: number;
   level: number;
   gamemode: GameMode;
@@ -78,7 +79,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     id, ws, name,
     x: 0.5, y: 80, z: 0.5, yaw: 0, pitch: 0,
     vx: 0, vy: 0, vz: 0,
-    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, oxygen: OXYGEN_MAX,
+    health: MAX_HEALTH, hunger: MAX_HUNGER, saturation: 5, oxygen: OXYGEN_MAX, drowningTicks: 0,
     xp: 0, level: 0, gamemode: GM.SOBREVIVENCIA, op: false, dead: false,
     body: { x: 0.5, y: 80, z: 0.5, vx: 0, vy: 0, vz: 0, width: PLAYER_WIDTH, height: PLAYER_HEIGHT, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     inventory: Array.from({ length: INV_SIZE }, emptyStack),

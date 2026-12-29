@@ -35,7 +35,7 @@ export const S2C = {
   ENTITY_SPAWN: 0x05,
   ENTITY_DELTA: 0x06,     // batch de entidades
   ENTITY_REMOVE: 0x07,
-  PLAYER_STATE: 0x08,     // reconciliação do próprio jogador
+  PLAYER_STATE: 0x08,     // oxygen: u16 em pontos (0–20; 2 por bolha), não ticks
   INVENTORY: 0x09,        // inventário completo do jogador
   CONTAINER_OPEN: 0x0a,
   CONTAINER_UPDATE: 0x0b,

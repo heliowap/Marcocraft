@@ -10,7 +10,7 @@ import {
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
   ITEM, RECIPES, FINISH_RECIPE, makeFinish, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
-  OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
+  OXYGEN_MAX, oxygenForHud, stepBreathing, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
   aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
@@ -610,15 +610,14 @@ export class GameServer {
     // afogamento
     const headY = Math.floor(p.y + PLAYER_EYE);
     const inWaterHead = isFluid(this.world.getBlock(Math.floor(p.x), headY, Math.floor(p.z))) === 'water';
-    if (inWaterHead) {
-      p.oxygen -= 1;
-      if (p.oxygen <= 0) { this.damagePlayer(p, 2, 'afogamento'); p.oxygen = 0; }
-    } else p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 4);
+    const breath = stepBreathing(p, inWaterHead);
+    p.oxygen = breath.oxygen;
+    p.drowningTicks = breath.drowningTicks;
+    if (breath.damage) this.damagePlayer(p, breath.damage, 'afogamento');
 
     // lava
     const feetFluid = isFluid(this.world.getBlock(Math.floor(p.x), Math.floor(p.y + 0.2), Math.floor(p.z)));
     if (feetFluid === 'lava' && this.tick % 10 === 0) this.damagePlayer(p, 4, 'lava');
-    if (feetFluid === 'water') p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 0);
 
     if (this.tick % 10 === 0) {
       // Bordas tocadas pela cabeça e blocos transparentes não sufocam.
@@ -642,7 +641,7 @@ export class GameServer {
 
   damagePlayer(p: ServerPlayer, dmg: number, cause: string): void {
     if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) return;
-    const real = applyArmor(p, dmg);
+    const real = cause === 'queda' || cause === 'fome' || cause === 'afogamento' ? dmg : applyArmor(p, dmg);
     p.health -= real;
     this.send(p, S2C.DAMAGE, (w) => w.f32(real).str(cause));
     this.sendSoundAt(p.x, p.y, p.z, 'hurt', 0.7);
@@ -651,7 +650,7 @@ export class GameServer {
       p.dead = true;
       this.dismountPlayer(p);
       this.dropInventory(p);
-      this.broadcastChat(`<red>${p.name} morreu (${cause})</red>`);
+      this.broadcastChat(`${p.name} morreu (${cause})`);
       this.send(p, S2C.DEATH, (w) => w.str(cause));
     }
   }
@@ -669,6 +668,7 @@ export class GameServer {
     const orbs = Math.min(5, Math.ceil(p.level / 2));
     for (let i = 0; i < orbs; i++) this.ents.add(makeXpOrb(p.x, p.y + 0.5, p.z, 3));
     p.xp = 0; p.level = 0;
+    this.sendXp(p);
   }
 
   respawn(p: ServerPlayer): void {
@@ -679,6 +679,7 @@ export class GameServer {
     p.hunger = MAX_HUNGER;
     p.saturation = 5;
     p.oxygen = OXYGEN_MAX;
+    p.drowningTicks = 0;
     this.relocatePlayer(p, arrival);
     this.sendInventory(p);
   }
@@ -1904,6 +1905,10 @@ export class GameServer {
     p.xp += xp;
     const need = p.level * 7 + 7;
     while (p.xp >= need) { p.xp -= need; p.level++; }
+    this.sendXp(p);
+  }
+
+  private sendXp(p: ServerPlayer): void {
     this.send(p, S2C.XP, (w) => { w.u16(p.xp).u16(p.level); });
   }
 
@@ -2044,7 +2049,7 @@ export class GameServer {
       this.send(p, S2C.PLAYER_STATE, (w) => {
         w.f32(p.x).f32(p.y).f32(p.z).f32(p.vx).f32(p.vy).f32(p.vz)
           .u8(Math.max(0, Math.min(255, Math.round(p.health)))).u8(Math.round(p.hunger)).u8(Math.round(p.saturation))
-          .u16(p.oxygen).u8(p.gamemode).u32(p.seqAck).bool(p.body.flying).u32(p.mountId ?? 0);
+          .u16(oxygenForHud(p.oxygen)).u8(p.gamemode).u32(p.seqAck).bool(p.body.flying).u32(p.mountId ?? 0);
       });
     }
 
