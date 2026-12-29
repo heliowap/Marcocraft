@@ -65,6 +65,7 @@ export interface ServerPlayer {
   digPos?: [number, number, number, number]; // x, y, z, bloco inicial
   digProgress: number;
   digReadyAt: number;
+  eating?: { slot: number; stack: Stack; started: number };
   fallStartY?: number;
   skinPng?: string;            // base64 opcional
   sleeping: boolean;

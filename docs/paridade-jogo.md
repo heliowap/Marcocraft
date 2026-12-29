@@ -109,9 +109,9 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | `server.ts:useItem` consome no clique (`player.useTicks` não faz nada) | P1 | pendente |
+| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | Servidor conta 32 ticks desde `USE_ITEM`. Falta cliente emitir `USE_STOP` ao soltar, animar e aplicar lentidão | P1 | parcial |
 | S-74 | Comer no criativo | Não gasta o item | sem fonte | `useItem` gasta em qualquer modo | P2 | pendente |
-| S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `handleInteraction` só age em `rightClicked` | P1 | pendente |
+| S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `USE_REPEAT_TICKS` disponível; falta repetição em `handleInteraction` | P1 | parcial |
 | S-76 | Regeneração | Fome ≥ 18: 1 PV a cada 80 ticks; fome 20 com saturação: 1 PV a cada 10 ticks, gastando saturação | W:Hunger#Natural regeneration; W:Hunger#Saturation boost | `tickSurvival`: 1 PV a cada 40 ticks, −0,6 saturação; a fome nunca cai por curar | P1 | pendente |
 | S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Só corrida: 0,1 de saturação por segundo | P1 | pendente |
 | S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV/40 ticks até morrer | P1 | pendente |

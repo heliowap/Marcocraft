@@ -25,6 +25,7 @@ export const C2S = {
   CRAFT_RECIPE: 0x11,     // livro de receitas: preencher grade
   PICK_BLOCK: 0x12,       // botão do meio (criativo)
   FLIGHT_TOGGLE: 0x13,
+  USE_STOP: 0x14,         // sem carga: cancela o uso contínuo iniciado por USE_ITEM
 } as const;
 
 export const S2C = {

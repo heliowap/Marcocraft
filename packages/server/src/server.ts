@@ -11,7 +11,7 @@ import {
   ITEM, RECIPES, FINISH_RECIPE, makeFinish, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, oxygenForHud, stepBreathing, playerTerrainRadius, stepPlayer, moveRelative, isCollidable, isOpaque, feetInFluid,
-  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid,
+  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid, eatFood,
   aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
@@ -519,6 +519,7 @@ export class GameServer {
     const mount = this.activeMount(p);
     if (p.dead) return;
     this.trackWeapon(p);
+    if (p.eating) this.tickEating(p);
     const b = p.body;
     b.flying = !!mount || (p.gamemode === GM.CRIATIVO && b.flying);
     b.noClip = p.gamemode === GM.ESPECTADOR;
@@ -639,6 +640,7 @@ export class GameServer {
     if (p.health <= 0) {
       p.health = 0;
       p.dead = true;
+      p.eating = undefined;
       this.dismountPlayer(p);
       this.dropInventory(p);
       this.broadcastChat(`${p.name} morreu (${cause})`);
@@ -748,6 +750,7 @@ export class GameServer {
     p.fallStartY = undefined;
     p.digPos = undefined;
     p.portalT = portalCooldown;
+    p.eating = undefined;
     p.sentChunks.clear();
     this.chunkScan.delete(p);
     this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(x).f32(y).f32(z); });
@@ -766,6 +769,7 @@ export class GameServer {
         p.yaw = yaw; p.pitch = pitch;
         p.seqAck = seq;
         p.hotbarSlot = hotbarSlot;
+        if (p.eating && p.eating.slot !== hotbarSlot) p.eating = undefined;
         this.trackWeapon(p);
         break;
       }
@@ -797,6 +801,9 @@ export class GameServer {
         this.placeBlock(p, x, y, z, face);
         break;
       }
+      case C2S.USE_STOP:
+        p.eating = undefined;
+        break;
       case C2S.USE_ITEM: {
         this.useItem(p, r.i32(), r.i16(), r.i32(), r.u8());
         break;
@@ -1297,6 +1304,23 @@ export class GameServer {
     }
   }
 
+  private tickEating(p: ServerPlayer): void {
+    const use = p.eating!;
+    const held = heldItem(p);
+    if (p.sleeping || p.gamemode === GM.ESPECTADOR || p.hunger >= MAX_HUNGER ||
+        use.slot !== p.hotbarSlot || use.stack !== held || isEmpty(held)) {
+      p.eating = undefined;
+      return;
+    }
+    const result = eatFood(held.id, this.tick - use.started, p.hunger, p.saturation);
+    if (!result) return;
+    p.eating = undefined;
+    Object.assign(p, result);
+    if (p.gamemode === GM.SOBREVIVENCIA && --held.count === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+    this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
+    this.sendInventory(p);
+  }
+
   private useItem(p: ServerPlayer, tx: number, ty: number, tz: number, face: number): void {
     if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const held = heldItem(p);
@@ -1306,11 +1330,7 @@ export class GameServer {
     if (def.ranged) { this.fireGear(p, held, def.ranged); return; }
     if (def.kind === 'food') {
       if (p.hunger >= MAX_HUNGER) return;
-      p.hunger = Math.min(MAX_HUNGER, p.hunger + (def.food ?? 0));
-      p.saturation = Math.min(20, p.saturation + (def.saturation ?? 0));
-      if (--held.count === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-      this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
-      this.sendInventory(p);
+      if (p.eating?.stack !== held) p.eating = { slot: p.hotbarSlot, stack: held, started: this.tick };
       return;
     }
     const direction = BLOCK_FACE_OFFSETS[face];

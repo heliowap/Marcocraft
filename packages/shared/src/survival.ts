@@ -1,4 +1,16 @@
-import { OXYGEN_MAX, TICK_RATE } from './constants.js';
+import { MAX_HUNGER, OXYGEN_MAX, TICK_RATE } from './constants.js';
+import { itemDef } from './items.js';
+
+export const EAT_TICKS = 32;
+export const USE_REPEAT_TICKS = 4;
+
+/** null enquanto não pode consumir. Fome e saturação em pontos. */
+export function eatFood(itemId: number, elapsed: number, hunger: number, saturation: number) {
+  const item = itemDef(itemId);
+  if (elapsed < EAT_TICKS || !item?.food || hunger >= MAX_HUNGER) return null;
+  const next = Math.min(MAX_HUNGER, hunger + item.food);
+  return { hunger: next, saturation: Math.min(next, saturation + (item.saturation ?? 0)) };
+}
 
 /** Um tick. A contagem sem ar começa após gastar a reserva. */
 export function stepBreathing(state: { oxygen: number; drowningTicks: number }, submerged: boolean) {
