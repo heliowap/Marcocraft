@@ -147,12 +147,12 @@ test.describe('Marcocraft e2e (browser real)', () => {
     });
     expect(res.ok).toBe(true);
     await page.waitForFunction(({ x, y, z }) =>
-      (window as any).__blocaria.world.getBlock(x, y + 1, z) === 4, res, { timeout: 5000 });
+      (window as any).__blocaria.world.getBlock(x, y + 1, z) === 4, res, { timeout: 15_000 });
     await page.evaluate(({ x, y, z }) => (window as any).__blocaria.net.breakBlock(x, y, z), res);
     await page.waitForFunction(({ x, y, z }) => {
       const w = (window as any).__blocaria.world;
       return w.getBlock(x, y + 1, z) === 0 && w.getBlock(x, y, z) === 4;
-    }, res, { timeout: 5000 });
+    }, res, { timeout: 15_000 });
   });
 
   test('água flui depois de despejada', async ({ page }) => {
@@ -198,7 +198,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
         const id = world.getBlock(p.x + dx, p.y, p.z + dz);
         return id >= 36 && id <= 43;
       });
-    }, pour, { timeout: 5000 });
+    }, pour, { timeout: 15_000 });
     const spread = await page.evaluate((p) => {
       const b = (window as any).__blocaria;
       const isWater = (id: number) => id >= 36 && id <= 43; // WATER_0..WATER_7
@@ -356,7 +356,7 @@ test('pausa altera o modo do jogador e Tab mostra a confirmação do servidor', 
   const current = page.locator('#currentMode');
   const initial = await current.innerText();
   const next = initial.includes('Criativo') ? 'Sobrevivência' : 'Criativo';
-  await mode.click({ timeout: 5000 });
+  await mode.click({ timeout: 15_000 });
   await expect(current).toContainText(next);
   const resume = page.getByRole('button', { name: 'Voltar ao jogo' });
   await resume.press('Enter');

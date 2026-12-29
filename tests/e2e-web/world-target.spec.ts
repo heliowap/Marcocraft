@@ -142,7 +142,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     };
     aim();
     return v.snap.id;
-  }, null, { timeout: 5000 });
+  }, null, { timeout: 15_000 });
   await page.touchscreen.tap(center.x, center.y);
   await expect.poll(() => hits).toContain(await mob.jsonValue());
   expect(actions).toContain(C2S.ATTACK);

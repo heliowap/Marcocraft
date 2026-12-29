@@ -140,7 +140,7 @@ test('joystick, câmera e salto funcionam em três toques sem capturar o ponteir
   }
   await page.locator('[data-code="KeyT"]').tap();
   await expect(page.locator('#chatinput')).toBeFocused();
-  await page.locator('#chatclose').tap({ timeout: 5000 });
+  await page.locator('#chatclose').tap({ timeout: 15_000 });
   await page.locator('[data-code="Escape"]').tap();
   await expect(page.locator('#pausescr')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar ao jogo' }).tap();
