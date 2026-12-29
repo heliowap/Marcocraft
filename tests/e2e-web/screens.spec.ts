@@ -376,7 +376,8 @@ test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   const emit = () => page.evaluate(() => {
     const { net, renderer: { camera: { position: { x, y, z } } }, player } = (window as any).__blocaria;
-    player.yaw = 0;
+    // Olhar fixo: ao prender o ponteiro, o Chromium sem janela manda um movimento enorme que giraria a câmera.
+    Object.defineProperty(player, 'yaw', { get: () => 0, set() {}, configurable: true });
     net.ev.onSound('chest_open', x + 6, y, z, 1);
     net.ev.onSound('door', x - 6, y, z, 1);
     net.ev.onSound('explosion', x + 40, y, z, 1);
