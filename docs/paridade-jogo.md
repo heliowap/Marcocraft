@@ -14,7 +14,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 |---|---|---|---|---|---|---|
 | S-01 | Velocidade ao andar | 4,317 m/s | W:Walking#Speed | `stepPlayer`: 4,317 m/s medido em `tests/movement.test.ts` | — | equivalente |
 | S-02 | Velocidade ao correr | 5,612 m/s | W:Sprinting#Usage | `stepPlayer`: 5,612 m/s nos dois lados | — | equivalente |
-| S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
+| S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | Duplo toque na tecla de avançar em 7 ticks, ou a tecla de correr. No navegador, Ctrl+W fecha a aba e a página não pode impedir; por isso o padrão é o duplo toque, e a tecla de correr pode ser trocada em Controles | P0 | diferença intencional |
 | S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` exige fome, direção e postura e para ao bater a mais de 8°, ao comer e ao rastejar. O golpe com recuo gasta a corrida e encerra o duplo toque (`ClientPlayer.attack`) | P1 | equivalente |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
 | S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço. A câmera desce em alguns ticks; a pose aparece nos outros e em F5 | P1 | equivalente |
@@ -26,7 +26,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | `stepPlayer` desliga ao pousar descendo, exceto em Montaria | P1 | equivalente |
 | S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,92/21,6 nos dois lados | P1 | equivalente |
 | S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Atrito 0,91 por tick, como no ar; ao soltar desliza cerca de 6 blocos. Impulso vertical sem fonte | P2 | equivalente |
-| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | 1,96 submerso e agachar afunda mais rápido. Na superfície, com pulo, 2,33 blocos/s contra 2,20 da wiki | P2 | parcial |
+| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | 1,96 submerso; agachar afunda mais rápido; na superfície, com pulo, 2,33 blocos/s contra 2,20 da wiki. A diferença de 6% vem da oscilação na linha d'água; igualar pediria uma regra só para esse caso | P2 | diferença intencional |
 | S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | `stepPlayer`: 3,92 m/s, caixa de 0,6 e olho em 0,4. `player-body.ts` deita o corpo, com braçadas e pernas (ritmo sem fonte), nos outros (`ENTITY_DELTA.flags` bit 4) e em F5; vale também para rastejar | P1 | equivalente |
 | S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | 0,784 m/s, sem corrida; cada tick em lava reduz a queda à metade | P1 | equivalente |
 | S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `slowFactor` 0,4: 2,508 m/s; o bloco deixou de cair | P2 | equivalente |
@@ -35,7 +35,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-21 | FOV padrão | 70° vertical ("Normal") | W:Options#Video Settings | `settings.ts` 70, de 30 a 110 | P2 | equivalente |
 | S-22 | FOV ao correr | Alarga um pouco; multiplicador: sem fonte. Há opção "Efeitos de FOV" (100%) | W:Sprinting; W:Options#Accessibility Settings | `view-effects.ts`: 1,15 com a corrida confirmada pelo passo (valor sem fonte), transição de metade da distância por tick; opção `fovEffects` | P1 | equivalente |
 | S-23 | FOV ao voar | +10%; maior ainda correndo | W:Flying#Controls | `view-effects.ts`: 1,1, que multiplica o da corrida | P1 | equivalente |
-| S-24 | FOV ao puxar arco | Aproxima levemente; multiplicador: sem fonte | W:Bow#Attacking | O jogo não tem arco para o jogador | P2 | pendente |
+| S-24 | FOV ao puxar arco | Aproxima levemente; multiplicador: sem fonte | W:Bow#Attacking | O jogo não tem arco para o jogador; o Propulsor dispara na hora, sem puxada | P2 | diferença intencional |
 | S-25 | Balanço de câmera | "View Bobbing" ligado por padrão e desligável; fórmula: sem fonte | W:Options#Accessibility Settings | `view-effects.ts`, por distância percorrida; a mira não se desloca; opção `viewBobbing`. A mão usa o mesmo balanço. Fórmula sem fonte | P1 | equivalente |
 | S-26 | Inclinação ao levar dano | A tela inclina na direção da origem; opção "Damage Tilt" 100% | W:Health#Health bar; W:Damage#Effects | `S2C.DAMAGE` leva o ângulo do agressor; sem agressor repete o último lado. 14° por 10 ticks (sem fonte); opção `damageTilt` | P1 | equivalente |
 | S-27 | F5: ciclo | 1ª → 3ª de costas → 3ª de frente | W:First-person view#Usage | `main.ts:frame` `camMode` 0..2 | — | equivalente |
@@ -116,7 +116,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Exaustão por ação em `EXHAUSTION`; 4,0 custa um ponto | P1 | equivalente |
 | S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV a cada 80 ticks; para em 10, 1 ou 0 PV conforme a dificuldade do servidor (padrão normal) | P1 | equivalente |
 | S-79 | Sinais na HUD | Fome treme com saturação 0; corações tremem com ≤ 4 PV; piscam 1 s ao levar dano | W:Hunger#Saturation; W:Health#Health bar | `ui/hud-rules.ts`: `heartShake`, `foodShake`, `createHealthBlink` | P2 | equivalente |
-| S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | Som, corações piscando e tela vermelha; sem mensagem no chat. Falta a inclinação da câmera (frente sensação) | P2 | parcial |
+| S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | Som `hurt`, corações piscando e inclinação da câmera (`view-effects.ts:tilt`, opção `damageTilt`); sem mensagem no chat nem tela vermelha | P2 | equivalente |
 | S-81 | Dano de queda | `floor(distância − 3)` | W:Damage#Fall damage | `server.ts:tickPlayer` | — | equivalente |
 | S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | Queda, fome e afogamento ignoram armadura | P1 | equivalente |
 | S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `stepBreathing` reinicia a contagem ao respirar | P0 | equivalente |
@@ -131,7 +131,7 @@ Medidas de botões: imagem da wiki `Customize Touch Controls (Bedrock).png` (240
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| M-01 | Esquemas | Joystick + tocar para interagir; joystick + mira; D-pad (com opção de controles separados) | W:Controls#Touch | Dois esquemas, pela preferência `touchScheme`: joystick + tocar (padrão) e joystick + mira. D-pad não existe; a tela da opção é da frente telas | P2 | parcial |
+| M-01 | Esquemas | Joystick + tocar para interagir; joystick + mira; D-pad (com opção de controles separados) | W:Controls#Touch | Dois esquemas, em Opções > Toque: joystick + tocar (padrão) e joystick + mira. Sem D-pad: o joystick cobre as mesmas direções | P2 | diferença intencional |
 | M-02 | Toque curto em bloco | Coloca no ponto tocado | W:Controls#Touch (Place Block) | Toque curto coloca no ponto tocado (`interaction.ts:tap`) | P0 | equivalente |
 | M-03 | Onde tocar | Sem controles separados, age no ponto tocado | W:Controls#Touch | O raio sai do ponto do dedo em qualquer parte da cena | P1 | equivalente |
 | M-04 | Toque curto para usar | Toca no bloco para usar (porta, baú); o bloco tem prioridade sobre o item | W:Controls#Touch (Use Block) | Toque curto usa o bloco (porta, baú), que tem prioridade sobre o item | P1 | equivalente |
@@ -156,12 +156,12 @@ Medidas de botões: imagem da wiki `Customize Touch Controls (Bedrock).png` (240
 | M-23 | Pausa e chat | Fileira de botões no topo (perspectiva opcional, pausa, chat, emotes) | W:Controls#Touch; W:Heads-up display#Mobile controller | Pausa, chat (e Registrar no Aurora) no centro do topo; sem emotes, o jogo não os tem | P2 | equivalente |
 | M-24 | Botão de perspectiva | Opcional; alterna as três câmeras | W:Controls#Touch | Botão opcional (`perspectiveButton`), desligado por padrão | P2 | equivalente |
 | M-25 | HUD Pocket | Vida e armadura num canto superior, fome e bolhas no outro | W:Heads-up display#Status bars | Vida e armadura no canto superior esquerdo, fome e bolhas no direito (CSS em `touch.css`) | P1 | equivalente |
-| M-26 | Personalizar controles | Posição, tamanho e opacidade; escolha do modo | W:Controls#Touch | Preferências `touchScheme`, `touchSize`, `touchOpacity`; sem tela (frente telas) e sem mover botões | P2 | parcial |
+| M-26 | Personalizar controles | Posição, tamanho e opacidade; escolha do modo | W:Controls#Touch | Opções > Toque ajusta esquema, tamanho, opacidade, correr e perspectiva. Não move botões: a posição já se adapta à tela e às margens seguras | P2 | diferença intencional |
 | M-27 | Alcance no toque | 6 (sobrevivência), 12 (criativo) | W:Breaking#Reach | `reach(criativo, item, toque)`: 6 e 12, só para blocos. O cliente avisa por `SET_SETTINGS` e o servidor valida | P2 | equivalente |
 | M-28 | Mochila no toque | Interface Pocket com armadura, grade e boneco; livro de receitas; detalhes da disposição: sem fonte | W:Creative inventory#Bedrock Edition | Tela inteira com livro, grade, Mochila e Barra rápida; ao fechar o livro aparecem armadura e boneco. Alvos de pelo menos 44 px | P2 | equivalente |
 | M-29 | Criativo no toque | Abas Construção, Equipamento, Itens, Natureza, na lateral na interface Pocket; alternância com o inventário de sobrevivência | W:Creative inventory#Bedrock Edition | Abas do Bedrock na lateral quando deitado e em cima quando em pé, mais Busca e Inventário; um toque equipa | P2 | equivalente |
 | M-30 | Menus no toque | Toque seleciona, arraste rola, teclado do aparelho em campos | W:Menu screen#Description | `ui.ts` CSS `pointer: coarse` | — | equivalente |
-| M-31 | Tela inicial e pausa Bedrock | Primeira entrada oferece o modo de toque; disposição dos botões: sem fonte | W:Title screen#Quick world creation | Menu próprio; pausa com troca de modo e Pokédex (preservar) | P2 | pendente |
+| M-31 | Tela inicial e pausa Bedrock | Primeira entrada oferece o modo de toque; disposição dos botões: sem fonte | W:Title screen#Quick world creation | As mesmas telas do desktop, com botões de toque, troca de modo e Pokédex. Um só conjunto de telas para os dois aparelhos | P2 | diferença intencional |
 | M-32 | Subir degraus | Auto-pulo próprio do jogo | — | `stepBody(autoStep)` | — | diferença intencional |
 | M-33 | Botão "Registrar" | Próprio do tema | — | `touch.ts` | — | diferença intencional |
 

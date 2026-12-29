@@ -44,7 +44,7 @@ export const S2C = {
   CONTAINER_OPEN: 0x0a,
   CONTAINER_UPDATE: 0x0b,
   CONTAINER_CLOSE: 0x0c,
-  CHAT: 0x0d,             // str; fala de jogador acrescenta nome e texto crus
+  CHAT: 0x0d,             // str; fala de jogador acrescenta nome e texto crus; os dois vazios: aviso acima da barra rápida
   WORLD_STATE: 0x0e,      // tempo, clima, spawn
   SOUND: 0x0f,
   PARTICLES: 0x10,
