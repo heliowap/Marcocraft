@@ -11,6 +11,8 @@ import { Input, KEY_FWD, KEY_BACK, KEY_LEFT, KEY_RIGHT, KEY_JUMP, KEY_SNEAK, KEY
 import { NetClient } from './net.js';
 
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
+/** Nome de cada Modo de jogo na interface, pelo número do protocolo. */
+export const MODE_NAMES = ['Sobrevivência', 'Criativo', 'Espectador'];
 
 export const SPEED = { walk: WALK_SPEED, sneak: 1.3, sprint: 5.6, fly: 10.9, water: 2.2 };
 
@@ -22,6 +24,8 @@ const STEP_CORRECTION_HOLD = 0.05;
 export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number }
 
 export class ClientPlayer {
+  /** Id da própria entidade no servidor. */
+  id = 0;
   body: PhysicsBody = {
     x: 0, y: 80, z: 0, vx: 0, vy: 0, vz: 0,
     width: PLAYER_WIDTH, height: PLAYER_HEIGHT,
