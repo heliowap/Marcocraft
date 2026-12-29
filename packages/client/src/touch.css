@@ -29,9 +29,9 @@ body.touch-active { touch-action: manipulation; -webkit-user-select: none; user-
   --right: max(4.5vw, calc(env(safe-area-inset-right, 0px) + 8px));
   /* Coluna à esquerda da do pular, como o botão de correr na imagem. */
   --right-2: calc(var(--right) + 1.62 * var(--btn));
-  --high: calc(var(--safe-bottom) + max(53.3vmin, 170px));
-  --mid: calc(var(--safe-bottom) + max(43.3vmin, 137px));
-  --low: calc(var(--safe-bottom) + max(32.9vmin, 105px));
+  --high: calc(var(--safe-bottom) + max(calc(53.3 * var(--u)), 170px));
+  --mid: calc(var(--safe-bottom) + max(calc(43.3 * var(--u)), 137px));
+  --low: calc(var(--safe-bottom) + max(calc(32.9 * var(--u)), 105px));
 }
 #touch-controls button, #touch-stick {
   pointer-events: auto;
@@ -51,7 +51,7 @@ body.touch-active { touch-action: manipulation; -webkit-user-select: none; user-
 #touch-stick {
   position: absolute;
   left: var(--left);
-  bottom: calc(var(--safe-bottom) + max(28.5vmin, 114px));
+  bottom: calc(var(--safe-bottom) + max(calc(28.5 * var(--u)), 114px));
   width: var(--stick);
   height: var(--stick);
   display: grid;
