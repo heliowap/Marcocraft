@@ -64,7 +64,7 @@ export interface ServerPlayer {
   bedX?: number; bedY?: number; bedZ?: number;
   digPos?: [number, number, number, number]; // x, y, z, bloco inicial
   digProgress: number;
-  digTicks: number;
+  digReadyAt: number;
   fallStartY?: number;
   skinPng?: string;            // base64 opcional
   sleeping: boolean;
@@ -92,7 +92,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     seqAck: 0, keys: 0, sprinting: false, sneaking: false, ping: 0,
     lastMsgTimes: [], viewDist: 8, sentChunks: new Set(),
     spawnX: 0, spawnY: 80, spawnZ: 0,
-    digProgress: 0, digTicks: 0,
+    digProgress: 0, digReadyAt: 0,
     sleeping: false,
     knownEntities: new Set(),
     portalT: 0,

@@ -11,7 +11,7 @@ import {
   ITEM, RECIPES, FINISH_RECIPE, makeFinish, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, oxygenForHud, stepBreathing, playerTerrainRadius, stepPlayer, moveRelative, isCollidable, isOpaque, feetInFluid,
-  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE,
+  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid,
   aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
@@ -775,19 +775,21 @@ export class GameServer {
         if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) break;
         this.loadTerrain(x, z, 0);
         p.digPos = [x, y, z, this.world.getBlock(x, y, z)];
-        p.digProgress = 0; p.digTicks = 0;
+        p.digProgress = 0;
         break;
       }
       case C2S.DIG_STOP:
         p.digPos = undefined;
         break;
       case C2S.BREAK_BLOCK: {
-        if (p.gamemode !== GM.CRIATIVO) break;
+        if (p.dead || p.sleeping || p.gamemode !== GM.CRIATIVO || this.tick < p.digReadyAt) break;
         const x = r.i32(), y = r.i16(), z = r.i32();
         if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
         const id = this.world.getBlock(x, y, z);
-        if (id === B.BEDROCK) break;
-        this.breakBlock(x, y, z, p, true);
+        const result = mining(id, heldItem(p).id, { onGround: true, submerged: false, creative: true });
+        if (!Number.isFinite(result.ticks)) break;
+        this.breakBlock(x, y, z, p, result.harvest);
+        p.digReadyAt = this.tick + result.delay;
         break;
       }
       case C2S.PLACE_BLOCK: {
@@ -928,6 +930,7 @@ export class GameServer {
   // ---- blocos ----------------------------------------------------------------
 
   private tickDig(p: ServerPlayer): void {
+    if (this.tick < p.digReadyAt) return;
     const [x, y, z, original] = p.digPos!;
     const id = this.world.getBlock(x, y, z);
     if (id === B.AIR || id !== original || p.gamemode !== GM.SOBREVIVENCIA ||
@@ -935,20 +938,16 @@ export class GameServer {
       p.digPos = undefined;
       return;
     }
-    const def = blockDef(id);
-    if (def.hardness < 0) { p.digPos = undefined; return; }
     const held = heldItem(p);
-    const heldDef = itemDef(held.id);
-    const toolOk = def.tool === 'none' || heldDef?.tool === def.tool;
-    const speedMult = toolOk ? (heldDef?.digSpeed ?? 1) : 1;
-    const breakTicks = Math.max(1, Math.round(def.hardness * 20 / Math.max(1, speedMult)));
-    p.digTicks++;
-    const stage = Math.min(9, Math.floor((p.digTicks / breakTicks) * 10));
+    const submerged = headInFluid(this.ents.getBlock, p.body, p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE) === 'water';
+    const { ticks, progress, stage, harvest, delay } = mining(id, held.id, { onGround: p.body.onGround, submerged }, p.digProgress);
+    if (!Number.isFinite(ticks)) { p.digPos = undefined; return; }
+    p.digProgress = progress;
     this.broadcast(S2C.DIG_PROGRESS, (w) => { w.i32(x).i16(y).i32(z).u8(stage); });
-    if (p.digTicks >= breakTicks) {
-      const canDrop = def.minTier === 0 || (toolOk && (heldDef?.tier ?? 0) >= def.minTier);
-      this.breakBlock(x, y, z, p, canDrop);
-      if (heldDef?.durability) {
+    if (progress === 1) {
+      p.digReadyAt = this.tick + delay + 1;
+      this.breakBlock(x, y, z, p, harvest);
+      if (itemDef(held.id)?.durability) {
         const s = held;
         if (damageItem(s)) {
           p.inventory[27 + p.hotbarSlot] = emptyStack();

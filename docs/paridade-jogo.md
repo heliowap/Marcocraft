@@ -80,13 +80,13 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-54 | Tempo base | dureza × 1,5 s se pode colher, × 5 se não, ÷ velocidade, arredondado para cima em ticks. Pedra: 7,5 s à mão, 1,15 s com picareta de madeira; terra 0,75 s | W:Breaking#Mining efficiency | `server.ts:tickDig` `round(dureza×20/mult)`: pedra 1,5 s à mão e 0,75 s com madeira; terra 0,5 s | P1 | pendente |
+| S-54 | Tempo base | dureza × 1,5 s se pode colher, × 5 se não, ÷ velocidade, arredondado para cima em ticks. Pedra: 7,5 s à mão, 1,15 s com picareta de madeira; terra 0,75 s | W:Breaking#Mining efficiency | `mining` arredonda para cima e acumula progresso por tick. Mantém dureza em segundos de Blocária, sem multiplicador por colheita | P1 | parcial |
 | S-55 | Velocidade por material | mão 1, madeira 2, pedra 4, ferro 6, diamante 8; tesoura 2 (lã 5, folhas 15); espada 1,5 | W:Breaking#Mining efficiency | `items.ts:TIER_SPEED` 1,2,4,6,9; sem bônus de espada/tesoura por bloco | P2 | pendente |
-| S-56 | "Pode colher" | Ferramenta e nível mínimos para obter o drop | W:Breaking#Basics of breaking | `tickDig` `canDrop` | — | equivalente |
-| S-57 | Penalidade na água | ×5 com a cabeça submersa | W:Breaking#Mining efficiency | Não existe | P1 | pendente |
-| S-58 | Penalidade no ar | ×5 sem pés no chão (25× flutuando) | W:Breaking#Mining efficiency | Não existe | P1 | pendente |
-| S-59 | Atraso entre blocos | 6 ticks, salvo quebra instantânea | W:Breaking#Instant breaking | Nenhum: o bloco seguinte começa no quadro seguinte | P1 | pendente |
-| S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | `handleInteraction` manda `breakBlock` **a cada quadro** com o botão seguro e o servidor não limita; um clique comum pode abrir vários blocos | P0 | pendente |
+| S-56 | "Pode colher" | Ferramenta e nível mínimos para obter o drop | W:Breaking#Basics of breaking | `mining` retorna `harvest` a partir do catálogo | — | equivalente |
+| S-57 | Penalidade na água | ×5 com a cabeça submersa | W:Breaking#Mining efficiency | `mining` recebe submersão na altura dos olhos | P1 | equivalente |
+| S-58 | Penalidade no ar | ×5 sem pés no chão (25× flutuando) | W:Breaking#Mining efficiency | `mining` acumula as duas penalidades | P1 | equivalente |
+| S-59 | Atraso entre blocos | 6 ticks, salvo quebra instantânea | W:Breaking#Instant breaking | `tickDig` aguarda 6 ticks após quebra não instantânea | P1 | equivalente |
+| S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | Servidor bloqueia espadas e limita a uma quebra em 4 ticks (sem fonte, por analogia com S-75); cliente ainda envia por quadro | P0 | parcial |
 | S-61 | Progresso reinicia | Ao soltar ou mudar de bloco | W:Breaking#Basics of breaking | `handleInteraction`/`stopDig` | — | equivalente |
 | S-62 | Desgaste em bloco instantâneo | Não gasta durabilidade | W:Breaking#Best tools | `tickDig` gasta 1 em qualquer bloco | P2 | pendente |
 

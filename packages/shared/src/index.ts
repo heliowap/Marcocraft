@@ -14,4 +14,5 @@ export * from './mobs.js';
 export * from './fluid.js';
 export * from './survival.js';
 export * from './combat.js';
+export * from './mining.js';
 export * from './finishes.js';
