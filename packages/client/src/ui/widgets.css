@@ -1,7 +1,7 @@
 /* Medidas em px de GUI: calc(N * var(--g)). Botões 200×20 e 98×20: docs/paridade.md, T-02.
    Altura do cabeçalho e do rodapé, espaços e cores: sem fonte. */
 .g-button, .g-slider, .g-field, .g-title {
-  font-family: Blocaria, 'Courier New', monospace;
+  font-family: Marcocraft, 'Courier New', monospace;
   font-weight: normal;
   font-size: calc(8 * var(--g));
   line-height: calc(8 * var(--g));

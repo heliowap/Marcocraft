@@ -205,7 +205,6 @@ function serverEvents(): NetEvents {
     },
     onPlayerState(s) {
       const modeChanged = player.gamemode !== s.gamemode;
-      const hurt = s.health < player.health;
       player.health = s.health; player.hunger = s.hunger; player.saturation = s.saturation;
       if (s.flying !== undefined) player.body.flying = s.flying;
       else if (modeChanged) player.body.flying = s.gamemode === GM.CRIATIVO;
@@ -225,7 +224,6 @@ function serverEvents(): NetEvents {
         refreshMode();
         ui.containers.setCreative(s.gamemode === GM.CRIATIVO);
       }
-      if (hurt) ui.hud.flashDamage();
     },
     onInventory(inv, armor, offhand, cursor, craftGrid, _craftResult, hotbarSlot) {
       const caught = capturedKind(inv[27 + hotbarSlot]?.id);
@@ -256,7 +254,6 @@ function serverEvents(): NetEvents {
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
     onDamage(_amount, _cause, direction) {
       self.tilt(direction);
-      ui.hud.flashDamage();
     },
     onDeath(cause) {
       die(cause);

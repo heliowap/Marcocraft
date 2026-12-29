@@ -1,5 +1,5 @@
 /* Peças comuns: fonte, botões e campos antigos (.px), slots e dica de item. */
-#ui { position: fixed; inset: 0; pointer-events: none; font-family: Blocaria, 'Courier New', monospace; user-select: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; font-family: Marcocraft, 'Courier New', monospace; user-select: none; }
 #ui * { box-sizing: border-box; }
 .slot { width: 46px; height: 46px; background: rgba(0,0,0,.45); border: 2px solid rgba(255,255,255,.25); position: relative; image-rendering: pixelated; }
 .slot.sel { border-color: #fff; box-shadow: 0 0 6px rgba(255,255,255,.7); }
