@@ -129,3 +129,13 @@ test('trocar de aba mantém o foco, e Shift+Enter guarda no baú', async ({ page
   await expect(cell(page, REGION.STORAGE, 0)).toHaveAccessibleName(/^Baú 1, 6 × /);
   await confirmed(page);
 });
+
+test('E fecha a Janela com o foco no botão do livro de receitas', async ({ page }) => {
+  await enterWith(page, []);
+  await press(page, 'e');
+  await page.locator('.book-button').click();
+  await expect(page.locator('.book')).toBeVisible();
+  await expect(page.locator('.book-button')).toBeFocused();
+  await press(page, 'e');
+  await expect(page.locator('.invpanel')).toBeHidden();
+});

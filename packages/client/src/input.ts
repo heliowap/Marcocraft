@@ -40,7 +40,10 @@ export class Input {
         if (this.enabled && e.code === this.binds.drop && this.keys.has(e.code)) this.pressed.add(e.code);
         return;
       }
-      if (e.code !== 'Escape' && e.target instanceof HTMLElement &&
+      // A tecla do Inventário fecha a Janela mesmo com o foco num botão dela, como o do livro de receitas.
+      const closes = e.code === this.binds.inventory && !['Enter', 'Space'].includes(e.code) &&
+        e.target instanceof HTMLElement && e.target.closest('.invscreen button');
+      if (e.code !== 'Escape' && !closes && e.target instanceof HTMLElement &&
           !e.target.closest('#touch-controls') && e.target.closest('input,select,textarea,button,summary')) return;
       if (this.enabled && e.code === this.binds.forward) {
         this.doubleForward = e.timeStamp - this.lastForward <= 7 * TICK_MS;
