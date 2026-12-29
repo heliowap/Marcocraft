@@ -47,6 +47,19 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     const g = (window as any).__blocaria;
     return [...g.entities.values()].some(v => v.kind === 1 && v.group.position.distanceTo(g.player.body) < 5);
   });
+  // A mira é a caixa da criatura: acompanhe o Pikachu, que é baixo e anda.
+  await page.evaluate(() => {
+    const { player, entities } = (window as any).__blocaria;
+    const aim = () => {
+      const v = Array.from<any>(entities.values()).find(v => v.kind === 1 && v.group.position.distanceTo(player.body) < 5);
+      if (!v) return;
+      const at = v.group.position, dx = at.x - player.body.x, dz = at.z - player.body.z;
+      player.yaw = Math.atan2(-dx, -dz);
+      player.pitch = Math.atan2(at.y + (v.box.maxY - v.box.minY) / 2 - player.eyeY, Math.hypot(dx, dz));
+      requestAnimationFrame(aim);
+    };
+    aim();
+  });
   // Com a esfera vazia na mão e a criatura na mira, o botão contextual oferece a captura.
   await expect(button('Context')).toHaveText('Capturar');
   await button('Context').tap();

@@ -14,7 +14,8 @@
 #crosshair [hidden] { display: none; }
 
 /* Barra rápida 182×22; ícone 16×16 a cada 20; seleção 24×24 sobre o slot. */
-#hotbar { position: absolute; bottom: var(--base); left: calc(50% - 91 * var(--u)); width: calc(182 * var(--u)); height: calc(22 * var(--u)); background: var(--spr-hotbar) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* `isolation`: o slot selecionado sobe sobre os vizinhos, não sobre as Janelas. */
+#hotbar { isolation: isolate; position: absolute; bottom: var(--base); left: calc(50% - 91 * var(--u)); width: calc(182 * var(--u)); height: calc(22 * var(--u)); background: var(--spr-hotbar) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 #offhand { position: absolute; bottom: var(--base); left: calc(50% - 120 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: var(--spr-hotbar) 0 0 / calc(182 * var(--u)) 100% no-repeat; box-shadow: inset calc(-1 * var(--u)) 0 #15151c; image-rendering: pixelated; }
 #offhand.off { display: none; }
 #hotbar .slot, #offhand .slot { position: absolute; top: var(--u); width: calc(20 * var(--u)); height: calc(20 * var(--u)); background: none; border: 0; box-shadow: none; touch-action: manipulation; }
@@ -89,7 +90,6 @@
 #mapview { image-rendering: pixelated; border: 2px solid #444; }
 
 @media (pointer: coarse), (any-pointer: coarse) {
-  /* Padrão no toque: barra de até 364 px, inteira na tela. */
-  #ui { --hud-g: min(2px, calc((100vw - 12px) / 182)); --hud-inset: max(6px, env(safe-area-inset-bottom)); }
+  /* A medida e a posição da barra no toque ficam em touch.css. */
   #compass { width: min(420px, calc(100% - 112px)); }
 }
