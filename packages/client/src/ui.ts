@@ -45,7 +45,9 @@ const css = `
 #itemname { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 15px; transition: opacity .3s; }
 #chatlog { position: absolute; left: 8px; bottom: 10px; width: 460px; max-height: 220px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
 #chatlog div { color: #fff; font-size: 14px; text-shadow: 1px 1px 0 #000; margin-top: 2px; word-wrap: break-word; }
-#chatinput { position: absolute; left: 8px; bottom: 8px; width: 460px; padding: 6px; background: rgba(0,0,0,.6); border: 1px solid #666; color: #fff; font-family: monospace; display: none; pointer-events: auto; }
+#chatcompose { position: absolute; left: 8px; bottom: 8px; width: 460px; display: flex; pointer-events: auto; }
+#chatcompose[hidden], #chatcompose button { display: none; }
+#chatinput { width: 100%; min-width: 0; padding: 6px; background: rgba(0,0,0,.75); border: 1px solid #666; color: #fff; font-family: monospace; }
 #debug { position: absolute; left: 8px; top: 8px; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #000; background: rgba(0,0,0,.4); padding: 8px; display: none; white-space: pre; }
 #playerlist { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); padding: 10px; display: none; min-width: 200px; }
 #playerlist div { color: #fff; font-size: 14px; display: flex; justify-content: space-between; gap: 20px; }
@@ -78,6 +80,11 @@ select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; 
 .invpanel { background: #c6c6c6; border: 3px solid #fff; box-shadow: 0 0 0 3px #555, 6px 6px 0 rgba(0,0,0,.4); padding: 12px; }
 .invpanel .slot { background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; }
 .invtitle { color: #333; font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+.invtop { display: flex; gap: 24px; }
+.invleft { display: flex; flex-direction: column; gap: 8px; }
+.invarmor { display: flex; flex-direction: column; gap: 2px; }
+.invclose { display: none; }
+.creative-items { max-height: 260px; overflow-y: auto; }
 .recipes { display: flex; flex-wrap: wrap; gap: 4px; max-width: 250px; max-height: 380px; overflow-y: auto; }
 .recipes .slot { width: 34px; height: 34px; }
 .recipes .slot img { width: 28px; height: 28px; }
@@ -92,6 +99,38 @@ select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; 
 .tab.active { background: #ddd; }
 #mapview { image-rendering: pixelated; border: 2px solid #444; }
 kbd { background: #333; border: 1px solid #666; padding: 1px 5px; font-size: 12px; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  #hotbar { bottom: 6px; width: min(360px, calc(100% - 12px)); height: 36px; }
+  #hotbar .slot { flex: 1 1 0; min-width: 0; height: 100%; touch-action: manipulation; }
+  #hotbar .slot img { display: block; width: min(28px, calc(100% - 2px)); height: auto; margin: 2px auto 0; }
+  #stats { bottom: 46px; width: min(360px, calc(100% - 12px)); gap: 2px; }
+  #bars { gap: clamp(8px, 4vw, 24px); }
+  #hearts, #foods { font-size: clamp(10px, 4vw, 16px); }
+  #xpbar { width: 100%; }
+  #itemname { bottom: 91px; max-width: calc(100% - 16px); text-align: center; }
+  #compass { width: min(420px, calc(100% - 112px)); }
+  #chatlog { bottom: 100px; width: min(460px, calc(100% - 16px)); max-height: 25dvh; }
+  .chat-open #chatlog { bottom: calc(var(--chat-keyboard, 0px) + 56px); }
+  #chatcompose { bottom: calc(var(--chat-keyboard, 0px) + 8px); width: min(460px, calc(100% - 16px)); gap: 4px; z-index: 1; }
+  #chatcompose button { display: inline-block; min-height: 44px; padding-inline: 8px; }
+  #chatinput, input.px, select.px { font-size: 16px; min-height: 44px; }
+  .screen, .invscreen { padding: 8px; touch-action: pan-y; }
+  .panel, .invpanel { max-width: 100%; max-height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .panel { padding: 12px; gap: 8px; }
+  .panel h1 { font-size: 22px; }
+  .panel > * { flex-shrink: 0; }
+  .panel button.px, .invclose button { min-height: 44px; }
+  .invpanel { width: min(460px, 100%); padding: 8px; --inv-slot: clamp(21px, calc((100vw - 56px) / 9), 40px); }
+  .invclose { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding-bottom: 6px; background: #c6c6c6; }
+  .invtop { flex-direction: column; gap: 8px; }
+  .invarmor { flex-direction: row; }
+  .invpanel .slot { flex: 0 0 auto; width: var(--inv-slot); height: var(--inv-slot); }
+  .invpanel .slot img { width: calc(100% - 4px); height: calc(100% - 4px); }
+  .invpanel .slot .cnt, #hotbar .slot .cnt { font-size: 11px; }
+  .recipes, .creative-items { max-width: 100%; max-height: min(180px, 36dvh); overflow-y: auto; }
+  .tab { min-height: 32px; }
+  .tooltip { display: none !important; }
+}
 `;
 
 const CHAT_COLORS: Record<string, string> = {
@@ -121,6 +160,7 @@ export class UI {
   creativeTab = 0;
   creativeSearch = '';
   furnaceState = { burn: 0, cook: 0, burnTotal: 1 };
+  onSelectSlot?: (index: number) => void;
   onInvAction: ((region: number, slot: number, button: number) => void) | null = null;
   onChatSend: ((t: string) => void) | null = null;
   onOverlayClose: (() => void) | null = null;
@@ -148,13 +188,17 @@ export class UI {
         <div id="oxy"></div></div>
       <div id="hotbar"></div>
       <div id="chatlog"></div>
-      <input id="chatinput" maxlength="256" />
+      <form id="chatcompose" hidden>
+        <input id="chatinput" aria-label="Mensagem" maxlength="256" enterkeyhint="send" />
+        <button class="px" type="submit">Enviar</button>
+        <button class="px" type="button" id="chatclose" aria-label="Fechar chat">×</button>
+      </form>
       <div id="debug"></div>
       <div id="playerlist"></div>
       <div id="invroot"></div>
       <div id="menuroot"></div>
     `;
-    for (const id of ['crosshair', 'compass', 'compassInner', 'azim', 'itemname', 'stats', 'hearts', 'foods', 'armorbar', 'xpbar', 'xpfill', 'xplvl', 'oxy', 'hotbar', 'chatlog', 'chatinput', 'debug', 'playerlist', 'invroot', 'menuroot', 'dmgv', 'waterfog']) {
+    for (const id of ['crosshair', 'compass', 'compassInner', 'azim', 'itemname', 'stats', 'hearts', 'foods', 'armorbar', 'xpbar', 'xpfill', 'xplvl', 'oxy', 'hotbar', 'chatlog', 'chatcompose', 'chatinput', 'chatclose', 'debug', 'playerlist', 'invroot', 'menuroot', 'dmgv', 'waterfog']) {
       this.els[id] = this.root.querySelector('#' + id)!;
     }
     // bússola: fita
@@ -172,10 +216,15 @@ export class UI {
 
     // chat
     const ci = this.els.chatinput as HTMLInputElement;
+    this.els.chatcompose.addEventListener('submit', e => {
+      e.preventDefault();
+      this.onChatSend?.(ci.value);
+      this.closeChat();
+    });
+    this.els.chatclose.addEventListener('click', () => this.closeChat());
     ci.addEventListener('keydown', (e) => {
       e.stopPropagation();
-      if (e.key === 'Enter') { this.onChatSend?.(ci.value); ci.value = ''; this.closeChat(); }
-      if (e.key === 'Escape') { ci.value = ''; this.closeChat(); }
+      if (e.key === 'Escape') this.closeChat();
     });
 
     this.tooltipEl = document.createElement('div');
@@ -214,7 +263,7 @@ export class UI {
     hb.innerHTML = '';
     for (let i = 0; i < 9; i++) {
       const s = this.inv[27 + i];
-      hb.appendChild(this.slotEl(INV_REGION.HOTBAR, i, s, i === this.hotbarSlot));
+      hb.appendChild(this.slotEl(INV_REGION.HOTBAR, i, s, i === this.hotbarSlot, () => this.onSelectSlot?.(i)));
     }
     const sel = this.inv[27 + this.hotbarSlot];
     if (sel && !isEmpty(sel)) {
@@ -223,7 +272,7 @@ export class UI {
     }
   }
 
-  private slotEl(region: number, index: number, s: Stack | undefined, sel = false): HTMLDivElement {
+  private slotEl(region: number, index: number, s: Stack | undefined, sel = false, activate?: () => void): HTMLDivElement {
     const d = document.createElement('div');
     d.className = 'slot' + (sel ? ' sel' : '');
     d.dataset.region = String(region); d.dataset.index = String(index);
@@ -240,7 +289,7 @@ export class UI {
       if (def?.durability && s.durability !== undefined && s.durability < def.durability) {
         const db = document.createElement('div');
         db.className = 'dur';
-        db.style.width = `${(s.durability / def.durability) * 40}px`;
+        db.style.width = `calc((100% - 6px) * ${s.durability / def.durability})`;
         d.appendChild(db);
       }
       d.addEventListener('mouseenter', (e) => {
@@ -258,11 +307,17 @@ export class UI {
       });
       d.addEventListener('mouseleave', () => { this.tooltipEl.style.display = 'none'; });
     }
-    d.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      const btn = e.button === 2 ? 1 : (e.shiftKey ? 2 : 0);
-      this.onInvAction?.(region, index, btn);
+    d.addEventListener('click', e => {
+      if (activate) activate();
+      else this.onInvAction?.(region, index, e.shiftKey ? 2 : 0);
     });
+    if (!activate) {
+      d.addEventListener('mousedown', e => {
+        if (e.button !== 2) return;
+        e.preventDefault();
+        this.onInvAction?.(region, index, 1);
+      });
+    }
     d.addEventListener('contextmenu', e => e.preventDefault());
     return d;
   }
@@ -335,17 +390,30 @@ export class UI {
   openChat(prefix = ''): void {
     this.chatOpen = true;
     const ci = this.els.chatinput as HTMLInputElement;
-    ci.style.display = 'block';
+    this.els.chatcompose.hidden = false;
+    this.root.classList.add('chat-open');
     ci.value = prefix;
-    setTimeout(() => ci.focus(), 0);
+    window.visualViewport?.addEventListener('resize', this.adjustChatForKeyboard);
+    window.visualViewport?.addEventListener('scroll', this.adjustChatForKeyboard);
+    this.adjustChatForKeyboard();
+    ci.focus();
     for (const c of [...this.els.chatlog.children] as HTMLElement[]) c.style.opacity = '1';
   }
   closeChat(): void {
     this.chatOpen = false;
-    (this.els.chatinput as HTMLInputElement).style.display = 'none';
-    (this.els.chatinput as HTMLInputElement).blur();
+    this.els.chatcompose.hidden = true;
+    this.els.chatinput.blur();
+    this.root.classList.remove('chat-open');
+    window.visualViewport?.removeEventListener('resize', this.adjustChatForKeyboard);
+    window.visualViewport?.removeEventListener('scroll', this.adjustChatForKeyboard);
+    this.root.style.removeProperty('--chat-keyboard');
     this.onOverlayClose?.();
   }
+
+  private adjustChatForKeyboard = (): void => {
+    const viewport = window.visualViewport;
+    if (viewport) this.root.style.setProperty('--chat-keyboard', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+  };
 
   // ---- inventário ----------------------------------------------------------
 
@@ -373,13 +441,25 @@ export class UI {
 
   renderInvScreen(mode: 'inv' | 'creative' | 'chest' | 'furnace' | 'workbench'): void {
     const root = this.els.invroot;
+    const panelScroll = root.querySelector('.invpanel')?.scrollTop ?? 0;
+    const creativeScroll = root.querySelector('.creative-items')?.scrollTop ?? 0;
     root.innerHTML = '';
     const scr = document.createElement('div');
     scr.className = 'invscreen';
-    scr.addEventListener('mousedown', (e) => { if (e.target === scr) this.closeInventory(); });
+    scr.addEventListener('click', (e) => { if (e.target === scr) this.closeInventory(); });
     const p = document.createElement('div');
     p.className = 'invpanel';
     scr.appendChild(p);
+    const closeRow = document.createElement('div');
+    closeRow.className = 'invclose';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'px';
+    close.textContent = 'Fechar';
+    close.setAttribute('aria-label', 'Fechar inventário');
+    close.addEventListener('click', () => this.closeInventory());
+    closeRow.appendChild(close);
+    p.appendChild(closeRow);
 
     const grid = (slots: Stack[], region: number, cols: number, label?: string): HTMLDivElement => {
       const wrap = document.createElement('div');
@@ -400,13 +480,10 @@ export class UI {
     };
 
     const topRow = document.createElement('div');
-    topRow.style.display = 'flex';
-    topRow.style.gap = '24px';
+    topRow.className = 'invtop';
     p.appendChild(topRow);
     const leftCol = document.createElement('div');
-    leftCol.style.display = 'flex';
-    leftCol.style.flexDirection = 'column';
-    leftCol.style.gap = '8px';
+    leftCol.className = 'invleft';
     topRow.appendChild(leftCol);
 
     if (mode === 'workbench' || mode === 'inv') {
@@ -459,10 +536,11 @@ export class UI {
       tabs.className = 'tabbar';
       const cats = ['Blocos', 'Natureza', 'Ferramentas', 'Comida', 'Redstone', 'Mobs', 'Todos'];
       cats.forEach((c, i) => {
-        const t = document.createElement('div');
+        const t = document.createElement('button');
+        t.type = 'button';
         t.className = 'tab' + (i === this.creativeTab ? ' active' : '');
         t.textContent = c;
-        t.addEventListener('mousedown', () => { this.creativeTab = i; this.renderInvScreen('creative'); });
+        t.addEventListener('click', () => { this.creativeTab = i; this.renderInvScreen('creative'); });
         tabs.appendChild(t);
       });
       leftCol.appendChild(tabs);
@@ -482,18 +560,14 @@ export class UI {
       });
       leftCol.appendChild(search);
       const gridEl = document.createElement('div');
-      gridEl.className = 'invgrid';
-      gridEl.style.maxHeight = '260px';
-      gridEl.style.overflowY = 'auto';
+      gridEl.className = 'invgrid creative-items';
       const items = this.creativeItems(this.creativeTab, this.creativeSearch);
       for (let r = 0; r < Math.ceil(items.length / 9); r++) {
         const row = document.createElement('div');
         row.className = 'invrow';
         for (let c = 0; c < 9 && r * 9 + c < items.length; c++) {
           const it = items[r * 9 + c];
-          const d = this.slotEl(-1, it, { id: it, count: 64 });
-          d.addEventListener('mousedown', (e) => {
-            e.stopPropagation();
+          const d = this.slotEl(-1, it, { id: it, count: 64 }, false, () => {
             // criativo: copia para o cursor
             this.cursor = { id: it, count: 64 };
             this.onInvAction?.(INV_REGION.HOTBAR, this.hotbarSlot, 3); // 3 = set direto criativo
@@ -519,12 +593,15 @@ export class UI {
 
     // armadura + offhand
     const armorCol = document.createElement('div');
-    armorCol.style.display = 'flex'; armorCol.style.flexDirection = 'column'; armorCol.style.gap = '2px';
+    armorCol.className = 'invarmor';
     for (let i = 0; i < 4; i++) armorCol.appendChild(this.slotEl(INV_REGION.ARMOR, i, this.armor[i]));
     armorCol.appendChild(this.slotEl(INV_REGION.OFFHAND, 0, this.offhand));
     topRow.appendChild(armorCol);
 
     root.appendChild(scr);
+    p.scrollTop = panelScroll;
+    const creativeGrid = p.querySelector('.creative-items');
+    if (creativeGrid) creativeGrid.scrollTop = creativeScroll;
   }
 
   private recipeBook(cols: number): HTMLElement {
@@ -537,12 +614,8 @@ export class UI {
     const needsTable = cols === 3;
     for (const r of RECIPES) {
       if (r.needsTable === needsTable || (needsTable && !r.needsTable)) {
-        const d = this.slotEl(-2, r.id, { id: r.result, count: r.resultCount });
+        const d = this.slotEl(-2, r.id, { id: r.result, count: r.resultCount }, false, () => this.onRecipeClick?.(r.id));
         d.title = displayItem(r.result);
-        d.addEventListener('mousedown', (e) => {
-          e.stopPropagation();
-          this.onRecipeClick?.(r.id);
-        });
         list.appendChild(d);
       }
     }

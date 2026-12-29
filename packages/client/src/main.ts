@@ -9,6 +9,7 @@ import {
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
 import { ClientWorld, bioColorList, chunkKey } from './world.js';
 import { Renderer } from './renderer.js';
+import { touchControls } from './touch.js';
 import { Input, KEY_JUMP, KEY_SNEAK } from './input.js';
 import { NetClient, EntitySnap, PlayerStateInfo } from './net.js';
 import { ClientPlayer, GM } from './player.js';
@@ -24,6 +25,14 @@ setAtlasCanvas(atlas.canvas);
 const world = new ClientWorld();
 const renderer = new Renderer(canvas, atlas.canvas);
 const input = new Input(canvas);
+const touch = touchControls(canvas, input, aurora, () => {
+  if (!playing || !input.enabled || player.dead) return;
+  suspendControls();
+  ui.openChat();
+});
+function controlsActive(): boolean {
+  return input.enabled && (input.locked || touch.active);
+}
 const audio = new Audio();
 
 // ---- mesh worker pool ------------------------------------------------------
@@ -111,7 +120,7 @@ let lastFrame = 0;
 let fps = 60;
 let ui: UI;
 let settings = {
-  viewDist: 8, fov: 75, sens: 1.0, ao: true, clouds: true, particles: true,
+  viewDist: touch.active ? 5 : 8, fov: 75, sens: 1.0, ao: true, clouds: true, particles: true,
   lang: 'pt', invertY: false,
 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem('blocaria.settings') ?? '{}')); } catch { /* ok */ }
@@ -138,7 +147,7 @@ function makeHandlers() {
       ui.els.menuroot.innerHTML = '';
       playing = true;
       ui.root.appendChild(mountHelp);
-      input.lock();
+      resumeControls();
       audio.resume();
       audio.startMusic();
       audio.startAmbient(() => player.eyeY < 40 && world.skyAt(Math.floor(player.body.x), Math.floor(player.eyeY), Math.floor(player.body.z)) < 5);
@@ -147,7 +156,7 @@ function makeHandlers() {
       renderer.camera.updateProjectionMatrix();
       net.setSettings(settings.viewDist);
       ui.chat(`<yellow>${init.motd}</yellow>`);
-      if (init.health <= 0) { player.dead = true; input.unlock(); ui.showDeath('Você renasceu derrotado'); }
+      if (init.health <= 0) { player.dead = true; suspendControls(); ui.showDeath('Você renasceu derrotado'); }
     },
     onChunk(cx: number, cz: number, blocks: Uint16Array, biomes: Uint8Array): void {
       world.addChunk(cx, cz, blocks, biomes);
@@ -285,6 +294,7 @@ function makeHandlers() {
     },
     onKick(reason: string): void {
       playing = false;
+      suspendControls();
       applyMount(0);
       mountHelp.hidden = true;
       ui.els.menuroot.innerHTML = `<div class="screen"><div class="panel"><h1>Desconectado</h1><h2>${reason}</h2><button class="px" onclick="location.reload()">Voltar</button></div></div>`;
@@ -320,6 +330,11 @@ function bindUI(): void {
     net.invClick(region, slot, button);
   };
   ui.onChatSend = (t) => { if (t.trim()) net.sendChat(t); };
+  ui.onSelectSlot = index => {
+    if (!input.enabled || player.dead) return;
+    player.hotbarSlot = ui.hotbarSlot = index;
+    ui.renderHotbar();
+  };
   ui.onOverlayClose = resumeControls;
   ui.onRespawn = () => net.respawn();
   ui.onRecipeClick = (id) => net.craftRecipe(id);
@@ -372,7 +387,9 @@ function updateMountHelp(t: number): void {
   }
   const candidate = mountCandidates.get(mountId || nearbyMount);
   const name = candidate && mountNames[candidate.kind];
-  const text = mountId
+  const text = touch.active
+    ? mountId ? name ?? 'Montaria' : name ? 'Toque em Montar · ' + name : ''
+    : mountId
     ? `${name ?? 'Montaria'} · WASD mover · Espaço subir · Shift descer · R desmontar`
     : name ? `R para montar ${name}` : '';
   if (mountHelp.textContent !== text) mountHelp.textContent = text;
@@ -391,14 +408,14 @@ function handleInteraction(dt: number): void {
   renderer.selectBox.visible = !!hit && !player.dead;
   if (hit) renderer.selectBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
 
-  if (guide && input.locked && !player.dead && input.codeHit('KeyG')) {
+  if (guide && controlsActive() && !player.dead && input.codeHit('KeyG')) {
     const id = raycastEntity(hit?.dist ?? REACH_DISTANCE);
     ui.els.itemname.textContent = guide.record(id === null ? 0 : entities.get(id)!.kind);
     ui.itemNameTimer = performance.now();
   }
 
   // quebrar (botão esquerdo segurado)
-  if (input.enabled && input.leftDown && !player.dead) {
+  if (input.enabled && (input.leftDown || (touch.active && input.leftClicked)) && !player.dead) {
     if (hit) {
       const id = world.getBlock(hit.x, hit.y, hit.z);
       const def = blockDef(id);
@@ -535,6 +552,7 @@ function refreshMode(): void {
 }
 
 function suspendControls(): void {
+  touch.show(false);
   input.enabled = false;
   input.keys.clear();
   input.leftDown = input.rightDown = false;
@@ -547,7 +565,8 @@ function resumeControls(): void {
   if (!playing || player.dead || ui.invOpen || ui.chatOpen || ui.els.menuroot.childElementCount) return;
   input.keys.clear();
   input.enabled = true;
-  input.lock();
+  touch.show(true);
+  if (!touch.active) input.lock();
 }
 
 function openPause(): void {
@@ -639,7 +658,7 @@ function frame(t: number): void {
   if (!document.hidden) renderer.adjustResolution(elapsed);
 
   // look
-  if (input.locked && input.enabled) {
+  if (controlsActive()) {
     player.yaw += input.mouseDX * 0.0022 * settings.sens;
     player.pitch += input.mouseDY * 0.0022 * settings.sens * (settings.invertY ? -1 : 1);
     player.pitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, player.pitch));
@@ -677,18 +696,18 @@ function frame(t: number): void {
     else if (!player.dead) openPause();
   }
   if (input.codeHit('KeyE') && ui.invOpen) ui.closeInventory();
-  else if (input.codeHit('KeyE') && input.enabled && input.locked) {
+  else if (input.codeHit('KeyE') && controlsActive()) {
     ui.openInventory(player.gamemode === GM.CRIATIVO);
     suspendControls();
   }
-  if (input.enabled && input.locked && (input.codeHit('KeyT') || input.codeHit('Slash'))) {
+  if (controlsActive() && (input.codeHit('KeyT') || input.codeHit('Slash'))) {
     ui.openChat(input.codeHit('Slash') ? '/' : '');
     suspendControls();
   }
-  if (input.codeHit('KeyQ') && input.enabled && input.locked) {
+  if (input.codeHit('KeyQ') && controlsActive()) {
     net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
   }
-  if (input.enabled && input.locked && !player.dead && !ui.mapOpen && input.codeHit('KeyR')) {
+  if (controlsActive() && !player.dead && !ui.mapOpen && input.codeHit('KeyR')) {
     if (mountId) net.sendChat('/desmontar');
     else {
       const id = findMount();
@@ -703,7 +722,7 @@ function frame(t: number): void {
   }
 
   // hotbar
-  if (input.enabled && input.wheelDelta !== 0 && input.locked) {
+  if (controlsActive() && input.wheelDelta !== 0) {
     player.hotbarSlot = ((player.hotbarSlot + input.wheelDelta) % 9 + 9) % 9;
     ui.hotbarSlot = player.hotbarSlot;
     ui.renderHotbar();
@@ -770,6 +789,7 @@ function frame(t: number): void {
   if (player.camMode === 2) renderer.camera.rotation.y += Math.PI;
 
   // HUD
+  touch.update(!!mountId, player.body.flying);
   updateMountHelp(t);
   ui.updateCompass(player.yaw);
   ui.updateStats(player.health, player.hunger, player.saturation, player.xp, player.level, player.oxygen, armorTotal());
@@ -850,7 +870,7 @@ function quit(): void {
 
 window.addEventListener('resize', () => renderer.resize());
 canvas.addEventListener('click', () => {
-  if (!input.locked) resumeControls();
+  if (!touch.active && !input.locked) resumeControls();
 });
 
 net = new NetClient(makeHandlers() as never);
