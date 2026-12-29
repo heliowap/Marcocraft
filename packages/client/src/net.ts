@@ -44,7 +44,8 @@ export interface NetEvents {
   onWindowAck(seq: number): void;
   onHeldSlot(slot: number): void;
   /** `from` vem nas falas de jogador; `text` as repete formatadas. */
-  onChat(text: string, from?: { name: string; text: string }): void;
+  /** `notice`: aviso passageiro, fora do chat. */
+  onChat(text: string, from?: { name: string; text: string }, notice?: boolean): void;
   onWorldState(time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void;
   onSound(name: string, x: number, y: number, z: number, vol: number): void;
   onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void;
@@ -279,7 +280,8 @@ export class NetClient {
       case S2C.WINDOW_ACK: this.ev.onWindowAck(r.u16()); break;
       case S2C.CHAT: {
         const text = r.str();
-        this.ev.onChat(text, r.remaining ? { name: r.str(), text: r.str() } : undefined);
+        const from = r.remaining ? { name: r.str(), text: r.str() } : undefined;
+        this.ev.onChat(text, from?.name ? from : undefined, from?.name === '');
         break;
       }
       case S2C.WORLD_STATE: {

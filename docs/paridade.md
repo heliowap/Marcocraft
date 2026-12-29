@@ -96,26 +96,26 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-11 | Fome: posição e sentido | Alinhada à direita da hotbar, mesma linha dos corações; esvazia da esquerda para a direita | HUD#Status bars; `HUD_example.png`; sentido: sem fonte | Alinhada à direita, primeiro ícone na ponta direita | P2 | equivalente |
 | H-12 | Fome: tremor sem saturação | A barra treme periodicamente com saturação 0 | HUN | `hud-rules.ts:foodShake` (período: sem fonte) | P2 | equivalente |
 | H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `stepPlayer` verifica a fome nos dois lados em Sobrevivência | P1 | equivalente |
-| H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `server.ts:tickSurvival`: ambos a cada 40 ticks | P1 | pendente |
+| H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `shared/survival.ts:stepHunger`: cura 1 PV a cada 80 ticks com fome ≥ 18 (10 ticks com fome 20 e saturação); com fome 0 tira 1 PV a cada 80, parando em 10 no Fácil e em 1 no Normal. `tests/survival-state.test.ts` S-76 a S-78 | P1 | equivalente |
 | H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | 10 ícones com metades a 49 da base | P1 | equivalente |
 | H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | 10 bolhas acima da fome enquanto `oxygen` < 20, com estouro ao perder uma | P0 | equivalente |
 | H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `stepBreathing` conta segundos completos sem ar | P0 | equivalente |
-| H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `server.ts:tickSurvival`: +4 por tick (cheio em 75 ticks em vez de 40) | P2 | pendente |
+| H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `stepBreathing`: 7,5 de ar por tick, uma bolha a cada 4 ticks. `tests/survival-state.test.ts` S-85 | P2 | equivalente |
 | H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | Barra mostra `xp / xpForLevel(level)`, com o custo do Java | P0 | equivalente |
 | H-20 | XP: geometria | Barra de 182×5, topo a 29 da base, número do nível em verde acima | `HUD_example.png`, `HUD.png`; HUD#Experience bar | 182×5 a 29 da base, nível em verde com contorno (altura do número: sem fonte) | P2 | equivalente |
 | H-21 | XP: valor ao entrar e ao morrer | Barra reflete o XP real | XP | `INIT` na entrada e `S2C.XP` zerado ao morrer | P1 | equivalente |
 | H-22 | Mira: forma | Cruz de 9×9 que inverte as cores do fundo | HUD#Crosshair; `HUD_example.png` | Braços de 9 px, `mix-blend-mode: difference`, fora de `#ui` | P2 | equivalente |
 | H-23 | Mira: só em 1ª pessoa | Some em 3ª pessoa | HUD#Crosshair (histórico) | `main.ts:frame` | P2 | equivalente |
 | H-24 | Indicador de ataque | Sob a mira (padrão) ou ao lado da hotbar; some quando cheio; «+» com alvo ao alcance | HUD#Attack indicator; OPT#Preferences | `ui/hud.ts:drawCrosshair`: barra 16×4 sob a mira; «+» com alvo ao alcance e arma de carga lenta. Sem a opção «ao lado da hotbar» | P1 | equivalente |
-| H-25 | Recarga de ataque | T = 20/velocidade ticks (mão 5, espada 12); dano × 0,2 + ((t+0,5)/T)²×0,8 | MEL#Attack cooldown | `server.ts:attackEntity`: dano cheio a cada clique | P1 | pendente |
+| H-25 | Recarga de ataque | T = 20/velocidade ticks (mão 5, espada 12); dano × 0,2 + ((t+0,5)/T)²×0,8 | MEL#Attack cooldown | `shared/combat.ts:meleeAttack`: dano × (0,2 + 0,8 p²), p = (t+0,5)/T; zera ao atacar, quebrar bloco ou trocar o item, no servidor e em `ClientPlayer`; Lâmina de Maré 8 e Malho de Brasa 19 ticks. `tests/melee.test.ts` | P1 | equivalente |
 | H-26 | Nome do item: gatilho | Aparece só ao trocar o item na mão | HUD#Item text | Só quando o id do item na mão muda; slot vazio apaga | P2 | equivalente |
 | H-27 | Nome do item: tempo e posição | Acima do nível de XP, some com transição (≈40 ticks) | HUD#Item text; duração: sem fonte | 59 da base (45 no Criativo), 2 s, sumindo no último meio segundo (duração: sem fonte) | P2 | equivalente |
-| H-28 | Balão de ações | Texto curto acima da hotbar para avisos contextuais | HUD#Action bar | `#actionbar`: avisos do cliente (registro da Pokédex), 3 s. Avisos do servidor continuam no chat | P2 | pendente |
+| H-28 | Balão de ações | Texto curto acima da hotbar para avisos contextuais | HUD#Action bar | `#actionbar`, 3 s: avisos do cliente e do servidor (`server.ts:notify`: dormir, portal, captura, montaria, munição); jogadores, comandos, entrada, saída e morte seguem no chat. `tests/notice.test.ts` | P2 | equivalente |
 | H-29 | Dano não escreve no chat | Só som, inclinação e barra | DMG | Dano não escreve no chat | P1 | equivalente |
 | H-30 | F1 | Esconde o HUD (inclusive chat) | HUD#Description | F1 esconde HUD, mira, chat fechado, lista, F3, bússola e ajuda da montaria; contorno do bloco e mão são da frente sensação | P2 | equivalente |
 | H-31 | F3: conteúdo | XYZ, Block, Chunk (3 eixos), direção, bioma, luz; duas colunas, fundo por linha | DBG#Information lines (player_position, biome, light_levels) | `ui/debug.ts`: duas colunas com fundo por linha; XYZ, Bloco, Chunk com 3 eixos, direção, luz, bioma, bloco mirado, memória e tela. Rótulos em português | P2 | equivalente |
 | H-32 | F3: abrir e fechar | F3 alterna | DBG | `main.ts:frame` | P2 | equivalente |
-| H-33 | Vinheta | Escurece conforme a escuridão; opção liga/desliga | OPT#Video Settings, #Preferences (Show Vignette) | `ui.ts:css #vign`: fixa | P2 | pendente |
+| H-33 | Vinheta | Escurece conforme a escuridão; opção liga/desliga | OPT#Video Settings, #Preferences (Show Vignette) | `ui/hud.css #vign` acompanha a luz nos olhos (`hud-rules.ts:vignette`, `ClientWorld.brightness`); some na luz. Curva linear própria. Falta a opção «Show Vignette» (tela de opções, frente telas) | P2 | parcial |
 | H-34 | Bússola no topo | Não existe no HUD do jogador (recurso próprio do projeto; preservar, avaliar opção para ocultar) | HUD#Compass (só no Editor) | Mantida; some sob a lista de jogadores e com F1 | P2 | diferença intencional |
 
 ## 3. Recipientes
