@@ -30,6 +30,16 @@ test('segurar a mão secundária não solta a primeira pilha da Barra rápida', 
   expect(act).not.toHaveBeenCalled();
 });
 
+test('soltar ou cancelar outro dedo não interrompe quem segura o slot', () => {
+  const { act, el } = slot(REGION.HOTBAR, 2);
+  dom.fire(el, 'pointerdown', finger);
+  const other = { pointerType: 'touch', pointerId: 2 };
+  dom.fire(el, 'pointerdown', other);
+  for (const type of ['pointerleave', 'pointerup', 'pointercancel']) dom.fire(el, type, other);
+  vi.advanceTimersByTime(3000);
+  expect(act.mock.calls).toEqual([[{ type: 'drop', slot: 2 }]]);
+});
+
 test.each(['pointerup', 'pointercancel', 'blur'])('%s desiste de soltar mesmo que o slot tenha sido redesenhado', type => {
   const { act, el } = slot(REGION.HOTBAR, 0);
   dom.fire(el, 'pointerdown', finger);
