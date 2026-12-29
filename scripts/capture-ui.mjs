@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Capturas da interface num mundo temporário (seed 1337).
-// Uso: node scripts/capture-ui.mjs --out docs/paridade/antes [--only nome,nome] [--viewport nome]
+// Uso: node scripts/capture-ui.mjs [--out docs/paridade/depois/final] [--only nome,nome] [--viewport nome]
 //      node scripts/capture-ui.mjs --out pasta --index   (só refaz o index.md)
-// Navega por teclas, window.__blocaria e protocolo para sobreviver a mudanças de layout.
+// Navega por teclas, window.__marcocraft, nomes acessíveis e protocolo. A base "antes" (f5edf35) usa o roteiro do commit e3d7eb6.
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
@@ -21,7 +21,7 @@ const arg = name => {
   const i = process.argv.indexOf('--' + name);
   return i < 0 ? undefined : process.argv[i + 1];
 };
-const OUT = resolve(arg('out') ?? 'docs/paridade/antes');
+const OUT = resolve(arg('out') ?? 'docs/paridade/depois/final');
 const ONLY = arg('only')?.split(',');
 const VIEWPORTS = [
   { name: '1920x1080', viewport: { width: 1920, height: 1080 } },
@@ -69,7 +69,7 @@ async function waitPort(port, proc) {
 }
 
 const procs = [];
-const work = mkdtempSync(join(tmpdir(), 'blocaria-capturas-'));
+const work = mkdtempSync(join(tmpdir(), 'marcocraft-capturas-'));
 let browser;
 let cleaned = false;
 async function cleanup() {
@@ -131,41 +131,37 @@ function playerData(stage, theme) {
 
 // ---- página -----------------------------------------------------------------
 
-// O jogo com o relógio do Java (0 = amanhecer) exporta NAMED_TIMES e responde por Marcocraft; a base
-// f5edf35 conta o céu desde a meia-noite e ainda se chama Blocária.
-const JAVA = 'NAMED_TIMES' in await shared();
-const SUN = JAVA ? 5000 : 11000, DUSK = JAVA ? 8000 : 14000;
-const sunny = page => command(page, `/time set ${SUN}`);
+// relógio do Java: 0 amanhecer, 6000 meio-dia, 18000 meia-noite
+const sunny = page => command(page, '/time set 5000');
 
 let lastCommand = 0;
 async function command(page, text) {
   await sleep(Math.max(0, 1150 - (Date.now() - lastCommand)));
-  await page.evaluate(t => window.__blocaria.net.sendChat(t), text);
+  await page.evaluate(t => window.__marcocraft.net.sendChat(t), text);
   lastCommand = Date.now();
   await sleep(250);
 }
-/** Esconde o chat antigo para não sujar o HUD; sem o seletor conhecido, espera ele sumir (12 s). */
-let lastNoise = 0;
-async function quiet(page) {
-  const hidden = await page.evaluate(() => {
-    const log = document.querySelector('#chatlog, [data-chat-log]');
-    for (const line of log?.children ?? []) line.style.opacity = '0';
-    return !!log;
-  });
-  await sleep(hidden ? 500 : Math.max(0, 13_000 - (Date.now() - Math.max(lastCommand, lastNoise))));
+/** O chat some das cenas em que não é o assunto. */
+const chatLog = (page, visible) => page.evaluate(visible => {
+  const log = document.getElementById('chatlog');
+  if (log) log.style.visibility = visible ? '' : 'hidden';
+}, visible);
+const quiet = async page => { await chatLog(page, false); await sleep(300); };
+
+/** Para o relógio do cliente: nome do item e rachadura não vencem enquanto um quadro sem GPU demora. */
+async function frozen(page, fn) {
+  await page.evaluate(() => { const t = performance.now(); performance.now = () => t; });
+  try { await fn(); } finally { await page.evaluate(() => { delete performance.now; }); }
 }
 
 async function newPage(vp, theme) {
   const { name, ...options } = vp;
   const context = await browser.newContext({ ...options, locale: 'pt-BR' });
-  await context.addInitScript(([server, player, theme, java]) => {
-    const prefix = java ? 'marcocraft' : 'blocaria';
-    localStorage.setItem(`${prefix}.name`, player);
-    localStorage.setItem(`${prefix}.server`, server);
-    localStorage.setItem(`${prefix}.theme`, theme);
-    // as cenas leem a sonda pelo nome antigo
-    if (java) Object.defineProperty(window, '__blocaria', { get: () => window.__marcocraft });
-  }, [`localhost:${gamePort}`, PLAYER, theme, JAVA]);
+  await context.addInitScript(([server, player, theme]) => {
+    localStorage.setItem('marcocraft.name', player);
+    localStorage.setItem('marcocraft.server', server);
+    localStorage.setItem('marcocraft.theme', theme);
+  }, [`localhost:${gamePort}`, PLAYER, theme]);
   const page = await context.newPage();
   page.setDefaultTimeout(90_000);
   return page;
@@ -177,64 +173,54 @@ async function enter(page, vd) {
   await page.goto(url(vd));
   const button = page.getByRole('button', { name: /entrar|jogar/i }).first();
   await button.click();
-  await page.waitForFunction(() => window.__blocaria?.playing === true, null, { timeout: 120_000 });
-  lastNoise = Date.now();
+  await page.waitForFunction(() => window.__marcocraft?.playing === true, null, { timeout: 120_000 });
 }
 async function settled(page) {
   // Ideal: 3×3 chunks prontos e a contagem de malhas parada. Em máquina carregada, o 3×3 basta.
   const near = () => {
-    const b = window.__blocaria;
+    const b = window.__marcocraft;
     const cx = Math.floor(b.player.body.x / 16), cz = Math.floor(b.player.body.z / 16);
     return [-1, 0, 1].every(dx => [-1, 0, 1].every(dz => b.renderer.meshes.has((cx + dx + 32768) * 65536 + cz + dz + 32768)));
   };
   const state = () => page.evaluate(() => {
-    const b = window.__blocaria;
+    const b = window.__marcocraft;
     return `malhas ${b.renderer.meshes.size}, chunks ${b.world.chunks.size}, ${b.fps.toFixed(1)} fps`;
   });
   await page.waitForFunction(near, null, { timeout: 300_000, polling: 500 })
     .catch(async () => { throw new Error('mundo não terminou de carregar: ' + await state()); });
   await page.waitForFunction(() => {
-    const n = window.__blocaria.renderer.meshes.size;
+    const n = window.__marcocraft.renderer.meshes.size;
     if (window.__meshes !== n) { window.__meshes = n; window.__meshesAt = performance.now(); }
     return performance.now() - window.__meshesAt > 4000;
   }, null, { timeout: 90_000, polling: 500 })
     .catch(async () => console.warn('aviso: distância ainda carregando (' + await state() + ')'));
 }
 
-const overlay = page => page.evaluate(() => {
-  const b = window.__blocaria;
-  return !b.input.enabled || !!b.ui.invOpen || !!b.ui.chatOpen;
+const busy = page => page.evaluate(() => {
+  const { ui } = window.__marcocraft;
+  return !!ui.els.menuroot.childElementCount || ui.invOpen || ui.chatOpen;
 });
 
 /** Volta ao jogo limpo, sem telas abertas. */
 async function reset(page) {
   await page.keyboard.up('Tab');
   await page.mouse.move(0, 0);
-  await page.evaluate(() => {
-    const b = window.__blocaria;
-    b.input.leftDown = b.input.rightDown = false;
-    if (b.ui.chatOpen) b.ui.closeChat?.();
-    if (b.ui.invOpen) b.ui.closeInventory?.();
-  });
+  await page.evaluate(() => { const i = window.__marcocraft.input; i.leftDown = i.rightDown = false; });
   // sem GPU um quadro passa de um segundo: as tentativas são espaçadas
-  for (let i = 0; i < 8 && await overlay(page); i++) {
-    const back = page.getByRole('button', { name: /voltar ao jogo|retomar|^voltar$|concluído|renascer|reaparecer/i }).first();
+  for (let i = 0; i < 8 && await busy(page); i++) {
+    const back = page.getByRole('button', { name: /^(voltar ao jogo|renascer)$/i }).first();
     if (await back.isVisible()) await back.click();
     else await page.keyboard.press('Escape');
     await sleep(1000);
   }
-  if (await overlay(page)) {
-    const why = await page.evaluate(() => {
-      const b = window.__blocaria;
-      return JSON.stringify({ morto: b.player.dead, vida: b.player.health, entrada: b.input.enabled, painel: !!b.ui.invOpen, chat: !!b.ui.chatOpen,
-        menu: b.ui.els.menuroot?.textContent?.slice(0, 80) });
-    });
-    throw new Error('não foi possível voltar ao jogo ' + why);
+  if (await busy(page)) {
+    const why = await page.evaluate(() => document.getElementById('menuroot').textContent.slice(0, 80));
+    throw new Error('não foi possível voltar ao jogo: ' + why);
   }
 }
 
 const aim = (page, [x, y, z]) => page.evaluate(([x, y, z]) => {
-  const p = window.__blocaria.player;
+  const p = window.__marcocraft.player;
   const dx = x - p.body.x, dy = y - p.eyeY, dz = z - p.body.z;
   p.yaw = Math.atan2(-dx, -dz);
   p.pitch = Math.atan2(dy, Math.hypot(dx, dz));
@@ -242,15 +228,15 @@ const aim = (page, [x, y, z]) => page.evaluate(([x, y, z]) => {
 
 async function goHome(page, stage) {
   const near = await page.evaluate(s => {
-    const b = window.__blocaria.player.body;
+    const b = window.__marcocraft.player.body;
     return Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) < 0.2;
   }, stage);
   if (!near) {
     await command(page, `/tp ${stage.x} ${stage.y} ${stage.z}`);
-    await page.waitForFunction(s => Math.abs(window.__blocaria.player.body.x - s.x) < 0.5, stage);
+    await page.waitForFunction(s => Math.abs(window.__marcocraft.player.body.x - s.x) < 0.5, stage);
     await settled(page);
   }
-  await page.evaluate(() => { const p = window.__blocaria.player; p.yaw = 0; p.pitch = -0.25; p.camMode = 0; });
+  await page.evaluate(() => { const p = window.__marcocraft.player; p.yaw = 0; p.pitch = -0.25; p.camMode = 0; });
   await sleep(500);
 }
 
@@ -259,62 +245,41 @@ async function slot(page, n) {
   await sleep(400);
 }
 
-/** O nome do item some após 2 s, menos que uma captura sem GPU: o temporizador é renovado até ela terminar. */
-async function withItemName(page, fn) {
-  await page.evaluate(() => {
-    const ui = window.__blocaria.ui;
-    window.__keepName = setInterval(() => { ui.itemNameTimer = performance.now() + 60_000; }, 50);
-  });
-  try { await fn(); } finally {
-    await page.evaluate(() => { clearInterval(window.__keepName); window.__blocaria.ui.itemNameTimer = 0; });
-  }
-}
-
 async function openInventory(page) {
   await page.keyboard.press('e');
-  await page.waitForFunction(() => window.__blocaria.ui.invOpen);
-  await sleep(500);
+  await page.waitForFunction(() => window.__marcocraft.ui.invOpen);
+  await sleep(700);
 }
 async function openBlock(page, [x, y, z]) {
   await aim(page, [x + 0.5, y + 0.5, z + 0.5]);
   await sleep(300);
-  await page.evaluate(([x, y, z]) => window.__blocaria.net.useBlock(x, y, z), [x, y, z]);
-  await page.waitForFunction(() => window.__blocaria.ui.invOpen).catch(async () => {
+  await page.evaluate(([x, y, z]) => window.__marcocraft.net.useBlock(x, y, z), [x, y, z]);
+  await page.waitForFunction(() => window.__marcocraft.ui.invOpen).catch(async () => {
     const why = await page.evaluate(([x, y, z]) => {
-      const { world, player: p } = window.__blocaria;
+      const { world, player: p } = window.__marcocraft;
       return `id ${world.getBlock(x, y, z)}, jogador ${p.body.x.toFixed(1)} ${p.body.y.toFixed(1)} ${p.body.z.toFixed(1)}, modo ${p.gamemode}`;
     }, [x, y, z]);
     throw new Error('o bloco não abriu: ' + why);
   });
   await sleep(700);
 }
-const click = (page, region, index, button = 0) =>
-  page.evaluate(a => window.__blocaria.net.invClick(...a), [region, index, button]).then(() => sleep(250));
-/** Move uma pilha da mochila para um espaço do recipiente. */
+let windowSeq = 60_000;
+const act = (page, region, index) =>
+  page.evaluate(([seq, region, index]) => window.__marcocraft.net.windowAction(seq, { mode: 'pickup', region, index, button: 0 }),
+    [windowSeq++, region, index]).then(() => sleep(250));
+/** Move uma pilha da mochila ou da barra rápida para um espaço do recipiente. */
 async function store(page, id, target) {
-  const from = await page.evaluate(id => window.__blocaria.ui.inv.findIndex(s => s?.id === id && s.count), id);
+  const from = await page.evaluate(id => window.__marcocraft.ui.inv.findIndex(s => s?.id === id && s.count), id);
   if (from < 0) return;
-  await click(page, from < 27 ? 0 : 1, from < 27 ? from : from - 27);
-  await click(page, 3, target);
+  await act(page, from < 27 ? 0 : 1, from < 27 ? from : from - 27);
+  await act(page, 3, target);
 }
 
-/** Mostra a descrição de um item: ponteiro no desktop, "Detalhes" ou toque longo no celular. */
+/** Mostra a descrição de um item: ponteiro no desktop, toque no celular. */
 async function inspect(page, vp, selector) {
   const item = page.locator(selector).first();
   if (!await item.count()) throw new Error('nenhum elemento para inspecionar: ' + selector);
-  await item.scrollIntoViewIfNeeded();
-  if (!vp.hasTouch) return item.hover();
-  const details = page.getByRole('button', { name: /detalhes/i }).first();
-  if (await details.isVisible()) {
-    await details.tap();
-    await item.tap();
-  } else {
-    const box = await item.boundingBox();
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
-    await sleep(900);
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  }
+  if (vp.hasTouch) await item.tap(); else await item.hover();
 }
 
 /** Segundo jogador pelo protocolo, para a lista e o chat. */
@@ -326,10 +291,9 @@ async function companion() {
     ws.once('open', () => ws.send(new Writer().u8(C2S.HELLO).u8(PROTOCOL_VERSION).str('Companheira').out()));
     ws.on('message', d => { if (d[0] === S2C.INIT) res(); });
   });
-  lastNoise = Date.now();
   return {
-    async say(text) { ws.send(new Writer().u8(C2S.CHAT).str(text).out()); await sleep(1100); lastNoise = Date.now(); },
-    async leave() { ws.close(); await sleep(500); lastNoise = Date.now(); },
+    async say(text) { ws.send(new Writer().u8(C2S.CHAT).str(text).out()); await sleep(1100); },
+    async leave() { ws.close(); await sleep(500); },
   };
 }
 
@@ -342,7 +306,7 @@ async function buildStage() {
   await settled(page);
   console.log('preparo: mundo carregado');
   const stage = await page.evaluate(() => {
-    const b = window.__blocaria, w = b.world;
+    const b = window.__marcocraft, w = b.world;
     const x0 = Math.floor(b.player.body.x), z0 = Math.floor(b.player.body.z);
     const top = (x, z) => { let y = 140; while (y > 1 && !w.getBlock(x, y, z)) y--; return y; };
     let best;
@@ -381,12 +345,19 @@ async function buildStage() {
   const ids = { slab: B.SLAB_WOOD, stair: B.STAIR_WOOD_N, hard: B.OBSIDIANA };
   for (const [name, item] of [['bench', 68], ['furnace', 69], ['chest', 71], ['stone', 1], ['slab', ids.slab], ['stair', ids.stair], ['hard', ids.hard]]) {
     const [bx, by, bz] = blocks[name];
-    // o criativo põe o item direto na barra rápida
-    await page.evaluate(id => window.__blocaria.net.pickBlock(id), item);
-    await sleep(500);
-    await page.evaluate(a => window.__blocaria.net.placeBlock(...a), [bx, by - 1, bz, 1]);
-    await page.waitForFunction(([x, y, z, id]) => window.__blocaria.world.getBlock(x, y, z) === id, [bx, by, bz, item])
-      .catch(() => { throw new Error(`cenário: não foi possível colocar ${name}`); });
+    // o criativo põe o item direto na barra rápida; só se coloca depois que ele chega à mão
+    for (let attempt = 1; ; attempt++) {
+      await page.evaluate(id => window.__marcocraft.net.pickBlock(id), item);
+      try {
+        await page.waitForFunction(id => { const { ui } = window.__marcocraft; return ui.inv[27 + ui.hotbarSlot]?.id === id; }, item, { timeout: 15_000 });
+        await sleep(300);
+        await page.evaluate(a => window.__marcocraft.net.placeBlock(...a), [bx, by - 1, bz, 1]);
+        await page.waitForFunction(([x, y, z, id]) => window.__marcocraft.world.getBlock(x, y, z) === id, [bx, by, bz, item], { timeout: 15_000 });
+        break;
+      } catch {
+        if (attempt === 4) throw new Error(`cenário: não foi possível colocar ${name}`);
+      }
+    }
   }
   console.log('preparo: blocos colocados');
   await command(page, '/gamemode sobrevivencia');
@@ -429,94 +400,171 @@ async function shoot(page, file, captured) {
 }
 
 // Cenas sem sessão de jogo.
+const openMenu = async page => {
+  await page.goto(url());
+  await page.locator('#start').waitFor();
+  await page.waitForFunction(() => document.body.classList.contains('scene'), null, { timeout: 60_000 })
+    .catch(() => console.warn('aviso: panorama não ficou pronto'));
+  await sleep(1500);
+};
 const menuScenes = {
-  'menu-inicial': { theme: 'classic', async run(page, shot) { await page.goto(url()); await sleep(1500); await shot(); } },
-  'menu-inicial-aurora': { theme: 'aurora', async run(page, shot) { await page.goto(url()); await sleep(1500); await shot(); } },
-  carregamento: {
+  'menu-inicial': { theme: 'classic', async run(page, shot) { await openMenu(page); await shot(); } },
+  'menu-inicial-aurora': { theme: 'aurora', async run(page, shot) { await openMenu(page); await shot(); } },
+  'menu-multijogador': {
+    theme: 'classic',
+    async run(page, shot) { await openMenu(page); await page.getByRole('button', { name: 'Multijogador...' }).click(); await sleep(600); await shot(); },
+  },
+  'menu-opcoes': {
+    theme: 'classic',
+    async run(page, shot) { await openMenu(page); await page.getByRole('button', { name: 'Opções...' }).click(); await sleep(600); await shot(); },
+  },
+  conectando: {
     theme: 'classic',
     async run(page, shot) {
       // o servidor nunca responde: a tela de conexão fica parada
       await page.routeWebSocket(u => u.port === String(gamePort), () => {});
-      await page.goto(url());
-      await page.getByRole('button', { name: /entrar|jogar/i }).first().click();
-      await sleep(700);
+      await openMenu(page);
+      await page.getByRole('button', { name: 'Entrar no jogo' }).click();
+      await page.locator('#connectingscr').waitFor();
+      await sleep(700); await shot();
+    },
+  },
+  carregamento: {
+    theme: 'classic',
+    async run(page, shot) {
+      await openMenu(page);
+      await page.getByRole('button', { name: 'Entrar no jogo' }).click();
+      await page.locator('#loadingscr').waitFor();
       await shot();
     },
   },
 };
+
+/** Abre cada subtela das Opções e fotografa também o fim das que rolam. */
+async function optionPages(page, shot, vp) {
+  const open = async name => { await page.getByRole('button', { name, exact: true }).click(); await sleep(600); };
+  const done = () => open('Concluído');
+  const capture = async name => {
+    await shot(name);
+    const scrolled = await page.evaluate(() => [...document.querySelectorAll('#menuroot *')].filter(el =>
+      el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))
+      .map(el => { el.scrollTop = el.scrollHeight; }).length);
+    if (scrolled) { await sleep(500); await shot(name + '-fim'); }
+  };
+  await capture('opcoes');
+  for (const [name, button] of [['opcoes-sons', 'Música e sons...'], ['opcoes-video', 'Configurações de vídeo...'],
+    ['opcoes-chat', 'Configurações do chat...'], ['opcoes-acessibilidade', 'Acessibilidade...'],
+    ...(vp.hasTouch ? [['opcoes-toque', 'Toque...']] : [])]) {
+    await open(button); await capture(name); await done();
+  }
+  await open('Controles...'); await capture('opcoes-controles');
+  await open('Configurações do mouse...'); await capture('opcoes-mouse'); await done();
+  await open('Atribuição de teclas...'); await capture('opcoes-teclas'); await done();
+  await done();
+}
+
+/** Procura, no terreno carregado, o vão escuro e mais aberto abaixo da superfície. */
+const findCave = page => page.evaluate(() => {
+  const { world: w, player } = window.__marcocraft;
+  const x0 = Math.floor(player.body.x), z0 = Math.floor(player.body.z);
+  const solid = id => id && id !== 36 && id !== 37;
+  let best;
+  for (let x = x0 - 48; x <= x0 + 48; x++) for (let z = z0 - 48; z <= z0 + 48; z++) {
+    let top = 140; while (top > 1 && !w.getBlock(x, top, z)) top--;
+    for (let y = 8; y < top - 5; y++) {
+      if (w.getBlock(x, y, z) || w.getBlock(x, y + 1, z) || !solid(w.getBlock(x, y - 1, z)) || w.brightness(x, y + 1, z, 1) > 0.2) continue;
+      // yaw 0 olha para -z
+      for (const [dx, dz, yaw] of [[0, -1, 0], [-1, 0, Math.PI / 2], [0, 1, Math.PI], [1, 0, -Math.PI / 2]]) {
+        let open = 0; while (open < 8 && !w.getBlock(x + dx * (open + 1), y + 1, z + dz * (open + 1))) open++;
+        if (!best || open > best.open) best = { x: x + 0.5, y, z: z + 0.5, yaw, open };
+      }
+    }
+  }
+  return best;
+});
+
+async function teleportThroughBlocks(page, { x, y, z }) {
+  // o servidor não teleporta para dentro de água ou rocha; o espectador atravessa
+  await command(page, '/gamemode espectador');
+  await command(page, `/tp ${x} ${y} ${z}`);
+  await page.waitForFunction(p => Math.abs(window.__marcocraft.player.body.x - p.x) < 1, { x });
+  await settled(page);
+}
 
 // Cenas em jogo, na ordem de execução. Cada uma parte do estado limpo.
 const gameScenes = {
   'jogo-hud': async ({ page, shot }) => { await slot(page, 0); await sleep(2500); await quiet(page); await shot(); },
   'controles-toque': async ({ vp, page, shot }) => {
     if (!vp.hasTouch) return;
-    await quiet(page);
-    if (!await page.locator('#touch-controls, [data-touch-controls]').first().isVisible()) throw new Error('controles de toque invisíveis');
+    if (!await page.locator('#touch-controls').isVisible()) throw new Error('controles de toque invisíveis');
     await shot();
   },
   'nome-do-item': async ({ page, shot }) => {
-    await quiet(page); await slot(page, 0);
-    await withItemName(page, async () => { await slot(page, 1); await shot(); });
+    await slot(page, 0);
+    await frozen(page, async () => { await slot(page, 1); await sleep(800); await shot(); });
+  },
+  'propulsor-na-barra': async ({ page, shot }) => {
+    await slot(page, 0);
+    await frozen(page, async () => { await slot(page, 4); await sleep(800); await shot(); });
   },
   'contorno-bloco': async ({ page, stage, shot }) => {
     await slot(page, 8);
     const [x, y, z] = stage.blocks.stone;
     await aim(page, [x + 0.5, y + 0.8, z + 0.5]);
-    await quiet(page); await shot();
+    await sleep(500); await shot();
   },
   'contorno-laje': async ({ page, stage, shot }) => {
     await slot(page, 8);
     const [x, y, z] = stage.blocks.slab;
     await aim(page, [x + 0.5, y + 0.45, z + 0.5]);
-    await quiet(page); await shot();
+    await sleep(500); await shot();
   },
   'contorno-escada': async ({ page, stage, shot }) => {
     await slot(page, 8);
     const [x, y, z] = stage.blocks.stair;
     await aim(page, [x + 0.5, y + 0.45, z + 0.7]);
-    await quiet(page); await shot();
-  },
-  'propulsor-na-barra': async ({ page, shot }) => {
-    await slot(page, 0); await quiet(page);
-    await withItemName(page, async () => { await slot(page, 4); await shot(); });
+    await sleep(500); await shot();
   },
   minerando: async ({ page, stage, shot }) => {
     await slot(page, 8);
     const [x, y, z] = stage.blocks.stone;
     await aim(page, [x + 0.5, y + 0.8, z + 0.5]);
-    await quiet(page);
-    // o estágio vai direto ao renderizador: o cliente apaga a rachadura 300 ms depois do último
-    // progresso, menos que um quadro sem GPU, e a pedra quebra em segundos se for minerada
-    const crack = stage => page.evaluate(([x, y, z, stage]) => {
-      window.__blocaria.player.digProgress = Math.max(0, stage) / 10;
-      window.__blocaria.renderer.setCrack(x, y, z, stage);
-    }, [x, y, z, stage]);
-    await crack(5);
-    try {
-      await sleep(500); await shot();
-    } finally { await crack(-1); }
+    // o estágio entra pelo mesmo evento da rede; minerar de verdade quebraria a pedra em segundos
+    const crack = stage => page.evaluate(a => window.__marcocraft.net.ev.onDigProgress(...a), [x, y, z, stage]);
+    await frozen(page, async () => { await crack(5); await sleep(800); await shot(); });
+    await crack(10);
   },
   'terceira-pessoa': async ({ page, shot }) => {
-    await quiet(page);
     await page.keyboard.press('F5'); await sleep(1500); await shot();
     // de costas para o cenário: os blocos à frente encostariam a câmera frontal no jogador
-    await page.evaluate(() => { window.__blocaria.player.yaw = Math.PI; });
+    await page.evaluate(() => { window.__marcocraft.player.yaw = Math.PI; });
     await page.keyboard.press('F5'); await sleep(1500); await shot('terceira-pessoa-frente');
     await page.keyboard.press('F5');
   },
+  'mao-secundaria': async ({ page, shot }) => {
+    const swap = async () => { await slot(page, 2); await page.keyboard.press('f'); await sleep(1500); };
+    await swap();
+    await page.waitForFunction(() => window.__marcocraft.ui.offhand.count > 0);
+    await slot(page, 0); await sleep(1500); await shot();
+    await page.keyboard.press('F5');
+    await page.evaluate(() => { window.__marcocraft.player.yaw = Math.PI; });
+    await page.keyboard.press('F5'); await sleep(1500); await shot('mao-secundaria-terceira');
+    await page.keyboard.press('F5'); await sleep(500);
+    await swap();
+  },
   f3: async ({ page, shot }) => {
-    await quiet(page);
     await page.keyboard.press('F3'); await sleep(1200); await shot();
     await page.keyboard.press('F3');
   },
   'chat-aberto': async ({ page, shot }) => {
-    await quiet(page);
+    await chatLog(page, true);
     await page.keyboard.press('t');
-    await page.waitForFunction(() => window.__blocaria.ui.chatOpen);
+    await page.waitForFunction(() => window.__marcocraft.ui.chatOpen);
     await page.keyboard.type('Olá, alguém viu minha picareta?');
-    await sleep(500); await shot();
+    await sleep(800); await shot();
   },
   'chat-mensagens': async ({ page, shot }) => {
+    await chatLog(page, true);
     const friend = await companion();
     try {
       await friend.say('Oi! Achei um lugar ótimo para a base.');
@@ -529,50 +577,41 @@ const gameScenes = {
   'lista-tab': async ({ page, shot }) => {
     const friend = await companion();
     try {
-      await quiet(page);
       await page.keyboard.down('Tab'); await sleep(900); await shot();
       await page.keyboard.up('Tab');
     } finally { await friend.leave(); }
   },
-  pausa: async ({ page, shot }) => { await quiet(page); await openPause(page); await shot(); },
-  opcoes: async ({ page, shot }) => {
+  pausa: async ({ page, shot }) => { await openPause(page); await shot(); },
+  opcoes: async ({ vp, page, shot }) => {
     await openPause(page);
-    await page.getByRole('button', { name: /opções/i }).first().click();
-    await sleep(600); await shot();
-    const subscreens = ['Vídeo', 'Gráficos', 'Controles', 'Teclas', 'Mouse', 'Toque', 'Música e sons', 'Som', 'Idioma', 'Acessibilidade', 'Bate-papo', 'Chat', 'Pele'];
-    for (const name of subscreens) {
-      const button = page.getByRole('button', { name: new RegExp(`^${name}[^:]*$`, 'i') }).first();
-      if (!await button.isVisible()) continue;
-      await button.click(); await sleep(500);
-      await shot('opcoes-' + name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll(' ', '-'));
-      const back = page.getByRole('button', { name: /^(voltar|concluído)$/i }).first();
-      if (await back.isVisible()) await back.click(); else await page.keyboard.press('Escape');
-      await sleep(400);
-    }
+    await page.getByRole('button', { name: 'Opções...' }).click();
+    await sleep(600);
+    await optionPages(page, shot, vp);
   },
-  inventario: async ({ page, shot }) => { await quiet(page); await openInventory(page); await shot(); },
+  inventario: async ({ page, shot }) => { await openInventory(page); await shot(); },
+  'inventario-boneco': async ({ vp, page, shot }) => {
+    // no toque o livro abre junto e cobre a armadura e o boneco
+    if (!vp.hasTouch) return;
+    await openInventory(page);
+    if (await page.locator('.book').isVisible()) { await page.locator('.book-closer, .book-button').first().tap(); await sleep(700); }
+    await shot();
+  },
   'inventario-tooltip': async ({ vp, page, shot }) => {
     await openInventory(page);
-    await inspect(page, vp, '.invpanel [data-item], [role="dialog"] [data-item]');
-    await sleep(600); await shot();
+    await inspect(page, vp, '.invpanel .hotbar [data-item]');
+    await sleep(800); await shot();
   },
-  'mesa-de-trabalho': async ({ page, stage, shot }) => { await quiet(page); await openBlock(page, stage.blocks.bench); await shot(); },
+  'mesa-de-trabalho': async ({ page, stage, shot }) => { await openBlock(page, stage.blocks.bench); await shot(); },
   'livro-de-receitas': async ({ vp, page, stage, shot }) => {
     await openBlock(page, stage.blocks.bench);
-    const toggle = page.getByRole('button', { name: /receitas/i }).first();
-    if (await toggle.isVisible()) { await toggle.click(); await sleep(600); }
-    await inspect(page, vp, '.recipes .slot, [data-recipe], [data-region="-2"]');
-    await sleep(600); await shot();
+    if (!await page.locator('.book').isVisible()) { await page.locator('.book-button').first().click(); await sleep(700); }
+    await inspect(page, vp, '.book .recipes .recipe');
+    await sleep(800); await shot();
   },
   acabamentos: async ({ page, stage, shot }) => {
     await openBlock(page, stage.blocks.bench);
-    const open = page.locator('summary, button, [role="tab"]').filter({ hasText: /acabamentos/i }).first();
-    if (!await open.isVisible()) throw new Error('"Acabamentos de blocos" não encontrado');
-    await open.click();
-    await sleep(700);
-    // no celular a lista fica abaixo da dobra
-    await open.evaluate(el => el.scrollIntoView({ block: 'start' }));
-    await sleep(400); await shot();
+    await page.getByRole('tab', { name: /acabamentos/i }).click();
+    await sleep(900); await shot();
   },
   fornalha: async ({ page, stage, shot }) => {
     await openBlock(page, stage.blocks.furnace);
@@ -581,88 +620,98 @@ const gameScenes = {
     await sleep(3000);
     await shot();
   },
-  bau: async ({ page, stage, shot }) => { await quiet(page); await openBlock(page, stage.blocks.chest); await shot(); },
-  criativo: async ({ page, shot }) => {
-    await creative(page);
-    await quiet(page); await openInventory(page); await shot();
-  },
+  bau: async ({ page, stage, shot }) => { await openBlock(page, stage.blocks.chest); await shot(); },
+  criativo: async ({ page, shot }) => { await creative(page); await openInventory(page); await shot(); },
   'criativo-busca': async ({ page, shot }) => {
     await creative(page);
     await openInventory(page);
-    const search = page.locator('input[aria-label*="uscar" i], input[placeholder*="usca" i], input[type="search"]').first();
-    if (!await search.isVisible()) {
-      const tab = page.getByRole('button', { name: /buscar|pesquisar/i }).first();
-      if (!await tab.isVisible()) throw new Error('campo de busca não encontrado');
-      await tab.click();
-    }
-    await search.fill('pedr');
-    await sleep(600); await shot();
+    await page.locator('[data-tab="busca"]').click();
+    await page.locator('.invpanel input[type="search"]').fill('pedr');
+    await sleep(700); await shot();
   },
   'criativo-categoria': async ({ vp, page, shot }) => {
     await creative(page);
     await openInventory(page);
-    const select = page.locator('select[aria-label*="ategoria" i]').first();
-    const tabs = page.locator('.invpanel [role="tab"], [data-creative-tab]');
-    let names;
-    if (await select.count()) names = await select.locator('option').evaluateAll(o => o.filter(x => x.value).map(x => [x.value, x.value]));
-    else names = (await tabs.all()).map((_, i) => [i, 'aba' + (i + 1)]);
-    if (!names.length) throw new Error('categorias do catálogo não encontradas');
+    let names = await page.locator('[data-tab]').evaluateAll(tabs => tabs.map(t => t.dataset.tab));
+    if (!names.length) throw new Error('abas do catálogo não encontradas');
     // todas no desktop médio; nas outras resoluções, uma amostra
-    if (vp.name !== '1366x768') names = names.filter(([key], i) => ['stone', 'weapons'].includes(key) || (typeof key === 'number' && i % 4 === 0));
-    for (const [key, label] of names) {
-      if (typeof key === 'number') await tabs.nth(key).click(); else await select.selectOption(key);
-      await sleep(400);
-      await shot('criativo-categoria-' + label);
+    if (vp.name !== '1366x768') names = names.filter(n => ['construcao', 'combate', 'equipamento', 'inventario'].includes(n));
+    for (const name of names) {
+      await page.locator(`[data-tab="${name}"]`).click();
+      await sleep(600);
+      await shot('criativo-categoria-' + name);
     }
   },
+  'itens-no-chao': async ({ page, shot }) => {
+    // para trás do cenário e para longe o bastante para não recolher de volta
+    await page.evaluate(() => { const p = window.__marcocraft.player; p.yaw = Math.PI; p.pitch = 0; });
+    await sleep(800);
+    for (const n of [2, 3, 0, 7]) { await slot(page, n); await page.evaluate(() => window.__marcocraft.net.dropItem(64)); await sleep(500); }
+    await sleep(3000);
+    await page.evaluate(() => { window.__marcocraft.player.pitch = -0.55; });
+    await sleep(800); await shot();
+  },
+  'vinheta-noite': async ({ page, shot }) => {
+    await command(page, '/time set 18000');
+    await page.waitForFunction(() => window.__marcocraft.timeTicks % 24000 > 17000);
+    await sleep(3000); await shot();
+  },
+  'vinheta-caverna': async ({ page, shot }) => {
+    const cave = await findCave(page);
+    if (!cave) throw new Error('nenhum vão escuro no terreno carregado');
+    await teleportThroughBlocks(page, cave);
+    await command(page, '/gamemode sobrevivencia');
+    await page.evaluate(yaw => { const p = window.__marcocraft.player; p.yaw = yaw; p.pitch = -0.1; }, cave.yaw);
+    await sleep(2500); await shot();
+  },
   'hud-oxigenio': async ({ page, stage, shot }) => {
-    const w = stage.water;
-    if (!w) throw new Error('nenhuma água funda perto da entrada');
+    if (!stage.water) throw new Error('nenhuma água funda perto da entrada');
+    await teleportThroughBlocks(page, stage.water);
+    await page.evaluate(() => { window.__marcocraft.player.pitch = 0.1; });
     await command(page, '/gamemode sobrevivencia');
-    // o servidor não teleporta para dentro da água; o espectador atravessa
-    await command(page, '/gamemode espectador');
-    await command(page, `/tp ${w.x} ${w.y} ${w.z}`);
-    await page.waitForFunction(w => Math.abs(window.__blocaria.player.body.x - w.x) < 1, w);
-    await settled(page);
-    await page.evaluate(() => { window.__blocaria.player.pitch = 0.1; });
-    // o ar só gasta na sobrevivência, então a distância carrega antes, sem risco de afogar
-    await command(page, '/gamemode sobrevivencia');
-    await page.waitForFunction(() => { const o = window.__blocaria.player.oxygen; return o > 20 && o < 300; }, null, { polling: 50 });
-    // o HUD desta base só desenha bolhas abaixo de 20 (o servidor envia 0 a 300): com o
-    // servidor parado, o nível é fixado no cliente e não depende da velocidade da máquina
-    const server = procs[0];
-    server.kill('SIGSTOP');
-    try {
-      await page.evaluate(() => { window.__blocaria.player.oxygen = 11; });
-      // fica na fila do servidor parado e tira o jogador da água assim que ele volta
-      await page.evaluate(t => window.__blocaria.net.sendChat(t), `/tp ${stage.home.x} ${stage.home.y} ${stage.home.z}`);
-      await sleep(500);
-      await shot(undefined, () => server.kill('SIGCONT'));
-    } finally { server.kill('SIGCONT'); }
+    await page.waitForFunction(() => window.__marcocraft.player.oxygen < 15, null, { polling: 100 });
+    await shot();
+    await command(page, `/tp ${stage.home.x} ${stage.home.y} ${stage.home.z}`);
   },
   morte: async ({ page, shot }) => {
     await command(page, '/kill');
-    await page.waitForFunction(() => window.__blocaria.player.dead);
-    await sleep(800); await shot();
-    await page.getByRole('button', { name: /renascer|reaparecer/i }).first().click();
-    await page.waitForFunction(() => !window.__blocaria.player.dead);
+    await page.locator('#deathscr').waitFor();
+    // os botões só valem depois de 1 s
+    await sleep(2500); await shot();
+    await page.getByRole('button', { name: 'Renascer' }).click();
+    await page.waitForFunction(() => !window.__marcocraft.player.dead);
   },
 };
 // Mochila do tema Pokémon, numa sessão própria.
 const auroraScenes = {
-  'mochila-aurora': async ({ page, shot }) => { await slot(page, 6); await quiet(page); await openInventory(page); await shot(); },
+  'mochila-aurora': async ({ page, shot }) => { await slot(page, 6); await openInventory(page); await shot(); },
+  // a ajuda da montaria fica sob a bússola; o nome "Charizard" é do Tema aurora
+  montado: async ({ vp, page, shot }) => {
+    const mounted = () => page.evaluate(() => window.__marcocraft.mountId > 0);
+    for (let attempt = 0; attempt < 8 && !await mounted(); attempt++) {
+      if (!await page.evaluate(() => document.getElementById('mount-help')?.textContent.includes('Charizard'))) {
+        await command(page, '/summon charizard');
+        await sleep(2000);
+      }
+      if (vp.hasTouch) await page.locator('[data-code="KeyR"]').tap({ timeout: 3000 }).catch(() => {});
+      else await page.keyboard.press('r');
+      await sleep(2000);
+    }
+    if (!await mounted()) throw new Error('não foi possível montar no Charizard');
+    await sleep(1500); await shot();
+  },
 };
 
 async function openPause(page) {
   await page.evaluate(() => document.exitPointerLock());
-  await sleep(300);
-  if (!await overlay(page)) await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !window.__blocaria.input.enabled).catch(() => { throw new Error('a pausa não abriu'); });
+  await sleep(500);
+  if (!await busy(page)) await page.keyboard.press('Escape');
+  await page.locator('#pausescr').waitFor();
   await sleep(500);
 }
 async function creative(page) {
   await command(page, '/gamemode criativo');
-  await page.waitForFunction(() => window.__blocaria.player.gamemode === 1);
+  await page.waitForFunction(() => window.__marcocraft.player.gamemode === 1);
 }
 
 const failures = [];
@@ -697,10 +746,10 @@ async function session(vp, theme, scenes, stage) {
         if (!page) await open();
         await reset(page);
         // o relógio avança durante a sessão: mantém o dia claro
-        if (await page.evaluate(dusk => window.__blocaria.timeTicks % 24000 > dusk, DUSK)) await sunny(page);
+        if (await page.evaluate(() => window.__marcocraft.timeTicks % 24000 > 8000)) await sunny(page);
         // o servidor sorteia o clima a cada cinco minutos
-        if (await page.evaluate(() => window.__blocaria.weather !== 0)) await command(page, '/weather limpar');
-        if (await page.evaluate(() => window.__blocaria.player.gamemode !== 0)) await command(page, '/gamemode sobrevivencia');
+        if (await page.evaluate(() => window.__marcocraft.weather !== 0)) await command(page, '/weather limpar');
+        if (await page.evaluate(() => window.__marcocraft.player.gamemode !== 0)) await command(page, '/gamemode sobrevivencia');
         await goHome(page, stage.home);
         await quiet(page);
         await run({ vp, page, stage, shot: shooter(page, vp, scene) });
