@@ -11,7 +11,7 @@ import {
   ITEM, RECIPES, FINISH_RECIPE, makeFinish, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, oxygenForHud, stepBreathing, playerTerrainRadius, stepPlayer, moveRelative, isCollidable, isOpaque, feetInFluid,
-  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid, eatFood,
+  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid, eatFood, gainXp,
   aabbOverlap, playerAABB, blockAABB, entityAABB, distanceToBox, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
@@ -1927,9 +1927,7 @@ export class GameServer {
   addXp(playerId: number, xp: number): void {
     const p = this.playerMap.get(playerId);
     if (!p) return;
-    p.xp += xp;
-    const need = p.level * 7 + 7;
-    while (p.xp >= need) { p.xp -= need; p.level++; }
+    Object.assign(p, gainXp(p.level, p.xp, xp));
     this.sendXp(p);
   }
 

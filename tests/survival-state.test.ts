@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { mkStack, OXYGEN_MAX, Reader, S2C, TICK_RATE, oxygenForHud, stepBreathing } from '@blocaria/shared';
+import { mkStack, OXYGEN_MAX, Reader, S2C, TICK_RATE, oxygenForHud, stepBreathing, xpForLevel } from '@blocaria/shared';
 import { GameServer } from '../packages/server/src/server';
 import { EntityManager } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
@@ -22,6 +22,15 @@ it('H-21: morte informa XP e nível zerados e anuncia em texto puro', () => {
   expect(packet(S2C.CHAT).str()).toBe('Ana morreu (queda)');
   const xp = packet(S2C.XP);
   expect([xp.u16(), xp.u16()]).toEqual([0, 0]);
+});
+
+it('H-19: recolher várias esferas juntas ou separadas preserva o nível e a sobra', () => {
+  const { server, p } = fixture();
+  server.addXp(p.id, 14);
+  expect(p.level).toBe(1);
+  expect(p.xp).toBe(7);
+  server.addXp(p.id, xpForLevel(p.level) - p.xp);
+  expect([p.level, p.xp]).toEqual([2, 0]);
 });
 
 it.each(['queda', 'fome', 'afogamento'])('S-82: armadura não reduz %s', cause => {

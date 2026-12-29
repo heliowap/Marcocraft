@@ -4,6 +4,22 @@ import { itemDef } from './items.js';
 export const EAT_TICKS = 32;
 export const USE_REPEAT_TICKS = 4;
 
+/** Custo em pontos do nível atual para o próximo, na curva salva de Blocária. */
+export function xpForLevel(level: number): number {
+  return 7 * (level + 1);
+}
+
+/** XP é a sobra dentro do nível, não o total acumulado. */
+export function gainXp(level: number, xp: number, amount: number) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) return { level, xp };
+  xp += amount;
+  while (xp >= xpForLevel(level)) {
+    xp -= xpForLevel(level);
+    level++;
+  }
+  return { level, xp };
+}
+
 /** null enquanto não pode consumir. Fome e saturação em pontos. */
 export function eatFood(itemId: number, elapsed: number, hunger: number, saturation: number) {
   const item = itemDef(itemId);
