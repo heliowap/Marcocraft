@@ -122,7 +122,7 @@ export async function summonAndMount(page: Page, command: string, name: string, 
       if (game.mountId) return;
       const offered = document.getElementById('mount-help')!.textContent!.includes(name);
       if (offered && now >= pressAt) {
-        pressAt = now + 1500;
+        pressAt = now + 6000; // repetir cedo demais, numa página lenta, desmontaria
         if (touch) document.querySelector<HTMLElement>('[data-code="KeyR"]')!.click();
         else for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyR' }));
       } else if (!offered && now >= summonAt) {
