@@ -14,7 +14,8 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 
 ## Mira e mineração
 
-- `reach(creative, itemId?)` devolve `{ block, entity }` em blocos, dos olhos à superfície da caixa: 4,5 e 3 em Sobrevivência; no Criativo, 5 e 3, ou 5 e 5 com item na mão. `ClientPlayer.reach(itemId?)` usa o Modo de jogo atual. O servidor recusa o que passar disso. S-38, S-39.
+- `reach(creative, itemId?, touch?)` devolve `{ block, entity }` em blocos, dos olhos à superfície da caixa: 4,5 e 3 em Sobrevivência; no Criativo, 5 e 3, ou 5 e 5 com item na mão. `ClientPlayer.reach(itemId?)` usa o Modo de jogo atual. No toque (`touch`), blocos passam a 6, e a 12 no Criativo; criaturas não mudam. O servidor recusa o que passar disso. S-38, S-39, M-27.
+- `C2S.SET_SETTINGS` leva a distância de visão (`u8`) e, opcional, um `u8` com 1 se o jogador está no toque. Reenvie ao trocar entre toque e mouse; no cliente, atualize `ClientPlayer.touch` junto. Sem o segundo byte vale o Alcance do mouse.
 - `entityAABB({ x, y, z, width, height }, margin?)` usa a base central e dimensões em blocos. Use os tamanhos da Espécie ou `playerAABB` para jogadores. `distanceToBox(x,y,z,box)` mede a menor distância à caixa. S-40.
 - `rayAABB(x,y,z,dx,dy,dz,box,limit)` devolve o primeiro parâmetro entre zero e `limit`, ou `Infinity` se não atingir. Com direção unitária o resultado é em blocos. Na mira, limite pelo bloco mais próximo e pelo Alcance. Nos projéteis a direção é o deslocamento do passo e o limite é 1.
 - `mining(blockId,itemId,{ onGround, submerged, creative? },previous = 0)` avança um tick. `submerged` diz se os olhos estão na água. Passe o `progress` anterior, fração de 0 a 1, apenas para o mesmo bloco. `ticks` é o tempo total nas condições atuais, `Infinity` indica quebra proibida. `stage` corresponde ao byte 0–9 de `S2C.DIG_PROGRESS`. `harvest` permite soltar o item, `delay` informa o intervalo em ticks e `wear` o desgaste ao concluir. S-54 a S-62.

@@ -15,7 +15,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-01 | Velocidade ao andar | 4,317 m/s | W:Walking#Speed | `stepPlayer`: 4,317 m/s medido em `tests/movement.test.ts` | — | equivalente |
 | S-02 | Velocidade ao correr | 5,612 m/s | W:Sprinting#Usage | `stepPlayer`: 5,612 m/s nos dois lados | — | equivalente |
 | S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
-| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` exige fome, direção e postura e para ao bater a mais de 8°, ao comer e ao rastejar. O golpe com recuo gasta a corrida e encerra o duplo toque (`ClientPlayer.attack`, que a interação ainda precisa chamar) | P1 | equivalente |
+| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` exige fome, direção e postura e para ao bater a mais de 8°, ao comer e ao rastejar. O golpe com recuo gasta a corrida e encerra o duplo toque (`ClientPlayer.attack`) | P1 | equivalente |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
 | S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço. A câmera desce em alguns ticks; a pose aparece nos outros e em F5 | P1 | equivalente |
 | S-07 | Proteção de borda ao agachar | Não cai de desníveis > 0,6 | W:Sneaking#Effects | `physics.ts:moveAxis` bloqueia a saída do apoio | — | equivalente |
@@ -24,9 +24,9 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-10 | Subida de degraus | `step_height` 0,6; auto-pulo desligado por padrão | W:Attribute#Step Height; W:Options#Controls | `stepBody(autoStep)` sobe 1 bloco com câmera suave (`player.ts:advanceCamera`) | — | diferença intencional |
 | S-11 | Voo: alternar | Toque duplo no pulo (criativo) | W:Flying#Controls | `main.ts:frame`, janela de 280 ms | — | equivalente |
 | S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | `stepPlayer` desliga ao pousar descendo, exceto em Montaria | P1 | equivalente |
-| S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,89/21,6 nos dois lados | P1 | equivalente |
+| S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,92/21,6 nos dois lados | P1 | equivalente |
 | S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Atrito 0,91 por tick, como no ar; ao soltar desliza cerca de 6 blocos. Impulso vertical sem fonte | P2 | equivalente |
-| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | `stepPlayer` usa 2,4 nos dois lados; agachar não altera a velocidade vertical | P2 | parcial |
+| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | 1,96 submerso e agachar afunda mais rápido. Na superfície, com pulo, 2,33 blocos/s contra 2,20 da wiki | P2 | parcial |
 | S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | `stepPlayer`: 3,92 m/s, caixa de 0,6 e olho em 0,4. `player-body.ts` deita o corpo, com braçadas e pernas (ritmo sem fonte), nos outros (`ENTITY_DELTA.flags` bit 4) e em F5; vale também para rastejar | P1 | equivalente |
 | S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | 0,784 m/s, sem corrida; cada tick em lava reduz a queda à metade | P1 | equivalente |
 | S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `slowFactor` 0,4: 2,508 m/s; o bloco deixou de cair | P2 | equivalente |
@@ -55,7 +55,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `block-look.ts:targetBoxes` serve à mira, ao contorno e à rachadura. Cama, cerca e escada de mão continuam com a forma que o jogo desenha | P1 | equivalente |
 | S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | `target-overlay.ts`: preto a 40%, 2,5 px em 1920 de largura (sem fonte) | P2 | equivalente |
 | S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `reach(criativo)`: 4,5 e 5, dos olhos à caixa, em mineração, colocação, item e `useBlock`; `ClientPlayer.rayHit` usa o mesmo limite | P1 | equivalente |
-| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). A mira do cliente usa o mesmo valor por `player.reach` | P1 | parcial |
+| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | `reach(criativo, item)`: 3, e 5 no Criativo com item, no servidor e na mira do cliente. A Pokébola captura a até 5 em qualquer Modo, regra própria do jogo | P1 | equivalente |
 | S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `interaction.ts:entityInSight` usa `rayAABB` com a caixa desenhada da Espécie | P1 | equivalente |
 
 ### Partículas e sons
@@ -94,16 +94,16 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-63 | Carga de ataque | 20 ÷ velocidade de ataque (mão 5 ticks, espada 12, picareta 16, machado 20–25); indicador sob a mira | W:Melee attack#Attack cooldown | `attackStrength`: Lâmina de Maré 8 e Malho de Brasa 19 (catálogo próprio, sem fonte externa); demais 5. Indicador sob a mira em `ui/hud.ts` | P1 | equivalente |
+| S-63 | Carga de ataque | 20 ÷ velocidade de ataque (mão 5 ticks, espada 12, picareta 16, machado 20–25); indicador sob a mira | W:Melee attack#Attack cooldown | Ticks do Java por arma em `items.ts`; Lâmina de Maré 8 e Malho de Brasa 19 (próprios). Quebrar bloco zera a Carga. Indicador sob a mira em `ui/hud.ts` | P1 | equivalente |
 | S-64 | Dano por carga | base × (0,2 + 0,8p²) | W:Melee attack#Attack cooldown | `meleeAttack` calcula o dano antes da armadura | P1 | equivalente |
 | S-65 | Dano por arma | Ver tabela auxiliar | W:Melee attack#Attack damage | `items.ts:MELEE`, com os danos da tabela auxiliar | P1 | equivalente |
-| S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | `meleeAttack` devolve `crit`; o servidor manda `S2C.EFFECT` 5. Faltam partícula e som (S-44) | P1 | parcial |
-| S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | 1 PV e recuo de 0,4 nos vizinhos; `S2C.EFFECT` 6. Faltam partícula e som (S-45) | P2 | parcial |
+| S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | `meleeAttack` devolve `crit`; partícula em S-44 e som `attack_crit` | P1 | equivalente |
+| S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | 1 PV e recuo de 0,4 nos vizinhos; partícula em S-45 e som `attack_sweep` | P2 | equivalente |
 | S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | 0,4 bloco/tick na direção do olhar, mais 0,5 correndo; o atacante fica com 60% da velocidade. Dura até a criatura pousar | P2 | equivalente |
 | S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Blocária também ao jogador | P1 | equivalente |
 | S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks; o alvo fica vermelho, inclusive jogadores | P1 | equivalente |
 | S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `EntityView.hurt`: 10 ticks por tempo decorrido | P2 | equivalente |
-| S-72 | Desgaste da arma | Golpe que acerta gasta durabilidade | W:Durability (Weapons with durability take damage from attacks) | `attackEntity` gasta uma unidade em Sobrevivência quando o golpe causa dano | P1 | equivalente |
+| S-72 | Desgaste da arma | Golpe que acerta gasta durabilidade | W:Durability (Weapons with durability take damage from attacks) | Espada 1 por golpe, ferramentas 2, só em Sobrevivência e quando o golpe causa dano | P1 | equivalente |
 
 ### Comer, usar e sobrevivência
 
@@ -157,7 +157,7 @@ Medidas de botões: imagem da wiki `Customize Touch Controls (Bedrock).png` (240
 | M-24 | Botão de perspectiva | Opcional; alterna as três câmeras | W:Controls#Touch | Botão opcional (`perspectiveButton`), desligado por padrão | P2 | equivalente |
 | M-25 | HUD Pocket | Vida e armadura num canto superior, fome e bolhas no outro | W:Heads-up display#Status bars | Vida e armadura no canto superior esquerdo, fome e bolhas no direito (CSS em `touch.css`) | P1 | equivalente |
 | M-26 | Personalizar controles | Posição, tamanho e opacidade; escolha do modo | W:Controls#Touch | Preferências `touchScheme`, `touchSize`, `touchOpacity`; sem tela (frente telas) e sem mover botões | P2 | parcial |
-| M-27 | Alcance no toque | 6 (sobrevivência), 12 (criativo) | W:Breaking#Reach | 5; o servidor é quem valida o alcance (frente regras) | P2 | pendente |
+| M-27 | Alcance no toque | 6 (sobrevivência), 12 (criativo) | W:Breaking#Reach | `reach(criativo, item, toque)`: 6 e 12, só para blocos. O cliente avisa por `SET_SETTINGS` e o servidor valida | P2 | equivalente |
 | M-28 | Mochila no toque | Interface Pocket com armadura, grade e boneco; livro de receitas; detalhes da disposição: sem fonte | W:Creative inventory#Bedrock Edition | Tela inteira com livro, grade, Mochila e Barra rápida; ao fechar o livro aparecem armadura e boneco. Alvos de pelo menos 44 px | P2 | equivalente |
 | M-29 | Criativo no toque | Abas Construção, Equipamento, Itens, Natureza, na lateral na interface Pocket; alternância com o inventário de sobrevivência | W:Creative inventory#Bedrock Edition | Abas do Bedrock na lateral quando deitado e em cima quando em pé, mais Busca e Inventário; um toque equipa | P2 | equivalente |
 | M-30 | Menus no toque | Toque seleciona, arraste rola, teclado do aparelho em campos | W:Menu screen#Description | `ui.ts` CSS `pointer: coarse` | — | equivalente |

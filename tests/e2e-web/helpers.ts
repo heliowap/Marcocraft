@@ -59,8 +59,8 @@ export async function resetTerrainPosition(page: Page): Promise<void> {
 export async function toHotbar(page: Page, from: number, to: number): Promise<void> {
   const item = await page.evaluate(([from, to]) => {
     const { net, ui } = (window as any).__blocaria;
-    net.invClick(0, from, 0);
-    net.invClick(1, to, 0);
+    net.windowAction(0, { mode: 'pickup', region: 0, index: from, button: 0 });
+    net.windowAction(0, { mode: 'pickup', region: 1, index: to, button: 0 });
     return ui.inv[from].id;
   }, [from, to]);
   await page.waitForFunction(([item, to]) => (window as any).__blocaria.ui.inv[27 + to].id === item, [item, to]);

@@ -36,7 +36,7 @@ test.describe('HUD no desktop', () => {
 
   test('posições em px de GUI e ícones acesos', async ({ page }) => {
     await join(page, { viewDistance: 2 });
-    await setState(page, { health: 13, hunger: 15, level: 3, xp: 14, oxygen: 12 });
+    await setState(page, { health: 13, hunger: 15, level: 16, xp: 21, oxygen: 12 });
     await expect(page.locator('#hearts .ic').nth(6)).toHaveAttribute('data-fill', 'half');
 
     expect(await gui(page, '#hotbar')).toEqual([-91, 22, 182, 22]);
@@ -48,7 +48,7 @@ test.describe('HUD no desktop', () => {
     expect(await gui(page, '#armorbar .ic')).toEqual([-91, 49, 9, 9]);
     expect(await gui(page, '#oxy .ic')).toEqual([82, 49, 9, 9]);
     expect(await gui(page, '#hotbar .dur')).toEqual([-86, 6, 13, 2]);
-    // Nível 3 pede 28 pontos: 14 é metade da barra.
+    // O nível 16 pede 42 pontos: 21 é metade da barra.
     expect((await gui(page, '#xpfill'))[2]).toBe(91);
 
     expect(await fillsOf(page, '#hearts')).toBe('ffffffheee');
@@ -64,7 +64,7 @@ test.describe('HUD no desktop', () => {
     await page.keyboard.press('2');
     await expect(page.locator('#itemname')).toHaveText('Pão');
     await expect(page.locator('#itemname')).toHaveCSS('opacity', '0', { timeout: 5000 });
-    await page.evaluate(() => (window as any).__blocaria.ui.setItems({}));
+    await page.evaluate(() => (window as any).__blocaria.ui.hud.refreshItems());
     await expect(page.locator('#itemname')).toHaveCSS('opacity', '0');
 
     // O Malho leva 19 ticks para carregar: o indicador aparece sob a mira e some.
@@ -72,7 +72,8 @@ test.describe('HUD no desktop', () => {
       const { ui } = (window as any).__blocaria;
       const inv = [...ui.inv];
       inv[29] = { id: 1225, count: 1 };
-      ui.setItems({ inv, hotbarSlot: 2 });
+      ui.containers.confirmItems({ inv, armor: ui.armor, offhand: ui.offhand, cursor: ui.cursor, craftGrid: ui.craftGrid });
+      ui.selectSlot(2);
     });
     await expect(page.locator('#crosshair .charge')).toBeVisible();
     await expect(page.locator('#crosshair .charge')).toBeHidden();
