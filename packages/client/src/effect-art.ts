@@ -1,7 +1,7 @@
 // Desenhos próprios das partículas de combate e das rachaduras, em tiles livres do atlas.
 
 import { COLS, TILE } from './atlas-layout.js';
-import { mulberry } from '@blocaria/shared';
+import { mulberry } from '@marcocraft/shared';
 
 const FIRST = 4000;
 export const CRACK_STAGES = 10;

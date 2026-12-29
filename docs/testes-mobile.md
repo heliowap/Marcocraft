@@ -27,7 +27,7 @@ O Playwright usa Chromium com toque emulado e WebGL via SwiftShader. O servidor 
 
 ## Reprodução
 
-Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts touch-controls.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts inventory-use.spec.ts fullscreen.spec.ts world-target.spec.ts`. Cada execução web usa as portas 3100 e 25566; para rodar duas ao mesmo tempo, defina `BLOCARIA_WEB_PORT` e `BLOCARIA_GAME_PORT`. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
+Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts touch-controls.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts inventory-use.spec.ts fullscreen.spec.ts world-target.spec.ts`. Cada execução web usa as portas 3100 e 25566; para rodar duas ao mesmo tempo, defina `MARCOCRAFT_WEB_PORT` e `MARCOCRAFT_GAME_PORT`. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
 
 ## Publicação
 

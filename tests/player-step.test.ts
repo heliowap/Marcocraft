@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { Input } from '../packages/client/src/input';
-import { B, ITEM, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, stepPlayer, TerrainGen, blockIndex } from '@blocaria/shared';
+import { B, ITEM, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, stepPlayer, TerrainGen, blockIndex } from '@marcocraft/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 

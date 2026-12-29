@@ -1,6 +1,6 @@
 // Que ação o botão contextual do toque oferece para a criatura na mira.
 
-import { ITEM, MOB, MOBS, capturable } from '@blocaria/shared';
+import { ITEM, MOB, MOBS, capturable } from '@marcocraft/shared';
 
 /**
  * Rótulo do botão para a espécie `target` com o item `held` na mão, ou null quando não há o que fazer.

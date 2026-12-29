@@ -3,7 +3,7 @@
 import {
   B, CHUNK_X, CHUNK_Z, blockDef, emptyStack, isEmpty, stepFurnace,
   type FurnaceState, type Stack,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 
 interface Position { x: number; y: number; z: number }
 interface Chest extends Position {

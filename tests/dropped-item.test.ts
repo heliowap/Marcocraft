@@ -1,6 +1,6 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import * as THREE from 'three';
-import { B, ITEM, MOB, S2C, Reader, mkStack } from '@blocaria/shared';
+import { B, ITEM, MOB, S2C, Reader, mkStack } from '@marcocraft/shared';
 import { DroppedItem, dropCopies } from '../packages/client/src/dropped-item.js';
 import { EntityManager, makeItemDrop } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';

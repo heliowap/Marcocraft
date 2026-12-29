@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { dayLightFactor, isDarkOutside, isNight, sunAngle } from '@blocaria/shared';
+import { dayLightFactor, isDarkOutside, isNight, sunAngle } from '@marcocraft/shared';
 import { runCommand } from '../packages/server/src/commands';
 import { GameServer } from '../packages/server/src/server';
 

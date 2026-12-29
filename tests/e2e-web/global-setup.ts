@@ -37,7 +37,7 @@ function waitHttp(url: string, ms = 30_000): Promise<void> {
 export default async function globalSetup() {
   mkdirSync(ART, { recursive: true });
   const procs: ChildProcess[] = [];
-  const worldCwd = mkdtempSync(join(tmpdir(), 'blocaria-e2e-'));
+  const worldCwd = mkdtempSync(join(tmpdir(), 'marcocraft-e2e-'));
   const cleanup = async () => {
     await Promise.all(procs.map(p => new Promise<void>(resolve => {
       if (!p.pid || p.exitCode !== null || p.signalCode !== null) return resolve();
@@ -56,7 +56,7 @@ export default async function globalSetup() {
     const serverLog = createWriteStream(join(ART, 'server.log'));
     const server = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), join(ROOT, 'packages/server/src/index.ts')], {
       cwd: worldCwd,
-      env: { ...process.env, BLOCARIA_PERF: '1' },
+      env: { ...process.env, MARCOCRAFT_PERF: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     server.stdout.pipe(serverLog); server.stderr.pipe(serverLog);

@@ -7,7 +7,7 @@ test('nome, mensagem e causa da morte com marcação aparecem como texto', async
   await join(page, { viewDistance: 2 });
   // Entrega direto aos eventos da rede: o servidor pode filtrar o nome antes.
   await page.evaluate(text => {
-    const { net } = (window as any).__blocaria;
+    const { net } = (window as any).__marcocraft;
     // Impede que a lista real substitua a do teste.
     const showPlayers = net.ev.onPlayerList;
     net.ev.onPlayerList = () => {};

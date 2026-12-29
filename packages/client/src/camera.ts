@@ -1,7 +1,7 @@
 // Câmera da partida: posição, terceira pessoa, campo de visão, balanço e inclinação ao levar dano.
 
 import * as THREE from 'three';
-import { B, blockDef, isCollidable, playerEye, raycast, type RayHit, type WorldGetBlock } from '@blocaria/shared';
+import { B, blockDef, isCollidable, playerEye, raycast, type RayHit, type WorldGetBlock } from '@marcocraft/shared';
 import type { ClientPlayer } from './player.js';
 import type { Settings } from './settings.js';
 import { ViewEffects, approach } from './view-effects.js';

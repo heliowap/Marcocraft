@@ -1,4 +1,4 @@
-import { blockDef } from '@blocaria/shared';
+import { blockDef } from '@marcocraft/shared';
 
 const SIZE = 256;
 /** Ar e fluidos: o mapa mostra o que está embaixo deles. */

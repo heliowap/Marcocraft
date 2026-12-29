@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, blockDef, CATALOG_BLOCKS, makeFinish, mkStack, emptyStack, maxStack } from '@blocaria/shared';
+import { B, blockDef, CATALOG_BLOCKS, makeFinish, mkStack, emptyStack, maxStack } from '@marcocraft/shared';
 import { refreshCircuit } from '../packages/server/src/circuit';
 
 it('propaga até oito ligações e desliga ao remover um condutor', () => {
@@ -42,7 +42,7 @@ it('converte exatamente um material por acabamento sem descartar pilhas', () => 
 });
 
 it('mira atravessa a parte vazia de uma laje e detecta a face a meia altura', async () => {
-  const {raycast} = await import('@blocaria/shared');
+  const {raycast} = await import('@marcocraft/shared');
   const box = blockDef(B.SLAB_STONE).shape!.boxes;
   const get = (x:number, y:number) => y === 0 && (x === 1 ? box : x === 2);
   expect(raycast(.5,.75,.5,1,0,0,5,get)?.x).toBe(2);

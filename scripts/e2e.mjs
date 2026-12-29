@@ -1,10 +1,10 @@
-// Teste e2e do Blocária: 2 clientes WS contra servidor autoritativo.
+// Teste e2e do Marcocraft: 2 clientes WS contra servidor autoritativo.
 // Cobre: spawn cruzado, movimento via INPUT, quebrar/colocar bloco, craft 3x3,
 // mob hostil à noite, morte/respawn, montarias, captura e marcador de persistência.
 import WebSocket from 'ws';
 import { inflate } from 'pako';
 
-const PORT = Number(process.env.BLOCARIA_TEST_PORT ?? 25565);
+const PORT = Number(process.env.MARCOCRAFT_TEST_PORT ?? 25565);
 const C2S = { HELLO: 0x01, INPUT: 0x02, DIG_START: 0x03, DIG_STOP: 0x04, BREAK_BLOCK: 0x05, PLACE_BLOCK: 0x06, USE_ITEM: 0x07, CHAT: 0x08, INV_CLOSE: 0x0a, DROP_ITEM: 0x0b, ATTACK: 0x0c, INTERACT_ENTITY: 0x0d, RESPAWN: 0x0e, USE_BLOCK: 0x0f, SET_SETTINGS: 0x10, WINDOW_ACTION: 0x14 };
 const S2C = { INIT: 0x01, CHUNK: 0x02, UNLOAD_CHUNK: 0x03, BLOCK_UPDATE: 0x04, ENTITY_SPAWN: 0x05, ENTITY_DELTA: 0x06, ENTITY_REMOVE: 0x07, PLAYER_STATE: 0x08, INVENTORY: 0x09, CONTAINER_OPEN: 0x0a, CONTAINER_UPDATE: 0x0b, CONTAINER_CLOSE: 0x0c, CHAT: 0x0d, WORLD_STATE: 0x0e, SOUND: 0x0f, PARTICLES: 0x10, DIG_PROGRESS: 0x11, DAMAGE: 0x12, DEATH: 0x13, RESPAWN_OK: 0x14, PLAYER_LIST: 0x15, KICK: 0x16, EFFECT: 0x17, XP: 0x18, MAP_DATA: 0x19, SLEEP: 0x1a, SET_GAMEMODE: 0x1b, HELD_SLOT: 0x1c };
 const PROTOCOL_VERSION = 2;
@@ -350,7 +350,7 @@ async function testCapture(operator, witness) {
 }
 
 async function main() {
-  console.log('== E2E Blocária ==');
+  console.log('== E2E Marcocraft ==');
   const A = new Client('Jogador58'); // op persistido no mundo
   await A.connect();
   console.log('A conectado id=', A.id, 'pos', A.pos);

@@ -1,6 +1,6 @@
 # Regras compartilhadas do Marcocraft
 
-Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não escrevem no estado recebido. Os identificadores S e H apontam para as fontes e o estado de cada regra em [paridade](paridade.md). Os valores são os do Minecraft Java, com a página da wiki citada no código. O que é próprio do jogo segue uma analogia declarada ao lado do valor.
+Importe de `@marcocraft/shared`. O servidor aplica os efeitos. Os cálculos não escrevem no estado recebido. Os identificadores S e H apontam para as fontes e o estado de cada regra em [paridade](paridade.md). Os valores são os do Minecraft Java, com a página da wiki citada no código. O que é próprio do jogo segue uma analogia declarada ao lado do valor.
 
 ## Passo do jogador
 

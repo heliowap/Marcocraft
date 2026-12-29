@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B, C2S, PROTOCOL_VERSION, REGION, Reader, S2C, Writer, mkStack, msgWindowAction, type WindowAction } from '@blocaria/shared';
+import { B, C2S, PROTOCOL_VERSION, REGION, Reader, S2C, Writer, mkStack, msgWindowAction, type WindowAction } from '@marcocraft/shared';
 import { GameServer } from '../packages/server/src/server';
 
 let dir: string, server: GameServer;

@@ -3,7 +3,7 @@ import {
   B, ITEM, ITEMS, RECIPES, CATALOG_BLOCKS, REGION, Reader, Writer, MAX_DRAG_SLOTS,
   addToSlots, applyWindowAction, craftResult, emptyStack, isEmpty, maxStack, mkStack, msgWindowAction, readWindowAction,
   type Stack, type WindowAction, type WindowKind, type WindowState,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 
 const storage = { inventory: 0, workbench: 0, chest: 27, furnace: 3 };
 function open(kind: WindowKind, set: Partial<WindowState> = {}): WindowState {

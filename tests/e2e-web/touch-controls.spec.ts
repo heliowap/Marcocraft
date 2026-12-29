@@ -9,7 +9,7 @@ test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }
 
 type Point = { x: number; y: number; id?: number };
 
-const keys = (page: Page) => page.evaluate(() => (window as any).__blocaria.player.keysDown() as number);
+const keys = (page: Page) => page.evaluate(() => (window as any).__marcocraft.player.keysDown() as number);
 /** No protocolo de depuração, o ponto citado em `touchEnd` é o dedo que sai; sem pontos, saem todos. */
 const touch = (cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', ...points: Point[]) =>
   cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
@@ -26,8 +26,8 @@ async function doubleTap(cdp: CDPSession, at: Point): Promise<void> {
 }
 
 async function mode(page: Page, name: 'sobrevivencia' | 'criativo', gamemode: number): Promise<void> {
-  await page.evaluate(command => (window as any).__blocaria.net.sendChat(command), `/gamemode ${name}`);
-  await page.waitForFunction(value => (window as any).__blocaria.player.gamemode === value, gamemode);
+  await page.evaluate(command => (window as any).__marcocraft.net.sendChat(command), `/gamemode ${name}`);
+  await page.waitForFunction(value => (window as any).__marcocraft.player.gamemode === value, gamemode);
 }
 
 const ITEM_BREAD = 1402;
@@ -75,12 +75,12 @@ test('joystick corre só empurrado até o fim, e agachar alterna com toque duplo
 
 test('toque duplo em pular voa, e em descer encerra o voo', async ({ page }) => {
   await join(page, { viewDistance: 3, touch: true });
-  const flying = () => page.evaluate(() => (window as any).__blocaria.player.body.flying as boolean);
+  const flying = () => page.evaluate(() => (window as any).__marcocraft.player.body.flying as boolean);
   // Trocar para Criativo liga o voo; repetir o modo não, e outro teste pode ter deixado o jogador no chão.
   await mode(page, 'sobrevivencia', 0);
   await mode(page, 'criativo', 1);
-  await page.evaluate(() => (window as any).__blocaria.net.sendChat('/tp 0.5 200 0.5'));
-  await page.waitForFunction(() => Math.abs((window as any).__blocaria.player.body.y - 200) < 3);
+  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/tp 0.5 200 0.5'));
+  await page.waitForFunction(() => Math.abs((window as any).__marcocraft.player.body.y - 200) < 3);
   const cdp = await page.context().newCDPSession(page);
   try {
     await expect.poll(flying).toBe(true);
@@ -92,7 +92,7 @@ test('toque duplo em pular voa, e em descer encerra o voo', async ({ page }) => 
     await doubleTap(cdp, await center(page, '[data-code="Space"]'));
     await expect.poll(flying).toBe(true);
   } finally {
-    await page.evaluate(() => (window as any).__blocaria.net.sendChat('/tp 0.5 66 -17.5'));
+    await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/tp 0.5 66 -17.5'));
     await mode(page, 'sobrevivencia', 0);
   }
 });
@@ -121,7 +121,7 @@ test('com o joystick seguro, outro dedo troca o slot e abre o inventário', asyn
 });
 
 test('preferências trocam o esquema, mostram o botão de correr e o de perspectiva', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('blocaria.settings',
+  await page.addInitScript(() => localStorage.setItem('marcocraft.settings',
     JSON.stringify({ touchScheme: 'mira', joystickSprint: false, perspectiveButton: true })));
   await join(page, { viewDistance: 3, touch: true });
   await mode(page, 'sobrevivencia', 0);
@@ -141,7 +141,7 @@ test('preferências trocam o esquema, mostram o botão de correr e o de perspect
   await expect.poll(() => keys(page)).toBe(0);
   await page.screenshot({ path: test.info().outputPath('mira.png') });
   await page.locator('[data-code="F5"]').tap();
-  await expect.poll(() => page.evaluate(() => (window as any).__blocaria.player.camMode)).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as any).__marcocraft.player.camMode)).toBe(1);
 });
 
 test('comida: o toque curto não come, segurar come com a animação e soltar para', async ({ page }) => {
@@ -152,10 +152,10 @@ test('comida: o toque curto não come, segurar come com a animação e soltar pa
   await join(page, { viewDistance: 3, touch: true });
   await mode(page, 'sobrevivencia', 0);
   // Sem depender de quanto a fome já caiu no mundo de teste.
-  await page.evaluate(() => Object.defineProperty((window as any).__blocaria.player, 'hunger', { get: () => 10, set() {} }));
+  await page.evaluate(() => Object.defineProperty((window as any).__marcocraft.player, 'hunger', { get: () => 10, set() {} }));
   await give(page, ITEM_BREAD, 2);
-  await page.evaluate(() => { (window as any).__blocaria.player.pitch = 1.4; });
-  const eating = () => page.evaluate(() => (window as any).__blocaria.player.using as boolean);
+  await page.evaluate(() => { (window as any).__marcocraft.player.pitch = 1.4; });
+  const eating = () => page.evaluate(() => (window as any).__marcocraft.player.using as boolean);
   const cdp = await page.context().newCDPSession(page);
   const at = { x: 422, y: 150 };
 
@@ -163,7 +163,7 @@ test('comida: o toque curto não come, segurar come com a animação e soltar pa
   await page.waitForTimeout(500);
   expect(sent).toEqual([]);
   await touch(cdp, 'touchStart', at);
-  await page.waitForFunction(() => (window as any).__blocaria.player.useTicks > 8);
+  await page.waitForFunction(() => (window as any).__marcocraft.player.useTicks > 8);
   expect(await eating()).toBe(true);
   await touch(cdp, 'touchEnd');
   await expect.poll(() => sent).toEqual([C2S.USE_ITEM, C2S.USE_STOP]);
@@ -173,13 +173,13 @@ test('comida: o toque curto não come, segurar come com a animação e soltar pa
 test('em terceira pessoa, de costas e de frente, o bloco vai para o ponto tocado', async ({ page }) => {
   await join(page, { viewDistance: 3, touch: true });
   await mode(page, 'sobrevivencia', 0);
-  await page.evaluate(() => (window as any).__blocaria.net.sendChat('/tp 11.5 73 -52.5'));
-  await page.waitForFunction(() => (window as any).__blocaria.player.body.x === 11.5);
+  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/tp 11.5 73 -52.5'));
+  await page.waitForFunction(() => (window as any).__marcocraft.player.body.x === 11.5);
   await meshesSettled(page);
   await give(page, B.STONE, 4);
   for (const camMode of [1, 2]) {
     await page.evaluate(value => {
-      const { player } = (window as any).__blocaria;
+      const { player } = (window as any).__marcocraft;
       player.camMode = value;
       player.yaw = -Math.PI / 2;
       // De frente a câmera inverte a inclinação: olhar para cima a põe acima do chão olhando para baixo.
@@ -188,7 +188,7 @@ test('em terceira pessoa, de costas e de frente, o bloco vai para o ponto tocado
     await page.waitForTimeout(600);
     // Um topo de chão que a câmera enxerga, ao Alcance dos olhos e fora da coluna do jogador.
     const spot = await page.evaluate(() => {
-      const { world, player, renderer } = (window as any).__blocaria;
+      const { world, player, renderer } = (window as any).__marcocraft;
       const V = renderer.camera.position.constructor;
       const px = Math.floor(player.body.x), py = Math.floor(player.body.y), pz = Math.floor(player.body.z);
       for (let y = py - 1; y >= py - 3; y--) for (const dz of [1, -1, 2, -2]) for (const dx of [1, -1, 2, -2, 0]) {
@@ -205,7 +205,7 @@ test('em terceira pessoa, de costas e de frente, o bloco vai para o ponto tocado
       throw new Error('Faltou chão visível');
     });
     await page.touchscreen.tap(spot.at.x, spot.at.y);
-    await expect.poll(() => page.evaluate(([x, y, z]) => (window as any).__blocaria.world.getBlock(x, y, z), spot.block),
+    await expect.poll(() => page.evaluate(([x, y, z]) => (window as any).__marcocraft.world.getBlock(x, y, z), spot.block),
       { message: `câmera ${camMode}` }).toBe(B.STONE);
   }
 });

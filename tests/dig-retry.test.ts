@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B, C2S, Reader, S2C, Writer } from '@blocaria/shared';
+import { B, C2S, Reader, S2C, Writer } from '@marcocraft/shared';
 import { createInteraction } from '../packages/client/src/interaction.js';
 import { NetClient, type NetEvents } from '../packages/client/src/net.js';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';

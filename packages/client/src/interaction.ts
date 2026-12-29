@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {
   B, EAT_TICKS, ITEM, MAX_HUNGER, MOB, TICK_MS, TICK_RATE, USE_REPEAT_TICKS, blockDef, isEmpty, itemDef, mining, rayAABB, type RayHit,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import type { Audio } from './audio.js';
 import { guide } from './aurora.js';
 import type { EntityView } from './entities.js';

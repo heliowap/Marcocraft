@@ -1,4 +1,4 @@
-// Receitas de crafting do Blocária — com forma (shaped) e sem forma (shapeless).
+// Receitas de crafting do Marcocraft — com forma (shaped) e sem forma (shapeless).
 // Grade 2x2 (inventário) ou 3x3 (mesa de trabalho). 0 = slot vazio.
 
 import { B } from './blocks.js';

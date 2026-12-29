@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, PLAYER_HEIGHT, PLAYER_WIDTH, stepPlayer, type PhysicsBody, type WorldGetBlock } from '@blocaria/shared';
+import { B, PLAYER_HEIGHT, PLAYER_WIDTH, stepPlayer, type PhysicsBody, type WorldGetBlock } from '@marcocraft/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 import { EntityManager } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';

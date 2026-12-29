@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test';
-import { B, ITEM } from '@blocaria/shared';
+import { B, ITEM } from '@marcocraft/shared';
 import { carried, cell, confirmed, cursor, enterWith, openBlock, own, placeNear } from './window-helpers.js';
 
 const PEDRA = B.STONE, VIDRO = B.GLASS;

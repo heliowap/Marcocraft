@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, MOB, Reader, S2C, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
+import { B, C2S, ITEM, MOB, Reader, S2C, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@marcocraft/shared';
 import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';

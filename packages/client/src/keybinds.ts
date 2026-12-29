@@ -48,7 +48,7 @@ export const BIND_GROUPS: readonly { title: string; actions: readonly (readonly 
   ] },
 ];
 
-const STORAGE_KEY = 'blocaria.binds';
+const STORAGE_KEY = 'marcocraft.binds';
 const actions = Object.keys(DEFAULT_BINDS) as BindAction[];
 
 /** Tecla gravada de outro tipo, ação desconhecida ou JSON inválido caem no padrão. */

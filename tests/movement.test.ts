@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, PLAYER_KEYS as K, stepPlayer, type PhysicsBody, type WorldGetBlock } from '@blocaria/shared';
+import { B, PLAYER_KEYS as K, stepPlayer, type PhysicsBody, type WorldGetBlock } from '@marcocraft/shared';
 
 function body(changes: Partial<PhysicsBody> = {}): PhysicsBody {
   return {

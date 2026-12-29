@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   B, C2S, ITEM, REGION, Reader, S2C, SMELT_TICKS, Writer, addToSlots, emptyStack, isEmpty, maxStack, mkStack,
   msgWindowAction, pickItem, stepFurnace, type FurnaceState, type Stack, type WindowAction,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import type { Containers } from '../packages/server/src/containers';
 import { EntityManager } from '../packages/server/src/entities';
 import { GM, newPlayer, type ServerPlayer } from '../packages/server/src/player';

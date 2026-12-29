@@ -1,4 +1,4 @@
-// Espécies de criaturas ORIGINAIS do Blocária + modelo de caixas hierárquico.
+// Espécies de criaturas ORIGINAIS do Marcocraft + modelo de caixas hierárquico.
 
 import { ITEM } from './items.js';
 

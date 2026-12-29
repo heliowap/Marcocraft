@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, CHUNK_Y, hasGround, itemDef, stepBody, type PhysicsBody, type WorldGetBlock } from '@blocaria/shared';
+import { B, CHUNK_Y, hasGround, itemDef, stepBody, type PhysicsBody, type WorldGetBlock } from '@marcocraft/shared';
 import { runMesh, type Job } from '../packages/client/src/meshworker.js';
 
 const piece = (id: number): WorldGetBlock => (x, y, z) => {

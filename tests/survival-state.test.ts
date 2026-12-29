@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { mkStack, OXYGEN_MAX, Reader, S2C, TICK_RATE, MOB, oxygenForHud, stepBreathing, stepHunger, gainXp, xpForLevel } from '@blocaria/shared';
+import { mkStack, OXYGEN_MAX, Reader, S2C, TICK_RATE, MOB, oxygenForHud, stepBreathing, stepHunger, gainXp, xpForLevel } from '@marcocraft/shared';
 import { GameServer } from '../packages/server/src/server';
 import { EntityManager } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';

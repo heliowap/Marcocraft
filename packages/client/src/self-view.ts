@@ -1,6 +1,6 @@
 // O próprio jogador na tela: câmera, mão em primeira pessoa, corpo em terceira e partículas que ele solta.
 
-import { PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, TICK_RATE } from '@blocaria/shared';
+import { PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, TICK_RATE } from '@marcocraft/shared';
 import { crumbsDue } from './body-motion.js';
 import { createCameraRig } from './camera.js';
 import { createHand, type Hand } from './hand.js';

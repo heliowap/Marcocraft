@@ -5,7 +5,7 @@ import {
   PLAYER_WIDTH, PLAYER_HEIGHT, reach, attackStrength, meleeAttack,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth, playerTerrainRadius,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import { ClientWorld } from './world.js';
 import { Input, KEY_FWD, KEY_BACK, KEY_LEFT, KEY_RIGHT, KEY_JUMP, KEY_SNEAK, KEY_SPRINT } from './input.js';
 import { NetClient } from './net.js';

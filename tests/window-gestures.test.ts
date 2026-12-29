@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { REGION, emptyStack, type Stack, type WindowAction, type WindowState } from '@blocaria/shared';
+import { REGION, emptyStack, type Stack, type WindowAction, type WindowState } from '@marcocraft/shared';
 import { attachGestures } from '../packages/client/src/ui/gestures.js';
 import { DEFAULT_BINDS, Input, type Binds } from '../packages/client/src/input.js';
 import { FakeElement, fakeDom } from './fake-dom.js';

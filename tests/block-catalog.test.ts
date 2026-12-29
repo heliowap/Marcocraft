@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, CATALOG_BLOCKS, blockDef, isCollidable, isOpaque, itemDef, mulberry } from '@blocaria/shared';
+import { B, CATALOG_BLOCKS, blockDef, isCollidable, isOpaque, itemDef, mulberry } from '@marcocraft/shared';
 import { ATLAS_SIZE, COLS, TILE, tileUV } from '../packages/client/src/atlas';
 import { paintCatalogTile } from '../packages/client/src/catalogAtlas';
 

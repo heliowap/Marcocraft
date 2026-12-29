@@ -34,7 +34,7 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
   await expect(stick).toBeVisible();
   // Trilha da seed 1337. O servidor envia a posição real a cada tick.
   await page.evaluate(() => {
-    const { net, player } = (window as any).__blocaria;
+    const { net, player } = (window as any).__marcocraft;
     player.yaw = -Math.PI / 2;
     player.pitch = -0.2;
     net.sendChat('/tp 11.5 73 -52.5');
@@ -42,7 +42,7 @@ test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dan
   });
   await expect.poll(() => [x, y]).toEqual([11.5, 73]);
   await page.waitForFunction(() => {
-    const { world, player } = (window as any).__blocaria;
+    const { world, player } = (window as any).__marcocraft;
     return player.gamemode === 0 && world.get(0, -4) && world.get(1, -4) && world.getBlock(16, 71, -53);
   });
   const box = await stick.boundingBox();

@@ -1,7 +1,7 @@
 // Livro de receitas: um botão por resultado, abas, busca e filtro do que dá para fabricar.
 // Regras: minecraft.wiki/w/Recipe_book#Java_Edition.
 
-import { B, ITEM, RECIPES, REGION, isEmpty, type Recipe, type WindowState } from '@blocaria/shared';
+import { B, ITEM, RECIPES, REGION, isEmpty, type Recipe, type WindowState } from '@marcocraft/shared';
 import { displayItem } from '../aurora.js';
 import { matches, section, type Section } from '../catalog-view.js';
 import { itemIcon } from './item-icon.js';

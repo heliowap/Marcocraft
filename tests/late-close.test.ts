@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { emptyStack } from '@blocaria/shared';
+import { emptyStack } from '@marcocraft/shared';
 import { createContainers } from '../packages/client/src/ui/containers.js';
 import { FakeElement, fakeDom } from './fake-dom.js';
 

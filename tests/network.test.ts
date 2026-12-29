@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NetClient, defaultServerAddress, resolveServerUrl, type NetEvents } from '../packages/client/src/net.js';
-import { S2C, Writer } from '@blocaria/shared';
+import { S2C, Writer } from '@marcocraft/shared';
 
 class Socket {
   static CLOSING = 2;

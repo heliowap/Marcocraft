@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { B } from '@blocaria/shared';
+import { B } from '@marcocraft/shared';
 import { outlineEdges, targetBoxes } from '../packages/client/src/block-look.js';
 import { cameraDistance } from '../packages/client/src/camera.js';
 

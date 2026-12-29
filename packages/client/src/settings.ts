@@ -110,7 +110,7 @@ export const SETTING_LIMITS = {
 /** Valores aceitos para as preferências de escolha. */
 const CHOICES = { touchScheme: ['toque', 'mira'] } as const;
 
-const STORAGE_KEY = 'blocaria.settings';
+const STORAGE_KEY = 'marcocraft.settings';
 
 type Key = keyof Settings;
 type Listener = (key: Key, values: Readonly<Settings>) => void;

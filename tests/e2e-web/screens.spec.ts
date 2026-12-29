@@ -1,5 +1,5 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
-import { B } from '@blocaria/shared';
+import { B } from '@marcocraft/shared';
 import { S2C } from '../../packages/shared/src/protocol.js';
 import { closeMenus, GAME_SERVER, join, meshesSettled, openMenu, RELOAD, setTheme } from './helpers.js';
 import { carried, enterWith, own } from './window-helpers.js';
@@ -105,13 +105,13 @@ test('carregamento mostra o terreno que chegou e só entra com o chão pronto', 
   // Quatro de nove chunks recebidos e desenhados.
   await expect(progress).toHaveText('44%', { timeout: 20_000 });
   await expect(button(page, 'Cancelar')).toBeEnabled();
-  expect(await page.evaluate(() => (window as any).__blocaria.playing)).toBe(false);
+  expect(await page.evaluate(() => (window as any).__marcocraft.playing)).toBe(false);
   await expect(page.locator('#hotbar')).toBeHidden();
   await page.screenshot({ path: test.info().outputPath('carregamento.png') });
   await expect.poll(() => held.length).toBeGreaterThan(4);
   received = -Infinity;
   for (const message of held) route!.send(message);
-  await page.waitForFunction(() => (window as any).__blocaria.playing);
+  await page.waitForFunction(() => (window as any).__marcocraft.playing);
   await expect(page.locator('#loadingscr')).toHaveCount(0);
   await expect(page.locator('#hotbar')).toBeVisible();
 });
@@ -126,7 +126,7 @@ test('pausa segue a ordem do Java e Esc volta ao jogo', async ({ page }) => {
   expect(first.y / 4).toBe(76);
   await page.keyboard.press('Escape');
   await expect(page.locator('#pausescr')).toHaveCount(0);
-  expect(await page.evaluate(() => (window as any).__blocaria.input.enabled)).toBe(true);
+  expect(await page.evaluate(() => (window as any).__marcocraft.input.enabled)).toBe(true);
 });
 
 test('troca de tecla avisa conflito, aceita ficar sem tecla e vale na partida', async ({ page }) => {
@@ -177,7 +177,7 @@ test('opções valem na hora e continuam após recarregar', async ({ page }) => 
   await expect(page.locator('#optionsscr .g-slider')).toHaveText('Campo de visão: Quake Pro');
   await button(page, 'Música e sons...').click();
   await expect(page.locator('#soundscr .g-slider')).toHaveCount(await page.evaluate(() =>
-    Object.keys((window as any).__blocaria.settings).filter(name => name.startsWith('volume')).length));
+    Object.keys((window as any).__marcocraft.settings).filter(name => name.startsWith('volume')).length));
   await page.getByRole('slider', { name: 'Música' }).press('Home');
   await expect(page.getByRole('slider', { name: 'Música' })).toHaveAttribute('aria-valuetext', 'Desligado');
   await button(page, 'Concluído').click();
@@ -185,7 +185,7 @@ test('opções valem na hora e continuam após recarregar', async ({ page }) => 
   await button(page, 'Iluminação suave: Ligado').click();
   await button(page, 'Nuvens: Ligado').click();
   const applied = () => page.evaluate(() => {
-    const { renderer, settings } = (window as any).__blocaria;
+    const { renderer, settings } = (window as any).__marcocraft;
     return [renderer.smoothLighting.value, renderer.cloudMesh.visible, settings.fov, settings.volumeMusic];
   });
   expect(await applied()).toEqual([0, false, 110, 0]);
@@ -210,7 +210,7 @@ test('chat obedece às opções na hora e a tela Toque só existe no toque', asy
 test.describe('toque', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
   test('tela Toque muda os controles, que não dependem das teclas trocadas', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('blocaria.binds', JSON.stringify({ jump: '', sneak: '', inventory: 'KeyI' })));
+    await page.addInitScript(() => localStorage.setItem('marcocraft.binds', JSON.stringify({ jump: '', sneak: '', inventory: 'KeyI' })));
     await join(page, { viewDistance: 3, touch: true });
     const control = (code: string) => page.locator(`#touch-controls [data-code="${code}"]`);
     await control('Escape').tap();
@@ -221,7 +221,7 @@ test.describe('toque', () => {
     await button(page, 'Botão de câmera: Desligado').tap();
     for (let i = 0; i < 3; i++) await page.locator('#menuroot').getByRole('button', { name: /^(Concluído|Voltar ao jogo)$/ }).tap();
     for (const code of ['Mine', 'Use', 'Sprint', 'F5']) await expect(control(code)).toBeVisible();
-    const held = () => page.evaluate(() => { const { input } = (window as any).__blocaria; return [input.down('jump'), input.down('sneak')]; });
+    const held = () => page.evaluate(() => { const { input } = (window as any).__marcocraft; return [input.down('jump'), input.down('sneak')]; });
     const cdp = await page.context().newCDPSession(page);
     const box = (await control('ShiftLeft').boundingBox())!;
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
@@ -234,11 +234,11 @@ test.describe('toque', () => {
 });
 
 test('teclas novas remapeadas valem na partida e sobre um item da Janela', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('blocaria.binds',
+  await page.addInitScript(() => localStorage.setItem('marcocraft.binds',
     JSON.stringify({ swapHands: 'KeyJ', drop: 'KeyK', register: 'KeyL', mount: 'KeyN', map: 'KeyO', hotbar3: 'KeyP' })));
   await enterWith(page, [[27, B.STONE, 5]]);
   await page.evaluate(() => {
-    const { net } = (window as any).__blocaria;
+    const { net } = (window as any).__marcocraft;
     const calls = (window as any).calls = [] as string[];
     for (const name of ['swapHands', 'dropItem']) {
       const original = net[name].bind(net);
@@ -294,7 +294,7 @@ test('atacar e usar numa tecla e inventário num botão lateral valem na partida
   const PAO = 1402;
   await enterWith(page, [[27, B.STONE, 20], [28, PAO, 3]]);
   await page.evaluate(() => {
-    const { player, net } = (window as any).__blocaria;
+    const { player, net } = (window as any).__marcocraft;
     player.yaw = 0; // Numa diagonal, o bloco mirado aos pés seria o do próprio jogador.
     player.pitch = -1.2;
     (window as any).digs = (window as any).places = 0;
@@ -304,7 +304,7 @@ test('atacar e usar numa tecla e inventário num botão lateral valem na partida
     net.digStart = (...args: unknown[]) => { (window as any).digs++; start(...args); };
     Object.defineProperty(player, 'hunger', { get: () => 10, set() {} });
   });
-  const state = (name: string) => page.evaluate(name => (window as any).__blocaria.player[name] as number, name);
+  const state = (name: string) => page.evaluate(name => (window as any).__marcocraft.player[name] as number, name);
   await page.keyboard.down('k');
   await expect.poll(() => page.evaluate(() => (window as any).places as number)).toBeGreaterThanOrEqual(3);
   await expect.poll(async () => (await carried(page))[0][2]).toBeLessThan(20);
@@ -334,7 +334,7 @@ for (const [title, reach, ground] of [
 ] as const) test(`terreno incompleto: ${title}`, async ({ page }) => {
   await openMenu(page, { viewDistance: 3 });
   await page.evaluate(reach => {
-    const { net, player } = (window as any).__blocaria, add = net.ev.onChunk;
+    const { net, player } = (window as any).__marcocraft, add = net.ev.onChunk;
     net.ev.onChunk = (cx: number, cz: number, ...rest: unknown[]) => {
       const { x, z } = player.body;
       if (Math.abs(cx - Math.floor(x / 16)) + Math.abs(cz - Math.floor(z / 16)) <= reach) add(cx, cz, ...rest);
@@ -342,7 +342,7 @@ for (const [title, reach, ground] of [
   }, reach);
   await button(page, 'Entrar no jogo').click();
   if (ground) {
-    await page.waitForFunction(() => (window as any).__blocaria.playing, null, { timeout: 40_000 });
+    await page.waitForFunction(() => (window as any).__marcocraft.playing, null, { timeout: 40_000 });
     await expect(page.locator('#menuroot > *')).toHaveCount(0);
   } else {
     await expect(page.locator('#errorscr')).toContainText('não enviou o terreno', { timeout: 40_000 });
@@ -375,7 +375,7 @@ test('com o armazenamento bloqueado dá para trocar o Tema, configurar e entrar'
 test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   const emit = () => page.evaluate(() => {
-    const { net, renderer: { camera: { position: { x, y, z } } }, player } = (window as any).__blocaria;
+    const { net, renderer: { camera: { position: { x, y, z } } }, player } = (window as any).__marcocraft;
     // Olhar fixo: ao prender o ponteiro, o Chromium sem janela manda um movimento enorme que giraria a câmera.
     Object.defineProperty(player, 'yaw', { get: () => 0, set() {}, configurable: true });
     net.ev.onSound('chest_open', x + 6, y, z, 1);
@@ -416,7 +416,7 @@ test('brilho clareia o terreno', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   await meshesSettled(page);
   const light = await page.evaluate(() => {
-    const { renderer } = (window as any).__blocaria;
+    const { renderer } = (window as any).__marcocraft;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 32;
     const ctx = canvas.getContext('2d')!;
@@ -437,7 +437,7 @@ test('morte espera 1 s, não renasce por engano e confirma a saída', async ({ p
   await join(page, { viewDistance: 3 });
   // Marca, com o relógio da página, quando a tela apareceu e quando o botão passou a valer.
   await page.evaluate(() => {
-    const { net } = (window as any).__blocaria;
+    const { net } = (window as any).__marcocraft;
     const times = (window as any).times = { shown: 0, ready: 0 };
     const respawns = (window as any).respawns = { count: 0 };
     net.respawn = () => { respawns.count++; };
@@ -489,14 +489,14 @@ for (const [width, height] of [[844, 390], [360, 740], [854, 480]]) {
         await expectFits(page);
         await button(page, 'Voltar').tap();
         await button(page, 'Entrar no jogo').tap();
-        await page.waitForFunction(() => (window as any).__blocaria.playing);
+        await page.waitForFunction(() => (window as any).__marcocraft.playing);
         await page.locator('[data-code="Escape"]').tap();
         await expect(page.locator('#pausescr')).toBeVisible();
         await expectFits(page);
         await button(page, 'Voltar ao jogo').tap();
-        await page.evaluate(() => (window as any).__blocaria.net.ev.onDeath('lava'));
+        await page.evaluate(() => (window as any).__marcocraft.net.ev.onDeath('lava'));
         await expectFits(page);
-        await page.evaluate(() => (window as any).__blocaria.net.ws.close());
+        await page.evaluate(() => (window as any).__marcocraft.net.ws.close());
         await expect(button(page, 'Reconectar')).toBeVisible();
         await expectFits(page);
         await button(page, 'Voltar ao início').tap();
@@ -513,7 +513,7 @@ test.describe('movimento reduzido', () => {
     await page.goto('/');
     await expect(page.locator('.splash span')).toHaveCSS('animation-name', 'none');
     expect(await page.evaluate(() => {
-      const { viewBobbing, fovEffects, damageTilt, panoramaSpeed } = (window as any).__blocaria.settings;
+      const { viewBobbing, fovEffects, damageTilt, panoramaSpeed } = (window as any).__marcocraft.settings;
       return { viewBobbing, fovEffects, damageTilt, panoramaSpeed };
     })).toEqual({ viewBobbing: false, fovEffects: 0, damageTilt: 0, panoramaSpeed: 0 });
   });

@@ -1,4 +1,4 @@
-import { B, blockDef, isNetherX } from '@blocaria/shared';
+import { B, blockDef, isNetherX } from '@marcocraft/shared';
 import type { SettingsStore } from './settings.js';
 import type { ClientWorld } from './world.js';
 import type { EntityView } from './entities.js';

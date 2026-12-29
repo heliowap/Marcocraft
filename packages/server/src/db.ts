@@ -4,7 +4,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { xpForLevel } from '@blocaria/shared';
+import { xpForLevel } from '@marcocraft/shared';
 
 interface StmtLike { run(...a: unknown[]): unknown; get(...a: unknown[]): unknown; all(...a: unknown[]): unknown[] }
 interface DbLike { prepare(sql: string): StmtLike; exec(sql: string): void; close(): void }

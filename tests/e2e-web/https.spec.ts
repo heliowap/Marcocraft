@@ -14,7 +14,7 @@ const run = promisify(execFile);
 const clientRoot = fileURLToPath(new URL('../../packages/client/', import.meta.url));
 
 test('entra por toque no build HTTPS usando WebSocket na mesma origem', async ({ page }) => {
-  const temp = await mkdtemp(join(tmpdir(), 'blocaria-https-'));
+  const temp = await mkdtemp(join(tmpdir(), 'marcocraft-https-'));
   let server: PreviewServer | undefined;
   try {
     const key = join(temp, 'tls-key.pem');

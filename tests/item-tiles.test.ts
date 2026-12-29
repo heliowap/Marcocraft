@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { ITEMS, MOBS, itemDef } from '@blocaria/shared';
+import { ITEMS, MOBS, itemDef } from '@marcocraft/shared';
 import { COLS, TILE, buildAtlas } from '../packages/client/src/atlas';
 
 afterEach(() => { vi.unstubAllGlobals(); });

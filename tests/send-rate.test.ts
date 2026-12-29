@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B, TICK_RATE, mkStack } from '@blocaria/shared';
+import { B, TICK_RATE, mkStack } from '@marcocraft/shared';
 import { ArmSwing } from '../packages/client/src/body-motion.js';
 import { createInteraction } from '../packages/client/src/interaction.js';
 import { ClientPlayer, GM } from '../packages/client/src/player.js';

@@ -297,7 +297,7 @@ Nas seções 5 e 6, `W:` abrevia `https://minecraft.wiki/w/`.
 | S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | `meleeAttack` devolve `crit`; partícula em S-44 e som `attack_crit` | P1 | equivalente |
 | S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | 1 PV e recuo de 0,4 nos vizinhos; partícula em S-45 e som `attack_sweep` | P2 | equivalente |
 | S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | 0,4 bloco/tick na direção do olhar, mais 0,5 correndo; o atacante fica com 60% da velocidade. Dura até a criatura pousar | P2 | equivalente |
-| S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Blocária também ao jogador | P1 | equivalente |
+| S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Marcocraft também ao jogador | P1 | equivalente |
 | S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks; o alvo fica vermelho, inclusive jogadores | P1 | equivalente |
 | S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `EntityView.hurt`: 10 ticks por tempo decorrido | P2 | equivalente |
 | S-72 | Desgaste da arma | Golpe que acerta gasta durabilidade | W:Durability (Weapons with durability take damage from attacks) | Espada 1 por golpe, ferramentas 2, só em Sobrevivência e quando o golpe causa dano | P1 | equivalente |

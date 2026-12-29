@@ -1,4 +1,4 @@
-// Biomas do Blocária — definidos por temperatura × umidade.
+// Biomas do Marcocraft — definidos por temperatura × umidade.
 
 export type BiomeId = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export const BIOME = {

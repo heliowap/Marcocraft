@@ -1,6 +1,6 @@
 // Regras do chat, sem DOM: tempo na tela, histórico de enviados e completar com Tab.
 
-import { ITEMS, MOBS, NAMED_TIMES } from '@blocaria/shared';
+import { ITEMS, MOBS, NAMED_TIMES } from '@marcocraft/shared';
 
 /** Mensagens guardadas para rolar. */
 export const CHAT_MESSAGES = 100;

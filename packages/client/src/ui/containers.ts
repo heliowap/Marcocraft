@@ -7,7 +7,7 @@ import './containers.css';
 import {
   B, REGION, RECIPES, SMELT_TICKS, craftResult, isEmpty, itemDef,
   type Recipe, type SlotRef, type Stack, type WindowAction, type WindowState,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import { displayItem } from '../aurora.js';
 import {
   DESKTOP_TABS, TOUCH_TABS, catalogItems, createScrollGrid, sectionLabel, type ScrollGrid, type Tab,

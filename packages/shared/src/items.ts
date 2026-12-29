@@ -1,4 +1,4 @@
-// Registro de itens do Blocária.
+// Registro de itens do Marcocraft.
 // ids < 1000 = itens-bloco (mesmo id do bloco). 1100+ = itens puros.
 
 import { B, BLOCKS, blockDef, ToolType, Tier } from './blocks.js';

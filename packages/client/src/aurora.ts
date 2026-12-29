@@ -1,7 +1,7 @@
 import { local, type SafeStorage } from './storage.js';
-import { MOB, MOBS, ITEM, itemName, capturedKind } from '@blocaria/shared';
+import { MOB, MOBS, ITEM, itemName, capturedKind } from '@marcocraft/shared';
 
-const themeKey = 'blocaria.theme';
+const themeKey = 'marcocraft.theme';
 const THEME_PARAM = 'tema';
 /** `?tema=` só existe quando a escolha não pôde ser gravada. */
 export const aurora = (new URLSearchParams(globalThis.location?.search).get(THEME_PARAM) ?? local.getItem(themeKey)) === 'aurora';
@@ -38,7 +38,7 @@ export class FieldGuide {
 
   constructor(private storage: Pick<SafeStorage, 'getItem' | 'setItem'>) {
     try {
-      const saved: unknown = JSON.parse(storage.getItem('blocaria.guide') ?? '[]');
+      const saved: unknown = JSON.parse(storage.getItem('marcocraft.guide') ?? '[]');
       if (Array.isArray(saved)) this.seen = new Set(saved.filter(id => species.has(id)));
     } catch { /* Um diário ilegível não impede a entrada no jogo. */ }
   }
@@ -48,7 +48,7 @@ export class FieldGuide {
     if (!name) return 'Aproxime-se e mire em um Pokémon';
     if (this.seen.has(kind)) return name;
     this.seen.add(kind);
-    if (!this.storage.setItem('blocaria.guide', JSON.stringify([...this.seen]))) return name + ' · só nesta sessão';
+    if (!this.storage.setItem('marcocraft.guide', JSON.stringify([...this.seen]))) return name + ' · só nesta sessão';
     return 'Descoberta! ' + name + ' · ' + this.progress;
   }
 

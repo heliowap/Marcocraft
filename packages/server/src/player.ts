@@ -5,7 +5,7 @@ import {
   MAX_HEALTH, MAX_HUNGER, OXYGEN_MAX, PhysicsBody,
   PLAYER_HEIGHT, PLAYER_WIDTH, addToSlots, craftResult,
   itemDef, CRAFT2_SIZE,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import type { WebSocket } from 'ws';
 import type { Furnace } from './containers.js';
 
@@ -82,7 +82,7 @@ export interface ServerPlayer {
   portalT: number;             // ticks parado dentro de um portal
 }
 
-export { PLAYER_KEYS as KEY } from '@blocaria/shared';
+export { PLAYER_KEYS as KEY } from '@marcocraft/shared';
 
 export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer {
   return {

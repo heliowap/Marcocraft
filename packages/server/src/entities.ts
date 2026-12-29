@@ -8,7 +8,7 @@ import {
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
   isDarkOutside,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
 import type { ChunkManager } from './chunks.js';

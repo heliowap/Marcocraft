@@ -1,10 +1,10 @@
-// Comandos de operador do Blocária.
+// Comandos de operador do Marcocraft.
 
 import type { GameServer } from './server.js';
 import type { ServerPlayer } from './player.js';
 import { GM } from './player.js';
 import { makeEntity, makeItemDrop } from './entities.js';
-import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, emptyStack, isEmpty } from '@blocaria/shared';
+import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, emptyStack, isEmpty } from '@marcocraft/shared';
 
 const USAGE = 'Uso: /gamemode /montar /desmontar /tp /time /weather /give /summon /kill /setspawn /seed /op /kick /ban /save';
 

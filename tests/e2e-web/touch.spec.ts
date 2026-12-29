@@ -56,7 +56,7 @@ async function center(locator: Locator): Promise<Point> {
 
 function readControls(page: Page) {
   return page.evaluate(() => {
-    const { player, input } = (window as Window & { __blocaria: GameProbe }).__blocaria;
+    const { player, input } = (window as Window & { __marcocraft: GameProbe }).__marcocraft;
     return {
       x: player.body.x, z: player.body.z, keys: player.keysDown(),
       yaw: player.yaw,
@@ -71,7 +71,7 @@ test('joystick, câmera e salto funcionam em três toques sem capturar o ponteir
   await claimBootstrapOperator();
   await join(page, { name: playerName, touch: true });
   await page.waitForFunction(() => {
-    const game = (window as Window & { __blocaria?: GameProbe }).__blocaria;
+    const game = (window as Window & { __marcocraft?: GameProbe }).__marcocraft;
     return !!game?.playing && game.world.chunks.size > 0;
   }, null, { timeout: 30_000 });
 

@@ -1,9 +1,11 @@
 // Cliente principal: composição dos módulos, eventos do servidor e laço de quadros.
 
+import './legacy-storage.js';
+
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
-import { B, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@blocaria/shared';
+import { B, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@marcocraft/shared';
 import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
@@ -381,7 +383,7 @@ function loadTerrain(elapsed: number): void {
   controls.release('fora');
 }
 
-const retryKey = 'blocaria.retry';
+const retryKey = 'marcocraft.retry';
 let destination: [address: string, name: string] | undefined;
 
 function disconnect(message: string, retry: boolean): void {
@@ -592,7 +594,7 @@ window.addEventListener('resize', () => renderer.resize());
 input.onUnlock = () => { if (!touch.active && controls.active) ui.screens.showPause(); };
 
 // Sonda dos testes e das medições; não afeta a partida.
-Object.assign(window, { __blocaria: {
+Object.assign(window, { __marcocraft: {
   world, renderer, entities, particles, settings: settings.values, perf, input, net, player, ui,
   get meshIdle() { return meshes.idle; },
   get mountId() { return mounts.id; },

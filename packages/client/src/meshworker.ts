@@ -2,7 +2,7 @@
 // Entrada: região 18x256x18 (chunk 16 + borda 1) + biomas 18x18 + cores de bioma.
 // Saída: buffers transferíveis (opaco, cutout, translúcido, cross).
 
-import { B, blockDef, isOpaque, type AABB } from '@blocaria/shared';
+import { B, blockDef, isOpaque, type AABB } from '@marcocraft/shared';
 import { targetBoxes } from './block-look.js';
 
 import { ATLAS_SIZE, COLS } from './atlas-layout.js';

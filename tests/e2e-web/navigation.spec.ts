@@ -11,7 +11,7 @@ type Point = { x: number; y: number };
 type Position = { x: number; y: number; z: number };
 type Motion = Position & { vx: number; vz: number };
 type GameWindow = Window & {
-  __blocaria: {
+  __marcocraft: {
     player: { gamemode: number; yaw: number; body: { flying: boolean } };
     net: { sendChat(command: string): void };
   };
@@ -65,13 +65,13 @@ test('joystick para frente segue leste, norte e oeste após girar por toque', as
 
   const originalPosition = serverMovement()!;
   const readMode = () => page.evaluate(() => {
-    const { player } = (window as GameWindow).__blocaria;
+    const { player } = (window as GameWindow).__marcocraft;
     return { mode: player.gamemode, flying: player.body.flying };
   });
-  const readYaw = () => page.evaluate(() => (window as GameWindow).__blocaria.player.yaw);
+  const readYaw = () => page.evaluate(() => (window as GameWindow).__marcocraft.player.yaw);
   const { mode: originalMode } = await readMode();
   const originalYaw = await readYaw();
-  const command = (text: string) => page.evaluate(value => (window as GameWindow).__blocaria.net.sendChat(value), text);
+  const command = (text: string) => page.evaluate(value => (window as GameWindow).__marcocraft.net.sendChat(value), text);
   const cdp = await page.context().newCDPSession(page);
 
   try {
@@ -125,7 +125,7 @@ test('joystick para frente segue leste, norte e oeste após girar por toque', as
       await command(`/gamemode ${modes[originalMode]}`);
       await expect.poll(async () => (await readMode()).mode).toBe(originalMode);
       await expect.poll(() => distance(serverMovement(), originalPosition)).toBeLessThan(1);
-      await page.evaluate(yaw => { (window as GameWindow).__blocaria.player.yaw = yaw; }, originalYaw);
+      await page.evaluate(yaw => { (window as GameWindow).__marcocraft.player.yaw = yaw; }, originalYaw);
     } finally {
       await cdp.detach();
     }

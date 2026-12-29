@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { ClientWorld, chunkKey } from './world.js';
 import { COLS, TILE } from './atlas-layout.js';
-import { CHUNK_X, CHUNK_Y, dayLightFactor, sunAngle, clamp, lerp, BIOMES } from '@blocaria/shared';
+import { CHUNK_X, CHUNK_Y, dayLightFactor, sunAngle, clamp, lerp, BIOMES } from '@marcocraft/shared';
 
 // O worker compartilha um lote translúcido entre água, lava, gelo e vidro.
 const WATER_UV = /* glsl */`

@@ -12,17 +12,17 @@ test('perf snapshot', async ({ page }) => {
   await joinGame(page, { name: 'PerfProbe' });
   // Confirma a fila de iluminação, a fila de malhas e os workers antes da medição.
   await page.waitForFunction(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     return b.world.chunks.size > 10 && b.meshIdle && b.renderer.meshes.size > 5;
   }, null, { timeout: 60_000, polling: 250 });
 
   const before = await page.evaluate(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     return { frames: b.perf.frames, frameMsSum: b.perf.frameMsSum, meshJobs: b.perf.meshJobs, meshMsSum: b.perf.meshMsSum, meshMsMax: b.perf.meshMsMax };
   });
   await page.waitForTimeout(5000);
   const out = await page.evaluate((prev) => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     const r = b.renderer.renderer.info.render;
     const frames = b.perf.frames - prev.frames;
     return {

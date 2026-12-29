@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { B, blockIndex, CHUNK_VOLUME, MAX_HEALTH, MOB, mkStack } from '@blocaria/shared';
+import { B, blockIndex, CHUNK_VOLUME, MAX_HEALTH, MOB, mkStack } from '@marcocraft/shared';
 import { GameServer } from '../packages/server/src/server';
 import { ChunkManager } from '../packages/server/src/chunks';
 import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';

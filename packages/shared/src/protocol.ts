@@ -1,4 +1,4 @@
-// Protocolo binário do Blocária: 1 byte de opcode + payload.
+// Protocolo binário do Marcocraft: 1 byte de opcode + payload.
 // Chunks comprimidos com RLE + pako (deflate).
 
 import { deflate, inflate } from 'pako';

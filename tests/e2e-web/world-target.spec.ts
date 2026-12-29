@@ -11,7 +11,7 @@ const WORLD_OPS = [C2S.ATTACK, C2S.INTERACT_ENTITY, C2S.BREAK_BLOCK, C2S.PLACE_B
 /** Onde um ponto do mundo aparece na tela. */
 function onScreen(page: Page, at: number[]): Promise<Point> {
   return page.evaluate(([x, y, z]) => {
-    const { renderer } = (window as any).__blocaria;
+    const { renderer } = (window as any).__marcocraft;
     const v = new renderer.camera.position.constructor(x, y, z).project(renderer.camera);
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
   }, at);
@@ -40,20 +40,20 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   // No esquema de tocar para interagir não há botões de atacar e usar.
   await expect(page.locator('[data-code="Mine"], [data-code="Use"]').filter({ visible: true })).toHaveCount(0);
   const look = () => page.evaluate(() => {
-    const { player } = (window as any).__blocaria;
+    const { player } = (window as any).__marcocraft;
     player.yaw = -Math.PI / 2;
     player.pitch = -.85;
   });
   await look();
   await page.evaluate(() => {
-    const { net } = (window as any).__blocaria;
+    const { net } = (window as any).__marcocraft;
     net.sendChat('/tp 11.5 73 -52.5');
     net.sendChat('/gamemode sobrevivencia');
     net.sendChat('/clear');
     net.sendChat('/give E2ETester pedra 3');
   });
   await page.waitForFunction(id => {
-    const { player, ui } = (window as any).__blocaria;
+    const { player, ui } = (window as any).__marcocraft;
     return player.gamemode === 0 && player.body.x === 11.5 && player.lastHit?.x === 12 && ui.inv[0].id === id;
   }, B.STONE);
   await toHotbar(page, 0, 0);
@@ -67,7 +67,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   // Os eventos vão sem espera entre eles: um quadro lento entre dois pedidos viraria um toque longo.
   await Promise.all([touch(session, 'touchStart', center), touch(session, 'touchMove', { x: 422, y: 230 }),
     touch(session, 'touchEnd')]);
-  await page.waitForFunction(() => (window as any).__blocaria.player.pitch < -1);
+  await page.waitForFunction(() => (window as any).__marcocraft.player.pitch < -1);
   await Promise.all([touch(session, 'touchStart', center), touch(session, 'touchCancel')]);
   await page.waitForTimeout(600);
   expect(actions).toEqual([]);
@@ -77,7 +77,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   // Toque curto fora do centro: o bloco vai para onde o dedo está, não para o meio da tela.
   // Um bloco de chão visível, longe do centro, com ar em cima: o ponto tocado é o meio do topo dele.
   const spot = await page.evaluate(() => {
-    const { world, player, renderer } = (window as any).__blocaria;
+    const { world, player, renderer } = (window as any).__marcocraft;
     const V = renderer.camera.position.constructor;
     for (let y = 72; y >= 68; y--) for (const z of [-52, -54, -51, -55]) for (const x of [12, 13]) {
       if (!player.solid(x, y, z) || world.getBlock(x, y + 1, z)) continue;
@@ -91,7 +91,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     throw new Error('Faltou um bloco de chão fora do centro');
   });
   const [px, py, pz] = spot.block;
-  const blockAt = () => page.evaluate(([x, y, z]) => (window as any).__blocaria.world.getBlock(x, y, z), spot.block);
+  const blockAt = () => page.evaluate(([x, y, z]) => (window as any).__marcocraft.world.getBlock(x, y, z), spot.block);
   await page.touchscreen.tap(spot.at.x, spot.at.y);
   await expect.poll(blockAt).toBe(B.STONE);
   await expect.poll(() => actions).toEqual([C2S.PLACE_BLOCK]);
@@ -108,17 +108,17 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   expect(await blockAt()).toBe(B.STONE);
 
   // Segurando a picareta até o fim, o bloco quebra; um segundo dedo gira a câmera sem interromper.
-  await page.evaluate(id => (window as any).__blocaria.net.sendChat(`/give E2ETester ${id} 1`), ITEM.PIC_CRI);
-  await page.waitForFunction(id => (window as any).__blocaria.ui.inv[0].id === id, ITEM.PIC_CRI);
+  await page.evaluate(id => (window as any).__marcocraft.net.sendChat(`/give E2ETester ${id} 1`), ITEM.PIC_CRI);
+  await page.waitForFunction(id => (window as any).__marcocraft.ui.inv[0].id === id, ITEM.PIC_CRI);
   await toHotbar(page, 0, 1);
   await page.locator('#hotbar [data-index="1"]').tap();
-  const before = await page.evaluate(() => (window as any).__blocaria.player.yaw);
+  const before = await page.evaluate(() => (window as any).__marcocraft.player.yaw);
   await touch(session, 'touchStart', { id: 1, ...placed });
-  await page.waitForFunction(() => (window as any).__blocaria.input.aimHeld);
+  await page.waitForFunction(() => (window as any).__marcocraft.input.aimHeld);
   await touch(session, 'touchStart', { id: 1, ...placed }, { id: 2, x: 600, y: 100 });
   await touch(session, 'touchMove', { id: 1, ...placed }, { id: 2, x: 602, y: 100 });
   await touch(session, 'touchMove', { id: 1, ...placed }, { id: 2, x: 614, y: 100 });
-  await page.waitForFunction(yaw => (window as any).__blocaria.player.yaw !== yaw, before);
+  await page.waitForFunction(yaw => (window as any).__marcocraft.player.yaw !== yaw, before);
   await touch(session, 'touchMove', { id: 1, ...placed }, { id: 2, x: 600, y: 100 });
   await expect.poll(blockAt, { timeout: 15_000 }).toBe(B.AIR);
   await touch(session, 'touchEnd');
@@ -127,9 +127,9 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
 
   // Toque na criatura ataca.
   actions.length = 0;
-  await page.evaluate(() => (window as any).__blocaria.net.sendChat('/summon vuvu'));
+  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/summon vuvu'));
   const mob = await page.waitForFunction(() => {
-    const { player, entities } = (window as any).__blocaria;
+    const { player, entities } = (window as any).__marcocraft;
     const v = Array.from<any>(entities.values()).find(v => v.kind === 1 && v.group.position.distanceTo(player.body) < 5);
     if (!v) return false;
     // A criatura anda: a mira a acompanha até o golpe.

@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mulberry } from '@blocaria/shared';
+import { mulberry } from '@marcocraft/shared';
 import { atlasMaterial, itemModel } from './item-model.js';
 
 const BLOCK_SCALE = 0.25, ICON_SCALE = 0.5;

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, fluidTick, fluidUpdateQueue } from '@blocaria/shared';
+import { B, fluidTick, fluidUpdateQueue } from '@marcocraft/shared';
 
 it('ao recolher a fonte, o fluxo sem suporte seca antes de voltar a encher o espaço do balde', () => {
   const row = [B.AIR as number, B.WATER_0 + 1, B.WATER_0 + 2];

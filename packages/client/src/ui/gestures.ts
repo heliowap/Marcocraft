@@ -4,7 +4,7 @@
 // Fora da Janela é a própria raiz, ou um elemento com `data-outside`. O resto do painel não reage.
 
 import type { SlotFocus } from './slot-focus.js';
-import { REGION, SWAP_OFFHAND, isEmpty, itemDef, type SlotRef, type Stack, type WindowAction, type WindowState } from '@blocaria/shared';
+import { REGION, SWAP_OFFHAND, isEmpty, itemDef, type SlotRef, type Stack, type WindowAction, type WindowState } from '@marcocraft/shared';
 import { HOTBAR_BINDS, mouseCode, type Binds } from '../keybinds.js';
 
 export interface GestureHost {

@@ -20,12 +20,12 @@ interface Game {
   ui: { inv: { id: number; count: number }[] };
   world: { getBlock(x: number, y: number, z: number): number };
 }
-type GameWindow = Window & { __blocaria: Game };
+type GameWindow = Window & { __marcocraft: Game };
 
 async function enter(page: Page, touch: boolean) {
   await join(page, { viewDistance: 3, touch });
   await page.evaluate(() => {
-    const { net } = (window as unknown as GameWindow).__blocaria;
+    const { net } = (window as unknown as GameWindow).__marcocraft;
     net.sendChat('/gamemode sobrevivencia');
     net.sendChat('/clear');
     net.sendChat('/give E2ETester vidro 2');
@@ -33,7 +33,7 @@ async function enter(page: Page, touch: boolean) {
     net.sendChat('/tp 11.5 73 -52.5');
   });
   await page.waitForFunction(glass => {
-    const { player, ui, world } = (window as unknown as GameWindow).__blocaria;
+    const { player, ui, world } = (window as unknown as GameWindow).__marcocraft;
     return player.gamemode === 0 && ui.inv.some(s => s.id === glass && s.count === 2) &&
       Math.hypot(player.body.x - 11.5, player.body.y - 73, player.body.z + 52.5) < 0.4 &&
       world.getBlock(11, 72, -53) !== 0;
@@ -62,7 +62,7 @@ test.describe('mochila em tela de toque', () => {
     await expect(page.locator('#hotbar .slot[data-index="5"].sel')).toHaveAttribute('data-item', String(GLASS));
 
     const aimed = await page.waitForFunction(() => {
-      const { player, world } = (window as unknown as GameWindow).__blocaria;
+      const { player, world } = (window as unknown as GameWindow).__marcocraft;
       for (const pitch of [-0.55, -0.75, -0.9]) {
         for (let heading = 0; heading < 8; heading++) {
           player.pitch = pitch;
@@ -80,7 +80,7 @@ test.describe('mochila em tela de toque', () => {
     if (!target) throw new Error('Sem espaço livre para colocar o bloco.');
     await tapCenter(page);
     await expect.poll(() => page.evaluate(({ x, y, z }) =>
-      (window as unknown as GameWindow).__blocaria.world.getBlock(x, y, z), target)).toBe(GLASS);
+      (window as unknown as GameWindow).__marcocraft.world.getBlock(x, y, z), target)).toBe(GLASS);
     await expect(page.locator('#hotbar .slot[data-index="5"] .cnt')).toHaveCount(0);
   });
 });

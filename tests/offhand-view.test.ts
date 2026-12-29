@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { B, ITEM } from '@blocaria/shared';
+import { B, ITEM } from '@marcocraft/shared';
 import { createHand, type HandFrame } from '../packages/client/src/hand.js';
 import { PlayerBody } from '../packages/client/src/player-body.js';
 

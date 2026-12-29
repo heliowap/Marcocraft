@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, HIT_EFFECT, ITEM, MOB, Reader, S2C, attackStrength, itemDef, meleeAttack, mkStack, reach } from '@blocaria/shared';
+import { B, HIT_EFFECT, ITEM, MOB, Reader, S2C, attackStrength, itemDef, meleeAttack, mkStack, reach } from '@marcocraft/shared';
 import { EntityManager, makeEntity, type Entity } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';

@@ -1,4 +1,4 @@
-// Famílias de materiais do Blocária. Os intervalos reservam espaço entre famílias
+// Famílias de materiais do Marcocraft. Os intervalos reservam espaço entre famílias
 // para que novas entradas não alterem os IDs gravados em mundos existentes.
 import type { B, BlockDef } from './blocks.js';
 

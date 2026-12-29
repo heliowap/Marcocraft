@@ -1,7 +1,7 @@
 // Mãos em primeira pessoa: braço vazio, bloco ou item, com troca, golpe, balanço e comida. A secundária só aparece com item.
 
 import * as THREE from 'three';
-import { EAT_TICKS, TICK_RATE, clamp } from '@blocaria/shared';
+import { EAT_TICKS, TICK_RATE, clamp } from '@marcocraft/shared';
 import { atlasMaterial, itemModel, otherHand } from './item-model.js';
 import { playerArm } from './player-body.js';
 import { approach } from './view-effects.js';

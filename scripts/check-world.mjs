@@ -17,7 +17,7 @@ async function run(world, script, ...args) {
       exited.then(() => { throw new Error('Servidor terminou antes de abrir a porta'); }),
     ]);
     const child = spawn(process.execPath, [fileURLToPath(new URL(script, import.meta.url)), ...args], {
-      env: { ...process.env, BLOCARIA_TEST_PORT: String(port) },
+      env: { ...process.env, MARCOCRAFT_TEST_PORT: String(port) },
       stdio: ['ignore', 'pipe', 'inherit'],
     });
     let output = '';
@@ -40,7 +40,7 @@ if (process.argv[2] === '--server' && process.send) {
   process.once('disconnect', () => server.shutdown());
   process.send(server.wss.address().port);
 } else {
-  const world = await mkdtemp(join(tmpdir(), 'blocaria-ws-'));
+  const world = await mkdtemp(join(tmpdir(), 'marcocraft-ws-'));
   try {
     await writeFile(join(world, 'server.config.json'), JSON.stringify({ port: 0, seed: 1337 }));
     if (process.argv.includes('--bench')) {

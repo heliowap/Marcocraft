@@ -1,7 +1,7 @@
-// Atlas de texturas 100% procedural do Blocária,
+// Atlas de texturas 100% procedural do Marcocraft,
 // tiles 16x16 com ruído e variação pixel-art. Nenhum arquivo externo.
 
-import { CATALOG_BLOCKS, TOOL_TILES, mulberry } from '@blocaria/shared';
+import { CATALOG_BLOCKS, TOOL_TILES, mulberry } from '@marcocraft/shared';
 import { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 import { aurora } from './aurora.js';
 import { paintCatalogTile } from './catalogAtlas.js';

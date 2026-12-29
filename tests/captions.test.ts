@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { MOB } from '@blocaria/shared';
+import { MOB } from '@marcocraft/shared';
 import { captionOf, sideOf } from '../packages/client/src/audio/captions.js';
 import { sound, soundNames } from '../packages/client/src/audio/events.js';
 import { speciesName } from '../packages/client/src/aurora.js';

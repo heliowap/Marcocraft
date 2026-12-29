@@ -1,4 +1,4 @@
-// Dimensões do mundo e constantes globais do Blocária.
+// Dimensões do mundo e constantes globais do Marcocraft.
 
 export const CHUNK_X = 16;
 export const CHUNK_Z = 16;

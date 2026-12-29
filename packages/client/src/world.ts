@@ -3,7 +3,7 @@
 import {
   CHUNK_X, CHUNK_Y, CHUNK_Z, B, blockDef, isOpaque, isFluid,
   computeChunkLight, blockIndex, BIOMES,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 
 export interface ClientChunk {
   cx: number; cz: number;

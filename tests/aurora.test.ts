@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { MOB } from '@blocaria/shared';
+import { MOB } from '@marcocraft/shared';
 import { FieldGuide } from '../packages/client/src/aurora';
 
 function memory(value = '[]') {

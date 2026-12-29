@@ -13,7 +13,7 @@ type GameProbe = {
 
 function controls(page: Page) {
   return page.evaluate(() => {
-    const game = (window as Window & { __blocaria?: GameProbe }).__blocaria!;
+    const game = (window as Window & { __marcocraft?: GameProbe }).__marcocraft!;
     return {
       keys: game.player.keysDown(),
       reach: game.player.reach().block,
@@ -28,7 +28,7 @@ function controls(page: Page) {
 test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async ({ page }) => {
   await join(page, { touch: true });
   await page.waitForFunction(() => {
-    const game = (window as Window & { __blocaria?: GameProbe }).__blocaria;
+    const game = (window as Window & { __marcocraft?: GameProbe }).__marcocraft;
     return !!game?.playing && game.world.chunks.size > 0;
   });
 

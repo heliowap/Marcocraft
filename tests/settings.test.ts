@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { safeStorage } from '../packages/client/src/storage.js';
 import { createSettings } from '../packages/client/src/settings.js';
 
-const KEY = 'blocaria.settings';
+const KEY = 'marcocraft.settings';
 function storage(initial?: string) {
   const data = new Map(initial === undefined ? [] : [[KEY, initial]]);
   return {

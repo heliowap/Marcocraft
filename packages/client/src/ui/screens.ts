@@ -1,7 +1,7 @@
 // Telas de menu: início, conexão, carregamento, pausa, opções, morte e erro. Uma por vez.
 
 import { version } from '../../../../package.json';
-import { MOB } from '@blocaria/shared';
+import { MOB } from '@marcocraft/shared';
 import { aurora, changeTheme } from '../aurora.js';
 import { local } from '../storage.js';
 import { portrait } from '../entities.js';
@@ -56,7 +56,7 @@ export interface Screens {
 
 /** 20 ticks: espera antes de aceitar «Renascer», para um clique da luta não valer. */
 const DEATH_DELAY_MS = 1000;
-const NAME_KEY = 'blocaria.name', SERVER_KEY = 'blocaria.server';
+const NAME_KEY = 'marcocraft.name', SERVER_KEY = 'marcocraft.server';
 const MAX_NAME = 24;
 
 export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {

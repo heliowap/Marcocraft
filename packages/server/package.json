@@ -1,5 +1,5 @@
 {
-  "name": "@blocaria/server",
+  "name": "@marcocraft/server",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.build.json --noEmit"
   },
   "dependencies": {
-    "@blocaria/shared": "*",
+    "@marcocraft/shared": "*",
     "better-sqlite3": "^13.0.3",
     "pako": "^2.1.0",
     "tsx": "^4.19.0",

@@ -7,7 +7,7 @@ import {
   CHUNK_X, CHUNK_Y, CHUNK_Z, GeneratedChunk, TerrainGen, blockIndex,
   compressChunk, decompressChunk, B, isFluid, blockDef, computeChunkLight,
   fluidUpdateQueue,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 import { WorldDb } from './db.js';
 
 export interface Chunk {

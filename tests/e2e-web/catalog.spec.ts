@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { join, tapCenter } from './helpers.js';
-import { B, ITEM, CATALOG_BLOCKS } from '@blocaria/shared';
+import { B, ITEM, CATALOG_BLOCKS } from '@marcocraft/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -9,12 +9,12 @@ test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por to
   await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(() => {
-    const {net} = (window as any).__blocaria;
+    const {net} = (window as any).__marcocraft;
     net.sendChat('/gamemode criativo');
     net.sendChat('/tp 11.5 73 -52.5');
   });
   await page.waitForFunction(() => {
-    const {world,player} = (window as any).__blocaria;
+    const {world,player} = (window as any).__marcocraft;
     return player.body.x === 11.5 && player.gamemode === 1 && world.getBlock(11,72,-53);
   });
   await page.getByRole('button',{name:'Inventário'}).tap();
@@ -41,7 +41,7 @@ test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por to
   await page.screenshot({path:test.info().outputPath('catalogo.png')});
   await page.getByRole('button',{name:'Fechar inventário'}).tap();
   const at = await page.evaluate(() => {
-    const {player,world} = (window as any).__blocaria;
+    const {player,world} = (window as any).__marcocraft;
     for (const pitch of [-.7, -.9, -1.05, -.5]) for (let i = 0; i < 16; i++) {
       player.yaw = i * Math.PI / 8;
       player.pitch = pitch;
@@ -53,7 +53,7 @@ test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por to
     throw Error('Sem piso');
   });
   await tapCenter(page);
-  await page.waitForFunction(({x,y,z,id}) => (window as any).__blocaria.world.getBlock(x,y,z) === id, {...at,id:target.id});
-  await page.waitForFunction(() => (window as any).__blocaria.meshIdle);
+  await page.waitForFunction(({x,y,z,id}) => (window as any).__marcocraft.world.getBlock(x,y,z) === id, {...at,id:target.id});
+  await page.waitForFunction(() => (window as any).__marcocraft.meshIdle);
   await page.screenshot({path:test.info().outputPath('farol.png')});
 });

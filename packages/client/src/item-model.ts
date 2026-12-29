@@ -1,7 +1,7 @@
 // Modelo 3D do item na mão, em primeira e terceira pessoa: blocos como blocos, os demais como ícone com espessura.
 
 import * as THREE from 'three';
-import { B, BIOMES, blockDef, itemDef } from '@blocaria/shared';
+import { B, BIOMES, blockDef, itemDef } from '@marcocraft/shared';
 import { COLS, TILE } from './atlas-layout.js';
 import { tileCanvas } from './atlas.js';
 import { targetBoxes, tintKind } from './block-look.js';

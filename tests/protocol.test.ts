@@ -5,7 +5,7 @@ describe('protocolo binário', () => {
   it('roundtrip de todos os tipos', () => {
     const w = new Writer();
     w.u8(200).i8(-5).u16(65000).i16(-300).u32(4000000000).i32(-123456)
-      .f32(3.14159).f32(-0.0001).bool(true).bool(false).str('olá Blocária ✓').str('');
+      .f32(3.14159).f32(-0.0001).bool(true).bool(false).str('olá Marcocraft ✓').str('');
     const r = new Reader(w.out());
     expect(r.u8()).toBe(200);
     expect(r.i8()).toBe(-5);
@@ -17,7 +17,7 @@ describe('protocolo binário', () => {
     expect(r.f32()).toBeCloseTo(-0.0001, 6);
     expect(r.bool()).toBe(true);
     expect(r.bool()).toBe(false);
-    expect(r.str()).toBe('olá Blocária ✓');
+    expect(r.str()).toBe('olá Marcocraft ✓');
     expect(r.str()).toBe('');
     expect(r.remaining).toBe(0);
   });

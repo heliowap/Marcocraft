@@ -1,6 +1,6 @@
 // Itens do catálogo criativo: categorias, abas, busca sem acento e a grade que só monta as linhas visíveis.
 
-import { B, ITEM, ITEMS, blockDef, finishes, itemName } from '@blocaria/shared';
+import { B, ITEM, ITEMS, blockDef, finishes, itemName } from '@marcocraft/shared';
 import { displayItem } from './aurora.js';
 
 const labels = {

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { BLOCKS, MOB } from '@blocaria/shared';
+import { BLOCKS, MOB } from '@marcocraft/shared';
 import { sound } from '../packages/client/src/audio/events.js';
 import { Music, pieces, score } from '../packages/client/src/audio/music.js';
 import { createSettings } from '../packages/client/src/settings.js';

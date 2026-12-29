@@ -1,7 +1,7 @@
 // Montaria: procura, câmera e ajuda na tela. O servidor decide quem monta.
 
 import * as THREE from 'three';
-import { MOB, MOBS } from '@blocaria/shared';
+import { MOB, MOBS } from '@marcocraft/shared';
 import { aurora } from './aurora.js';
 import type { EntityView } from './entities.js';
 import type { ClientPlayer } from './player.js';

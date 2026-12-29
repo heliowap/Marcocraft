@@ -1,6 +1,6 @@
 // Forma e cor com que um bloco aparece fora da malha do chunk: mira, contorno, rachadura, mão e partículas.
 
-import { B, blockDef, type AABB } from '@blocaria/shared';
+import { B, blockDef, type AABB } from '@marcocraft/shared';
 
 const FULL: readonly AABB[] = [{ minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 1, maxZ: 1 }];
 const NONE: readonly AABB[] = [];

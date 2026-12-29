@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { B, MOB, type MobKind } from '@blocaria/shared';
+import { B, MOB, type MobKind } from '@marcocraft/shared';
 import { EntityManager, makeEntity } from '../packages/server/src/entities';
 import { GM, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';

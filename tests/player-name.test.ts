@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { PROTOCOL_VERSION, Reader, S2C, Writer } from '@blocaria/shared';
+import { PROTOCOL_VERSION, Reader, S2C, Writer } from '@marcocraft/shared';
 import { GameServer } from '../packages/server/src/server';
 
 /** Devolve o motivo da recusa, ou undefined se o servidor passou da validação do nome. */
@@ -28,7 +28,7 @@ afterEach(() => { vi.unstubAllEnvs(); });
 
 /** Entra num mundo novo e diz se o jogador virou operador. */
 function firstPlayerIsOp(origin: string): boolean {
-  vi.stubEnv('BLOCARIA_ORIGIN', origin);
+  vi.stubEnv('MARCOCRAFT_ORIGIN', origin);
   const server = new GameServer();
   server.cfg = { maxPlayers: 8 } as typeof server.cfg;
   const saved: string[] = [];

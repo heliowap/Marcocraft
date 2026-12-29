@@ -1,4 +1,4 @@
-import type { Stack } from '@blocaria/shared';
+import type { Stack } from '@marcocraft/shared';
 
 /** Itens do jogador, com os gestos de Janela ainda não confirmados já aplicados. `inv`: 0–26 Mochila, 27–35 Barra rápida. */
 export interface PlayerItems {

@@ -1,4 +1,4 @@
-import { azimuthToCardinal, blockDef, isNetherX } from '@blocaria/shared';
+import { azimuthToCardinal, blockDef, isNetherX } from '@marcocraft/shared';
 import { MODE_NAMES, type ClientPlayer } from '../player.js';
 import type { ClientWorld } from '../world.js';
 

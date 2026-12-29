@@ -9,26 +9,26 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   await expect(page.locator('.title-foot')).toContainText(`E2ETester · ${GAME_SERVER}`);
   await page.locator("#start").screenshot({ path: test.info().outputPath("pokemon.png") });
   await page.getByText('Entrar no jogo').click();
-  await page.waitForFunction(() => (window as any).__blocaria.renderer.meshes.size > 5);
+  await page.waitForFunction(() => (window as any).__marcocraft.renderer.meshes.size > 5);
   // O teste do portal pode ter deixado o operador no Nether.
   await page.evaluate(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     b.player.yaw = 0;
     b.net.sendChat('/gamemode criativo');
     b.net.sendChat('/tp 0.5 67 -17.5');
   });
   await page.waitForFunction(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     b.player.yaw = 0;
     const p = b.player.body;
     return Math.hypot(p.x - 0.5, p.y - 67, p.z + 17.5) < 0.1;
   });
   await look(page, 0);
-  await page.evaluate(() => (window as any).__blocaria.net.sendChat('/summon vuvu'));
+  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/summon vuvu'));
   // Mira no Pikachu mais próximo e registra com G. Ele anda e pode sair da mira ou ficar atrás de um bloco:
   // só depois de o jogo recusar vale apertar outra vez. Uma tecla sem resposta reprova o teste.
   await page.evaluate(() => {
-    const game = (window as any).__blocaria, { player } = game;
+    const game = (window as any).__marcocraft, { player } = game;
     const label = document.getElementById('actionbar')!;
     let waiting = false, pressAt = 0;
     new MutationObserver(() => {
@@ -60,21 +60,21 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   await expect(page.locator('#actionbar')).toHaveAttribute('data-discovery', /Pikachu/, { timeout: 20_000 });
   await page.screenshot({ path: test.info().outputPath("encontro.png") });
   // Chão aberto da seed 1337.
-  await page.evaluate(() => (window as any).__blocaria.net.sendChat('/tp -31.5 70 -27.5'));
+  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/tp -31.5 70 -27.5'));
   await page.waitForFunction(() => {
-    const { player, world } = (window as any).__blocaria;
+    const { player, world } = (window as any).__marcocraft;
     return Math.hypot(player.body.x + 31.5, player.body.z + 27.5) < 0.1 && world.getBlock(-32, 69, -28) !== 0;
   });
   await look(page, -Math.PI / 2);
   await summonAndMount(page, 'charizard', 'Charizard');
   await expect(page.locator('#mount-help')).toContainText('desmontar');
-  await page.evaluate(() => { (window as any).__blocaria.player.pitch = -0.65; });
-  await page.waitForFunction(() => (window as any).__blocaria.renderer.camera.rotation.x < -0.5);
-  await page.waitForFunction(() => (window as any).__blocaria.renderer.meshes.size >= 25);
-  await page.evaluate(() => (window as any).__blocaria.net.sendChat('/time set 6000'));
+  await page.evaluate(() => { (window as any).__marcocraft.player.pitch = -0.65; });
+  await page.waitForFunction(() => (window as any).__marcocraft.renderer.camera.rotation.x < -0.5);
+  await page.waitForFunction(() => (window as any).__marcocraft.renderer.meshes.size >= 25);
+  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/time set 6000'));
   await page.screenshot({ path: test.info().outputPath('voo.png') });
   await page.keyboard.press('r');
-  await page.waitForFunction(() => (window as any).__blocaria.mountId === 0);
+  await page.waitForFunction(() => (window as any).__marcocraft.mountId === 0);
   await page.reload();
   await page.locator('#openPokedex').click();
   await expect(page.locator('#pokedexscr')).toContainText('Pikachu');

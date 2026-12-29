@@ -1,7 +1,7 @@
 // Ícone de item nos slots: blocos em perspectiva, o resto plano.
 // Ângulo e tamanho do bloco no slot: medidos em Crafting_Recipe_Book_(inventory).png (≈14 de largura em 16).
 
-import { blockDef, itemDef, itemTile } from '@blocaria/shared';
+import { blockDef, itemDef, itemTile } from '@marcocraft/shared';
 import { IN_MEMORY, tileCanvas, tileUrl } from '../atlas.js';
 
 /** Pixels de desenho por px do ícone de 16. */

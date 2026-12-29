@@ -3,7 +3,7 @@
 import {
   PROTOCOL_VERSION, Writer, Reader, C2S, S2C, Stack,
   msgWindowAction, type WindowAction, decompressChunk, CHUNK_X, CHUNK_Y, CHUNK_Z,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 
 export interface EntitySnap {
   id: number; kind: number; x: number; y: number; z: number;

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { join, tapCenter } from './helpers.js';
-import { B, ITEM } from '@blocaria/shared';
+import { B, ITEM } from '@marcocraft/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
@@ -9,14 +9,14 @@ async function prepare(page: Page, items: number[]) {
   await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(ids => {
-    const {net} = (window as any).__blocaria;
+    const {net} = (window as any).__marcocraft;
     net.sendChat('/tp 11.5 73 -52.5');
     net.sendChat('/gamemode sobrevivencia');
     net.sendChat('/clear');
     for (const id of ids) net.sendChat('/give E2ETester ' + id + ' 1');
   }, items);
   await page.waitForFunction(ids => {
-    const {player, ui, world} = (window as any).__blocaria;
+    const {player, ui, world} = (window as any).__marcocraft;
     return player.body.x === 11.5 && player.gamemode === 0 && world.getBlock(11,72,-53) &&
       ids.every((id, i) => ui.inv[i].id === id);
   }, items);
@@ -35,7 +35,7 @@ async function prepare(page: Page, items: number[]) {
 
 async function aim(page: Page) {
   return page.evaluate(ids => {
-    const {player,world} = (window as any).__blocaria;
+    const {player,world} = (window as any).__marcocraft;
     for (const pitch of [-.7, -.9, -1.05]) for (let i = 0; i < 16; i++) {
       player.yaw = i * Math.PI / 8;
       player.pitch = pitch;
@@ -52,26 +52,26 @@ test('usa enxada, troca para as sementes e planta por toque', async ({page}) => 
   await prepare(page, [ITEM.ENX_PED, ITEM.SEMENTES]);
   const target = await aim(page);
   await tapCenter(page);
-  await page.waitForFunction(({x,y,z,ids}) => ids.includes((window as any).__blocaria.world.getBlock(x,y,z)),
+  await page.waitForFunction(({x,y,z,ids}) => ids.includes((window as any).__marcocraft.world.getBlock(x,y,z)),
     {...target, ids:[B.FARMLAND, B.FARMLAND_WET]});
   await page.locator('#hotbar [data-index="1"]').tap();
   await tapCenter(page);
-  await page.waitForFunction(({x,y,z,id}) => (window as any).__blocaria.world.getBlock(x,y+1,z) === id, {...target,id:B.TRIGO_0});
+  await page.waitForFunction(({x,y,z,id}) => (window as any).__marcocraft.world.getBlock(x,y+1,z) === id, {...target,id:B.TRIGO_0});
   await expect(page.locator('#hotbar .sel')).not.toHaveAttribute('data-item', /.+/);
 });
 
 test('balde não despeja no ar e recolhe a água colocada por toque', async ({page}) => {
   await prepare(page, [ITEM.BALDE_AGUA]);
   const selected = page.locator('#hotbar .sel');
-  await page.evaluate(() => { (window as any).__blocaria.player.pitch = 1.5; });
+  await page.evaluate(() => { (window as any).__marcocraft.player.pitch = 1.5; });
   await tapCenter(page);
-  await page.waitForFunction(() => !(window as any).__blocaria.input.aimTapped);
+  await page.waitForFunction(() => !(window as any).__marcocraft.input.aimTapped);
   await expect(selected).toHaveAttribute('data-item', String(ITEM.BALDE_AGUA));
   const target = await aim(page);
   await tapCenter(page);
   await expect(selected).toHaveAttribute('data-item', String(ITEM.BALDE));
   await page.evaluate(({x,y,z}) => {
-    const {player} = (window as any).__blocaria;
+    const {player} = (window as any).__marcocraft;
     const dx = x + .5 - player.body.x, dz = z + .5 - player.body.z;
     player.yaw = Math.atan2(-dx, -dz);
     player.pitch = Math.atan2(y + 1.5 - player.eyeY, Math.hypot(dx, dz));

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { B, ITEM } from '@blocaria/shared';
+import { B, ITEM } from '@marcocraft/shared';
 import { breakAt, carried, cell, confirmed, cursor, enterWith, openBlock, own, placeNear, setItems } from './window-helpers.js';
 
 const PEDRA = B.STONE, VIDRO = B.GLASS;
@@ -99,15 +99,15 @@ test('clicar fora solta o Cursor sem fechar; no painel não acontece nada', asyn
 
 test('no jogo, F troca as mãos e segurar Q solta um a um', async ({ page }) => {
   await enterWith(page, [[27, PEDRA, 40]]);
-  await page.evaluate(() => { const b = (window as any).__blocaria; b.input.locked = true; });
+  await page.evaluate(() => { const b = (window as any).__marcocraft; b.input.locked = true; });
   await page.locator('#hotbar .slot').first().click({ force: true });
   await page.keyboard.press('f');
-  await expect.poll(() => page.evaluate(() => (window as any).__blocaria.ui.offhand.count)).toBe(40);
+  await expect.poll(() => page.evaluate(() => (window as any).__marcocraft.ui.offhand.count)).toBe(40);
   await page.keyboard.press('f');
   await expect.poll(() => carried(page)).toEqual([[27, PEDRA, 40]]);
   // Conta os pedidos: com poucos quadros por segundo, o jogador recolhe parte do que soltou.
   await page.evaluate(() => {
-    const w = window as any, { net } = w.__blocaria, drop = net.dropItem.bind(net);
+    const w = window as any, { net } = w.__marcocraft, drop = net.dropItem.bind(net);
     w.drops = [];
     net.dropItem = (count: number) => { w.drops.push(count); drop(count); };
   });
@@ -240,7 +240,7 @@ test('guardar, fechar e reabrir antes da resposta do servidor não devolve os it
   await hover(page, own(page, 5));
   // Tudo na mesma tarefa: nenhuma resposta chega no meio.
   const held = await own(page, 5).evaluate(el => {
-    const { ui } = (window as any).__blocaria;
+    const { ui } = (window as any).__marcocraft;
     const { left, top } = el.getBoundingClientRect();
     for (const type of ['mousedown', 'mouseup']) {
       el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: left + 5, clientY: top + 5 }));

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B } from '@blocaria/shared';
+import { B } from '@marcocraft/shared';
 import { Input, KEY_FWD, KEY_JUMP } from '../packages/client/src/input.js';
 import { createInteraction } from '../packages/client/src/interaction.js';
 import { createPlayControls } from '../packages/client/src/play-controls.js';

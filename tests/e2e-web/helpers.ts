@@ -37,7 +37,7 @@ export async function join(page: Page, { touch = false, ...entry }: Entry & { to
   await openMenu(page, entry);
   const enter = page.getByRole('button', { name: 'Entrar no jogo' });
   if (touch) await enter.tap(); else await enter.click();
-  await page.waitForFunction(() => (window as any).__blocaria.playing === true, null, { timeout: 30_000 });
+  await page.waitForFunction(() => (window as any).__marcocraft.playing === true, null, { timeout: 30_000 });
 }
 
 /** Fecha as telas uma a uma com Esc: o jogo lê o teclado por quadro, e dois toques no mesmo quadro contam como um. */
@@ -56,14 +56,14 @@ export async function chat(page: Page, text: string): Promise<void> {
   const wait = Math.max(0, 1050 - (Date.now() - lastChat));
   if (wait) await page.waitForTimeout(wait);
   lastChat = Date.now();
-  await page.evaluate(t => (window as any).__blocaria.net.sendChat(t), text);
+  await page.evaluate(t => (window as any).__marcocraft.net.sendChat(t), text);
   await page.waitForTimeout(150);
 }
 
 /** Aguarda a malha da região jogável de 3×3 chunks, sem bloquear por regiões distantes. */
 export async function meshesSettled(page: Page): Promise<void> {
   await page.waitForFunction(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     const cx = Math.floor(b.player.body.x / 16), cz = Math.floor(b.player.body.z / 16);
     return b.renderer.meshes.size > 5 && [-1, 0, 1].every(dx =>
       [-1, 0, 1].every(dz => b.renderer.meshes.has((cx + dx + 32768) * 65536 + cz + dz + 32768)));
@@ -74,7 +74,7 @@ export async function meshesSettled(page: Page): Promise<void> {
 export async function resetTerrainPosition(page: Page): Promise<void> {
   await chat(page, '/tp 0.5 66 -17.5');
   await page.waitForFunction(() => {
-    const { x, y, z } = (window as any).__blocaria.player.body;
+    const { x, y, z } = (window as any).__marcocraft.player.body;
     return Math.hypot(x - 0.5, y - 66, z + 17.5) < 0.05;
   });
 }
@@ -82,12 +82,12 @@ export async function resetTerrainPosition(page: Page): Promise<void> {
 /** `/give` enche a mochila primeiro: leva a pilha do slot `from` dela para o slot `to` da barra rápida. */
 export async function toHotbar(page: Page, from: number, to: number): Promise<void> {
   const item = await page.evaluate(([from, to]) => {
-    const { net, ui } = (window as any).__blocaria;
+    const { net, ui } = (window as any).__marcocraft;
     net.windowAction(0, { mode: 'pickup', region: 0, index: from, button: 0 });
     net.windowAction(0, { mode: 'pickup', region: 1, index: to, button: 0 });
     return ui.inv[from].id;
   }, [from, to]);
-  await page.waitForFunction(([item, to]) => (window as any).__blocaria.ui.inv[27 + to].id === item, [item, to]);
+  await page.waitForFunction(([item, to]) => (window as any).__marcocraft.ui.inv[27 + to].id === item, [item, to]);
 }
 
 /** Toque curto no meio da tela: usa ou coloca onde o olhar aponta. */
@@ -99,13 +99,13 @@ export async function tapCenter(page: Page): Promise<void> {
 /** Aponta a câmera e volta quando essa direção já foi enviada; comandos seguintes valem com ela. */
 export async function look(page: Page, yaw: number, pitch = 0): Promise<void> {
   const sent = await page.evaluate(([y, p]) => {
-    const { player } = (window as any).__blocaria;
+    const { player } = (window as any).__marcocraft;
     player.yaw = y;
     player.pitch = p;
     return player.seq;
   }, [yaw, pitch]);
   // Não olhe `player.pending`: com poucos quadros, o servidor confirma tudo antes da próxima leitura.
-  await page.waitForFunction(seq => (window as any).__blocaria.player.seq > seq, sent);
+  await page.waitForFunction(seq => (window as any).__marcocraft.player.seq > seq, sent);
 }
 
 /**
@@ -118,7 +118,7 @@ export async function summonAndMount(page: Page, command: string, name: string, 
   await page.evaluate(([command, name, touch]) => {
     let summonAt = 0, pressAt = 0; // intervalos dentro do limite de mensagens do servidor
     const step = (now: number) => {
-      const game = (window as any).__blocaria;
+      const game = (window as any).__marcocraft;
       if (game.mountId) return;
       const offered = document.getElementById('mount-help')!.textContent!.includes(name);
       if (offered && now >= pressAt) {
@@ -133,10 +133,10 @@ export async function summonAndMount(page: Page, command: string, name: string, 
     };
     requestAnimationFrame(step);
   }, [command, name, touch] as const);
-  await page.waitForFunction(() => (window as any).__blocaria.mountId > 0, null, { timeout: 30_000 });
+  await page.waitForFunction(() => (window as any).__marcocraft.mountId > 0, null, { timeout: 30_000 });
 }
 
 /** Espera a Mochila receber o item `id` de um `/give`, sem supor quanto a rede e o quadro demoram. */
 export async function itemArrived(page: Page, id: number): Promise<void> {
-  await page.waitForFunction(id => (window as any).__blocaria.ui.inv.some((stack: any) => stack?.id === id), id);
+  await page.waitForFunction(id => (window as any).__marcocraft.ui.inv.some((stack: any) => stack?.id === id), id);
 }

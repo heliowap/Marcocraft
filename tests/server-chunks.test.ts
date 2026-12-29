@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { B, type GeneratedChunk } from '@blocaria/shared';
+import { B, type GeneratedChunk } from '@marcocraft/shared';
 import { ChunkManager } from '../packages/server/src/chunks.js';
 import type { WorldDb } from '../packages/server/src/db.js';
 import { EntityManager } from '../packages/server/src/entities.js';

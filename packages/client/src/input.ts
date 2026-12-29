@@ -1,5 +1,5 @@
 // Entrada: teclado remapeável, mouse com Pointer Lock, binds.
-import { PLAYER_KEYS, TICK_MS } from '@blocaria/shared';
+import { PLAYER_KEYS, TICK_MS } from '@marcocraft/shared';
 import { local } from './storage.js';
 import { DEFAULT_BINDS, loadBinds, mouseCode, saveBinds, type BindAction, type Binds } from './keybinds.js';
 

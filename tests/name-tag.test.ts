@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { MOB } from '@blocaria/shared';
+import { MOB } from '@marcocraft/shared';
 import { setAtlasCanvas } from '../packages/client/src/atlas.js';
 import { EntityView } from '../packages/client/src/entities.js';
 

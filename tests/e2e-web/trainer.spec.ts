@@ -5,16 +5,16 @@ test('fabrica duas Pokébolas pelo livro de receitas em sobrevivência', async (
   await openMenu(page, { viewDistance: 2 });
   await setTheme(page, 'aurora');
   await page.getByText('Entrar no jogo').click();
-  await page.waitForFunction(() => (window as any).__blocaria.playing);
+  await page.waitForFunction(() => (window as any).__marcocraft.playing);
   await page.evaluate(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     b.net.sendChat('/tp 0.5 66 -17.5');
     b.net.sendChat('/gamemode sobrevivencia');
     for (const item of ['areia', 'pedregulho', 'graveto']) b.net.sendChat('/give E2ETester ' + item + ' 1');
     b.input.locked = true;
   });
   await page.waitForFunction(() => {
-    const b = (window as any).__blocaria;
+    const b = (window as any).__marcocraft;
     return b.player.gamemode === 0 && b.ui.inv.filter((s: any) => s.count).length >= 3;
   });
   await page.keyboard.press('e');
@@ -25,7 +25,7 @@ test('fabrica duas Pokébolas pelo livro de receitas em sobrevivência', async (
   await expect(result).toHaveText('2');
   // O resultado vai para o Cursor; com Shift, direto para o Inventário.
   await result.click({ modifiers: ['Shift'] });
-  await page.waitForFunction(() => (window as any).__blocaria.ui.inv.some(
+  await page.waitForFunction(() => (window as any).__marcocraft.ui.inv.some(
     (s: any) => s.id === 1600 && s.count === 2));
   await expect(result).toBeEmpty();
 });

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, PLAYER_EYE, REACH_DISTANCE, type WorldGetBlock } from '@blocaria/shared';
+import { B, PLAYER_EYE, REACH_DISTANCE, type WorldGetBlock } from '@marcocraft/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 
 const stairs: WorldGetBlock = (x, y) => y === 0 || (x === 1 && y === 1) ? B.STONE : B.AIR;

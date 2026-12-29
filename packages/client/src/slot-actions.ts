@@ -1,6 +1,6 @@
 // O que um slot da Barra rápida pode pedir durante a partida. Gestos em Janela ficam em ui/gestures.ts.
 
-import { REGION } from '@blocaria/shared';
+import { REGION } from '@marcocraft/shared';
 
 export { REGION as INV_REGION };
 

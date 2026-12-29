@@ -1,6 +1,6 @@
 // Desenho de pilhas e os slots da Barra rápida durante a partida.
 
-import { REGION, Stack, isEmpty, itemDef } from '@blocaria/shared';
+import { REGION, Stack, isEmpty, itemDef } from '@marcocraft/shared';
 import { displayItem } from '../aurora.js';
 import type { SlotAction } from '../slot-actions.js';
 import { itemIcon } from './item-icon.js';

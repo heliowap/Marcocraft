@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { join, tapCenter } from './helpers.js';
-import { B, ITEM } from '@blocaria/shared';
+import { B, ITEM } from '@marcocraft/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 768, height: 1024 } });
 
@@ -9,14 +9,14 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(() => {
-    const { net } = (window as any).__blocaria;
+    const { net } = (window as any).__marcocraft;
     net.sendChat('/gamemode sobrevivencia');
     net.sendChat('/tp -31.5 70 -27.5');
     net.sendChat('/clear');
     net.sendChat('/give E2ETester tabuas_trau 11');
   });
   await page.waitForFunction(id => {
-    const { player, ui } = (window as any).__blocaria;
+    const { player, ui } = (window as any).__marcocraft;
     return player.gamemode === 0 && player.body.x === -31.5 &&
       ui.inv.every((s: any, i: number) => i ? !s.count : s.id === id && s.count === 11);
   }, B.PLANKS_TRAU);
@@ -33,7 +33,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
 
   async function place(id: number) {
     const target = await page.evaluate(() => {
-      const { player, world } = (window as any).__blocaria;
+      const { player, world } = (window as any).__marcocraft;
       const seen: string[] = [];
       for (const pitch of [-0.65, -0.8, -0.5]) for (let turn = 0; turn < 16; turn++) {
         player.yaw = turn * Math.PI / 8;
@@ -48,7 +48,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
       throw Error(`Nenhum espaço livre para construir em volta de ${x},${y},${z}: ${[...new Set(seen)].join(' ')}`);
     });
     await tapCenter(page);
-    await page.waitForFunction(({x, y, z, id}) => (window as any).__blocaria.world.getBlock(x, y, z) === id, { ...target, id });
+    await page.waitForFunction(({x, y, z, id}) => (window as any).__marcocraft.world.getBlock(x, y, z) === id, { ...target, id });
     await expect(page.locator('#hotbar .sel')).not.toHaveAttribute('data-item', /.+/);
     return target;
   }
@@ -68,14 +68,14 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   await craft(ITEM.PORTA, '[data-region="3"][data-index="9"]');
   const door = await place(B.DOOR_C_B);
   await page.evaluate(({x, z}) => {
-    const { player } = (window as any).__blocaria;
+    const { player } = (window as any).__marcocraft;
     // A folha fechada fica junto à face Norte do bloco; de lado, a mira no centro passaria por ela.
     player.yaw = Math.atan2(player.body.x - x - .5, player.body.z - z - .1);
     player.pitch = 0;
   }, door);
   await tapCenter(page);
   await expect.poll(() => page.evaluate(({x, y, z}) => {
-    const {world} = (window as any).__blocaria;
+    const {world} = (window as any).__marcocraft;
     return [world.getBlock(x,y,z), world.getBlock(x,y+1,z)];
   }, door)).toEqual([B.DOOR_O_B, B.DOOR_O_T]);
 });

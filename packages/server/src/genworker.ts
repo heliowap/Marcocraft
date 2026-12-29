@@ -1,6 +1,6 @@
 // Worker thread: gera chunks a partir da seed, fora do loop principal.
 import { parentPort, workerData } from 'node:worker_threads';
-import { TerrainGen, GeneratedChunk } from '@blocaria/shared';
+import { TerrainGen, GeneratedChunk } from '@marcocraft/shared';
 
 const gen = new TerrainGen(workerData.seed);
 

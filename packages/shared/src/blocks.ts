@@ -1,4 +1,4 @@
-// Registro de blocos do Blocária — todos originais.
+// Registro de blocos do Marcocraft — todos originais.
 
 import { createBlockCatalog } from './blockCatalog.js';
 import type { AABB } from './math.js';

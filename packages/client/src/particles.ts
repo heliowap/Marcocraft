@@ -1,7 +1,7 @@
 // Partículas da partida, numa única chamada de desenho. Pedaços de bloco e de comida usam a textura do próprio item.
 
 import * as THREE from 'three';
-import { B, BIOMES, TICK_RATE, blockDef, isCollidable, itemTile, type RayHit, type WorldGetBlock } from '@blocaria/shared';
+import { B, BIOMES, TICK_RATE, blockDef, isCollidable, itemTile, type RayHit, type WorldGetBlock } from '@marcocraft/shared';
 import { COLS, TILE } from './atlas-layout.js';
 import { targetBoxes, tintKind } from './block-look.js';
 import { EFFECT_TILE, SWEEP_FRAMES } from './effect-art.js';

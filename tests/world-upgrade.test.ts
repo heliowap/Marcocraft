@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { B, ITEM, mkStack } from '@blocaria/shared';
+import { B, ITEM, mkStack } from '@marcocraft/shared';
 import { Containers } from '../packages/server/src/containers';
 import { WorldDb } from '../packages/server/src/db';
 

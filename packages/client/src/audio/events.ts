@@ -1,4 +1,4 @@
-import { MOB, type BlockDef } from '@blocaria/shared';
+import { MOB, type BlockDef } from '@marcocraft/shared';
 
 export type Bus = 'volumeBlocks' | 'volumePlayer' | 'volumeAmbient' | 'volumeMobs' | 'volumeUi' | 'volumeMusic';
 export interface Layer {

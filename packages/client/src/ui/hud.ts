@@ -3,7 +3,7 @@
 
 import './font.css';
 import './hud.css';
-import { azimuthToCardinal, isEmpty, itemDef, xpForLevel, yawToAzimuth } from '@blocaria/shared';
+import { azimuthToCardinal, isEmpty, itemDef, xpForLevel, yawToAzimuth } from '@marcocraft/shared';
 import { displayItem } from '../aurora.js';
 import { INV_REGION, type SlotAction } from '../slot-actions.js';
 import {

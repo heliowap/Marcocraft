@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_VIEW_DISTANCE, MAX_PLAYERS } from '@blocaria/shared';
+import { DEFAULT_VIEW_DISTANCE, MAX_PLAYERS } from '@marcocraft/shared';
 
 export interface ServerConfig {
   port: number;

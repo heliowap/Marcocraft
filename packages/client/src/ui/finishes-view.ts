@@ -1,7 +1,7 @@
 // Acabamentos na mesa de trabalho: material, lista e resultado, na disposição do cortador de pedras.
 // A troca é direta com a Mochila; nada passa pela grade 3×3.
 
-import { REGION, finishes, isEmpty, type WindowState } from '@blocaria/shared';
+import { REGION, finishes, isEmpty, type WindowState } from '@marcocraft/shared';
 import { displayItem } from '../aurora.js';
 import { createScrollGrid, finishItems } from '../catalog-view.js';
 import { itemIcon } from './item-icon.js';

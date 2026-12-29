@@ -4,7 +4,7 @@ import { closeMenus, join } from './helpers.js';
 /** Congela o estado do jogador na página, para o HUD mostrar valores escolhidos. */
 async function setState(page: Page, player: Record<string, number>): Promise<void> {
   await page.evaluate(state => {
-    const { net, player: self } = (window as any).__blocaria;
+    const { net, player: self } = (window as any).__marcocraft;
     const empty = { id: 0, count: 0 };
     const inv = Array.from({ length: 36 }, () => empty as { id: number; count: number; durability?: number });
     inv[27] = { id: 1214, count: 1, durability: 100 };
@@ -64,12 +64,12 @@ test.describe('HUD no desktop', () => {
     await page.keyboard.press('2');
     await expect(page.locator('#itemname')).toHaveText('Pão');
     await expect(page.locator('#itemname')).toHaveCSS('opacity', '0', { timeout: 5000 });
-    await page.evaluate(() => (window as any).__blocaria.ui.hud.refreshItems());
+    await page.evaluate(() => (window as any).__marcocraft.ui.hud.refreshItems());
     await expect(page.locator('#itemname')).toHaveCSS('opacity', '0');
 
     // O Malho leva 19 ticks para carregar: o indicador aparece sob a mira e some.
     await page.evaluate(() => {
-      const { ui } = (window as any).__blocaria;
+      const { ui } = (window as any).__marcocraft;
       const inv = [...ui.inv];
       inv[29] = { id: 1225, count: 1 };
       ui.containers.confirmItems({ inv, armor: ui.armor, offhand: ui.offhand, cursor: ui.cursor, craftGrid: ui.craftGrid });
@@ -83,7 +83,7 @@ test.describe('HUD no desktop', () => {
     await expect(page.locator('#crosshair .charge')).toHaveAttribute('data-seen', '');
     await expect(page.locator('#crosshair .charge')).toBeHidden();
 
-    await page.evaluate(() => { (window as any).__blocaria.player.gamemode = 1; });
+    await page.evaluate(() => { (window as any).__marcocraft.player.gamemode = 1; });
     await expect(page.locator('#stats')).toBeHidden();
     await expect(page.locator('#hotbar')).toBeVisible();
     await expect(page.locator('#hotbar .cnt').first()).toBeHidden();
@@ -97,7 +97,7 @@ test.describe('HUD no desktop', () => {
   test('chat: geometria, histórico, rolagem, Tab e barra', async ({ page }) => {
     await join(page, { viewDistance: 2 });
     await page.evaluate(() => {
-      const { net } = (window as any).__blocaria;
+      const { net } = (window as any).__marcocraft;
       for (let i = 0; i < 130; i++) net.ev.onChat(`linha ${i}`);
     });
     await expect(page.locator('#chatlog > div')).toHaveCount(100);
@@ -136,14 +136,14 @@ test.describe('HUD no desktop', () => {
 
   test('aviso passageiro do servidor vai acima da barra rápida e não ao chat', async ({ page }) => {
     await join(page, { viewDistance: 2 });
-    await page.evaluate(() => (window as any).__blocaria.net.sendChat('/montar 999999'));
+    await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/montar 999999'));
     await expect(page.locator('#actionbar')).toContainText('Aproxime-se');
     await expect(page.locator('#chatlog')).not.toContainText('Aproxime-se');
   });
 
   test('a vinheta acompanha a luz onde o jogador está', async ({ page }) => {
     await join(page, { viewDistance: 2 });
-    const light = (value: number) => page.evaluate(v => { (window as any).__blocaria.world.brightness = () => v; }, value);
+    const light = (value: number) => page.evaluate(v => { (window as any).__marcocraft.world.brightness = () => v; }, value);
     await light(0.2);
     await expect(page.locator('#vign')).toHaveCSS('opacity', '0.8');
     await light(1.1);
@@ -158,11 +158,11 @@ test.describe('HUD no desktop', () => {
   });
 
   test('preferências do chat mudam tamanho, fundo e visibilidade', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('blocaria.settings',
+    await page.addInitScript(() => localStorage.setItem('marcocraft.settings',
       JSON.stringify({ chatVisible: false, chatWidth: 160, chatHeightFocused: 45, chatBackground: 0.2, chatScale: 0.5 })));
     await join(page, { viewDistance: 2 });
     await page.evaluate(() => {
-      const { ev } = (window as any).__blocaria.net;
+      const { ev } = (window as any).__marcocraft.net;
       for (let i = 0; i < 20; i++) ev.onChat(`linha ${i}`);
     });
     const log = page.locator('#chatlog');
@@ -177,7 +177,7 @@ test.describe('HUD no desktop', () => {
   test('Tab segurado mostra os jogadores com barras de ping', async ({ page }) => {
     await join(page, { viewDistance: 2 });
     await page.evaluate(() => {
-      const { ev } = (window as any).__blocaria.net;
+      const { ev } = (window as any).__marcocraft.net;
       ev.onPlayerList([{ id: 1001, name: 'Bia', gamemode: 2, ping: 420, op: false }, { id: 1002, name: 'Ana', gamemode: 0, ping: 40, op: true }]);
       ev.onPlayerList = () => {};
     });

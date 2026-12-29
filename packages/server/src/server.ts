@@ -18,8 +18,8 @@ import {
   distanceToBox,
   CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, NETHER_X, NETHER_SCALE, isNetherX,
-} from '@blocaria/shared';
-import { isNight, type AABB } from '@blocaria/shared';
+} from '@marcocraft/shared';
+import { isNight, type AABB } from '@marcocraft/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
@@ -28,7 +28,7 @@ import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
 import { WorldDb } from './db.js';
 import { runCommand } from './commands.js';
-import { compressChunk } from '@blocaria/shared';
+import { compressChunk } from '@marcocraft/shared';
 
 interface Position { x: number; y: number; z: number }
 
@@ -160,7 +160,7 @@ export class GameServer {
   nameIndex = new Map<string, number>();
   banned = new Set<string>();
   ops = new Set<string>();
-  private readonly publicOrigin = process.env.BLOCARIA_ORIGIN;
+  private readonly publicOrigin = process.env.MARCOCRAFT_ORIGIN ?? process.env.BLOCARIA_ORIGIN;
 
   tick = 0;
   worldTime = 0; // um mundo novo começa ao amanhecer
@@ -189,7 +189,7 @@ export class GameServer {
       ? serveGame(this.cfg.port, this.publicOrigin, this.cfg.maxPlayers, MAX_PACKET_BYTES).wss
       : new WebSocketServer({ port: this.cfg.port, maxPayload: MAX_PACKET_BYTES });
     this.wss.on('connection', (ws) => this.onConnection(ws));
-    console.log(`[blocaria] servidor na porta ${this.cfg.port} (seed ${this.cfg.seed})`);
+    console.log(`[marcocraft] servidor na porta ${this.cfg.port} (seed ${this.cfg.seed})`);
 
     setInterval(() => {
       const t = Date.now();
@@ -201,7 +201,7 @@ export class GameServer {
       }
     }, 5000);
 
-    const perfOn = !!process.env.BLOCARIA_PERF;
+    const perfOn = !!process.env.MARCOCRAFT_PERF;
     let tickMsSum = 0, tickMsMax = 0, tickN = 0;
     const loop = () => {
       const t0 = Date.now();
@@ -256,7 +256,7 @@ export class GameServer {
   }
 
   shutdown(): void {
-    console.log('[blocaria] salvando e saindo...');
+    console.log('[marcocraft] salvando e saindo...');
     const saved = this.trySave();
     for (const p of this.playerMap.values()) {
       this.send(p, S2C.KICK, (w) => w.str('Servidor fechado'));
@@ -287,7 +287,7 @@ export class GameServer {
       this.saveAll();
       return true;
     } catch (e) {
-      console.error('[blocaria] falha ao salvar; nada foi gravado:', e);
+      console.error('[marcocraft] falha ao salvar; nada foi gravado:', e);
       return false;
     }
   }

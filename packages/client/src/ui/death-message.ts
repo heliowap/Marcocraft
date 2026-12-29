@@ -1,4 +1,4 @@
-import { xpForLevel } from '@blocaria/shared';
+import { xpForLevel } from '@marcocraft/shared';
 
 /** Frase da tela de morte a partir da causa enviada pelo servidor. Causa desconhecida aparece como veio. */
 export function deathMessage(name: string, cause: string): string {

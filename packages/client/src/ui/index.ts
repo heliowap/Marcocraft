@@ -1,6 +1,6 @@
 // Monta a interface dentro de #ui e guarda os itens do jogador. Cada parte é usada direto: ui.hud, ui.chat...
 
-import type { Stack } from '@blocaria/shared';
+import type { Stack } from '@marcocraft/shared';
 import type { PlayControls } from '../play-controls.js';
 import type { SlotAction } from '../slot-actions.js';
 import './font.css';
@@ -70,7 +70,7 @@ export class UI implements PlayerItems {
     this.containers.refreshItems();
   }
 
-  // Leitura para window.__blocaria.ui, usada pelos testes.
+  // Leitura para window.__marcocraft.ui, usada pelos testes.
   get containerSlots(): Stack[] { return this.containers.slots; }
   get invOpen(): boolean { return this.containers.isOpen; }
   get chatOpen(): boolean { return this.chat.isOpen; }

@@ -1,4 +1,4 @@
-import { TICK_MS } from '@blocaria/shared';
+import { TICK_MS } from '@marcocraft/shared';
 import type { Input } from './input.js';
 import { DEFAULT_BINDS } from './keybinds.js';
 import type { SettingsStore } from './settings.js';

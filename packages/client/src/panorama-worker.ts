@@ -1,5 +1,5 @@
 // Gera os chunks do panorama fora da thread da página.
-import { TerrainGen } from '@blocaria/shared';
+import { TerrainGen } from '@marcocraft/shared';
 
 export interface PanoramaJob { seed: number; chunks: [cx: number, cz: number][] }
 

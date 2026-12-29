@@ -10,24 +10,24 @@ type GameProbe = {
   input: { enabled: boolean };
   net: { sendChat(text: string): void };
 };
-type GameWindow = Window & { __blocaria?: GameProbe };
+type GameWindow = Window & { __marcocraft?: GameProbe };
 
 async function join(page: Page, name: string, touch = false): Promise<void> {
   await openMenu(page, { name, viewDistance: 3 });
   const enter = page.getByRole('button', { name: 'Entrar no jogo' });
   if (touch) await enter.tap();
   else await enter.press('Enter');
-  await page.waitForFunction(() => (window as GameWindow).__blocaria?.playing);
+  await page.waitForFunction(() => (window as GameWindow).__marcocraft?.playing);
   await expect(page.locator('#playerlist > div').filter({ hasText: name })).toHaveCount(1);
 }
 
 async function confirmedMode(page: Page): Promise<number> {
-  return page.evaluate(() => (window as GameWindow).__blocaria!.player.gamemode);
+  return page.evaluate(() => (window as GameWindow).__marcocraft!.player.gamemode);
 }
 
 async function restoreMode(page: Page, initial: number): Promise<void> {
   if (await confirmedMode(page) === initial) return;
-  await page.evaluate(command => (window as GameWindow).__blocaria!.net.sendChat(command), `/gamemode ${commands[initial]}`);
+  await page.evaluate(command => (window as GameWindow).__marcocraft!.net.sendChat(command), `/gamemode ${commands[initial]}`);
   await expect.poll(() => confirmedMode(page)).toBe(initial);
 }
 
@@ -79,7 +79,7 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     await page.keyboard.press('Enter');
     await expect(pause).toHaveCount(0);
     expect(await confirmedMode(page)).toBe(target);
-    expect(await page.evaluate(() => (window as GameWindow).__blocaria!.input.enabled)).toBe(true);
+    expect(await page.evaluate(() => (window as GameWindow).__marcocraft!.input.enabled)).toBe(true);
   } finally {
     await restoreMode(page, initial);
   }

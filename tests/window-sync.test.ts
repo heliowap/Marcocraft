@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { REGION, emptyStack, type Stack, type WindowAction } from '@blocaria/shared';
+import { REGION, emptyStack, type Stack, type WindowAction } from '@marcocraft/shared';
 import { createWindowSync } from '../packages/client/src/ui/window-sync.js';
 
 const BLOCO = 4;

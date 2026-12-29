@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, ITEM, mining, CATALOG_BLOCKS } from '@blocaria/shared';
+import { B, ITEM, mining, CATALOG_BLOCKS } from '@marcocraft/shared';
 
 const ground = { onGround: true, submerged: false };
 it('S-54/S-56: usa a ferramenta do catálogo, inclusive para Acabamentos', () => {

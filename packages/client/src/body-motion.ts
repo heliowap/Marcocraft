@@ -1,6 +1,6 @@
 // Movimento do corpo dos jogadores e das criaturas: braço, passada e giro do tronco. Sem cena.
 
-import { EAT_TICKS, TICK_RATE, clamp } from '@blocaria/shared';
+import { EAT_TICKS, TICK_RATE, clamp } from '@marcocraft/shared';
 import { approach } from './view-effects.js';
 
 /** Duração padrão do balanço do braço, em ticks (minecraft.wiki, Data component format, swing_animation). */

@@ -1,4 +1,4 @@
-// Gerador de terreno procedural do Blocária — determinístico por seed.
+// Gerador de terreno procedural do Marcocraft — determinístico por seed.
 // Roda igual no cliente (Web Worker) e no servidor (worker_threads).
 
 import {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, MOB, Reader, S2C, mkStack } from '@blocaria/shared';
+import { B, MOB, Reader, S2C, mkStack } from '@marcocraft/shared';
 import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';

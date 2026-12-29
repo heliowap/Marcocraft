@@ -1,6 +1,6 @@
 // Dica de item. Conteúdo e ordem: minecraft.wiki/w/Tooltip#Description_of_item_tooltip_lines.
 
-import { isEmpty, itemDef, type ArmorSlot, type Stack } from '@blocaria/shared';
+import { isEmpty, itemDef, type ArmorSlot, type Stack } from '@marcocraft/shared';
 import { displayItem } from '../aurora.js';
 
 export interface TooltipLine { text: string; color?: string }

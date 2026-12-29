@@ -2,7 +2,7 @@
 
 import {
   addToSlots, applyWindowAction, emptyStack, isEmpty, type Stack, type WindowAction, type WindowKind, type WindowOutcome, type WindowState,
-} from '@blocaria/shared';
+} from '@marcocraft/shared';
 
 export interface WindowSync {
   /** O que mostrar: último estado confirmado mais os gestos ainda sem resposta. */

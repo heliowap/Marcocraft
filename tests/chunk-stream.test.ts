@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { C2S, Reader, S2C, Writer } from '@blocaria/shared';
+import { C2S, Reader, S2C, Writer } from '@marcocraft/shared';
 import { ChunkManager } from '../packages/server/src/chunks';
 import { loadConfig } from '../packages/server/src/config';
 import { EntityManager } from '../packages/server/src/entities';

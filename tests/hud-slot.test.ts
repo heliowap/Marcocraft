@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { REGION } from '@blocaria/shared';
+import { REGION } from '@marcocraft/shared';
 import { createSlots } from '../packages/client/src/ui/slot.js';
 import { fakeDom, type FakeElement } from './fake-dom.js';
 

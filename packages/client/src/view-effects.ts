@@ -1,6 +1,6 @@
 // Efeitos que o movimento e o dano causam na visão. Só números: a cena e a mira ficam fora.
 
-import { TICK_RATE, clamp } from '@blocaria/shared';
+import { TICK_RATE, clamp } from '@marcocraft/shared';
 
 /** Velocidade do atributo de corrida sobre a de caminhada, na média usada pelo campo de visão. */
 const SPRINT_FOV = 1.15;

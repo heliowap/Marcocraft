@@ -1,4 +1,4 @@
-import { B, CHUNK_Y } from '@blocaria/shared';
+import { B, CHUNK_Y } from '@marcocraft/shared';
 
 type Point = { x: number; y: number; z: number };
 type Node = Point & { id: number; steps: number };

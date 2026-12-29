@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { aurora } from './aurora.js';
-import { TICK_RATE, clamp } from '@blocaria/shared';
+import { TICK_RATE, clamp } from '@marcocraft/shared';
 import { ArmSwing, Gait, swimStroke, turnBody } from './body-motion.js';
 import { atlasMaterial, itemModel, otherHand } from './item-model.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart } from './voxels.js';
