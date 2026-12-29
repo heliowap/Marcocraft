@@ -40,7 +40,8 @@ export interface NetEvents {
   onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void;
   onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void;
   onContainerUpdate(slots: Stack[]): void;
-  onChat(text: string): void;
+  /** `from` vem nas falas de jogador; `text` as repete formatadas. */
+  onChat(text: string, from?: { name: string; text: string }): void;
   onWorldState(time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void;
   onSound(name: string, x: number, y: number, z: number, vol: number): void;
   onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void;
@@ -256,7 +257,11 @@ export class NetClient {
         break;
       }
       case S2C.CONTAINER_CLOSE: r.u8(); break;
-      case S2C.CHAT: this.ev.onChat(r.str()); break;
+      case S2C.CHAT: {
+        const text = r.str();
+        this.ev.onChat(text, r.remaining ? { name: r.str(), text: r.str() } : undefined);
+        break;
+      }
       case S2C.WORLD_STATE: {
         this.ev.onWorldState(r.u32(), r.u8(), r.f32(), r.f32(), r.f32(), r.bool());
         break;

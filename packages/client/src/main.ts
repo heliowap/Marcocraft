@@ -206,7 +206,11 @@ function serverEvents(): NetEvents {
       audio.play(kind === 0 ? 'chest_open' : 'furnace');
     },
     onContainerUpdate(slots) { ui.containers.setSlots(slots); },
-    onChat(text) { ui.chat.add(text); audio.play('pop'); },
+    onChat(text, from) {
+      if (from) ui.chat.say(from.name, from.text);
+      else ui.chat.add(text);
+      audio.play('pop');
+    },
     onWorldState(time, nextWeather, _x, _y, _z, sleeping) {
       timeTicks = time;
       weather = nextWeather;
@@ -240,6 +244,7 @@ function serverEvents(): NetEvents {
     },
     onPlayerList(list) {
       const me = list.find(p => p.id === player.id);
+      ui.playerNames = list.map(p => p.name);
       if (me) { net.ping = me.ping; operator = me.op; refreshMode(); }
       ui.hud.setPlayers(list.map(p => ({ name: p.name, operator: p.op, mode: MODE_NAMES[p.gamemode], ping: p.ping })));
     },
@@ -317,7 +322,9 @@ function handleKeys(): void {
   }
   if (!controls.active) { lastSpace = 0; return; }
 
-  if (input.codeHit('KeyT') || input.codeHit('Slash')) ui.chat.open(input.codeHit('Slash') ? '/' : '');
+  // IntlRo é a tecla «/» do teclado ABNT2.
+  const slash = input.codeHit('Slash') || input.codeHit('IntlRo') || input.codeHit('NumpadDivide');
+  if (input.codeHit('KeyT') || slash) ui.chat.open(slash ? '/' : '');
   if (input.codeHit('KeyQ')) net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
   if (input.codeHit('KeyR') && !map.isOpen) mounts.toggle();
 

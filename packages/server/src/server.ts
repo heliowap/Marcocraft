@@ -933,7 +933,9 @@ export class GameServer {
       runCommand(this, p, text);
       return;
     }
-    this.broadcastChat(`<${p.op ? 'gold' : 'white'}>${p.name}</${p.op ? 'gold' : 'white'}>: ${this.escape(text)}`);
+    // Nome e texto crus vão no fim do pacote; o primeiro campo serve clientes antigos.
+    const legacy = `<${p.op ? 'gold' : 'white'}>${p.name}</${p.op ? 'gold' : 'white'}>: ${this.escape(text)}`;
+    this.broadcast(S2C.CHAT, (w) => w.str(legacy).str(p.name).str(text));
   }
 
   private escape(s: string): string { return s.replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
