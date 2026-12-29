@@ -232,7 +232,7 @@ Nas seções 5 e 6, `W:` abrevia `https://minecraft.wiki/w/`.
 | S-28 | F5: distância e colisão | 4 blocos, encurtada por blocos | W:First-person view#Usage | `camera.ts:cameraDistance`: 4 blocos, nove raios, forma real dos blocos; vidro não encurta | — | equivalente |
 | S-29 | F5: o próprio personagem | Aparece na tela | W:First-person view#Usage | `self-view.ts` desenha o corpo com `player-body.ts`, o mesmo dos outros jogadores | P0 | equivalente |
 | S-30 | F5: câmera frontal | Olha de frente para o jogador em qualquer inclinação | W:First-person view#Usage | `player.ts:cameraPos` gira meia volta e inverte a inclinação | P1 | equivalente |
-| S-31 | Montarias e captura | Próprias do jogo | — | `main.ts:applyMount`, `server.ts:interactEntity` | — | diferença intencional |
+| S-31 | Montarias e captura | Próprias do jogo | — | `main.ts:applyMount`, `server.ts:interactEntity`; `server.ts:mountPlayer` afasta da parede a criatura estreita, para o jogador caber (`tests/mount.test.ts`) | — | diferença intencional |
 
 ### Mão, item e mira
 
