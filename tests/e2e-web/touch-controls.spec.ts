@@ -193,7 +193,8 @@ test('em terceira pessoa, de costas e de frente, o bloco vai para o ponto tocado
       const px = Math.floor(player.body.x), py = Math.floor(player.body.y), pz = Math.floor(player.body.z);
       for (let y = py - 1; y >= py - 3; y--) for (const dz of [1, -1, 2, -2]) for (const dx of [1, -1, 2, -2, 0]) {
         const x = px + dx, z = pz + dz;
-        if (!world.getBlock(x, y, z) || world.getBlock(x, y + 1, z) || Math.hypot(dx, dz) > 3) continue;
+        // Só chão sólido: numa planta o bloco entraria no lugar dela.
+        if (!player.solid(x, y, z) || world.getBlock(x, y + 1, z) || Math.hypot(dx, dz) > 3) continue;
         const v = new V(x + .5, y + 1, z + .5).project(renderer.camera);
         const at = { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
         if (v.z > 1 || document.elementFromPoint(at.x, at.y)?.id !== 'game') continue;

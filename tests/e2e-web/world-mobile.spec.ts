@@ -61,7 +61,17 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     aim();
   });
   // Com a esfera vazia na mão e a criatura na mira, o botão contextual oferece a captura.
-  await expect(button('Context')).toHaveText('Capturar');
+  await expect(async () => {
+    // O Alcance de criatura é curto: se o Pikachu se afastou, volte para perto dele.
+    const far = await page.evaluate(() => {
+      const { player, entities } = (window as any).__blocaria;
+      const v = Array.from<any>(entities.values()).find(v => v.kind === 1);
+      const at = v.group.position;
+      return Math.hypot(at.x - player.body.x, at.z - player.body.z) > 2.5 ? [at.x + 1.5, at.y + .1, at.z] : null;
+    });
+    if (far) await chat(`/tp ${far.join(' ')}`);
+    await expect(button('Context')).toHaveText('Capturar', { timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
   await button('Context').tap();
   await expect.poll(held).toBe(1601);
   await expect(button('Context')).toBeHidden();
