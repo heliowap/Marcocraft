@@ -6,7 +6,7 @@ const HOTBAR = ['hotbar1', 'hotbar2', 'hotbar3', 'hotbar4', 'hotbar5', 'hotbar6'
 export const DEFAULT_BINDS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
   jump: 'Space', sneak: 'ShiftLeft', sprint: 'ControlLeft',
-  inventory: 'KeyE', drop: 'KeyQ', chat: 'KeyT', command: 'Slash', playerList: 'Tab',
+  inventory: 'KeyE', drop: 'KeyQ', swapHands: 'KeyF', chat: 'KeyT', command: 'Slash', playerList: 'Tab',
   camMode: 'F5', debug: 'F3', hideHud: 'F1', screenshot: 'F2',
   map: 'KeyM', mount: 'KeyR', register: 'KeyG',
   hotbar1: 'Digit1', hotbar2: 'Digit2', hotbar3: 'Digit3', hotbar4: 'Digit4', hotbar5: 'Digit5',
@@ -26,7 +26,7 @@ export const BIND_GROUPS: readonly { title: string; actions: readonly (readonly 
     ['right', 'Andar para a direita'], ['back', 'Andar para trás'], ['forward', 'Andar para a frente'],
   ] },
   { title: 'Inventário', actions: [
-    ['inventory', 'Abrir/fechar inventário'], ['drop', 'Largar item selecionado'],
+    ['inventory', 'Abrir/fechar inventário'], ['drop', 'Largar item selecionado'], ['swapHands', 'Trocar item de mão'],
     ...HOTBAR.map((action, i) => [action, `Barra rápida ${i + 1}`] as const),
   ] },
   { title: 'Multijogador', actions: [

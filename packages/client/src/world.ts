@@ -65,6 +65,12 @@ export class ClientWorld {
     if (c && !c.meshDirty) { c.meshDirty = true; this.remeshQueue.push(k); }
   }
 
+  /** Luz de um ponto para o que é desenhado fora da malha, de 0,08 a 1,2. `day`: 0 noite, 1 dia. */
+  brightness(x: number, y: number, z: number, day: number): number {
+    const wx = Math.floor(x), wy = Math.floor(y), wz = Math.floor(z);
+    return Math.min(1.2, 0.08 + this.skyAt(wx, wy, wz) / 15 * day + this.blkAt(wx, wy, wz) / 15 * 0.9);
+  }
+
   getBlock(wx: number, wy: number, wz: number): number {
     if (wy < 0) return B.BEDROCK;
     if (wy >= CHUNK_Y) return B.AIR;

@@ -1,0 +1,80 @@
+import { expect, test, vi } from 'vitest';
+import { REGION, emptyStack, type Stack, type WindowAction } from '@blocaria/shared';
+import { createWindowSync } from '../packages/client/src/ui/window-sync.js';
+
+const BLOCO = 4;
+const slots = (n: number, filled: Record<number, Stack> = {}) => Array.from({ length: n }, (_, i) => filled[i] ?? emptyStack());
+const items = (inventory: Stack[], cursor = emptyStack()) =>
+  ({ inventory, armor: slots(4), offhand: emptyStack(), cursor, grid: slots(4) });
+const pickup = (index: number, button = 0): WindowAction => ({ mode: 'pickup', region: REGION.BACKPACK, index, button });
+
+function setup() {
+  const send = vi.fn();
+  const sync = createWindowSync({ send, creative: () => false, onChange: () => {} });
+  sync.confirmItems(items(slots(36, { 0: { id: BLOCO, count: 10 } })));
+  return { send, sync };
+}
+
+test('o gesto aparece na hora e vai para a rede uma vez', () => {
+  const { send, sync } = setup();
+  sync.act(pickup(0));
+  expect(sync.view.cursor).toMatchObject({ id: BLOCO, count: 10 });
+  expect(sync.view.inventory[0].count).toBe(0);
+  expect(send.mock.calls).toEqual([[1, pickup(0)]]);
+});
+
+test('gesto sem efeito não vai para a rede', () => {
+  const { send, sync } = setup();
+  sync.act(pickup(5));
+  expect(send).not.toHaveBeenCalled();
+});
+
+test('estado atrasado não desfaz gestos em voo', () => {
+  const { sync } = setup();
+  sync.act(pickup(0));
+  sync.act(pickup(3, 1));
+  // Resposta do primeiro gesto: o segundo ainda não está nela.
+  sync.confirmItems(items(slots(36), { id: BLOCO, count: 10 }));
+  sync.ack(1);
+  expect(sync.view.inventory[3].count).toBe(1);
+  expect(sync.view.cursor.count).toBe(9);
+});
+
+test('o servidor tem a palavra final', () => {
+  const { sync } = setup();
+  sync.act(pickup(0));
+  sync.confirmItems(items(slots(36, { 0: { id: BLOCO, count: 7 } })));
+  sync.ack(1);
+  expect(sync.view.inventory[0].count).toBe(7);
+  expect(sync.view.cursor.count).toBe(0);
+});
+
+test('item recebido durante um gesto entra depois da confirmação', () => {
+  const { sync } = setup();
+  sync.act(pickup(0));
+  sync.confirmItems(items(slots(36, { 0: { id: BLOCO, count: 10 }, 9: { id: 1, count: 2 } })));
+  expect(sync.view.cursor.count).toBe(10);
+  sync.confirmItems(items(slots(36, { 9: { id: 1, count: 2 } }), { id: BLOCO, count: 10 }));
+  sync.ack(1);
+  expect(sync.view.inventory[9].count).toBe(2);
+  expect(sync.view.cursor.count).toBe(10);
+});
+
+test('trocar de Janela abandona a previsão e as confirmações antigas', () => {
+  const { sync } = setup();
+  sync.act(pickup(0));
+  sync.open('chest', slots(27));
+  expect(sync.view).toMatchObject({ kind: 'chest', cursor: { count: 0 } });
+  expect(sync.view.inventory[0].count).toBe(10);
+  sync.ack(1);
+  expect(sync.view.inventory[0].count).toBe(10);
+});
+
+test('na mesa de trabalho a grade vem do bloco, não do pacote do Inventário', () => {
+  const { sync } = setup();
+  sync.open('workbench', slots(10, { 4: { id: BLOCO, count: 1 }, 9: { id: 1, count: 1 } }));
+  sync.confirmItems(items(slots(36)));
+  expect(sync.view.grid).toHaveLength(9);
+  expect(sync.view.grid[4].count).toBe(1);
+  expect(sync.view.storage).toEqual([]);
+});

@@ -1,5 +1,5 @@
 // Renderer: cena Three.js, shader de chunks customizado, céu, nuvens,
-// partículas, seleção de bloco, rachaduras, entidades.
+// grupo das entidades e as duas passadas do quadro.
 
 import * as THREE from 'three';
 import { ClientWorld, chunkKey } from './world.js';
@@ -160,16 +160,6 @@ export interface ChunkMeshes {
   opaque: THREE.Mesh | null; cutout: THREE.Mesh | null; trans: THREE.Mesh | null; cross: THREE.Mesh | null;
 }
 
-interface Particle {
-  x: number; y: number; z: number;
-  vx: number; vy: number; vz: number;
-  life: number; maxLife: number;
-  r: number; g: number; b: number;
-  size: number;
-  gravity: number;
-  kind: number; // 0 genérico, 1 chuva, 2 bolha, 3 fumaça, 4 coração, 5 explosão
-}
-
 export class Renderer {
   renderer: THREE.WebGLRenderer;
   scene = new THREE.Scene();
@@ -182,22 +172,11 @@ export class Renderer {
   meshes = new Map<number, ChunkMeshes>();
   skyDome: THREE.Mesh;
   cloudMesh: THREE.Mesh;
-  selectBox: THREE.LineSegments;
-  crackMesh: THREE.Mesh;
-  crackTex: THREE.CanvasTexture;
-  crackCtx: CanvasRenderingContext2D;
-  crackStage = -1;
-  particles: Particle[] = [];
-  particlePoints: THREE.Points;
-  particleGeo: THREE.BufferGeometry;
   entityGroup = new THREE.Group();
   day = 1;
   fogColor = new THREE.Color();
   private readonly zenithColor = new THREE.Color();
   private readonly sunColor = new THREE.Color();
-  breakOverlayPos = new THREE.Vector3();
-  showSelect = false;
-  crackCanvas: HTMLCanvasElement;
 
   /** Uniforme comum a todos os materiais de bloco: 1 liga a iluminação suave. */
   readonly smoothLighting = { value: 1 };
@@ -229,7 +208,9 @@ export class Renderer {
     this.adaptive = !(pxQ > 0);
     this.maxRatio = pixelRatio;
     this.renderer.setPixelRatio(pixelRatio);
-    this.camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+    // As contagens somam as duas passadas de `render`.
+    this.renderer.info.autoReset = false;
+    this.camera = new THREE.PerspectiveCamera(70, 1, 0.05, 1000);
     this.camera.rotation.order = 'YXZ';
 
     this.atlasTex = new THREE.CanvasTexture(atlasCanvas);
@@ -305,34 +286,6 @@ export class Renderer {
     this.cloudMesh.position.y = 118;
     this.scene.add(this.cloudMesh);
 
-    // seleção
-    const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002));
-    this.selectBox = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.7 }));
-    this.selectBox.visible = false;
-    this.scene.add(this.selectBox);
-
-    // rachaduras
-    this.crackCanvas = document.createElement('canvas');
-    this.crackCanvas.width = 16; this.crackCanvas.height = 16;
-    this.crackCtx = this.crackCanvas.getContext('2d')!;
-    this.crackTex = new THREE.CanvasTexture(this.crackCanvas);
-    this.crackTex.magFilter = THREE.NearestFilter;
-    this.crackMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.004, 1.004, 1.004),
-      new THREE.MeshBasicMaterial({ map: this.crackTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    this.crackMesh.visible = false;
-    this.scene.add(this.crackMesh);
-
-    // partículas
-    this.particleGeo = new THREE.BufferGeometry();
-    this.particleGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 2048), 3));
-    this.particleGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * 2048), 3));
-    this.particleGeo.setAttribute('psize', new THREE.BufferAttribute(new Float32Array(2048), 1));
-    const pMat = new THREE.PointsMaterial({ size: 0.15, vertexColors: true, transparent: true, sizeAttenuation: true });
-    this.particlePoints = new THREE.Points(this.particleGeo, pMat);
-    this.particlePoints.frustumCulled = false;
-    this.scene.add(this.particlePoints);
-
     this.scene.add(this.entityGroup);
     this.resize();
   }
@@ -389,98 +342,10 @@ export class Renderer {
     }
   }
 
-  setCrack(x: number, y: number, z: number, stage: number): void {
-    this.crackMesh.position.set(x + 0.5, y + 0.5, z + 0.5);
-    this.crackMesh.visible = stage >= 0;
-    if (stage !== this.crackStage) {
-      this.crackStage = stage;
-      const c = this.crackCtx;
-      c.clearRect(0, 0, 16, 16);
-      c.fillStyle = 'rgba(0,0,0,0.8)';
-      const lines = stage + 1;
-      let s = 1337 + stage * 7;
-      const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-      for (let i = 0; i < lines * 3; i++) {
-        const x0 = rnd() * 16, y0 = rnd() * 16;
-        for (let j = 0; j < 4; j++) c.fillRect(x0 + j * (rnd() - 0.5) * 4, y0 + j, 1, 1.5);
-      }
-      this.crackTex.needsUpdate = true;
-    }
-  }
-
-  spawnParticles(x: number, y: number, z: number, kind: string, count: number, arg = 0): void {
-    for (let i = 0; i < count && this.particles.length < 2000; i++) {
-      const p: Particle = {
-        x, y, z, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 3, vz: (Math.random() - 0.5) * 4,
-        life: 0, maxLife: 0.5 + Math.random() * 0.7,
-        r: 1, g: 1, b: 1, size: 1, gravity: 12, kind: 0,
-      };
-      if (kind === 'block') {
-        // cor média do tile do bloco
-        const t = arg;
-        const h = (t * 2654435761) >>> 0;
-        p.r = ((h >> 16) & 255) / 255 * 0.7 + 0.3;
-        p.g = ((h >> 8) & 255) / 255 * 0.7 + 0.3;
-        p.b = (h & 255) / 255 * 0.7 + 0.3;
-      } else if (kind === 'explosion') {
-        p.r = 1; p.g = 0.6; p.b = 0.15;
-        p.vx *= 3; p.vz *= 3; p.vy *= 2.5;
-        p.maxLife = 0.8 + Math.random() * 0.6;
-      } else if (kind === 'smoke') {
-        p.r = p.g = p.b = 0.25; p.gravity = -1.5; p.maxLife = 1.2;
-      } else if (kind === 'heart') {
-        p.r = 1; p.g = 0.3; p.b = 0.45; p.gravity = -2;
-      } else if (kind === 'bubble') {
-        p.r = 0.4; p.g = 0.6; p.b = 0.9; p.gravity = -4;
-      } else if (kind === 'rain') {
-        p.r = 0.5; p.g = 0.65; p.b = 0.9; p.gravity = 0; p.vy = -18; p.maxLife = 1.5;
-      } else if (kind === 'torch') {
-        p.r = 1; p.g = 0.75; p.b = 0.2; p.gravity = -2; p.vx *= 0.1; p.vz *= 0.1; p.maxLife = 0.4;
-      } else if (kind === 'snow') {
-        p.r = p.g = p.b = 0.95; p.gravity = 0; p.vy = -3; p.maxLife = 2;
-      }
-      this.particles.push(p);
-    }
-  }
-
   /** Brilho das Opções, de 0 a 1. Em 0,5 a luz fica como foi calculada. */
   setBrightness(value: number): void { this.lightGamma.value = 2 ** (0.5 - value); }
 
   private _sunDir = new THREE.Vector3();
-
-  updateParticles(dt: number, camX: number, camZ: number, weather: number): void {
-    // chuva ao redor da câmera
-    if (weather === 1 && this.particles.length < 1500) {
-      for (let i = 0; i < 8; i++) {
-        this.spawnParticles(camX + (Math.random() - 0.5) * 40, this.camera.position.y + 12, camZ + (Math.random() - 0.5) * 40, 'rain', 1);
-      }
-    } else if (weather === 2) {
-      for (let i = 0; i < 4; i++) {
-        this.spawnParticles(camX + (Math.random() - 0.5) * 40, this.camera.position.y + 12, camZ + (Math.random() - 0.5) * 40, 'snow', 1);
-      }
-    }
-    const pos = this.particleGeo.getAttribute('position') as THREE.BufferAttribute;
-    const col = this.particleGeo.getAttribute('color') as THREE.BufferAttribute;
-    let n = 0;
-    const arr = this.particles;
-    for (let i = 0; i < arr.length; i++) {
-      const p = arr[i];
-      p.life += dt;
-      if (p.life >= p.maxLife) continue; // compacta por swap — sem splice
-      p.vy -= p.gravity * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      arr[n] = p;
-      if (n < 2048) {
-        pos.setXYZ(n, p.x, p.y, p.z);
-        const fade = 1 - p.life / p.maxLife;
-        col.setXYZ(n, p.r * fade, p.g * fade, p.b * fade);
-      }
-      n++;
-    }
-    arr.length = n;
-    pos.needsUpdate = true; col.needsUpdate = true;
-    this.particleGeo.setDrawRange(0, Math.min(n, 2048));
-  }
 
   /** Atualiza céu/luz do dia/clima. sunPitch 0=horizonte leste. */
   updateSky(worldTicks: number, camPos: THREE.Vector3, weather: number): void {
@@ -524,5 +389,14 @@ export class Renderer {
     clouds.opacity = lerp(0.30, 0.55, daylight) + overcast * 0.12;
   }
 
-  render(): void { this.renderer.render(this.scene, this.camera); }
+  /** Desenha o mundo e, por cima dele, a mão. */
+  render(hand?: { readonly scene: THREE.Scene; readonly camera: THREE.Camera; readonly visible: boolean } | null): void {
+    this.renderer.info.reset();
+    this.renderer.render(this.scene, this.camera);
+    if (!hand?.visible) return;
+    this.renderer.autoClear = false;
+    this.renderer.clearDepth();
+    this.renderer.render(hand.scene, hand.camera);
+    this.renderer.autoClear = true;
+  }
 }

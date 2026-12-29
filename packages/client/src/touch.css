@@ -1,3 +1,8 @@
+/*
+ * Controles de toque. Medidas da imagem «Customize Touch Controls (Bedrock).png» (2400×1080,
+ * W:Heads-up display#Mobile controller): base do joystick 33% da altura, botão central 16%,
+ * botões 13,7%; aqui em fração do lado menor, igual à altura em paisagem, para valer também em retrato.
+ */
 #game, #touch-controls, #touch-controls * {
   touch-action: none;
   user-select: none;
@@ -5,75 +10,156 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
+html, body { overscroll-behavior: none; }
+/* Sem zoom por toque duplo na partida e nos menus; a rolagem continua. */
+body.touch-active { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
 #touch-controls {
   position: fixed;
   inset: 0;
   color: white;
   pointer-events: none;
-  --base: max(clamp(60px, 16dvh, 110px), calc(env(safe-area-inset-bottom) + 52px));
-  --left: max(12px, env(safe-area-inset-left));
-  --right: max(12px, env(safe-area-inset-right));
-  --stick-size: clamp(96px, 30vmin, 148px);
+  /* Teto para tablet: botões de até 62 px. Sem fonte. */
+  --u: calc(min(1vmin, 4.5px) * var(--touch-size, 1));
+  --btn: max(44px, calc(13.7 * var(--u)));
+  --stick: max(96px, calc(33 * var(--u)));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --left: max(7.5vw, calc(env(safe-area-inset-left, 0px) + 8px));
+  --right: max(4.5vw, calc(env(safe-area-inset-right, 0px) + 8px));
+  /* Coluna à esquerda da do pular, como o botão de correr na imagem. */
+  --right-2: calc(var(--right) + 1.62 * var(--btn));
+  --high: calc(var(--safe-bottom) + max(calc(53.3 * var(--u)), 170px));
+  --mid: calc(var(--safe-bottom) + max(calc(43.3 * var(--u)), 137px));
+  --low: calc(var(--safe-bottom) + max(calc(32.9 * var(--u)), 105px));
 }
 #touch-controls button, #touch-stick {
   pointer-events: auto;
-  background: #10202dc9;
-  border: 1px solid #ffffff80;
-  box-shadow: inset 0 -3px #0003, 0 2px 6px #0003;
+  opacity: var(--touch-opacity, 1);
+  border: 0;
+  padding: 0;
   color: white;
-  border-radius: 13px;
-  font: 600 13px system-ui, sans-serif;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 10px;
 }
-#touch-controls .held { background: #146c60; border-color: #84ffe3; }
-#touch-controls button:focus-visible { outline: 2px solid #84ffe3; outline-offset: 2px; }
+#touch-controls button { min-width: 44px; min-height: 44px; }
+#touch-controls [hidden] { display: none; }
+#touch-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Ícones de ui/sprites.ts, 22×22 com a própria moldura. */
+#touch-controls .touch-icon { background: center / 100% 100% no-repeat; image-rendering: pixelated; }
+#touch-controls .held { filter: brightness(.7) sepia(.4) saturate(2) hue-rotate(90deg); }
+
 #touch-stick {
   position: absolute;
   left: var(--left);
-  bottom: var(--base);
-  width: var(--stick-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #14243566;
+  bottom: calc(var(--safe-bottom) + max(calc(28.5 * var(--u)), 114px));
+  width: var(--stick);
+  height: var(--stick);
   display: grid;
   place-items: center;
-  padding: 0;
+  background: #10101a40;
+  box-shadow: inset 0 0 0 2px #ffffff80, 0 0 0 2px #00000059;
 }
 #touch-stick span {
-  width: 40%;
+  width: 48.5%;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: #f3fffee0;
-  box-shadow: 0 2px 8px #0006;
+  background: #ffffff66;
+  box-shadow: inset 3px 3px #ffffff66, inset -3px -3px #0006, 0 0 0 2px #00000080;
 }
-.touch-actions, .touch-tools {
-  display: grid;
+
+#touch-controls .touch-icon[data-code="Space"], #touch-controls [data-code="ShiftLeft"],
+#touch-controls [data-code="Sprint"], #touch-controls [data-code="Mine"], #touch-controls [data-code="Use"] {
   position: absolute;
-  right: var(--right);
-  gap: 7px;
+  width: var(--btn);
+  height: var(--btn);
 }
-.touch-actions {
-  bottom: var(--base);
-  width: clamp(120px, 44vw, 152px);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-#touch-controls .touch-actions button { min-height: clamp(44px, 13vmin, 60px); padding-inline: 4px; }
-.touch-tools {
-  top: max(9px, env(safe-area-inset-top));
-  left: var(--left);
+#touch-controls [data-code="Space"] { right: var(--right); bottom: var(--high); }
+#touch-controls [data-code="ShiftLeft"] { right: var(--right); bottom: var(--low); }
+#touch-controls [data-code="Sprint"] { right: var(--right-2); bottom: var(--mid); }
+/* Joystick + mira: posições sem fonte; o correr passa para cima do pular. */
+body:not(.touch-tap) #touch-controls [data-code="Sprint"] { right: var(--right); bottom: calc(var(--high) + 1.3 * var(--btn)); }
+#touch-controls [data-code="Mine"] { right: var(--right-2); bottom: var(--high); }
+#touch-controls [data-code="Use"] { right: var(--right-2); bottom: var(--low); }
+
+/* Fileira do topo (W:Controls#Touch). Posição no centro: sem fonte. */
+.touch-top {
+  position: absolute;
+  top: max(4px, var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 4px;
 }
-@media (max-width: 940px) {
-  #touch-controls .touch-tools { top: max(48px, calc(env(safe-area-inset-top) + 4px)); }
+.touch-top button { width: 44px; height: 44px; }
+
+/* Barra rápida com o botão do inventário ao lado (W:Heads-up display#Hotbar). */
+body.touch-active {
+  --hotbar: min(396px, 100% - 52px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  --hotbar-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
 }
+body.touch-active #ui #hotbar { bottom: var(--hotbar-bottom); left: calc(50% - 23px); width: var(--hotbar); height: 44px; gap: 0; }
+#touch-controls [data-code="KeyE"] {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  bottom: var(--hotbar-bottom);
+  left: calc(50% - 23px + var(--hotbar) / 2 + 2px);
+}
+
+/* Ações contextuais acima da barra rápida (W:Controls#Touch, Interact button). */
+.touch-context {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+}
+#touch-controls .touch-context button {
+  padding: 0 14px;
+  font: 16px/1 Blocaria, 'Courier New', monospace;
+  text-shadow: 2px 2px #3e3e3e;
+  background: #0000008c;
+  box-shadow: inset 0 0 0 2px #ffffffb3, 0 0 0 2px #000;
+}
+
+/* HUD «Pocket»: vida e armadura num canto superior, fome e bolhas no outro (W:Heads-up display#Status bars). */
+body.touch-active #ui #stats { position: static; transform: none; width: auto; }
+body.touch-active #ui #bars { display: contents; }
+body.touch-active #ui #hearts, body.touch-active #ui #armorbar,
+body.touch-active #ui #foods, body.touch-active #ui #oxy {
+  position: absolute;
+  --hud-top: max(6px, env(safe-area-inset-top, 0px));
+  font-size: clamp(12px, 3.6vmin, 18px);
+  line-height: 1.1;
+  margin: 0;
+}
+body.touch-active #ui #hearts { top: var(--hud-top); left: max(6px, env(safe-area-inset-left, 0px)); }
+body.touch-active #ui #armorbar { top: calc(var(--hud-top) + 22px); left: max(6px, env(safe-area-inset-left, 0px)); }
+body.touch-active #ui #foods { top: var(--hud-top); right: max(6px, env(safe-area-inset-right, 0px)); }
+body.touch-active #ui #oxy { top: calc(var(--hud-top) + 22px); right: max(6px, env(safe-area-inset-right, 0px)); }
+body.touch-active #ui #xpbar {
+  position: absolute;
+  bottom: calc(var(--hotbar-bottom) + 47px);
+  left: calc(50% - 23px);
+  transform: translateX(-50%);
+  width: var(--hotbar);
+}
+body.touch-active #ui #itemname { bottom: calc(env(safe-area-inset-bottom, 0px) + 116px); max-width: calc(100% - 16px); text-align: center; }
+body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 52px); width: min(420px, calc(100% - 300px)); min-width: 180px; }
+body.touch-active #ui #azim { top: calc(env(safe-area-inset-top, 0px) + 84px); }
+body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 104px) !important; width: max-content; }
+
+/* Anel de mineração no dedo (M-07). Tamanho: sem fonte. */
+#touch-ring { position: fixed; width: 92px; height: 92px; transform: translate(-50%, -50%); fill: none; stroke-width: 8; }
+#touch-ring[hidden] { display: none; }
+#touch-ring polygon { stroke: #0000004d; }
+#touch-ring .fill { stroke: #ffffffe6; }
+/* No Bedrock a mira só aparece no toque com arma de longo alcance (M-08). */
+body.touch-tap:not(.touch-ranged) #ui #crosshair { display: none !important; }
+
 @media (pointer: coarse), (any-pointer: coarse) {
-  #mount-help { top: max(100px, calc(env(safe-area-inset-top) + 52px)) !important; width: max-content; }
   #ui #chatlog {
-    top: max(100px, calc(env(safe-area-inset-top) + 90px));
+    top: max(104px, calc(env(safe-area-inset-top) + 104px));
     bottom: auto;
     left: 50%;
     transform: translateX(-50%);
@@ -100,42 +186,24 @@
   }
   #ui #chatcompose button { display: inline-block; min-width: 44px; min-height: 44px; padding-inline: 8px; }
   body:has(#ui.chat-open) #touch-controls { visibility: hidden; }
+  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: max(136px, calc(env(safe-area-inset-top) + 136px)); }
 }
+/* Entre os controles dos polegares, na paisagem. */
 @media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (any-pointer: coarse) {
   #ui #chatlog { width: clamp(115px, calc(100% - 315px), 460px); }
-}
-@media (max-height: 350px) {
-  #touch-controls {
-    --base: max(58px, calc(env(safe-area-inset-bottom) + 50px));
-    --stick-size: clamp(80px, 29vmin, 102px);
-  }
-  #touch-controls .touch-tools { top: max(5px, env(safe-area-inset-top)); }
-  #touch-controls .touch-actions { gap: 5px; }
-  #touch-controls .touch-actions button { min-height: 44px; }
-}
-@media (max-height: 350px) and (pointer: coarse), (max-height: 350px) and (any-pointer: coarse) {
-  #ui #chatlog { top: max(56px, calc(env(safe-area-inset-top) + 50px)); }
-}
-@media (max-width: 390px) {
-  #touch-controls .touch-tools { gap: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
-  #touch-controls .touch-tools button { padding-inline: 3px; font-size: clamp(10px, 3.2vw, 12px); overflow-wrap: anywhere; }
-  #touch-controls .touch-actions button { font-size: 12px; }
-}
-@media (pointer: coarse), (any-pointer: coarse) {
-  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog {
-    top: max(134px, calc(env(safe-area-inset-top) + 124px));
-    max-height: 96px;
-  }
 }
 @media (max-height: 520px) and (any-pointer: coarse) {
   #ui:not(.chat-open) #chatlog { max-height: 48px; }
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { max-height: 32px; }
 }
-@media (max-width: 390px) and (any-pointer: coarse) {
-  #ui #itemname { bottom: 78px; line-height: 16px; font-size: 13px; }
-}
-@media (max-width: 290px) and (orientation: portrait) {
-  #mount-help { top: 150px !important; }
-  #ui:not(.chat-open) #chatlog { top: 150px; max-height: 48px; }
-  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: 184px; }
+/* Tela estreita: a fileira do topo ocupa o meio, e vida e fome descem uma linha. */
+@media (max-width: 520px) {
+  body.touch-active #ui #hearts, body.touch-active #ui #armorbar,
+  body.touch-active #ui #foods, body.touch-active #ui #oxy { --hud-top: calc(env(safe-area-inset-top, 0px) + 52px); font-size: clamp(11px, 3.4vw, 14px); }
+  body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 96px); width: min(300px, calc(100% - 24px)); }
+  body.touch-active #ui #azim { top: calc(env(safe-area-inset-top, 0px) + 128px); }
+  body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 148px) !important; }
+  #ui #chatlog { top: calc(env(safe-area-inset-top, 0px) + 148px); }
+  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: calc(env(safe-area-inset-top, 0px) + 184px); }
+  body.touch-active #ui #hotbar .slot .cnt { font-size: 11px; }
 }

@@ -1,14 +1,16 @@
 // Jogador local: física preditiva, reconciliação, câmera, interação com blocos.
 
 import {
-  CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, PLAYER_SNEAK_HEIGHT,
-  PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
+  CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, playerEye,
+  PLAYER_WIDTH, PLAYER_HEIGHT, reach, EAT_TICKS, MAX_HUNGER, attackStrength, meleeAttack,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth, playerTerrainRadius,
 } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { Input, KEY_FWD, KEY_BACK, KEY_LEFT, KEY_RIGHT, KEY_JUMP, KEY_SNEAK, KEY_SPRINT } from './input.js';
 import { NetClient } from './net.js';
+import { cameraDistance } from './camera.js';
+import { isFullTarget, targetBoxes } from './block-look.js';
 
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
 /** Nome de cada Modo de jogo na interface, pelo número do protocolo. */
@@ -23,7 +25,13 @@ const REST_SPEED = 0.05;
 /** Parte do desvio corrigida a cada estado do servidor (20 por segundo) com o jogador parado. */
 const REST_CORRECTION = 0.3;
 
-export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number }
+/** Raio em coordenadas do Mundo; `dir` é unitária. */
+export interface Ray { origin: number[]; dir: number[] }
+
+/** minecraft.wiki/w/Melee_attack#Attack_knockback */
+const SPRINT_HIT_SLOWDOWN = 0.6;
+
+export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number; using: boolean }
 
 export class ClientPlayer {
   /** Id da própria entidade no servidor. */
@@ -41,27 +49,49 @@ export class ClientPlayer {
   seq = 0;
   pending: PendingInput[] = [];
   camMode = 0; // 0=1a pessoa, 1=3a traseira, 2=3a frontal
-  bobPhase = 0;
-  fovKick = 0;
-  swing = 0;         // 0..1 animação do braço
   dead = false;
   spawnSet = false;
   lastHit: RayHit | null = null;
   digProgress = 0;   // 0..1 do lado do cliente (survival display)
+  /** Usando o item da mão de forma contínua (comendo). A interação liga, desliga e avisa o servidor. */
   using = false;
-  useTicks = 0;
+  useTicks = 0;      // ticks desde o início do uso
+  /** Corrida confirmada pelo último passo, não a tecla. */
+  sprinting = false;
   private cameraOffsetY = 0;
   private cameraHold = 0;
   private fraction = 0;
   private jumpQueued = false;
   private lastSlot = 0;
+  private sinceAttack = Infinity;
   private dx = 0;
   private dz = 0;
-  private sprinting = false;
+  /** Ticks comendo; Infinity depois de terminar ou trocar de slot, até soltar o botão. */
+  private eating = 0;
+  private sprintSpent = false;
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
 
-  get eyeY(): number { return this.body.y + (this.body.height === PLAYER_SNEAK_HEIGHT ? PLAYER_SNEAK_EYE : PLAYER_EYE); }
+  get eyeY(): number { return this.body.y + playerEye(this.body); }
+
+  /** Alcance em blocos no Modo de jogo atual, igual ao do servidor. `itemId` é o item na mão (0 = vazia). */
+  reach(itemId = 0) { return reach(this.gamemode === GM.CRIATIVO, itemId); }
+
+  /** Carga de ataque de 0 a 1, para o indicador. */
+  charge(itemId: number): number { return attackStrength(this.sinceAttack, itemId); }
+
+  /** Zera a Carga: chame quando um bloco quebrar ou o item da mão mudar sem trocar de slot. */
+  resetCharge(): void { this.sinceAttack = 0; }
+
+  /** Chame ao enviar um ataque. Prevê a perda de velocidade e o fim da corrida que o servidor aplica. */
+  attack(itemId: number): void {
+    const { kind } = meleeAttack(this.sinceAttack, itemId, { sprinting: this.sprinting && !this.sprintSpent });
+    this.sinceAttack = 0;
+    if (kind !== 'knockback') return;
+    this.body.vx *= SPRINT_HIT_SLOWDOWN; this.body.vz *= SPRINT_HIT_SLOWDOWN;
+    this.sprintSpent = true;
+    this.input.endSprint();
+  }
 
   keysDown(): number {
     let k = 0;
@@ -87,6 +117,10 @@ export class ClientPlayer {
     const b = this.body;
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
+    if (this.lastSlot !== this.hotbarSlot) {
+      this.resetCharge();
+      if (this.eating) this.eating = Infinity;
+    }
     if (send && this.fraction < 1 - 1e-9 &&
         (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
       this.lastSlot = this.hotbarSlot;
@@ -97,16 +131,16 @@ export class ClientPlayer {
       this.predict(this.jumpQueued ? keys | KEY_JUMP : keys, send);
       this.jumpQueued = false;
     }
-    const hSpeed = Math.hypot(b.vx, b.vz);
-    if (b.onGround && hSpeed > 0.5) this.bobPhase += dt * hSpeed * 1.6;
-    this.fovKick += ((this.sprinting && !b.flying ? 12 : 0) - this.fovKick) * Math.min(1, dt * 8);
-    if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 6);
   }
 
   private predict(keys: number, send: boolean): void {
     const b = this.body;
     const { x, y: beforeY, z } = b;
+    this.trackEating();
+    this.sinceAttack++;
     this.move(keys);
+    if (keys & KEY_SPRINT && !this.sprinting) this.input.endSprint();
+    this.sprintSpent &&= this.sprinting;
     this.dx = b.x - x;
     this.dz = b.z - z;
     const rise = b.y - beforeY;
@@ -119,13 +153,23 @@ export class ClientPlayer {
       this.seq++;
       this.lastSlot = this.hotbarSlot;
       this.net.sendInput(this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
-      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch });
+      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch, using: this.isEating });
       if (this.pending.length > 120) this.pending.shift();
     }
 
   }
 
-  private move(keys: number, yaw = this.yaw): void {
+  private get isEating(): boolean { return this.eating > 0 && this.eating <= EAT_TICKS; }
+
+  /** O servidor conta os mesmos 32 ticks a partir do clique; aqui a contagem só prevê a lentidão. */
+  private trackEating(): void {
+    if (this.using && (this.hunger < MAX_HUNGER || this.gamemode === GM.CRIATIVO)) this.eating++;
+    else if (this.eating) {
+      this.eating = this.using ? Infinity : 0;
+    }
+  }
+
+  private move(keys: number, yaw = this.yaw, pitch = this.pitch, using = this.isEating): void {
     const b = this.body;
     if (!b.noClip) {
       const r = playerTerrainRadius(b);
@@ -133,7 +177,7 @@ export class ClientPlayer {
         for (let cz = Math.floor((b.z - r) / CHUNK_Z); cz <= Math.floor((b.z + r) / CHUNK_Z); cz++)
           if (!this.world.get(cx, cz)) return;
     }
-    const result = stepPlayer(b, { keys, yaw, hunger: this.hunger, creative: this.gamemode === GM.CRIATIVO },
+    const result = stepPlayer(b, { keys, yaw, pitch, using, hunger: this.hunger, creative: this.gamemode === GM.CRIATIVO },
       (x, y, z) => this.world.getBlock(x, y, z));
     Object.assign(b, result.body);
     this.sprinting = result.sprinting;
@@ -153,7 +197,7 @@ export class ClientPlayer {
       );
       // re-simula inputs não confirmados
       for (const pin of this.pending) {
-        this.move(pin.keys, pin.yaw);
+        this.move(pin.keys, pin.yaw, pin.pitch, pin.using);
       }
       // Compensa a diferença final. A volta à posição confirmada e a repetição
       // do mesmo degrau não se tornam dois movimentos visuais separados.
@@ -203,20 +247,24 @@ export class ClientPlayer {
     this.cameraHold = 0;
   }
 
-  rayHit(maxDist = REACH_DISTANCE, includeSources = false): RayHit | null {
-    const [dx, dy, dz] = this.lookDir();
+  /** Sem `ray`, segue o olhar. Com ele, o alcance continua contado a partir dos olhos. */
+  rayHit(maxDist = this.reach().block, includeSources = false, ray?: Ray): RayHit | null {
+    const eye = [this.visualX, this.visualEyeY, this.visualZ];
+    const { origin, dir } = ray ?? { origin: eye, dir: this.lookDir() };
     return raycast(
-      this.visualX, this.visualEyeY, this.visualZ, dx, dy, dz, maxDist,
+      origin[0], origin[1], origin[2], dir[0], dir[1], dir[2],
+      maxDist + Math.hypot(origin[0] - eye[0], origin[1] - eye[1], origin[2] - eye[2]),
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
-        const def = blockDef(id);
-        if (def.shape) return def.shape.boxes;
-        return (includeSources && (id === B.WATER_0 || id === B.LAVA_0)) ||
-          (id !== B.AIR && !def.replaceable && !def.fluid);
+        if (isFullTarget(id)) return true;
+        return (includeSources && (id === B.WATER_0 || id === B.LAVA_0)) || targetBoxes(id);
       });
   }
 
   private readonly solid = (x: number, y: number, z: number) => isCollidable(this.world.getBlock(x, y, z));
+
+  /** Velocidade horizontal percebida, em blocos/s: a do último deslocamento, porque `vx` e `vz` já trazem o atrito. */
+  get speed(): number { return Math.hypot(this.dx, this.dz) * TICK_RATE; }
 
   /** A mira e a câmera acompanham o mesmo ponto durante a subida. */
   get visualX(): number { return this.body.x - this.dx * (1 - this.fraction); }
@@ -224,7 +272,7 @@ export class ClientPlayer {
   get visualEyeY(): number {
     const b = this.body;
     const ex = this.visualX, ez = this.visualZ;
-    const eye = this.eyeY + Math.sin(this.bobPhase) * 0.05;
+    const eye = this.eyeY;
     let ey = Math.max(b.y + 0.1, eye + this.cameraOffsetY);
     if (ey > eye) {
       const ceiling = raycast(ex, eye, ez, 0, 1, 0, ey - eye, this.solid);
@@ -233,22 +281,23 @@ export class ClientPlayer {
     return ey;
   }
 
-  /** posição da câmera (terceira pessoa: colisão com blocos) */
-  cameraPos(): [number, number, number, number, number] {
-    const ex = this.visualX, ez = this.visualZ;
-    const ey = this.visualEyeY;
-    if (this.camMode === 0 || this.solid(Math.floor(ex), Math.floor(ey), Math.floor(ez))) return [ex, ey, ez, this.yaw, this.pitch];
-    const [dx, dy, dz] = this.lookDir();
-    const back = this.camMode === 1 ? -1 : 1;
-    const maxD = 4;
-    const hit = raycast(ex, ey, ez, dx * back, dy * back, dz * back, maxD, this.solid);
-    const distance = Math.max(0, (hit?.dist ?? maxD) - 0.2);
-    return [ex + dx * back * distance, ey + dy * back * distance, ez + dz * back * distance, this.yaw, this.pitch];
+  /** Posição e giro da câmera, sem efeitos. Em terceira pessoa a distância encurta diante de blocos. */
+  cameraPos(): [x: number, y: number, z: number, yaw: number, pitch: number] {
+    const eye = [this.visualX, this.visualEyeY, this.visualZ] as const;
+    const [ex, ey, ez] = eye;
+    if (this.camMode === 0) return [ex, ey, ez, this.yaw, this.pitch];
+    const front = this.camMode === 2;
+    // De frente, a câmera olha de volta para o jogador: gira meia volta e inverte a inclinação.
+    const yaw = front ? this.yaw + Math.PI : this.yaw, pitch = front ? -this.pitch : this.pitch;
+    if (this.solid(Math.floor(ex), Math.floor(ey), Math.floor(ez))) return [ex, ey, ez, yaw, pitch];
+    const back = this.lookDir().map(v => front ? v : -v);
+    const distance = cameraDistance((x, y, z) => this.world.getBlock(x, y, z), eye, back);
+    return [ex + back[0] * distance, ey + back[1] * distance, ez + back[2] * distance, yaw, pitch];
   }
 
   azimuth(): number { return yawToAzimuth(this.yaw); }
 
   submerged(): 'water' | 'lava' | null {
-    return headInFluid((x, y, z) => this.world.getBlock(x, y, z), this.body, PLAYER_EYE);
+    return headInFluid((x, y, z) => this.world.getBlock(x, y, z), this.body, playerEye(this.body));
   }
 }

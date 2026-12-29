@@ -11,6 +11,8 @@ export interface OptionsDeps {
   settings: SettingsStore;
   input: Pick<Input, 'binds' | 'saveBinds'>;
   scale: { readonly max: number };
+  /** Verdadeiro enquanto os controles de toque estão em uso. */
+  isTouch(): boolean;
 }
 
 export interface ShowSpec {
@@ -45,7 +47,7 @@ void (globalThis.navigator as Navigator & { keyboard?: { getLayoutMap?(): Promis
 export const nameOfKey = (code: string) => keyName(code, keyboardLayout);
 
 /** `topControl` monta o controle ao lado do campo de visão. `parent` volta para quem abriu as Opções. */
-export function createOptions({ settings, input, scale }: OptionsDeps, show: Show) {
+export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, show: Show) {
   const slider = (label: string, key: NumberKey, extra: { format?: (value: number) => string; min?: number; size?: w.WidgetSize } = {}) =>
     w.slider({ label, size: 'wide', ...SETTING_LIMITS[key], ...extra, value: settings.values[key], onInput: value => settings.set(key, value) });
   const toggle = (label: string, key: KeysOf<boolean>) =>
@@ -96,10 +98,32 @@ export function createOptions({ settings, input, scale }: OptionsDeps, show: Sho
     list('accessscr', 'Configurações de acessibilidade', back, [w.grid(
       openControls,
       slider('Desfoque do fundo', 'menuBlur', { format: value => value ? String(value) : 'Desligado' }),
+      slider('Fundo do texto', 'chatBackground', { format: percent }),
       toggle('Balanço da visão', 'viewBobbing'), slider('Efeitos de visão', 'fovEffects', { format: percent }),
       slider('Tremor ao sofrer dano', 'damageTilt', { format: percent }), slider('Giro do panorama', 'panoramaSpeed', { format: percent }),
       toggle('Ocultar frases', 'hideSplash'),
     )], { focus: focusId ? openControls : null });
+  }
+
+  function chat(back: () => void): void {
+    const px = (value: number) => `${value} px`;
+    list('chatscr', 'Configurações do chat', back, [w.grid(
+      toggle('Mostrar chat', 'chatVisible'),
+      slider('Opacidade do texto', 'chatOpacity', { format: percent }), slider('Fundo do texto', 'chatBackground', { format: percent }),
+      slider('Tamanho do texto', 'chatScale', { format: percent }), slider('Espaço entre linhas', 'chatLineSpacing', { format: percent }),
+      slider('Largura', 'chatWidth', { format: px }),
+      slider('Altura com foco', 'chatHeightFocused', { format: px }), slider('Altura sem foco', 'chatHeightUnfocused', { format: px }),
+    )]);
+  }
+
+  function touch(back: () => void): void {
+    list('touchscr', 'Configurações do toque', back, [w.grid(
+      w.cycle({ label: 'Interação', size: 'wide', value: settings.values.touchScheme,
+        options: [{ value: 'toque', label: 'Tocar na cena' }, { value: 'mira', label: 'Mira e botões' }],
+        onChange: value => settings.set('touchScheme', value as Settings['touchScheme']) }),
+      toggle('Correr no joystick', 'joystickSprint'), toggle('Botão de câmera', 'perspectiveButton'),
+      slider('Tamanho dos botões', 'touchSize', { format: percent }), slider('Opacidade', 'touchOpacity', { format: percent }),
+    )]);
   }
 
   // ---- atribuição de teclas --------------------------------------------------
@@ -197,7 +221,8 @@ export function createOptions({ settings, input, scale }: OptionsDeps, show: Sho
     const side = beside();
     const pages = [
       page('openSound', 'Música e sons...', sound), page('openVideo', 'Configurações de vídeo...', video),
-      page('openControls', 'Controles...', controls), page('openAccess', 'Acessibilidade...', accessibility),
+      page('openControls', 'Controles...', controls), page('openChat', 'Configurações do chat...', chat), page('openAccess', 'Acessibilidade...', accessibility),
+      ...(isTouch() ? [page('openTouch', 'Toque...', touch)] : []),
     ];
     const top = w.grid(slider('Campo de visão', 'fov', { format: v => v === 70 ? 'Normal' : v === 110 ? 'Quake Pro' : String(v) }), side);
     const middle = document.createElement('div');

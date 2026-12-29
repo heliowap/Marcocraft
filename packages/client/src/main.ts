@@ -3,9 +3,10 @@
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
-import { B, BIOME, blockDef, capturedKind } from '@blocaria/shared';
+import { B, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@blocaria/shared';
 import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
+import { paintEffects } from './effect-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
 import { ClientWorld, chunkKey } from './world.js';
 import { Renderer } from './renderer.js';
@@ -18,10 +19,14 @@ import { createPanorama, type Panorama } from './panorama.js';
 import { EntityView } from './entities.js';
 import { createSettings } from './settings.js';
 import { createPlayControls } from './play-controls.js';
-import { sendSlotAction, type SlotAction } from './slot-actions.js';
+import type { SlotAction } from './slot-actions.js';
 import { createMeshes } from './meshes.js';
 import { createMounts } from './mounts.js';
 import { createInteraction } from './interaction.js';
+import { createParticles, isPlant } from './particles.js';
+import { skinSeed } from './player-body.js';
+import { createSelfView } from './self-view.js';
+import { createTargetOverlay } from './target-overlay.js';
 import { UI } from './ui/index.js';
 import { createDebug } from './ui/debug.js';
 import { createMap } from './ui/map.js';
@@ -35,6 +40,7 @@ const canvas = document.getElementById('game') as HTMLCanvasElement;
 const atlas = buildAtlas();
 paintGear(atlas.ctx);
 paintCircuit(atlas.ctx);
+paintEffects(atlas.ctx);
 setAtlasCanvas(atlas.canvas);
 
 const world = new ClientWorld();
@@ -51,13 +57,22 @@ const settings = createSettings(localStorage, {
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
 const scale = installGuiScale(settings, () => touch.active);
-const audio = new Audio();
+touch.useSettings(settings);
+const audio = new Audio(settings);
 const entities = new Map<number, EntityView>();
 const net = new NetClient(serverEvents());
 const player = new ClientPlayer(world, net, input);
 const ui = new UI({
-  controls, settings, input, scale, onSlotAction,
+  controls, settings, input, scale, isTouch: () => touch.active, onSlotAction,
   onSliderSound: () => audio.play('click'),
+  windows: {
+    isTouch: () => touch.active, binds: input.binds,
+    skinSeed: () => skinSeed(destination?.[1] ?? ''),
+    sendAction: (seq, action) => net.windowAction(seq, action),
+    sendClose: () => net.invClose(),
+    sendPick: item => net.pickBlock(item),
+    selectSlot,
+  },
   onChatSend: text => net.sendChat(text),
   onSwitchMode() {
     if (canSwitchMode()) net.sendChat('/gamemode ' + (player.gamemode === GM.CRIATIVO ? 'sobrevivencia' : 'criativo'));
@@ -74,9 +89,16 @@ const mounts = createMounts({
   player, entities, renderer, helpRoot: ui.root,
   isTouch: () => touch.active, mountKey: () => nameOfKey(input.binds.mount), sendCommand: command => net.sendChat(command),
 });
+const overlay = createTargetOverlay(renderer.scene, renderer.atlasTex);
+const particles = createParticles({
+  scene: renderer.scene, atlas: renderer.atlasTex, getBlock: (x, y, z) => world.getBlock(x, y, z),
+  brightness: (x, y, z) => world.brightness(x, y, z, renderer.day),
+});
+const self = createSelfView({ player, items: ui, world, renderer, particles, settings: settings.values });
 const interaction = createInteraction({
-  player, items: ui, world, entities, renderer, net, input, controls, audio,
+  player, items: ui, world, entities, overlay, particles, camera: renderer.camera, net, input, controls, audio,
   mountId: () => mounts.id, announce: ui.hud.announce,
+  swing: () => { if (self.swing()) net.swing(); },
 });
 const debug = createDebug(ui.els.debug, world, player);
 const map = createMap(world);
@@ -90,6 +112,8 @@ let panorama: Panorama | null = null;
 let deadOnArrival: string | null = null;
 /** Pontuação antes do último dano: o servidor zera a experiência antes de avisar a morte. */
 let score = 0;
+let slotKnown = false;
+let nextDrop = 0;
 let operator = false;
 let serverAllowsSwitch = false;
 let timeTicks = 0;
@@ -97,35 +121,40 @@ let weather = 0;
 let fps = 60;
 let lastFrame = 0;
 let lastSpace = 0;
-let stepTimer = 0;
-let rainTimer = 0;
+let lastHeld: number | undefined;
+let stepDistance = 0;
+let lastFeet: { x: number; z: number; ground: boolean; wet: boolean; vy: number } | undefined;
 
 const canSwitchMode = () => operator || serverAllowsSwitch;
 const refreshMode = () => ui.screens.setMode({ gamemode: player.gamemode, canSwitch: canSwitchMode() });
 
 function selectSlot(index: number): void {
   player.hotbarSlot = index;
-  ui.setItems({ hotbarSlot: index });
+  ui.selectSlot(index);
 }
 
 function onSlotAction(action: SlotAction): void {
-  if (action.type !== 'select') sendSlotAction(net, action);
-  else if (controls.active) selectSlot(action.slot);
+  if (!controls.active) return;
+  if (action.type === 'select') selectSlot(action.slot);
+  else ui.containers.dropHotbar(action.slot);
 }
 
 renderer.cloudMesh.visible = settings.values.clouds;
 renderer.smoothLighting.value = Number(settings.values.ao);
 renderer.setBrightness(settings.values.brightness);
-settings.subscribe((key, { viewDist, clouds, ao, brightness }) => {
+particles.enabled = settings.values.particles;
+settings.subscribe((key, { viewDist, clouds, ao, brightness, particles: showParticles }) => {
   if (key === 'viewDist') {
     renderer.setFogDist(viewDist);
     net.setSettings(viewDist);
   } else if (key === 'clouds') renderer.cloudMesh.visible = clouds;
   else if (key === 'ao') renderer.smoothLighting.value = Number(ao);
   else if (key === 'brightness') renderer.setBrightness(brightness);
+  else if (key === 'particles') particles.enabled = showParticles;
 });
 
 // ---- eventos do servidor ---------------------------------------------------
+
 
 function serverEvents(): NetEvents {
   return {
@@ -141,13 +170,13 @@ function serverEvents(): NetEvents {
       player.health = init.health; player.hunger = init.hunger;
       player.saturation = init.saturation; player.xp = init.xp; player.level = init.level;
       timeTicks = init.time;
+      self.enter(destination?.[1] ?? '');
       refreshMode();
+      slotKnown = false;
+      ui.containers.setCreative(init.gamemode === GM.CRIATIVO);
       if (init.health <= 0) deadOnArrival = '';
       stage = 'terreno';
       loadTerrain();
-      audio.resume();
-      audio.startMusic();
-      audio.startAmbient(() => player.eyeY < 40 && world.skyAt(Math.floor(player.body.x), Math.floor(player.eyeY), Math.floor(player.body.z)) < 5);
       renderer.setFogDist(settings.values.viewDist);
       net.setSettings(settings.values.viewDist);
       ui.chat.add(`<yellow>${init.motd}</yellow>`);
@@ -161,27 +190,29 @@ function serverEvents(): NetEvents {
       for (const [x, y, z, id] of updates) {
         const old = world.getBlock(x, y, z);
         world.setBlock(x, y, z, id);
+        overlay.crack(x, y, z, id, -1);
         if (id === B.AIR && old !== B.AIR) {
-          renderer.spawnParticles(x + 0.5, y + 0.5, z + 0.5, 'block', 12, blockDef(old).tiles[0]);
-          audio.play('break_' + blockDef(old).soundType, x, y, z, 0.8);
+          // Os demais blocos soltam pedaços com o aviso de quebra do servidor.
+          if (isPlant(old)) particles.breakBlock(x, y, z, old);
+        } else if ((old === B.SWITCH && id === B.SWITCH_ON) || (old === B.SWITCH_ON && id === B.SWITCH)) {
+          audio.play('lever', x + .5, y + .5, z + .5);
+        } else if ((old === B.LAMP && id === B.LAMP_ON) || (old === B.LAMP_ON && id === B.LAMP)) {
+          audio.play('lamp', x + .5, y + .5, z + .5);
         }
       }
     },
     onEntitySpawn(e) {
       if (e.id === player.id || entities.has(e.id)) return;
-      const view = new EntityView(e, e.name ? [...e.name].reduce((a, c) => a + c.charCodeAt(0) * 31, 7) : 0);
+      const view = new EntityView(e, skinSeed(e.name), renderer.atlasTex);
       entities.set(e.id, view);
       renderer.entityGroup.add(view.group);
     },
     onEntityDelta(deltas) {
       for (const d of deltas) {
-        const view = d.id === player.id ? undefined : entities.get(d.id);
-        if (!view) continue;
-        view.pushSnap(d.x, d.y, d.z, d.yaw);
-        view.lastHeadYaw = d.headYaw;
-        view.lastPitch = d.pitch;
+        if (d.id !== player.id) entities.get(d.id)?.pushSnap(d);
       }
     },
+    onHeldItem(id, itemId) { entities.get(id)?.hold(itemId); },
     onEntityRemove(id) {
       const view = entities.get(id);
       if (!view) return;
@@ -196,6 +227,7 @@ function serverEvents(): NetEvents {
       if (s.flying !== undefined) player.body.flying = s.flying;
       else if (modeChanged) player.body.flying = s.gamemode === GM.CRIATIVO;
       player.body.noClip = s.gamemode === GM.ESPECTADOR;
+      for (let n = Math.ceil(player.oxygen / 2); n > Math.ceil(s.oxygen / 2); n--) audio.play(`bubble_${10 - n}`);
       player.oxygen = s.oxygen; player.gamemode = s.gamemode;
       const wasMounted = mounts.id !== 0;
       mounts.confirm(s.mountId);
@@ -212,33 +244,37 @@ function serverEvents(): NetEvents {
       }
       if (hurt) ui.hud.flashDamage();
     },
-    onInventory(inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot) {
+    onInventory(inv, armor, offhand, cursor, craftGrid, _craftResult, hotbarSlot) {
       const caught = capturedKind(inv[27 + hotbarSlot]?.id);
-      if (guide && caught !== undefined && !guide.has(caught)) guide.record(caught);
-      player.hotbarSlot = hotbarSlot;
-      ui.setItems({ inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot });
+      if (guide && caught !== undefined && !guide.has(caught)) { guide.record(caught); audio.play('discovery'); }
+      // Depois da entrada, o slot ativo é escolha do cliente; o servidor só o muda por onHeldSlot.
+      if (!slotKnown) { slotKnown = true; selectSlot(hotbarSlot); }
+      ui.containers.confirmItems({ inv, armor, offhand, cursor, craftGrid });
     },
+    onHeldSlot: selectSlot,
     onContainerOpen(kind, _x, _y, _z, slots) {
       ui.containers.openContainer(kind, slots);
-      audio.play(kind === 0 ? 'chest_open' : 'furnace');
     },
-    onContainerUpdate(slots) { ui.containers.setSlots(slots); },
-    onChat(text) { ui.chat.add(text); audio.play('pop'); },
+    onContainerUpdate(slots) { ui.containers.confirmSlots(slots); },
+    onContainerClose() { ui.containers.closedByServer(); },
+    onWindowAck(seq) { ui.containers.confirmAction(seq); },
+    onChat(text, from) {
+      if (from) ui.chat.say(from.name, from.text);
+      else ui.chat.add(text);
+      audio.play('pop');
+    },
     onWorldState(time, nextWeather, _x, _y, _z, sleeping) {
       timeTicks = time;
       weather = nextWeather;
       if (sleeping) ui.chat.add('<gray>Dormindo…</gray>');
     },
     onSound(name, x, y, z, vol) { audio.play(name, x, y, z, vol); },
-    onParticles(kind, x, y, z, count, arg) {
-      if (settings.values.particles) renderer.spawnParticles(x, y, z, kind, count, arg);
-    },
+    onParticles(kind, x, y, z, count, arg) { particles.emit(kind, x, y, z, count, arg); },
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
-    onDamage(amount, cause) {
+    onDamage(_amount, _cause, direction) {
       score = deathScore(player.level, player.xp);
+      self.tilt(direction);
       ui.hud.flashDamage();
-      audio.play('hurt');
-      ui.chat.add(`<red>−${Number(amount.toFixed(1))} PV · ${cause}</red>`);
     },
     onDeath(cause) {
       if (stage === 'terreno') deadOnArrival = cause;
@@ -246,6 +282,7 @@ function serverEvents(): NetEvents {
       audio.play('death');
     },
     onRespawn(x, y, z) {
+      lastFeet = undefined;
       player.pending.length = 0;
       player.body.onGround = player.body.inWater = player.body.onLadder = false;
       Object.assign(player.body, { x, y, z, vx: 0, vy: 0, vz: 0 });
@@ -261,17 +298,24 @@ function serverEvents(): NetEvents {
     onPlayerList(list) {
       const me = list.find(p => p.id === player.id);
       if (me) { net.ping = me.ping; operator = me.op; refreshMode(); }
+      ui.playerNames = list.map(p => p.name);
       ui.hud.setPlayers(list.map(p => ({ name: p.name, operator: p.op, mode: MODE_NAMES[p.gamemode], ping: p.ping })));
     },
     onKick(reason) { disconnect(reason, false); },
     onEffect(effect, entityId) {
+      const own = entityId === player.id;
       const view = entities.get(entityId);
-      if (!view) return;
-      if (effect === 0 || effect === 1) view.hurtFlash = 1;
-      if (effect === 2) renderer.spawnParticles(view.group.position.x, view.group.position.y + 1, view.group.position.z, 'heart', 5);
+      if (!view && !own) return;
+      const { x, y, z, width, height } = view ? view.volume : player.body;
+      const target = { x, y, z, width, height };
+      if (effect === 0 || effect === 1) view ? view.hurt() : self.flash();
+      else if (effect === 2) particles.emit('heart', x, y + 1, z, 5, 0);
+      else if (effect === HIT_EFFECT.crit) particles.critical(target);
+      else if (effect === HIT_EFFECT.sweep) particles.sweep(target, renderer.camera.position);
     },
     onFurnace(burn, cook, burnTotal) { ui.containers.setFurnace({ burn, cook, burnTotal }); },
     onXp(xp, level) {
+      if (xp > player.xp || level > player.level) audio.play('xp');
       if (level > player.level) audio.play('levelup');
       player.xp = xp; player.level = level;
     },
@@ -291,7 +335,7 @@ function die(cause: string): void {
   controls.hold('morte');
   mounts.confirm(0);
   closeOverlays();
-  ui.screens.showDeath(deathMessage(destination[1], cause), score);
+  ui.screens.showDeath(deathMessage(destination?.[1] ?? '', cause), score);
 }
 
 /** Raio, em chunks, do terreno exigido para entrar. O servidor manda logo os 12 chunks mais próximos. */
@@ -323,7 +367,7 @@ function loadTerrain(): void {
 }
 
 const retryKey = 'blocaria.retry';
-let destination: [address: string, name: string];
+let destination: [address: string, name: string] | undefined;
 
 function disconnect(message: string, retry: boolean): void {
   const joined = stage !== 'menu';
@@ -334,7 +378,7 @@ function disconnect(message: string, retry: boolean): void {
   mounts.update(0, 0, false);
   closeOverlays();
   map.close();
-  void audio.ctx.suspend();
+  audio.surroundings();
   ui.screens.showError(joined ? 'Conexão perdida' : 'Falha ao entrar', message, retry ? () => {
     // Recomece com mundo, malhas e entrada limpos. A tentativa só vale uma vez.
     sessionStorage.setItem(retryKey, JSON.stringify(destination));
@@ -345,7 +389,7 @@ function disconnect(message: string, retry: boolean): void {
 // ---- laço principal --------------------------------------------------------
 
 function screenshot(): void {
-  renderer.render();
+  renderer.render(self.hand);
   const link = document.createElement('a');
   link.download = `marcocraft-${Date.now()}.png`;
   link.href = canvas.toDataURL();
@@ -362,18 +406,27 @@ function handleKeys(): void {
   if (input.codeHit('Escape') && !controls.back()) ui.screens.showPause();
   if (input.hit('inventory')) {
     if (ui.containers.isOpen) ui.containers.close();
-    else if (controls.active) ui.containers.openInventory(player.gamemode === GM.CRIATIVO);
+    else if (controls.active) ui.containers.openInventory();
   }
   if (!controls.active) { lastSpace = 0; return; }
 
-  if (input.hit('chat') || input.hit('command')) ui.chat.open(input.hit('command') ? '/' : '');
-  if (input.hit('drop')) net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
+  // Com a tecla padrão, valem também o «/» do teclado ABNT2 (IntlRo) e o do teclado numérico.
+  const slash = input.hit('command') ||
+    (input.binds.command === 'Slash' && (input.codeHit('IntlRo') || input.codeHit('NumpadDivide')));
+  if (input.hit('chat') || slash) ui.chat.open(slash ? '/' : '');
+  if (input.hit('swapHands')) net.swapHands();
+  // Segurar a tecla solta um a um, um por tick depois da pausa inicial (ritmo sem fonte).
+  const now = performance.now();
+  if (input.hit('drop') || (input.down('drop') && now >= nextDrop)) {
+    net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
+    nextDrop = now + (input.hit('drop') ? 500 : 50);
+  }
   if (input.hit('mount') && !map.isOpen) mounts.toggle();
+  if (input.codeHit('ToggleFlight') && !mounts.id) net.flightToggle();
 
   // Dois toques em Pular alternam o voo.
   if (mounts.id) lastSpace = 0;
   else if (input.hit('jump') && player.gamemode !== GM.SOBREVIVENCIA) {
-    const now = performance.now();
     if (now - lastSpace < 280) net.flightToggle();
     lastSpace = now;
   }
@@ -382,28 +435,22 @@ function handleKeys(): void {
   HOTBAR_BINDS.forEach((action, i) => { if (input.hit(action)) selectSlot(i); });
 }
 
-function moveCamera(): [x: number, y: number, z: number] {
-  const [x, y, z, yaw, pitch] = player.cameraPos();
-  if (!mounts.id) renderer.camera.position.set(x, y, z);
-  renderer.camera.rotation.y = yaw + (player.camMode === 2 ? Math.PI : 0);
-  renderer.camera.rotation.x = pitch;
-  const fov = settings.values.fov + player.fovKick * settings.values.fovEffects;
-  if (renderer.camera.fov !== fov) {
-    renderer.camera.fov = fov;
-    renderer.camera.updateProjectionMatrix();
+function footsteps(submerged: boolean): void {
+  const { x, y, z, vy, onGround, inWater } = player.body;
+  const previous = lastFeet;
+  lastFeet = { x, z, ground: onGround, wet: submerged, vy };
+  if (!previous || mounts.id || player.dead || player.body.flying) { stepDistance = 0; return; }
+  if (submerged && !previous.wet) audio.play('splash');
+  const distance = Math.hypot(x - previous.x, z - previous.z);
+  if (distance > 3) { stepDistance = 0; return; }
+  const under = blockDef(world.getBlock(Math.floor(x), Math.floor(y - .1), Math.floor(z)));
+  if (onGround && !previous.ground && previous.vy < -2 && !inWater) audio.play('fall_' + under.soundType);
+  if ((!onGround && !inWater) || input.down('sneak')) { stepDistance = 0; return; }
+  stepDistance += distance;
+  if (stepDistance >= 1.65) {
+    stepDistance %= 1.65;
+    audio.play(inWater ? 'swim' : 'step_' + under.soundType);
   }
-  return [x, y, z];
-}
-
-function footsteps(dt: number): void {
-  const { x, y, z, vx, vz, onGround } = player.body;
-  if (onGround && Math.hypot(vx, vz) > 2 && stepTimer <= 0) {
-    const under = blockDef(world.getBlock(Math.floor(x), Math.floor(y - 0.1), Math.floor(z)));
-    audio.play('step_' + under.soundType);
-    stepTimer = 0.35;
-    if (settings.values.particles && Math.random() < 0.5) renderer.spawnParticles(x, y + 0.1, z, 'block', 1, under.tiles[0]);
-  }
-  stepTimer -= dt;
 }
 
 function frame(t: number): void {
@@ -440,16 +487,29 @@ function frame(t: number): void {
   interaction.update(dt);
   meshes.update();
 
-  for (const view of entities.values()) view.update(world, renderer.day);
+  for (const view of entities.values()) view.update(dt, world, renderer.day, particles);
   const showPlayers = input.down('playerList');
-  const [cameraX, cameraY, cameraZ] = moveCamera();
+  self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
-  touch.update(!!mounts.id, player.body.flying);
+  const inHand = ui.inv[27 + player.hotbarSlot];
+  touch.update({
+    mounted: !!mounts.id, flying: player.body.flying, swimming: player.body.inWater, mountNear: mounts.near,
+    held: inHand?.id ?? 0, target: interaction.sighted, dig: player.digProgress,
+    ranged: !!inHand && !!itemDef(inHand.id)?.ranged,
+  });
 
   const submerged = player.submerged();
+  const held = inHand?.id ?? 0;
+  // A Carga zera quando o item da mão muda sem trocar de slot; o primeiro começa carregado.
+  if (held !== lastHeld) {
+    if (lastHeld !== undefined) player.resetCharge();
+    lastHeld = held;
+  }
   ui.hud.update({
-    yaw: player.yaw, health: player.health, hunger: player.hunger, xp: player.xp, level: player.level,
-    oxygen: player.oxygen, submerged, firstPerson: player.camMode === 0, showPlayers,
+    charge: player.charge(held),
+    yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,
+    saturation: player.saturation, xp: player.xp, level: player.level, oxygen: player.oxygen, submerged,
+    firstPerson: player.camMode === 0, targeting: interaction.sighted !== null, showPlayers,
   });
 
   // O servidor só manda chuva ou seco; em biomas frios a chuva vira neve.
@@ -463,15 +523,14 @@ function frame(t: number): void {
 
   renderer.updateSky(timeTicks, renderer.camera.position, visibleWeather);
   timeTicks += dt * 20; // avanço local entre os envios do servidor
-  renderer.updateParticles(dt, cameraX, cameraZ, visibleWeather);
-  audio.setListener(cameraX, cameraY, cameraZ, player.yaw);
-  if (weather === 1 && !submerged) {
-    rainTimer += dt;
-    if (rainTimer > 0.45) { rainTimer = 0; audio.play('rain', undefined, undefined, undefined, 0.35); }
-  } else rainTimer = 0;
-  footsteps(dt);
+  particles.update(dt, renderer.camera, visibleWeather);
+  overlay.update(renderer.camera.position);
+  const camera = renderer.camera;
+  audio.setListener(camera.position.x, camera.position.y, camera.position.z, camera.rotation.y, camera.rotation.x);
+  audio.surroundings(world, entities.values(), renderer.day < .4, visibleWeather === 1 && !submerged);
+  footsteps(submerged === 'water');
 
-  renderer.render();
+  renderer.render(self.hand);
   input.endFrame();
   const frameMs = performance.now() - frameT0;
   perf.frames++;
@@ -519,7 +578,7 @@ input.onUnlock = () => { if (!touch.active && controls.active) ui.screens.showPa
 
 // Sonda dos testes e das medições; não afeta a partida.
 Object.assign(window, { __blocaria: {
-  world, renderer, entities, settings: settings.values, perf, input, net, player, ui,
+  world, renderer, entities, particles, settings: settings.values, perf, input, net, player, ui,
   get meshIdle() { return meshes.idle; },
   get mountId() { return mounts.id; },
   get playing() { return stage === 'partida'; }, get fps() { return fps; },

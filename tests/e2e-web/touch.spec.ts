@@ -135,7 +135,7 @@ test('joystick, câmera e salto funcionam em três toques sem capturar o ponteir
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: test.info().outputPath('portrait.png') });
-  for (const el of await page.locator('#touch-controls button, #touch-stick, #hotbar .slot').all()) {
+  for (const el of await page.locator('#touch-controls button, #touch-stick, #hotbar .slot').filter({ visible: true }).all()) {
     await expect(el).toBeInViewport({ ratio: 1 });
   }
   await page.locator('[data-code="KeyT"]').tap();

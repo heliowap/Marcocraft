@@ -26,7 +26,7 @@ export interface CatalogBlock extends BlockDef {
 
 type Material = readonly [key: string, name: string, base: string, accent: string];
 type Finish = readonly [key: string, label: string, pattern: CatalogPattern];
-type Props = Partial<Pick<BlockDef, 'solid' | 'opaque' | 'render' | 'hardness' | 'tool' | 'minTier' | 'light' |
+type Props = Partial<Pick<BlockDef, 'solid' | 'opaque' | 'render' | 'hardness' | 'tool' | 'minTier' | 'toolSpeeds' | 'light' |
   'soundType' | 'transparent' | 'collide' | 'climbable' | 'replaceable' | 'slowFactor' | 'flammable' | 'interact'>>;
 
 const rocks: readonly Material[] = [
@@ -137,21 +137,25 @@ export function createBlockCatalog(base: typeof B): readonly CatalogBlock[] {
       ...props,
     });
   };
-  const stoneProps: Props = { tool: 'pickaxe', hardness: 2, minTier: 1 };
+  // Os Acabamentos não existem no Java. Cada um copia dureza e ferramenta do bloco citado (minecraft.wiki/w/Breaking).
+  const stoneProps: Props = { tool: 'pickaxe', hardness: 1.5, minTier: 1 };                    // Andesite, Stone Bricks
   const woodProps: Props = { tool: 'axe', hardness: 2, minTier: 0, soundType: 'wood', flammable: true };
-  const transparent: Props = { render: 'translucent', opaque: false, transparent: true, tool: 'none', minTier: 0, hardness: 0.4, soundType: 'glass' };
-  const cross: Props = { render: 'cross', solid: false, opaque: false, transparent: true, collide: false, tool: 'none', minTier: 0, hardness: 0.1, soundType: 'plant' };
+  const transparent: Props = { render: 'translucent', opaque: false, transparent: true, tool: 'none', minTier: 0, hardness: 0.3, soundType: 'glass' }; // Stained Glass
+  const cross: Props = { render: 'cross', solid: false, opaque: false, transparent: true, collide: false, tool: 'none', minTier: 0, hardness: 0, soundType: 'plant' }; // Flower, Mushroom
 
   rocks.forEach((m, i) => rockFinishes.forEach((f, j) =>
-    add(90 + i * 8 + j, m, f, 'stone', i >= 11 && i <= 13 ? base.SAND : base.COBBLE, stoneProps)));
+    add(90 + i * 8 + j, m, f, 'stone', i >= 11 && i <= 13 ? base.SAND : base.COBBLE,
+      // Sandstone 0,8; seixos como Cobblestone 2.
+      { ...stoneProps, hardness: i >= 11 && i <= 13 ? 0.8 : f[0] === 'seixos' ? 2 : 1.5 })));
   const woodSources = [base.PLANKS_TRAU, base.PLANKS_PINHO, base.PLANKS_SALIX];
   const logSources = [base.LOG_TRAU, base.LOG_PINHO, base.LOG_SALIX];
   woods.forEach((m, i) => woodFinishes.forEach((f, j) =>
     add(240 + i * 8 + j, m, f, 'wood', (j < 2 ? logSources : woodSources)[i % 3], woodProps)));
   colors.forEach((m, i) => colorFinishes.forEach(([f, group], j) => {
     const props: Props = group === 'glass' ? transparent
-      : group === 'textile' ? { tool: 'shears', minTier: 0, hardness: 0.7, soundType: 'cloth', flammable: true }
-      : { ...stoneProps, soundType: 'stone' };
+      : group === 'textile' ? { tool: 'shears', toolSpeeds: { shears: 5 }, minTier: 0, hardness: 0.8, soundType: 'cloth', flammable: true } // Wool
+      // Terracotta 1,25; Bricks 2; demais como Glazed Terracotta 1,4.
+      : { ...stoneProps, hardness: f[0] === 'argila' ? 1.25 : f[0] === 'tijolo' ? 2 : 1.4 };
     const source = group === 'glass' ? base.GLASS : group === 'textile' ? base.FIBRA_BLOCK : base.CLAY;
     add(340 + i * 11 + j, m, f, group, source, props);
   }));
@@ -160,22 +164,27 @@ export function createBlockCatalog(base: typeof B): readonly CatalogBlock[] {
     base.BLOCK_CRISTALITA, base.BLOCK_CRISTALITA, base.BLOCK_IRON, base.BLOCK_CRISTALITA];
   minerals.forEach((m, i) => mineralFinishes.forEach((f, j) =>
     add(530 + i * 5 + j, m, f, 'mineral', mineralSources[i],
-      { tool: 'pickaxe', hardness: j === 0 ? 3 : 2.6, minTier: 1, soundType: j === 2 || j === 3 ? 'metal' : 'stone' })));
+      // Coal Ore 3; Block of Amethyst e Polished Andesite 1,5; Cut Copper 3 com picareta de pedra.
+      { tool: 'pickaxe', hardness: f[0] === 'cristal' || f[0] === 'polida' ? 1.5 : 3,
+        minTier: j === 2 || j === 3 ? 2 : 1, soundType: j === 2 || j === 3 ? 'metal' : 'stone' })));
   const plantSources = [base.FLOR_VIOLETA, base.FLOR_SOL, base.FLOR_LUA];
   flora.forEach((m, i) => plantFinishes.forEach((f, j) => {
     const props: Props = j === 0
-      ? { ...cross, render: 'cutout', tool: 'shears', hardness: 0.2, flammable: true }
+      ? { ...cross, render: 'cutout', tool: 'hoe', toolSpeeds: { shears: 15, sword: 1.5 }, hardness: 0.2, flammable: true } // Leaves
       : cross;
     add(600 + i * 4 + j, m, f, 'nature', plantSources[i % 3], props);
   }));
   colors.slice(0, 12).forEach((m, i) => lightFinishes.forEach((f, j) =>
     add(675 + i * 4 + j, m, f, 'light', base.PEDRALUZ,
-      j === 1 || j === 3 ? { ...cross, light: j === 1 ? 13 : 10, hardness: 0.5, soundType: 'glass' }
-        : { ...stoneProps, light: j === 2 ? 15 : 12, hardness: 0.7, soundType: 'glass' })));
+      // Lantern 3,5 com picareta; End Rod 0; célula e farol como Sea Lantern 0,3.
+      j === 1 ? { ...cross, tool: 'pickaxe', minTier: 1, light: 13, hardness: 3.5, soundType: 'glass' }
+        : j === 3 ? { ...cross, light: 10, soundType: 'glass' }
+          : { tool: 'none', minTier: 0, light: j === 2 ? 15 : 12, hardness: 0.3, soundType: 'glass' })));
   woods.forEach((m, i) => utilityFinishes.forEach((f, j) => {
     const props: Props[] = [
-      { ...woodProps, interact: 'workbench' }, { ...cross, tool: 'axe', climbable: true, soundType: 'wood', hardness: 0.4 },
-      { ...woodProps, slowFactor: 0.78 }, { ...woodProps, opaque: false, transparent: true, render: 'cutout' },
+      // Crafting Table 2,5; Ladder 0,4; Planks 2; Wooden Trapdoor 3.
+      { ...woodProps, hardness: 2.5, interact: 'workbench' }, { ...cross, tool: 'axe', climbable: true, soundType: 'wood', hardness: 0.4 },
+      { ...woodProps, slowFactor: 0.78 }, { ...woodProps, hardness: 3, opaque: false, transparent: true, render: 'cutout' },
     ];
     add(735 + i * 4 + j, m, f, 'utility', woodSources[i % 3], props[j]);
   }));

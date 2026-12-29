@@ -12,22 +12,31 @@ export interface Settings {
   clouds: boolean;
   particles: boolean;
   invertY: boolean;
+  /** Quanto a corrida e o voo alteram o campo de visão, de 0 a 1. */
+  fovEffects: number;
+  /** Balanço da câmera ao andar. */
+  viewBobbing: boolean;
+  /** Inclinação da câmera ao levar dano, de 0 a 1. */
+  damageTilt: number;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
-  /** Luz mínima do mundo: 0 = escuro, 0,5 = padrão, 1 = claro. */
+  /** Brilho do terreno: 0 = escuro, 0,5 = padrão, 1 = claro. */
   brightness: number;
-  /** Balanço da câmera e da mão ao andar. */
-  viewBobbing: boolean;
-  /** Quanto correr, voar e outros efeitos mudam o campo de visão: 0 desliga, 1 é o efeito inteiro. */
-  fovEffects: number;
-  /** Inclinação da câmera ao sofrer dano: 0 desliga, 1 é o efeito inteiro. */
-  damageTilt: number;
   /** Desfoque do mundo atrás dos menus: 0 a 10. */
   menuBlur: number;
   /** Giro do panorama no menu inicial: 0 para, 1 é a velocidade normal. */
   panoramaSpeed: number;
   /** Esconde a frase amarela do menu inicial. */
   hideSplash: boolean;
+  /** Toque: `toque` age no ponto tocado; `mira` usa a mira central e os botões Atacar e Usar. */
+  touchScheme: 'toque' | 'mira';
+  /** Toque: empurrar o joystick até o fim para a frente corre. Desligado, aparece o botão de correr. */
+  joystickSprint: boolean;
+  /** Toque: botão que alterna as três câmeras. */
+  perspectiveButton: boolean;
+  /** Tamanho e opacidade dos controles de toque, como multiplicadores. */
+  touchSize: number;
+  touchOpacity: number;
   volumeMaster: number;
   volumeMusic: number;
   volumeBlocks: number;
@@ -35,13 +44,30 @@ export interface Settings {
   volumePlayer: number;
   volumeAmbient: number;
   volumeUi: number;
+  /** Chat mostrado; desligado, só aparece enquanto o campo está aberto. */
+  chatVisible: boolean;
+  /** Opacidade do texto e do fundo das linhas, de 0 a 1. */
+  chatOpacity: number;
+  chatBackground: number;
+  /** Tamanho do chat em relação ao HUD. */
+  chatScale: number;
+  /** Largura e alturas máximas, em px de GUI; `Focused` vale com o campo aberto. */
+  chatWidth: number;
+  chatHeightFocused: number;
+  chatHeightUnfocused: number;
+  /** Espaço extra entre linhas, em frações da linha. */
+  chatLineSpacing: number;
 }
 
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
   invertY: false, guiScale: 0,
-  brightness: 0.5, viewBobbing: true, fovEffects: 1, damageTilt: 1, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
+  fovEffects: 1, viewBobbing: true, damageTilt: 1,
+  brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
+  touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
   volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
+  chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
+  chatWidth: 320, chatHeightFocused: 180, chatHeightUnfocused: 90, chatLineSpacing: 0,
 };
 
 /** Limites aceitos para as preferências numéricas. Use-os também nos controles deslizantes. */
@@ -56,13 +82,26 @@ export const SETTING_LIMITS = {
   viewDist: { min: 2, max: 12, step: 1 },
   fov: { min: 30, max: 110, step: 1 },
   sens: { min: 0.1, max: 2, step: 0.01 },
-  guiScale: { min: 0, max: 16, step: 1 },
   brightness: { min: 0, max: 1, step: 0.01 },
-  fovEffects: { min: 0, max: 1, step: 0.01 },
-  damageTilt: { min: 0, max: 1, step: 0.01 },
   menuBlur: { min: 0, max: 10, step: 1 },
   panoramaSpeed: { min: 0, max: 1, step: 0.01 },
+  guiScale: { min: 0, max: 16, step: 1 },
+  // Padrões do Java (minecraft.wiki/w/Options#Chat_Settings); os limites não têm fonte.
+  chatOpacity: { min: 0.1, max: 1, step: 0.01 },
+  chatBackground: { min: 0, max: 1, step: 0.01 },
+  chatScale: { min: 0.25, max: 1, step: 0.01 },
+  chatWidth: { min: 40, max: 320, step: 1 },
+  chatHeightFocused: { min: 20, max: 180, step: 1 },
+  chatHeightUnfocused: { min: 20, max: 180, step: 1 },
+  chatLineSpacing: { min: 0, max: 1, step: 0.01 },
+  fovEffects: { min: 0, max: 1, step: 0.01 },
+  damageTilt: { min: 0, max: 1, step: 0.01 },
+  touchSize: { min: 0.7, max: 1.3, step: 0.05 },
+  touchOpacity: { min: 0.2, max: 1, step: 0.05 },
 } as const;
+
+/** Valores aceitos para as preferências de escolha. */
+const CHOICES = { touchScheme: ['toque', 'mira'] } as const;
 
 const STORAGE_KEY = 'blocaria.settings';
 
@@ -80,6 +119,8 @@ export interface SettingsStore {
 
 /** O valor aceito para a chave, ou undefined quando o tipo não serve. */
 function accept(key: Key, value: unknown): Settings[Key] | undefined {
+  const options = CHOICES[key as keyof typeof CHOICES];
+  if (options) return (options as readonly unknown[]).includes(value) ? value as Settings[Key] : undefined;
   if (typeof DEFAULTS[key] === 'boolean') return typeof value === 'boolean' ? value : undefined;
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
   const { min, max } = SETTING_LIMITS[key as keyof typeof SETTING_LIMITS];

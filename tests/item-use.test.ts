@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, Reader, RECIPES, Writer, countItem, isCollidable, isEmpty, mkStack } from '@blocaria/shared';
+import { B, C2S, ITEM, Reader, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
 import { EntityManager, makeItemDrop } from '../packages/server/src/entities';
-import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
+import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
 
 function fixture() {
@@ -26,7 +26,11 @@ function fixture() {
     for (let i = 0; i < n; i++) { server.tick++; handler.tickPlayer(p); }
   };
   const send = (op: number, body: Writer) => handler.onPacket(p, op, new Reader(body.out()));
-  const click = (region: number, slot: number, button = 0) => send(C2S.INV_CLICK, new Writer().u8(region).u8(slot).u8(button));
+  const click = (region: number, index: number, button = 0) => {
+    const w = new Writer();
+    msgWindowAction(w, 0, { mode: 'pickup', region, index, button });
+    send(C2S.WINDOW_ACTION, w);
+  };
   const at = (op: number, x: number, y: number, z: number, face: number) =>
     send(op, new Writer().i32(x).i16(y).i32(z).u8(face));
   const use = (x: number, y: number, z: number, face: number) => at(C2S.USE_ITEM, x, y, z, face);
@@ -36,12 +40,12 @@ function fixture() {
 
 it('S-38: mede o Alcance de mineração dos olhos até a face mais próxima', () => {
   const { p, send, set } = fixture();
-  p.x = p.body.x = .8;
   const dig = (x: number) => send(C2S.DIG_START, new Writer().i32(x).i16(65).i32(0));
-  set(6, 65, 0, B.STONE);
   set(5, 65, 0, B.STONE);
-  dig(6);
+  p.x = p.body.x = .45; // face a 4,55
+  dig(5);
   expect(p.digPos).toBeUndefined();
+  p.x = p.body.x = .5; // face a 4,5
   dig(5);
   expect(p.digPos).toEqual([5, 65, 0, B.STONE]);
 });
@@ -50,12 +54,11 @@ it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interr
   const { p, send, click, use, advance } = fixture();
   const bread = RECIPES.find(recipe => recipe.name === 'Pão')!;
   p.inventory[0] = mkStack(ITEM.TRIGO, 3);
-  send(C2S.CRAFT_RECIPE, new Writer().u16(bread.id));
-  click(5, 0);
+  click(REGION.RECIPE, bread.id);
+  click(REGION.RESULT, 0); // o pão fica no Cursor
   expect(countItem(p.inventory, ITEM.TRIGO)).toBe(0);
-  click(0, 0);
-  click(1, 5);
-  expect(p.hotbarSlot).toBe(5);
+  click(REGION.HOTBAR, 5);
+  p.hotbarSlot = 5; // o slot ativo é do cliente e chega em INPUT
   use(0, 64, 0, 255);
   expect(p.inventory[32].id).toBe(bread.result);
   p.hunger = 12;
@@ -161,4 +164,56 @@ it('acende e apaga uma lâmpada pelo interruptor depois de montar o circuito na 
   expect(get(3, 64, 0)).toBe(B.LAMP_ON);
   server.useBlock(p, 1, 64, 0);
   expect(get(3, 64, 0)).toBe(B.LAMP);
+});
+
+it('S-38: usar bloco obedece ao mesmo Alcance, 4,5 em Sobrevivência e 5 no Criativo', () => {
+  const { server, p, set, get } = fixture();
+  set(5, 65, 0, B.SWITCH);
+  p.x = p.body.x = .2; // face a 4,8
+  server.useBlock(p, 5, 65, 0);
+  expect(get(5, 65, 0)).toBe(B.SWITCH);
+  p.gamemode = 1;
+  server.useBlock(p, 5, 65, 0);
+  expect(get(5, 65, 0)).toBe(B.SWITCH_ON);
+});
+
+it('S-73/S-74: comer desacelera; no Criativo come de barriga cheia e não gasta', () => {
+  const { p, use, advance } = fixture();
+  p.inventory[27] = mkStack(1402, 2);
+  p.hunger = 10;
+  p.keys = KEY.FWD | KEY.SPRINT;
+  advance(20);
+  expect(p.sprinting).toBe(true);
+  use(0, 64, 0, 255);
+  advance(20);
+  expect(p.sprinting).toBe(false);
+  expect(p.moved * 20).toBeLessThan(1);
+  advance(12);
+  expect(p.inventory[27].count).toBe(1);
+
+  p.gamemode = 1;
+  p.hunger = 20;
+  use(0, 64, 0, 255);
+  expect(p.eating).toBeDefined();
+  advance(32);
+  expect(p.eating).toBeUndefined();
+  expect(p.inventory[27].count).toBe(1);
+});
+
+it('I-20: item que não foi jogado pode ser recolhido após 10 ticks e dura 5 minutos', () => {
+  const { server, p } = fixture();
+  server.tick = 50_000;
+  const drop = makeItemDrop(p.x, p.y + 0.5, p.z, mkStack(ITEM.CARVAO));
+  server.ents.add(drop);
+  for (let i = 0; i < 9; i++) server.ents.tick(++server.tick);
+  expect(drop.dead).toBe(false);
+  server.ents.tick(++server.tick);
+  expect(countItem(p.inventory, ITEM.CARVAO)).toBe(1);
+
+  const far = makeItemDrop(p.x + 10, p.y, p.z, mkStack(ITEM.CARVAO));
+  server.ents.add(far);
+  server.ents.tick(server.tick + 5999);
+  expect(server.ents.byId(far.id)).toBe(far);
+  server.ents.tick(server.tick + 6000);
+  expect(server.ents.byId(far.id)).toBeUndefined();
 });

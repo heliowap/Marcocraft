@@ -1,5 +1,8 @@
 /* Telas de menu. Posições em px de GUI, medidas nas imagens citadas em docs/paridade.md (T-02 a T-24). */
 
+/* Acima do slot ativo, do F3 e do campo do chat, que têm `z-index` próprio. */
+#menuroot { position: absolute; inset: 0; z-index: 3; }
+
 /* Antes de entrar e depois de cair não há partida: só o menu aparece. */
 body:not(.in-game) #ui > :not(#menuroot) { visibility: hidden; }
 

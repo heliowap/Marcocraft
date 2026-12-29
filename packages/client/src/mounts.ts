@@ -1,9 +1,9 @@
-// Montaria: procura, câmera, cavaleiro visível e ajuda na tela. O servidor decide quem monta.
+// Montaria: procura, câmera e ajuda na tela. O servidor decide quem monta.
 
 import * as THREE from 'three';
 import { MOB } from '@blocaria/shared';
 import { aurora } from './aurora.js';
-import { makePlayerModel, type EntityView } from './entities.js';
+import type { EntityView } from './entities.js';
 import type { ClientPlayer } from './player.js';
 import type { Renderer } from './renderer.js';
 
@@ -17,6 +17,8 @@ const SEARCH_INTERVAL_MS = 200;
 export interface Mounts {
   /** Id da entidade montada, ou 0. */
   readonly id: number;
+  /** Há montaria ao alcance de um pedido para montar. */
+  readonly near: boolean;
   /** Montaria confirmada pelo servidor; 0 desmonta. Entra em terceira pessoa e, na saída, restaura a câmera. */
   confirm(id: number): void;
   /** Pede ao servidor para montar na mais próxima, com preferência pela que está à frente, ou desmontar. */
@@ -39,7 +41,6 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
   let nearby = 0;
   let nextSearch = 0;
   let cameraBefore = 0;
-  let rider: ReturnType<typeof makePlayerModel> | undefined;
   const cameraTarget = new THREE.Vector3();
 
   const help = document.createElement('div');
@@ -86,27 +87,18 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
     help.hidden = !text;
   }
 
-  function poseRider(): void {
+  function poseMount(): void {
     const { x, y, z } = player.body;
     const mount = entities.get(id);
     if (mount) {
       mount.group.position.set(x, y - 1.1, z);
       mount.group.rotation.y = player.yaw;
     }
-    if (!rider) {
-      rider = makePlayerModel(player.id);
-      rider.legL.rotation.x = rider.legR.rotation.x = 1.14;
-      rider.legL.rotation.z = -.38;
-      rider.legR.rotation.z = .38;
-      rider.armL.rotation.x = rider.armR.rotation.x = .8;
-      renderer.entityGroup.add(rider.group);
-    }
-    rider.group.position.set(x, y - .61, z);
-    rider.group.rotation.y = player.yaw;
   }
 
   return {
     get id() { return id; },
+    get near() { return findNearest() !== 0; },
     confirm(next) {
       if (next === id) return;
       player.resetCameraSmoothing();
@@ -125,11 +117,10 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
     },
     update(now, dt, showHelp) {
       if (id) {
-        poseRider();
+        poseMount();
         const [x, y, z] = player.cameraPos();
         renderer.camera.position.lerp(cameraTarget.set(x, y, z), 1 - Math.exp(-18 * dt));
       }
-      if (rider) rider.group.visible = !!id && player.camMode !== 0;
       updateHelp(now, showHelp);
     },
   };

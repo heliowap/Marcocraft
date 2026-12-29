@@ -1,6 +1,8 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
+import { B } from '@blocaria/shared';
 import { S2C } from '../../packages/shared/src/protocol.js';
-import { GAME_SERVER, join, openMenu, RELOAD, setTheme } from './helpers.js';
+import { GAME_SERVER, join, meshesSettled, openMenu, RELOAD, setTheme } from './helpers.js';
+import { carried, enterWith, own } from './window-helpers.js';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const gameSocket = (url: URL) => url.host === GAME_SERVER;
@@ -21,6 +23,9 @@ async function expectFits(page: Page): Promise<void> {
       return box.left < -1 || box.right > innerWidth + 1 || (!scrolls && (box.top < -1 || box.bottom > innerHeight + 1));
     }).map(el => el.id || el.textContent));
   expect(cut).toEqual([]);
+  const short = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#menuroot .g-button, #menuroot .g-slider span')]
+    .filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.textContent));
+  expect(short).toEqual([]);
 }
 
 test('menu inicial: medidas, setas, volta do foco e Esc', async ({ page }) => {
@@ -188,8 +193,77 @@ test('opções valem na hora e continuam após recarregar', async ({ page }) => 
   expect(await applied()).toEqual([0, false, 110, 0]);
 });
 
+test('chat obedece às opções na hora e a tela Toque só existe no toque', async ({ page }) => {
+  await join(page, { viewDistance: 3 });
+  await pause(page);
+  await button(page, 'Opções...').click();
+  await expect(button(page, 'Toque...')).toHaveCount(0);
+  await button(page, 'Configurações do chat...').click();
+  await expect(page.locator('#chatscr .g-slider')).toHaveText(['Opacidade do texto: 100%', 'Fundo do texto: 50%', 'Tamanho do texto: 100%',
+    'Espaço entre linhas: Desligado', 'Largura: 320 px', 'Altura com foco: 180 px', 'Altura sem foco: 90 px']);
+  await page.getByRole('slider', { name: 'Largura' }).press('Home');
+  await button(page, 'Mostrar chat: Ligado').click();
+  await expect(page.locator('#ui')).toHaveClass(/chat-off/);
+  await expect(page.locator('#ui')).toHaveCSS('--chat-width', '40');
+});
+
+test.describe('toque', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  test('tela Toque muda os controles, que não dependem das teclas trocadas', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('blocaria.binds', JSON.stringify({ jump: '', sneak: '', inventory: 'KeyI' })));
+    await join(page, { viewDistance: 3, touch: true });
+    const control = (code: string) => page.locator(`#touch-controls [data-code="${code}"]`);
+    await control('Escape').tap();
+    await button(page, 'Opções...').tap();
+    await button(page, 'Toque...').tap();
+    await button(page, 'Interação: Tocar na cena').tap();
+    await button(page, 'Correr no joystick: Ligado').tap();
+    await button(page, 'Botão de câmera: Desligado').tap();
+    for (let i = 0; i < 3; i++) await page.locator('#menuroot').getByRole('button', { name: /^(Concluído|Voltar ao jogo)$/ }).tap();
+    for (const code of ['Mine', 'Use', 'Sprint', 'F5']) await expect(control(code)).toBeVisible();
+    const held = () => page.evaluate(() => { const { input } = (window as any).__blocaria; return [input.down('jump'), input.down('sneak')]; });
+    const cdp = await page.context().newCDPSession(page);
+    const box = (await control('ShiftLeft').boundingBox())!;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    await expect.poll(held).toEqual([false, true]);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(held).toEqual([false, false]);
+    await control('KeyE').tap();
+    await expect(page.locator('.invscreen')).toBeVisible();
+  });
+});
+
+test('teclas novas remapeadas valem na partida e sobre um item da Janela', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('blocaria.binds',
+    JSON.stringify({ swapHands: 'KeyJ', drop: 'KeyK', register: 'KeyL', mount: 'KeyN', map: 'KeyO', hotbar3: 'KeyP' })));
+  await enterWith(page, [[27, B.STONE, 5]]);
+  await page.evaluate(() => {
+    const { net } = (window as any).__blocaria;
+    const calls = (window as any).calls = [] as string[];
+    for (const name of ['swapHands', 'dropItem']) {
+      const original = net[name].bind(net);
+      net[name] = (...args: unknown[]) => { calls.push(name); return original(...args); };
+    }
+  });
+  const calls = () => page.evaluate(() => (window as any).calls as string[]);
+  await page.keyboard.press('f');
+  await page.keyboard.press('q');
+  await page.keyboard.press('j');
+  await expect.poll(calls).toEqual(['swapHands']);
+  await page.keyboard.press('j');
+  await expect.poll(() => carried(page)).toEqual([[27, B.STONE, 5]]);
+  await page.keyboard.press('k');
+  await expect.poll(() => carried(page)).toEqual([[27, B.STONE, 4]]);
+  await page.keyboard.press('e');
+  const box = (await own(page, 27).boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.keyboard.press('p');
+  await expect.poll(() => carried(page)).toEqual([[29, B.STONE, 4]]);
+});
+
 test('brilho clareia o terreno', async ({ page }) => {
   await join(page, { viewDistance: 3 });
+  await meshesSettled(page);
   const light = await page.evaluate(() => {
     const { renderer } = (window as any).__blocaria;
     const canvas = document.createElement('canvas');
@@ -252,7 +326,7 @@ for (const [width, height] of [[844, 390], [360, 740], [854, 480]]) {
       for (const theme of ['aurora', 'classic'] as const) {
         await setTheme(page, theme);
         await expectFits(page);
-        for (const name of ['Música e sons...', 'Configurações de vídeo...', 'Controles...', 'Acessibilidade...']) {
+        for (const name of ['Música e sons...', 'Configurações de vídeo...', 'Controles...', 'Configurações do chat...', 'Acessibilidade...', 'Toque...']) {
           if (!await page.locator('#optionsscr').isVisible()) await button(page, 'Opções...').tap();
           await expectFits(page);
           await button(page, name).tap();

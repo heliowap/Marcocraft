@@ -14,8 +14,12 @@ function storage(initial?: string) {
 test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s cai nos padrões', content => {
   expect(createSettings(storage(content)).values).toEqual({
     viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true, invertY: false, guiScale: 0,
-    brightness: 0.5, viewBobbing: true, fovEffects: 1, damageTilt: 1, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
+    fovEffects: 1, viewBobbing: true, damageTilt: 1,
+    brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
+    touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
     volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
+    chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
+    chatWidth: 320, chatHeightFocused: 180, chatHeightUnfocused: 90, chatLineSpacing: 0,
   });
 });
 

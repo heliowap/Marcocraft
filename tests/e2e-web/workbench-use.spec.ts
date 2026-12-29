@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { join } from './helpers.js';
+import { join, tapCenter } from './helpers.js';
 import { B, ITEM } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 768, height: 1024 } });
@@ -7,8 +7,7 @@ test.use({ hasTouch: true, isMobile: true, viewport: { width: 768, height: 1024 
 test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', async ({ page }) => {
   page.setDefaultTimeout(8000);
   await join(page, { viewDistance: 3, touch: true });
-  const use = page.getByRole('button', { name: 'Usar', exact: true });
-  await expect(use).toBeVisible();
+  await expect(page.locator('#touch-stick')).toBeVisible();
   await page.evaluate(() => {
     const { net } = (window as any).__blocaria;
     net.sendChat('/gamemode sobrevivencia');
@@ -22,12 +21,11 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   }, B.PLANKS_TRAU);
 
   async function craft(id: number, output: string) {
-    await page.locator(`.recipes [data-item="${id}"]`).first().tap();
+    await page.locator(`.recipes [data-item="${id}"]`).tap();
     await page.locator(`.invpanel ${output}[data-item="${id}"]`).tap();
-    await page.locator(`.invpanel [data-region="0"][data-item="${id}"]`).tap();
     await expect(page.locator('.invcursor')).toContainText('Movendo');
     await page.locator('.invpanel [data-region="1"][data-index="3"]').tap();
-    await expect(page.locator('.invtransfer .sel')).toHaveAttribute('data-item', String(id));
+    await expect(page.locator('.hotbar .sel')).toHaveAttribute('data-item', String(id));
     await page.getByRole('button', {name:'Fechar inventário'}).tap();
     await expect(page.locator('#hotbar .sel')).toHaveAttribute('data-item', String(id));
   }
@@ -45,24 +43,24 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
       }
       throw Error('Nenhum espaço livre para construir');
     });
-    await use.tap();
+    await tapCenter(page);
     await page.waitForFunction(({x, y, z, id}) => (window as any).__blocaria.world.getBlock(x, y, z) === id, { ...target, id });
     await expect(page.locator('#hotbar .sel')).not.toHaveAttribute('data-item', /.+/);
     return target;
   }
 
-  await page.getByRole('button', {name:'Mochila'}).tap();
+  await page.getByRole('button', {name:'Inventário'}).tap();
   await craft(B.WORKBENCH, '[data-region="5"]');
   await place(B.WORKBENCH);
-  await use.tap();
-  await page.getByText('Acabamentos de blocos').tap();
-  await page.getByLabel('Buscar itens').fill('parquete trau');
+  await tapCenter(page);
+  await page.getByRole('tab', { name: 'Acabamentos de blocos' }).tap();
+  await page.getByLabel('Buscar acabamentos').fill('parquete trau');
   const finish = page.locator('.creative-items .slot').first();
   const finishId = await finish.getAttribute('data-item');
   await finish.tap();
-  await page.locator('.workshop button.px').tap();
+  await page.locator('.finish-output').tap();
   await expect(page.locator(`.invpanel [data-region="0"][data-item="${finishId}"]`)).toBeVisible();
-  await page.getByText('Acabamentos de blocos').tap();
+  await page.getByRole('tab', { name: 'Fabricação' }).tap();
   await craft(ITEM.PORTA, '[data-region="3"][data-index="9"]');
   const door = await place(B.DOOR_C_B);
   await page.evaluate(({x, z}) => {
@@ -70,7 +68,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
     player.yaw = Math.atan2(player.body.x - x - .5, player.body.z - z - .5);
     player.pitch = 0;
   }, door);
-  await use.tap();
+  await tapCenter(page);
   await expect.poll(() => page.evaluate(({x, y, z}) => {
     const {world} = (window as any).__blocaria;
     return [world.getBlock(x,y,z), world.getBlock(x,y+1,z)];

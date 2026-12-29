@@ -9,6 +9,10 @@ O Playwright usa Chromium com toque emulado e WebGL via SwiftShader. O servidor 
 - Buscar `pokebola` no criativo, inspecionar e selecionar o item. Capturar e soltar Pikachu. Montar e desmontar de Charizard em 320 × 640.
 - Usar dois clientes para verificar modos simultâneos, exclusividade das montarias, voo, queda, captura e persistência após reinício.
 
+- Tocar na cena para colocar ou usar no ponto do dedo, segurar para minerar e tocar numa criatura para atacar (`world-target.spec.ts`).
+- Correr empurrando o joystick até o fim, travar o agachar e encerrar o voo com toque duplo, apertar outro controle com o joystick seguro e trocar as preferências do toque (`touch-controls.spec.ts`).
+- Só um aparelho real confirma: área segura com entalhe, pinça e toque duplo no iOS, conforto dos polegares e o tempo do toque longo.
+
 ## Interrupções
 
 - Cancelar gestos e fechar a conexão com a mochila aberta. Confirmar que o jogo suspende os comandos e que **Reconectar** restaura a identidade.
@@ -23,7 +27,7 @@ O Playwright usa Chromium com toque emulado e WebGL via SwiftShader. O servidor 
 
 ## Reprodução
 
-Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts inventory-use.spec.ts fullscreen.spec.ts world-target.spec.ts`. Cada execução web usa as portas 3100 e 25566; para rodar duas ao mesmo tempo, defina `BLOCARIA_WEB_PORT` e `BLOCARIA_GAME_PORT`. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
+Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts touch-controls.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts inventory-use.spec.ts fullscreen.spec.ts world-target.spec.ts`. Cada execução web usa as portas 3100 e 25566; para rodar duas ao mesmo tempo, defina `BLOCARIA_WEB_PORT` e `BLOCARIA_GAME_PORT`. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
 
 ## Publicação
 
@@ -43,7 +47,8 @@ Para identificar a origem do bloqueio, correlacione o horário UTC e o CF-Ray ex
 
 ## Mochila, mesa e ferramentas
 
-- `inventory-use.spec.ts` cobre equipar vidro em 320 px, colocar, arrastar com mouse, trocar de inventário com Shift e recuperar uma pilha ao fechar.
+- `inventory-use.spec.ts` cobre equipar vidro em 320 px, colocar, levar com o mouse à Barra rápida, transferir com Shift e recuperar uma pilha ao fechar.
+- `window-touch.spec.ts` cobre, deitado e em pé, os alvos de 44 px, distribuir, juntar, dividir, soltar, o catálogo e o baú duplo. `window-mouse.spec.ts` cobre os gestos de mouse e teclado, um por teste.
 - `workbench-use.spec.ts` usa dez tábuas em um tablet emulado. Fabrica a mesa, coloca, abre, fabrica a porta, equipa e abre a porta pela metade superior.
 - `use-tools.spec.ts` verifica o uso da enxada e das sementes, o balde apontado para o céu e a recuperação de água pela mira.
 - `recipe-book.test.ts` verifica todas as receitas, inclusive deslocamento e espelhamento. `player-camera.test.ts` isola a altura visual da posição do corpo, simula correções do servidor e compara o deslocamento com intervalos diferentes entre quadros.

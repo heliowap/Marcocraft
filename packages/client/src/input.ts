@@ -6,13 +6,21 @@ export { DEFAULT_BINDS, type Binds };
 
 export class Input {
   keys = new Set<string>();
-  touchKeys = new Set<string>();
+  /** Ações seguradas nos botões de toque; não dependem da tecla atribuída. */
+  touchKeys = new Set<BindAction>();
   private freeMouse = false;
   private lastForward = -Infinity;
   private doubleForward = false;
   mouseDX = 0; mouseDY = 0;
   leftDown = false; rightDown = false;
+  /** Toque: ponto da tela (-1 a 1, y para cima) de onde sai o raio; nulo usa a mira central. */
+  aim: { x: number; y: number } | null = null;
+  /** Toque curto em `aim` neste quadro. */
   aimTapped = false;
+  /** Dedo parado e segurado em `aim`. */
+  aimHeld = false;
+  /** Toque no esquema "tocar para interagir": sem dedo na cena não há alvo marcado. */
+  pointAim = false;
   leftClicked = false; rightClicked = false; middleClicked = false;
   wheelDelta = 0;
   pressed = new Set<string>();   // borda de subida neste frame
@@ -27,7 +35,11 @@ export class Input {
     this.binds = loadBinds(localStorage);
 
     window.addEventListener('keydown', (e) => {
-      if (e.repeat) return;
+      if (e.repeat) {
+        // Segurar a tecla de soltar repete no ritmo do teclado (S-87).
+        if (this.enabled && e.code === this.binds.drop && this.keys.has(e.code)) this.pressed.add(e.code);
+        return;
+      }
       if (e.code !== 'Escape' && e.target instanceof HTMLElement &&
           !e.target.closest('#touch-controls') && e.target.closest('input,select,textarea,button,summary')) return;
       if (this.enabled && e.code === this.binds.forward) {
@@ -104,11 +116,13 @@ export class Input {
   }
 
   down(action: keyof Binds): boolean {
-    return this.enabled && (this.keys.has(this.binds[action]) || this.touchKeys.has(this.binds[action]) ||
+    return this.enabled && (this.keys.has(this.binds[action]) || this.touchKeys.has(action) ||
       (action === 'jump' && this.hit(action)) ||
       (action === 'sprint' && this.doubleForward && this.keys.has(this.binds.forward)));
   }
-  hit(action: keyof Binds): boolean { return this.pressed.has(this.binds[action]) || this.taps.has(action); }
+  /** Encerra a corrida por duplo toque; é preciso outro duplo toque para voltar. A tecla de correr não é afetada. */
+  endSprint(): void { this.doubleForward = false; }
+  hit(action: BindAction): boolean { return this.pressed.has(this.binds[action]) || this.taps.has(action); }
   codeHit(code: string): boolean { return this.pressed.has(code); }
   /** Botão de toque: aciona a ação que usa `code` por padrão, mesmo que o jogador tenha trocado a tecla. */
   tap(code: string): void {
@@ -121,6 +135,7 @@ export class Input {
   endFrame(): void {
     this.pressed.clear();
     this.taps.clear();
+    if (this.aimTapped && !this.aimHeld) this.aim = null;
     this.aimTapped = false;
     this.mouseDX = 0; this.mouseDY = 0;
     this.leftClicked = this.rightClicked = this.middleClicked = false;
