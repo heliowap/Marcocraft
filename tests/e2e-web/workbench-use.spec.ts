@@ -22,12 +22,11 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   }, B.PLANKS_TRAU);
 
   async function craft(id: number, output: string) {
-    await page.locator(`.recipes [data-item="${id}"]`).first().tap();
+    await page.locator(`.recipes [data-item="${id}"]`).tap();
     await page.locator(`.invpanel ${output}[data-item="${id}"]`).tap();
-    await page.locator(`.invpanel [data-region="0"][data-item="${id}"]`).tap();
     await expect(page.locator('.invcursor')).toContainText('Movendo');
     await page.locator('.invpanel [data-region="1"][data-index="3"]').tap();
-    await expect(page.locator('.invtransfer .sel')).toHaveAttribute('data-item', String(id));
+    await expect(page.locator('.hotbar .sel')).toHaveAttribute('data-item', String(id));
     await page.getByRole('button', {name:'Fechar inventário'}).tap();
     await expect(page.locator('#hotbar .sel')).toHaveAttribute('data-item', String(id));
   }
@@ -55,14 +54,14 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   await craft(B.WORKBENCH, '[data-region="5"]');
   await place(B.WORKBENCH);
   await use.tap();
-  await page.getByText('Acabamentos de blocos').tap();
-  await page.getByLabel('Buscar itens').fill('parquete trau');
+  await page.getByRole('tab', { name: 'Acabamentos de blocos' }).tap();
+  await page.getByLabel('Buscar acabamentos').fill('parquete trau');
   const finish = page.locator('.creative-items .slot').first();
   const finishId = await finish.getAttribute('data-item');
   await finish.tap();
-  await page.locator('.workshop button.px').tap();
+  await page.locator('.finish-output').tap();
   await expect(page.locator(`.invpanel [data-region="0"][data-item="${finishId}"]`)).toBeVisible();
-  await page.getByText('Acabamentos de blocos').tap();
+  await page.getByRole('tab', { name: 'Fabricação' }).tap();
   await craft(ITEM.PORTA, '[data-region="3"][data-index="9"]');
   const door = await place(B.DOOR_C_B);
   await page.evaluate(({x, z}) => {

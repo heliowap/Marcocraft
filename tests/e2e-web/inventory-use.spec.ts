@@ -46,17 +46,18 @@ test.describe('mochila em tela de toque', () => {
   test('leva uma pilha até a barra, fecha a mochila e usa o bloco selecionado', async ({ page }) => {
     await enter(page, true);
     await page.getByRole('button', { name: 'Mochila' }).tap();
-    const footer = page.locator('.invtransfer');
+    const footer = page.locator('.win-foot');
+    const moving = page.locator('.invcursor');
     await expect(footer).toBeInViewport();
     await page.locator(stack(0, GLASS)).tap();
-    await expect(footer.getByRole('status')).toContainText(/Movendo 2.*Vidro/i);
+    await expect(moving).toContainText(/Movendo 2.*Vidro/i);
     const destination = page.locator(slot(1, 5));
     await expect(destination).toBeInViewport();
     await page.screenshot({ path: test.info().outputPath('mochila.png') });
     await destination.tap();
     await expect(destination).toHaveAttribute('data-item', String(GLASS));
     await expect(destination).toHaveClass(/\bsel\b/);
-    await expect(footer.getByRole('status')).not.toContainText('Movendo');
+    await expect(moving).not.toContainText('Movendo');
     await page.getByRole('button', { name: 'Fechar inventário' }).tap();
     await expect(page.locator('#hotbar .slot[data-index="5"].sel')).toHaveAttribute('data-item', String(GLASS));
 
@@ -84,19 +85,23 @@ test.describe('mochila em tela de toque', () => {
   });
 });
 
-test('mouse arrasta para a barra e fechar devolve o cursor à mochila', async ({ page }) => {
+test('mouse leva para a Barra rápida, Shift alterna o lado e fechar devolve o Cursor', async ({ page }) => {
   await enter(page, false);
   await page.keyboard.press('e');
   await expect(page.locator(inventory)).toBeVisible();
   const destination = page.locator(slot(1, 6));
-  await page.locator(stack(0, GLASS)).dragTo(destination);
+  await page.locator(stack(0, GLASS)).click();
+  const status = page.locator('.invcursor');
+  await expect(status).toContainText(/Movendo 2.*Vidro/i);
+  await destination.click();
   await expect(destination).toHaveAttribute('data-item', String(GLASS));
-  await expect(destination).toHaveClass(/\bsel\b/);
+  await expect(status).toBeEmpty();
 
   await page.locator(stack(0, STONE)).click();
-  await expect(page.locator('.invtransfer').getByRole('status')).toContainText(/Movendo 1.*Pedra/i);
-  await page.getByRole('button', { name: 'Fechar inventário' }).click();
-  await expect(page.locator('#hotbar .slot[data-index="6"].sel')).toHaveAttribute('data-item', String(GLASS));
+  await expect(status).toContainText(/Movendo 1.*Pedra/i);
+  await page.keyboard.press('e');
+  await expect(page.locator(inventory)).toHaveCount(0);
+  await expect(page.locator('#hotbar .slot[data-index="6"]')).toHaveAttribute('data-item', String(GLASS));
   await page.keyboard.press('e');
   await expect(page.locator(stack(0, STONE))).toBeVisible();
   await page.locator(stack(0, STONE)).click({ modifiers: ['Shift'] });
@@ -105,5 +110,5 @@ test('mouse arrasta para a barra e fechar devolve o cursor à mochila', async ({
   await page.locator(stack(1, STONE)).click({ modifiers: ['Shift'] });
   await expect(page.locator(stack(0, STONE))).toBeVisible();
   await expect(page.locator(stack(1, STONE))).toHaveCount(0);
-  await expect(page.locator('.invtransfer').getByRole('status')).not.toContainText('Movendo');
+  await expect(status).toBeEmpty();
 });

@@ -19,10 +19,13 @@ test('fabrica duas Pokébolas pelo livro de receitas em sobrevivência', async (
     return b.player.gamemode === 0 && b.ui.inv.filter((s: any) => s.count).length >= 3;
   });
   await page.keyboard.press('e');
-  await page.getByTitle('Pokébola', { exact: true }).click();
+  await page.getByRole('button', { name: 'Livro de receitas', exact: true }).click();
+  await page.getByLabel('Buscar receitas').fill('pokebola');
+  await page.locator('.recipes').getByRole('button', { name: 'Pokébola', exact: true }).click();
   const result = page.locator('.invpanel [data-region="5"]');
   await expect(result).toHaveText('2');
-  await result.click();
+  // O resultado vai para o Cursor; com Shift, direto para o Inventário.
+  await result.click({ modifiers: ['Shift'] });
   await page.waitForFunction(() => (window as any).__blocaria.ui.inv.some(
     (s: any) => s.id === 1600 && s.count === 2));
   await expect(result).toBeEmpty();

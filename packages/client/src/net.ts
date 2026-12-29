@@ -2,7 +2,7 @@
 
 import {
   PROTOCOL_VERSION, Writer, Reader, C2S, S2C, Stack,
-  decompressChunk, CHUNK_X, CHUNK_Y, CHUNK_Z,
+  msgWindowAction, type WindowAction, decompressChunk, CHUNK_X, CHUNK_Y, CHUNK_Z,
 } from '@blocaria/shared';
 
 export interface EntitySnap {
@@ -40,6 +40,9 @@ export interface NetEvents {
   onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void;
   onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void;
   onContainerUpdate(slots: Stack[]): void;
+  onContainerClose(): void;
+  onWindowAck(seq: number): void;
+  onHeldSlot(slot: number): void;
   onChat(text: string): void;
   onWorldState(time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void;
   onSound(name: string, x: number, y: number, z: number, vol: number): void;
@@ -155,14 +158,14 @@ export class NetClient {
   placeBlock(x: number, y: number, z: number, face: number): void { const w = new Writer(); w.u8(C2S.PLACE_BLOCK).i32(x).i16(y).i32(z).u8(face); this.send(w.out()); }
   useItem(x: number, y: number, z: number, face: number): void { const w = new Writer(); w.u8(C2S.USE_ITEM).i32(x).i16(y).i32(z).u8(face); this.send(w.out()); }
   useBlock(x: number, y: number, z: number): void { const w = new Writer(); w.u8(C2S.USE_BLOCK).i32(x).i16(y).i32(z); this.send(w.out()); }
-  invClick(region: number, slot: number, button: number): void { const w = new Writer(); w.u8(C2S.INV_CLICK).u8(region).u8(slot).u8(button); this.send(w.out()); }
+  windowAction(seq: number, action: WindowAction): void { const w = new Writer(); w.u8(C2S.WINDOW_ACTION); msgWindowAction(w, seq, action); this.send(w.out()); }
+  swapHands(): void { const w = new Writer(); w.u8(C2S.SWAP_HANDS); this.send(w.out()); }
   invClose(): void { const w = new Writer(); w.u8(C2S.INV_CLOSE); this.send(w.out()); }
   dropItem(count: number): void { const w = new Writer(); w.u8(C2S.DROP_ITEM).u8(count); this.send(w.out()); }
   attack(id: number): void { const w = new Writer(); w.u8(C2S.ATTACK).u32(id); this.send(w.out()); }
   interactEntity(id: number): void { const w = new Writer(); w.u8(C2S.INTERACT_ENTITY).u32(id); this.send(w.out()); }
   respawn(): void { const w = new Writer(); w.u8(C2S.RESPAWN); this.send(w.out()); }
   setSettings(viewDist: number): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist); this.send(w.out()); }
-  craftRecipe(id: number): void { const w = new Writer(); w.u8(C2S.CRAFT_RECIPE).u16(id); this.send(w.out()); }
   pickBlock(id: number): void { const w = new Writer(); w.u8(C2S.PICK_BLOCK).u16(id); this.send(w.out()); }
   flightToggle(): void { const w = new Writer(); w.u8(C2S.FLIGHT_TOGGLE); this.send(w.out()); }
 
@@ -255,7 +258,8 @@ export class NetClient {
         this.ev.onContainerUpdate(slots);
         break;
       }
-      case S2C.CONTAINER_CLOSE: r.u8(); break;
+      case S2C.CONTAINER_CLOSE: r.u8(); this.ev.onContainerClose(); break;
+      case S2C.WINDOW_ACK: this.ev.onWindowAck(r.u16()); break;
       case S2C.CHAT: this.ev.onChat(r.str()); break;
       case S2C.WORLD_STATE: {
         this.ev.onWorldState(r.u32(), r.u8(), r.f32(), r.f32(), r.f32(), r.bool());
@@ -283,7 +287,7 @@ export class NetClient {
       case S2C.MAP_DATA: { const cx = r.i32(), cz = r.i32(); r.bytes(256); void cx; void cz; break; }
       case S2C.SLEEP: r.u8(); break;
       case S2C.SET_GAMEMODE: r.u8(); break;
-      case S2C.HELD_SLOT: r.u8(); break;
+      case S2C.HELD_SLOT: this.ev.onHeldSlot(r.u8()); break;
     }
   }
 }

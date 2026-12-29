@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, Reader, RECIPES, Writer, countItem, isCollidable, isEmpty, mkStack } from '@blocaria/shared';
+import { B, C2S, ITEM, Reader, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
 import { EntityManager, makeItemDrop } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -26,7 +26,11 @@ function fixture() {
     for (let i = 0; i < n; i++) { server.tick++; handler.tickPlayer(p); }
   };
   const send = (op: number, body: Writer) => handler.onPacket(p, op, new Reader(body.out()));
-  const click = (region: number, slot: number, button = 0) => send(C2S.INV_CLICK, new Writer().u8(region).u8(slot).u8(button));
+  const click = (region: number, index: number, button = 0) => {
+    const w = new Writer();
+    msgWindowAction(w, 0, { mode: 'pickup', region, index, button });
+    send(C2S.WINDOW_ACTION, w);
+  };
   const at = (op: number, x: number, y: number, z: number, face: number) =>
     send(op, new Writer().i32(x).i16(y).i32(z).u8(face));
   const use = (x: number, y: number, z: number, face: number) => at(C2S.USE_ITEM, x, y, z, face);
@@ -50,12 +54,11 @@ it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interr
   const { p, send, click, use, advance } = fixture();
   const bread = RECIPES.find(recipe => recipe.name === 'Pão')!;
   p.inventory[0] = mkStack(ITEM.TRIGO, 3);
-  send(C2S.CRAFT_RECIPE, new Writer().u16(bread.id));
-  click(5, 0);
+  click(REGION.RECIPE, bread.id);
+  click(REGION.RESULT, 0); // o pão fica no Cursor
   expect(countItem(p.inventory, ITEM.TRIGO)).toBe(0);
-  click(0, 0);
-  click(1, 5);
-  expect(p.hotbarSlot).toBe(5);
+  click(REGION.HOTBAR, 5);
+  p.hotbarSlot = 5; // o slot ativo é do cliente e chega em INPUT
   use(0, 64, 0, 255);
   expect(p.inventory[32].id).toBe(bread.result);
   p.hunger = 12;

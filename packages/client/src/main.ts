@@ -16,7 +16,7 @@ import { Audio } from './audio.js';
 import { EntityView } from './entities.js';
 import { createSettings } from './settings.js';
 import { createPlayControls } from './play-controls.js';
-import { sendSlotAction, type SlotAction } from './slot-actions.js';
+import type { SlotAction } from './slot-actions.js';
 import { createMeshes } from './meshes.js';
 import { createMounts } from './mounts.js';
 import { createInteraction } from './interaction.js';
@@ -50,6 +50,14 @@ const net = new NetClient(serverEvents());
 const player = new ClientPlayer(world, net, input);
 const ui = new UI({
   controls, settings, audio, onSlotAction,
+  windows: {
+    isTouch: () => touch.active,
+    skinSeed: () => skinSeed(destination?.[1] ?? ''),
+    sendAction: (seq, action) => net.windowAction(seq, action),
+    sendClose: () => net.invClose(),
+    sendPick: item => net.pickBlock(item),
+    selectSlot,
+  },
   onChatSend: text => net.sendChat(text),
   onSwitchMode() {
     if (canSwitchMode()) net.sendChat('/gamemode ' + (player.gamemode === GM.CRIATIVO ? 'sobrevivencia' : 'criativo'));
@@ -76,6 +84,8 @@ const map = createMap(world);
 // ---- estado da partida -----------------------------------------------------
 
 let playing = false;
+let slotKnown = false;
+let nextDrop = 0;
 let operator = false;
 let serverAllowsSwitch = false;
 let timeTicks = 0;
@@ -91,12 +101,18 @@ const refreshMode = () => ui.screens.setMode({ gamemode: player.gamemode, canSwi
 
 function selectSlot(index: number): void {
   player.hotbarSlot = index;
-  ui.setItems({ hotbarSlot: index });
+  ui.selectSlot(index);
 }
 
 function onSlotAction(action: SlotAction): void {
-  if (action.type !== 'select') sendSlotAction(net, action);
-  else if (controls.active) selectSlot(action.slot);
+  if (!controls.active) return;
+  if (action.type === 'select') selectSlot(action.slot);
+  else ui.containers.dropHotbar(action.slot);
+}
+
+/** A aparência clássica vem do nome, igual para todos os que o veem. */
+function skinSeed(name: string): number {
+  return name ? [...name].reduce((sum, c) => sum + c.charCodeAt(0) * 31, 7) : 0;
 }
 
 renderer.cloudMesh.visible = settings.values.clouds;
@@ -124,6 +140,8 @@ function serverEvents(): NetEvents {
       player.saturation = init.saturation; player.xp = init.xp; player.level = init.level;
       timeTicks = init.time;
       refreshMode();
+      slotKnown = false;
+      ui.containers.setCreative(init.gamemode === GM.CRIATIVO);
       playing = true;
       ui.screens.close();
       if (init.health <= 0) die('Você renasceu derrotado');
@@ -152,7 +170,7 @@ function serverEvents(): NetEvents {
     },
     onEntitySpawn(e) {
       if (e.id === player.id || entities.has(e.id)) return;
-      const view = new EntityView(e, e.name ? [...e.name].reduce((a, c) => a + c.charCodeAt(0) * 31, 7) : 0);
+      const view = new EntityView(e, skinSeed(e.name));
       entities.set(e.id, view);
       renderer.entityGroup.add(view.group);
     },
@@ -195,17 +213,21 @@ function serverEvents(): NetEvents {
       }
       if (hurt) ui.hud.flashDamage();
     },
-    onInventory(inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot) {
+    onInventory(inv, armor, offhand, cursor, craftGrid, _craftResult, hotbarSlot) {
       const caught = capturedKind(inv[27 + hotbarSlot]?.id);
       if (guide && caught !== undefined && !guide.has(caught)) guide.record(caught);
-      player.hotbarSlot = hotbarSlot;
-      ui.setItems({ inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot });
+      // Depois da entrada, o slot ativo é escolha do cliente; o servidor só o muda por onHeldSlot.
+      if (!slotKnown) { slotKnown = true; selectSlot(hotbarSlot); }
+      ui.containers.confirmItems({ inv, armor, offhand, cursor, craftGrid });
     },
+    onHeldSlot: selectSlot,
     onContainerOpen(kind, _x, _y, _z, slots) {
       ui.containers.openContainer(kind, slots);
       audio.play(kind === 0 ? 'chest_open' : 'furnace');
     },
-    onContainerUpdate(slots) { ui.containers.setSlots(slots); },
+    onContainerUpdate(slots) { ui.containers.confirmSlots(slots); },
+    onContainerClose() { ui.containers.closedByServer(); },
+    onWindowAck(seq) { ui.containers.confirmAction(seq); },
     onChat(text) { ui.chat.add(text); audio.play('pop'); },
     onWorldState(time, nextWeather, _x, _y, _z, sleeping) {
       timeTicks = time;
@@ -275,7 +297,7 @@ function die(cause: string): void {
 }
 
 const retryKey = 'blocaria.retry';
-let destination: [address: string, name: string];
+let destination: [address: string, name: string] | undefined;
 
 function disconnect(message: string, retry: boolean): void {
   const joined = playing;
@@ -313,18 +335,23 @@ function handleKeys(): void {
   if (input.codeHit('Escape') && !controls.back()) ui.screens.showPause();
   if (input.codeHit('KeyE')) {
     if (ui.containers.isOpen) ui.containers.close();
-    else if (controls.active) ui.containers.openInventory(player.gamemode === GM.CRIATIVO);
+    else if (controls.active) ui.containers.openInventory();
   }
   if (!controls.active) { lastSpace = 0; return; }
 
   if (input.codeHit('KeyT') || input.codeHit('Slash')) ui.chat.open(input.codeHit('Slash') ? '/' : '');
-  if (input.codeHit('KeyQ')) net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
+  if (input.codeHit('KeyF')) net.swapHands();
+  // Segurar Q solta um a um, um por tick depois da pausa inicial (ritmo sem fonte).
+  const now = performance.now();
+  if (input.codeHit('KeyQ') || (input.keys.has('KeyQ') && now >= nextDrop)) {
+    net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
+    nextDrop = now + (input.codeHit('KeyQ') ? 500 : 50);
+  }
   if (input.codeHit('KeyR') && !map.isOpen) mounts.toggle();
 
   // Dois toques em Espaço alternam o voo.
   if (mounts.id) lastSpace = 0;
   else if (input.codeHit('Space') && player.gamemode !== GM.SOBREVIVENCIA) {
-    const now = performance.now();
     if (now - lastSpace < 280) net.flightToggle();
     lastSpace = now;
   }

@@ -8,7 +8,7 @@ import {
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
-  ITEM, FINISH_RECIPE, MOB, capturable, capturedKind, raycast, applyWindowAction, readWindowAction,
+  ITEM, MOB, capturable, capturedKind, raycast, applyWindowAction, readWindowAction,
   pickItem, REGION, type WindowAction, type WindowOutcome, type WindowState, REACH_DISTANCE, MAX_HUNGER,
   MAX_HEALTH, OXYGEN_MAX, moveRelative, isCollidable, isOpaque, feetInFluid, aabbOverlap, playerAABB,
   blockAABB, isDoor, removeItems, type RangedWeapon, oxygenForHud, stepBreathing, playerTerrainRadius,
@@ -290,7 +290,12 @@ export class GameServer {
   private onHello(ws: WebSocket, r: Reader): ServerPlayer | null {
     const version = r.u8();
     const name = r.str().slice(0, 24).trim();
-    if (version !== PROTOCOL_VERSION || !name) { ws.close(); return null; }
+    if (version !== PROTOCOL_VERSION) {
+      this.send(ws, S2C.KICK, (w) => w.str('O jogo foi atualizado. Recarregue a página para entrar.'));
+      ws.close();
+      return null;
+    }
+    if (!name) { ws.close(); return null; }
     // O nome chega a todos os clientes, inclusive antigos que o inserem como marcação.
     if (/[<>\p{Cc}\p{Cf}]/u.test(name)) {
       this.send(ws, S2C.KICK, (w) => w.str('Nome inválido. Não use < ou > nem caracteres invisíveis.'));
@@ -828,7 +833,6 @@ export class GameServer {
         this.onChat(p, text);
         break;
       }
-      case C2S.INV_CLICK: this.onInvClick(p, r); break;
       case C2S.INV_CLOSE: {
         this.returnItems(p, this.takeTemporaryItems(p));
         this.sendInventory(p);
@@ -879,17 +883,6 @@ export class GameServer {
         p.viewDist = Math.max(3, Math.min(12, r.u8()));
         break;
       }
-      case C2S.CRAFT_RECIPE: {
-        const id = r.u16(), finish = id >= FINISH_RECIPE;
-        const { notice } = this.applyWindow(p, {
-          mode: 'pickup', region: finish ? REGION.FINISH : REGION.RECIPE, index: finish ? id - FINISH_RECIPE : id, button: 0,
-        });
-        if (notice) {
-          this.sendChatTo(p, finish ? 'Confira o material e o espaço livre na mochila.'
-            : notice === 'full' ? 'Libere espaço no inventário antes de trocar a receita.' : 'Faltam ingredientes para esta receita.');
-        }
-        break;
-      }
       case C2S.PICK_BLOCK: {
         if (p.dead || p.gamemode === GM.ESPECTADOR) break;
         const picked = pickItem(p.inventory, p.hotbarSlot, r.u16(), p.gamemode === GM.CRIATIVO);
@@ -898,6 +891,7 @@ export class GameServer {
         p.hotbarSlot = picked.hotbarSlot;
         this.returnItems(p, [picked.displaced]);
         this.sendInventory(p);
+        this.send(p, S2C.HELD_SLOT, (w) => w.u8(p.hotbarSlot));
         break;
       }
       case C2S.FLIGHT_TOGGLE: {
@@ -1643,26 +1637,6 @@ export class GameServer {
     furnace.xp = stored - xp;
     const points = whole + (this.rng() < xp - whole ? 1 : 0);
     if (points > 0) this.addXp(p.id, points);
-  }
-
-  /** Clique do cliente anterior a WINDOW_ACTION: 0 esquerdo, 1 direito, 2 Shift. */
-  private onInvClick(p: ServerPlayer, r: Reader): void {
-    const region = r.u8(), index = r.u8(), button = r.u8();
-    if (button > 2) return;
-    const result = region === REGION.RESULT || (p.container?.kind === 'workbench' && region === REGION.STORAGE && index === 9);
-    const wasHolding = !isEmpty(p.cursorItem);
-    const before = p.cursorItem;
-    this.applyWindow(p, { mode: button === 2 ? 'quickMove' : 'pickup', region, index, button: button & 1 });
-    if (result && !wasHolding && !isEmpty(p.cursorItem)) {
-      // Esse cliente espera o resultado direto no inventário.
-      const made = p.cursorItem;
-      p.cursorItem = emptyStack();
-      this.returnItems(p, [made]);
-      this.sendInventory(p);
-    } else if (region === REGION.HOTBAR && button === 0 && wasHolding && p.cursorItem !== before) {
-      p.hotbarSlot = index;
-      this.sendInventory(p);
-    }
   }
 
   sendInventory(p: ServerPlayer): void {

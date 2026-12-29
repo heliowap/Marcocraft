@@ -5,9 +5,9 @@ import WebSocket from 'ws';
 import { inflate } from 'pako';
 
 const PORT = Number(process.env.BLOCARIA_TEST_PORT ?? 25565);
-const C2S = { HELLO: 0x01, INPUT: 0x02, DIG_START: 0x03, DIG_STOP: 0x04, BREAK_BLOCK: 0x05, PLACE_BLOCK: 0x06, USE_ITEM: 0x07, CHAT: 0x08, INV_CLICK: 0x09, INV_CLOSE: 0x0a, DROP_ITEM: 0x0b, ATTACK: 0x0c, INTERACT_ENTITY: 0x0d, RESPAWN: 0x0e, USE_BLOCK: 0x0f, SET_SETTINGS: 0x10, CRAFT_RECIPE: 0x11 };
+const C2S = { HELLO: 0x01, INPUT: 0x02, DIG_START: 0x03, DIG_STOP: 0x04, BREAK_BLOCK: 0x05, PLACE_BLOCK: 0x06, USE_ITEM: 0x07, CHAT: 0x08, INV_CLOSE: 0x0a, DROP_ITEM: 0x0b, ATTACK: 0x0c, INTERACT_ENTITY: 0x0d, RESPAWN: 0x0e, USE_BLOCK: 0x0f, SET_SETTINGS: 0x10, WINDOW_ACTION: 0x14 };
 const S2C = { INIT: 0x01, CHUNK: 0x02, UNLOAD_CHUNK: 0x03, BLOCK_UPDATE: 0x04, ENTITY_SPAWN: 0x05, ENTITY_DELTA: 0x06, ENTITY_REMOVE: 0x07, PLAYER_STATE: 0x08, INVENTORY: 0x09, CONTAINER_OPEN: 0x0a, CONTAINER_UPDATE: 0x0b, CONTAINER_CLOSE: 0x0c, CHAT: 0x0d, WORLD_STATE: 0x0e, SOUND: 0x0f, PARTICLES: 0x10, DIG_PROGRESS: 0x11, DAMAGE: 0x12, DEATH: 0x13, RESPAWN_OK: 0x14, PLAYER_LIST: 0x15, KICK: 0x16, EFFECT: 0x17, XP: 0x18, MAP_DATA: 0x19, SLEEP: 0x1a, SET_GAMEMODE: 0x1b, HELD_SLOT: 0x1c };
-const PROTOCOL_VERSION = 1;
+const PROTOCOL_VERSION = 2;
 const MOB_PLAYER = 100;
 const MOB_VUVU = 1, MOB_PIRRE = 6, MOB_BRASILHA = 14;
 const ITEM_CAPTURE_EMPTY = 1600, ITEM_CAPTURE_FULL = 1601;
@@ -187,13 +187,15 @@ class Client {
       default: break;
     }
   }
+  /** `mode`: 0 clique, 1 Shift. Regiões em packages/shared/src/window.ts. */
+  windowAction(mode, region, index) { this.send(C2S.WINDOW_ACTION, (w) => w.u16(0).u8(mode).u8(region).u16(index).u8(0).u8(0)); }
   invSlotOf(itemId) { return this.lastInv?.inv.findIndex(s => s.id === itemId) ?? -1; }
   async moveToHotbar(c, itemId, hotSlot) {
     const i = c.invSlotOf(itemId);
     if (i < 0) return false;
-    c.send(C2S.INV_CLICK, (w) => w.u8(0).u8(i).u8(0)); // pega no cursor
+    c.windowAction(0, 0, i); // pega no cursor
     await sleep(150);
-    c.send(C2S.INV_CLICK, (w) => w.u8(1).u8(hotSlot).u8(0)); // solta na hotbar
+    c.windowAction(0, 1, hotSlot); // solta na hotbar
     await sleep(150);
     return c.lastInv?.inv[27 + hotSlot]?.id === itemId;
   }
@@ -437,11 +439,11 @@ async function main() {
   await cmd(A, '/give Jogador58 pedregulho 3');
   await cmd(A, '/give Jogador58 graveto 2');
   await sleep(400);
-  A.send(C2S.CRAFT_RECIPE, (w) => w.u16(30)); // Picareta de Pedra
+  A.windowAction(0, 9, 30); // Picareta de Pedra
   await sleep(400);
   const res = A.openContainer?.slots[9];
   ok(res && res.id === 1205, `resultado = picareta de pedra (got ${res?.id})`);
-  A.send(C2S.INV_CLICK, (w) => w.u8(3).u8(9).u8(0));
+  A.windowAction(0, 3, 9);
   await sleep(400);
   ok(A.lastInv?.inv.some(s => s.id === 1205) || A.lastInv?.cursor?.id === 1205, 'picareta no inventário de A');
   A.send(C2S.INV_CLOSE, () => {});

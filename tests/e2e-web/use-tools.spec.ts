@@ -24,7 +24,7 @@ async function prepare(page: Page, items: number[]) {
   for (const [i,id] of items.entries()) {
     await page.locator(`.invpanel [data-region="0"][data-item="${id}"]`).tap();
     await expect(page.locator('.invcursor')).toContainText('Movendo');
-    const slot = page.locator(`.invtransfer [data-index="${i}"]`);
+    const slot = page.locator(`.invpanel .hotbar [data-index="${i}"]`);
     await slot.tap();
     await expect(slot).toHaveAttribute('data-item', String(id));
   }
