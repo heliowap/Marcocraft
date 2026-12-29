@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { join } from './helpers.js';
+import { join, tapCenter } from './helpers.js';
 
 const GLASS = 33;
 const STONE = 1;
@@ -45,7 +45,7 @@ test.describe('mochila em tela de toque', () => {
 
   test('leva uma pilha até a barra, fecha a mochila e usa o bloco selecionado', async ({ page }) => {
     await enter(page, true);
-    await page.getByRole('button', { name: 'Mochila' }).tap();
+    await page.getByRole('button', { name: 'Inventário' }).tap();
     const footer = page.locator('.invtransfer');
     await expect(footer).toBeInViewport();
     await page.locator(stack(0, GLASS)).tap();
@@ -77,7 +77,7 @@ test.describe('mochila em tela de toque', () => {
     });
     const target = await aimed.jsonValue();
     if (!target) throw new Error('Sem espaço livre para colocar o bloco.');
-    await page.getByRole('button', { name: 'Usar', exact: true }).tap();
+    await tapCenter(page);
     await expect.poll(() => page.evaluate(({ x, y, z }) =>
       (window as unknown as GameWindow).__blocaria.world.getBlock(x, y, z), target)).toBe(GLASS);
     await expect(page.locator('#hotbar .slot[data-index="5"] .cnt')).toHaveCount(0);

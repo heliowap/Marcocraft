@@ -3,7 +3,7 @@
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
-import { B, BIOME, blockDef, capturedKind, HIT_EFFECT } from '@blocaria/shared';
+import { B, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@blocaria/shared';
 import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
@@ -50,6 +50,7 @@ const settings = createSettings(localStorage, {
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
 const scale = installGuiScale(settings, () => touch.active);
+touch.useSettings(settings);
 const audio = new Audio(settings);
 const entities = new Map<number, EntityView>();
 const net = new NetClient(serverEvents());
@@ -79,7 +80,7 @@ const particles = createParticles({
 });
 const self = createSelfView({ player, items: ui, world, renderer, particles, settings: settings.values });
 const interaction = createInteraction({
-  player, items: ui, world, entities, overlay, particles, net, input, controls, audio,
+  player, items: ui, world, entities, overlay, particles, camera: renderer.camera, net, input, controls, audio,
   mountId: () => mounts.id, announce: ui.hud.announce,
   swing: () => { if (self.swing()) net.swing(); },
 });
@@ -348,6 +349,7 @@ function handleKeys(): void {
   if (input.codeHit('KeyT') || slash) ui.chat.open(slash ? '/' : '');
   if (input.codeHit('KeyQ')) net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
   if (input.codeHit('KeyR') && !map.isOpen) mounts.toggle();
+  if (input.codeHit('ToggleFlight') && !mounts.id) net.flightToggle();
 
   // Dois toques em Espaço alternam o voo.
   if (mounts.id) lastSpace = 0;
@@ -411,10 +413,15 @@ function frame(t: number): void {
   const showPlayers = input.enabled && input.keys.has('Tab');
   self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
-  touch.update(!!mounts.id, player.body.flying);
+  const inHand = ui.inv[27 + player.hotbarSlot];
+  touch.update({
+    mounted: !!mounts.id, flying: player.body.flying, swimming: player.body.inWater, mountNear: mounts.near,
+    held: inHand?.id ?? 0, target: interaction.sighted, dig: player.digProgress,
+    ranged: !!inHand && !!itemDef(inHand.id)?.ranged,
+  });
 
   const submerged = player.submerged();
-  const held = ui.inv[27 + player.hotbarSlot]?.id ?? 0;
+  const held = inHand?.id ?? 0;
   // A Carga zera quando o item da mão muda sem trocar de slot; o primeiro começa carregado.
   if (held !== lastHeld) {
     if (lastHeld !== undefined) player.resetCharge();
@@ -424,7 +431,7 @@ function frame(t: number): void {
     charge: player.charge(held),
     yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,
     saturation: player.saturation, xp: player.xp, level: player.level, oxygen: player.oxygen, submerged,
-    firstPerson: player.camMode === 0, targeting: interaction.targeting, showPlayers,
+    firstPerson: player.camMode === 0, targeting: interaction.sighted !== null, showPlayers,
   });
 
   // O servidor só manda chuva ou seco; em biomas frios a chuva vira neve.

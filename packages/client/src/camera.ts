@@ -69,7 +69,7 @@ export function createCameraRig({ camera, player, settings }: {
       const { body } = player;
       effects.step(dt, {
         sprinting: player.sprinting && !mounted, flying: body.flying && !mounted,
-        onGround: body.onGround && !player.dead, speed: Math.hypot(body.vx, body.vz),
+        onGround: body.onGround && !player.dead, speed: player.speed,
       });
 
       const [x, y, z, yaw, pitch] = player.cameraPos();

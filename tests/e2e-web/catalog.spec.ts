@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { join } from './helpers.js';
+import { join, tapCenter } from './helpers.js';
 import { B, ITEM, CATALOG_BLOCKS } from '@blocaria/shared';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
@@ -17,7 +17,7 @@ test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por to
     const {world,player} = (window as any).__blocaria;
     return player.body.x === 11.5 && player.gamemode === 1 && world.getBlock(11,72,-53);
   });
-  await page.getByRole('button',{name:'Mochila'}).tap();
+  await page.getByRole('button',{name:'Inventário'}).tap();
   const grid = page.locator('.creative-items');
   const group = page.getByLabel('Categoria de itens');
   await expect(grid.locator('.slot')).toHaveCount(36);
@@ -49,7 +49,7 @@ test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por to
     }
     throw Error('Sem piso');
   });
-  await page.getByRole('button',{name:'Usar', exact:true}).tap();
+  await tapCenter(page);
   await page.waitForFunction(({x,y,z,id}) => (window as any).__blocaria.world.getBlock(x,y,z) === id, {...at,id:target.id});
   await page.waitForFunction(() => (window as any).__blocaria.meshIdle);
   await page.screenshot({path:test.info().outputPath('farol.png')});

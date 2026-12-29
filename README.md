@@ -87,15 +87,17 @@ scripts/e2e.mjs   # teste de integração contra servidor real (2 clientes WS)
 
 ### Celular e tablet
 
-- Arraste o joystick da esquerda para andar e deslize outro dedo na cena para mirar. É possível pular enquanto anda e olha ao redor.
+- Arraste o joystick da esquerda para andar e deslize outro dedo na cena para olhar. Empurre o joystick até a borda, para a frente, para correr.
 - Caminhe contra um degrau de um bloco para subir automaticamente. Deixe espaço livre acima da cabeça e solte o comando de agachar.
-- Toque na mira central para atacar a criatura ou minerar um único bloco. Mantenha a mira no bloco até ele quebrar. Arraste para olhar ao redor. Segure **Atacar** para minerar continuamente. Toque em **Usar** para colocar um bloco, interagir ou usar uma Pokébola. Toque em um dos nove espaços da barra inferior para trocar o item.
-- **Mochila** abre o inventário e as receitas. Com **Detalhes** desligado, toque na pilha e depois em um espaço da **Barra rápida**. O jogo seleciona esse espaço. Feche a mochila, mire e toque em **Usar**. **Ⅱ** abre a pausa e a troca de modo.
+- Toque na cena para colocar um bloco, abrir um baú ou porta e usar o item no ponto tocado. Toque numa criatura para atacar. Segure o dedo parado sobre um bloco para minerar; o anel mostra o progresso. Segure sobre uma criatura para interagir e, com comida na mão, para comer.
+- O botão de agachar vale enquanto seguro; um toque duplo o trava, e outro o solta. Em **Criativo**, um toque duplo em **Pular** voa, e um toque duplo em **Subir** ou **Descer** encerra o voo.
+- Acima da barra rápida aparecem **Montar**, **Sair**, **Capturar**, **Ordenhar**, **Tosquiar**, **Alimentar** e **Domesticar** quando há o que fazer. O botão **⋯**, ao lado da barra, abre o inventário; no alto ficam a pausa e o chat.
+- No inventário, com **Detalhes** desligado, toque na pilha e depois em um espaço da **Barra rápida**. O jogo seleciona esse espaço. Feche e toque na cena para usar o item.
 - Ative **Detalhes** e toque em um item ou receita para ler os atributos e ingredientes sem mover nada. Desative **Detalhes** para voltar a manipular os itens. No criativo, a busca aceita `pokebola` em qualquer aba.
-- Para construir uma porta, faça uma **Mesa de Trabalho** com quatro tábuas do mesmo tipo. Coloque a mesa no chão, mire nela e toque em **Usar**. Escolha a receita de porta que combina com suas seis tábuas restantes e recolha o resultado. Use a porta pela parte de cima ou de baixo para abrir e fechar.
-- Mire na face superior da terra ou grama e use a enxada. Troque para as sementes e use no solo arado. Para encher um balde, mire na fonte de água ou lava. Com o balde cheio, mire na face de um bloco para despejar.
+- Para construir uma porta, faça uma **Mesa de Trabalho** com quatro tábuas do mesmo tipo. Toque no chão para colocar a mesa e toque nela para abrir. Escolha a receita de porta que combina com suas seis tábuas restantes e recolha o resultado. Use a porta pela parte de cima ou de baixo para abrir e fechar.
+- Com a enxada, toque na face superior da terra ou grama. Troque para as sementes e toque no solo arado. Com o balde vazio, toque na fonte de água ou lava. Com o balde cheio, toque na face de um bloco para despejar.
 - Em sobrevivência, use uma areia, um pedregulho e um graveto na receita de Pokébola. Toque no resultado para recolher as duas bolas.
-- Se a conexão cair, toque em **Reconectar**. Ao voltar, confira a mochila. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
+- Se a conexão cair, toque em **Reconectar**. Ao voltar, confira o inventário. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
 - No tema Pokémon, use **Registrar** com a mira sobre a criatura. Toque em **Montar** perto de Charizard ou Zekrom. Use **Subir** e **Descer** durante o voo e **Sair** para desmontar.
 - Selecione **Tela cheia** no menu inicial ou na pausa, em navegadores compatíveis. Para mais espaço, jogue com o celular na horizontal. A distância inicial no toque é de cinco chunks. O menu de opções permite ajustar esse valor.
 

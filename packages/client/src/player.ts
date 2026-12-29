@@ -25,6 +25,9 @@ const REST_SPEED = 0.05;
 /** Parte do desvio corrigida a cada estado do servidor (20 por segundo) com o jogador parado. */
 const REST_CORRECTION = 0.3;
 
+/** Raio em coordenadas do Mundo; `dir` é unitária. */
+export interface Ray { origin: number[]; dir: number[] }
+
 /** minecraft.wiki/w/Melee_attack#Attack_knockback */
 const SPRINT_HIT_SLOWDOWN = 0.6;
 
@@ -244,10 +247,13 @@ export class ClientPlayer {
     this.cameraHold = 0;
   }
 
-  rayHit(maxDist = this.reach().block, includeSources = false): RayHit | null {
-    const [dx, dy, dz] = this.lookDir();
+  /** Sem `ray`, segue o olhar. Com ele, o alcance continua contado a partir dos olhos. */
+  rayHit(maxDist = this.reach().block, includeSources = false, ray?: Ray): RayHit | null {
+    const eye = [this.visualX, this.visualEyeY, this.visualZ];
+    const { origin, dir } = ray ?? { origin: eye, dir: this.lookDir() };
     return raycast(
-      this.visualX, this.visualEyeY, this.visualZ, dx, dy, dz, maxDist,
+      origin[0], origin[1], origin[2], dir[0], dir[1], dir[2],
+      maxDist + Math.hypot(origin[0] - eye[0], origin[1] - eye[1], origin[2] - eye[2]),
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
         if (isFullTarget(id)) return true;
@@ -256,6 +262,9 @@ export class ClientPlayer {
   }
 
   private readonly solid = (x: number, y: number, z: number) => isCollidable(this.world.getBlock(x, y, z));
+
+  /** Velocidade horizontal percebida, em blocos/s: a do último deslocamento, porque `vx` e `vz` já trazem o atrito. */
+  get speed(): number { return Math.hypot(this.dx, this.dz) * TICK_RATE; }
 
   /** A mira e a câmera acompanham o mesmo ponto durante a subida. */
   get visualX(): number { return this.body.x - this.dx * (1 - this.fraction); }

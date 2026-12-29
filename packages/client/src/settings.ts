@@ -20,6 +20,15 @@ export interface Settings {
   damageTilt: number;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
+  /** Toque: `toque` age no ponto tocado; `mira` usa a mira central e os botões Atacar e Usar. */
+  touchScheme: 'toque' | 'mira';
+  /** Toque: empurrar o joystick até o fim para a frente corre. Desligado, aparece o botão de correr. */
+  joystickSprint: boolean;
+  /** Toque: botão que alterna as três câmeras. */
+  perspectiveButton: boolean;
+  /** Tamanho e opacidade dos controles de toque, como multiplicadores. */
+  touchSize: number;
+  touchOpacity: number;
   volumeMaster: number;
   volumeMusic: number;
   volumeBlocks: number;
@@ -46,6 +55,7 @@ const DEFAULTS: Settings = {
   viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
   lang: 'pt', invertY: false, guiScale: 0,
   fovEffects: 1, viewBobbing: true, damageTilt: 1,
+  touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
   volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
   chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
   chatWidth: 320, chatHeightFocused: 180, chatHeightUnfocused: 90, chatLineSpacing: 0,
@@ -74,7 +84,12 @@ export const SETTING_LIMITS = {
   chatLineSpacing: { min: 0, max: 1, step: 0.01 },
   fovEffects: { min: 0, max: 1, step: 0.01 },
   damageTilt: { min: 0, max: 1, step: 0.01 },
+  touchSize: { min: 0.7, max: 1.3, step: 0.05 },
+  touchOpacity: { min: 0.2, max: 1, step: 0.05 },
 } as const;
+
+/** Valores aceitos para as preferências de escolha. */
+const CHOICES = { lang: ['pt', 'en'], touchScheme: ['toque', 'mira'] } as const;
 
 const STORAGE_KEY = 'blocaria.settings';
 
@@ -92,7 +107,8 @@ export interface SettingsStore {
 
 /** O valor aceito para a chave, ou undefined quando o tipo não serve. */
 function accept(key: Key, value: unknown): Settings[Key] | undefined {
-  if (key === 'lang') return value === 'pt' || value === 'en' ? value : undefined;
+  const options = CHOICES[key as keyof typeof CHOICES];
+  if (options) return (options as readonly unknown[]).includes(value) ? value as Settings[Key] : undefined;
   if (typeof DEFAULTS[key] === 'boolean') return typeof value === 'boolean' ? value : undefined;
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
   const { min, max } = SETTING_LIMITS[key as keyof typeof SETTING_LIMITS];
