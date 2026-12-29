@@ -163,7 +163,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
       const hit = player.lastHit = player.rayHit();
       outline(hit);
 
-      if (guide && controls.active && input.codeHit('KeyG')) {
+      if (guide && controls.active && input.hit('register')) {
         const id = entityInSight(hit?.dist ?? REACH_DISTANCE);
         announce(guide.record(id === null ? 0 : entities.get(id)!.kind));
       }

@@ -140,7 +140,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
       el.onclick = () => {
         if (!playable) return;
         if (code === 'KeyT') openChat();
-        else input.pressed.add(code);
+        else input.tap(code);
       };
       continue;
     }

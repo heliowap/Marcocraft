@@ -1,21 +1,8 @@
 // Entrada: teclado remapeável, mouse com Pointer Lock, binds.
 import { PLAYER_KEYS, TICK_MS } from '@blocaria/shared';
+import { DEFAULT_BINDS, loadBinds, saveBinds, type BindAction, type Binds } from './keybinds.js';
 
-export interface Binds {
-  forward: string; back: string; left: string; right: string;
-  jump: string; sneak: string; sprint: string;
-  inventory: string; drop: string; chat: string; command: string;
-  camMode: string; debug: string; hideHud: string; screenshot: string;
-  flyToggle: string;
-}
-
-export const DEFAULT_BINDS: Binds = {
-  forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
-  jump: 'Space', sneak: 'ShiftLeft', sprint: 'ControlLeft',
-  inventory: 'KeyE', drop: 'KeyQ', chat: 'KeyT', command: 'Slash',
-  camMode: 'F5', debug: 'F3', hideHud: 'F1', screenshot: 'F2',
-  flyToggle: 'Space',
-};
+export { DEFAULT_BINDS, type Binds };
 
 export class Input {
   keys = new Set<string>();
@@ -29,6 +16,7 @@ export class Input {
   leftClicked = false; rightClicked = false; middleClicked = false;
   wheelDelta = 0;
   pressed = new Set<string>();   // borda de subida neste frame
+  private taps = new Set<BindAction>();
   binds: Binds;
   locked = false;
   /** chamado quando o pointer lock é perdido (ex.: Esc consumido pelo browser) */
@@ -36,8 +24,7 @@ export class Input {
   enabled = true; // false quando UI aberta
 
   constructor(private canvas: HTMLCanvasElement) {
-    const saved = localStorage.getItem('blocaria.binds');
-    this.binds = saved ? { ...DEFAULT_BINDS, ...JSON.parse(saved) } : { ...DEFAULT_BINDS };
+    this.binds = loadBinds(localStorage);
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
@@ -49,7 +36,9 @@ export class Input {
       }
       this.keys.add(e.code);
       this.pressed.add(e.code);
-      if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();
+      // Uma tecla atribuída não pode acionar também o navegador (F5 recarrega, Tab muda o foco).
+      if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code) ||
+          (this.enabled && Object.values(this.binds).includes(e.code))) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {
       if (e.code === this.binds.forward) this.doubleForward = false;
@@ -119,19 +108,26 @@ export class Input {
       (action === 'jump' && this.hit(action)) ||
       (action === 'sprint' && this.doubleForward && this.keys.has(this.binds.forward)));
   }
-  hit(action: keyof Binds): boolean { return this.pressed.has(this.binds[action]); }
+  hit(action: keyof Binds): boolean { return this.pressed.has(this.binds[action]) || this.taps.has(action); }
   codeHit(code: string): boolean { return this.pressed.has(code); }
+  /** Botão de toque: aciona a ação que usa `code` por padrão, mesmo que o jogador tenha trocado a tecla. */
+  tap(code: string): void {
+    const action = (Object.keys(DEFAULT_BINDS) as BindAction[]).find(a => DEFAULT_BINDS[a] === code);
+    if (action) this.taps.add(action);
+    else this.pressed.add(code);
+  }
 
   /** chama no fim do frame */
   endFrame(): void {
     this.pressed.clear();
+    this.taps.clear();
     this.aimTapped = false;
     this.mouseDX = 0; this.mouseDY = 0;
     this.leftClicked = this.rightClicked = this.middleClicked = false;
     this.wheelDelta = 0;
   }
 
-  saveBinds(): void { localStorage.setItem('blocaria.binds', JSON.stringify(this.binds)); }
+  saveBinds(): void { saveBinds(localStorage, this.binds); }
 }
 
 export const { FWD: KEY_FWD, BACK: KEY_BACK, LEFT: KEY_LEFT, RIGHT: KEY_RIGHT,
