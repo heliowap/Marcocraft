@@ -38,9 +38,12 @@ export interface BlockDef {
   render: RenderKind;
   /** Índices do atlas por face: [topo, lado, base] — se 1 valor, todas. */
   tiles: [number] | [number, number] | [number, number, number];
-  hardness: number;        // segundos base para quebrar à mão; -1 = indestrutível
+  /** Dureza do Java, sem unidade; -1 = indestrutível. O tempo sai de `mining`. Fonte: minecraft.wiki/w/Breaking. */
+  hardness: number;
   tool: ToolType;          // ferramenta eficaz
-  minTier: Tier;           // tier mínimo para dropar
+  minTier: Tier;           // nível mínimo para soltar o item; 0 = qualquer coisa, até a mão
+  /** Velocidade fixa de certas ferramentas neste bloco, no lugar da velocidade do material. */
+  toolSpeeds?: Partial<Record<ToolType, number>>;
   light: number;           // emissão 0-15
   /** item dropar (id de item) — padrão: próprio bloco */
   drop?: number | null;
@@ -53,8 +56,8 @@ export interface BlockDef {
   collide?: boolean;       // colide mesmo não sendo cubo cheio
   climbable?: boolean;
   replaceable?: boolean;   // pode ser substituído ao colocar bloco
-  slipperiness?: number;   // <1 escorregadio
-  slowFactor?: number;     // <1 reduz velocidade (teia, alma)
+  slipperiness?: number;   // atrito do chão; 0,6 é o comum e perto de 1 escorrega
+  slowFactor?: number;     // multiplica a velocidade horizontal a cada tick
   flammable?: boolean;
   falls?: boolean;         // cai quando sem suporte (areia, cascalho)
   cropStage?: number;      // estágio de plantação 0-7
@@ -149,38 +152,40 @@ reg(S('areia', [5], { hardness: 0.5, tool: 'shovel', soundType: 'sand', falls: t
 reg(S('cascalho', [6], { hardness: 0.6, tool: 'shovel', soundType: 'sand', falls: true, itemName: 'Cascalho' }));
 reg(S('argila', [7], { hardness: 0.6, tool: 'shovel', soundType: 'dirt', itemName: 'Argila' }));
 reg(S('grama_nevada', [8, 9, 2], { hardness: 0.6, tool: 'shovel', soundType: 'snow', drop: B.DIRT, itemName: 'Grama Nevada' }));
-reg(S('neve', [8], { hardness: 0.2, tool: 'shovel', soundType: 'snow', itemName: 'Neve' }));
-reg(S('gelo', [10], { hardness: 0.5, tool: 'pickaxe', render: 'translucent', opaque: false, transparent: true, slipperiness: 0.89, soundType: 'glass', drop: null, itemName: 'Gelo' }));
+reg(S('neve', [8], { hardness: 0.2, tool: 'shovel', minTier: 1, soundType: 'snow', itemName: 'Neve' }));
+reg(S('gelo', [10], { hardness: 0.5, tool: 'pickaxe', render: 'translucent', opaque: false, transparent: true, slipperiness: 0.98, soundType: 'glass', drop: null, itemName: 'Gelo' }));
 reg(S('rocha-mae', [11], { hardness: -1, itemName: 'Rocha-mãe' }));
 
+const leaves = { hardness: 0.2, tool: 'hoe', toolSpeeds: { shears: 15, sword: 1.5 } } as const;
 reg(S('tronco_trau', [12, 13, 12], { hardness: 2, tool: 'axe', soundType: 'wood', itemName: 'Tronco de Trau' }));
 reg(S('tronco_pinho', [14, 15, 14], { hardness: 2, tool: 'axe', soundType: 'wood', itemName: 'Tronco de Pinho' }));
 reg(S('tronco_salix', [16, 17, 16], { hardness: 2, tool: 'axe', soundType: 'wood', itemName: 'Tronco de Salix' }));
-reg(S('folhas_trau', [18], { hardness: 0.2, render: 'cutout', opaque: false, transparent: true, soundType: 'plant', flammable: true, drop: null, itemName: 'Folhas de Trau' }));
-reg(S('folhas_pinho', [19], { hardness: 0.2, render: 'cutout', opaque: false, transparent: true, soundType: 'plant', flammable: true, drop: null, itemName: 'Folhas de Pinho' }));
-reg(S('folhas_salix', [20], { hardness: 0.2, render: 'cutout', opaque: false, transparent: true, soundType: 'plant', flammable: true, drop: null, itemName: 'Folhas de Salix' }));
+reg(S('folhas_trau', [18], { ...leaves, render: 'cutout', opaque: false, transparent: true, soundType: 'plant', flammable: true, drop: null, itemName: 'Folhas de Trau' }));
+reg(S('folhas_pinho', [19], { ...leaves, render: 'cutout', opaque: false, transparent: true, soundType: 'plant', flammable: true, drop: null, itemName: 'Folhas de Pinho' }));
+reg(S('folhas_salix', [20], { ...leaves, render: 'cutout', opaque: false, transparent: true, soundType: 'plant', flammable: true, drop: null, itemName: 'Folhas de Salix' }));
 reg(S('tabuas_trau', [21], { hardness: 2, tool: 'axe', soundType: 'wood', flammable: true, itemName: 'Tábuas de Trau' }));
 reg(S('tabuas_pinho', [22], { hardness: 2, tool: 'axe', soundType: 'wood', flammable: true, itemName: 'Tábuas de Pinho' }));
 reg(S('tabuas_salix', [23], { hardness: 2, tool: 'axe', soundType: 'wood', flammable: true, itemName: 'Tábuas de Salix' }));
 
 reg(S('pedregulho', [24], { hardness: 2, tool: 'pickaxe', minTier: 1, itemName: 'Pedregulho' }));
-reg(S('tijolos_pedra', [25], { hardness: 2, tool: 'pickaxe', minTier: 1, itemName: 'Tijolos de Pedra' }));
+reg(S('tijolos_pedra', [25], { hardness: 1.5, tool: 'pickaxe', minTier: 1, itemName: 'Tijolos de Pedra' }));
 reg(S('pedra_musgosa', [26], { hardness: 2, tool: 'pickaxe', minTier: 1, itemName: 'Pedra Musgosa' }));
 
 reg(S('minerio_carvao', [27], { hardness: 3, tool: 'pickaxe', minTier: 1, drop: 1100, xp: 2, itemName: 'Minério de Carvão' }));
 reg(S('minerio_cobre', [28], { hardness: 3, tool: 'pickaxe', minTier: 2, drop: 1101, xp: 3, itemName: 'Minério de Cobre' }));
 reg(S('minerio_ferro', [29], { hardness: 3, tool: 'pickaxe', minTier: 2, drop: B.ORE_IRON, xp: 3, itemName: 'Minério de Ferro' }));
 reg(S('minerio_ouro', [30], { hardness: 3, tool: 'pickaxe', minTier: 3, drop: B.ORE_GOLD, xp: 5, itemName: 'Minério de Ouro' }));
-reg(S('minerio_cristalita', [31], { hardness: 4, tool: 'pickaxe', minTier: 3, drop: 1102, xp: 7, itemName: 'Minério de Cristalita' }));
+reg(S('minerio_cristalita', [31], { hardness: 3, tool: 'pickaxe', minTier: 3, drop: 1102, xp: 7, itemName: 'Minério de Cristalita' }));
 
 reg(S('bloco_ferro', [32], { hardness: 5, tool: 'pickaxe', minTier: 2, soundType: 'metal', itemName: 'Bloco de Ferro' }));
-reg(S('bloco_ouro', [33], { hardness: 5, tool: 'pickaxe', minTier: 3, soundType: 'metal', itemName: 'Bloco de Ouro' }));
-reg(S('bloco_cobre', [34], { hardness: 5, tool: 'pickaxe', minTier: 2, soundType: 'metal', itemName: 'Bloco de Cobre' }));
+reg(S('bloco_ouro', [33], { hardness: 3, tool: 'pickaxe', minTier: 3, soundType: 'metal', itemName: 'Bloco de Ouro' }));
+reg(S('bloco_cobre', [34], { hardness: 3, tool: 'pickaxe', minTier: 2, soundType: 'metal', itemName: 'Bloco de Cobre' }));
 reg(S('bloco_carvao', [35], { hardness: 5, tool: 'pickaxe', minTier: 1, itemName: 'Bloco de Carvão' }));
 reg(S('bloco_cristalita', [36], { hardness: 5, tool: 'pickaxe', minTier: 3, light: 8, itemName: 'Bloco de Cristalita' }));
 
 reg(S('vidro', [37], { hardness: 0.3, render: 'translucent', opaque: false, transparent: true, soundType: 'glass', drop: null, itemName: 'Vidro' }));
 reg(S('tocha', [38], { solid: false, collide: false, render: 'cross', opaque: false, transparent: true, hardness: 0, light: 14, soundType: 'wood', replaceable: false, itemName: 'Tocha' }));
+// Próprio do jogo: solta pó como um minério, com a dureza dos minérios do Java.
 reg(S('pedralume', [39], { hardness: 3, tool: 'pickaxe', minTier: 1, light: 15, drop: 1103, itemName: 'Pedralume' }));
 
 for (let i = 0; i < 8; i++) {
@@ -219,21 +224,23 @@ reg(S('muda_pinho', [72], { solid: false, collide: false, render: 'cross', opaqu
 reg(S('muda_salix', [73], { solid: false, collide: false, render: 'cross', opaque: false, transparent: true, hardness: 0, soundType: 'plant', replaceable: true, isSapling: true, itemName: 'Muda de Salix' }));
 
 // ---- nether ---------------------------------------------------------------
-reg(S('obsidiana', [80], { hardness: 15, tool: 'pickaxe', minTier: 3, soundType: 'stone', itemName: 'Obsidiana' }));
-reg(S('netherrocha', [81], { hardness: 0.4, tool: 'pickaxe', soundType: 'stone', itemName: 'Netherrocha' }));
-reg(S('areia_alma', [82], { hardness: 0.5, tool: 'shovel', soundType: 'sand', slipperiness: 0.6, falls: true, itemName: 'Areia de Alma' }));
+reg(S('obsidiana', [80], { hardness: 50, tool: 'pickaxe', minTier: 4, soundType: 'stone', itemName: 'Obsidiana' }));
+reg(S('netherrocha', [81], { hardness: 0.4, tool: 'pickaxe', minTier: 1, soundType: 'stone', itemName: 'Netherrocha' }));
+reg(S('areia_alma', [82], { hardness: 0.5, tool: 'shovel', soundType: 'sand', slowFactor: 0.4, itemName: 'Areia de Alma' }));
 reg(S('pedraluz', [83], { hardness: 0.3, light: 15, soundType: 'glass', itemName: 'Pedraluz' }));
 reg(S('portal', [84], { solid: false, collide: false, opaque: false, render: 'translucent', transparent: true, hardness: -1, light: 11, soundType: 'glass', drop: null, replaceable: false, itemName: 'Portal' }));
-reg(S('bloco_fibra', [74], { hardness: 0.8, tool: 'shears', soundType: 'cloth', flammable: true, itemName: 'Bloco de Fibra' }));
+reg(S('bloco_fibra', [74], { hardness: 0.8, tool: 'shears', toolSpeeds: { shears: 5 }, soundType: 'cloth', flammable: true, itemName: 'Bloco de Fibra' }));
 reg(S('estante', [75, 21, 21], { hardness: 1.5, tool: 'axe', soundType: 'wood', flammable: true, itemName: 'Estante' }));
-reg(S('abobruma', [76, 77, 78], { hardness: 1, tool: 'axe', soundType: 'wood', itemName: 'Abóbruma' }));
+reg(S('abobruma', [76, 77, 78], { hardness: 1, tool: 'axe', toolSpeeds: { sword: 1.5 }, soundType: 'wood', itemName: 'Abóbruma' }));
 
-const metal = { soundType: 'metal', tool: 'pickaxe', hardness: 1 } as const;
-reg(S('interruptor', [1200], { ...metal, id: B.SWITCH, interact: 'switch', itemName: 'Interruptor' }));
-reg(S('interruptor_ligado', [1201], { ...metal, id: B.SWITCH_ON, interact: 'switch', drop: B.SWITCH, light: 3 }));
-reg(S('condutor', [1202], { ...metal, id: B.CONDUCTOR, itemName: 'Condutor de cobre' }));
-reg(S('lampada', [1203], { ...metal, id: B.LAMP, itemName: 'Lâmpada de cristal' }));
-reg(S('lampada_acesa', [1204], { ...metal, id: B.LAMP_ON, drop: B.LAMP, light: 15 }));
+// Circuitos próprios, por analogia: Lever (0,5), Block of Copper (3, picareta de pedra) e Redstone Lamp (0,3).
+const lever = { soundType: 'metal', hardness: 0.5 } as const;
+const lamp = { soundType: 'metal', hardness: 0.3 } as const;
+reg(S('interruptor', [1200], { ...lever, id: B.SWITCH, interact: 'switch', itemName: 'Interruptor' }));
+reg(S('interruptor_ligado', [1201], { ...lever, id: B.SWITCH_ON, interact: 'switch', drop: B.SWITCH, light: 3 }));
+reg(S('condutor', [1202], { soundType: 'metal', hardness: 3, tool: 'pickaxe', minTier: 2, id: B.CONDUCTOR, itemName: 'Condutor de cobre' }));
+reg(S('lampada', [1203], { ...lamp, id: B.LAMP, itemName: 'Lâmpada de cristal' }));
+reg(S('lampada_acesa', [1204], { ...lamp, id: B.LAMP_ON, drop: B.LAMP, light: 15 }));
 
 const slabBase: AABB = { minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 0.5, maxZ: 1 };
 const upper: AABB = { ...slabBase, minY: 0.5, maxY: 1 };
@@ -259,7 +266,7 @@ const slabMaterials = [
   { key: 'madeira', name: 'Madeira', tile: 21, slab: B.SLAB_WOOD, stairs: B.STAIR_WOOD_N,
     properties: { hardness: 2, tool: 'axe', soundType: 'wood', flammable: true } },
   { key: 'pedra', name: 'Pedra', tile: 24, slab: B.SLAB_STONE, stairs: B.STAIR_STONE_N,
-    properties: { tool: 'pickaxe', minTier: 1 } },
+    properties: { hardness: 2, tool: 'pickaxe', minTier: 1 } },
 ] as const;
 const directions = ['Norte', 'Leste', 'Sul', 'Oeste'];
 for (const { key, name, tile, slab, stairs, properties } of slabMaterials) {
