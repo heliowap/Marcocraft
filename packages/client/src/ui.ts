@@ -68,6 +68,7 @@ button.px:active { transform: translateY(2px); box-shadow: 0 0 0 2px #777 inset;
 #start .mascot { align-self: center; margin: -4px auto; image-rendering: pixelated; }
 .journal { max-width: 310px; }
 .journal summary { cursor: pointer; font-weight: bold; color: #ffd75e; }
+.journal-touch { display: none; }
 .dex { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 8px; }
 .dex article { padding: 7px; font-size: 13px; color: white; text-align: center; }
 .dex canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
@@ -84,6 +85,9 @@ select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; 
 .invleft { display: flex; flex-direction: column; gap: 8px; }
 .invarmor { display: flex; flex-direction: column; gap: 2px; }
 .invclose { display: none; }
+.invtools { display: flex; gap: 6px; justify-content: space-between; }
+.invinspect[aria-pressed="true"] { background: #275c55; }
+.invdetails { margin-top: 4px; padding: 5px 7px; color: #17171c; background: #e7e7e7; font-size: 13px; line-height: 1.25; overflow: auto; max-height: min(80px, 22dvh); }
 .creative-items { max-height: 260px; overflow-y: auto; }
 .recipes { display: flex; flex-wrap: wrap; gap: 4px; max-width: 250px; max-height: 380px; overflow-y: auto; }
 .recipes .slot { width: 34px; height: 34px; }
@@ -109,19 +113,17 @@ kbd { background: #333; border: 1px solid #666; padding: 1px 5px; font-size: 12p
   #xpbar { width: 100%; }
   #itemname { bottom: 91px; max-width: calc(100% - 16px); text-align: center; }
   #compass { width: min(420px, calc(100% - 112px)); }
-  #chatlog { bottom: 100px; width: min(460px, calc(100% - 16px)); max-height: 25dvh; }
-  .chat-open #chatlog { bottom: calc(var(--chat-keyboard, 0px) + 56px); }
-  #chatcompose { bottom: calc(var(--chat-keyboard, 0px) + 8px); width: min(460px, calc(100% - 16px)); gap: 4px; z-index: 1; }
-  #chatcompose button { display: inline-block; min-height: 44px; padding-inline: 8px; }
   #chatinput, input.px, select.px { font-size: 16px; min-height: 44px; }
-  .screen, .invscreen { padding: 8px; touch-action: pan-y; }
+  .screen, .invscreen { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: pan-y; }
   .panel, .invpanel { max-width: 100%; max-height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
   .panel { padding: 12px; gap: 8px; }
   .panel h1 { font-size: 22px; }
   .panel > * { flex-shrink: 0; }
+  .panel input[type="range"] { width: min(28vw, 160px) !important; min-height: 28px; }
+  .panel input.px, .panel select.px { min-width: 0; }
   .panel button.px, .invclose button { min-height: 44px; }
   .invpanel { width: min(460px, 100%); padding: 8px; --inv-slot: clamp(21px, calc((100vw - 56px) / 9), 40px); }
-  .invclose { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding-bottom: 6px; background: #c6c6c6; }
+  .invclose { position: sticky; top: 0; z-index: 1; display: block; padding-bottom: 6px; background: #c6c6c6; }
   .invtop { flex-direction: column; gap: 8px; }
   .invarmor { flex-direction: row; }
   .invpanel .slot { flex: 0 0 auto; width: var(--inv-slot); height: var(--inv-slot); }
@@ -130,8 +132,18 @@ kbd { background: #333; border: 1px solid #666; padding: 1px 5px; font-size: 12p
   .recipes, .creative-items { max-width: 100%; max-height: min(180px, 36dvh); overflow-y: auto; }
   .tab { min-height: 32px; }
   .tooltip { display: none !important; }
+  .journal-touch { display: block; }
+  .journal-desktop { display: none; }
+  .journal summary { min-height: 34px; }
+}
+@media (max-height: 400px) and (pointer: coarse), (max-height: 400px) and (any-pointer: coarse) {
+  #start .mascot { width: 48px; height: 48px; }
 }
 `;
+
+function searchKey(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+}
 
 const CHAT_COLORS: Record<string, string> = {
   white: '#fff', yellow: '#ff5', red: '#f55', green: '#5f5', aqua: '#5ff', gray: '#aaa', gold: '#fa5', blue: '#59f',
@@ -159,6 +171,8 @@ export class UI {
   hotbarSlot = 0;
   creativeTab = 0;
   creativeSearch = '';
+  private inspecting = false;
+  private inspectedText = '';
   furnaceState = { burn: 0, cook: 0, burnTotal: 1 };
   onSelectSlot?: (index: number) => void;
   onInvAction: ((region: number, slot: number, button: number) => void) | null = null;
@@ -272,11 +286,13 @@ export class UI {
     }
   }
 
-  private slotEl(region: number, index: number, s: Stack | undefined, sel = false, activate?: () => void): HTMLDivElement {
+  private slotEl(region: number, index: number, s: Stack | undefined, sel = false, activate?: () => void, recipeText?: string): HTMLDivElement {
     const d = document.createElement('div');
     d.className = 'slot' + (sel ? ' sel' : '');
     d.dataset.region = String(region); d.dataset.index = String(index);
+    let description = 'Slot vazio';
     if (s && !isEmpty(s)) {
+      d.dataset.item = String(s.id);
       const img = document.createElement('img');
       img.src = tileCanvas(itemTile(s.id)).toDataURL();
       d.appendChild(img);
@@ -286,20 +302,23 @@ export class UI {
         d.appendChild(c);
       }
       const def = itemDef(s.id);
+      const notes = [displayItem(s.id)];
+      if (def?.durability) notes.push(`Durabilidade: ${s.durability ?? def.durability}/${def.durability}`);
+      if (def?.food) notes.push(`+${def.food} fome`);
+      if (def?.damage) notes.push(`Dano: ${def.damage}`);
+      if (def?.armor) notes.push(`Armadura: +${def.armor}`);
+      if (recipeText) notes.push(recipeText);
+      description = notes.join('\n');
+      d.setAttribute('aria-label', notes[0]);
       if (def?.durability && s.durability !== undefined && s.durability < def.durability) {
         const db = document.createElement('div');
         db.className = 'dur';
         db.style.width = `calc((100% - 6px) * ${s.durability / def.durability})`;
         d.appendChild(db);
       }
-      d.addEventListener('mouseenter', (e) => {
+      d.addEventListener('mouseenter', () => {
         this.tooltipEl.style.display = 'block';
-        let txt = displayItem(s.id);
-        if (def?.durability) txt += `\nDurabilidade: ${s.durability}/${def.durability}`;
-        if (def?.food) txt += `\n+${def.food} fome`;
-        if (def?.damage) txt += `\nDano: ${def.damage}`;
-        if (def?.armor) txt += `\nArmadura: +${def.armor}`;
-        this.tooltipEl.textContent = txt;
+        this.tooltipEl.textContent = description;
       });
       d.addEventListener('mousemove', (e) => {
         this.tooltipEl.style.left = (e.clientX + 12) + 'px';
@@ -308,7 +327,11 @@ export class UI {
       d.addEventListener('mouseleave', () => { this.tooltipEl.style.display = 'none'; });
     }
     d.addEventListener('click', e => {
-      if (activate) activate();
+      if (this.inspecting && d.closest('.invpanel')) {
+        this.inspectedText = description.replaceAll('\n', ' · ');
+        const details = this.els.invroot.querySelector('.invdetails');
+        if (details) details.textContent = this.inspectedText;
+      } else if (activate) activate();
       else this.onInvAction?.(region, index, e.shiftKey ? 2 : 0);
     });
     if (!activate) {
@@ -407,12 +430,15 @@ export class UI {
     window.visualViewport?.removeEventListener('resize', this.adjustChatForKeyboard);
     window.visualViewport?.removeEventListener('scroll', this.adjustChatForKeyboard);
     this.root.style.removeProperty('--chat-keyboard');
+    this.root.style.removeProperty('--chat-height');
     this.onOverlayClose?.();
   }
 
   private adjustChatForKeyboard = (): void => {
     const viewport = window.visualViewport;
-    if (viewport) this.root.style.setProperty('--chat-keyboard', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+    if (!viewport) return;
+    this.root.style.setProperty('--chat-keyboard', `${Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)}px`);
+    this.root.style.setProperty('--chat-height', `${viewport.height}px`);
   };
 
   // ---- inventário ----------------------------------------------------------
@@ -432,8 +458,13 @@ export class UI {
   }
 
   closeInventory(): void {
+    if (!this.invOpen) return;
+    this.net.invClose();
     this.invOpen = false;
-    if (this.containerOpen) { this.net.invClose(); this.containerOpen = false; this.containerKind = -1; }
+    this.inspecting = false;
+    this.inspectedText = '';
+    this.containerOpen = false;
+    this.containerKind = -1;
     this.els.invroot.innerHTML = '';
     this.tooltipEl.style.display = 'none';
     this.onOverlayClose?.();
@@ -452,13 +483,34 @@ export class UI {
     scr.appendChild(p);
     const closeRow = document.createElement('div');
     closeRow.className = 'invclose';
+    const tools = document.createElement('div');
+    tools.className = 'invtools';
+    const inspect = document.createElement('button');
+    inspect.type = 'button';
+    inspect.className = 'px invinspect';
+    inspect.textContent = 'Detalhes';
+    const details = document.createElement('div');
+    details.className = 'invdetails';
+    details.setAttribute('role', 'status');
+    const updateInspect = () => {
+      inspect.setAttribute('aria-pressed', String(this.inspecting));
+      details.hidden = !this.inspecting;
+      details.textContent = this.inspectedText || 'Toque em um item ou em uma receita para ver os detalhes.';
+    };
+    inspect.addEventListener('click', () => {
+      this.inspecting = !this.inspecting;
+      this.inspectedText = '';
+      updateInspect();
+    });
+    updateInspect();
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'px';
     close.textContent = 'Fechar';
     close.setAttribute('aria-label', 'Fechar inventário');
     close.addEventListener('click', () => this.closeInventory());
-    closeRow.appendChild(close);
+    tools.append(inspect, close);
+    closeRow.append(tools, details);
     p.appendChild(closeRow);
 
     const grid = (slots: Stack[], region: number, cols: number, label?: string): HTMLDivElement => {
@@ -548,12 +600,7 @@ export class UI {
       search.className = 'px';
       search.placeholder = 'Buscar...';
       search.value = this.creativeSearch;
-      search.addEventListener('input', () => { this.creativeSearch = search.value;
-        const caret = search.selectionStart;
-        this.renderInvScreen('creative');
-        const next = this.els.invroot.querySelector<HTMLInputElement>('input[placeholder="Buscar..."]');
-        next?.focus();
-        next?.setSelectionRange(caret, caret); });
+      search.setAttribute('aria-label', 'Buscar itens');
       search.addEventListener('keydown', e => {
         if (e.key === 'Escape') this.closeInventory();
         e.stopPropagation();
@@ -561,21 +608,28 @@ export class UI {
       leftCol.appendChild(search);
       const gridEl = document.createElement('div');
       gridEl.className = 'invgrid creative-items';
-      const items = this.creativeItems(this.creativeTab, this.creativeSearch);
-      for (let r = 0; r < Math.ceil(items.length / 9); r++) {
-        const row = document.createElement('div');
-        row.className = 'invrow';
-        for (let c = 0; c < 9 && r * 9 + c < items.length; c++) {
-          const it = items[r * 9 + c];
-          const d = this.slotEl(-1, it, { id: it, count: 64 }, false, () => {
-            // criativo: copia para o cursor
-            this.cursor = { id: it, count: 64 };
-            this.onInvAction?.(INV_REGION.HOTBAR, this.hotbarSlot, 3); // 3 = set direto criativo
-          });
-          row.appendChild(d);
+      const renderItems = () => {
+        gridEl.replaceChildren();
+        const items = this.creativeItems(this.creativeTab, this.creativeSearch);
+        for (let r = 0; r < Math.ceil(items.length / 9); r++) {
+          const row = document.createElement('div');
+          row.className = 'invrow';
+          for (const it of items.slice(r * 9, r * 9 + 9)) {
+            const d = this.slotEl(-1, it, { id: it, count: 64 }, false, () => {
+              this.cursor = { id: it, count: 64 };
+              this.onInvAction?.(INV_REGION.HOTBAR, this.hotbarSlot, 3); // 3 = set direto criativo
+            });
+            row.appendChild(d);
+          }
+          gridEl.appendChild(row);
         }
-        gridEl.appendChild(row);
-      }
+      };
+      search.addEventListener('input', () => {
+        this.creativeSearch = search.value;
+        renderItems();
+        gridEl.scrollTop = 0;
+      });
+      renderItems();
       leftCol.appendChild(gridEl);
     }
 
@@ -614,7 +668,12 @@ export class UI {
     const needsTable = cols === 3;
     for (const r of RECIPES) {
       if (r.needsTable === needsTable || (needsTable && !r.needsTable)) {
-        const d = this.slotEl(-2, r.id, { id: r.result, count: r.resultCount }, false, () => this.onRecipeClick?.(r.id));
+        const counts = new Map<number, number>();
+        for (const id of r.pattern) if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+        const ingredients = [...counts].map(([id, count]) => `${count}× ${displayItem(id)}`).join(', ');
+        const recipeText = `Produz ${r.resultCount} · Ingredientes: ${ingredients}`;
+        const d = this.slotEl(-2, r.id, { id: r.result, count: r.resultCount }, false,
+          () => this.onRecipeClick?.(r.id), recipeText);
         d.title = displayItem(r.result);
         list.appendChild(d);
       }
@@ -625,11 +684,15 @@ export class UI {
 
   private creativeItems(tab: number, search: string): number[] {
     const out: number[] = [];
-    const s = search.toLowerCase();
+    const s = searchKey(search);
     for (let id = 1; id <= ITEM.POKEBOLA; id++) {
       const d = itemDef(id);
       if (!d) continue;
-      if (s && !displayItem(id).toLowerCase().includes(s) && !itemName(id).toLowerCase().includes(s)) continue;
+      if (s) {
+        const aliases = id === ITEM.POKEBOLA ? 'pokebola' : '';
+        if (searchKey(`${displayItem(id)} ${itemName(id)} ${aliases}`).includes(s)) out.push(id);
+        continue;
+      }
       const cat = d.kind === 'block'
           ? (blockDef(d.blockId ?? 0)?.render === 'cross' || blockDef(d.blockId ?? 0)?.isSapling ? 1 : 0)
         : d.kind === 'tool' || d.kind === 'armor' ? 2
@@ -702,7 +765,13 @@ export class UI {
     details.className = 'journal';
     const summary = document.createElement('summary');
     summary.textContent = 'Pokédex · ' + guide!.progress;
-    details.append(summary, 'G registra. Com a Pokébola, clique com o botão direito no Pokémon para capturar ou no chão para soltar. R monta e desmonta Charizard e Zekrom.');
+    const desktop = document.createElement('p');
+    desktop.className = 'journal-desktop';
+    desktop.textContent = 'Mire na criatura e pressione G para registrar. Com a Pokébola na mão, clique com o botão direito na criatura para capturar ou no chão para soltar. Use R para montar ou desmontar.';
+    const touch = document.createElement('p');
+    touch.className = 'journal-touch';
+    touch.textContent = 'Arraste a tela para mirar e toque em Registrar. Selecione a Pokébola na barra rápida e toque em Usar mirando na criatura para capturá-la, ou no chão para soltá-la. Perto de uma montaria, toque em Montar. Use Subir e Descer para voar e Sair para desmontar.';
+    details.append(summary, desktop, touch);
     details.addEventListener('toggle', () => {
       if (!details.open) return;
       const grid = document.createElement('div');

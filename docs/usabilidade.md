@@ -1,5 +1,7 @@
 # Usabilidade e funcionamento do Blocária
 
+> Histórico. Consulte [os testes de toque e reconexão](testes-mobile.md) para o estado atual dos controles, da mochila e da conexão.
+
 Diagnóstico da base `8073289` por leitura do cliente e dos cenários existentes de Playwright. A entrega acrescenta navegação por Tab nos campos de entrada, nomes acessíveis, tema, Pokédex e troca de modo. Os demais pontos são propostas de evolução. Priorizei problemas que impedem entrar, jogar ou recuperar o controle da partida.
 
 ## Correções prioritárias

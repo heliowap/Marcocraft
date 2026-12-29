@@ -133,8 +133,8 @@ test('joystick, câmera e salto funcionam em três toques sem capturar o ponteir
   expect((await readControls(page)).pointerLocked).toBe(false);
 
   await expect(page.locator('#touch-controls')).toBeHidden();
-  await expect(page.locator('.invclose button')).toBeVisible();
-  await page.locator('.invclose button').tap();
+  await expect(page.getByRole('button', { name: 'Fechar inventário' })).toBeVisible();
+  await page.getByRole('button', { name: 'Fechar inventário' }).tap();
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: test.info().outputPath('portrait.png') });
@@ -143,7 +143,7 @@ test('joystick, câmera e salto funcionam em três toques sem capturar o ponteir
   }
   await page.locator('[data-code="KeyT"]').tap();
   await expect(page.locator('#chatinput')).toBeFocused();
-  await page.locator('#chatclose').tap();
+  await page.locator('#chatclose').tap({ timeout: 5000 });
   await page.locator('[data-code="Escape"]').tap();
   await expect(page.locator('#pausescr')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar ao jogo' }).tap();

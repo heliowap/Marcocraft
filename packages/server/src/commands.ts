@@ -115,10 +115,10 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       const name = (parts[0] ?? '').toLowerCase();
       const kind = resolveMob(name);
       if (kind === null) { say(`Mob desconhecido: ${name}`); return; }
-      const dx = -Math.sin(p.yaw), dz = Math.cos(p.yaw);
+      const dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw);
       const e = makeEntity(kind, p.x + dx * 3, p.y + 1, p.z + dz * 3);
       sv.spawnEntity(e);
-      say(`Invocado ${MOBS[kind]?.name ?? kind}`);
+      say('Criatura invocada.');
       break;
     }
     case 'kill': {
@@ -205,6 +205,7 @@ function resolveItem(name: string): number | null {
 }
 
 function resolveMob(name: string): number | null {
+  if (name === 'pikachu') return MOB.VUVU;
   if (name === 'charizard') return MOB.PIRRE;
   if (name === 'zekrom' || name === 'zekrum') return MOB.BRASILHA;
   const n = name.toLowerCase();

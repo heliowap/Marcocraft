@@ -7,11 +7,11 @@ import {
   C2S, S2C, Writer, Reader, PROTOCOL_VERSION,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
   msgContainerOpen, msgContainerUpdate, msgWorldState,
-  CHUNK_Y, TICK_MS, DAY_LENGTH_TICKS,
+  CHUNK_Y, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
   ITEM, RECIPES, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
-  OXYGEN_MAX, FLY_SPEED, stepBody, isCollidable,
+  OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
@@ -36,6 +36,77 @@ function isMountable(entity: Entity): boolean {
 function isNearMount(p: ServerPlayer, mount: Entity): boolean {
   return isNetherX(Math.floor(p.x)) === isNetherX(Math.floor(mount.x)) &&
     Math.hypot(p.x - mount.x, p.y - mount.y, p.z - mount.z) <= MOUNT_REACH;
+}
+
+interface SpawnWorld {
+  getSync(cx: number, cz: number): unknown;
+  getBlock(x: number, y: number, z: number): number;
+  setBlock(x: number, y: number, z: number, block: number): unknown;
+}
+
+export function findInitialSpawn(world: SpawnWorld): { x: number; y: number; z: number } {
+  const origin = 8;
+  const surfaces = new Map<string, { y: number; dry: boolean }>();
+  const surface = (x: number, z: number) => {
+    const key = `${x},${z}`;
+    const cached = surfaces.get(key);
+    if (cached) return cached;
+    world.getSync(Math.floor(x / 16), Math.floor(z / 16));
+    let y = CHUNK_Y;
+    let block = B.AIR as number;
+    while (y > 1) {
+      block = world.getBlock(x, y - 1, z);
+      if (isCollidable(block) || isFluid(block)) break;
+      y--;
+    }
+    const dry = y > 1 && y + 2 <= CHUNK_Y && isCollidable(block) &&
+      !isFluid(block) && block !== B.CACTO && !(block >= B.LOG_TRAU && block <= B.LEAVES_SALIX);
+    const column = { y, dry };
+    surfaces.set(key, column);
+    return column;
+  };
+
+  const open = (x: number, y: number, z: number, radius: number): boolean => {
+    for (let dz = -radius; dz <= radius; dz++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        const neighbor = surface(x + dx, z + dz);
+        if (!neighbor.dry || neighbor.y < y - 1 || neighbor.y > y) return false;
+      }
+    }
+    return true;
+  };
+
+  let compact: { x: number; y: number; z: number } | undefined;
+  for (let radius = 0; radius <= 48; radius++) {
+    for (let dz = -radius; dz <= radius; dz++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== radius) continue;
+        const x = origin + dx, z = origin + dz;
+        const { y, dry } = surface(x, z);
+        if (!dry) continue;
+        if (!open(x, y, z, 1)) continue;
+        const candidate = { x: x + 0.5, y, z: z + 0.5 };
+        compact ??= candidate;
+        if (open(x, y, z, 2)) return candidate;
+      }
+    }
+  }
+  if (compact) return compact;
+
+  // Um oceano sem terreno próximo ganha uma pequena base acima da superfície.
+  let floor = 1;
+  for (let z = origin - 2; z <= origin + 2; z++) {
+    for (let x = origin - 2; x <= origin + 2; x++) floor = Math.max(floor, surface(x, z).y);
+  }
+  floor = Math.min(floor, CHUNK_Y - 3);
+  for (let z = origin - 2; z <= origin + 2; z++) {
+    for (let x = origin - 2; x <= origin + 2; x++) {
+      world.setBlock(x, floor, z, B.STONE);
+      world.setBlock(x, floor + 1, z, B.AIR);
+      world.setBlock(x, floor + 2, z, B.AIR);
+    }
+  }
+  return { x: origin + 0.5, y: floor + 1, z: origin + 0.5 };
 }
 
 export class GameServer {
@@ -72,25 +143,14 @@ export class GameServer {
     this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
     this.ents = new EntityManager(this.world, this);
 
-    // spawn: primeiro bloco NÃO-AR do céu — superfície real, nunca sob lago/caverna;
-    // anéis bounded com getSync por coluna (oceano ao redor do spawn exige r>10)
-    let sx = 8, sz = 8, sy = 80;
-    outer: for (let r = 0; r <= 32; r++) {
-      for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
-        const tx = 8 + dx, tz = 8 + dz;
-        this.world.getSync(Math.floor(tx / 16), Math.floor(tz / 16));
-        let ty = 250;
-        while (ty > 1 && this.world.getBlock(tx, ty - 1, tz) === B.AIR) ty--;
-        const below = this.world.getBlock(tx, ty - 1, tz);
-        if (ty > 1 && !blockDef(below).fluid && isCollidable(below)) {
-          sx = tx; sz = tz; sy = ty;
-          break outer;
-        }
-      }
-    }
-    this.spawn = { x: sx + 0.5, y: sy, z: sz + 0.5 };
     const savedSpawn = this.db.getMeta('spawn');
-    if (savedSpawn) { const s = JSON.parse(savedSpawn); this.spawn = s; }
+    const previous = savedSpawn ? JSON.parse(savedSpawn) : null;
+    // Só a entrada automática antiga da seed padrão ficava encostada na parede.
+    // /setspawn usa coordenadas inteiras. Não mover posições salvas de jogadores.
+    const oldDefault = this.cfg.seed === 1337 && previous?.x === -7.5 &&
+      previous.y === 59 && previous.z === -7.5;
+    this.spawn = previous && !oldDefault ? previous : findInitialSpawn(this.world);
+    this.world.getSync(Math.floor(this.spawn.x / 16), Math.floor(this.spawn.z / 16));
     const t = this.db.getMeta('time');
     if (t) this.worldTime = parseInt(t, 10);
     const w = this.db.getMeta('weather');
@@ -247,6 +307,7 @@ export class GameServer {
       p.op = true;
       this.db.setMeta('ops', JSON.stringify([...this.ops]));
     }
+    const retained: Stack[] = [];
     const saved = this.db.loadPlayer(low);
     if (saved) {
       try {
@@ -260,6 +321,8 @@ export class GameServer {
         p.armor = (d.armor ?? []).map((s: Stack | null) => s ?? emptyStack());
         while (p.armor.length < 4) p.armor.push(emptyStack());
         p.offhand = d.offhand ?? emptyStack();
+        if (!isEmpty(d.cursorItem)) retained.push(d.cursorItem);
+        if (Array.isArray(d.craftGrid)) retained.push(...d.craftGrid.filter((s: Stack | null) => !isEmpty(s)));
         if (d.bedX !== undefined) { p.bedX = d.bedX; p.bedY = d.bedY; p.bedZ = d.bedZ; }
         if (p.health <= 0) {
           p.health = 20; p.hunger = 20; p.saturation = 5;
@@ -277,6 +340,7 @@ export class GameServer {
 
     this.playerMap.set(p.id, p);
     this.nameIndex.set(low, p.id);
+    this.returnItems(p, retained);
 
     this.send(p, S2C.INIT, (w) => msgInit(w, {
       playerId: p.id, seed: this.cfg.seed, allowSelfModeChange: this.cfg.allowSelfModeChange === true,
@@ -292,6 +356,7 @@ export class GameServer {
   }
 
   private onLeave(p: ServerPlayer): void {
+    if (this.playerMap.get(p.id) !== p) return;
     this.dismountPlayer(p);
     this.persistPlayer(p);
     this.playerMap.delete(p.id);
@@ -312,6 +377,7 @@ export class GameServer {
       health: p.health, hunger: p.hunger, saturation: p.saturation,
       xp: p.xp, level: p.level, gamemode: p.gamemode,
       inventory: p.inventory, armor: p.armor, offhand: p.offhand,
+      cursorItem: p.cursorItem, craftGrid: p.craftGrid,
       bedX: p.bedX, bedY: p.bedY, bedZ: p.bedZ,
     }));
   }
@@ -374,7 +440,7 @@ export class GameServer {
     if (p.mountId !== undefined) return 'Você já está montado.';
     const mount = this.ents.byId(id);
     if (!mount || !isMountable(mount) || !isNearMount(p, mount)) {
-      return 'Aproxime-se a até 5 blocos de um Pirrê ou de uma Brasilha.';
+      return 'Aproxime-se a até 5 blocos de uma criatura voadora que possa ser montada.';
     }
     if (mount.riderId !== undefined) return 'Essa criatura já está montada.';
 
@@ -402,7 +468,7 @@ export class GameServer {
     p.vz = b.vz = 0;
     b.onGround = false;
     this.syncMount(p, mount);
-    return `Montaria pronta. Espaço sobe, Shift desce. Use /desmontar para sair.`;
+    return 'Montaria pronta.';
   }
 
   dismountPlayer(p: ServerPlayer): boolean {
@@ -453,18 +519,10 @@ export class GameServer {
     b.noClip = p.gamemode === GM.ESPECTADOR;
 
     // velocidade desejada a partir das teclas
-    let wx = 0, wz = 0;
     const speed = mount ? FLY_SPEED : this.moveSpeed(p);
-    if (p.keys & KEY.FWD) wz -= 1;
-    if (p.keys & KEY.BACK) wz += 1;
-    if (p.keys & KEY.LEFT) wx -= 1;
-    if (p.keys & KEY.RIGHT) wx += 1;
-    const l = Math.hypot(wx, wz);
-    if (l > 0) { wx /= l; wz /= l; }
-    // girar por yaw
-    const sin = Math.sin(p.yaw), cos = Math.cos(p.yaw);
-    const rx = wx * cos - wz * sin;
-    const rz = wx * sin + wz * cos;
+    const x = Number(!!(p.keys & KEY.RIGHT)) - Number(!!(p.keys & KEY.LEFT));
+    const z = Number(!!(p.keys & KEY.BACK)) - Number(!!(p.keys & KEY.FWD));
+    const [wishX, wishZ] = moveRelative(p.yaw, x, z, speed);
     const jump = (p.keys & KEY.JUMP) !== 0;
     const sneak = (p.keys & KEY.SNEAK) !== 0;
     p.sneaking = sneak;
@@ -475,10 +533,10 @@ export class GameServer {
       const playerHeight = b.height;
       b.y -= MOUNT_SEAT_OFFSET;
       b.height = playerHeight + MOUNT_SEAT_OFFSET;
-      stepBody(this.ents.getBlock, b, dt, rx * speed, rz * speed, jump, sneak);
+      stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak);
       b.y += MOUNT_SEAT_OFFSET;
       b.height = playerHeight;
-    } else stepBody(this.ents.getBlock, b, dt, rx * speed, rz * speed, jump, sneak);
+    } else stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak);
     p.x = b.x; p.y = b.y; p.z = b.z;
 
     // validação anti-cheat básica de velocidade
@@ -584,7 +642,7 @@ export class GameServer {
   }
 
   private dropInventory(p: ServerPlayer): void {
-    for (const s of [...p.inventory, ...p.armor, p.offhand]) {
+    for (const s of [...p.inventory, ...p.armor, p.offhand, ...this.takeTemporaryItems(p)]) {
       if (!isEmpty(s)) {
         const e = makeItemDrop(p.x, p.y + 0.5, p.z, s);
         this.ents.add(e);
@@ -608,7 +666,7 @@ export class GameServer {
     const bx = p.bedX !== undefined ? p.bedX : this.spawn.x;
     const by = p.bedY !== undefined ? p.bedY! : this.spawn.y;
     const bz = p.bedZ !== undefined ? p.bedZ! : this.spawn.z;
-    p.x = bx + 0.5; p.y = by + 1; p.z = bz + 0.5;
+    p.x = Math.floor(bx) + 0.5; p.y = by + 1; p.z = Math.floor(bz) + 0.5;
     p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
     p.body.vx = p.body.vy = p.body.vz = 0;
     p.sentChunks.clear();
@@ -665,7 +723,11 @@ export class GameServer {
         break;
       }
       case C2S.INV_CLICK: this.onInvClick(p, r); break;
-      case C2S.INV_CLOSE: p.container = undefined; break;
+      case C2S.INV_CLOSE: {
+        this.returnItems(p, this.takeTemporaryItems(p));
+        this.sendInventory(p);
+        break;
+      }
       case C2S.DROP_ITEM: {
         const s = heldItem(p);
         if (!isEmpty(s)) {
@@ -675,7 +737,7 @@ export class GameServer {
           s.count -= real;
           if (s.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
           const e = makeItemDrop(p.x, p.y + 1.4, p.z, drop);
-          const dx = -Math.sin(p.yaw), dz = Math.cos(p.yaw);
+          const dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw);
           e.body.vx = dx * 4; e.body.vz = dz * 4; e.body.vy = 2;
           this.ents.add(e);
           this.sendInventory(p);
@@ -894,11 +956,14 @@ export class GameServer {
     const def = blockDef(id);
     switch (def.interact) {
       case 'workbench':
+        this.returnItems(p, this.takeTemporaryItems(p));
         p.craftGrid = Array.from({ length: 9 }, emptyStack);
         p.container = { kind: 'workbench', x, y, z, slots: p.craftGrid };
+        this.sendInventory(p);
         this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 2, x, y, z, p.craftGrid.concat([p.craftResult])));
         break;
       case 'chest': {
+        this.returnItems(p, this.takeTemporaryItems(p));
         const key = this.chestKey(x, y, z);
         let c = this.chests.get(key);
         if (!c) {
@@ -907,10 +972,12 @@ export class GameServer {
           this.chests.set(key, c);
         }
         p.container = { kind: 'chest', x, y, z, slots: c.slots };
+        this.sendInventory(p);
         this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 0, x, y, z, c!.slots));
         break;
       }
       case 'furnace': {
+        this.returnItems(p, this.takeTemporaryItems(p));
         const key = this.chestKey(x, y, z);
         let f = this.furnaces.get(key);
         if (!f) {
@@ -920,6 +987,7 @@ export class GameServer {
         }
         const fu: FurnaceData = f!;
         p.container = { kind: 'furnace', x, y, z, slots: fu.slots, burnTicks: fu.burnTicks, cookTicks: fu.cookTicks, burnTotal: fu.burnTotal };
+        this.sendInventory(p);
         this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 1, x, y, z, fu.slots));
         this.sendFurnaceState(p, fu);
         break;
@@ -1285,6 +1353,23 @@ export class GameServer {
     }
   }
 
+  private takeTemporaryItems(p: ServerPlayer): Stack[] {
+    const items = [p.cursorItem, ...p.craftGrid];
+    p.cursorItem = emptyStack();
+    p.craftGrid = Array.from({ length: CRAFT2_SIZE }, emptyStack);
+    p.craftResult = emptyStack();
+    p.container = undefined;
+    return items;
+  }
+
+  private returnItems(p: ServerPlayer, items: Stack[]): void {
+    for (const stack of items) {
+      if (isEmpty(stack)) continue;
+      const rest = giveItem(p, stack);
+      if (!isEmpty(rest)) this.ents.add(makeItemDrop(p.x, p.y + 0.5, p.z, rest));
+    }
+  }
+
   private fillCraft(p: ServerPlayer, rec: (typeof RECIPES)[number]): void {
     const size = p.container?.kind === 'workbench' ? 3 : 2;
     if (rec.needsTable && size < 3) return;
@@ -1319,7 +1404,7 @@ export class GameServer {
       if (inv[idx].count <= 0) inv[idx] = emptyStack();
     }
     p.inventory = inv;
-    p.craftGrid = grid.map(id => id ? mkStack(id, 1) : emptyStack());
+    p.craftGrid.splice(0, p.craftGrid.length, ...grid.map(id => id ? mkStack(id, 1) : emptyStack()));
     updateCraftResult(p);
     this.sendInventory(p);
     this.sendContainerUpdate(p);
@@ -1329,17 +1414,19 @@ export class GameServer {
     const region = r.u8();   // 0=inventory,1=hotbar,2=craft,3=container,4=armor,5=craftresult,6=offhand
     const slot = r.u8();
     const button = r.u8();   // 0=esq,1=dir,2=shift
+    if (p.dead || button > 2) return;
+    const workbench = p.container?.kind === 'workbench';
     const cursor = () => p.cursorItem;
     const setCursor = (s: Stack) => { p.cursorItem = s; };
 
     const slotOf = (reg: number, i: number): Stack | null => {
       switch (reg) {
-        case 0: return p.inventory[i] ?? null;
+        case 0: return i < 27 ? p.inventory[i] ?? null : null;
         case 1: return p.inventory[27 + i] ?? null;
-        case 2: return p.craftGrid[i] ?? null;
+        case 2: return workbench ? null : p.craftGrid[i] ?? null;
         case 3: return p.container?.slots[i] ?? null;
         case 4: return p.armor[i] ?? null;
-        case 6: return p.offhand;
+        case 6: return i === 0 ? p.offhand : null;
         default: return null;
       }
     };
@@ -1354,13 +1441,10 @@ export class GameServer {
       }
     };
 
-    if (region === 5) {
+    if ((workbench && region === 3 && slot === 9) || (!workbench && region === 5 && slot === 0)) {
       // resultado de craft
       const out = takeCraftResult(p);
-      if (out && !isEmpty(out)) {
-        const rest = giveItem(p, out);
-        if (rest.count > 0) this.ents.add(makeItemDrop(p.x, p.y + 1, p.z, rest));
-      }
+      if (out) this.returnItems(p, [out]);
       this.sendInventory(p);
       this.sendContainerUpdate(p);
       return;
@@ -1371,10 +1455,10 @@ export class GameServer {
 
     if (button === 2) {
       // shift-click: inventário <-> container, ou craft grid -> inventário
-      const dest = region === 3 ? p.inventory : (p.container?.slots ?? p.inventory);
-      const from = { ...cur };
-      const rest = giveTo(dest, from);
-      if (rest.count !== from.count) {
+      const dest = region < 2 ? p.container?.slots : p.inventory;
+      if (!dest) return;
+      const rest = addToSlots(dest, cur);
+      if (rest.count !== cur.count) {
         setSlot(region, slot, rest.count > 0 ? rest : emptyStack());
       }
     } else if (button === 0) {
@@ -1408,7 +1492,7 @@ export class GameServer {
         setSlot(region, slot, mkStack(c.id, 1, c.durability));
         c.count -= 1;
         if (c.count <= 0) setCursor(emptyStack());
-      } else if (cur.id === c.id && cur.count < (itemDef(cur.id)?.stack ?? 64)) {
+      } else if (cur.id === c.id && cur.durability === c.durability && cur.count < (itemDef(cur.id)?.stack ?? 64)) {
         cur.count += 1;
         c.count -= 1;
         if (c.count <= 0) setCursor(emptyStack());
@@ -1420,30 +1504,33 @@ export class GameServer {
   }
 
   sendInventory(p: ServerPlayer): void {
+    const workbench = p.container?.kind === 'workbench';
     this.send(p, S2C.INVENTORY, (w) => {
       for (const s of p.inventory) w.stack(s);
       for (const s of p.armor) w.stack(s);
       w.stack(p.offhand);
       w.stack(p.cursorItem);
-      for (const s of p.craftGrid) w.stack(s);
-      w.stack(p.craftResult);
+      for (let i = 0; i < CRAFT2_SIZE; i++) w.stack(workbench ? null : p.craftGrid[i]);
+      w.stack(workbench ? null : p.craftResult);
       w.u8(p.hotbarSlot);
     });
   }
 
   sendContainerUpdate(p: ServerPlayer): void {
-    if (!p.container) return;
-    this.send(p, S2C.CONTAINER_UPDATE, (w) => {
-      w.u8(p.container!.slots.length);
-      for (const s of p.container!.slots) w.stack(s);
-    });
-    // para baú: também atualiza outros jogadores com o mesmo baú aberto
+    const container = p.container;
+    if (!container) return;
+    const workbench = container.kind === 'workbench';
+    const slots = workbench ? [...container.slots, p.craftResult] : container.slots;
+    const encode = (w: Writer) => {
+      w.u8(slots.length);
+      for (const s of slots) w.stack(s);
+    };
+    this.send(p, S2C.CONTAINER_UPDATE, encode);
+    if (workbench) return;
+    // Baús e fornalhas têm conteúdo compartilhado.
     for (const q of this.playerMap.values()) {
-      if (q !== p && q.container && q.container.x === p.container.x && q.container.y === p.container.y && q.container.z === p.container.z && q.container.kind === p.container.kind) {
-        this.send(q, S2C.CONTAINER_UPDATE, (w) => {
-          w.u8(p.container!.slots.length);
-          for (const s of p.container!.slots) w.stack(s);
-        });
+      if (q !== p && q.container && q.container.x === container.x && q.container.y === container.y && q.container.z === container.z && q.container.kind === container.kind) {
+        this.send(q, S2C.CONTAINER_UPDATE, encode);
       }
     }
   }
@@ -1808,10 +1895,6 @@ export class GameServer {
       try { (p.ws as unknown as { ping(): void }).ping?.(); } catch { /* ignore */ }
     }
   }
-}
-
-function giveTo(dest: Stack[], s: Stack): Stack {
-  return addToSlots(dest, s);
 }
 
 function damageItem(s: Stack): boolean {

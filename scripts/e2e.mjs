@@ -160,7 +160,7 @@ class Client {
         const inv = []; for (let i = 0; i < 36; i++) inv.push(r.stack());
         const armor = []; for (let i = 0; i < 4; i++) armor.push(r.stack());
         const offhand = r.stack(); const cursor = r.stack();
-        const gridN = this.openContainer?.kind === 2 ? 9 : 4;
+        const gridN = 4;
         const grid = []; for (let i = 0; i < gridN; i++) grid.push(r.stack());
         const result = r.stack(); const hot = r.u8();
         this.lastInv = { inv, armor, offhand, cursor, grid, result, hot };
@@ -173,7 +173,11 @@ class Client {
         break;
       }
       case S2C.CONTAINER_CLOSE: this.openContainer = null; break;
-      case S2C.CONTAINER_UPDATE: { const i = r.u8(); const s = r.stack(); if (this.openContainer && i < this.openContainer.slots.length) this.openContainer.slots[i] = s; break; }
+      case S2C.CONTAINER_UPDATE: {
+        const slots = Array.from({ length: r.u8() }, () => r.stack());
+        if (this.openContainer) this.openContainer.slots = slots;
+        break;
+      }
       case S2C.CHAT: this.chat.push(r.str()); break;
       case S2C.WORLD_STATE: { this.worldTime = r.u32(); this.weather = r.u8(); r.f32(); r.f32(); r.f32(); this.sleeping = r.u8(); break; }
       case S2C.DIG_PROGRESS: { this.digProgress.push([r.i32(), r.i16(), r.i32(), r.u8()]); break; }
@@ -214,7 +218,7 @@ function clearSummonYaw(rider) {
   const { x, y, z } = rider.pos;
   const directions = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
   const openBlocks = yaw => {
-    const tx = Math.floor(x - Math.sin(yaw) * 3), tz = Math.floor(z + Math.cos(yaw) * 3);
+    const tx = Math.floor(x - Math.sin(yaw) * 3), tz = Math.floor(z - Math.cos(yaw) * 3);
     let air = 0;
     while (air < 8 && rider.getBlock(tx, Math.floor(y) + 1 + air, tz) === 0) air++;
     return air;
@@ -435,23 +439,14 @@ async function main() {
   await sleep(400);
   A.send(C2S.CRAFT_RECIPE, (w) => w.u16(30)); // Picareta de Pedra
   await sleep(400);
-  const res = A.lastInv?.result;
+  const res = A.openContainer?.slots[9];
   ok(res && res.id === 1205, `resultado = picareta de pedra (got ${res?.id})`);
-  A.send(C2S.INV_CLICK, (w) => w.u8(5).u8(0).u8(0));
+  A.send(C2S.INV_CLICK, (w) => w.u8(3).u8(9).u8(0));
   await sleep(400);
   ok(A.lastInv?.inv.some(s => s.id === 1205) || A.lastInv?.cursor?.id === 1205, 'picareta no inventário de A');
   A.send(C2S.INV_CLOSE, () => {});
 
-  // 6. mob hostil à noite
-  await cmd(A, '/time set noite');
-  await sleep(300);
-  ok(A.worldTime >= 13000 && A.worldTime < 24000 || A.worldTime === 14000, `hora = noite (${A.worldTime})`);
-  await cmd(A, '/summon esquálido');
-  await sleep(600);
-  const hostiles = [...A.entities.values()].filter(e => e.kind && e.kind !== MOB_PLAYER && !e.itemId);
-  ok(hostiles.length > 0, `mob hostil spawnado (${hostiles.map(e => `k${e.kind}`).join(',')})`);
-
-  // 7. morte e respawn
+  // 6. morte e respawn
   await cmd(A, '/gamemode sobrevivencia');
   await sleep(400);
   console.log('  gm de A:', A.gamemode, 'hp:', A.health, 'chat:', A.chat.slice(-6));
@@ -463,7 +458,7 @@ async function main() {
   await sleep(400);
   ok(A.respawned, 'A recebeu RESPAWN_OK');
 
-  // 8. marcador de persistência: bloco de ouro ao lado do alvo (face leste do bloco t.x+1)
+  // 7. marcador de persistência: bloco de ouro ao lado do alvo (face leste do bloco t.x+1)
   await cmd(A, '/gamemode criativo');
   await sleep(300);
   await cmd(A, '/give Jogador58 bloco_ouro 1');
@@ -494,6 +489,15 @@ async function main() {
   // Exercita montarias depois de salvar o marcador, longe das asserções anteriores.
   await testMounts(A, B);
   await testCapture(A, B);
+
+  // Invocar o inimigo por último para não matar o cavaleiro antes da montaria.
+  await cmd(A, '/time set noite');
+  await sleep(300);
+  ok(A.worldTime >= 13000 && A.worldTime < 24000 || A.worldTime === 14000, `hora = noite (${A.worldTime})`);
+  await cmd(A, '/summon esquálido');
+  await sleep(600);
+  const hostiles = [...A.entities.values()].filter(e => e.kind === 9);
+  ok(hostiles.length > 0, `mob hostil spawnado (${hostiles.map(e => `k${e.kind}`).join(',')})`);
 
   console.log('  chat final de A:', JSON.stringify(A.chat));
   console.log(`\n== resultado: ${pass} pass, ${fail} fail ==`);

@@ -70,15 +70,43 @@ export class NetClient {
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const url = `${proto}://${host}:${port}`;
     try { this.ws = new WebSocket(url); } catch { this.ev.onConnectFail('Endereço inválido'); return; }
-    this.ws.binaryType = 'arraybuffer';
-    this.ws.onopen = () => {
+    const socket = this.ws;
+    let lastMessage = performance.now();
+    const finish = (reason?: string) => {
+      if (this.ws !== socket) return;
+      this.ws = null;
+      window.clearInterval(watchdog);
+      const joined = this.connected;
+      this.connected = false;
+      if (socket.readyState < WebSocket.CLOSING) socket.close();
+      if (reason !== undefined) this.ev.onKick(reason);
+      else this.ev.onConnectFail(joined
+        ? 'A comunicação com o servidor foi interrompida.'
+        : 'Não foi possível entrar em ' + url);
+    };
+    // O servidor envia estados continuamente, mesmo com o jogador parado.
+    // Também cobre uma conexão aberta que nunca recebeu INIT.
+    const watchdog = window.setInterval(() => {
+      if (performance.now() - lastMessage >= 15000) finish();
+    }, 1000);
+    socket.binaryType = 'arraybuffer';
+    socket.onopen = () => {
       const w = new Writer();
       w.u8(C2S.HELLO).u8(PROTOCOL_VERSION).str(name);
       this.send(w.out());
     };
-    this.ws.onclose = () => { this.connected = false; };
-    this.ws.onerror = () => this.ev.onConnectFail('Não foi possível conectar a ' + url);
-    this.ws.onmessage = (m) => this.handle(new Reader(m.data as ArrayBuffer));
+    socket.onclose = socket.onerror = () => finish();
+    socket.onmessage = m => {
+      if (this.ws !== socket) return;
+      const r = new Reader(m.data as ArrayBuffer);
+      const op = r.u8();
+      if (op === S2C.KICK) {
+        finish(r.str());
+        return;
+      }
+      this.handle(r, op);
+      if (this.connected) lastMessage = performance.now();
+    };
   }
 
   send(b: Uint8Array): void { if (this.ws && this.ws.readyState === 1) this.ws.send(b); }
@@ -107,8 +135,7 @@ export class NetClient {
   pickBlock(id: number): void { const w = new Writer(); w.u8(C2S.PICK_BLOCK).u16(id); this.send(w.out()); }
   flightToggle(): void { const w = new Writer(); w.u8(C2S.FLIGHT_TOGGLE); this.send(w.out()); }
 
-  private handle(r: Reader): void {
-    const op = r.u8();
+  private handle(r: Reader, op: number): void {
     switch (op) {
       case S2C.INIT: {
         this.connected = true;
@@ -215,7 +242,6 @@ export class NetClient {
         this.ev.onPlayerList(list);
         break;
       }
-      case S2C.KICK: this.ev.onKick(r.str()); break;
       case S2C.EFFECT: {
         const eff = r.u8();
         if (eff === 10) this.ev.onFurnace(r.f32(), r.f32(), r.f32());

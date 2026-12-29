@@ -293,11 +293,7 @@ function makeHandlers() {
       el.innerHTML = list.map(p => `<div><span>${p.name}${p.op ? ' <span style="color:#fa5">★</span>' : ''} · ${modeNames[p.gamemode]}</span><span>${p.ping}ms</span></div>`).join('');
     },
     onKick(reason: string): void {
-      playing = false;
-      suspendControls();
-      applyMount(0);
-      mountHelp.hidden = true;
-      ui.els.menuroot.innerHTML = `<div class="screen"><div class="panel"><h1>Desconectado</h1><h2>${reason}</h2><button class="px" onclick="location.reload()">Voltar</button></div></div>`;
+      showConnectionError(reason, false);
     },
     onEffect(effect: number, entityId: number): void {
       const v = entities.get(entityId);
@@ -315,9 +311,41 @@ function makeHandlers() {
       player.xp = xp; player.level = level;
     },
     onConnectFail(msg: string): void {
-      ui.els.menuroot.innerHTML = `<div class="screen"><div class="panel"><h1>Erro</h1><h2>${msg}</h2><button class="px" onclick="location.reload()">Voltar</button></div></div>`;
+      showConnectionError(msg, true);
     },
   };
+}
+
+const retryKey = 'blocaria.retry';
+let destination: [string, number, string];
+function showConnectionError(message: string, retry: boolean): void {
+  const joined = playing;
+  playing = false;
+  suspendControls();
+  applyMount(0);
+  mountHelp.hidden = true;
+  if (ui.chatOpen) ui.closeChat();
+  if (ui.invOpen) ui.closeInventory();
+  ui.mapCanvas.remove();
+  void audio.ctx.suspend();
+  const root = ui.els.menuroot;
+  root.innerHTML = '<div class="screen"><div class="panel" role="alert"><h1></h1><h2></h2><button class="px">Voltar ao início</button></div></div>';
+  root.querySelector('h1')!.textContent = joined ? 'Conexão perdida' : 'Falha ao entrar';
+  root.querySelector('h2')!.textContent = message;
+  const back = root.querySelector('button')!;
+  back.onclick = quit;
+  if (retry) {
+    const reconnect = document.createElement('button');
+    reconnect.className = 'px';
+    reconnect.textContent = 'Reconectar';
+    reconnect.onclick = () => {
+      // Recomece com mundo, malhas e entrada limpos. A tentativa só vale uma vez.
+      sessionStorage.setItem(retryKey, JSON.stringify(destination));
+      location.reload();
+    };
+    back.before(reconnect);
+    reconnect.focus();
+  } else back.focus();
 }
 
 function bindUI(): void {
@@ -884,16 +912,31 @@ ui = new UI(net);
   get playing() { return playing; }, get fps() { return fps; },
   get timeTicks() { return timeTicks; }, get weather() { return weather; },
 };
-ui.showMainMenu((host, port, name) => {
-  net = new NetClient(makeHandlers() as never);
+function joinGame(host: string, port: number, name: string): void {
+  destination = [host, port, name];
   player = new ClientPlayer(world, net, input);
-  ui = new UI(net);
   bindUI();
   input.onUnlock = () => {
     if (playing && player && !player.dead && !ui.invOpen && !ui.chatOpen) openPause();
   };
   ui.els.menuroot.innerHTML = '<div class="screen"><div class="panel"><h1>Conectando…</h1></div></div>';
   net.connect(host, port, name);
-});
+}
+
+function boot(): void {
+  const retry = sessionStorage.getItem(retryKey);
+  if (retry) {
+    sessionStorage.removeItem(retryKey);
+    try {
+      const [host, port, name] = JSON.parse(retry);
+      if (typeof host === 'string' && Number.isInteger(port) && typeof name === 'string') {
+        joinGame(host, port, name);
+        return;
+      }
+    } catch { /* Uma tentativa inválida não impede a entrada pelo menu. */ }
+  }
+  ui.showMainMenu(joinGame);
+}
+boot();
 
 requestAnimationFrame(frame);

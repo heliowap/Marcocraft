@@ -20,6 +20,15 @@ export interface PhysicsBody {
 
 export type WorldGetBlock = (x: number, y: number, z: number) => number;
 
+/** Converte e normaliza os eixos locais, com frente em -Z e direita em +X. */
+export function moveRelative(yaw: number, x: number, z: number, speed: number): [number, number] {
+  const length = Math.hypot(x, z);
+  if (!length) return [0, 0];
+  const sin = Math.sin(yaw), cos = Math.cos(yaw);
+  const scale = speed / length;
+  return [(x * cos + z * sin) * scale, (z * cos - x * sin) * scale];
+}
+
 function bodyAABB(b: PhysicsBody): AABB {
   const w = b.width / 2;
   return { minX: b.x - w, minY: b.y, minZ: b.z - w, maxX: b.x + w, maxY: b.y + b.height, maxZ: b.z + w };

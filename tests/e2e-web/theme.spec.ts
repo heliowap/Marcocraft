@@ -21,13 +21,13 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
     const b = (window as any).__blocaria;
     b.player.yaw = 0;
     b.net.sendChat('/gamemode criativo');
-    b.net.sendChat('/tp -7.5 61 -7.5');
+    b.net.sendChat('/tp 0.5 67 -17.5');
   });
   await page.waitForFunction(() => {
     const b = (window as any).__blocaria;
     b.player.yaw = 0;
     const p = b.player.body;
-    return Math.hypot(p.x + 7.5, p.y - 61, p.z + 7.5) < 0.1;
+    return Math.hypot(p.x - 0.5, p.y - 67, p.z + 17.5) < 0.1;
   });
   await page.waitForFunction(() => {
     const b = (window as any).__blocaria;
