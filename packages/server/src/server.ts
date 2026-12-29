@@ -2088,9 +2088,11 @@ export class GameServer {
           this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(q.id));
         }
       }
-      // limpar known de entidades mortas já removidas do mapa
-      for (const k of [...p.knownEntities]) {
-        if (!this.ents.entities.has(k) && !this.playerMap.has(k)) p.knownEntities.delete(k);
+      // Quem saiu do Mundo sem passar pelos casos acima: jogador que saiu, item que expirou, criatura que sumiu.
+      for (const id of [...p.knownEntities]) {
+        if (this.ents.entities.has(id) || this.playerMap.has(id)) continue;
+        p.knownEntities.delete(id);
+        this.send(p, S2C.ENTITY_REMOVE, (w) => w.u32(id));
       }
     }
 
