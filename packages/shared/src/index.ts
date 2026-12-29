@@ -14,3 +14,4 @@ export * from './mobs.js';
 export * from './fluid.js';
 export * from './finishes.js';
 export * from './window.js';
+export * from './furnace.js';
