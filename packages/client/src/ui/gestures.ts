@@ -3,12 +3,15 @@
 // Todo slot é um elemento com `data-region` e `data-index` (REGION de shared/window.ts).
 // Fora da Janela é a própria raiz, ou um elemento com `data-outside`. O resto do painel não reage.
 
+import type { SlotFocus } from './slot-focus.js';
 import { REGION, SWAP_OFFHAND, isEmpty, itemDef, type SlotRef, type Stack, type WindowAction, type WindowState } from '@blocaria/shared';
 import { HOTBAR_BINDS, type Binds } from '../keybinds.js';
 
 export interface GestureHost {
   readonly view: WindowState;
   readonly creative: boolean;
+  /** Foco do teclado nos slots. */
+  readonly focus: SlotFocus;
   /** Pilha mostrada no slot. */
   stackAt(ref: SlotRef): Stack | undefined;
   act(action: WindowAction): void;
@@ -110,6 +113,7 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     const target = e.target as HTMLElement, el = slotOf(target);
     if (!el && !isOutside(target)) return;
     e.preventDefault();
+    host.focus.yield();
     (document.activeElement as HTMLElement | null)?.blur();
     const ref = el ? refOf(el) : outside;
     if (el && isChoice(ref.region)) {
@@ -137,6 +141,9 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
   });
   on(window, 'mousemove', e => {
     if (performance.now() < ghostUntil) return;
+    // O navegador repete o movimento quando a página muda sob um mouse parado: não tira a vez do teclado.
+    if (mouse?.x === e.clientX && mouse.y === e.clientY && host.focus.slot) return;
+    host.focus.yield();
     mouse = { x: e.clientX, y: e.clientY };
     const el = slotOf(e.target instanceof Element ? e.target : null);
     if (press && el) extend(refOf(el), press.button);
@@ -154,9 +161,11 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
   });
   on(root, 'contextmenu', e => e.preventDefault());
 
+  /** Tecla que já agiu sobre um slot: um atalho escolhido pelo jogador vale mais que a navegação. */
+  let handled: KeyboardEvent | null = null;
   on(window, 'keydown', e => {
     if (e.target instanceof HTMLElement && e.target.closest('input,select,textarea')) return;
-    const el = mouse && slotOf(under(mouse.x, mouse.y));
+    const el = host.focus.slot ?? (mouse && slotOf(under(mouse.x, mouse.y)));
     if (!el || press) return;
     const ref = refOf(el);
     if (isChoice(ref.region) || (e.repeat && e.code !== binds.drop)) return;
@@ -166,6 +175,19 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     else if (e.code === binds.drop) act('throw', ref, e.ctrlKey ? 1 : 0);
     else return;
     e.preventDefault();
+    handled = e;
+  });
+  on(window, 'keydown', e => {
+    if (e === handled || press || finger) return;
+    if (host.focus.move(e)) { e.preventDefault(); return; }
+    const el = host.focus.slot;
+    // Num botão ou campo em foco, Enter e Espaço são do navegador.
+    if (!el || el !== document.activeElement || !['Enter', 'NumpadEnter', 'Space'].includes(e.code)) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    const ref = refOf(el);
+    if (isChoice(ref.region)) host.choose(el, { all: e.shiftKey, alternatives: false });
+    else act(e.shiftKey && (ref.region === REGION.CATALOG || !holding()) ? 'quickMove' : 'pickup', ref);
   });
 
   // ---- toque ---------------------------------------------------------------------
@@ -194,6 +216,7 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
   on(root, 'pointerdown', e => {
     if (e.pointerType === 'mouse') return;
     ghostUntil = performance.now() + GHOST_MOUSE_MS;
+    host.focus.yield();
     const target = e.target as HTMLElement, el = slotOf(target);
     if (finger || (!el && !isOutside(target))) return;
     const ref = el ? refOf(el) : outside;
@@ -236,8 +259,9 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     if (el && holding() && (path.length || keyOf(refOf(el)) !== keyOf(finger.ref))) extend(refOf(el), 0);
   });
   on(window, 'pointerup', e => {
+    // Também para um toque já cancelado: o clique equivalente vem do mesmo jeito.
+    if (e.pointerType !== 'mouse') ghostUntil = performance.now() + GHOST_MOUSE_MS;
     if (e.pointerId !== finger?.id) return;
-    ghostUntil = performance.now() + GHOST_MOUSE_MS;
     const { el, ref, spent, dragging } = finger;
     const cut = split;
     endTouch();
@@ -264,12 +288,20 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
       if (stored) host.stored(ref.index);
     }
   });
-  on(window, 'pointercancel', e => {
-    if (e.pointerId !== finger?.id) return;
-    endTouch();
-    path = [];
-    host.preview(null);
-  });
+  // ---- interrupção ---------------------------------------------------------------
 
-  return () => { endTouch(); abort.abort(); };
+  /** Abandona o gesto em andamento, de mouse ou de toque, sem agir. O que já foi pego continua no Cursor. */
+  function cancel(): void {
+    endTouch();
+    press = null;
+    path = [];
+    last = tapped = { key: '', at: -Infinity };
+    host.preview(null);
+  }
+  on(window, 'pointercancel', e => { if (e.pointerType === 'mouse' || e.pointerId === finger?.id) cancel(); });
+  // Fora da página o soltar do botão ou do dedo não chega.
+  on(window, 'blur', cancel);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); }, { signal: abort.signal });
+
+  return () => { cancel(); abort.abort(); };
 }

@@ -109,6 +109,8 @@ Clique na cena para controlar a câmera pelo mouse. Toque na cena para voltar ao
 
 No Inventário (E), clique na pilha e depois no destino. O botão direito pega metade ou coloca uma unidade; arrastar com a pilha no Cursor distribui; duplo clique junta os iguais; Shift + clique transfere. Com o ponteiro sobre um slot, 1–9 troca com a Barra rápida, F com a mão secundária e Q solta (Ctrl + Q solta a pilha). Clicar fora do painel solta o que está no Cursor.
 
+Sem mouse, as setas andam pelos slots, Tab pula entre as regiões da Janela, Enter ou Espaço clicam no slot em foco e Shift + Enter transfere. 1–9, F e Q agem nesse slot.
+
 WASD mover · Espaço pular · Shift agachar · Ctrl correr · mouse olhar (clique p/ pointer lock)
 Esq quebrar/atacar · Dir colocar/usar · roda ou 1–9 hotbar · E inventário · Q soltar item · F trocar as mãos
 T chat · `/` comando · Esc menu · F1 HUD · F3 debug · F5 1ª/3ª pessoa · M mapa · C bússola

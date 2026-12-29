@@ -1,6 +1,6 @@
 // Desenho de pilhas e os slots da Barra rápida durante a partida.
 
-import { Stack, isEmpty, itemDef } from '@blocaria/shared';
+import { REGION, Stack, isEmpty, itemDef } from '@blocaria/shared';
 import { displayItem } from '../aurora.js';
 import type { SlotAction } from '../slot-actions.js';
 import { itemIcon } from './item-icon.js';
@@ -15,7 +15,7 @@ export interface SlotSpec {
 }
 
 export interface Slots {
-  /** Slot da Barra rápida. Segurar com o dedo solta a pilha. */
+  /** Slot da Barra rápida ou da mão secundária. Segurar com o dedo um da Barra rápida solta a pilha. */
   make(spec: SlotSpec): HTMLDivElement;
 }
 
@@ -57,6 +57,11 @@ export function paintStack(el: HTMLElement, stack: Stack | undefined, { hideCoun
 }
 
 export function createSlots(act: (action: SlotAction) => void): Slots {
+  // Um só para todos e com o fim ouvido na página: o HUD refaz os slots a cada mudança de item,
+  // e o elemento em que o toque começou pode não existir mais quando o dedo sai.
+  let timer = 0;
+  const release = () => window.clearTimeout(timer);
+  for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, release);
   return {
     make({ region, index, stack, selected = false, onActivate }) {
       const el = document.createElement('div');
@@ -66,14 +71,12 @@ export function createSlots(act: (action: SlotAction) => void): Slots {
       paintStack(el, stack);
       const has = stack && !isEmpty(stack);
       el.setAttribute('aria-label', has ? displayItem(stack.id) : 'Slot vazio');
-      let timer = 0;
-      const release = () => window.clearTimeout(timer);
       el.addEventListener('pointerdown', e => {
-        if (!has || e.pointerType === 'mouse') return;
+        if (!has || region !== REGION.HOTBAR || e.pointerType === 'mouse') return;
         release();
         timer = window.setTimeout(() => act({ type: 'drop', slot: index }), HOLD_TO_DROP_MS);
       });
-      for (const end of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(end, release);
+      el.addEventListener('pointerleave', release);
       el.addEventListener('contextmenu', e => e.preventDefault());
       el.addEventListener('click', onActivate);
       return el;
