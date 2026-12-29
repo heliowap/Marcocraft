@@ -52,7 +52,8 @@ export interface Hud {
 }
 
 const TICK = 50;
-const COMPASS_VISIBLE_DEGREES = 90;
+/** Mais que 90, para NO e NE caberem inteiros quando se olha para N. */
+const COMPASS_VISIBLE_DEGREES = 110;
 
 function compassMarks(): string {
   const names: Record<number, string> = { 0: 'N', 45: 'NE', 90: 'L', 135: 'SE', 180: 'S', 225: 'SO', 270: 'O', 315: 'NO' };
