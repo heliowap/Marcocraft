@@ -29,6 +29,8 @@
 #hotbar .slot:nth-child(7) { --i: 6; }
 #hotbar .slot:nth-child(8) { --i: 7; }
 #hotbar .slot:nth-child(9) { --i: 8; }
+/* A moldura do slot ativo cobre os vizinhos, mas nunca o que vem depois da Barra: Janelas e telas. */
+#hotbar { isolation: isolate; }
 #hotbar .slot.sel { z-index: 1; }
 #hotbar .slot.sel::before { content: ''; position: absolute; left: calc(-2 * var(--u)); top: calc(-2 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); background: var(--spr-hotbar-selecao) 0 0 / 100% 100%; pointer-events: none; }
 #hotbar .slot img, #offhand .slot img { position: absolute; left: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin: 0; }
