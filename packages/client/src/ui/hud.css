@@ -64,11 +64,12 @@
 .hud-hidden :is(#captions, #hotbar, #offhand, #stats, #itemname, #actionbar, #compass, #azim, #playerlist, #debug, #mount-help),
 .hud-hidden:not(.chat-open) #chatlog { display: none !important; }
 
-#compass { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 420px; height: 30px; overflow: hidden; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); }
+#compass { position: absolute; top: calc(2 * var(--g)); left: 50%; transform: translateX(-50%); width: min(calc(182 * var(--g)), 100% - 112px); height: calc(11 * var(--g)); overflow: hidden; background: rgba(0,0,0,.35); font: normal calc(8 * var(--g)) / calc(11 * var(--g)) Marcocraft, monospace; text-shadow: var(--g) var(--g) 0 #3f3f3f; }
 #compassInner { position: absolute; top: 0; height: 100%; white-space: nowrap; }
-.compm { position: absolute; top: 2px; font-size: 14px; color: #fff; transform: translateX(-50%); }
-.compm.sub { font-size: 11px; top: 15px; color: #ccc; }
-#azim { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #ffe; text-shadow: 1px 1px 0 #000; }
+.compm { position: absolute; top: 0; color: #fff; transform: translateX(-50%); }
+.compm.sub { color: #aaa; }
+.narrow .sub { display: none; }
+#azim { position: absolute; top: calc(15 * var(--g)); left: 50%; transform: translateX(-50%); font: normal calc(8 * var(--g)) / 1 Marcocraft, monospace; color: #ffe; text-shadow: var(--g) var(--g) 0 #3f3f3f; }
 :is(.players-open, .debug-open) > :is(#compass, #azim), body:has(#deathscr) :is(#compass, #azim) { visibility: hidden; }
 
 /* F3: duas colunas, fundo por linha. */
@@ -87,11 +88,7 @@
 #playerlist .ping { width: calc(10 * var(--g)); height: calc(8 * var(--g)); margin-left: auto; background-size: 100% 100%; image-rendering: pixelated; }
 #playerlist .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+#mount-help { position: absolute; top: calc(27 * var(--g)); left: 50%; transform: translateX(-50%); width: max-content; max-width: 94vw; padding: calc(2 * var(--g)) calc(3 * var(--g)); text-align: center; background: rgba(0,0,0,.5); color: #fff; font: normal calc(8 * var(--g)) / calc(9 * var(--g)) Marcocraft, monospace; text-shadow: var(--g) var(--g) 0 #3f3f3f; }
 #vign { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s; background: radial-gradient(ellipse farthest-corner, transparent 45%, rgba(0,0,0,.75)); }
 #waterfog { position: absolute; inset: 0; pointer-events: none; background: rgba(20,40,160,0); }
 #mapview { image-rendering: pixelated; border: 2px solid #444; }
-
-@media (pointer: coarse), (any-pointer: coarse) {
-  /* A medida e a posição da barra no toque ficam em touch.css. */
-  #compass { width: min(420px, calc(100% - 112px)); }
-}

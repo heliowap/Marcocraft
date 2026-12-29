@@ -118,7 +118,7 @@ Nas seções 5 e 6, `W:` abrevia `https://minecraft.wiki/w/`.
 | H-31 | F3: conteúdo | XYZ, Block, Chunk (3 eixos), direção, bioma, luz; duas colunas, fundo por linha | DBG#Information lines (player_position, biome, light_levels) | `ui/debug.ts`: duas colunas com fundo por linha; XYZ, Bloco, Chunk com 3 eixos, direção, luz, bioma, bloco mirado, memória e tela. Rótulos em português | P2 | equivalente |
 | H-32 | F3: abrir e fechar | F3 alterna | DBG | `main.ts:frame` | P2 | equivalente |
 | H-33 | Vinheta | Escurece conforme a escuridão; opção liga/desliga | OPT#Video Settings, #Preferences (Show Vignette) | `ui/hud.css #vign` acompanha a luz nos olhos (`hud-rules.ts:vignette`, `ClientWorld.brightness`); some na luz. Curva linear própria. Opção «Vinheta», ligada por padrão, em Vídeo como no Java e também em Acessibilidade, onde a wiki não a lista | P2 | equivalente |
-| H-34 | Bússola no topo | Não existe no HUD do jogador (recurso próprio do projeto; preservar, avaliar opção para ocultar) | HUD#Compass (só no Editor) | Mantida; some sob a lista de jogadores e com F1 | P2 | diferença intencional |
+| H-34 | Bússola no topo | Não existe no HUD do jogador (recurso próprio do projeto; preservar, avaliar opção para ocultar) | HUD#Compass (só no Editor) | Mantida, na escala da interface; some sob a lista de jogadores, o F3 e a tela de morte e com F1 | P2 | diferença intencional |
 
 ## 3. Recipientes
 

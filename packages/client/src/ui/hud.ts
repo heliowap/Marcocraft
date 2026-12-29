@@ -130,6 +130,8 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, s
     const pxPerDeg = width / COMPASS_VISIBLE_DEGREES;
     // As marcas ficam paradas; a cada quadro só a faixa se move.
     onChange('compassWidth', width, () => {
+      // Sem espaço para um grau a cada 15, ficam só as direções.
+      strip.classList.toggle('narrow', parseFloat(getComputedStyle(strip).fontSize) * 3 > 15 * pxPerDeg);
       for (const mark of marks) mark.style.left = `${Number(mark.dataset.deg) * pxPerDeg}px`;
     });
     strip.style.transform = `translateX(${width / 2 - deg * pxPerDeg}px)`;
