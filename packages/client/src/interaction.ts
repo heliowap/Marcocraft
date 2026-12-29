@@ -20,6 +20,8 @@ export interface Interaction {
   update(dt: number): void;
   /** Progresso confirmado pelo servidor, de 0 a 10. */
   confirmDig(x: number, y: number, z: number, stage: number): void;
+  /** Espécie da criatura na mira central e ao alcance, ou null. */
+  sighted(): number | null;
 }
 
 /** Face no protocolo: -y=0, +y=1, -z=2, +z=3, -x=4, +x=5. */
@@ -204,6 +206,11 @@ export function createInteraction({ player, items, world, entities, renderer, ne
         const id = entityInSight(hit?.dist ?? REACH_DISTANCE);
         announce(guide.record(id === null ? 0 : entities.get(id)!.kind));
       }
+      // O botão contextual do toque age na criatura da mira central, mesmo agachado.
+      if (controls.active && input.codeHit('Interact')) {
+        const id = entityInSight(player.lastHit?.dist ?? REACH_DISTANCE);
+        if (id !== null) net.interactEntity(id);
+      }
       if (controls.active && input.aimTapped) tap(hit, ray);
       hold(hit, ray);
       attackOrDig(hit, ray);
@@ -219,6 +226,10 @@ export function createInteraction({ player, items, world, entities, renderer, ne
         const id = world.getBlock(hit.x, hit.y, hit.z);
         if (id !== B.AIR) net.pickBlock(id);
       }
+    },
+    sighted() {
+      const id = entityInSight(player.lastHit?.dist ?? REACH_DISTANCE);
+      return id === null ? null : entities.get(id)!.kind;
     },
     confirmDig(x, y, z, stage) {
       if (dig && (dig.x !== x || dig.y !== y || dig.z !== z)) return;

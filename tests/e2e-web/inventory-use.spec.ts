@@ -45,7 +45,7 @@ test.describe('mochila em tela de toque', () => {
 
   test('leva uma pilha até a barra, fecha a mochila e usa o bloco selecionado', async ({ page }) => {
     await enter(page, true);
-    await page.getByRole('button', { name: 'Mochila' }).tap();
+    await page.getByRole('button', { name: 'Inventário' }).tap();
     const footer = page.locator('.invtransfer');
     await expect(footer).toBeInViewport();
     await page.locator(stack(0, GLASS)).tap();

@@ -17,7 +17,7 @@ test('navega por categorias, equipa uma arma e coloca um bloco de ID alto por to
     const {world,player} = (window as any).__blocaria;
     return player.body.x === 11.5 && player.gamemode === 1 && world.getBlock(11,72,-53);
   });
-  await page.getByRole('button',{name:'Mochila'}).tap();
+  await page.getByRole('button',{name:'Inventário'}).tap();
   const grid = page.locator('.creative-items');
   const group = page.getByLabel('Categoria de itens');
   await expect(grid.locator('.slot')).toHaveCount(36);

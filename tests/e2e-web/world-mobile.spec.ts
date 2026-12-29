@@ -54,12 +54,11 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     const g = (window as any).__blocaria;
     return [...g.entities.values()].some(v => v.kind === 1 && v.group.position.distanceTo(g.player.body) < 5);
   });
-  // Toque longo na criatura interage; o curto atacaria.
-  const session = await page.context().newCDPSession(page);
-  await session.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:422,y:195}]});
+  // Com a esfera vazia na mão e a criatura na mira, o botão contextual oferece a captura.
+  await expect(button('Context')).toHaveText('Capturar');
+  await button('Context').tap();
   await expect.poll(held).toBe(1601);
-  await session.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
-  await session.detach();
+  await expect(button('Context')).toBeHidden();
   await page.screenshot({path:test.info().outputPath('captura.png')});
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:395,y:115}]});

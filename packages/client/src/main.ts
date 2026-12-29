@@ -321,6 +321,7 @@ function handleKeys(): void {
   if (input.codeHit('KeyT') || input.codeHit('Slash')) ui.chat.open(input.codeHit('Slash') ? '/' : '');
   if (input.codeHit('KeyQ')) net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
   if (input.codeHit('KeyR') && !map.isOpen) mounts.toggle();
+  if (input.codeHit('ToggleFlight') && !mounts.id) net.flightToggle();
 
   // Dois toques em Espaço alternam o voo.
   if (mounts.id) lastSpace = 0;
@@ -392,7 +393,8 @@ function frame(t: number): void {
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
   const inHand = ui.inv[27 + player.hotbarSlot];
   touch.update({
-    mounted: !!mounts.id, flying: player.body.flying, dig: player.digProgress,
+    mounted: !!mounts.id, flying: player.body.flying, swimming: player.body.inWater, mountNear: mounts.near,
+    held: inHand?.id ?? 0, target: interaction.sighted(), dig: player.digProgress,
     ranged: !!inHand && !!itemDef(inHand.id)?.ranged,
   });
 

@@ -17,6 +17,8 @@ const SEARCH_INTERVAL_MS = 200;
 export interface Mounts {
   /** Id da entidade montada, ou 0. */
   readonly id: number;
+  /** Há montaria ao alcance de um pedido para montar. */
+  readonly near: boolean;
   /** Montaria confirmada pelo servidor; 0 desmonta. Entra em terceira pessoa e, na saída, restaura a câmera. */
   confirm(id: number): void;
   /** Pede ao servidor para montar na mais próxima, com preferência pela que está à frente, ou desmontar. */
@@ -105,6 +107,7 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, se
 
   return {
     get id() { return id; },
+    get near() { return findNearest() !== 0; },
     confirm(next) {
       if (next === id) return;
       player.resetCameraSmoothing();

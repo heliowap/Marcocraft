@@ -50,7 +50,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
     return target;
   }
 
-  await page.getByRole('button', {name:'Mochila'}).tap();
+  await page.getByRole('button', {name:'Inventário'}).tap();
   await craft(B.WORKBENCH, '[data-region="5"]');
   await place(B.WORKBENCH);
   await tapCenter(page);

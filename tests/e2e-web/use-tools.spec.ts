@@ -20,7 +20,7 @@ async function prepare(page: Page, items: number[]) {
     return player.body.x === 11.5 && player.gamemode === 0 && world.getBlock(11,72,-53) &&
       ids.every((id, i) => ui.inv[i].id === id);
   }, items);
-  await page.getByRole('button', {name: 'Mochila'}).tap();
+  await page.getByRole('button', {name: 'Inventário'}).tap();
   for (const [i,id] of items.entries()) {
     await page.locator(`.invpanel [data-region="0"][data-item="${id}"]`).tap();
     await expect(page.locator('.invcursor')).toContainText('Movendo');
