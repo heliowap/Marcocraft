@@ -642,15 +642,6 @@ const gameScenes = {
       await shot('criativo-categoria-' + name);
     }
   },
-  'itens-no-chao': async ({ page, shot }) => {
-    // para trás do cenário e para longe o bastante para não recolher de volta
-    await page.evaluate(() => { const p = window.__marcocraft.player; p.yaw = Math.PI; p.pitch = 0; });
-    await sleep(800);
-    for (const n of [2, 3, 0, 7]) { await slot(page, n); await page.evaluate(() => window.__marcocraft.net.dropItem(64)); await sleep(500); }
-    await sleep(3000);
-    await page.evaluate(() => { window.__marcocraft.player.pitch = -0.55; });
-    await sleep(800); await shot();
-  },
   'vinheta-noite': async ({ page, shot }) => {
     await command(page, '/time set 18000');
     await page.waitForFunction(() => window.__marcocraft.timeTicks % 24000 > 17000);
@@ -672,6 +663,15 @@ const gameScenes = {
     await page.waitForFunction(() => window.__marcocraft.player.oxygen < 15, null, { polling: 100 });
     await shot();
     await command(page, `/tp ${stage.home.x} ${stage.home.y} ${stage.home.z}`);
+  },
+  'itens-no-chao': async ({ page, shot }) => {
+    // para trás do cenário e para longe o bastante para não recolher de volta
+    await page.evaluate(() => { const p = window.__marcocraft.player; p.yaw = Math.PI; p.pitch = 0; });
+    await sleep(800);
+    for (const n of [2, 3, 0, 7]) { await slot(page, n); await page.evaluate(() => window.__marcocraft.net.dropItem(64)); await sleep(500); }
+    await sleep(3000);
+    await page.evaluate(() => { window.__marcocraft.player.pitch = -0.55; });
+    await sleep(800); await shot();
   },
   morte: async ({ page, shot }) => {
     await command(page, '/kill');
@@ -753,6 +753,8 @@ async function session(vp, theme, scenes, stage) {
         await goHome(page, stage.home);
         await quiet(page);
         await run({ vp, page, stage, shot: shooter(page, vp, scene) });
+        // esvaziam a Barra rápida ou quase afogam: a próxima cena parte de um jogador semeado de novo
+        if (scene === 'itens-no-chao' || scene === 'hud-oxigenio') { await page.context().close(); page = undefined; }
         break;
       } catch (error) {
         if (attempt === 3) fail(scene, vp, error);
