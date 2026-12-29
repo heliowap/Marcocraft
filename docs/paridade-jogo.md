@@ -131,33 +131,33 @@ Medidas de botões: imagem da wiki `Customize Touch Controls (Bedrock).png` (240
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| M-01 | Esquemas | Joystick + tocar para interagir; joystick + mira; D-pad (com opção de controles separados) | W:Controls#Touch | Um só híbrido: joystick, botões e toque apenas na mira central | P2 | pendente |
-| M-02 | Toque curto em bloco | Coloca no ponto tocado | W:Controls#Touch (Place Block) | `touch.ts:track(canvas)` + `handleInteraction`: toque curto **minera** (`aimTapped`); colocar só pelo botão "Usar" | P0 | pendente |
-| M-03 | Onde tocar | Sem controles separados, age no ponto tocado | W:Controls#Touch | Só vale num raio de 32–52 px do centro | P1 | pendente |
-| M-04 | Toque curto para usar | Toca no bloco para usar (porta, baú); o bloco tem prioridade sobre o item | W:Controls#Touch (Use Block) | Toque na mira não usa; exige "Usar" | P1 | pendente |
-| M-05 | Toque curto em criatura | Ataca ou interage; regra exata: sem fonte | W:Controls#Touch | Ataca se a criatura estiver na mira central | — | equivalente |
-| M-06 | Toque longo para minerar | Segurar no bloco quebra | W:Controls#Touch (Break Block) | Segurar na cena não faz nada; só o botão "Atacar" | P1 | pendente |
-| M-07 | Anel de progresso | Indicador de 24 lados no toque | W:Controls#Touch (Break Block) | Não existe | P1 | pendente |
-| M-08 | Mira no modo tocar | Só com arma de longo alcance ou luneta | W:Heads-up display#Crosshair | Sempre visível | P2 | pendente |
-| M-09 | Joystick: tamanho e posição | Base 33% H, botão central 16% H (49% da base); borda esquerda 7,5% W; base termina a 28,5% H do rodapé | imagem citada | `touch.css` `--stick-size` 30vmin (96–148 px), botão 40%, esquerda 12 px, rodapé 16dvh (60–110 px) | P2 | pendente |
-| M-10 | Botão de pular | Quadrado de 13,7% H, com ícone, a 4,5% W da direita e 33% H do topo | imagem citada; W:Controls#Touch | Grade 2×2 de botões com texto no canto inferior direito | P1 | pendente |
-| M-11 | Agachar | Toque duplo alterna; ícone muda | W:Sneaking#Controls; W:Controls#Touch | `touch.ts` "Agachar" só enquanto segura | P1 | pendente |
-| M-12 | Correr | Empurrar o joystick para cima (opção) ou botão de correr; no D-pad, toque duplo à frente | W:Controls#Touch | Impossível no toque: nenhum comando envia `KEY_SPRINT` | P0 | pendente |
-| M-13 | Voar | Toque duplo no pulo; botões subir/descer; toque duplo neles encerra o voo | W:Controls#Touch | Toque duplo em "Subir" alterna e os rótulos mudam; em "Descer" não encerra | P2 | pendente |
-| M-14 | Nadar | Botões subir/descer na água | W:Controls#Touch | "Pular"/"Agachar" sem mudança; agachar não afunda (ver S-15) | P2 | pendente |
-| M-15 | Botões de ataque e interação | Só no modo joystick + mira | W:Controls#Touch | "Atacar" e "Usar" sempre visíveis | P2 | pendente |
-| M-16 | Ação contextual | Botão acima da hotbar quando há ação (Montar, Desmontar, Ordenhar, Tosquiar) | W:Controls#Touch (Interact button) | "Montar/Sair" fixo na barra do topo, mesmo sem montaria perto. A montaria em si é própria | P2 | pendente |
-| M-17 | Botão do inventário | Botão extra junto à hotbar (três pontos, conforme o pedido; o ícone não está na fonte) | W:Heads-up display#Hotbar | "Mochila" na barra superior | P1 | pendente |
+| M-01 | Esquemas | Joystick + tocar para interagir; joystick + mira; D-pad (com opção de controles separados) | W:Controls#Touch | Dois esquemas, pela preferência `touchScheme`: joystick + tocar (padrão) e joystick + mira. D-pad não existe; a tela da opção é da frente telas | P2 | parcial |
+| M-02 | Toque curto em bloco | Coloca no ponto tocado | W:Controls#Touch (Place Block) | Toque curto coloca no ponto tocado (`interaction.ts:tap`) | P0 | equivalente |
+| M-03 | Onde tocar | Sem controles separados, age no ponto tocado | W:Controls#Touch | O raio sai do ponto do dedo em qualquer parte da cena | P1 | equivalente |
+| M-04 | Toque curto para usar | Toca no bloco para usar (porta, baú); o bloco tem prioridade sobre o item | W:Controls#Touch (Use Block) | Toque curto usa o bloco (porta, baú), que tem prioridade sobre o item | P1 | equivalente |
+| M-05 | Toque curto em criatura | Ataca ou interage; regra exata: sem fonte | W:Controls#Touch | Ataca a criatura sob o dedo; toque longo interage | — | equivalente |
+| M-06 | Toque longo para minerar | Segurar no bloco quebra | W:Controls#Touch (Break Block) | Segurar 400 ms parado minera o bloco sob o dedo (tempo: sem fonte) | P1 | equivalente |
+| M-07 | Anel de progresso | Indicador de 24 lados no toque | W:Controls#Touch (Break Block) | Anel de 24 lados no ponto do dedo, preenchido pelo progresso do servidor; 92 px (sem fonte) | P1 | equivalente |
+| M-08 | Mira no modo tocar | Só com arma de longo alcance ou luneta | W:Heads-up display#Crosshair | No esquema de tocar, mira só com arma de longo alcance; não há luneta no jogo | P2 | equivalente |
+| M-09 | Joystick: tamanho e posição | Base 33% H, botão central 16% H (49% da base); borda esquerda 7,5% W; base termina a 28,5% H do rodapé | imagem citada | Base quadrada 33% e botão 16% do lado menor, esquerda 7,5% W; base a 28,5% do rodapé (mínimo 114 px). Teto de 149 px em tablet (sem fonte) | P2 | equivalente |
+| M-10 | Botão de pular | Quadrado de 13,7% H, com ícone, a 4,5% W da direita e 33% H do topo | imagem citada; W:Controls#Touch | Quadrado de 13,7% (44–62 px) com ícone próprio, 4,5% W da direita, topo a 33% em paisagem | P1 | equivalente |
+| M-11 | Agachar | Toque duplo alterna; ícone muda | W:Sneaking#Controls; W:Controls#Touch | Segurar agacha; toque duplo (7 ticks) trava e destrava, com ícone próprio | P1 | equivalente |
+| M-12 | Correr | Empurrar o joystick para cima (opção) ou botão de correr; no D-pad, toque duplo à frente | W:Controls#Touch | Joystick até a borda para a frente corre; com `joystickSprint` desligado, botão de correr que liga e desliga | P0 | equivalente |
+| M-13 | Voar | Toque duplo no pulo; botões subir/descer; toque duplo neles encerra o voo | W:Controls#Touch | Toque duplo no pulo voa; botões subir/descer; toque duplo em qualquer um encerra | P2 | equivalente |
+| M-14 | Nadar | Botões subir/descer na água | W:Controls#Touch | Na água os botões viram Subir/Descer com setas; afundar depende da física (S-15) | P2 | equivalente |
+| M-15 | Botões de ataque e interação | Só no modo joystick + mira | W:Controls#Touch | Só no esquema joystick + mira (posição: sem fonte) | P2 | equivalente |
+| M-16 | Ação contextual | Botão acima da hotbar quando há ação (Montar, Desmontar, Ordenhar, Tosquiar) | W:Controls#Touch (Interact button) | Montar/Sair (R) e Capturar, Ordenhar, Tosquiar, Alimentar, Domesticar acima da barra rápida, só quando há o que fazer; o cliente não sabe se a criatura já foi tosquiada | P2 | equivalente |
+| M-17 | Botão do inventário | Botão extra junto à hotbar (três pontos, conforme o pedido; o ícone não está na fonte) | W:Heads-up display#Hotbar | Botão de três pontos à direita da barra rápida | P1 | equivalente |
 | M-18 | Selecionar na hotbar | Toque no slot | W:Heads-up display#Hotbar | `ui.ts:renderHotbar` | — | equivalente |
 | M-19 | Soltar item pela hotbar | Segurar o slot ~2 s (a wiki marca "verificar") solta a pilha | W:Controls#Touch (Drop item) | Não existe | P1 | pendente |
 | M-20 | Soltar pelo inventário | Tocar na pilha e depois fora da janela | W:Controls#Touch (Drop item) | `ui.ts` fecha o inventário ao tocar fora; o toque não tem nenhum meio de soltar | P1 | pendente |
 | M-21 | Dividir pilha | Toque longo abre barra com a quantidade; arrastar ajusta; tocar em slot vazio move | W:Controls#Touch (Split stack) | Sem toque longo; `slotEl` só divide com botão direito do mouse | P1 | pendente |
 | M-22 | Distribuir e juntar | Arrastar por slots divide igualmente; toque duplo junta | W:Controls#Touch | Não existe | P2 | pendente |
-| M-23 | Pausa e chat | Fileira de botões no topo (perspectiva opcional, pausa, chat, emotes) | W:Controls#Touch; W:Heads-up display#Mobile controller | "Ⅱ", "Chat", "Mochila", "Registrar", "Montar" no topo esquerdo, abaixo da bússola em telas estreitas; posição central: sem fonte | P2 | pendente |
-| M-24 | Botão de perspectiva | Opcional; alterna as três câmeras | W:Controls#Touch | Não há como trocar de câmera no toque | P2 | pendente |
-| M-25 | HUD Pocket | Vida e armadura num canto superior, fome e bolhas no outro | W:Heads-up display#Status bars | Barras acima da hotbar (`ui.ts` `#stats`), como no Java | P1 | pendente |
-| M-26 | Personalizar controles | Posição, tamanho e opacidade; escolha do modo | W:Controls#Touch | Não existe | P2 | pendente |
-| M-27 | Alcance no toque | 6 (sobrevivência), 12 (criativo) | W:Breaking#Reach | 5 | P2 | pendente |
+| M-23 | Pausa e chat | Fileira de botões no topo (perspectiva opcional, pausa, chat, emotes) | W:Controls#Touch; W:Heads-up display#Mobile controller | Pausa, chat (e Registrar no Aurora) no centro do topo; sem emotes, o jogo não os tem | P2 | equivalente |
+| M-24 | Botão de perspectiva | Opcional; alterna as três câmeras | W:Controls#Touch | Botão opcional (`perspectiveButton`), desligado por padrão | P2 | equivalente |
+| M-25 | HUD Pocket | Vida e armadura num canto superior, fome e bolhas no outro | W:Heads-up display#Status bars | Vida e armadura no canto superior esquerdo, fome e bolhas no direito (CSS em `touch.css`) | P1 | equivalente |
+| M-26 | Personalizar controles | Posição, tamanho e opacidade; escolha do modo | W:Controls#Touch | Preferências `touchScheme`, `touchSize`, `touchOpacity`; sem tela (frente telas) e sem mover botões | P2 | parcial |
+| M-27 | Alcance no toque | 6 (sobrevivência), 12 (criativo) | W:Breaking#Reach | 5; o servidor é quem valida o alcance (frente regras) | P2 | pendente |
 | M-28 | Mochila no toque | Interface Pocket com armadura, grade e boneco; livro de receitas; detalhes da disposição: sem fonte | W:Creative inventory#Bedrock Edition | `ui.ts:renderInvScreen`: painel rolável, sem boneco, botão "Detalhes" próprio | P2 | pendente |
 | M-29 | Criativo no toque | Abas Construção, Equipamento, Itens, Natureza, na lateral na interface Pocket; alternância com o inventário de sobrevivência | W:Creative inventory#Bedrock Edition | Abas de texto Blocos, Natureza, Ferramentas, Comida, Redstone, Mobs, Todos | P2 | pendente |
 | M-30 | Menus no toque | Toque seleciona, arraste rola, teclado do aparelho em campos | W:Menu screen#Description | `ui.ts` CSS `pointer: coarse` | — | equivalente |
