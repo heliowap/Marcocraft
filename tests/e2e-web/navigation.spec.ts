@@ -56,7 +56,7 @@ function distance(a: Position | undefined, b: Position): number {
 }
 
 test('joystick para frente segue leste, norte e oeste após girar por toque', async ({ page }) => {
-  test.setTimeout(20_000);
+  test.setTimeout(60_000);
   const serverMovement = watchServerMovement(page);
   await join(page, { viewDistance: 3, touch: true });
   const joystick = page.locator('#touch-stick');

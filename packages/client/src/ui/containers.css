@@ -252,8 +252,6 @@
 .touch .creative .upper { grid-row: upper / -1; padding-top: 3px; display: grid; grid-template: auto 44px minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; gap: 4px; }
 .touch .creative .creative-items { min-height: 0; background: #8b8b8f; touch-action: pan-y; }
 .touch .creative.own .upper { display: flex; place-content: center; place-items: center; }
-/* Só linhas inteiras, como no livro de receitas. */
-.touch .creative-items { align-self: start; height: 100%; height: round(down, 100%, var(--row)); }
 .touch .scrollbar { display: none; }
 .touch .finishing .upper { grid-row: upper / -1; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; }
 .touch .finishes { min-height: 0; display: grid; gap: 4px; grid-template: "material search search" 48px "list list list" minmax(0, 1fr) "all . output" auto / 48px minmax(0, 1fr) auto; }
@@ -303,11 +301,11 @@
 @media (orientation: portrait) and (max-width: 419px) {
   .touch.with-book { --cell: 44px; }
 }
-/* Em pé e baixo: armadura em linha, sem boneco; com o livro aberto, a Mochila dá lugar a ele. */
+/* Em pé e baixo: armadura em linha, sem boneco; a Mochila dá lugar ao livro aberto e aos Acabamentos, cujo material se troca no botão. */
 @media (orientation: portrait) and (max-height: 699px) {
   .touch .armor { grid-template-columns: repeat(4, var(--cell)); }
   .touch .doll-box { display: none; }
-  .touch.with-book .backpack, .touch.with-book .bag-title { display: none; }
+  .touch.with-book .backpack, .touch.with-book .bag-title, .touch .finishing .backpack, .touch .finishing .bag-title { display: none; }
 }
 /* Seis abas de 44 px não cabem ao lado do botão de fechar. */
 @media (max-width: 359px) {

@@ -82,6 +82,8 @@ for (const theme of ['classic', 'aurora'] as const) for (const [width, height] o
         if (name === 'mesa') {
           await bothWays(name);
           await page.getByRole('tab', { name: 'Acabamentos de blocos' }).tap();
+          await expect.poll(() => page.locator('.creative-items').evaluate(el =>
+            el.clientHeight / parseFloat(getComputedStyle(el).getPropertyValue('--row'))), 'linhas de Acabamentos à vista').toBeGreaterThan(1.9);
           await holdsStill(page, 'acabamentos');
         } else await holdsStill(page, name);
         await close.tap();

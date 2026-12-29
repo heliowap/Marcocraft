@@ -100,7 +100,6 @@ test('clicar fora solta o Cursor sem fechar; no painel não acontece nada', asyn
 test('no jogo, F troca as mãos e segurar Q solta um a um', async ({ page }) => {
   await enterWith(page, [[27, PEDRA, 40]]);
   await page.evaluate(() => { const b = (window as any).__marcocraft; b.input.locked = true; });
-  await page.locator('#hotbar .slot').first().click({ force: true });
   await page.keyboard.press('f');
   await expect.poll(() => page.evaluate(() => (window as any).__marcocraft.ui.offhand.count)).toBe(40);
   await page.keyboard.press('f');

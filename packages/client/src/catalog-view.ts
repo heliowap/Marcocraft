@@ -145,7 +145,10 @@ export function createScrollGrid({ cell, fixed, empty }: {
   function measure(): void {
     if (!el.clientWidth) return;
     cols = fixed?.cols ?? Math.max(4, Math.floor(el.clientWidth / 46));
-    rowHeight = fixed ? el.clientHeight / fixed.rows : el.clientWidth / cols;
+    const { clientHeight: height } = el, square = el.clientWidth / cols;
+    // No toque, estica ou encolhe a linha para caber um número inteiro delas, sem descer do alvo de 44 px.
+    const rows = fixed?.rows ?? Math.max(1, Math.min(Math.round(height / square), Math.floor(height / 44)));
+    rowHeight = height / rows;
     el.style.setProperty('--cols', String(cols));
     el.style.setProperty('--row', `${rowHeight}px`);
     sizer.style.height = `${Math.ceil(ids.length / cols) * rowHeight}px`;
