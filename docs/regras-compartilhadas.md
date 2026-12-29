@@ -1,26 +1,40 @@
-# Regras compartilhadas de Blocária
+# Regras compartilhadas do Marcocraft
 
-Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não escrevem no estado recebido. Os identificadores S e H apontam para as fontes e o estado de cada regra em [jogabilidade](paridade-jogo.md) e [HUD](paridade.md). Os valores próprios vêm do catálogo e da física de Blocária, sem fonte externa.
+Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não escrevem no estado recebido. Os identificadores S e H apontam para as fontes e o estado de cada regra em [jogabilidade](paridade-jogo.md) e [HUD](paridade.md). Os valores são os do Minecraft Java, com a página da wiki citada no código. O que é próprio do jogo segue uma analogia declarada ao lado do valor.
 
 ## Passo do jogador
 
-- `stepPlayer(body, { keys, yaw, hunger, creative?, mounted? }, getBlock)` avança um tick e devolve `{ body, sprinting, sneaking }`. `PLAYER_KEYS` define a máscara de teclas. A posição é em blocos, com Y nos pés; velocidades em blocos/s; `yaw` em radianos. `flying` e `noClip` já devem refletir o Modo de jogo. Quem está em Montaria tem `mounted` e `flying` verdadeiros.
+- `stepPlayer(body, { keys, yaw, pitch?, hunger, creative?, mounted?, using? }, getBlock)` avança um tick e devolve `{ body, sprinting, sneaking, swimming, distance, exhaustion }`. `PLAYER_KEYS` define a máscara de teclas. A posição é em blocos, com Y nos pés; ângulos em radianos. `flying` e `noClip` já devem refletir o Modo de jogo. Quem está em Montaria tem `mounted` e `flying` verdadeiros. `using` indica comida em uso.
+- `body.vx`, `vy` e `vz` são blocos/s **depois** do atrito do passo, como no Java. Para passos, balanço e campo de visão, use `distance` (blocos no tick).
+- `body.height` é a pose: 1,8 em pé, 1,5 agachado, 0,6 nadando ou rastejando. `playerEye(body)` dá a altura dos olhos. S-06, S-16.
+- `SPRINT` é a intenção de correr; `sprinting` é o resultado. A corrida para com fome abaixo de 7, ao bater a mais de 8°, ao comer e na lava. S-04.
 - Antes do passo, carregue o terreno até `playerTerrainRadius(body)` blocos em X e Z. O cliente adia a previsão se faltar um trecho. A Montaria continua sob controle exclusivo do servidor.
-- `ClientPlayer.tick(dt)` recebe segundos e acumula passos a `TICK_RATE` (20 Hz). `advanceCamera(dt)` mantém o amortecimento de degraus por quadro. Para a origem da mira use `visualX`, `visualEyeY`, `visualZ`. A interpolação entre passos cobre X/Z; em Y a suavização trata degraus e correções. S-03, S-04, S-06, S-08, S-12, S-13, H-13.
+- `ClientPlayer.tick(dt)` recebe segundos e acumula passos a `TICK_RATE` (20 Hz). `advanceCamera(dt)` mantém o amortecimento de degraus por quadro. Para a origem da mira use `visualX`, `visualEyeY`, `visualZ`. S-03, S-08, S-12 a S-20.
+- `stepBody(getBlock, body, dt, wishX, wishZ)` move criaturas, itens e esferas de XP.
 
 ## Mira e mineração
 
-- `entityAABB({ x, y, z, width, height }, margin?)` usa a base central e dimensões em blocos. Use os tamanhos da Espécie ou `playerAABB` para jogadores. `distanceToBox(x,y,z,box)` mede a menor distância à caixa. S-38 a S-40.
+- `reach(creative, itemId?)` devolve `{ block, entity }` em blocos, dos olhos à superfície da caixa: 4,5 e 3 em Sobrevivência; no Criativo, 5 e 3, ou 5 e 5 com item na mão. `ClientPlayer.reach(itemId?)` usa o Modo de jogo atual. O servidor recusa o que passar disso. S-38, S-39.
+- `entityAABB({ x, y, z, width, height }, margin?)` usa a base central e dimensões em blocos. Use os tamanhos da Espécie ou `playerAABB` para jogadores. `distanceToBox(x,y,z,box)` mede a menor distância à caixa. S-40.
 - `rayAABB(x,y,z,dx,dy,dz,box,limit)` devolve o primeiro parâmetro entre zero e `limit`, ou `Infinity` se não atingir. Com direção unitária o resultado é em blocos. Na mira, limite pelo bloco mais próximo e pelo Alcance. Nos projéteis a direção é o deslocamento do passo e o limite é 1.
-- `mining(blockId,itemId,{ onGround, submerged, creative? },previous = 0)` avança um tick. `submerged` diz se os olhos estão na água. Passe o `progress` anterior, fração de 0 a 1, apenas para o mesmo bloco. `ticks` é o tempo total nas condições atuais, `Infinity` indica quebra proibida. `stage` corresponde ao byte 0–9 de `S2C.DIG_PROGRESS`. `harvest` permite soltar o item e `delay` informa o intervalo em ticks. S-54 a S-60.
+- `mining(blockId,itemId,{ onGround, submerged, creative? },previous = 0)` avança um tick. `submerged` diz se os olhos estão na água. Passe o `progress` anterior, fração de 0 a 1, apenas para o mesmo bloco. `ticks` é o tempo total nas condições atuais, `Infinity` indica quebra proibida. `stage` corresponde ao byte 0–9 de `S2C.DIG_PROGRESS`. `harvest` permite soltar o item, `delay` informa o intervalo em ticks e `wear` o desgaste ao concluir. S-54 a S-62.
 
 ## Combate
 
-- `attackStrength(ticks,itemId)` devolve a fração de Carga de ataque em [0,1]. Conte ticks desde o último golpe ou troca de item. O primeiro item começa carregado. Lâmina de Maré e Malho de Brasa usam 8 e 19 ticks, respectivamente. Demais itens usam 5. O Intervalo de disparo do Propulsor de Centelhas é independente.
-- `meleeAttack(ticks,itemId)` devolve `damage` em PV antes da armadura e `wear`, que só se aplica ao causar dano em Sobrevivência. `receiveHit(previous,tick,damage)` recebe o tick absoluto e devolve `damage` adicional e `window` para o próximo golpe. O golpe maior não prolonga a janela de dez ticks. `knockback(target,from)` devolve um impulso em blocos/s. S-63, S-64, S-68 a S-72.
+- `attackStrength(ticks,itemId)` devolve a fração de Carga de ataque em [0,1] para o indicador. Conte ticks desde o último golpe, bloco quebrado ou troca de item. O primeiro item começa carregado. O Intervalo de disparo do Propulsor de Centelhas é independente.
+- `meleeAttack(ticks,itemId,{ falling?, sprinting?, still? })` devolve `damage` em PV antes da armadura, `wear` e `kind`: `weak`, `strong`, `knockback`, `crit` ou `sweep`. Os três últimos exigem 84,8% da Carga; `knockback` tem prioridade sobre `crit`. S-63 a S-67.
+- Cada golpe que causa dano envia `S2C.EFFECT` com o número de `HIT_EFFECT[kind]` (`crit` 5, `sweep` 6, `knockback` 7, `strong` 8, `weak` 9) e o id do alvo (`u32`). Clientes que não conhecem o número o ignoram. O som sai por `S2C.SOUND`, na posição do atacante: `attack_weak`, `attack_strong`, `attack_crit` ou `attack_sweep`; o golpe de corrida usa `attack_strong`.
+- `receiveHit(previous,tick,damage)` recebe o tick absoluto e devolve `damage` adicional, `window` para o próximo golpe e `fresh`, verdadeiro só no primeiro golpe da janela de dez ticks. `knockback(target,dx,dz,strength?)` devolve a nova velocidade do alvo em blocos/s; `strength` em blocos/tick. S-68 a S-72.
+- No cliente, chame `ClientPlayer.attack(itemId)` ao enviar um ataque e `resetCharge()` quando um bloco quebrar. `charge(itemId)` alimenta o indicador.
 
 ## Uso e sobrevivência
 
-- `C2S.USE_ITEM` inicia o consumo. Reenviar durante o uso da mesma Pilha não reinicia o relógio. Envie `C2S.USE_STOP` (`0x16`, sem dados) ao soltar, perder o foco ou abrir uma Janela. Clientes antigos consomem após o prazo mesmo que soltem antes. `eatFood(itemId,elapsed,hunger,saturation)` devolve `null` antes de `EAT_TICKS` (32) ou se não puder comer; no sucesso retorna fome e saturação em pontos. `USE_REPEAT_TICKS` vale 4 (sem fonte, definido no pedido). S-73 e S-75.
-- `stepBreathing({ oxygen, drowningTicks }, submerged)` recebe e devolve os contadores em ticks e retorna `damage` em PV. `oxygenForHud(ticks)` converte a reserva interna de 300 ticks para `PLAYER_STATE.oxygen` (`u16`, 0–20 pontos). Com 20, oculte a barra; abaixo disso, acenda `ceil(oxygen / 2)` das dez bolhas. Não converta o pacote de novo. S-83, S-84, H-16, H-17.
-- `xpForLevel(level)` dá o custo em pontos do nível atual para o próximo. `gainXp(level,xp,amount)` retorna `{ level, xp }`, com a sobra no nível. A fração da barra é `xp / xpForLevel(level)`. A curva de Blocária e a representação salva foram mantidas. `S2C.XP` envia dois `u16` na ordem XP, nível, inclusive ao morrer. H-19, H-21.
+- `C2S.USE_ITEM` inicia o consumo. Reenviar durante o uso da mesma Pilha não reinicia o relógio. `ClientPlayer` envia `C2S.USE_STOP` (`0x16`, sem dados) quando `using` passa a falso antes do fim. `eatFood(itemId,elapsed,hunger,saturation,creative?)` devolve `null` antes de `EAT_TICKS` (32) ou se não puder comer; no sucesso retorna fome e saturação em pontos. `USE_REPEAT_TICKS` vale 4 (sem fonte, definido no pedido). S-73 a S-75.
+- `stepHunger({ hunger, saturation, exhaustion, foodTicks }, health, difficulty)` avança um tick e devolve `{ state, heal, damage }` em PV. Some antes em `exhaustion` o gasto do tick: `stepPlayer` informa o do movimento e `EXHAUSTION` traz os demais. S-76 a S-78.
+- `stepBreathing({ oxygen, drowningTicks }, submerged)` recebe e devolve os contadores em ticks e retorna `damage` em PV. `oxygenForHud(ticks)` converte a reserva interna de 300 ticks para `PLAYER_STATE.oxygen` (`u16`, 0–20 pontos). Com 20, oculte a barra; abaixo disso, acenda `ceil(oxygen / 2)` das dez bolhas. Não converta o pacote de novo. S-83 a S-85, H-16, H-17.
+- `xpForLevel(level)` dá o custo em pontos do nível atual para o próximo. `gainXp(level,xp,amount)` retorna `{ level, xp }`, com a sobra no nível. A fração da barra é `xp / xpForLevel(level)`. `S2C.XP` envia dois `u16` na ordem XP, nível, inclusive ao morrer. Mundos gravados na curva antiga são convertidos uma vez, ao abrir (`meta.schema` = 1). H-19, H-21.
+- `PLAYER_STATE` arredonda vida e saturação para cima: zero só aparece quando acabou.
+
+## Pose dos outros jogadores
+
+`ENTITY_DELTA.flags` de um jogador: 1 correndo, 2 agachado, 4 nadando ou rastejando.
