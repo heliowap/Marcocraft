@@ -2014,10 +2014,12 @@ export class GameServer {
     // chunks novos por jogador (prioridade por distância)
     for (const p of this.playerMap.values()) {
       const pcx = Math.floor(p.x / 16), pcz = Math.floor(p.z / 16);
-      const vd = Math.min(p.viewDist, this.cfg.viewDistance);
+      const vd = Math.max(1, Math.min(p.viewDist, this.cfg.viewDistance));
+      // O cliente só sai do carregamento com os 3×3 chunks ao redor: com distância 1, inclua os cantos.
+      const radius = Math.max(vd, 1.5);
       // Priorize a área imediata do spawn sem aumentar o lote de quatro por tick.
       const ls = this.chunkScan.get(p) ?? { x: NaN, z: NaN, t: -9999 };
-      const interval = p.sentChunks.size < 12 && vd >= 2 ? 4 : 40;
+      const interval = p.sentChunks.size < (vd >= 2 ? 12 : 9) ? 4 : 40;
       if (ls.x === pcx && ls.z === pcz && this.tick - ls.t < interval) continue;
       this.chunkScan.set(p, { x: pcx, z: pcz, t: this.tick });
       // descarregar fora de alcance
@@ -2034,7 +2036,7 @@ export class GameServer {
       for (let dx = -vd; dx <= vd; dx++) {
         for (let dz = -vd; dz <= vd; dz++) {
           const d = Math.hypot(dx, dz);
-          if (d > vd) continue;
+          if (d > radius) continue;
           const k = this.chunkKey(pcx + dx, pcz + dz);
           if (!p.sentChunks.has(k)) pending.push([pcx + dx, pcz + dz, d]);
         }
