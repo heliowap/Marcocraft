@@ -23,7 +23,7 @@ const DEFAULT_CONFIG: ServerConfig = {
   motd: 'Servidor Blocária',
   worldDir: './world',
   pvp: true,
-  allowSelfModeChange: false,
+  allowSelfModeChange: true,
 };
 
 export function loadConfig(dir: string): ServerConfig {
@@ -34,9 +34,9 @@ export function loadConfig(dir: string): ServerConfig {
   }
   try {
     const raw = JSON.parse(readFileSync(path, 'utf-8'));
-    return { ...DEFAULT_CONFIG, ...raw };
+    return { ...DEFAULT_CONFIG, allowSelfModeChange: false, ...raw };
   } catch (e) {
-    console.error('server.config.json inválido, usando padrões:', e);
-    return { ...DEFAULT_CONFIG };
+    console.error('server.config.json inválido, usando padrões restritos:', e);
+    return { ...DEFAULT_CONFIG, allowSelfModeChange: false };
   }
 }

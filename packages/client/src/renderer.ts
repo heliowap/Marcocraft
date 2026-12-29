@@ -3,14 +3,14 @@
 
 import * as THREE from 'three';
 import { ClientWorld, chunkKey } from './world.js';
-import { ATLAS_SIZE } from './atlas.js';
+import { COLS, TILE } from './atlas-layout.js';
 import { CHUNK_X, CHUNK_Y, dayLightFactor, sunAngle, clamp, lerp, BIOMES } from '@blocaria/shared';
 
 // O worker compartilha um lote translúcido entre água, lava, gelo e vidro.
 const WATER_UV = /* glsl */`
 bool isWater(vec2 uv) {
-  vec2 tile = floor(vec2(uv.x, 1.0 - uv.y) * 16.0);
-  return tile.x == 8.0 && tile.y == 2.0; // tile 40
+  vec2 tile = floor(vec2(uv.x, 1.0 - uv.y) * ${COLS}.0);
+  return tile.y * ${COLS}.0 + tile.x == 40.0; // tile 40
 }`;
 
 const VS = /* glsl */`
@@ -76,7 +76,7 @@ void main() {
     vec3 world = vSurface + cameraPosition;
     vec2 plane = abs(surfaceNormal.y) > 0.5 ? world.xz
       : (abs(surfaceNormal.x) > 0.5 ? world.zy : world.xy);
-    atlasUv = (floor(vUv * 16.0) + (0.5 + 15.0 * fract(plane)) / 16.0) / 16.0;
+    atlasUv = (floor(vUv * ${COLS}.0) + (0.5 + ${TILE - 1}.0 * fract(plane)) / ${TILE}.0) / ${COLS}.0;
   }
   vec4 tex = texture2D(uAtlas, atlasUv);
   if (tex.a < uAlphaTest) discard;
