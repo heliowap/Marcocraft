@@ -3,7 +3,7 @@ import { createPlayControls } from '../packages/client/src/play-controls.js';
 
 function setup({ touch = false } = {}) {
   const input = {
-    enabled: true, keys: new Set(['KeyW']), leftDown: true, rightDown: true,
+    enabled: true, keys: new Set(['KeyW', 'Mouse0']),
     endFrame: vi.fn(), lock: vi.fn(), unlock: vi.fn(),
   };
   const show = vi.fn();
@@ -13,7 +13,7 @@ function setup({ touch = false } = {}) {
 test('começa fora da partida e captura o ponteiro ao entrar', () => {
   const { controls, input, show } = setup();
   expect(controls.active).toBe(false);
-  expect(input).toMatchObject({ enabled: false, leftDown: false, rightDown: false });
+  expect(input).toMatchObject({ enabled: false });
   expect(input.keys.size).toBe(0);
   controls.release('fora');
   expect(controls.active).toBe(true);

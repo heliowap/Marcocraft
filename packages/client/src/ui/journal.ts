@@ -5,7 +5,7 @@ export interface Journal {
   /** «Pokédex · 3/12». */
   readonly label: string;
   /** Conteúdo da tela, desenhado na hora. `keyFor` dá o nome da tecla atual da ação. */
-  render(keyFor: (action: 'register' | 'mount') => string): Node[];
+  render(keyFor: (action: 'register' | 'mount' | 'use') => string): Node[];
 }
 
 function element(tag: string, className: string, content: string): HTMLElement {
@@ -37,7 +37,7 @@ export function createJournal(): Journal | null {
       }
       return [
         grid,
-        element('p', 'g-text journal-desktop', `Mire na criatura e pressione ${keyFor('register')} para registrar. Com a Pokébola na mão, clique com o botão direito na criatura para capturar ou no chão para soltar. Use ${keyFor('mount')} para montar ou desmontar.`),
+        element('p', 'g-text journal-desktop', `Mire na criatura e pressione ${keyFor('register')} para registrar. Com a Pokébola na mão, pressione ${keyFor('use')} mirando a criatura para capturar ou o chão para soltar. Use ${keyFor('mount')} para montar ou desmontar.`),
         element('p', 'g-text journal-touch', 'Arraste a tela para mirar e toque em Registrar. Selecione a Pokébola na barra rápida e toque em Usar mirando na criatura para capturá-la, ou no chão para soltá-la. Perto de uma montaria, toque em Montar. Use Subir e Descer para voar e Sair para desmontar.'),
       ];
     },

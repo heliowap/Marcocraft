@@ -1,6 +1,6 @@
 // Telas de Opções. A lista de cada tela é dado: opção nova é uma linha, e volume novo aparece sozinho.
 
-import { bindConflicts, BIND_GROUPS, DEFAULT_BINDS, keyName, type BindAction } from '../keybinds.js';
+import { bindConflicts, BIND_GROUPS, DEFAULT_BINDS, keyName, mouseCode, type BindAction } from '../keybinds.js';
 import { aurora } from '../aurora.js';
 import { fullscreenControl } from '../fullscreen.js';
 import type { Input } from '../input.js';
@@ -61,7 +61,8 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
 
   function sound(back: () => void): void {
     list('soundscr', 'Música e sons', back, [w.grid(...volumeOptions(settings.values).map(({ key, label }) =>
-      slider(label, key as NumberKey, { format: percent, size: key === 'volumeMaster' ? 'full' : 'wide' })))]);
+      slider(label, key as NumberKey, { format: percent, size: key === 'volumeMaster' ? 'full' : 'wide' })),
+      toggle('Legendas', 'captions'))]);
   }
 
   function video(back: () => void): void {
@@ -73,7 +74,7 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
       slider('Renderização', 'viewDist', { min: 3, format: value => `${value} chunks` }),
       slider('Brilho', 'brightness', { format: v => v === 0 ? 'Escuro' : v === .5 ? 'Padrão' : v === 1 ? 'Claro' : `${Math.round(v * 100)}%` }),
       toggle('Iluminação suave', 'ao'), toggle('Nuvens', 'clouds'), toggle('Partículas', 'particles'),
-      toggle('Balanço da visão', 'viewBobbing'),
+      toggle('Balanço da visão', 'viewBobbing'), toggle('Vinheta', 'vignette'),
     )]);
   }
 
@@ -96,12 +97,12 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
     const openControls = w.button({ id: 'openControls', label: 'Controles...', size: 'wide',
       onClick: () => controls(() => accessibility(back, 'openControls')) });
     list('accessscr', 'Configurações de acessibilidade', back, [w.grid(
-      openControls,
+      openControls, toggle('Legendas', 'captions'),
       slider('Desfoque do fundo', 'menuBlur', { format: value => value ? String(value) : 'Desligado' }),
       slider('Fundo do texto', 'chatBackground', { format: percent }),
       toggle('Balanço da visão', 'viewBobbing'), slider('Efeitos de visão', 'fovEffects', { format: percent }),
       slider('Tremor ao sofrer dano', 'damageTilt', { format: percent }), slider('Giro do panorama', 'panoramaSpeed', { format: percent }),
-      toggle('Ocultar frases', 'hideSplash'),
+      toggle('Vinheta', 'vignette'), toggle('Ocultar frases', 'hideSplash'),
     )], { focus: focusId ? openControls : null });
   }
 
@@ -158,7 +159,7 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
         row.className = 'bind-row';
         const name = document.createElement('span');
         name.textContent = label;
-        const key = w.button({ label: '', onClick: () => { waiting = action; refresh(); status.textContent = `${label}: pressione a nova tecla. Esc deixa sem tecla.`; } });
+        const key = w.button({ label: '', onClick: () => { waiting = action; refresh(); status.textContent = `${label}: pressione a nova tecla ou o botão do mouse. Esc deixa sem tecla.`; } });
         key.classList.add('bind-key');
         key.dataset.action = action;
         const reset = w.button({ label: 'Redefinir', onClick: () => { assign(action, DEFAULT_BINDS[action]); key.focus(); } });
@@ -188,26 +189,41 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
       if (!waiting) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.repeat || !e.code) return;
-      const action = waiting;
+      if (!e.repeat && e.code) choose(e.code === 'Escape' ? '' : e.code);
+    };
+    const choose = (code: string) => {
+      const action = waiting!;
       waiting = null;
-      assign(action, e.code === 'Escape' ? '' : e.code);
+      assign(action, code);
       const clash = bindConflicts(input.binds, action).map(other => labels.get(other)).join(', ');
       status.textContent = `${labels.get(action)}: ${nameOfKey(input.binds[action])}${clash ? `. Também usada para: ${clash}` : ''}`;
     };
     const giveUp = () => { if (waiting) { waiting = null; status.textContent = ''; refresh(); } };
-    window.addEventListener('keydown', capture, true);
-    window.addEventListener('pointerdown', giveUp, true);
-    window.addEventListener('blur', giveUp);
+    /** O clique que escolheu o botão não pode também acionar o que estava sob o ponteiro. */
+    let swallow = false;
+    const stop = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
+    const captureMouse = (e: MouseEvent) => {
+      swallow = !!waiting;
+      if (!waiting) return;
+      stop(e);
+      choose(mouseCode(e.button));
+    };
+    // `detail` é 0 no clique feito pelo teclado.
+    const afterMouse = (e: MouseEvent) => { if (swallow && (e.type !== 'click' || e.detail)) stop(e); };
+    const giveUpTouch = (e: PointerEvent) => { if (e.pointerType !== 'mouse') giveUp(); };
+    const listening = new AbortController();
+    const on = <K extends keyof WindowEventMap>(type: K, run: (e: WindowEventMap[K]) => void) =>
+      window.addEventListener(type, run, { capture: true, signal: listening.signal });
+    on('keydown', capture);
+    on('mousedown', captureMouse);
+    for (const type of ['mouseup', 'click', 'auxclick', 'contextmenu'] as const) on(type, afterMouse);
+    on('pointerdown', giveUpTouch);
+    on('blur', giveUp);
     refresh();
     list('keysscr', 'Atribuição de teclas', back, [...rows, status], {
       footer: [resetAll],
       focus: rows.find(el => el.className === 'bind-row')!.querySelector('button'),
-      onLeave() {
-        window.removeEventListener('keydown', capture, true);
-        window.removeEventListener('pointerdown', giveUp, true);
-        window.removeEventListener('blur', giveUp);
-      },
+      onLeave: () => listening.abort(),
     });
   }
 

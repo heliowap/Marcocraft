@@ -42,8 +42,9 @@ test('o corpo aparece em F5 e o botão de usar repete, come e para ao soltar', a
   };
   const button = (down: boolean) => page.evaluate(down => {
     const { input } = (window as Game).__blocaria;
-    input.rightDown = down;
-    if (down) input.rightClicked = true;
+    if (!down) { input.keys.delete('Mouse2'); return; }
+    input.keys.add('Mouse2');
+    input.pressed.add('Mouse2');
   }, down);
 
   await hold(B.STONE);

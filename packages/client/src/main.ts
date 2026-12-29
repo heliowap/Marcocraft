@@ -14,7 +14,9 @@ import { Input } from './input.js';
 import { NetClient, resolveServerUrl, type NetEvents } from './net.js';
 import { ClientPlayer, GM, MODE_NAMES } from './player.js';
 import { Audio } from './audio.js';
+import { local, session } from './storage.js';
 import { HOTBAR_BINDS } from './keybinds.js';
+import { createTerrainGate } from './terrain-gate.js';
 import { createPanorama, type Panorama } from './panorama.js';
 import { EntityView } from './entities.js';
 import { createSettings } from './settings.js';
@@ -52,7 +54,7 @@ const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
 // Quem pede menos movimento ao sistema começa sem os efeitos de câmera; as Opções continuam valendo.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   ? { viewBobbing: false, fovEffects: 0, damageTilt: 0, panoramaSpeed: 0 } : {};
-const settings = createSettings(localStorage, {
+const settings = createSettings(local, {
   defaults: { viewDist: touch.active ? 5 : 8, ...calm },
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
@@ -80,6 +82,7 @@ const ui = new UI({
   onRespawn: () => net.respawn(),
   onQuit: () => location.reload(),
 });
+audio.onHear = ui.captions.hear;
 const perf = {
   frames: 0, frameMsSum: 0, frameMsMax: 0,
   meshJobs: 0, meshMsSum: 0, meshMsMax: 0, meshStaleDropped: 0,
@@ -179,7 +182,8 @@ function serverEvents(): NetEvents {
       ui.containers.setCreative(init.gamemode === GM.CRIATIVO);
       if (init.health <= 0) deadOnArrival = '';
       stage = 'terreno';
-      loadTerrain();
+      terrainGate = createTerrainGate();
+      loadTerrain(0);
       renderer.setFogDist(settings.values.viewDist);
       sendSettings();
       ui.chat.add(`<yellow>${init.motd}</yellow>`);
@@ -342,21 +346,28 @@ function die(cause: string): void {
 
 /** Raio, em chunks, do terreno exigido para entrar. O servidor manda logo os 12 chunks mais próximos. */
 const ENTRY_RADIUS = 1;
+let terrainGate = createTerrainGate();
 
 /** Prepara o mundo sem desenhá-lo e entra quando houver chão em volta do jogador. */
-function loadTerrain(): void {
+function loadTerrain(elapsed: number): void {
   const cx = Math.floor(player.body.x / 16), cz = Math.floor(player.body.z / 16);
   const chunkStage = (dx: number, dz: number) =>
     renderer.meshes.has(chunkKey(cx + dx, cz + dz)) ? 2 : world.get(cx + dx, cz + dz) ? 1 : 0;
   const deadline = performance.now() + 12;
-  do meshes.update(); while (!meshes.idle && performance.now() < deadline);
+  while (meshes.update() && performance.now() < deadline);
 
   let steps = 0;
   for (let dx = -ENTRY_RADIUS; dx <= ENTRY_RADIUS; dx++) {
     for (let dz = -ENTRY_RADIUS; dz <= ENTRY_RADIUS; dz++) steps += chunkStage(dx, dz);
   }
   const done = steps / (2 * (2 * ENTRY_RADIUS + 1) ** 2);
-  if (done < 1) {
+  const next = terrainGate({ done, ground: chunkStage(0, 0) === 2, activity: world.chunks.size + renderer.meshes.size }, elapsed);
+  if (next === 'fail') {
+    net.cancel();
+    disconnect('O servidor aceitou a entrada, mas não enviou o terreno.', true);
+    return;
+  }
+  if (next === 'wait') {
     ui.screens.showLoading({ done, radius: settings.values.viewDist, stage: chunkStage }, () => location.reload());
     return;
   }
@@ -383,7 +394,7 @@ function disconnect(message: string, retry: boolean): void {
   audio.surroundings();
   ui.screens.showError(joined ? 'Conexão perdida' : 'Falha ao entrar', message, retry ? () => {
     // Recomece com mundo, malhas e entrada limpos. A tentativa só vale uma vez.
-    sessionStorage.setItem(retryKey, JSON.stringify(destination));
+    session.setItem(retryKey, JSON.stringify(destination));
     location.reload();
   } : undefined);
 }
@@ -461,7 +472,7 @@ function frame(t: number): void {
   if (stage !== 'partida') {
     if (input.codeHit('Escape')) controls.back();
     input.endFrame();
-    if (stage === 'terreno') loadTerrain();
+    if (stage === 'terreno') loadTerrain(elapsed);
     else panorama?.update(elapsed);
     return;
   }
@@ -524,6 +535,7 @@ function frame(t: number): void {
   overlay.update(renderer.camera.position);
   const camera = renderer.camera;
   audio.setListener(camera.position.x, camera.position.y, camera.position.z, camera.rotation.y, camera.rotation.x);
+  ui.captions.update({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: camera.rotation.y, pitch: camera.rotation.x });
   audio.surroundings(world, entities.values(), renderer.day < .4, visibleWeather === 1 && !submerged);
   footsteps(submerged === 'water');
 
@@ -559,9 +571,9 @@ function showStart(): void {
 
 /** Endereço e nome guardados por «Reconectar», inclusive no formato antigo com a porta separada. */
 function takeRetry(): [URL, string] | null {
-  const retry = sessionStorage.getItem(retryKey);
+  const retry = session.getItem(retryKey);
   if (!retry) return null;
-  sessionStorage.removeItem(retryKey);
+  session.removeItem(retryKey);
   try {
     const [address, nameOrPort, legacyName] = JSON.parse(retry);
     if (typeof address !== 'string') return null;

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { join } from './helpers.js';
+import { closeMenus, join } from './helpers.js';
 
 /** Congela o estado do jogador na página, para o HUD mostrar valores escolhidos. */
 async function setState(page: Page, player: Record<string, number>): Promise<void> {
@@ -147,6 +147,13 @@ test.describe('HUD no desktop', () => {
     await light(0.2);
     await expect(page.locator('#vign')).toHaveCSS('opacity', '0.8');
     await light(1.1);
+    await expect(page.locator('#vign')).toHaveCSS('opacity', '0');
+    await light(0.2);
+    await expect(page.locator('#vign')).toHaveCSS('opacity', '0.8');
+    await page.keyboard.press('Escape');
+    for (const name of ['Opções...', 'Acessibilidade...', 'Vinheta: Ligado']) await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Vinheta: Desligado' })).toBeVisible();
+    await closeMenus(page);
     await expect(page.locator('#vign')).toHaveCSS('opacity', '0');
   });
 

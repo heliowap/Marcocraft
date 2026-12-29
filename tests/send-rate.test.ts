@@ -24,11 +24,11 @@ function session(fps: number, { block = B.OBSIDIANA as number, item = 0 } = {}) 
       if (name === 'sendInput') inputs.push({ at: performance.now(), keys: args[1], yaw: args[2], slot: args[4] });
     },
   });
-  const keys = new Set<string>();
+  const keys = new Set<string>(), clicks = new Set<string>();
   const input = {
-    leftDown: false, leftClicked: false, rightDown: false, rightClicked: false,
-    down: (key: string) => keys.has(key), hit: () => false, codeHit: () => false, endSprint() {},
+    down: (key: string) => keys.has(key), hit: (key: string) => clicks.has(key), codeHit: () => false, endSprint() {},
   };
+  const press = (key: 'attack' | 'use') => { keys.add(key); clicks.add(key); };
   const world = { get: () => ({}), getBlock: (_x: number, y: number) => y === 0 ? block : B.AIR };
   const player = new ClientPlayer(world as never, net as never, input as never);
   Object.assign(player.body, { x: .5, y: 1, z: .5, onGround: true });
@@ -46,11 +46,11 @@ function session(fps: number, { block = B.OBSIDIANA as number, item = 0 } = {}) 
       if (mounted) player.steer(1 / fps); else player.tick(1 / fps);
       interaction.update(1 / fps);
       arm.advance(1 / fps);
-      input.leftClicked = input.rightClicked = false;
+      clicks.clear();
     }
   };
   const count = (name: string) => sent.filter(n => n === name).length;
-  return { player, input, keys, inputs, sent, run, count };
+  return { player, press, keys, inputs, sent, run, count };
 }
 
 it.each(FPS)('montado a %i Hz, girando sem parar, envia no ritmo da simulação', fps => {
@@ -63,11 +63,11 @@ it.each(FPS)('montado a %i Hz, girando sem parar, envia no ritmo da simulação'
 });
 
 it.each(FPS)('montado a %i Hz, tecla, slot e clique saem no mesmo quadro', fps => {
-  const { player, input, inputs, keys, run } = session(fps);
+  const { player, press, inputs, keys, run } = session(fps);
   run(1.01, true);
   for (const change of [
     () => { keys.add('forward'); }, () => { keys.delete('forward'); }, () => { player.hotbarSlot = 4; },
-    () => { player.yaw = 1; input.rightClicked = true; },
+    () => { player.yaw = 1; press('use'); },
   ]) {
     const before = inputs.length;
     let done = false;
@@ -85,29 +85,28 @@ it.each(FPS)('a pé a %i Hz, os envios do jogador seguem a simulação', fps => 
 });
 
 it('segurar os botões não envia mais com mais quadros', () => {
-  const held = (fps: number, gamemode: number, button: 'leftDown' | 'rightDown', item = 0) => {
+  const held = (fps: number, gamemode: number, button: 'attack' | 'use', item = 0) => {
     const s = session(fps, { item });
     s.player.gamemode = gamemode;
-    s.input[button] = true;
-    s.input[button === 'leftDown' ? 'leftClicked' : 'rightClicked'] = true;
+    s.press(button);
     s.run(SECONDS, false);
     return s;
   };
   for (const fps of FPS) {
     // Um golpe a cada três ticks, no máximo.
     const swings = SECONDS * TICK_RATE / 3 + 1;
-    const mining = held(fps, GM.SOBREVIVENCIA, 'leftDown');
+    const mining = held(fps, GM.SOBREVIVENCIA, 'attack');
     expect(mining.count('swing')).toBeLessThanOrEqual(swings);
     // Sem nenhuma notícia do servidor, só a repetição por silêncio.
     expect(mining.count('digStart')).toBeLessThanOrEqual(SECONDS / .7 + 1);
     expect(mining.count('digStart')).toBeGreaterThan(1);
-    const breaking = held(fps, GM.CRIATIVO, 'leftDown');
+    const breaking = held(fps, GM.CRIATIVO, 'attack');
     expect(breaking.count('breakBlock')).toBeGreaterThan(1);
     expect(breaking.count('breakBlock')).toBeLessThanOrEqual(SECONDS * TICK_RATE / 5 + 1);
-    const placing = held(fps, GM.SOBREVIVENCIA, 'rightDown', B.STONE);
+    const placing = held(fps, GM.SOBREVIVENCIA, 'use', B.STONE);
     expect(placing.count('placeBlock')).toBeGreaterThan(1);
     expect(placing.count('placeBlock')).toBeLessThanOrEqual(SECONDS * TICK_RATE / 4 + 1);
-    const eating = held(fps, GM.CRIATIVO, 'rightDown', PAO);
+    const eating = held(fps, GM.CRIATIVO, 'use', PAO);
     expect(eating.count('useItem')).toBeGreaterThan(1);
     expect(eating.count('useItem')).toBeLessThanOrEqual(SECONDS * TICK_RATE / 32 + 1);
     for (const { sent } of [mining, breaking, placing, eating]) expect(sent.length / SECONDS).toBeLessThan(40);
@@ -117,7 +116,7 @@ it('segurar os botões não envia mais com mais quadros', () => {
 it.each(FPS)('a %i Hz, varrer a mira minerando troca de bloco no máximo uma vez por tick', fps => {
   const s = session(fps);
   s.player.pitch = -.6;
-  s.input.leftDown = s.input.leftClicked = true;
+  s.press('attack');
   s.run(SECONDS, false, () => { s.player.yaw += .7; });
   expect(s.count('digStart')).toBeGreaterThan(SECONDS);
   expect(s.count('digStart')).toBeLessThanOrEqual(SECONDS * TICK_RATE + 1);

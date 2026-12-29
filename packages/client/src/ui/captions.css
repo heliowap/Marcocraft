@@ -1,0 +1,9 @@
+/* Legendas de som: caixa preta acima do canto inferior direito, linhas de 10 com o texto no centro e as setas nas bordas
+   (https://minecraft.wiki/w/Closed_captions#Usage, Subtitles.png em escala 3). Distância das bordas e opacidade: sem fonte. */
+#captions { position: absolute; right: calc(2 * var(--g)); bottom: calc(30 * var(--g)); display: flex; flex-direction: column-reverse; max-width: 60%; font: normal calc(8 * var(--g)) / calc(10 * var(--g)) Marcocraft, monospace; pointer-events: none; }
+#captions > div { display: flex; justify-content: space-between; gap: calc(4 * var(--g)); padding: 0 calc(1 * var(--g)); background: rgba(0,0,0,.8); }
+#captions span { flex: 1; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+#captions i { width: calc(6 * var(--g)); font-style: normal; text-align: center; }
+#captions span, #captions i { text-shadow: var(--g) var(--g) 0 color-mix(in srgb, currentColor 25%, #000); }
+/* No toque, o canto de baixo é dos botões: a lista vai para cima, à direita, como a do Bedrock. */
+body.touch-active #captions { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 56px); right: max(6px, env(safe-area-inset-right, 0px)); max-width: 32%; }

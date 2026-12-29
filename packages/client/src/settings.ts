@@ -1,5 +1,7 @@
 // Preferências do jogador: um valor sempre válido por chave, gravado a cada mudança.
 
+import type { SafeStorage } from './storage.js';
+
 export interface Settings {
   /** Distância de renderização, em chunks. */
   viewDist: number;
@@ -18,6 +20,8 @@ export interface Settings {
   viewBobbing: boolean;
   /** Inclinação da câmera ao levar dano, de 0 a 1. */
   damageTilt: number;
+  /** Bordas da tela escurecidas no escuro. */
+  vignette: boolean;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
   /** Brilho do terreno: 0 = escuro, 0,5 = padrão, 1 = claro. */
@@ -37,6 +41,8 @@ export interface Settings {
   /** Tamanho e opacidade dos controles de toque, como multiplicadores. */
   touchSize: number;
   touchOpacity: number;
+  /** Legendas dos sons próximos, no canto da tela. */
+  captions: boolean;
   volumeMaster: number;
   volumeMusic: number;
   volumeBlocks: number;
@@ -62,9 +68,10 @@ export interface Settings {
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
   invertY: false, guiScale: 0,
-  fovEffects: 1, viewBobbing: true, damageTilt: 1,
+  fovEffects: 1, viewBobbing: true, damageTilt: 1, vignette: true,
   brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
   touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
+  captions: false,
   volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
   chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
   chatWidth: 320, chatHeightFocused: 180, chatHeightUnfocused: 90, chatLineSpacing: 0,
@@ -142,7 +149,7 @@ function acceptAll(source: unknown): Partial<Settings> {
  * (parâmetro da URL) e não é gravado, a menos que o jogador altere a mesma chave.
  */
 export function createSettings(
-  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  storage: Pick<SafeStorage, 'getItem' | 'setItem'>,
   { defaults, session }: { defaults?: Partial<Settings>; session?: Partial<Settings> } = {},
 ): SettingsStore {
   let stored: unknown;
@@ -159,7 +166,7 @@ export function createSettings(
       const changed = values[key] !== next;
       Object.assign(values, { [key]: next });
       Object.assign(saved, { [key]: next });
-      try { storage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* Vale só nesta sessão. */ }
+      storage.setItem(STORAGE_KEY, JSON.stringify(saved));
       if (changed) for (const listener of [...listeners]) listener(key, values);
     },
     subscribe(listener) {

@@ -19,6 +19,8 @@ export class Audio {
   private ambient = true;
   private musical = true;
   private x = 0; private y = 0; private z = 0;
+  /** Avisa cada efeito ao alcance, mesmo com o volume zerado ou sem áudio no aparelho. */
+  onHear: ((name: string, at?: { x: number; y: number; z: number }) => void) | null = null;
 
   constructor(settings: SettingsStore) {
     const unlock = () => {
@@ -50,10 +52,12 @@ export class Audio {
   setAmbient(enabled: boolean) { this.ambient = enabled; }
   /** Coordenadas em blocos; sem coordenadas toca no centro. Volume linear de 0 a 1. */
   play(name: string, x?: number, y?: number, z?: number, volume = 1) {
-    if (!this.ctx || document.hidden || this.ctx.state === 'closed') return;
+    if (document.hidden) return;
     if (x !== undefined && Math.hypot(x-this.x, y!-this.y, z!-this.z) >= 16) return;
     const s = sound(name);
-    if (s && (this.ambient || s.bus !== 'volumeAmbient')) this.mixer?.play(s,x,y,z,volume);
+    if (!s || (!this.ambient && s.bus === 'volumeAmbient')) return;
+    this.onHear?.(name, x === undefined ? undefined : { x, y: y!, z: z! });
+    if (this.ctx && this.ctx.state !== 'closed') this.mixer?.play(s,x,y,z,volume);
   }
   /** A cada quadro, depois da câmera. Ângulos em radianos. */
   setListener(x: number, y: number, z: number, yaw: number, pitch: number) {

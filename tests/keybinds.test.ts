@@ -27,8 +27,16 @@ test('conflito lista as outras ações; ações sem tecla não conflitam entre s
 
 test('grava e carrega de volta', () => {
   let stored = '';
-  saveBinds({ setItem: (_, value) => { stored = value; } }, { ...DEFAULT_BINDS, sprint: 'KeyF' });
+  saveBinds({ setItem: (_, value) => { stored = value; return true; } }, { ...DEFAULT_BINDS, sprint: 'KeyF' });
   expect(load(stored).sprint).toBe('KeyF');
+});
+
+test('botões do mouse são teclas: gravação antiga ganha os padrões, conflitam e têm nome', () => {
+  const old = load({ forward: 'KeyZ' });
+  expect([old.attack, old.use, old.pickBlock, old.forward]).toEqual(['Mouse0', 'Mouse2', 'Mouse1', 'KeyZ']);
+  expect(bindConflicts({ ...old, map: 'Mouse0' }, 'attack')).toEqual(['map']);
+  expect(['Mouse0', 'Mouse1', 'Mouse2', 'Mouse3'].map(code => keyName(code)))
+    .toEqual(['Botão esquerdo', 'Botão do meio', 'Botão direito', 'Botão 4']);
 });
 
 test('nome da tecla segue o teclado do jogador quando o navegador informa', () => {

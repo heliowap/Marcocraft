@@ -1,10 +1,12 @@
 // Entrada: teclado remapeável, mouse com Pointer Lock, binds.
 import { PLAYER_KEYS, TICK_MS } from '@blocaria/shared';
-import { DEFAULT_BINDS, loadBinds, saveBinds, type BindAction, type Binds } from './keybinds.js';
+import { local } from './storage.js';
+import { DEFAULT_BINDS, loadBinds, mouseCode, saveBinds, type BindAction, type Binds } from './keybinds.js';
 
 export { DEFAULT_BINDS, type Binds };
 
 export class Input {
+  /** Teclas e botões do mouse abaixados. */
   keys = new Set<string>();
   /** Ações seguradas nos botões de toque; não dependem da tecla atribuída. */
   touchKeys = new Set<BindAction>();
@@ -12,7 +14,6 @@ export class Input {
   private lastForward = -Infinity;
   private doubleForward = false;
   mouseDX = 0; mouseDY = 0;
-  leftDown = false; rightDown = false;
   /** Toque: ponto da tela (-1 a 1, y para cima) de onde sai o raio; nulo usa a mira central. */
   aim: { x: number; y: number } | null = null;
   /** Toque curto em `aim` neste quadro. */
@@ -21,7 +22,6 @@ export class Input {
   aimHeld = false;
   /** Toque no esquema "tocar para interagir": sem dedo na cena não há alvo marcado. */
   pointAim = false;
-  leftClicked = false; rightClicked = false; middleClicked = false;
   wheelDelta = 0;
   pressed = new Set<string>();   // borda de subida neste frame
   private taps = new Set<BindAction>();
@@ -32,7 +32,7 @@ export class Input {
   enabled = true; // false quando UI aberta
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.binds = loadBinds(localStorage);
+    this.binds = loadBinds(local);
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) {
@@ -45,25 +45,16 @@ export class Input {
         e.target instanceof HTMLElement && e.target.closest('.invscreen button');
       if (e.code !== 'Escape' && !closes && e.target instanceof HTMLElement &&
           !e.target.closest('#touch-controls') && e.target.closest('input,select,textarea,button,summary')) return;
-      if (this.enabled && e.code === this.binds.forward) {
-        this.doubleForward = e.timeStamp - this.lastForward <= 7 * TICK_MS;
-        this.lastForward = e.timeStamp;
-      }
-      this.keys.add(e.code);
-      this.pressed.add(e.code);
+      this.press(e.code, e.timeStamp);
       // Uma tecla atribuída não pode acionar também o navegador (F5 recarrega, Tab muda o foco).
       if (['Space', 'Tab', 'F1', 'F3', 'F5', 'Slash'].includes(e.code) ||
           (this.enabled && Object.values(this.binds).includes(e.code))) e.preventDefault();
     });
-    window.addEventListener('keyup', (e) => {
-      if (e.code === this.binds.forward) this.doubleForward = false;
-      this.keys.delete(e.code);
-    });
+    window.addEventListener('keyup', e => this.release(e.code));
     const letGo = () => {
       this.keys.clear();
       this.lastForward = -Infinity;
       this.doubleForward = false;
-      this.leftDown = this.rightDown = false;
       this.endFrame();
     };
     window.addEventListener('blur', letGo);
@@ -71,13 +62,19 @@ export class Input {
 
     canvas.addEventListener('mousedown', (e) => {
       if (!this.enabled || (!this.locked && !this.freeMouse)) return;
-      if (e.button === 0) { this.leftDown = true; this.leftClicked = true; }
-      if (e.button === 2) { this.rightDown = true; this.rightClicked = true; }
-      if (e.button === 1) { this.middleClicked = true; e.preventDefault(); }
+      this.press(mouseCode(e.button), e.timeStamp);
     });
-    window.addEventListener('mouseup', (e) => {
-      if (e.button === 0) this.leftDown = false;
-      if (e.button === 2) this.rightDown = false;
+    window.addEventListener('mousedown', e => {
+      this.keepPage(e);
+      // Numa Janela, os botões agem nos slots (gestures.ts); só o do Inventário também chega aqui, para fechá-la.
+      const code = mouseCode(e.button);
+      if (e.button > 2 && code === this.binds.inventory && e.target instanceof Element && e.target.closest('#invroot')) {
+        this.press(code, e.timeStamp);
+      }
+    });
+    window.addEventListener('mouseup', e => {
+      this.keepPage(e);
+      this.release(mouseCode(e.button));
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('mousemove', (e) => {
@@ -99,6 +96,24 @@ export class Input {
       if (this.locked) this.freeMouse = false;
       if (was && !this.locked) this.onUnlock?.();
     });
+  }
+
+  /** O botão do meio não rola a página, e um lateral atribuído não volta nem avança no histórico. */
+  private keepPage(e: MouseEvent): void {
+    if (e.button === 1 ? e.target === this.canvas : e.button > 2 && Object.values(this.binds).includes(mouseCode(e.button))) e.preventDefault();
+  }
+
+  private press(code: string, at: number): void {
+    if (this.enabled && code === this.binds.forward) {
+      this.doubleForward = at - this.lastForward <= 7 * TICK_MS;
+      this.lastForward = at;
+    }
+    this.keys.add(code);
+    this.pressed.add(code);
+  }
+  private release(code: string): void {
+    if (code === this.binds.forward) this.doubleForward = false;
+    this.keys.delete(code);
   }
 
   private wantsLock = false;
@@ -143,11 +158,10 @@ export class Input {
     if (this.aimTapped && !this.aimHeld) this.aim = null;
     this.aimTapped = false;
     this.mouseDX = 0; this.mouseDY = 0;
-    this.leftClicked = this.rightClicked = this.middleClicked = false;
     this.wheelDelta = 0;
   }
 
-  saveBinds(): void { saveBinds(localStorage, this.binds); }
+  saveBinds(): void { saveBinds(local, this.binds); }
 }
 
 export const { FWD: KEY_FWD, BACK: KEY_BACK, LEFT: KEY_LEFT, RIGHT: KEY_RIGHT,

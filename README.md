@@ -111,8 +111,10 @@ No Inventário (E), clique na pilha e depois no destino. O botão direito pega m
 
 Sem mouse, as setas andam pelos slots, Tab pula entre as regiões da Janela, Enter ou Espaço clicam no slot em foco e Shift + Enter transfere. 1–9, F e Q agem nesse slot.
 
+Estas são as teclas padrão. Em **Opções → Controles → Atribuição de teclas**, qualquer ação, inclusive atacar, usar e escolher bloco, aceita uma tecla ou um botão do mouse.
+
 WASD mover · Espaço pular · Shift agachar · Ctrl correr · mouse olhar (clique p/ pointer lock)
-Esq quebrar/atacar · Dir colocar/usar · roda ou 1–9 hotbar · E inventário · Q soltar item · F trocar as mãos
+Esq quebrar/atacar · Dir colocar/usar · Meio escolher bloco (Criativo) · roda ou 1–9 hotbar · E inventário · Q soltar item · F trocar as mãos
 T chat · `/` comando · Esc menu · F1 HUD · F3 debug · F5 1ª/3ª pessoa · M mapa · C bússola
 
 ## Comandos (op)
