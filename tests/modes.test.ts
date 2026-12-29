@@ -23,3 +23,20 @@ it('preserva permissões e restringe a troca livre ao próprio jogador', () => {
   expect(player.body.flying).toBe(false);
   expect(player.gamemode).toBe(0);
 });
+
+it('libera a troca individual em mundos novos, preservando restrições existentes', async () => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadConfig } = await import('../packages/server/src/config');
+  const dir = mkdtempSync(join(tmpdir(), 'modo-blocaria-'));
+  try {
+    expect(loadConfig(dir).allowSelfModeChange).toBe(true);
+    for (const raw of [{allowSelfModeChange:false},{}]) {
+      writeFileSync(join(dir, 'server.config.json'), JSON.stringify(raw));
+      expect(loadConfig(dir).allowSelfModeChange).toBe(false);
+    }
+  } finally {
+    rmSync(dir, {recursive:true, force:true});
+  }
+});

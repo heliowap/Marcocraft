@@ -3,7 +3,7 @@
 import {
   GRAVITY, TERMINAL_VELOCITY, JUMP_VELOCITY, STEP_HEIGHT,
 } from './constants.js';
-import { isCollidable, blockDef, isFluid } from './blocks.js';
+import { BLOCKS, blockDef, isFluid } from './blocks.js';
 import type { AABB } from './math.js';
 
 export interface PhysicsBody {
@@ -35,6 +35,7 @@ function bodyAABB(b: PhysicsBody): AABB {
 }
 
 const EPSILON = 1e-8;
+const FULL_BLOCK: readonly AABB[] = [{ minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 1, maxZ: 1 }];
 const axisBounds = { x: ['minX', 'maxX'], y: ['minY', 'maxY'], z: ['minZ', 'maxZ'] } as const;
 type Axis = keyof typeof axisBounds;
 
@@ -55,13 +56,22 @@ function sweepAxis(get: WorldGetBlock, body: PhysicsBody, axis: Axis, distance: 
   let travel = Math.abs(distance);
   let hit = false;
   for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
-    if (!isCollidable(get(x, y, z))) continue;
+    const block = BLOCKS[get(x, y, z)];
+    if (!block?.solid || block.collide === false) continue;
+    const shape = block.shape;
     const coordinate = axis === 'x' ? x : axis === 'y' ? y : z;
-    const wall = coordinate + (direction < 0 ? 1 : 0);
-    const gap = (wall - edge) * direction;
-    if (gap < -EPSILON || gap > travel + EPSILON) continue;
-    travel = Math.max(0, gap);
-    hit = true;
+    for (const part of shape?.boxes ?? FULL_BLOCK) {
+      if (shape && (
+        (axis !== 'x' && (box.maxX <= x + part.minX + EPSILON || box.minX >= x + part.maxX - EPSILON)) ||
+        (axis !== 'y' && (box.maxY <= y + part.minY + EPSILON || box.minY >= y + part.maxY - EPSILON)) ||
+        (axis !== 'z' && (box.maxZ <= z + part.minZ + EPSILON || box.minZ >= z + part.maxZ - EPSILON))
+      )) continue;
+      const wall = coordinate + part[direction < 0 ? max : min];
+      const gap = (wall - edge) * direction;
+      if (gap < -EPSILON || gap > travel + EPSILON) continue;
+      travel = Math.max(0, gap);
+      hit = true;
+    }
   }
   return { travel: travel * direction, hit };
 }
@@ -194,13 +204,29 @@ function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z
 
 /** Testa se há chão em (x, y-ε, z) para um corpo de largura w. */
 export function hasGround(get: WorldGetBlock, x: number, y: number, z: number, w: number): boolean {
-  const yy = Math.round(y) - 1;
-  if (Math.abs(y - (yy + 1)) > EPSILON) return false;
+  const floor = Math.round(y * 2) / 2;
+  if (Math.abs(y - floor) > EPSILON) return false;
+  const yy = Math.ceil(floor) - 1;
+  const floorY = floor - yy;
+  const atBlockTop = floorY === 1;
   const half = w / 2;
   const x0 = Math.floor(x - half + EPSILON), x1 = Math.max(x0, Math.floor(x + half - EPSILON));
   const z0 = Math.floor(z - half + EPSILON), z1 = Math.max(z0, Math.floor(z + half - EPSILON));
   for (let zz = z0; zz <= z1; zz++) for (let xx = x0; xx <= x1; xx++) {
-    if (isCollidable(get(xx, yy, zz))) return true;
+    const block = BLOCKS[get(xx, yy, zz)];
+    if (!block?.solid || block.collide === false) continue;
+    if (!block.shape) {
+      if (atBlockTop) return true;
+      continue;
+    }
+    for (const part of block.shape.boxes) {
+      if (Math.abs(floorY - part.maxY) > EPSILON) continue;
+      const overlaps = w > 0
+        ? x + half > xx + part.minX + EPSILON && x - half < xx + part.maxX - EPSILON &&
+          z + half > zz + part.minZ + EPSILON && z - half < zz + part.maxZ - EPSILON
+        : x >= xx + part.minX && x < xx + part.maxX && z >= zz + part.minZ && z < zz + part.maxZ;
+      if (overlaps) return true;
+    }
   }
   return false;
 }

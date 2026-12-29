@@ -9,6 +9,13 @@ export type ItemKind =
 
 export type ArmorSlot = 'head' | 'chest' | 'legs' | 'feet';
 
+export interface RangedWeapon {
+  ammo: number;
+  damage: number;
+  cooldownTicks: number;
+  speed: number;
+}
+
 export interface ItemDef {
   id: number;
   name: string;
@@ -19,6 +26,8 @@ export interface ItemDef {
   tier?: Tier;               // velocidade/potência da ferramenta
   durability?: number;
   damage?: number;           // dano de ataque
+  meleeCooldownTicks?: number;
+  ranged?: RangedWeapon;
   digSpeed?: number;         // multiplicador de mineração
   armor?: number;            // pontos de proteção
   armorSlot?: ArmorSlot;
@@ -34,10 +43,10 @@ function it(d: ItemDef): void { defs[d.id] = d; }
 // Blocos como itens (tile = face lateral)
 const blockTiles: Record<number, number> = {};
 export function registerBlockItems(): void {
-  for (let id = 1; id < 90; id++) {
+  for (let id = 1; id < BLOCKS.length; id++) {
     const b = BLOCKS[id];
     if (!b || b.render === 'airlike') continue;
-    if (b.fluid || id === B.PORTAL) continue;
+    if (b.fluid || id === B.PORTAL || id === B.SWITCH_ON || id === B.LAMP_ON) continue;
     const tile = b.tiles.length === 1 ? b.tiles[0] : (b.tiles.length >= 2 ? b.tiles[1] : b.tiles[0]);
     blockTiles[id] = tile;
     it({ id, name: b.name, kind: 'block', stack: MAX_STACK, blockId: id, tile, desc: b.itemName });
@@ -188,10 +197,27 @@ export const ITEM = {
   PIC_FER: 1210, MACH_FER: 1211, PA_FER: 1212, ENX_FER: 1213, ESP_FER: 1214,
   PIC_CRI: 1215, MACH_CRI: 1216, PA_CRI: 1217, ENX_CRI: 1218, ESP_CRI: 1219,
   TESOURA: 1220,
+  PIC_VEIO: 1221, MACH_CUNHA: 1222, PA_FENDA: 1223, LAMINA_MARE: 1224, MALHO_BRASA: 1225,
+  PROPULSOR_CENTELHAS: 1226, CAPSULA_CENTELHA: 1227,
   BUSSOLA: 1500, MAPA: 1501, BALDE: 1502, BALDE_AGUA: 1503, BALDE_LAVA: 1504, LACO: 1505,
   ISQUEIRO: 1506,
   POKEBOLA: 1600,
 } as const;
+
+it({ id: ITEM.PIC_VEIO, name: 'picareta_de_veio', kind: 'tool', stack: 1, tool: 'pickaxe', tier: 2,
+  durability: 160, digSpeed: 5.5, damage: 2, tile: 1100, desc: 'Picareta de Veio' });
+it({ id: ITEM.MACH_CUNHA, name: 'machado_de_cunha', kind: 'tool', stack: 1, tool: 'axe', tier: 3,
+  durability: 210, digSpeed: 7, damage: 5, tile: 1101, desc: 'Machado de Cunha' });
+it({ id: ITEM.PA_FENDA, name: 'pa_de_fenda', kind: 'tool', stack: 1, tool: 'shovel', tier: 2,
+  durability: 135, digSpeed: 6, damage: 2, tile: 1102, desc: 'Pá de Fenda' });
+it({ id: ITEM.LAMINA_MARE, name: 'lamina_de_mare', kind: 'tool', stack: 1, tool: 'sword', tier: 3,
+  durability: 220, damage: 6, meleeCooldownTicks: 8, tile: 1103, desc: 'Lâmina de Maré' });
+it({ id: ITEM.MALHO_BRASA, name: 'malho_de_brasa', kind: 'tool', stack: 1, tool: 'none', tier: 3,
+  durability: 280, damage: 10, meleeCooldownTicks: 19, tile: 1104, desc: 'Malho de Brasa' });
+it({ id: ITEM.PROPULSOR_CENTELHAS, name: 'propulsor_de_centelhas', kind: 'tool', stack: 1, tool: 'none',
+  durability: 144, tile: 1105, desc: 'Propulsor de Centelhas',
+  ranged: { ammo: ITEM.CAPSULA_CENTELHA, damage: 5, cooldownTicks: 12, speed: 23 } });
+mat(ITEM.CAPSULA_CENTELHA, 'capsula_de_centelha', 1106, 'Cápsula de Centelha', 48);
 
 it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile: 216, desc: 'Esfera de Captura' });
 

@@ -1,0 +1,125 @@
+import { expect, it } from 'vitest';
+import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, findRecipe, itemDef, mkStack } from '@blocaria/shared';
+import { EntityManager, makeEntity, type Entity } from '../packages/server/src/entities';
+import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
+import { GameServer } from '../packages/server/src/server';
+
+const equipment = [ITEM.PIC_VEIO, ITEM.MACH_CUNHA, ITEM.PA_FENDA, ITEM.LAMINA_MARE,
+  ITEM.MALHO_BRASA, ITEM.PROPULSOR_CENTELHAS, ITEM.CAPSULA_CENTELHA];
+
+it.each(equipment)('registra a receita original e consome seus ingredientes (%i)', id => {
+  const recipe = RECIPES.find(r => r.result === id)!;
+  const size = recipe.needsTable ? 3 : 2;
+  const pattern = Array.from({ length: size * size }, (_, i) => recipe.pattern[i] ?? 0);
+  expect(findRecipe(pattern, size, size)?.result).toBe(id);
+  const { server, p, send } = fixture();
+  if (recipe.needsTable) {
+    p.craftGrid = Array.from({ length: 9 }, () => mkStack(0, 0));
+    p.container = { kind: 'workbench', x: 0, y: 63, z: 0, slots: p.craftGrid };
+  }
+  recipe.pattern.filter(Boolean).forEach((material, i) => { p.inventory[i] = mkStack(material); });
+  send(C2S.CRAFT_RECIPE, new Writer().u16(recipe.id));
+  expect(p.craftResult.id).toBe(id);
+  const click = recipe.needsTable ? new Writer().u8(3).u8(9) : new Writer().u8(5).u8(0);
+  send(C2S.INV_CLICK, click.u8(0));
+  expect(p.inventory.filter(s => s.count)).toEqual([mkStack(id, recipe.resultCount)]);
+  expect(p.craftGrid.every(s => s.count === 0)).toBe(true);
+  expect(server.ents.entities.size).toBe(0);
+});
+
+function fixture() {
+  const server = new GameServer();
+  server.cfg = { pvp: true } as typeof server.cfg;
+  let wall = false;
+  server.world = { get: () => ({}), getBlock: (x: number, y: number) =>
+    y < 64 || (wall && x === 2 && y < 68) ? B.STONE : B.AIR } as unknown as typeof server.world;
+  server.ents = new EntityManager(server.world, server);
+  const p = newPlayer(1000, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Atirador');
+  p.y = p.body.y = 64;
+  p.yaw = -Math.PI / 2;
+  server.playerMap.set(p.id, p);
+  const handler = server as unknown as { onPacket(p: ServerPlayer, op: number, r: Reader): void };
+  const send = (op: number, packet: Writer) => handler.onPacket(p, op, new Reader(packet.out()));
+  const shoot = () => send(C2S.USE_ITEM, new Writer().i32(0).i16(0).i32(0).u8(255));
+  const projectile = () => [...server.ents.entities.values()].find(e => !e.dead && e.kind === MOB.ARROW);
+  const untilImpact = (e: Entity) => {
+    const arrows = server.ents as unknown as { tickArrow(e: Entity): void };
+    for (let i = 0; i < 15 && !e.dead; i++) arrows.tickArrow(e);
+  };
+  return { server, p, send, shoot, projectile, untilImpact, raiseWall: () => { wall = true; } };
+}
+
+it('dispara em direção à mira, limita cadência, consome cápsulas e para na parede', () => {
+  const { server, p, shoot, projectile, untilImpact, raiseWall } = fixture();
+  const spec = itemDef(ITEM.PROPULSOR_CENTELHAS)!.ranged!;
+  p.inventory[27] = mkStack(ITEM.PROPULSOR_CENTELHAS, 1, 2);
+  shoot();
+  expect(projectile()).toBeUndefined();
+
+  server.tick += spec.cooldownTicks;
+  p.inventory[0] = mkStack(spec.ammo, 2);
+  const mob = makeEntity(MOB.BUVANA, 5.5, 64.4, 0.5);
+  server.ents.add(mob);
+  shoot();
+  const first = projectile()!;
+  expect(first.vx).toBeCloseTo(spec.speed);
+  expect(first.vz).toBeCloseTo(0);
+  shoot();
+  expect(p.inventory[0].count).toBe(1);
+  expect(p.inventory[27].durability).toBe(1);
+  untilImpact(first);
+  expect(mob.health).toBe(mob.def!.health - spec.damage);
+  expect(first.dead).toBe(true);
+
+  server.tick += spec.cooldownTicks;
+  raiseWall();
+  shoot();
+  const second = projectile()!;
+  untilImpact(second);
+  expect(second.dead).toBe(true);
+  expect(second.x).toBeCloseTo(2);
+  expect(mob.health).toBe(mob.def!.health - spec.damage);
+  expect(p.inventory[0].count).toBe(0);
+  expect(p.inventory[27].count).toBe(0);
+});
+
+it('respeita PVP ao mirar em outro jogador', () => {
+  const { server, p, shoot, projectile, untilImpact } = fixture();
+  const target = newPlayer(1001, p.ws, 'Segundo');
+  target.x = target.body.x = 4.5;
+  target.y = target.body.y = 64;
+  server.playerMap.set(target.id, target);
+  p.inventory[27] = mkStack(ITEM.PROPULSOR_CENTELHAS);
+  p.inventory[0] = mkStack(ITEM.CAPSULA_CENTELHA, 2);
+  server.cfg.pvp = false;
+  shoot();
+  const protectedShot = projectile()!;
+  untilImpact(protectedShot);
+  expect(target.health).toBe(20);
+  protectedShot.dead = true;
+
+  server.tick += itemDef(ITEM.PROPULSOR_CENTELHAS)!.ranged!.cooldownTicks;
+  server.cfg.pvp = true;
+  shoot();
+  untilImpact(projectile()!);
+  expect(target.health).toBe(15);
+});
+
+it('gasta durabilidade e aguarda a recuperação do malho antes de outro golpe', () => {
+  const { server, p, send } = fixture();
+  const malho = itemDef(ITEM.MALHO_BRASA)!;
+  p.inventory[27] = mkStack(malho.id, 1, 3);
+  const first = makeEntity(MOB.GELURSO, 2, 64, 0.5);
+  const second = makeEntity(MOB.GELURSO, 3, 64, 0.5);
+  server.ents.add(first);
+  server.ents.add(second);
+  const hit = (e: Entity) => send(C2S.ATTACK, new Writer().u32(e.id));
+  hit(first);
+  hit(second);
+  expect(first.health).toBe(first.def!.health - malho.damage!);
+  expect(second.health).toBe(second.def!.health);
+  expect(p.inventory[27].durability).toBe(2);
+  server.tick += malho.meleeCooldownTicks!;
+  hit(second);
+  expect(second.health).toBe(second.def!.health - malho.damage!);
+});

@@ -12,3 +12,4 @@ export * from './math.js';
 export * from './physics.js';
 export * from './mobs.js';
 export * from './fluid.js';
+export * from './finishes.js';

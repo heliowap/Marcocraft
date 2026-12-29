@@ -119,3 +119,17 @@ it('recolhe ferramentas caídas com a mesma durabilidade', () => {
   expect(drop.dead).toBe(true);
   expect(p.inventory[0]).toEqual(tool);
 });
+
+it('acende e apaga uma lâmpada pelo interruptor depois de montar o circuito na barra', () => {
+  const { server, p, place, get } = fixture();
+  for (const [i, id] of [B.SWITCH, B.CONDUCTOR, B.LAMP].entries()) {
+    p.inventory[27] = mkStack(id);
+    place(i + 1, 63, 0);
+    expect(get(i + 1, 64, 0)).toBe(id);
+    expect(isEmpty(p.inventory[27])).toBe(true);
+  }
+  server.useBlock(p, 1, 64, 0);
+  expect(get(3, 64, 0)).toBe(B.LAMP_ON);
+  server.useBlock(p, 1, 64, 0);
+  expect(get(3, 64, 0)).toBe(B.LAMP);
+});

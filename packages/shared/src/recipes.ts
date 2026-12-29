@@ -132,6 +132,35 @@ shapeless([ITEM.FIO, ITEM.FIO, ITEM.FIO, ITEM.FIO], ITEM.FIBRA, 1, 'Fibra de Fio
 // Esfera de captura, disponível já na grade pessoal.
 shapeless([B.SAND, B.COBBLE, ITEM.GRAVETO], ITEM.POKEBOLA, 2, 'Esfera de Captura');
 
+// Oficina de equipamentos
+shaped(3, 3, [COB, COPPER, COB, 0, ST, 0, 0, ITEM.FIO, 0], ITEM.PIC_VEIO, 1, 'Picareta de Veio');
+shaped(3, 3, [0, COPPER, IRON, 0, ST, IRON, 0, ITEM.COURO, 0], ITEM.MACH_CUNHA, 1, 'Machado de Cunha');
+shaped(3, 3, [0, COPPER, 0, 0, B.STONE, 0, 0, ST, 0], ITEM.PA_FENDA, 1, 'Pá de Fenda');
+shaped(3, 3, [0, ITEM.ESCAMA, 0, 0, COPPER, 0, 0, ITEM.COURO, 0], ITEM.LAMINA_MARE, 1, 'Lâmina de Maré');
+shaped(3, 3, [B.NETHERROCHA, IRON, B.NETHERROCHA, 0, ST, 0, 0, ITEM.COURO, 0], ITEM.MALHO_BRASA, 1, 'Malho de Brasa');
+shaped(3, 3, [COPPER, ITEM.PO_LUME, COPPER, 0, ITEM.FIO, IRON, 0, ST, 0], ITEM.PROPULSOR_CENTELHAS, 1, 'Propulsor de Centelhas');
+shapeless([B.GRAVEL, ITEM.PO_LUME], ITEM.CAPSULA_CENTELHA, 4, 'Cápsula de Centelha');
+
+shapeless([B.COBBLE, ITEM.GRAVETO, ITEM.COBRE], B.SWITCH, 1, 'Interruptor');
+shapeless([ITEM.COBRE, ITEM.COBRE, B.COBBLE], B.CONDUCTOR, 4, 'Condutor de cobre');
+shapeless([B.GLASS, ITEM.PO_LUME, ITEM.COBRE], B.LAMP, 1, 'Lâmpada de cristal');
+
+// Insumos acessíveis antes de construir o primeiro portal.
+shapeless([IRON, B.GRAVEL], ITEM.ISQUEIRO, 1, 'Isqueiro');
+shapeless([ITEM.CARVAO, B.FLOR_SOL], ITEM.PO_LUME, 1, 'Pó de Lume');
+shapeless([B.PEDRALUZ], ITEM.PO_LUME, 4, 'Pó de Lume');
+
+for (const [material, slab, north] of [
+  [W, B.SLAB_WOOD, B.STAIR_WOOD_N], [W2, B.SLAB_WOOD, B.STAIR_WOOD_N],
+  [W3, B.SLAB_WOOD, B.STAIR_WOOD_N], [COB, B.SLAB_STONE, B.STAIR_STONE_N],
+] as const) {
+  shaped(2, 2, [material, material, 0, 0], slab, 4, 'Lajes');
+  shaped(3, 3, [material, 0, 0, material, material, 0, material, material, material], north, 4, 'Escadas');
+}
+for (const start of [B.STAIR_WOOD_N, B.STAIR_STONE_N]) {
+  for (let i = 0; i < 4; i++) shapeless([start + i], start + (i + 1) % 4, 1, 'Girar escada');
+}
+
 export const RECIPES: readonly Recipe[] = R;
 
 // Retira somente as bordas vazias. Os vazios internos distinguem, por

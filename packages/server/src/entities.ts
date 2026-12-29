@@ -5,7 +5,8 @@ import {
   MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
   isCollidable, blockDef, isFluid,
   B, mkStack, Stack, hasGround, hash2,
-  MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX,
+  MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
+  CHUNK_X, CHUNK_Z, type AABB,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
 import type { ChunkManager } from './chunks.js';
@@ -56,6 +57,7 @@ export interface Entity {
   // arrow
   ownerId?: number;
   arrowDamage?: number;
+  playerShot?: boolean;
   // seed de wander
   wanderX?: number; wanderZ?: number; wanderAt?: number;
 }
@@ -98,16 +100,37 @@ export function makeXpOrb(x: number, y: number, z: number, value: number): Entit
   return e;
 }
 
-export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, dmg: number): Entity {
+export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: number, dy: number, dz: number, dmg: number,
+  options?: { speed: number; playerShot: boolean }): Entity {
   const e = makeEntity(MOB.ARROW, x, y, z);
   e.ownerId = ownerId; e.arrowDamage = dmg;
+  e.playerShot = options?.playerShot;
   e.width = 0.2; e.height = 0.2;
   e.body.width = 0.2; e.body.height = 0.2;
-  const sp = 18;
+  const sp = options?.speed ?? 18;
   const len = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
   e.vx = dx / len * sp; e.vy = dy / len * sp; e.vz = dz / len * sp;
   e.body.vx = e.vx; e.body.vy = e.vy; e.body.vz = e.vz;
+  e.yaw = Math.atan2(-e.vx, -e.vz);
   return e;
+}
+
+/** Primeiro encontro do segmento com a caixa, em fração de um passo. */
+function projectileHit(e: Entity, dx: number, dy: number, dz: number, box: AABB): number {
+  let enter = 0, exit = 1;
+  for (const [origin, delta, min, max] of [
+    [e.x, dx, box.minX, box.maxX], [e.y, dy, box.minY, box.maxY], [e.z, dz, box.minZ, box.maxZ],
+  ]) {
+    if (delta === 0) {
+      if (origin < min || origin > max) return Infinity;
+      continue;
+    }
+    const from = (min - origin) / delta, to = (max - origin) / delta;
+    enter = Math.max(enter, Math.min(from, to));
+    exit = Math.min(exit, Math.max(from, to));
+    if (enter > exit) return Infinity;
+  }
+  return enter;
 }
 
 // ---- tick da entidade ------------------------------------------------------
@@ -141,6 +164,7 @@ export class EntityManager {
         continue;
       }
       if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
+      if (e.kind === MOB.ARROW) { this.tickArrow(e); continue; }
       if (e.riderId !== undefined) {
         if (this.server.playerMap.get(e.riderId)?.mountId === e.id) {
           if (e.hurtTimer) e.hurtTimer--;
@@ -150,7 +174,6 @@ export class EntityManager {
       }
       if (e.kind === MOB.ITEM_DROP) this.tickItemDrop(e);
       else if (e.kind === MOB.XP_ORB) this.tickXpOrb(e);
-      else if (e.kind === MOB.ARROW) this.tickArrow(e);
       else if (e.def) this.tickMob(e, t);
       // aplica física base
       this.applyPhysics(e, 0.05);
@@ -159,15 +182,6 @@ export class EntityManager {
 
   private applyPhysics(e: Entity, dt: number): void {
     const b = e.body;
-    if (e.kind === MOB.ARROW) {
-      b.vy -= 9 * dt;
-      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-      e.x = b.x; e.y = b.y; e.z = b.z;
-      if (isCollidable(this.getBlock(Math.floor(b.x), Math.floor(b.y), Math.floor(b.z)))) {
-        e.dead = true; e.removeAt = 0;
-      }
-      return;
-    }
     stepBody(this.getBlock, b, dt, b.vx, b.vz, false, false);
     e.x = b.x; e.y = b.y; e.z = b.z;
     if (e.y < -20) e.dead = true;
@@ -211,12 +225,38 @@ export class EntityManager {
   }
 
   private tickArrow(e: Entity): void {
-    // acerta jogador ou mob
-    const hit = this.server.entityNear(e.x, e.y, e.z, 0.6, e.ownerId ?? -1);
-    if (hit) {
-      this.server.damageEntity(hit.id, e.arrowDamage ?? 3, e.ownerId ?? -1, 'flechada');
-      e.dead = true;
+    const b = e.body;
+    b.vy -= (e.playerShot ? 4 : 9) * 0.05;
+    const dx = b.vx * 0.05, dy = b.vy * 0.05, dz = b.vz * 0.05;
+    const length = Math.hypot(dx, dy, dz);
+    const cx = Math.floor((e.x + dx) / CHUNK_X), cz = Math.floor((e.z + dz) / CHUNK_Z);
+    if (!this.world.get(cx, cz)) this.world.getSync(cx, cz);
+    const wall = raycast(e.x, e.y, e.z, dx / length, dy / length, dz / length, length, this.collide);
+    let nearest = this.collide(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z)) ? 0
+      : wall ? wall.dist / length : Infinity;
+    let hit: number | undefined;
+    if (nearest > 0) {
+      for (const mob of this.entities.values()) {
+        if (!mob.def || mob.dead || mob.id === e.ownerId || mob.riderId === e.ownerId) continue;
+        const radius = mob.width / 2 + 0.1;
+        const distance = projectileHit(e, dx, dy, dz, { minX: mob.x - radius, maxX: mob.x + radius,
+          minY: mob.y - 0.1, maxY: mob.y + mob.height + 0.1, minZ: mob.z - radius, maxZ: mob.z + radius });
+        if (distance < nearest) { nearest = distance; hit = mob.id; }
+      }
+      if (!e.playerShot || this.server.cfg.pvp) {
+        for (const p of this.server.playerMap.values()) {
+          if (p.id === e.ownerId || p.dead || p.gamemode !== 0) continue;
+          const distance = projectileHit(e, dx, dy, dz, playerAABB(p.x, p.y, p.z, p.body.height));
+          if (distance < nearest) { nearest = distance; hit = p.id; }
+        }
+      }
     }
+    const step = Math.min(1, nearest);
+    e.x = b.x += dx * step; e.y = b.y += dy * step; e.z = b.z += dz * step;
+    e.vy = b.vy;
+    if (hit !== undefined) this.server.damageEntity(hit, e.arrowDamage ?? 3, e.ownerId ?? -1,
+      e.playerShot ? 'centelha' : 'flechada');
+    if (nearest <= 1 || e.y < -20) { e.dead = true; e.removeAt = 0; }
   }
 
   // ---- IA dos mobs --------------------------------------------------------
@@ -342,6 +382,7 @@ export class EntityManager {
             e.shootCd = 40;
             const eyeY = e.y + e.height * 0.8;
             const a = makeArrow(e.id, e.x, eyeY, e.z, dx, target.y + 1.2 - eyeY, dz, def.damage);
+            a.removeAt = t + 80;
             this.add(a);
             this.server.sendSoundAt(e.x, e.y, e.z, 'arrow_shoot', 0.6);
           }

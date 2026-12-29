@@ -1,5 +1,9 @@
 // Registro de blocos do Blocária — todos originais.
 
+import { createBlockCatalog } from './blockCatalog.js';
+import type { AABB } from './math.js';
+export type { CatalogBlock, CatalogGroup, CatalogPaint, CatalogPattern } from './blockCatalog.js';
+
 export type Face =
   | 'top' | 'bottom' | 'side' | 'all'
   ;
@@ -12,16 +16,24 @@ export type RenderKind =
   | 'airlike'    // sem render
   | 'crop'       // plantação (quads cruzados baixos)
   | 'door'       // porta fina
+  | 'shape'      // bloco sólido com volume parcial
   ;
 
 export type ToolType = 'pickaxe' | 'axe' | 'shovel' | 'hoe' | 'sword' | 'shears' | 'none';
 /** Nível mínimo de ferramenta para dropar: 0=qualquer,1=madeira,2=pedra,3=ferro,4=cristalita */
 export type Tier = 0 | 1 | 2 | 3 | 4;
 
+export interface BlockShape {
+  readonly boxes: readonly AABB[];
+  /** Ocupação em subcélulas de meio bloco, na ordem x + 2*z + 4*y. */
+  readonly mask: number;
+}
+
 export interface BlockDef {
   id: number;
   name: string;
-  solid: boolean;          // tem AABB completo e colide
+  solid: boolean;          // ocupa volume físico
+  shape?: BlockShape;       // volume parcial, quando presente
   opaque: boolean;         // bloqueia luz e oculta face vizinha
   render: RenderKind;
   /** Índices do atlas por face: [topo, lado, base] — se 1 valor, todas. */
@@ -49,7 +61,7 @@ export interface BlockDef {
   isSapling?: boolean;
   doorPart?: 'bottom' | 'top';
   doorOpen?: boolean;
-  interact?: 'workbench' | 'furnace' | 'chest' | 'bed' | 'door';
+  interact?: 'workbench' | 'furnace' | 'chest' | 'bed' | 'door' | 'switch';
   food?: boolean;          // bloco comestível (cana?) — não usado
   soundType: 'stone' | 'wood' | 'dirt' | 'sand' | 'grass' | 'snow' | 'metal' | 'cloth' | 'glass' | 'crop' | 'water' | 'plant';
   itemName?: string;       // nome de exibição pt-BR
@@ -79,6 +91,10 @@ export const B = {
   SAPLING_TRAU: 79, SAPLING_PINHO: 80, SAPLING_SALIX: 81,
   FIBRA_BLOCK: 82, ESTANTE: 83, ABÓBRUMA: 84,
   OBSIDIANA: 85, NETHERROCHA: 86, AREIA_ALMA: 87, PEDRALUZ: 88, PORTAL: 89,
+  SWITCH: 900, SWITCH_ON: 901, CONDUCTOR: 902, LAMP: 903, LAMP_ON: 904,
+  SLAB_WOOD: 910, SLAB_STONE: 911,
+  STAIR_WOOD_N: 912, STAIR_WOOD_E: 913, STAIR_WOOD_S: 914, STAIR_WOOD_W: 915,
+  STAIR_STONE_N: 916, STAIR_STONE_E: 917, STAIR_STONE_S: 918, STAIR_STONE_W: 919,
 } as const;
 
 function d(def: BlockDef): BlockDef { return def; }
@@ -211,6 +227,53 @@ reg(S('portal', [84], { solid: false, collide: false, opaque: false, render: 'tr
 reg(S('bloco_fibra', [74], { hardness: 0.8, tool: 'shears', soundType: 'cloth', flammable: true, itemName: 'Bloco de Fibra' }));
 reg(S('estante', [75, 21, 21], { hardness: 1.5, tool: 'axe', soundType: 'wood', flammable: true, itemName: 'Estante' }));
 reg(S('abobruma', [76, 77, 78], { hardness: 1, tool: 'axe', soundType: 'wood', itemName: 'Abóbruma' }));
+
+const metal = { soundType: 'metal', tool: 'pickaxe', hardness: 1 } as const;
+reg(S('interruptor', [1200], { ...metal, id: B.SWITCH, interact: 'switch', itemName: 'Interruptor' }));
+reg(S('interruptor_ligado', [1201], { ...metal, id: B.SWITCH_ON, interact: 'switch', drop: B.SWITCH, light: 3 }));
+reg(S('condutor', [1202], { ...metal, id: B.CONDUCTOR, itemName: 'Condutor de cobre' }));
+reg(S('lampada', [1203], { ...metal, id: B.LAMP, itemName: 'Lâmpada de cristal' }));
+reg(S('lampada_acesa', [1204], { ...metal, id: B.LAMP_ON, drop: B.LAMP, light: 15 }));
+
+const slabBase: AABB = { minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 0.5, maxZ: 1 };
+const upper: AABB = { ...slabBase, minY: 0.5, maxY: 1 };
+function partialShape(boxes: readonly AABB[]): BlockShape {
+  let mask = 0;
+  for (let iy = 0; iy < 2; iy++) for (let iz = 0; iz < 2; iz++) for (let ix = 0; ix < 2; ix++) {
+    const x = ix / 2 + 0.25, y = iy / 2 + 0.25, z = iz / 2 + 0.25;
+    if (boxes.some(b => x > b.minX && x < b.maxX && y > b.minY && y < b.maxY && z > b.minZ && z < b.maxZ)) {
+      mask |= 1 << (ix + 2 * iz + 4 * iy);
+    }
+  }
+  return { boxes, mask };
+}
+
+const slabShape = partialShape([slabBase]);
+const stairShapes = [
+  partialShape([slabBase, { ...upper, maxZ: 0.5 }]),
+  partialShape([slabBase, { ...upper, minX: 0.5 }]),
+  partialShape([slabBase, { ...upper, minZ: 0.5 }]),
+  partialShape([slabBase, { ...upper, maxX: 0.5 }]),
+];
+const slabMaterials = [
+  { key: 'madeira', name: 'Madeira', tile: 21, slab: B.SLAB_WOOD, stairs: B.STAIR_WOOD_N,
+    properties: { hardness: 2, tool: 'axe', soundType: 'wood', flammable: true } },
+  { key: 'pedra', name: 'Pedra', tile: 24, slab: B.SLAB_STONE, stairs: B.STAIR_STONE_N,
+    properties: { tool: 'pickaxe', minTier: 1 } },
+] as const;
+const directions = ['Norte', 'Leste', 'Sul', 'Oeste'];
+for (const { key, name, tile, slab, stairs, properties } of slabMaterials) {
+  const common = { ...properties, opaque: false, render: 'shape' } as const;
+  reg(S(`laje_${key}`, [tile], { ...common, id: slab, shape: slabShape, itemName: `Laje de ${name}` }));
+  directions.forEach((direction, index) => {
+    reg(S(`degrau_${key}_${direction.toLowerCase()}`, [tile], {
+      ...common, id: stairs + index, shape: stairShapes[index], itemName: `Escada de ${name} (${direction})`,
+    }));
+  });
+}
+
+export const CATALOG_BLOCKS = createBlockCatalog(B);
+for (const block of CATALOG_BLOCKS) reg(block);
 
 export const BLOCKS: readonly (BlockDef | undefined)[] = defs;
 export const BLOCK_COUNT = defs.length;

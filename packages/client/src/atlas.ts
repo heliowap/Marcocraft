@@ -1,12 +1,12 @@
-// Atlas de texturas 100% procedural do Blocária — 256x256 canvas,
+// Atlas de texturas 100% procedural do Blocária,
 // tiles 16x16 com ruído e variação pixel-art. Nenhum arquivo externo.
 
-import { mulberry } from '@blocaria/shared';
+import { CATALOG_BLOCKS, mulberry } from '@blocaria/shared';
+import { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 import { aurora } from './aurora.js';
+import { paintCatalogTile } from './catalogAtlas.js';
 
-export const ATLAS_SIZE = 256;
-export const TILE = 16;
-export const COLS = 16;
+export { ATLAS_SIZE, COLS, TILE } from './atlas-layout.js';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -616,12 +616,26 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   def(217, sprite(['#242635','#754081','#f59a4e','#ffedb6','#faf9ff'], capsule));
   if (aurora) paintAuroraTiles();
 
-  // desenhar tudo
-  for (let i = 0; i < 256; i++) {
-    const ox = (i % COLS) * TILE, oy = Math.floor(i / COLS) * TILE;
+  // Mantém os pixels do atlas original, inclusive os limites dos desenhos antigos.
+  const legacy = document.createElement('canvas');
+  const legacyCols = 16;
+  legacy.width = legacy.height = legacyCols * TILE;
+  const legacyCtx = legacy.getContext('2d')!;
+  for (let i = 0; i < painters.length; i++) {
+    const ox = (i % legacyCols) * TILE, oy = Math.floor(i / legacyCols) * TILE;
     const p = painters[i];
-    if (p) p(ctx, ox, oy, mulberry(i * 777 + 1));
-    else fill(ctx, ox, oy, '#ff00ff');
+    if (p) p(legacyCtx, ox, oy, mulberry(i * 777 + 1));
+    else fill(legacyCtx, ox, oy, '#ff00ff');
+  }
+  for (let i = 0; i < painters.length; i++) {
+    const [u, v] = tileUV(i);
+    ctx.drawImage(legacy, (i % legacyCols) * TILE, Math.floor(i / legacyCols) * TILE, TILE, TILE,
+      u * TILE, v * TILE, TILE, TILE);
+  }
+  for (const block of CATALOG_BLOCKS) {
+    const tile = block.tiles[0];
+    const [u, v] = tileUV(tile);
+    paintCatalogTile(ctx, u * TILE, v * TILE, block.paint, mulberry(tile * 777 + 1));
   }
   return { canvas, ctx };
 }
