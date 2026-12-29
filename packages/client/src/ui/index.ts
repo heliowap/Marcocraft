@@ -6,6 +6,7 @@ import type { SlotAction } from '../slot-actions.js';
 import './font.css';
 import './base.css';
 import { createHud, type Hud } from './hud.js';
+import { createCaptions, type Captions } from './captions.js';
 import { createChat, type Chat } from './chat.js';
 import { createContainers, type Containers, type ContainersDeps } from './containers.js';
 import { createScreens, type ScreenDeps, type Screens } from './screens.js';
@@ -38,6 +39,7 @@ export class UI implements PlayerItems {
 
   readonly root = document.getElementById('ui')!;
   readonly hud: Hud;
+  readonly captions: Captions;
   readonly chat: Chat;
   readonly containers: Containers;
   readonly screens: Screens;
@@ -50,6 +52,7 @@ export class UI implements PlayerItems {
     const slots = createSlots(deps.onSlotAction);
     // A ordem de criação é a ordem de empilhamento na tela.
     this.hud = createHud(this.root, this, slots, deps.onSlotAction);
+    this.captions = createCaptions(this.root, deps.settings);
     this.chat = createChat(this.root, deps.controls, deps.settings, deps.onChatSend, () => this.playerNames);
     this.root.insertAdjacentHTML('beforeend', '<div id="debug"></div><div id="invroot"></div><div id="menuroot"></div>');
     for (const el of this.root.querySelectorAll<HTMLElement>('[id]')) this.els[el.id] = el;

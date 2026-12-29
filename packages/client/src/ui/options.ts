@@ -61,7 +61,8 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
 
   function sound(back: () => void): void {
     list('soundscr', 'Música e sons', back, [w.grid(...volumeOptions(settings.values).map(({ key, label }) =>
-      slider(label, key as NumberKey, { format: percent, size: key === 'volumeMaster' ? 'full' : 'wide' })))]);
+      slider(label, key as NumberKey, { format: percent, size: key === 'volumeMaster' ? 'full' : 'wide' })),
+      toggle('Legendas', 'captions'))]);
   }
 
   function video(back: () => void): void {
@@ -96,7 +97,7 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
     const openControls = w.button({ id: 'openControls', label: 'Controles...', size: 'wide',
       onClick: () => controls(() => accessibility(back, 'openControls')) });
     list('accessscr', 'Configurações de acessibilidade', back, [w.grid(
-      openControls,
+      openControls, toggle('Legendas', 'captions'),
       slider('Desfoque do fundo', 'menuBlur', { format: value => value ? String(value) : 'Desligado' }),
       slider('Fundo do texto', 'chatBackground', { format: percent }),
       toggle('Balanço da visão', 'viewBobbing'), slider('Efeitos de visão', 'fovEffects', { format: percent }),

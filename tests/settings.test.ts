@@ -17,7 +17,7 @@ test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s 
     fovEffects: 1, viewBobbing: true, damageTilt: 1,
     brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
     touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
-    volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
+    captions: false, volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
     chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
     chatWidth: 320, chatHeightFocused: 180, chatHeightUnfocused: 90, chatLineSpacing: 0,
   });

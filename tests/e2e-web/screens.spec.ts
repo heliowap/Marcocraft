@@ -325,6 +325,37 @@ test('atacar e usar numa tecla e inventário num botão lateral valem na partida
   expect(page.url()).toBe(url);
 });
 
+test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
+  await join(page, { viewDistance: 3 });
+  const emit = () => page.evaluate(() => {
+    const { net, renderer: { camera: { position: { x, y, z } } }, player } = (window as any).__blocaria;
+    player.yaw = 0;
+    net.ev.onSound('chest_open', x + 6, y, z, 1);
+    net.ev.onSound('door', x - 6, y, z, 1);
+    net.ev.onSound('explosion', x + 40, y, z, 1);
+  });
+  const row = (text: string) => page.locator('#captions > div').filter({ hasText: text });
+  await emit();
+  await expect(page.locator('#captions > div')).toHaveCount(0);
+  await pause(page);
+  await button(page, 'Opções...').click();
+  await button(page, 'Acessibilidade...').click();
+  await button(page, 'Legendas: Desligado').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await emit();
+  await expect(row('Baú se abre')).toHaveText('Baú se abre>');
+  await expect(row('Porta range')).toHaveText('<Porta range');
+  await expect(row('Explosão')).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('legendas.png') });
+  const box = (await page.locator('#captions').boundingBox())!, view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThan(view.width / 2);
+  expect(box.y).toBeGreaterThan(view.height / 2);
+  await expect(row('Baú se abre')).not.toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(row('Baú se abre')).toHaveCount(0, { timeout: 10_000 });
+});
+
 test('brilho clareia o terreno', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   await meshesSettled(page);

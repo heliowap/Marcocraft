@@ -61,7 +61,7 @@
 #actionbar { bottom: calc(var(--base) + 63 * var(--u)); }
 
 /* F1. Chat aberto continua à vista. */
-.hud-hidden :is(#hotbar, #offhand, #stats, #itemname, #actionbar, #compass, #azim, #playerlist, #debug, #mount-help),
+.hud-hidden :is(#captions, #hotbar, #offhand, #stats, #itemname, #actionbar, #compass, #azim, #playerlist, #debug, #mount-help),
 .hud-hidden:not(.chat-open) #chatlog { display: none !important; }
 
 #compass { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 420px; height: 30px; overflow: hidden; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); }

@@ -1,4 +1,4 @@
-import { MOB, ITEM, itemName, capturedKind } from '@blocaria/shared';
+import { MOB, MOBS, ITEM, itemName, capturedKind } from '@blocaria/shared';
 
 export const themeKey = 'blocaria.theme';
 export const aurora = globalThis.localStorage?.getItem(themeKey) === 'aurora';
@@ -18,6 +18,8 @@ export const dex = [
   [MOB.BRASILHA, 644, 'Zekrom', 'Dragão · Elétrico', '#433e70'],
 ] as const;
 const species = new Map<number, string>(dex.map(([id, , name]) => [id, name]));
+/** Nome da Espécie no Tema pedido. */
+export const speciesName = (kind: number, inAurora: boolean) => (inAurora && species.get(kind)) || (MOBS[kind]?.name ?? 'Criatura');
 
 export class FieldGuide {
   private seen = new Set<number>();

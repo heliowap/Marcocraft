@@ -80,6 +80,7 @@ const ui = new UI({
   onRespawn: () => net.respawn(),
   onQuit: () => location.reload(),
 });
+audio.onHear = ui.captions.hear;
 const perf = {
   frames: 0, frameMsSum: 0, frameMsMax: 0,
   meshJobs: 0, meshMsSum: 0, meshMsMax: 0, meshStaleDropped: 0,
@@ -522,6 +523,7 @@ function frame(t: number): void {
   overlay.update(renderer.camera.position);
   const camera = renderer.camera;
   audio.setListener(camera.position.x, camera.position.y, camera.position.z, camera.rotation.y, camera.rotation.x);
+  ui.captions.update({ x: camera.position.x, y: camera.position.y, z: camera.position.z, yaw: camera.rotation.y, pitch: camera.rotation.x });
   audio.surroundings(world, entities.values(), renderer.day < .4, visibleWeather === 1 && !submerged);
   footsteps(submerged === 'water');
 
