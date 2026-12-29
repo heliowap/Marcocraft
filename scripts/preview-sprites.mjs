@@ -5,8 +5,8 @@ import ts from 'typescript';
 
 const ui = new URL('../packages/client/src/ui/', import.meta.url);
 const read = file => readFileSync(new URL(file, ui));
-const css = read('font.css').toString().replace('./fonts/blocaria.ttf',
-  `data:font/ttf;base64,${read('fonts/blocaria.ttf').toString('base64')}`);
+const css = read('font.css').toString().replace('./fonts/marcocraft.ttf',
+  `data:font/ttf;base64,${read('fonts/marcocraft.ttf').toString('base64')}`);
 const { outputText } = ts.transpileModule(read('sprites.ts').toString(), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 });
@@ -14,12 +14,12 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1120, height: 600 } });
   await page.setContent(`<style>${css}
-    body { margin: 32px; background: #282632; color: white; font-family: Blocaria; }
+    body { margin: 32px; background: #282632; color: white; font-family: Marcocraft; }
     section { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 20px 0; }
     canvas { image-rendering: pixelated; }
   </style>`);
   await page.evaluate(async url => {
-    const { sprites, spriteCanvas, installSprites } = await import(url);
+    const { spriteNames, spriteCanvas, installSprites } = await import(url);
     installSprites();
     function group(names) {
       const section = document.body.appendChild(document.createElement('section'));
@@ -29,7 +29,7 @@ try {
         section.append(c);
       }
     }
-    const names = Object.keys(sprites);
+    const names = spriteNames;
     group(names.slice(names.indexOf('logo')));
     const text = 'Um pequeno jabuti xereta viu dez cegonhas felizes. Whisky, kiwi e maçã!';
     for (let i = 1; i <= 4; i++) {
@@ -54,7 +54,7 @@ try {
       ctx.drawImage(spriteCanvas(i === 7 ? 'coracao-meio' : 'coracao'), 8 * i, 0);
       ctx.drawImage(spriteCanvas(i === 7 ? 'comida-meia' : 'comida'), x, 0);
     }
-    await document.fonts.load('8px Blocaria');
+    await document.fonts.load('8px Marcocraft');
     await document.fonts.ready;
   }, `data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
   await page.screenshot({ path: process.argv[2] ?? '/tmp/opencode/arte.png', fullPage: true });

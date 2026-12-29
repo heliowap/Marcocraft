@@ -174,49 +174,51 @@ function ping(n: number) {
   }, { r: '#ff5858', g: '#8cf568' });
 }
 
-// Letras largas, entalhadas em blocos; o acento ocupa uma camada própria.
-const blocks = [
-  '######. ##...## ##...## ######. ##...## ##...## ######.',
-  '##..... ##..... ##..... ##..... ##..... ##..... #######',
-  '.#####. ##...## ##...## ##...## ##...## ##...## .#####.',
-  '.###### ##..... ##..... ##..... ##..... ##..... .######',
-  '.#####. ##...## ##...## ####### ##...## ##...## ##...##',
-  '######. ##...## ##...## ######. ##.##.. ##..##. ##...##',
-  '####### ..###.. ..###.. ..###.. ..###.. ..###.. #######',
-  '.#####. ##...## ##...## ####### ##...## ##...## ##...##',
-].map(letter => letter.split(' '));
+// Dez placas unidas por travessas de cobre. Cada metade usa um material.
+const letters: Record<string, string> = {
+  M: '##...## ###.### ####### ##.#.## ##...## ##...## ##...## ##...##',
+  A: '..###.. .#####. ##...## ##...## ####### ####### ##...## ##...##',
+  R: '######. ####### ##...## ##...## ######. #####.. ##.###. ##..###',
+  C: '.#####. ####### ##...## ##..... ##..... ##...## ####### .#####.',
+  O: '.#####. ####### ##...## ##...## ##...## ##...## ####### .#####.',
+  F: '####### ####### ##..... ######. ######. ##..... ##..... ##.....',
+  T: '####### ####### ..###.. ..###.. ..###.. ..###.. ..###.. ..###..',
+};
 
 function logo(aurora: boolean) {
-  const step = aurora ? 3 : 4;
-  const width = 64 * step;
-  const face = (x: number, y: number) => {
-    const col = Math.floor((x - 1) / step);
-    if (y >= 1 && y <= 6) {
-      const start = 36 - Math.floor((y - 1) / 2);
-      return col === start || col === start + 1;
+  const word = [...'MARCOCRAFT'].map(c => letters[c].split(' '));
+  const heights = [3, 5, 3, 1, 0, 0, 2, 4, 5, 3];
+  return paint(256, 44, (x, y) => {
+    const rail = y >= 8 && y <= 34 ? 'khddk'[y - 8] ?? 'khddk'[y - 30] ?? '.' : '.';
+    const i = Math.floor((x - 3) / 25);
+    if (!word[i]) return rail;
+    const u = (x - 3) % 25, v = y - heights[i];
+    const dx = Math.min(u, 24 - u), dy = Math.min(v, 38 - v);
+    if (dy < 0 || dx + dy < 3) return rail;
+    if (!dx || !dy || dx + dy === 3) return 'k';
+    if (v >= 36 || u === 23) return 'd';
+    if (u === 1 || v === 1 || dx + dy === 4) return i < 5 ? 'h' : 'p';
+    if (u >= 11 && u <= 13 && (v >= 3 && v <= 5 || v >= 32 && v <= 34)) {
+      return v === 3 || v === 32 ? 'w' : u === 13 ? 'd' : 'h';
     }
-    return blocks[Math.floor(col / 8)]?.[Math.floor((y - 9) / 4)]?.[col % 8] === '#';
-  };
-  const relief = (x: number, y: number) => {
-    for (let i = 0; i <= 5; i++) if (face(x - Math.floor(i / 2), y - i)) return true;
-    return false;
-  };
-  return paint(width, 44, (x, y) => {
-    if (face(x, y)) {
-      if (!face(x - 1, y) || !face(x, y - 1)) return 'w';
-      if (!face(x + 1, y) || !face(x, y + 1)) return 's';
-      const grain = (Math.floor(x / 2) * 17 + Math.floor(y / 2) * 31 + Math.floor(x / 6) * y) % 37;
-      return grain < 3 ? 'b' : grain === 8 ? 'w' : y < 23 ? 'l' : 'a';
+    const ink = (a: number, b: number) => word[i][Math.floor((b - 6) / 3)]?.[Math.floor((a - 2) / 3)] === '#';
+    if (ink(u, v)) {
+      if (!ink(u, v - 1) || !ink(u - 1, v)) return 'w';
+      return !ink(u, v + 1) ? 's' : 'l';
     }
-    if (relief(x, y)) return face(x, y - 1) ? 'd' : 'm';
-    if (relief(x - 1, y) || relief(x + 1, y) || relief(x, y + 1) || relief(x, y - 1)) return 'k';
-    return '.';
-  }, aurora
-    ? { w: '#f0ffff', l: '#92fff0', a: '#69d6ec', b: '#5ab7df', s: '#5790dd', m: '#474485', d: '#292954' }
-    : { w: '#fffbe3', l: '#e9dfc6', a: '#d8ccb4', b: '#c1b399', s: '#97866e', m: '#614940', d: '#382b2c' });
+    if (ink(u, v - 1) || ink(u, v - 2) || ink(u - 1, v)) return 'k';
+    const grain = (Math.floor(x / 5) * 11 + v * 13 + i) % 17;
+    return i < 5 ? grain < 4 ? 'b' : 'a' : grain < 3 ? 'm' : 'c';
+  }, aurora ? {
+    k: '#101431', d: '#252755', a: '#21506c', b: '#32668a', h: '#71dff7',
+    c: '#503879', m: '#67458a', p: '#b080e4', w: '#f2ffff', l: '#a8fff1', s: '#50ceb6',
+  } : {
+    k: '#2b171b', d: '#542725', a: '#804424', b: '#995d31', h: '#eea553',
+    c: '#aa452d', m: '#bc5434', p: '#f78b59', w: '#fffbe1', l: '#ffe8a6', s: '#edb75d',
+  });
 }
 
-export const sprites = {
+const sprites = {
   hotbar: paint(182, 22, (x, y) => {
     if (!x || !y || x === 181 || y === 21) return 'k';
     return bevel(20, 20, (x - 1) % 20, y - 1, 'b', 'd', 't');
@@ -290,14 +292,17 @@ export const sprites = {
 };
 
 export type SpriteName = keyof typeof sprites;
+export const spriteNames = Object.keys(sprites) as readonly SpriteName[];
 const canvases = new Map<SpriteName, HTMLCanvasElement>();
 const urls = new Map<SpriteName, string>();
 
+/** Largura e altura em px de GUI. Não exige DOM nem instalação. */
 export function spriteSize(name: SpriteName): [number, number] {
   const { w, h } = sprites[name];
   return [w, h];
 }
 
+/** Canvas compartilhado em escala 1:1; use como origem, sem alterar. */
 export function spriteCanvas(name: SpriteName): HTMLCanvasElement {
   const cached = canvases.get(name);
   if (cached) return cached;
@@ -306,8 +311,10 @@ export function spriteCanvas(name: SpriteName): HTMLCanvasElement {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
+  if (rows.length !== h || rows.some(row => row.length !== w)) throw Error(`Dimensões inválidas: ${name}`);
   rows.forEach((row, y) => [...row].forEach((c, x) => {
     if (c === '.') return;
+    if (!colors[c]) throw Error(`Cor ausente em ${name}: ${c}`);
     ctx.fillStyle = colors[c];
     ctx.fillRect(x, y, 1, 1);
   }));
@@ -324,8 +331,9 @@ export function spriteUrl(name: SpriteName): string {
   return url;
 }
 
+/** Com o DOM disponível, instala --spr-<nome> no elemento raiz. Idempotente. */
 export function installSprites(): void {
-  for (const name of Object.keys(sprites) as SpriteName[]) {
+  for (const name of spriteNames) {
     document.documentElement.style.setProperty(`--spr-${name}`, `url("${spriteUrl(name)}")`);
   }
 }

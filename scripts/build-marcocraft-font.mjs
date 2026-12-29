@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createFont } from 'fonteditor-core';
-import { glyphs } from './blocaria.mjs';
+import { glyphs } from './marcocraft.mjs';
 
 const px = 128;
 function glyph(char, lines) {
@@ -30,8 +30,8 @@ function glyph(char, lines) {
 const font = createFont();
 const data = font.get();
 data.name = {
-  fontFamily: 'Blocaria', fontSubFamily: 'Regular', fullName: 'Blocaria Regular',
-  uniqueSubFamily: 'Blocaria Regular 1.0', postScriptName: 'Blocaria-Regular', version: 'Version 1.0',
+  fontFamily: 'Marcocraft', fontSubFamily: 'Regular', fullName: 'Marcocraft Regular',
+  uniqueSubFamily: 'Marcocraft Regular 1.0', postScriptName: 'Marcocraft-Regular', version: 'Version 1.0',
 };
 const date = Date.UTC(2026, 0, 1);
 Object.assign(data.head, { unitsPerEm: 8 * px, created: date, modified: date });
@@ -45,4 +45,4 @@ data.glyf = [glyph(null, ['####', '#..#', '#..#', '#..#', '#..#', '####']),
 font.set(data);
 const dir = new URL('../packages/client/src/ui/fonts/', import.meta.url);
 mkdirSync(dir, { recursive: true });
-writeFileSync(new URL('blocaria.ttf', dir), font.write({ type: 'ttf' }));
+writeFileSync(new URL('marcocraft.ttf', dir), font.write({ type: 'ttf' }));
