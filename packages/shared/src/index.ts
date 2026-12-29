@@ -13,4 +13,5 @@ export * from './physics.js';
 export * from './mobs.js';
 export * from './fluid.js';
 export * from './survival.js';
+export * from './combat.js';
 export * from './finishes.js';

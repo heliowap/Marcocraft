@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, findRecipe, itemDef, mkStack } from '@blocaria/shared';
+import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, findRecipe, itemDef, mkStack, attackStrength, rayAABB, entityAABB } from '@blocaria/shared';
 import { EntityManager, makeEntity, type Entity } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -105,7 +105,24 @@ it('respeita PVP ao mirar em outro jogador', () => {
   expect(target.health).toBe(15);
 });
 
-it('gasta durabilidade e aguarda a recuperação do malho antes de outro golpe', () => {
+it('S-40: usa a caixa da Criatura e limita o raio ao primeiro obstáculo', () => {
+  const mob = makeEntity(MOB.GELURSO, 2, 64, 0.5);
+  const box = entityAABB(mob);
+  const d = 2 - mob.width / 2;
+  expect(rayAABB(0, 64, .5, 1, 0, 0, box, d)).toBeCloseTo(d);
+  expect(rayAABB(0, 64, .5, 1, 0, 0, box, d - .01)).toBe(Infinity);
+  expect(rayAABB(0, 64 + mob.height + .01, .5, 1, 0, 0, box, 5)).toBe(Infinity);
+  expect(rayAABB(2, 64, .5, -1, 0, 0, box, 5)).toBe(0);
+});
+
+it.each([[ITEM.LAMINA_MARE, 8], [ITEM.MALHO_BRASA, 19]])('S-63: Carga de ataque do item %i', (id, ticks) => {
+  expect(attackStrength(0, id)).toBe(0);
+  expect(attackStrength(ticks - 1, id)).toBeLessThan(1);
+  expect(attackStrength(ticks, id)).toBe(1);
+  expect(attackStrength(ticks + 1, id)).toBe(1);
+});
+
+it('S-64/S-72: o golpe adiantado do malho é mais fraco e gasta durabilidade', () => {
   const { server, p, send } = fixture();
   const malho = itemDef(ITEM.MALHO_BRASA)!;
   p.inventory[27] = mkStack(malho.id, 1, 3);
@@ -117,9 +134,26 @@ it('gasta durabilidade e aguarda a recuperação do malho antes de outro golpe',
   hit(first);
   hit(second);
   expect(first.health).toBe(first.def!.health - malho.damage!);
-  expect(second.health).toBe(second.def!.health);
-  expect(p.inventory[27].durability).toBe(2);
+  expect(second.health).toBe(second.def!.health - 2);
+  expect(p.inventory[27].durability).toBe(1);
   server.tick += malho.meleeCooldownTicks!;
   hit(second);
-  expect(second.health).toBe(second.def!.health - malho.damage!);
+  expect(second.health).toBe(second.def!.health - 2 - malho.damage!);
+  expect(p.inventory[27].count).toBe(0);
+});
+
+it('S-70: PvP só aplica a diferença do golpe maior e trocar de arma reinicia a carga', () => {
+  const { server, p } = fixture();
+  const target = newPlayer(1001, p.ws, 'Segundo');
+  target.x = target.body.x = 2;
+  target.y = target.body.y = 64;
+  server.playerMap.set(target.id, target);
+  server.attackEntity(p, target.id);
+  server.attackEntity(p, target.id);
+  expect(target.health).toBe(19);
+  server.tick += 2;
+  p.inventory[27] = mkStack(ITEM.MALHO_BRASA);
+  server.attackEntity(p, target.id);
+  expect(target.health).toBe(18);
+  expect(target.body.vx).toBeGreaterThan(0);
 });

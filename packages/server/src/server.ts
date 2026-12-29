@@ -3,7 +3,7 @@
 
 import { WebSocketServer, WebSocket } from 'ws';
 import {
-  C2S, S2C, Writer, Reader, PROTOCOL_VERSION,
+  C2S, S2C, Writer, Reader, PROTOCOL_VERSION, meleeAttack, receiveHit, knockback, type HitWindow,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
@@ -143,6 +143,8 @@ export class GameServer {
   rng = Math.random;
   playerColor = 0;
   private readonly weaponReadyAt = new WeakMap<ServerPlayer, number>();
+  private readonly attackStart = new WeakMap<ServerPlayer, { id: number; tick: number }>();
+  private readonly hitWindows = new WeakMap<ServerPlayer, HitWindow>();
 
   async start(): Promise<void> {
     this.cfg = loadConfig(process.cwd());
@@ -516,6 +518,7 @@ export class GameServer {
   private tickPlayer(p: ServerPlayer): void {
     const mount = this.activeMount(p);
     if (p.dead) return;
+    this.trackWeapon(p);
     const dt = 1 / 20;
     const b = p.body;
     b.flying = !!mount || (p.gamemode === GM.CRIATIVO && b.flying);
@@ -639,8 +642,20 @@ export class GameServer {
     }
   }
 
-  damagePlayer(p: ServerPlayer, dmg: number, cause: string): void {
-    if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) return;
+  damagePlayer(p: ServerPlayer, dmg: number, cause: string, fromId = -1): boolean {
+    if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) return false;
+    if (fromId >= 0) {
+      const hit = receiveHit(this.hitWindows.get(p), this.tick, dmg);
+      if (!hit.damage) return false;
+      this.hitWindows.set(p, hit.window);
+      dmg = hit.damage;
+      p.lastAttackerId = fromId;
+      const from = this.playerMap.get(fromId) ?? this.ents.byId(fromId);
+      if (from) {
+        const push = knockback(p, from);
+        p.body.vx += push.x; p.body.vz += push.z; p.body.vy += push.y;
+      }
+    }
     const real = cause === 'queda' || cause === 'fome' || cause === 'afogamento' ? dmg : applyArmor(p, dmg);
     p.health -= real;
     this.send(p, S2C.DAMAGE, (w) => w.f32(real).str(cause));
@@ -653,6 +668,7 @@ export class GameServer {
       this.broadcastChat(`${p.name} morreu (${cause})`);
       this.send(p, S2C.DEATH, (w) => w.str(cause));
     }
+    return true;
   }
 
   private dropInventory(p: ServerPlayer): void {
@@ -675,6 +691,8 @@ export class GameServer {
     if (!p.dead) return;
     const arrival = this.respawnPosition(p);
     p.dead = false;
+    this.hitWindows.delete(p);
+    this.attackStart.delete(p);
     p.health = MAX_HEALTH;
     p.hunger = MAX_HUNGER;
     p.saturation = 5;
@@ -772,6 +790,7 @@ export class GameServer {
         p.yaw = yaw; p.pitch = pitch;
         p.seqAck = seq;
         p.hotbarSlot = hotbarSlot;
+        this.trackWeapon(p);
         break;
       }
       case C2S.DIG_START: {
@@ -1406,26 +1425,33 @@ export class GameServer {
     }
   }
 
+  private trackWeapon(p: ServerPlayer) {
+    const id = heldItem(p).id;
+    const previous = this.attackStart.get(p);
+    if (previous?.id === id) return previous;
+    const start = { id, tick: previous ? this.tick : -Infinity };
+    this.attackStart.set(p, start);
+    return start;
+  }
+
   attackEntity(p: ServerPlayer, targetId: number): void {
-    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || this.tick < (this.weaponReadyAt.get(p) ?? 0)) return;
+    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const target = this.playerMap.get(targetId);
     const mob = this.ents.byId(targetId);
     if (target && (target === p || target.dead || target.gamemode !== GM.SOBREVIVENCIA || !this.cfg.pvp)) return;
-    if (!target && (!mob?.def || mob.dead || (mob.hurtTimer ?? 0) > 0)) return;
+    if (!target && (!mob?.def || mob.dead)) return;
     const victim = target ?? mob!;
     const size = target?.body ?? mob!;
     if (Math.hypot(victim.x - p.x, victim.y - p.y, victim.z - p.z) > REACH_DISTANCE + size.width ||
         !this.clearSight(p, victim.x, victim.y + size.height / 2, victim.z)) return;
 
     const held = heldItem(p);
-    const heldDef = itemDef(held.id);
-    const damage = heldDef?.damage ?? 1;
-    if (target) {
-      this.damagePlayer(target, damage, `ataque de ${p.name}`);
-      target.lastAttackerId = p.id;
-    } else this.ents.damage(mob!, damage, p.id);
-    if (heldDef?.meleeCooldownTicks) this.weaponReadyAt.set(p, this.tick + heldDef.meleeCooldownTicks);
-    if (p.gamemode === GM.SOBREVIVENCIA && heldDef?.damage && held.durability !== undefined) {
+    const start = this.trackWeapon(p);
+    const { damage, wear } = meleeAttack(this.tick - start.tick, held.id);
+    start.tick = this.tick;
+    const hit = target ? this.damagePlayer(target, damage, `ataque de ${p.name}`, p.id)
+      : this.ents.damage(mob!, damage, p.id);
+    if (hit && p.gamemode === GM.SOBREVIVENCIA && wear && held.durability !== undefined) {
       if (damageItem(held)) p.inventory[27 + p.hotbarSlot] = emptyStack();
       this.sendInventory(p);
     }
@@ -1886,7 +1912,7 @@ export class GameServer {
 
   damageEntity(id: number, amount: number, fromId: number, cause: string): void {
     const p = this.playerMap.get(id);
-    if (p) { this.damagePlayer(p, amount, cause); if (fromId >= 0) p.lastAttackerId = fromId; return; }
+    if (p) { this.damagePlayer(p, amount, cause, fromId); return; }
     const e = this.ents.byId(id);
     if (e?.def) this.ents.damage(e, amount, fromId);
   }

@@ -22,6 +22,30 @@ export function blockAABB(x: number, y: number, z: number): AABB {
   return { minX: x, minY: y, minZ: z, maxX: x + 1, maxY: y + 1, maxZ: z + 1 };
 }
 
+export function entityAABB(e: { x: number; y: number; z: number; width: number; height: number }, margin = 0): AABB {
+  const radius = e.width / 2 + margin;
+  return { minX: e.x - radius, maxX: e.x + radius, minY: e.y - margin, maxY: e.y + e.height + margin,
+    minZ: e.z - radius, maxZ: e.z + radius };
+}
+
+/** Primeiro t em origem + t × direção. Direção unitária mede blocos; deslocamento mede fração do passo. */
+export function rayAABB(x: number, y: number, z: number, dx: number, dy: number, dz: number, box: AABB, limit: number): number {
+  let enter = 0, exit = limit;
+  for (const [origin, delta, min, max] of [
+    [x, dx, box.minX, box.maxX], [y, dy, box.minY, box.maxY], [z, dz, box.minZ, box.maxZ],
+  ]) {
+    if (delta === 0) {
+      if (origin < min || origin > max) return Infinity;
+      continue;
+    }
+    const from = (min - origin) / delta, to = (max - origin) / delta;
+    enter = Math.max(enter, Math.min(from, to));
+    exit = Math.min(exit, Math.max(from, to));
+    if (enter > exit) return Infinity;
+  }
+  return enter <= exit ? enter : Infinity;
+}
+
 /** DDA raycast voxel. Retorna bloco atingido + face normal. */
 export interface RayHit {
   x: number; y: number; z: number;
