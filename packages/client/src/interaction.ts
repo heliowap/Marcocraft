@@ -46,6 +46,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
   announce: (text: string) => void;
 }): Interaction {
   let crackUntil = 0;
+  let nextHit = 0;
   /** `single`: começou por um toque na mira e continua sem botão pressionado. */
   let dig: { x: number; y: number; z: number; id: number; single: boolean } | null = null;
 
@@ -58,6 +59,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
     if (!dig) return;
     renderer.setCrack(dig.x, dig.y, dig.z, -1);
     dig = null;
+    nextHit = 0;
     player.digProgress = 0;
     net.digStop();
   }
@@ -110,7 +112,6 @@ export function createInteraction({ player, items, world, entities, renderer, ne
       if (!pressed) return;
       net.attack(entity);
       player.swing = 1;
-      audio.play('swing');
       return;
     }
     if (!hit || !block || !(pressed || input.leftDown || dig)) return;
@@ -123,6 +124,10 @@ export function createInteraction({ player, items, world, entities, renderer, ne
         dig = { x, y, z, id: block, single: tap };
         net.digStart(x, y, z);
       } else if (tap) dig.single = true;
+      if (performance.now() >= nextHit) {
+        audio.play('hit_' + blockDef(block).soundType, x + .5, y + .5, z + .5);
+        nextHit = performance.now() + 200;
+      }
       player.swing = 0.5 + Math.sin(performance.now() / 80) * 0.5;
       if (Math.random() < .3) renderer.spawnParticles(x + .5, y + .5, z + .5, 'block', 1, blockDef(block).tiles[0]);
     }
@@ -165,7 +170,10 @@ export function createInteraction({ player, items, world, entities, renderer, ne
 
       if (guide && controls.active && input.codeHit('KeyG')) {
         const id = entityInSight(hit?.dist ?? REACH_DISTANCE);
-        announce(guide.record(id === null ? 0 : entities.get(id)!.kind));
+        const kind = id === null ? 0 : entities.get(id)!.kind;
+        const known = guide.has(kind);
+        announce(guide.record(kind));
+        if (!known && guide.has(kind)) audio.play('discovery');
       }
       attackOrDig(hit);
       if (controls.active && input.rightClicked) useOrPlace(hit);

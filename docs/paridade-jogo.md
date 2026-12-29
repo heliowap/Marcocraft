@@ -68,13 +68,13 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-44 | Partículas de crítico | Emissor próprio no alvo | W:Particles (critical_hit_emitter) | Não existe | P1 | pendente |
 | S-45 | Partículas de varredura | Rajada `sweep_attack` | W:Particles (sweep_attack) | Não existe | P2 | pendente |
 | S-46 | Partículas ao comer | Pedaços do item | W:Particles (breaking_item_icon) | Não existe | P2 | pendente |
-| S-47 | Sons posicionados | Audíveis perto do jogador, em geral até 16 blocos | W:Sound#Gameplay | `audio.ts:setListener` só guarda a posição e nunca move o ouvinte do WebAudio, que fica na origem; com `maxDistance` 32 linear, sons com coordenada (quebrar, colocar, dano do servidor, comer, porta, explosão, criaturas) ficam mudos longe de (0,0,0), inclusive na altura normal do terreno. Inferido do código; não ouvido | P0 | pendente |
-| S-48 | Som de passo | Volume 0,15, tom 1,0; não toca para si ao agachar | W:Sound#Gameplay; template W:Template:Sound_table/Block/Stone/JE; W:Sneaking#Effects | `main.ts:frame` a cada 0,35 s fixos acima de 2 m/s (agachado não toca); ritmo por distância: sem fonte | P2 | pendente |
-| S-49 | Som de mineração | "Block breaking": volume 0,25, tom 0,5, repetido enquanto bate | W:Template:Sound_table/Block/Stone/JE; W:Breaking#Basics of breaking | Não existe | P1 | pendente |
-| S-50 | Som de quebrar e colocar | Uma vez, volume 1,0, tom 0,8 | W:Template:Sound_table/Block/Stone/JE | Volume 0,7–0,8; quebrar e dano tocam em dobro (cliente e servidor) | P2 | pendente |
-| S-51 | Variação de tom | Sons repetidos variam o tom (várias tabelas usam 0,8–1,2); por evento: sem fonte para blocos | W:Block (tabelas de som) | Tom fixo; só o ruído branco muda | P2 | pendente |
-| S-52 | Som de queda | "Falling on block": volume 0,5, tom 0,75 | W:Template:Sound_table/Block/Stone/JE | Não existe | P2 | pendente |
-| S-53 | Sons próprios por evento | Coleta, ferramentas, criaturas com som distinto | W:Sound | `pickup`, `hoe`, `shear`, `milk`, `swing`, `mob_die`, `mob_hurt_N` caem no ruído padrão de `audio.ts:play` | P2 | pendente |
+| S-47 | Sons posicionados | Audíveis perto do jogador, em geral até 16 blocos | W:Sound#Gameplay | `audio/mixer.ts`: ouvinte na posição e orientação da câmera por quadro; atenuação linear entre 2 e 16 blocos. Teste estéreo no Nether | P0 | equivalente |
+| S-48 | Som de passo | Volume 0,15, tom 1,0; não toca para si ao agachar | W:Sound#Gameplay; template W:Template:Sound_table/Block/Stone/JE; W:Sneaking#Effects | Passo por distância horizontal (1,65 bloco, sem fonte), volume 0,15 e tom base 1; silencioso ao agachar | P2 | equivalente |
+| S-49 | Som de mineração | "Block breaking": volume 0,25, tom 0,5, repetido enquanto bate | W:Template:Sound_table/Block/Stone/JE; W:Breaking#Basics of breaking | `interaction.ts`: batida por material com volume 0,25 e tom base 0,5, intervalo de 200 ms (sem fonte) | P1 | equivalente |
+| S-50 | Som de quebrar e colocar | Uma vez, volume 1,0, tom 0,8 | W:Template:Sound_table/Block/Stone/JE | Quebra e colocação só pelo servidor, volume 1 e tom base 0,8. Removido também o segundo dano local | P2 | equivalente |
+| S-51 | Variação de tom | Sons repetidos variam o tom (várias tabelas usam 0,8–1,2); por evento: sem fonte para blocos | W:Block (tabelas de som) | Cada efeito varia o tom em até ±2,7% (escolha própria, sem fonte) | P2 | equivalente |
+| S-52 | Som de queda | "Falling on block": volume 0,5, tom 0,75 | W:Template:Sound_table/Block/Stone/JE | Ao pousar, volume 0,5 e tom base 0,75 por material | P2 | equivalente |
+| S-53 | Sons próprios por evento | Coleta, ferramentas, criaturas com som distinto | W:Sound | Catálogo sintetizado por evento, material e Espécie, com teste dos nomes emitidos pelo servidor. Ver [áudio](audio.md) | P2 | equivalente |
 
 ### Mineração
 
@@ -122,7 +122,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `stepBreathing` reinicia a contagem ao respirar | P0 | equivalente |
 | S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `PLAYER_STATE.oxygen` em pontos de 0 a 20 (2 por bolha); 20 só com a reserva cheia | P0 | equivalente |
 | S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | +4 ticks de ar por tick (≈1 bolha a cada 7,5 ticks) | P2 | pendente |
-| S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Não existe | P2 | pendente |
+| S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Um estalo por bolha perdida (2 pontos de oxigênio), dez alturas crescentes | P2 | equivalente |
 | S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | `main.ts:frame`; `input.ts` ignora repetição, e Ctrl+Q usa só Ctrl esquerdo | P2 | pendente |
 
 ## 6. Toque
