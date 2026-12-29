@@ -82,6 +82,11 @@ export class WorldDb {
     return new Uint8Array(d.buffer as ArrayBuffer, d.byteOffset, d.byteLength);
   }
 
+  /** Se o chunk já foi alterado e gravado alguma vez. */
+  hasChunk(cx: number, cz: number): boolean {
+    return this.db.prepare('SELECT 1 FROM chunks WHERE cx=? AND cz=?').get(cx, cz) !== undefined;
+  }
+
   savePlayer(name: string, json: string): void {
     this.db.prepare('INSERT OR REPLACE INTO players(name,data) VALUES (?,?)').run(name, json);
   }

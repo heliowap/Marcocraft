@@ -3,6 +3,7 @@ import {
   B, C2S, ITEM, REGION, Reader, S2C, SMELT_TICKS, Writer, addToSlots, emptyStack, isEmpty, maxStack, mkStack,
   msgWindowAction, pickItem, stepFurnace, type FurnaceState, type Stack, type WindowAction,
 } from '@blocaria/shared';
+import type { Containers } from '../packages/server/src/containers';
 import { EntityManager } from '../packages/server/src/entities';
 import { GM, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -16,7 +17,7 @@ function fixture(meta = new Map<string, string>(), blocks = new Map<string, numb
   server.ents = new EntityManager(server.world, server);
   server.cfg = { viewDistance: 2 } as typeof server.cfg;
   Object.assign(server.db, {
-    getMeta: (key: string) => meta.get(key) ?? null, listMeta: (prefix: string) => [...meta].filter(([key]) => key.startsWith(prefix)).map(([key, value]) => ({ key, value })), setMeta: (key: string, value: string) => { meta.set(key, value); },
+    hasChunk: () => true, getMeta: (key: string) => meta.get(key) ?? null, listMeta: (prefix: string) => [...meta].filter(([key]) => key.startsWith(prefix)).map(([key, value]) => ({ key, value })), setMeta: (key: string, value: string) => { meta.set(key, value); },
     deleteMeta: (key: string) => { meta.delete(key); }, savePlayer() {}, saveEntities() {},
   });
   const internals = server as unknown as { onPacket(p: ServerPlayer, op: number, r: Reader): void; tickFurnaces(): void; closeStaleWindows(): void };
@@ -89,7 +90,8 @@ describe('baú', () => {
     expect(isEmpty(b.p.container!.parts[1][26])).toBe(true);
     expect(b.received(S2C.CONTAINER_UPDATE).at(-1)![1]).toBe(54);
     first.server.saveAll();
-    expect(JSON.parse(meta.get(`chest_${key(2)}`)!)).toHaveLength(27);
+    expect(JSON.parse(meta.get('chest_2,64,0')!)).toHaveLength(27);
+    expect(meta.has(`chest_${key(2)}`)).toBe(false);
 
     const again = fixture(meta, first.blocks), c = again.enter(1);
     c.open(2);
@@ -126,7 +128,33 @@ describe('baú', () => {
     place(a.p, 4, B.FURNACE);
     for (const x of [2, 4]) { a.open(x); expect(a.p.container!.parts.flat().every(isEmpty)).toBe(true); }
     server.saveAll();
-    expect(JSON.parse(meta.get(`chest_${key(2)}`)!).every(isEmpty)).toBe(true);
+    expect(JSON.parse(meta.get('chest_2,64,0')!).every(isEmpty)).toBe(true);
+  });
+
+  it('posições distantes com a mesma chave antiga não dividem conteúdo, e colocar numa não apaga a outra', () => {
+    const at = { x: 0, y: 80, z: 30000 }, twin = { x: 1, y: 80, z: -30000 };
+    expect(key(0, 80, 30000)).toBe(key(1, 80, -30000));
+    const meta = new Map([[`chest_${key(0, 80, 30000)}`, saved({ 3: mkStack(ITEM.CRISTALITA, 7) })]]);
+    const { server, set, internals } = fixture(meta);
+    const { containers } = internals as unknown as { containers: Containers };
+    set(at.x, at.y, at.z, B.CHEST); set(twin.x, twin.y, twin.z, B.CHEST);
+    containers.placed(twin, false);
+    server.saveAll();
+    expect(containers.open(twin)!.parts[0].every(isEmpty)).toBe(true);
+    expect(containers.open(at)!.parts[0][3]).toEqual(mkStack(ITEM.CRISTALITA, 7));
+    server.saveAll();
+
+    const again = (fixture(meta, new Map([['0,80,30000', B.CHEST], ['1,80,-30000', B.CHEST]])).internals as unknown as { containers: Containers }).containers;
+    expect(again.open(twin)!.parts[0].every(isEmpty)).toBe(true);
+    expect(again.remove(at, 'chest').slots[3]).toEqual(mkStack(ITEM.CRISTALITA, 7));
+  });
+
+  it('com dois donos possíveis, o conteúdo antigo é entregue uma vez só', () => {
+    const { set, internals } = fixture(new Map([[`chest_${key(0, 80, 30000)}`, saved({ 3: mkStack(ITEM.CRISTALITA, 7) })]]));
+    const { containers } = internals as unknown as { containers: Containers };
+    set(0, 80, 30000, B.CHEST); set(1, 80, -30000, B.CHEST);
+    const all = [{ x: 0, y: 80, z: 30000 }, { x: 1, y: 80, z: -30000 }].flatMap(at => containers.open(at)!.parts.flat());
+    expect(all.reduce((n, s) => n + s.count, 0)).toBe(7);
   });
 
   it('fecha a Janela de quem se afasta', () => {
@@ -207,6 +235,21 @@ describe('fornalha', () => {
     a.p.z = -9;
     (internals as unknown as { useBlock(p: ServerPlayer, x: number, y: number, z: number): void }).useBlock(a.p, -7, 64, -9);
     expect(a.p.container!.parts[0][2]).toEqual(mkStack(B.GLASS, 1));
+  });
+
+  it('retoma a fornalha antiga na posição que tem o bloco; com duas possíveis, espera alguém abrir', () => {
+    const old = JSON.stringify({ slots: [mkStack(B.SAND, 1), mkStack(ITEM.CARVAO, 1), null], burnTicks: 0, cookTicks: 0, burnTotal: 0 });
+    const resume = (...blocks: string[]) => {
+      const { internals } = fixture(new Map([[`furn_${key(1, 80, -30000)}`, old]]), new Map(blocks.map(at => [at, B.FURNACE as number])));
+      const { containers } = internals as unknown as { containers: Containers };
+      containers.resume();
+      for (let i = 0; i < SMELT_TICKS; i++) internals.tickFurnaces();
+      return containers;
+    };
+    expect(resume('0,80,30000').open({ x: 0, y: 80, z: 30000 })!.parts[0][2]).toEqual(mkStack(B.GLASS, 1));
+    const waiting = resume('0,80,30000', '1,80,-30000');
+    expect(waiting.open({ x: 1, y: 80, z: -30000 })!.parts[0][0]).toEqual(mkStack(B.SAND, 1));
+    expect(waiting.open({ x: 0, y: 80, z: 30000 })!.parts[0].every(isEmpty)).toBe(true);
   });
 
   it('quebrada solta os três slots', () => {

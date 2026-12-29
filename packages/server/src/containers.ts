@@ -1,15 +1,15 @@
 // Recipientes do Mundo: conteúdo de baús e fornalhas, par do baú duplo e gravação.
 
 import {
-  B, blockDef, emptyStack, isEmpty, stepFurnace,
+  B, CHUNK_X, CHUNK_Z, blockDef, emptyStack, isEmpty, stepFurnace,
   type FurnaceState, type Stack,
 } from '@blocaria/shared';
 
 interface Position { x: number; y: number; z: number }
 interface Chest extends Position {
   slots: Stack[];
-  /** Chave da outra metade; 0 = colocado sozinho de propósito; undefined = ainda sem par. */
-  pair?: number;
+  /** `keyOf` da outra metade; 0 = colocado sozinho de propósito; undefined = ainda sem par. */
+  pair?: string | 0;
 }
 export type Furnace = FurnaceState & Position;
 
@@ -17,6 +17,7 @@ interface MetaStore {
   getMeta(key: string): string | null;
   setMeta(key: string, value: string): void;
   deleteMeta(key: string): void;
+  hasChunk(cx: number, cz: number): boolean;
   listMeta(prefix: string): Array<{ key: string; value: string }>;
 }
 
@@ -27,6 +28,7 @@ export interface Storage {
 }
 
 const CHEST_SLOTS = 27;
+const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
 function cells(saved: unknown, size: number): Stack[] {
   const list = Array.isArray(saved) ? saved as Array<Stack | null> : [];
@@ -40,11 +42,14 @@ function cells(saved: unknown, size: number): Stack[] {
  *
  * - Cada metade do baú duplo guarda seus 27 slots no próprio bloco. Formar ou desfazer o par
  *   nunca move itens, e o formato gravado dos baús simples não muda.
+ * - Registros antigos usam uma chave numérica que se repete entre posições distantes. O bloco sem
+ *   registro próprio que for aberto ou quebrado primeiro fica com o conteúdo, movido e nunca copiado.
+ *   Sem dono, o registro antigo continua gravado.
  * - `block` precisa enxergar a posição mesmo que o terreno não esteja carregado.
  */
 export class Containers {
-  private readonly chests = new Map<number, Chest>();
-  private readonly furnaces = new Map<number, Furnace>();
+  private readonly chests = new Map<string, Chest>();
+  private readonly furnaces = new Map<string, Furnace>();
   private readonly removed = new Set<string>();
 
   constructor(private readonly meta: MetaStore, private readonly block: (x: number, y: number, z: number) => number) {}
@@ -54,8 +59,9 @@ export class Containers {
     for (const { key, value } of this.meta.listMeta('furn_')) {
       const { burnTicks = 0, slots } = JSON.parse(value) as Partial<FurnaceState>;
       if (burnTicks <= 0 && (isEmpty(slots?.[0]) || isEmpty(slots?.[1]))) continue;
-      const at = positionOf(Number(key.slice(5)));
-      if (blockDef(this.block(at.x, at.y, at.z)).interact === 'furnace') this.furnace(at);
+      const name = key.slice(5);
+      const at = name.includes(',') ? positionOf(name) : this.legacyOwner(Number(name));
+      if (at && blockDef(this.block(at.x, at.y, at.z)).interact === 'furnace') this.furnace(at);
     }
   }
 
@@ -83,10 +89,16 @@ export class Containers {
   placed(at: Position, alone: boolean): void {
     const kind = blockDef(this.block(at.x, at.y, at.z)).interact;
     if (kind !== 'chest' && kind !== 'furnace') return;
-    this.remove(at, kind);
-    if (kind === 'furnace') return;
-    const chest = this.chest(at);
-    chest.pair = alone ? 0 : undefined;
+    // Nasce com registro próprio, sem ler o antigo: ele pode ser de um bloco em outra posição.
+    const { x, y, z } = at, key = keyOf(at);
+    if (kind === 'furnace') {
+      this.removed.add(`furn_${key}`);
+      this.furnaces.set(key, { x, y, z, slots: cells(undefined, 3), burnTicks: 0, burnTotal: 0, cookTicks: 0 });
+      return;
+    }
+    this.removed.add(`chest_${key}`).add(`chestpair_${key}`);
+    const chest: Chest = { x, y, z, slots: cells(undefined, CHEST_SLOTS), pair: alone ? 0 : undefined };
+    this.chests.set(key, chest);
     if (!alone) this.link(chest, () => true);
   }
 
@@ -116,7 +128,7 @@ export class Containers {
     this.removed.clear();
     for (const [key, { slots, pair }] of this.chests) {
       this.meta.setMeta(`chest_${key}`, JSON.stringify(slots));
-      if (pair !== undefined) this.meta.setMeta(`chestpair_${key}`, String(pair));
+      if (pair !== undefined) this.meta.setMeta(`chestpair_${key}`, JSON.stringify(pair));
       else this.meta.deleteMeta(`chestpair_${key}`);
     }
     for (const [key, { x: _x, y: _y, z: _z, ...furnace }] of this.furnaces) {
@@ -129,12 +141,36 @@ export class Containers {
     return saved ? JSON.parse(saved) : undefined;
   }
 
+  /** Move o registro antigo para quem o pediu: depois disto ninguém mais o lê. */
+  private claim(key: string): unknown {
+    const saved = this.read(key);
+    if (saved !== undefined) this.removed.add(key);
+    return saved;
+  }
+
+  /** Dono de um registro antigo, se só uma posição possível tem uma fornalha sem registro próprio. */
+  private legacyOwner(key: number): Position | undefined {
+    const owners = legacyPositions(key).filter(at =>
+      this.meta.hasChunk(Math.floor(at.x / CHUNK_X), Math.floor(at.z / CHUNK_Z)) &&
+      blockDef(this.block(at.x, at.y, at.z)).interact === 'furnace' && this.read(`furn_${keyOf(at)}`) === undefined);
+    return owners.length === 1 ? owners[0] : undefined;
+  }
+
   private chest({ x, y, z }: Position): Chest {
     const key = keyOf({ x, y, z });
     let chest = this.chests.get(key);
     if (!chest) {
-      const pair = this.read(`chestpair_${key}`);
-      chest = { x, y, z, slots: cells(this.read(`chest_${key}`), CHEST_SLOTS), pair: typeof pair === 'number' ? pair : undefined };
+      let slots = this.read(`chest_${key}`), pair = this.read(`chestpair_${key}`);
+      if (slots === undefined) {
+        const legacy = legacyKeyOf({ x, y, z });
+        slots = this.claim(`chest_${legacy}`);
+        pair = this.claim(`chestpair_${legacy}`);
+        if (pair) {
+          const other = SIDES.map(([dx, dz]) => ({ x: x + dx, y, z: z + dz })).find(at => legacyKeyOf(at) === pair);
+          pair = other && keyOf(other);
+        }
+      }
+      chest = { x, y, z, slots: cells(slots, CHEST_SLOTS), pair: pair as Chest['pair'] };
       this.chests.set(key, chest);
     }
     return chest;
@@ -144,7 +180,7 @@ export class Containers {
     const key = keyOf({ x, y, z });
     let furnace = this.furnaces.get(key);
     if (!furnace) {
-      const saved = this.read(`furn_${key}`) as Partial<FurnaceState> | undefined;
+      const saved = (this.read(`furn_${key}`) ?? this.claim(`furn_${legacyKeyOf({ x, y, z })}`)) as Partial<FurnaceState> | undefined;
       furnace = { burnTicks: 0, burnTotal: 0, cookTicks: 0, ...saved, slots: cells(saved?.slots, 3), x, y, z };
       this.furnaces.set(key, furnace);
     }
@@ -152,7 +188,7 @@ export class Containers {
   }
 
   private neighbors({ x, y, z }: Position): Chest[] {
-    return [[1, 0], [-1, 0], [0, 1], [0, -1]]
+    return SIDES
       .filter(([dx, dz]) => this.block(x + dx, y, z + dz) === B.CHEST)
       .map(([dx, dz]) => this.chest({ x: x + dx, y, z: z + dz }));
   }
@@ -172,11 +208,25 @@ export class Containers {
 }
 
 /** Formato dos mundos já gravados; não mude. */
-function keyOf({ x, y, z }: Position): number {
+function keyOf({ x, y, z }: Position): string { return `${x},${y},${z}`; }
+
+function positionOf(key: string): Position {
+  const [x, y, z] = key.split(',').map(Number);
+  return { x, y, z };
+}
+
+/** Chave dos registros antigos: posições a 60.000 blocos em z e um em x dividem a mesma. */
+function legacyKeyOf({ x, y, z }: Position): number {
   return ((x + 30000) * 60000 + (z + 30000)) * 512 + y;
 }
 
-function positionOf(key: number): Position {
-  const column = Math.floor(key / 512);
-  return { x: Math.floor(column / 60000) - 30000, y: key % 512, z: column % 60000 - 30000 };
+/** Toda posição do Mundo (|z| até 16 × 32.760) que gravava com a chave `key`. */
+function legacyPositions(key: number): Position[] {
+  const column = Math.floor(key / 512), y = key - column * 512;
+  const row = Math.floor(column / 60000), z = column - row * 60000 - 30000;
+  const found: Position[] = [];
+  for (let k = -9; k <= 9; k++) {
+    if (Math.abs(z + k * 60000) <= 16 * 32760) found.push({ x: row - 30000 - k, y, z: z + k * 60000 });
+  }
+  return found;
 }
