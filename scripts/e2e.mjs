@@ -495,7 +495,7 @@ async function main() {
   // Invocar o inimigo por último para não matar o cavaleiro antes da montaria.
   await cmd(A, '/time set noite');
   await sleep(300);
-  ok(A.worldTime >= 13000 && A.worldTime < 24000 || A.worldTime === 14000, `hora = noite (${A.worldTime})`);
+  ok(A.worldTime >= 13000 && A.worldTime < 24000, `hora = noite (${A.worldTime})`);
   await cmd(A, '/summon esquálido');
   await sleep(600);
   const hostiles = [...A.entities.values()].filter(e => e.kind === 9);

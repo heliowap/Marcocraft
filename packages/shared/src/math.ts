@@ -1,6 +1,6 @@
 // Matemática: vetores, AABB, raycast voxel (DDA), ângulos/bússola.
 
-import { PLAYER_HEIGHT, PLAYER_WIDTH } from './constants.js';
+import { DAY_LENGTH_TICKS, PLAYER_HEIGHT, PLAYER_WIDTH } from './constants.js';
 
 export interface AABB {
   minX: number; minY: number; minZ: number;
@@ -135,14 +135,34 @@ export function lerpAngle(a: number, b: number, t: number): number {
   return a + d * t;
 }
 
-/** hora do mundo (ticks 0-24000) -> ângulo do sol (rad, 0 = nascente no Leste). */
+// Relógio do Java: 0 amanhecer, 6000 meio-dia, 12000 pôr do sol, 18000 meia-noite.
+// Horários e ângulo de https://minecraft.wiki/w/Daylight_cycle, com tempo limpo.
+const wrapDay = (ticks: number) => ((ticks % DAY_LENGTH_TICKS) + DAY_LENGTH_TICKS) % DAY_LENGTH_TICKS;
+
+/** Horas que `/time set` aceita pelo nome. */
+export const NAMED_TIMES: Readonly<Record<string, number>> = { dia: 1000, 'meio-dia': 6000, noite: 13000, 'meia-noite': 18000 };
+
+/** Ângulo do sol em radianos: 0 no Leste, π/2 a pino. Corre mais ao meio-dia e menos no horizonte. */
 export function sunAngle(timeTicks: number): number {
-  return (timeTicks / 24000) * Math.PI * 2 - Math.PI / 2;
+  const sinceNoon = wrapDay(timeTicks - 6000) / DAY_LENGTH_TICKS;
+  return Math.PI / 2 + (1 - Math.cos(Math.PI * sinceNoon) + 4 * sinceNoon) * Math.PI / 3;
 }
 
-/** Intensidade da luz do dia 0..1 a partir da hora. */
+/** Luz do céu de 0,12 (nível 4, noite) a 1 (nível 15, de 23961 a 12040). */
 export function dayLightFactor(timeTicks: number): number {
-  const a = sunAngle(timeTicks);
-  const s = Math.sin(a);
-  return clamp(0.08 + Math.max(0, s) * 0.92 + 0.04, 0.08, 1);
+  const t = wrapDay(timeTicks);
+  const dark = Math.min((t - 12040) / (13670 - 12040), (23961 - t) / (23961 - 22331));
+  return 1 - 0.88 * clamp(dark, 0, 1);
+}
+
+/** Dá para dormir, e os mortos-vivos não queimam. */
+export function isNight(timeTicks: number): boolean {
+  const t = wrapDay(timeTicks);
+  return t >= 12542 && t < 23460;
+}
+
+/** Escuro o bastante para criaturas hostis surgirem a céu aberto. */
+export function isDarkOutside(timeTicks: number): boolean {
+  const t = wrapDay(timeTicks);
+  return t >= 13188 && t <= 22812;
 }

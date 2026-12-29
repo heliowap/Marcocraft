@@ -121,7 +121,7 @@ T chat · `/` comando · Esc menu · F1 HUD · F3 debug · F5 1ª/3ª pessoa · 
 
 ## Comandos (op)
 
-`/gamemode sobrevivencia|criativo|espectador [alvo]` · `/tp x y z|jogador` · `/time set dia|noite|<ticks>`
+`/gamemode sobrevivencia|criativo|espectador [alvo]` · `/tp x y z|jogador` · `/time set dia|meio-dia|noite|meia-noite|<ticks>`
 `/weather limpar|chuva|neve` · `/give [jog] item [n]` · `/summon <mob>` · `/kill [jog]`
 `/setspawn` · `/seed` · `/op <jog>` · `/kick <jog>` · `/ban <jog>` · `/save` · `/heal` · `/clear`
 

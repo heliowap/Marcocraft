@@ -8,7 +8,7 @@ import type { SettingsStore } from './settings.js';
 import type { ClientWorld } from './world.js';
 
 /** Paisagem escolhida a olho: mata e água, com o terreno abaixo da câmera em volta toda. */
-const VIEW = { seed: 2024, x: -500, y: 82, z: -750, yaw: 3.3, pitch: -0.16, fov: 80, time: aurora ? 17_300 : 9500 };
+const VIEW = { seed: 2024, x: -500, y: 82, z: -750, yaw: 3.3, pitch: -0.16, fov: 80, time: aurora ? 12_600 : 3500 };
 const RADIUS = 5;
 /** Só aparece com esta área pronta; o resto chega sob a neblina. */
 const REVEAL_RADIUS = 3;

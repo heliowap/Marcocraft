@@ -40,6 +40,20 @@ it('H-19: jogador salvo na curva antiga mantém nível e fração da barra, uma 
   db.close();
 });
 
+it('a hora gravada vira a do Java uma única vez, com o sol no mesmo lugar', async () => {
+  let db = await open();
+  db.setMeta('schema', '1');
+  db.setMeta('time', '12000'); // meio-dia no relógio antigo
+  db.savePlayer('ana', JSON.stringify({ level: 10, xp: 13 }));
+  for (let i = 0; i < 2; i++) {
+    db.close();
+    db = await open();
+    expect(db.getMeta('time')).toBe('6000');
+    expect(player(db, 'ana')).toEqual({ level: 10, xp: 13 }); // o XP já estava convertido
+  }
+  db.close();
+});
+
 it('H-19: erro de gravação desfaz a conversão inteira e impede abrir; o mundo abre depois do conserto', async () => {
   const raw = (db: WorldDb) => (db as unknown as { db: { exec(sql: string): void } }).db;
   let db = await open();

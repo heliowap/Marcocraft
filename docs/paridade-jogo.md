@@ -124,6 +124,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | `stepBreathing` devolve 7,5 ticks de ar por tick: uma bolha a cada 4 | P2 | equivalente |
 | S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Um estalo por bolha perdida (2 pontos de oxigênio), dez alturas crescentes | P2 | equivalente |
 | S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | Segurar a tecla repete no ritmo do teclado; o servidor recusa morto e Espectador. Aceita os dois Ctrl | P2 | equivalente |
+| S-95 | Ciclo do dia | 0 amanhecer, 6000 meio-dia, 12000 pôr do sol, 18000 meia-noite; luz do céu 15 até 12040, 4 de 13670 a 22331; cama de 12542 a 23459; hostis a céu aberto de 13188 a 22812 | W:Daylight cycle | `shared/math.ts`: mesmos horários e fórmula do sol. Antes o céu contava desde a meia-noite e o servidor desde o amanhecer: dormir acordava à meia-noite. Hora gravada convertida uma vez (`db.ts`, `schema` 2). Chuva não antecipa a cama; brilho mínimo da noite 0,12: sem fonte | P1 | equivalente |
 
 ## 6. Toque
 

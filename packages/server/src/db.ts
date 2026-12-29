@@ -46,14 +46,18 @@ export class WorldDb {
   /** Versões do formato gravado. Cada passo roda uma vez, numa transação. */
   private migrate(): void {
     const version = Number(this.getMeta('schema') ?? 0);
-    if (version >= 1) return;
+    if (version >= 2) return;
     this.transaction(() => {
+      // O céu contava a hora desde a meia-noite; agora é desde o amanhecer. O sol fica onde estava.
+      const time = parseInt(this.getMeta('time') ?? '', 10);
+      if (time >= 0) this.setMeta('time', String((time + 18000) % 24000));
+      this.setMeta('schema', '2');
+      if (version >= 1) return;
       const rows = this.db.prepare('SELECT name,data FROM players').all() as Array<{ name: string; data: string }>;
       for (const { name, data } of rows) {
         const player = parseObject(data);
         if (player) this.savePlayer(name, JSON.stringify(toJavaXp(player))); // ficha ilegível: fica como está
       }
-      this.setMeta('schema', '1');
     });
   }
 

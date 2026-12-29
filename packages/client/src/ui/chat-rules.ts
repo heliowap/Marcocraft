@@ -1,6 +1,6 @@
 // Regras do chat, sem DOM: tempo na tela, histórico de enviados e completar com Tab.
 
-import { ITEMS, MOBS } from '@blocaria/shared';
+import { ITEMS, MOBS, NAMED_TIMES } from '@blocaria/shared';
 
 /** Mensagens guardadas para rolar. */
 export const CHAT_MESSAGES = 100;
@@ -36,6 +36,8 @@ export function createHistory(): { push(text: string): void; older(current: stri
   };
 }
 
+const TIMES = Object.keys(NAMED_TIMES);
+
 export const COMMANDS = [
   'ban', 'clear', 'desmontar', 'gamemode', 'give', 'heal', 'kick', 'kill', 'montar', 'op', 'save', 'seed',
   'setspawn', 'summon', 'time', 'tp', 'weather',
@@ -45,7 +47,7 @@ function argumentOptions(command: string, args: string[], names: string[]): stri
   const at = args.length;
   switch (command) {
     case 'gamemode': return at === 0 ? ['criativo', 'espectador', 'sobrevivencia'] : at === 1 ? names : [];
-    case 'time': return at === 0 ? ['dia', 'noite', 'set'] : at === 1 && args[0] === 'set' ? ['dia', 'noite'] : [];
+    case 'time': return at === 0 ? [...TIMES, 'set'] : at === 1 && args[0] === 'set' ? TIMES : [];
     case 'weather': return at === 0 ? ['chuva', 'limpo', 'neve'] : [];
     case 'give': {
       const items = ITEMS.flatMap(item => (item ? [item.name] : []));

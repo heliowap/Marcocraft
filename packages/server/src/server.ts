@@ -19,7 +19,7 @@ import {
   CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
-import type { AABB } from '@blocaria/shared';
+import { isNight, type AABB } from '@blocaria/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
@@ -163,7 +163,7 @@ export class GameServer {
   private readonly publicOrigin = process.env.BLOCARIA_ORIGIN;
 
   tick = 0;
-  worldTime = 6000; // começa ~manhã
+  worldTime = 0; // um mundo novo começa ao amanhecer
   weather = 0;      // 0 limpo, 1 chuva, 2 neve (por bioma)
   weatherTimer = 6000;
   spawn = { x: 0, y: 80, z: 0 };
@@ -498,7 +498,7 @@ export class GameServer {
     // sono coletivo
     const awake = [...this.playerMap.values()].filter(p => !p.dead);
     if (awake.length > 0 && awake.every(p => p.sleeping) && !this.isDay()) {
-      this.worldTime = 0; // vira dia
+      this.worldTime = 0; // amanhece
       this.broadcast(S2C.CHAT, (w) => w.str('A noite passou...').str('').str(''));
       for (const p of awake) p.sleeping = false;
       this.broadcastWorldState();
@@ -520,9 +520,7 @@ export class GameServer {
   }
 
   isDay(): boolean {
-    // 0..12000 dia, 12000..24000 noite (aprox.)
-    const t = this.worldTime;
-    return t < 13000 || t > 23000;
+    return !isNight(this.worldTime);
   }
 
   // ---- jogadores ------------------------------------------------------------

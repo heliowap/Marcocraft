@@ -7,6 +7,7 @@ import {
   B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
+  isDarkOutside,
 } from '@blocaria/shared';
 import { findPath } from './ai.js';
 import type { ChunkManager } from './chunks.js';
@@ -597,7 +598,7 @@ export class EntityManager {
     const difficulty = this.server.difficulty;
     if (difficulty === 0) return;
     for (const p of this.server.players()) {
-      const day = this.server.isDay();
+      const day = !isDarkOutside(this.server.worldTime);
       if ((t + p.id) % 80 !== 0) continue;
       // contar mobs no raio
       let count = 0;
