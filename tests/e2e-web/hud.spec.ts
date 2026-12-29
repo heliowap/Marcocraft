@@ -129,6 +129,13 @@ test.describe('HUD no desktop', () => {
     await expect(input).toBeHidden();
   });
 
+  test('aviso passageiro do servidor vai acima da barra rápida e não ao chat', async ({ page }) => {
+    await join(page, { viewDistance: 2 });
+    await page.evaluate(() => (window as any).__blocaria.net.sendChat('/montar 999999'));
+    await expect(page.locator('#actionbar')).toContainText('Aproxime-se');
+    await expect(page.locator('#chatlog')).not.toContainText('Aproxime-se');
+  });
+
   test('preferências do chat mudam tamanho, fundo e visibilidade', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('blocaria.settings',
       JSON.stringify({ chatVisible: false, chatWidth: 160, chatHeightFocused: 45, chatBackground: 0.2, chatScale: 0.5 })));

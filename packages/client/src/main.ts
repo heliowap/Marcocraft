@@ -259,7 +259,8 @@ function serverEvents(): NetEvents {
     onContainerUpdate(slots) { ui.containers.confirmSlots(slots); },
     onContainerClose() { ui.containers.closedByServer(); },
     onWindowAck(seq) { ui.containers.confirmAction(seq); },
-    onChat(text, from) {
+    onChat(text, from, notice) {
+      if (notice) { ui.hud.announce(text); return; }
       if (from) ui.chat.say(from.name, from.text);
       else ui.chat.add(text);
       audio.play('pop');
@@ -267,7 +268,7 @@ function serverEvents(): NetEvents {
     onWorldState(time, nextWeather, _x, _y, _z, sleeping) {
       timeTicks = time;
       weather = nextWeather;
-      if (sleeping) ui.chat.add('<gray>Dormindo…</gray>');
+      if (sleeping) ui.hud.announce('Dormindo…');
     },
     onSound(name, x, y, z, vol) { audio.play(name, x, y, z, vol); },
     onParticles(kind, x, y, z, count, arg) { particles.emit(kind, x, y, z, count, arg); },

@@ -26,11 +26,11 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
         say('Uso: /montar <id>');
         break;
       }
-      say(sv.mountPlayer(p, id));
+      sv.notify(p, sv.mountPlayer(p, id));
       break;
     }
     case 'desmontar': {
-      say(sv.dismountPlayer(p) ? 'Você desmontou.' : 'Você não está montado.');
+      sv.notify(p, sv.dismountPlayer(p) ? 'Você desmontou.' : 'Você não está montado.');
       break;
     }
     case 'gamemode': case 'gm': {
