@@ -6,14 +6,24 @@ import { emptyStack, isEmpty, mkStack, type Stack } from './items.js';
 export const FINISH_RECIPE = 0x8000;
 export const finishes = new Map(CATALOG_BLOCKS.map(block => [block.id, block]));
 
-/** Só confirma a troca se houver lugar para o resultado, inclusive no último espaço. */
-export function makeFinish(inventory: Stack[], id: number): Stack[] | undefined {
+/**
+ * Troca uma unidade do material pelo Acabamento ou, com `max`, todas as que couberem.
+ * Devolve um novo inventário, ou undefined se nem uma troca foi possível. Cada unidade só é
+ * trocada se houver lugar para o resultado, inclusive no slot que ela mesma desocupa.
+ */
+export function makeFinish(inventory: Stack[], id: number, max = false): Stack[] | undefined {
   const block = finishes.get(id);
   if (!block) return;
-  const slot = inventory.findIndex(s => s.id === block.sourceId && !isEmpty(s));
-  if (slot < 0) return;
   const next = inventory.map(s => ({ ...s }));
-  if (--next[slot].count === 0) next[slot] = emptyStack();
-  if (!isEmpty(addToSlots(next, mkStack(id)))) return;
-  return next;
+  let made = 0;
+  for (;;) {
+    const slot = next.findIndex(s => s.id === block.sourceId && !isEmpty(s));
+    if (slot < 0) break;
+    const source = next[slot];
+    next[slot] = source.count > 1 ? { ...source, count: source.count - 1 } : emptyStack();
+    if (!isEmpty(addToSlots(next, mkStack(id)))) { next[slot] = source; break; }
+    made++;
+    if (!max) break;
+  }
+  return made ? next : undefined;
 }
