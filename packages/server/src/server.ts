@@ -896,6 +896,7 @@ export class GameServer {
       }
       case C2S.SET_SETTINGS: {
         p.viewDist = Math.max(3, Math.min(12, r.u8()));
+        p.touch = r.remaining > 0 && r.u8() === 1; // clientes antigos não enviam este byte
         break;
       }
       case C2S.PICK_BLOCK: {
@@ -966,7 +967,7 @@ export class GameServer {
   private canReachBlock(p: ServerPlayer, x: number, y: number, z: number): boolean {
     if (y < 0 || y >= CHUNK_Y) return false;
     const eye = eyeY(p);
-    const limit = reach(p.gamemode === GM.CRIATIVO).block;
+    const limit = blockReach(p);
     if (distanceToBox(p.x, eye, p.z, blockAABB(x, y, z)) > limit) return false;
     const shape = blockDef(this.world.getBlock(x, y, z)).shape;
     return !shape || shape.boxes.some(box => distanceToBox(p.x - x, eye - y, p.z - z, box) <= limit);
@@ -1049,7 +1050,7 @@ export class GameServer {
     if (!idef?.blockId) {
       return;
     }
-    this.loadTerrain(p.x, p.z, REACH_DISTANCE + 2);
+    this.loadTerrain(p.x, p.z, blockReach(p) + 2);
     const target = this.world.getBlock(tx, ty, tz);
     const td = blockDef(target);
     if (!td.replaceable && target !== B.AIR && !td.fluid) return;
@@ -1337,7 +1338,7 @@ export class GameServer {
     }
     const direction = BLOCK_FACE_OFFSETS[face];
     if (!direction || !this.canReachBlock(p, tx, ty, tz)) return;
-    this.loadTerrain(p.x, p.z, REACH_DISTANCE + 2);
+    this.loadTerrain(p.x, p.z, blockReach(p) + 2);
     // Mire na face clicada. Usar o centro do bloco pode atravessar o chão antes de chegar à face de cima.
     if (!this.clearSight(p, tx + 0.5 + direction[0] * 0.5, ty + 0.5 + direction[1] * 0.5,
       tz + 0.5 + direction[2] * 0.5, { x: tx, y: ty, z: tz })) return;
@@ -1638,7 +1639,7 @@ export class GameServer {
     for (const p of this.playerMap.values()) {
       const c = p.container;
       if (c && (blockDef(this.world.getBlock(c.x, c.y, c.z)).interact !== c.kind ||
-          Math.hypot(c.x + 0.5 - p.x, c.y + 0.5 - p.y, c.z + 0.5 - p.z) > WINDOW_REACH)) this.closeWindow(p, c.kind);
+          Math.hypot(c.x + 0.5 - p.x, c.y + 0.5 - p.y, c.z + 0.5 - p.z) > windowReach(p))) this.closeWindow(p, c.kind);
     }
   }
 
@@ -2062,6 +2063,16 @@ export class GameServer {
       try { (p.ws as unknown as { ping(): void }).ping?.(); } catch { /* ignore */ }
     }
   }
+}
+
+/** Alcance de bloco em blocos, conforme o Modo de jogo e a forma de jogar. */
+function blockReach(p: ServerPlayer): number {
+  return reach(p.gamemode === GM.CRIATIVO, 0, p.touch).block;
+}
+
+/** Distância que fecha a Janela. No toque, o Alcance mais 4 (analogia, sem fonte): senão ela fecharia ao abrir de longe. */
+function windowReach(p: ServerPlayer): number {
+  return p.touch ? blockReach(p) + 4 : WINDOW_REACH;
 }
 
 function damageItem(s: Stack, wear = 1): boolean {

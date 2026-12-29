@@ -140,3 +140,14 @@ it('S-72: ferramenta gasta 2 por golpe e espada gasta 1', () => {
     expect(itemDef(id)!.durability! - p.inventory[27].durability!).toBe(wear);
   }
 });
+
+it('M-27: o toque aumenta só o Alcance de bloco; a criatura continua a 3 blocos', () => {
+  const { p, server, spawn, lost } = fixture(ITEM.ESP_FER);
+  p.touch = true;
+  const mob = spawn(5);
+  server.attackEntity(p, mob.id);
+  expect(lost(mob)).toBe(0);
+  mob.x = mob.body.x = 2.5;
+  server.attackEntity(p, mob.id);
+  expect(lost(mob)).toBeGreaterThan(0);
+});

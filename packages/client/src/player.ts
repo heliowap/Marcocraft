@@ -62,6 +62,8 @@ export class ClientPlayer {
   private cameraHold = 0;
   private fraction = 0;
   private jumpQueued = false;
+  /** Joga por toque. Avise o servidor junto (`net.setSettings`): ele valida o Alcance. */
+  touch = false;
   private lastSlot = 0;
   private sinceAttack = Infinity;
   private dx = 0;
@@ -75,7 +77,7 @@ export class ClientPlayer {
   get eyeY(): number { return this.body.y + playerEye(this.body); }
 
   /** Alcance em blocos no Modo de jogo atual, igual ao do servidor. `itemId` é o item na mão (0 = vazia). */
-  reach(itemId = 0) { return reach(this.gamemode === GM.CRIATIVO, itemId); }
+  reach(itemId = 0) { return reach(this.gamemode === GM.CRIATIVO, itemId, this.touch); }
 
   /** Carga de ataque de 0 a 1, para o indicador. */
   charge(itemId: number): number { return attackStrength(this.sinceAttack, itemId); }
