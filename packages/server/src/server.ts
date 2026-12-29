@@ -278,8 +278,14 @@ export class GameServer {
 
   private onHello(ws: WebSocket, r: Reader): ServerPlayer | null {
     const version = r.u8();
-    const name = r.str().slice(0, 24);
+    const name = r.str().slice(0, 24).trim();
     if (version !== PROTOCOL_VERSION || !name) { ws.close(); return null; }
+    // O nome chega a todos os clientes, inclusive antigos que o inserem como marcação.
+    if (/[<>\p{Cc}\p{Cf}]/u.test(name)) {
+      this.send(ws, S2C.KICK, (w) => w.str('Nome inválido. Não use < ou > nem caracteres invisíveis.'));
+      ws.close();
+      return null;
+    }
     const low = name.toLowerCase();
     if (this.banned.has(low)) {
       this.send(ws, S2C.KICK, (w) => w.str('Você está banido.'));
