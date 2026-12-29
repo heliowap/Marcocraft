@@ -2,7 +2,7 @@
 // Ângulo e tamanho do bloco no slot: medidos em Crafting_Recipe_Book_(inventory).png (≈14 de largura em 16).
 
 import { blockDef, itemDef, itemTile } from '@blocaria/shared';
-import { tileCanvas, tileUrl } from '../atlas.js';
+import { IN_MEMORY, tileCanvas, tileUrl } from '../atlas.js';
 
 /** Pixels de desenho por px do ícone de 16. */
 const DETAIL = 6;
@@ -25,7 +25,7 @@ function cells(mask: number): [x: number, y: number, z: number][] {
 function drawBlock(tiles: readonly number[], mask: number): string {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', IN_MEMORY)!;
   ctx.imageSmoothingEnabled = false;
   const top = tileCanvas(tiles[0]), side = tileCanvas(tiles[1] ?? tiles[0]);
   const at = (x: number, y: number, z: number) => [SIZE / 2 + (x - z) * HALF, TOP + (x + z) * DROP + (1 - y) * EDGE] as const;
