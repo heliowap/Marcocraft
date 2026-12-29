@@ -1909,6 +1909,12 @@ export class GameServer {
     return best;
   }
 
+  /** Há algum jogador, vivo ou não, a essa distância horizontal? */
+  hasPlayerWithin(x: number, z: number, maxD: number): boolean {
+    for (const p of this.playerMap.values()) if (Math.hypot(p.x - x, p.z - z) <= maxD) return true;
+    return false;
+  }
+
   nearestSurvivalPlayer(x: number, y: number, z: number, maxD: number): ServerPlayer | null {
     let best: ServerPlayer | null = null, bd = maxD;
     for (const p of this.playerMap.values()) {

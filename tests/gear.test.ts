@@ -35,7 +35,7 @@ function fixture() {
   const server = new GameServer();
   server.cfg = { pvp: true } as typeof server.cfg;
   let wall = false;
-  server.world = { get: () => ({}), getBlock: (x: number, y: number) =>
+  server.world = { get: () => ({}), has: () => true, getBlock: (x: number, y: number) =>
     y < 64 || (wall && x === 2 && y < 68) ? B.STONE : B.AIR } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   const p = newPlayer(1000, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Atirador');
