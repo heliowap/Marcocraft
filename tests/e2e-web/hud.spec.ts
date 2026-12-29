@@ -64,7 +64,7 @@ test.describe('HUD no desktop', () => {
     await page.keyboard.press('2');
     await expect(page.locator('#itemname')).toHaveText('Pão');
     await expect(page.locator('#itemname')).toHaveCSS('opacity', '0', { timeout: 5000 });
-    await page.evaluate(() => (window as any).__blocaria.ui.setItems({}));
+    await page.evaluate(() => (window as any).__blocaria.ui.hud.refreshItems());
     await expect(page.locator('#itemname')).toHaveCSS('opacity', '0');
 
     // O Malho leva 19 ticks para carregar: o indicador aparece sob a mira e some.
@@ -72,7 +72,8 @@ test.describe('HUD no desktop', () => {
       const { ui } = (window as any).__blocaria;
       const inv = [...ui.inv];
       inv[29] = { id: 1225, count: 1 };
-      ui.setItems({ inv, hotbarSlot: 2 });
+      ui.containers.confirmItems({ inv, armor: ui.armor, offhand: ui.offhand, cursor: ui.cursor, craftGrid: ui.craftGrid });
+      ui.selectSlot(2);
     });
     await expect(page.locator('#crosshair .charge')).toBeVisible();
     await expect(page.locator('#crosshair .charge')).toBeHidden();

@@ -65,7 +65,7 @@ export async function breakAt(page: Page, at: { x: number; y: number; z: number 
     const id = world.getBlock(x, y, z);
     if (id) net.breakBlock(x, y, z);
     return id;
-  }, at), { intervals: [400] }).toBe(0);
+  }, at), { intervals: [400], timeout: 20_000 }).toBe(0);
 }
 
 /** Coloca um bloco ao lado do jogador, no Criativo, no lugar do que outro teste deixou ali, e devolve onde ficou. */

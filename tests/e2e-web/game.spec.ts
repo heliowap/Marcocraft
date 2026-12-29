@@ -65,9 +65,15 @@ test.describe('Marcocraft e2e (browser real)', () => {
     });
     expect(below.id).toBeGreaterThan(0);
     // quebra em criativo: clique esquerdo com lock simulado
-    await page.evaluate(() => { const b = (window as any).__blocaria; b.input.locked = true; b.input.leftDown = true; b.input.leftClicked = true; });
+    // Solta depois de um quadro do jogo: segurando, a quebra se repete e o jogador desce mais de um bloco.
+    await page.evaluate(async () => {
+      const { input } = (window as any).__blocaria;
+      const frame = () => new Promise(requestAnimationFrame);
+      input.locked = input.leftDown = input.leftClicked = true;
+      await frame(); await frame();
+      input.leftDown = false;
+    });
     await page.waitForFunction(p => (window as any).__blocaria.world.getBlock(p.x, p.y, p.z) === 0, below);
-    await page.evaluate(() => { const b = (window as any).__blocaria; b.input.leftDown = false; });
     // dar pedregulho e colocar na face de cima do bloco vizinho
     await chat(page, '/give E2ETester pedregulho 4');
     await itemArrived(page, 20);
