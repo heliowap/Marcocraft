@@ -37,9 +37,8 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   });
   await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
-  // No esquema de tocar para interagir não há botões de atacar e usar, nem mira central.
+  // No esquema de tocar para interagir não há botões de atacar e usar.
   await expect(page.locator('[data-code="Mine"], [data-code="Use"]').filter({ visible: true })).toHaveCount(0);
-  await expect(page.locator('#crosshair')).toBeHidden();
   const look = () => page.evaluate(() => {
     const { player } = (window as any).__blocaria;
     player.yaw = -Math.PI / 2;
@@ -58,6 +57,8 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     return player.gamemode === 0 && player.body.x === 11.5 && player.lastHit?.x === 12 && ui.inv[0].id === id;
   }, B.STONE);
   await toHotbar(page, 0, 0);
+  // Conferida com um bloco na mão: arma de disparo mostra a mira.
+  await expect(page.locator('#crosshair')).toBeHidden();
   await page.locator('#hotbar [data-index="0"]').tap();
   const session = await page.context().newCDPSession(page);
   const center = { x: 422, y: 195 };
