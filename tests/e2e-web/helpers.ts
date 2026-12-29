@@ -111,3 +111,8 @@ export async function summonAndMount(page: Page, command: string, name: string, 
   }, [command, name, touch] as const);
   await page.waitForFunction(() => (window as any).__blocaria.mountId > 0, null, { timeout: 30_000 });
 }
+
+/** Espera a Mochila receber o item `id` de um `/give`, sem supor quanto a rede e o quadro demoram. */
+export async function itemArrived(page: Page, id: number): Promise<void> {
+  await page.waitForFunction(id => (window as any).__blocaria.ui.inv.some((stack: any) => stack?.id === id), id);
+}

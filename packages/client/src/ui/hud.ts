@@ -43,7 +43,6 @@ export interface Hud {
   refreshItems(): void;
   /** Aviso passageiro acima da barra rápida. */
   announce(text: string): void;
-  flashDamage(): void;
   setPlayers(players: PlayerRow[]): void;
   /** Alterna o HUD inteiro, inclusive chat, F3 e avisos (F1). */
   toggle(): void;
@@ -73,7 +72,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
   const crosshair = document.getElementById('crosshair')!;
   const icons = (count: number) => Array.from({ length: count }, (_, i) => `<i class="ic" style="--i:${i}"></i>`).join('');
   root.insertAdjacentHTML('beforeend', `
-    <div id="vign"></div><div id="waterfog"></div><div id="dmgv"></div>
+    <div id="vign"></div><div id="waterfog"></div>
     <div id="compass"><div id="compassInner">${compassMarks()}</div></div>
     <div id="azim"></div>
     <div id="stats">
@@ -91,7 +90,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
   const el = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
   const compass = el('compass'), strip = el('compassInner'), azimuth = el('azim');
   const itemName = el('itemname'), actionBar = el('actionbar'), hotbar = el('hotbar'), offhand = el('offhand');
-  const xpFill = el('xpfill'), xpLevel = el('xplvl'), damage = el('dmgv'), fluid = el('waterfog');
+  const xpFill = el('xpfill'), xpLevel = el('xplvl'), fluid = el('waterfog');
   const row = (id: string) => [...el(id).children] as HTMLElement[];
   const hearts = row('hearts'), foods = row('foods'), armorRow = row('armorbar'), oxygenRow = row('oxy');
   const charge = crosshair.querySelector<HTMLElement>('.charge')!, ready = crosshair.querySelector<HTMLElement>('.ready')!;
@@ -242,10 +241,6 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
       });
       onChange('nameOpacity', itemNameOpacity((now - nameAt) / TICK), o => { itemName.style.opacity = String(o); });
       onChange('actionOpacity', actionBarOpacity((now - actionAt) / TICK), o => { actionBar.style.opacity = String(o); });
-    },
-    flashDamage() {
-      damage.style.background = 'rgba(255,0,0,0.3)';
-      setTimeout(() => { damage.style.background = 'rgba(255,0,0,0)'; }, 150);
     },
     setPlayers: players.set,
     toggle() {

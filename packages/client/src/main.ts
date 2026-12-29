@@ -99,7 +99,6 @@ const map = createMap(world);
 
 let playing = false;
 let slotKnown = false;
-let nextDrop = 0;
 let operator = false;
 let serverAllowsSwitch = false;
 let timeTicks = 0;
@@ -136,7 +135,6 @@ settings.subscribe((key, { viewDist, clouds, particles: showParticles }) => {
 });
 
 // ---- eventos do servidor ---------------------------------------------------
-
 
 function serverEvents(): NetEvents {
   return {
@@ -205,7 +203,6 @@ function serverEvents(): NetEvents {
     },
     onPlayerState(s) {
       const modeChanged = player.gamemode !== s.gamemode;
-      const hurt = s.health < player.health;
       player.health = s.health; player.hunger = s.hunger; player.saturation = s.saturation;
       if (s.flying !== undefined) player.body.flying = s.flying;
       else if (modeChanged) player.body.flying = s.gamemode === GM.CRIATIVO;
@@ -225,7 +222,6 @@ function serverEvents(): NetEvents {
         refreshMode();
         ui.containers.setCreative(s.gamemode === GM.CRIATIVO);
       }
-      if (hurt) ui.hud.flashDamage();
     },
     onInventory(inv, armor, offhand, cursor, craftGrid, _craftResult, hotbarSlot) {
       const caught = capturedKind(inv[27 + hotbarSlot]?.id);
@@ -256,7 +252,6 @@ function serverEvents(): NetEvents {
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
     onDamage(_amount, _cause, direction) {
       self.tilt(direction);
-      ui.hud.flashDamage();
     },
     onDeath(cause) {
       die(cause);
@@ -365,18 +360,15 @@ function handleKeys(): void {
   const slash = input.codeHit('Slash') || input.codeHit('IntlRo') || input.codeHit('NumpadDivide');
   if (input.codeHit('KeyT') || slash) ui.chat.open(slash ? '/' : '');
   if (input.codeHit('KeyF')) net.swapHands();
-  // Segurar Q solta um a um, um por tick depois da pausa inicial (ritmo sem fonte).
-  const now = performance.now();
-  if (input.codeHit('KeyQ') || (input.keys.has('KeyQ') && now >= nextDrop)) {
-    net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
-    nextDrop = now + (input.codeHit('KeyQ') ? 500 : 50);
-  }
+  // Segurar Q repete no ritmo do teclado; quem marca a repetição é `input`.
+  if (input.codeHit('KeyQ')) net.dropItem(input.keys.has('ControlLeft') || input.keys.has('ControlRight') ? 64 : 1);
   if (input.codeHit('KeyR') && !map.isOpen) mounts.toggle();
   if (input.codeHit('ToggleFlight') && !mounts.id) net.flightToggle();
 
   // Dois toques em Espaço alternam o voo.
   if (mounts.id) lastSpace = 0;
   else if (input.codeHit('Space') && player.gamemode !== GM.SOBREVIVENCIA) {
+    const now = performance.now();
     if (now - lastSpace < 280) net.flightToggle();
     lastSpace = now;
   }
