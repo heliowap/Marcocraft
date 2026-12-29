@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { B, HIT_EFFECT, ITEM, MOB, Reader, S2C, attackStrength, itemDef, meleeAttack, mkStack } from '@blocaria/shared';
+import { B, HIT_EFFECT, ITEM, MOB, Reader, S2C, attackStrength, itemDef, meleeAttack, mkStack, reach } from '@blocaria/shared';
 import { EntityManager, makeEntity, type Entity } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
@@ -150,4 +150,9 @@ it('M-27: o toque aumenta só o Alcance de bloco; a criatura continua a 3 blocos
   mob.x = mob.body.x = 2.5;
   server.attackEntity(p, mob.id);
   expect(lost(mob)).toBeGreaterThan(0);
+});
+
+it('S-39: a Pokébola alcança 5 em Sobrevivência sem levar o golpe junto', () => {
+  expect(reach(false, ITEM.POKEBOLA)).toMatchObject({ entity: 3, use: 5 });
+  expect(reach(false, ITEM.ESP_FER)).toMatchObject({ entity: 3, use: 3 });
 });

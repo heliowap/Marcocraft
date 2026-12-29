@@ -55,7 +55,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `block-look.ts:targetBoxes` serve à mira, ao contorno e à rachadura. Cama, cerca e escada de mão continuam com a forma que o jogo desenha | P1 | equivalente |
 | S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | `target-overlay.ts`: preto a 40%, 2,5 px em 1920 de largura (sem fonte) | P2 | equivalente |
 | S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `reach(criativo)`: 4,5 e 5, dos olhos à caixa, em mineração, colocação, item e `useBlock`; `ClientPlayer.rayHit` usa o mesmo limite | P1 | equivalente |
-| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | `reach(criativo, item)`: 3, e 5 no Criativo com item, no servidor e na mira do cliente. O servidor aceita captura a 5, mas a mira do cliente a oferece a 3 em Sobrevivência | P1 | parcial |
+| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | `reach(criativo, item)`: 3, e 5 no Criativo com item, no servidor e na mira do cliente. A Pokébola captura a até 5 em qualquer Modo, regra própria do jogo | P1 | equivalente |
 | S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `interaction.ts:entityInSight` usa `rayAABB` com a caixa desenhada da Espécie | P1 | equivalente |
 
 ### Partículas e sons
