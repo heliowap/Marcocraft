@@ -46,6 +46,15 @@ describe('pegar e colocar', () => {
     expect([w.cursor, w.inventory[1]]).toEqual([dirt(2), stone(3)]);
   });
 
+  it('leva ao Cursor vazio a quantidade pedida, sem passar do que há', () => {
+    const start = open('chest', { storage: [stone(10)] });
+    const three = act(start, 'split', REGION.STORAGE, 0, 3).state;
+    expect([three.cursor.count, three.storage[0].count]).toEqual([3, 7]);
+    expect(act(three, 'split', REGION.STORAGE, 0, 3).state).toBe(three);
+    expect(act(start, 'split', REGION.STORAGE, 0, 200).state.cursor.count).toBe(10);
+    for (const bad of [0, -1, 1.5, NaN]) expect(act(start, 'split', REGION.STORAGE, 0, bad).state).toBe(start);
+  });
+
   it('fora da janela solta a pilha com o esquerdo e uma unidade com o direito', () => {
     const one = act(open('chest', { cursor: stone(10) }), 'pickup', REGION.OUTSIDE, 0, 1);
     expect([one.dropped, one.state.cursor.count]).toEqual([[stone(1)], 9]);
@@ -357,7 +366,7 @@ describe('conservação', () => {
   }
   // Sem receita possível entre eles, o total de cada item é constante.
   const inert = [B.DIRT, B.GLASS, ITEM.POKEBOLA, ITEM.CAPSULA_CENTELHA, ITEM.OSSO, ITEM.PIC_FER, 1310, 1313, B.ORE_IRON, ITEM.PLUMA];
-  const modes = ['pickup', 'quickMove', 'swap', 'clone', 'throw', 'drag', 'pickupAll'] as const;
+  const modes = ['pickup', 'quickMove', 'swap', 'clone', 'throw', 'drag', 'pickupAll', 'split'] as const;
   const regions = [...Object.values(REGION), 77, NaN, -1];
 
   it.each(['inventory', 'workbench', 'chest', 'furnace'] as const)('milhares de ações em %s não criam nem perdem itens', kind => {

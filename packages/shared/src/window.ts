@@ -23,7 +23,7 @@ export const REGION = {
   OUTSIDE: 255, // fora da janela; também a região de `drag`
 } as const;
 
-export const WINDOW_MODES = ['pickup', 'quickMove', 'swap', 'clone', 'throw', 'drag', 'pickupAll'] as const;
+export const WINDOW_MODES = ['pickup', 'quickMove', 'swap', 'clone', 'throw', 'drag', 'pickupAll', 'split'] as const;
 export type WindowMode = typeof WINDOW_MODES[number];
 /** `button` de `swap` para a mão secundária (tecla F). 0–8 são os slots da Barra rápida. */
 export const SWAP_OFFHAND = 40;
@@ -34,6 +34,7 @@ export interface SlotRef { region: number; index: number }
  * Um gesto do jogador. `button` depende do modo:
  * - `pickup` 0 esquerdo, 1 direito; `drag` 0 divide, 1 um em cada, 2 enche (Criativo);
  * - `swap` 0–8 ou SWAP_OFFHAND; `throw` 0 solta um, 1 solta a pilha;
+ * - `split` quantas unidades levar ao Cursor vazio (barra de dividir do toque);
  * - `quickMove` (Shift), `clone` (botão do meio) e `pickupAll` (duplo clique) ignoram.
  * No livro e nos Acabamentos, `pickup` faz um e `quickMove` faz o máximo.
  */
@@ -207,6 +208,9 @@ class Turn {
         }
         break;
       case 'pickupAll': this.pickupAll(slot); break;
+      case 'split':
+        if (isEmpty(this.w.cursor) && !isEmpty(slot.get()) && Number.isInteger(a.button) && a.button > 0) this.w.cursor = this.take(slot, a.button);
+        break;
     }
   }
 
