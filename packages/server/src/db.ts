@@ -71,6 +71,9 @@ export class WorldDb {
   setMeta(key: string, value: string): void {
     this.db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
   }
+  deleteMeta(key: string): void {
+    this.db.prepare('DELETE FROM meta WHERE key=?').run(key);
+  }
 
   close(): void { this.db.close(); }
 }

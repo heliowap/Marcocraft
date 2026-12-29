@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { GameServer } from '../packages/server/src/server';
 import { makeEntity } from '../packages/server/src/entities';
-import { newPlayer, takeCraftResult } from '../packages/server/src/player';
-import { B, ITEM, MOB, RECIPES, mkStack, emptyStack } from '../packages/shared/src/index';
+import { newPlayer } from '../packages/server/src/player';
+import { B, ITEM, MOB, RECIPES, REGION, applyWindowAction, mkStack, emptyStack, type WindowState } from '../packages/shared/src/index';
 
 it('protege capturas e conserva a pilha de bolas, inclusive em tentativas repetidas', () => {
   const p = newPlayer(123, null!, 'Treinador');
@@ -41,22 +41,21 @@ it('protege capturas e conserva a pilha de bolas, inclusive em tentativas repeti
 });
 
 it('fabrica duas bolas em sobrevivência sem perder materiais ao trocar a receita', () => {
-  const p = newPlayer(123, null!, 'Treinador');
-  const server = Object.assign(Object.create(GameServer.prototype), {
-    sendInventory: vi.fn(), sendContainerUpdate: vi.fn(), sendChatTo: vi.fn(),
-  });
   const recipe = RECIPES.find(r => r.result === ITEM.POKEBOLA)!;
-  p.craftGrid[0] = mkStack(B.DIRT, 2);
-  p.inventory[0] = mkStack(B.SAND, 1);
-  p.inventory[1] = mkStack(B.COBBLE, 1);
-  server.fillCraft(p, recipe);
-  expect(p.craftGrid[0]).toEqual(mkStack(B.DIRT, 2));
-  expect(p.inventory[0]).toEqual(mkStack(B.SAND, 1));
-  expect(takeCraftResult(p)).toBeNull();
-  p.inventory[2] = mkStack(ITEM.GRAVETO, 1);
-  server.fillCraft(p, recipe);
-  expect(takeCraftResult(p)).toEqual(mkStack(ITEM.POKEBOLA, 2));
-  expect(takeCraftResult(p)).toBeNull();
-  expect(p.inventory.filter(s => s.count)).toEqual([mkStack(B.DIRT, 2)]);
-  expect(p.craftGrid.every(s => !s.count)).toBe(true);
+  const inventory = Array.from({ length: 36 }, emptyStack);
+  inventory[0] = mkStack(B.SAND, 1);
+  inventory[1] = mkStack(B.COBBLE, 1);
+  let w: WindowState = { kind: 'inventory', inventory, armor: [], offhand: emptyStack(), storage: [], cursor: emptyStack(),
+    grid: [mkStack(B.DIRT, 2), emptyStack(), emptyStack(), emptyStack()] };
+  const click = (region: number, index: number) =>
+    applyWindowAction(w, { mode: 'pickup', region, index, button: 0 }, false).state;
+  expect(click(REGION.RECIPE, recipe.id)).toBe(w);
+  expect(click(REGION.RESULT, 0)).toBe(w);
+  w = { ...w, inventory: w.inventory.with(2, mkStack(ITEM.GRAVETO, 1)) };
+  w = click(REGION.RECIPE, recipe.id);
+  w = click(REGION.RESULT, 0);
+  expect(w.cursor).toEqual(mkStack(ITEM.POKEBOLA, 2));
+  expect(click(REGION.RESULT, 0)).toBe(w);
+  expect(w.inventory.filter(s => s.count)).toEqual([mkStack(B.DIRT, 2)]);
+  expect(w.grid.every(s => !s.count)).toBe(true);
 });

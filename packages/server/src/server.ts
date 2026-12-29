@@ -8,24 +8,24 @@ import {
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
-  ITEM, RECIPES, FINISH_RECIPE, makeFinish, MOB, MOBS, capturable, capturedKind, raycast,
-  smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
+  ITEM, FINISH_RECIPE, MOB, MOBS, capturable, capturedKind, raycast,
+  applyWindowAction, readWindowAction, pickItem, REGION, type WindowAction, type WindowOutcome, type WindowState,
+  REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
   aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
-  AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
+  AUTOSAVE_INTERVAL_MS, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { EntityManager, Entity, makeArrow, makeEntity, makeItemDrop, makeXpOrb } from './entities.js';
-import { ServerPlayer, newPlayer, GM, KEY, heldItem, updateCraftResult, takeCraftResult, giveItem, applyArmor } from './player.js';
+import { ServerPlayer, OpenContainer, newPlayer, GM, KEY, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
+import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
 import { WorldDb } from './db.js';
 import { runCommand } from './commands.js';
 import { compressChunk } from '@blocaria/shared';
 
-interface ChestData { slots: Stack[] }
-interface FurnaceData { slots: Stack[]; burnTicks: number; cookTicks: number; burnTotal: number }
 interface Position { x: number; y: number; z: number }
 
 const BLOCK_FACE_OFFSETS = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]] as const;
@@ -34,6 +34,12 @@ function validPosition(x: number, y: number, z: number): boolean {
   const limit = CHUNK_X * 32760;
   return x >= -limit && x <= NETHER_X + limit && z >= -limit && z <= limit && Math.abs(y) <= 1_000_000;
 }
+
+const WINDOW_KIND_ID = { chest: 0, furnace: 1, workbench: 2 } as const;
+/** Distância em que a janela de um bloco se fecha sozinha. Valor sem fonte na wiki. */
+const WINDOW_REACH = 8;
+/** Item jogado pelo jogador (minecraft.wiki/w/Item_(entity)#Behavior: 40 ticks). */
+const THROWN_PICKUP_TICKS = 40;
 
 const MOUNT_REACH = 5;
 const MOUNT_SEAT_OFFSET = 1.1;
@@ -138,8 +144,10 @@ export class GameServer {
   difficulty: 0 | 1 | 2 | 3 = 2;
   sleeping = false;
   lastAutosave = 0;
-  chests = new Map<number, ChestData>();
-  furnaces = new Map<number, FurnaceData>();
+  private readonly containers = new Containers(this.db, (x, y, z) => {
+    this.loadTerrain(x, z, 0);
+    return this.world.getBlock(x, y, z);
+  });
   rng = Math.random;
   playerColor = 0;
   private readonly weaponReadyAt = new WeakMap<ServerPlayer, number>();
@@ -238,9 +246,7 @@ export class GameServer {
     this.db.setMeta('spawn', JSON.stringify(this.spawn));
     this.db.setMeta('banned', JSON.stringify([...this.banned]));
     this.db.setMeta('ops', JSON.stringify([...this.ops]));
-    // chests/furnaces
-    for (const [k, c] of this.chests) this.db.setMeta(`chest_${k}`, JSON.stringify(c.slots));
-    for (const [k, f] of this.furnaces) this.db.setMeta(`furn_${k}`, JSON.stringify(f));
+    this.containers.save();
   }
 
   // ---- conexão ------------------------------------------------------------
@@ -258,7 +264,8 @@ export class GameServer {
           if (op === C2S.HELLO) player = this.onHello(ws, r);
           return;
         }
-        this.onPacket(player, op, r);
+        // Uma sessão derrubada ainda pode enviar pacotes até o socket fechar, e o inventário dela já foi gravado.
+        if (this.playerMap.get(player.id) === player) this.onPacket(player, op, r);
       } catch (e) {
         console.error(`packet error op=${buf[0]?.toString(16)} len=${buf.byteLength}`, e);
       }
@@ -421,6 +428,7 @@ export class GameServer {
     for (const p of this.playerMap.values()) this.tickPlayer(p);
     this.ents.tick(this.tick);
     this.ents.trySpawn(this.tick);
+    this.closeStaleWindows();
     this.tickFurnaces();
 
     // snapshots 20 Hz
@@ -820,18 +828,27 @@ export class GameServer {
         this.sendInventory(p);
         break;
       }
+      case C2S.WINDOW_ACTION: {
+        const request = readWindowAction(r);
+        if (!request) break;
+        this.applyWindow(p, request.action);
+        this.send(p, S2C.WINDOW_ACK, (w) => w.u16(request.seq));
+        break;
+      }
+      case C2S.SWAP_HANDS: {
+        if (p.dead || p.gamemode === GM.ESPECTADOR) break;
+        const slot = 27 + p.hotbarSlot;
+        [p.inventory[slot], p.offhand] = [p.offhand, p.inventory[slot]];
+        this.sendInventory(p);
+        break;
+      }
       case C2S.DROP_ITEM: {
         const s = heldItem(p);
         if (!isEmpty(s)) {
-          const drop = mkStack(s.id, r.u8() || 1, s.durability);
-          const real = Math.min(drop.count, s.count);
-          drop.count = real;
-          s.count -= real;
+          const count = Math.min(r.u8() || 1, s.count);
+          this.throwItem(p, { ...s, count });
+          s.count -= count;
           if (s.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-          const e = makeItemDrop(p.x, p.y + 1.4, p.z, drop);
-          const dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw);
-          e.body.vx = dx * 4; e.body.vz = dz * 4; e.body.vy = 2;
-          this.ents.add(e);
           this.sendInventory(p);
         }
         break;
@@ -857,31 +874,23 @@ export class GameServer {
         break;
       }
       case C2S.CRAFT_RECIPE: {
-        // livro de receitas: preencher grade com a receita se o jogador tiver itens
-        const recipeId = r.u16();
-        if (recipeId >= FINISH_RECIPE) {
-          const table = p.container;
-          if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || table?.kind !== 'workbench' ||
-              Math.hypot(table.x + .5 - p.x, table.y + .5 - p.y, table.z + .5 - p.z) > REACH_DISTANCE + 1 ||
-              blockDef(this.world.getBlock(table.x, table.y, table.z)).interact !== 'workbench') break;
-          const next = makeFinish(p.inventory, recipeId - FINISH_RECIPE);
-          if (next) {
-            p.inventory = next;
-            this.sendInventory(p);
-          } else this.sendChatTo(p, 'Confira o material e o espaço livre na mochila.');
-          break;
+        const id = r.u16(), finish = id >= FINISH_RECIPE;
+        const { notice } = this.applyWindow(p, {
+          mode: 'pickup', region: finish ? REGION.FINISH : REGION.RECIPE, index: finish ? id - FINISH_RECIPE : id, button: 0,
+        });
+        if (notice) {
+          this.sendChatTo(p, finish ? 'Confira o material e o espaço livre na mochila.'
+            : notice === 'full' ? 'Libere espaço no inventário antes de trocar a receita.' : 'Faltam ingredientes para esta receita.');
         }
-        const rec = RECIPES.find(x => x.id === recipeId);
-        if (rec) this.fillCraft(p, rec);
         break;
       }
       case C2S.PICK_BLOCK: {
-        if (p.gamemode !== GM.CRIATIVO) break;
-        const picked = r.u16();
-        const id = isDoor(picked) ? ITEM.PORTA : picked;
-        if (!id || !itemDef(id)) break;
-        const slot = 27 + p.hotbarSlot;
-        p.inventory[slot] = mkStack(id, 1);
+        if (p.dead || p.gamemode === GM.ESPECTADOR) break;
+        const picked = pickItem(p.inventory, p.hotbarSlot, r.u16(), p.gamemode === GM.CRIATIVO);
+        if (!picked) break;
+        p.inventory = picked.inventory;
+        p.hotbarSlot = picked.hotbarSlot;
+        this.returnItems(p, [picked.displaced]);
         this.sendInventory(p);
         break;
       }
@@ -973,6 +982,7 @@ export class GameServer {
     const id = this.world.getBlock(x, y, z);
     if (id === B.AIR || id === B.BEDROCK) return;
     const def = blockDef(id);
+    this.emptyBlock(x, y, z, id);
     this.world.setBlock(x, y, z, B.AIR);
     this.broadcastBlock(x, y, z, B.AIR);
     if (circuitBlock(id)) this.updateCircuit(x, y, z);
@@ -1042,6 +1052,7 @@ export class GameServer {
     if (!this.world.setBlock(tx, ty, tz, bid)) return;
     this.broadcastBlock(tx, ty, tz, bid);
     if (circuitBlock(bid)) this.updateCircuit(tx, ty, tz);
+    if (bid === B.CHEST) this.containers.chestPlaced({ x: tx, y: ty, z: tz }, p.sneaking);
     if (door) {
       this.world.setBlock(tx, ty + 1, tz, B.DOOR_C_T);
       this.broadcastBlock(tx, ty + 1, tz, B.DOOR_C_T);
@@ -1078,43 +1089,9 @@ export class GameServer {
         this.updateCircuit(x, y, z);
         break;
       }
-      case 'workbench':
-        this.returnItems(p, this.takeTemporaryItems(p));
-        p.craftGrid = Array.from({ length: 9 }, emptyStack);
-        p.container = { kind: 'workbench', x, y, z, slots: p.craftGrid };
-        this.sendInventory(p);
-        this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 2, x, y, z, p.craftGrid.concat([p.craftResult])));
+      case 'workbench': case 'chest': case 'furnace':
+        this.openWindow(p, def.interact, x, y, z);
         break;
-      case 'chest': {
-        this.returnItems(p, this.takeTemporaryItems(p));
-        const key = this.chestKey(x, y, z);
-        let c = this.chests.get(key);
-        if (!c) {
-          const saved = this.db.getMeta(`chest_${key}`);
-          c = { slots: saved ? JSON.parse(saved) : Array.from({ length: 27 }, emptyStack) };
-          this.chests.set(key, c);
-        }
-        p.container = { kind: 'chest', x, y, z, slots: c.slots };
-        this.sendInventory(p);
-        this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 0, x, y, z, c!.slots));
-        break;
-      }
-      case 'furnace': {
-        this.returnItems(p, this.takeTemporaryItems(p));
-        const key = this.chestKey(x, y, z);
-        let f = this.furnaces.get(key);
-        if (!f) {
-          const saved = this.db.getMeta(`furn_${key}`);
-          f = saved ? JSON.parse(saved) as FurnaceData : { slots: Array.from({ length: 3 }, emptyStack), burnTicks: 0, cookTicks: 0, burnTotal: 0 };
-          this.furnaces.set(key, f);
-        }
-        const fu: FurnaceData = f!;
-        p.container = { kind: 'furnace', x, y, z, slots: fu.slots, burnTicks: fu.burnTicks, cookTicks: fu.cookTicks, burnTotal: fu.burnTotal };
-        this.sendInventory(p);
-        this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, 1, x, y, z, fu.slots));
-        this.sendFurnaceState(p, fu);
-        break;
-      }
       case 'bed': {
         p.bedX = x; p.bedY = y; p.bedZ = z;
         if (this.isDay()) {
@@ -1145,10 +1122,6 @@ export class GameServer {
         break;
       }
     }
-  }
-
-  private chestKey(x: number, y: number, z: number): number {
-    return ((x + 30000) * 60000 + (z + 30000)) * 512 + y;
   }
 
   // ---- portais do nether ---------------------------------------------------
@@ -1257,7 +1230,9 @@ export class GameServer {
   /** Apoia o portal e sua saída em uma plataforma do mesmo nível. */
   private buildPortal(nx: number, ny: number, nz: number): void {
     const set = (x: number, y: number, z: number, id: number): void => {
-      if (this.world.getBlock(x, y, z) === id) return;
+      const old = this.world.getBlock(x, y, z);
+      if (old === id) return;
+      this.emptyBlock(x, y, z, old);
       this.world.setBlock(x, y, z, id);
       this.broadcastBlock(x, y, z, id);
     };
@@ -1548,144 +1523,112 @@ export class GameServer {
     }
   }
 
-  private fillCraft(p: ServerPlayer, rec: (typeof RECIPES)[number]): void {
-    const size = p.container?.kind === 'workbench' ? 3 : 2;
-    if (rec.needsTable && size < 3) return;
-    // Simule a devolução da grade e a retirada dos ingredientes antes de confirmar.
-    const inv = p.inventory.map(s => ({ ...s }));
-    for (const s of p.craftGrid) {
-      if (!isEmpty(s) && !isEmpty(addToSlots(inv, { ...s }))) {
-        this.sendChatTo(p, 'Libere espaço no inventário antes de trocar a receita.');
-        return;
-      }
-    }
-    const need = rec.pattern;
-    const grid = new Array<number>(size * size).fill(0);
-    if (rec.shaped) {
-      // posiciona no canto
-      for (let y = 0; y < rec.h; y++) for (let x = 0; x < rec.w; x++) {
-        grid[y * size + x] = rec.pattern[y * rec.w + x];
-      }
-    } else {
-      for (let i = 0; i < need.length && i < grid.length; i++) grid[i] = need[i];
-    }
-    // consome do inventário
-    for (let i = 0; i < grid.length; i++) {
-      const want = grid[i];
-      if (want === 0) continue;
-      const idx = inv.findIndex(s => !isEmpty(s) && s.id === want);
-      if (idx < 0) {
-        this.sendChatTo(p, 'Faltam ingredientes para esta receita.');
-        return;
-      }
-      inv[idx].count -= 1;
-      if (inv[idx].count <= 0) inv[idx] = emptyStack();
-    }
-    p.inventory = inv;
-    p.craftGrid.splice(0, p.craftGrid.length, ...grid.map(id => id ? mkStack(id, 1) : emptyStack()));
-    updateCraftResult(p);
-    this.sendInventory(p);
-    this.sendContainerUpdate(p);
+  private throwItem(p: ServerPlayer, s: Stack): void {
+    const e = makeItemDrop(p.x, p.y + 1.4, p.z, s);
+    e.pickupDelay = THROWN_PICKUP_TICKS;
+    e.body.vx = -Math.sin(p.yaw) * 4; e.body.vz = -Math.cos(p.yaw) * 4; e.body.vy = 2;
+    this.ents.add(e);
   }
 
-  private onInvClick(p: ServerPlayer, r: Reader): void {
-    const region = r.u8();   // 0=inventory,1=hotbar,2=craft,3=container,4=armor,5=craftresult,6=offhand
-    const slot = r.u8();
-    const button = r.u8();   // 0=esq,1=dir,2=shift
-    if (p.dead || button > 2) return;
-    const workbench = p.container?.kind === 'workbench';
-    const cursor = () => p.cursorItem;
-    const setCursor = (s: Stack) => { p.cursorItem = s; };
+  // ---- janelas ----------------------------------------------------------------
 
-    const slotOf = (reg: number, i: number): Stack | null => {
-      switch (reg) {
-        case 0: return i < 27 ? p.inventory[i] ?? null : null;
-        case 1: return p.inventory[27 + i] ?? null;
-        case 2: return workbench ? null : p.craftGrid[i] ?? null;
-        case 3: return p.container?.slots[i] ?? null;
-        case 4: return p.armor[i] ?? null;
-        case 6: return i === 0 ? p.offhand : null;
-        default: return null;
-      }
-    };
-    const setSlot = (reg: number, i: number, s: Stack) => {
-      switch (reg) {
-        case 0: p.inventory[i] = s; break;
-        case 1: p.inventory[27 + i] = s; break;
-        case 2: p.craftGrid[i] = s; break;
-        case 3: if (p.container) p.container.slots[i] = s; break;
-        case 4: p.armor[i] = s; break;
-        case 6: p.offhand = s; break;
-      }
-    };
+  private openWindow(p: ServerPlayer, kind: OpenContainer['kind'], x: number, y: number, z: number): void {
+    this.returnItems(p, this.takeTemporaryItems(p));
+    if (kind === 'workbench') p.craftGrid = Array.from({ length: 9 }, emptyStack);
+    const storage = kind === 'workbench' ? { parts: [p.craftGrid] } : this.containers.open({ x, y, z });
+    if (!storage) return;
+    const container: OpenContainer = p.container = { kind, x, y, z, ...storage };
+    this.sendInventory(p);
+    this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, WINDOW_KIND_ID[kind], x, y, z, this.containerSlots(p, container)));
+    if (container.furnace) this.sendFurnaceState(p, container.furnace);
+  }
 
-    if ((workbench && region === 3 && slot === 9) || (!workbench && region === 5 && slot === 0)) {
-      // resultado de craft
-      const out = takeCraftResult(p);
-      if (out) this.returnItems(p, [out]);
-      this.sendInventory(p);
-      this.sendContainerUpdate(p);
-      return;
+  private closeWindow(p: ServerPlayer, kind: OpenContainer['kind']): void {
+    this.returnItems(p, this.takeTemporaryItems(p));
+    this.sendInventory(p);
+    this.send(p, S2C.CONTAINER_CLOSE, (w) => w.u8(WINDOW_KIND_ID[kind]));
+  }
+
+  /** Fecha a janela de um bloco que sumiu ou ficou longe. */
+  private closeStaleWindows(): void {
+    for (const p of this.playerMap.values()) {
+      const c = p.container;
+      if (c && (blockDef(this.world.getBlock(c.x, c.y, c.z)).interact !== c.kind ||
+          Math.hypot(c.x + 0.5 - p.x, c.y + 0.5 - p.y, c.z + 0.5 - p.z) > WINDOW_REACH)) this.closeWindow(p, c.kind);
     }
+  }
 
-    const cur = slotOf(region, slot);
-    if (!cur) return;
-
-    if (button === 2) {
-      // Sem recipiente aberto, o atalho move entre a mochila e a barra rápida.
-      const quickTransfer = region < 2 && !p.container;
-      const start = region === 0 ? 27 : 0;
-      const end = region === 0 ? p.inventory.length : 27;
-      const dest = quickTransfer ? p.inventory.slice(start, end)
-        : region < 2 ? p.container!.slots : p.inventory;
-      const rest = addToSlots(dest, cur);
-      if (rest.count !== cur.count) {
-        if (quickTransfer) p.inventory.splice(start, dest.length, ...dest);
-        setSlot(region, slot, rest.count > 0 ? rest : emptyStack());
-      }
-    } else if (button === 0) {
-      // clique esquerdo: pegar/soltar/trocar
-      const c = cursor();
-      if (isEmpty(c)) {
-        setCursor(cur);
-        setSlot(region, slot, emptyStack());
-      } else if (isEmpty(cur)) {
-        setSlot(region, slot, c);
-        setCursor(emptyStack());
-        if (region === 1) p.hotbarSlot = slot;
-      } else if (cur.id === c.id && cur.durability === c.durability) {
-        const room = Math.max(0, (itemDef(cur.id)?.stack ?? 64) - cur.count);
-        const take = Math.min(room, c.count);
-        cur.count += take;
-        c.count -= take;
-        if (c.count <= 0) setCursor(emptyStack());
-        if (take > 0 && region === 1) p.hotbarSlot = slot;
-      } else {
-        setSlot(region, slot, c);
-        setCursor(cur);
-        if (region === 1) p.hotbarSlot = slot;
-      }
-    } else {
-      // clique direito: metade / soltar 1
-      const c = cursor();
-      if (isEmpty(c)) {
-        const half = Math.ceil(cur.count / 2);
-        setCursor(mkStack(cur.id, half, cur.durability));
-        cur.count -= half;
-        if (cur.count <= 0) setSlot(region, slot, emptyStack());
-      } else if (isEmpty(cur)) {
-        setSlot(region, slot, mkStack(c.id, 1, c.durability));
-        c.count -= 1;
-        if (c.count <= 0) setCursor(emptyStack());
-      } else if (cur.id === c.id && cur.durability === c.durability && cur.count < (itemDef(cur.id)?.stack ?? 64)) {
-        cur.count += 1;
-        c.count -= 1;
-        if (c.count <= 0) setCursor(emptyStack());
-      }
+  /** Antes de remover o bloco `id`: fecha as janelas dele e solta o que guardava. */
+  private emptyBlock(x: number, y: number, z: number, id: number): void {
+    const kind = blockDef(id).interact;
+    if (kind !== 'chest' && kind !== 'furnace') return;
+    const { slots, xp } = this.containers.remove({ x, y, z }, kind);
+    for (const p of this.playerMap.values()) {
+      if (p.container?.parts.includes(slots)) this.closeWindow(p, p.container.kind);
     }
+    for (const s of slots) if (!isEmpty(s)) this.ents.add(makeItemDrop(x + 0.5, y + 0.5, z + 0.5, s));
+    if (xp >= 1) this.ents.add(makeXpOrb(x + 0.5, y + 0.5, z + 0.5, Math.floor(xp)));
+  }
+
+  /** Aplica um gesto do jogador à janela aberta e produz os efeitos dele no Mundo. */
+  private applyWindow(p: ServerPlayer, action: WindowAction): WindowOutcome {
+    const { container } = p;
+    const shared = container && container.kind !== 'workbench' ? container.parts : [];
+    const before: WindowState = {
+      kind: container?.kind ?? 'inventory', inventory: p.inventory, armor: p.armor, offhand: p.offhand,
+      grid: p.craftGrid, storage: shared.flat(), cursor: p.cursorItem,
+    };
+    if (p.dead || p.gamemode === GM.ESPECTADOR) return { state: before, dropped: [], smelted: 0 };
+    const outcome = applyWindowAction(before, action, p.gamemode === GM.CRIATIVO);
+    for (const s of outcome.dropped) this.throwItem(p, s);
+    const { state } = outcome;
+    if (state === before) return outcome;
+    // As listas são alteradas no lugar: a mesa e os Recipientes abertos apontam para elas.
+    const store = (list: Stack[], next: Stack[]) => { list.splice(0, list.length, ...next); };
+    store(p.inventory, state.inventory);
+    store(p.armor, state.armor);
+    store(p.craftGrid, state.grid);
+    let from = 0;
+    for (const part of shared) store(part, state.storage.slice(from, from += part.length));
+    p.offhand = state.offhand;
+    p.cursorItem = state.cursor;
     updateCraftResult(p);
+    if (outcome.smelted > 0 && container?.furnace) this.giveSmeltXp(p, container.furnace, outcome.smelted);
     this.sendInventory(p);
     this.sendContainerUpdate(p);
+    return outcome;
+  }
+
+  /**
+   * Entrega o XP das `taken` unidades já retiradas; o das que ficaram continua na fornalha.
+   * A parte fracionária vira chance de um ponto a mais (minecraft.wiki/w/Smelting#Recipes).
+   */
+  private giveSmeltXp(p: ServerPlayer, furnace: Furnace, taken: number): void {
+    const stored = furnace.xp ?? 0;
+    const xp = stored * taken / (taken + furnace.slots[2].count), whole = Math.floor(xp);
+    furnace.xp = stored - xp;
+    const points = whole + (this.rng() < xp - whole ? 1 : 0);
+    if (points > 0) this.addXp(p.id, points);
+  }
+
+  /** Clique do cliente anterior a WINDOW_ACTION: 0 esquerdo, 1 direito, 2 Shift. */
+  private onInvClick(p: ServerPlayer, r: Reader): void {
+    const region = r.u8(), index = r.u8(), button = r.u8();
+    if (button > 2) return;
+    const result = region === REGION.RESULT || (p.container?.kind === 'workbench' && region === REGION.STORAGE && index === 9);
+    const wasHolding = !isEmpty(p.cursorItem);
+    const before = p.cursorItem;
+    this.applyWindow(p, { mode: button === 2 ? 'quickMove' : 'pickup', region, index, button: button & 1 });
+    if (result && !wasHolding && !isEmpty(p.cursorItem)) {
+      // Esse cliente espera o resultado direto no inventário.
+      const made = p.cursorItem;
+      p.cursorItem = emptyStack();
+      this.returnItems(p, [made]);
+      this.sendInventory(p);
+    } else if (region === REGION.HOTBAR && button === 0 && wasHolding && p.cursorItem !== before) {
+      p.hotbarSlot = index;
+      this.sendInventory(p);
+    }
   }
 
   sendInventory(p: ServerPlayer): void {
@@ -1701,88 +1644,48 @@ export class GameServer {
     });
   }
 
+  private containerSlots(p: ServerPlayer, container: OpenContainer): Stack[] {
+    const slots = container.parts.flat();
+    return container.kind === 'workbench' ? [...slots, p.craftResult] : slots;
+  }
+
+  /** Atualiza quem fez a mudança e todos que veem alguma parte do mesmo Recipiente. */
   sendContainerUpdate(p: ServerPlayer): void {
-    const container = p.container;
-    if (!container) return;
-    const workbench = container.kind === 'workbench';
-    const slots = workbench ? [...container.slots, p.craftResult] : container.slots;
-    const encode = (w: Writer) => {
-      w.u8(slots.length);
-      for (const s of slots) w.stack(s);
-    };
-    this.send(p, S2C.CONTAINER_UPDATE, encode);
-    if (workbench) return;
-    // Baús e fornalhas têm conteúdo compartilhado.
+    const changed = p.container?.parts;
+    if (!changed) return;
     for (const q of this.playerMap.values()) {
-      if (q !== p && q.container && q.container.x === container.x && q.container.y === container.y && q.container.z === container.z && q.container.kind === container.kind) {
-        this.send(q, S2C.CONTAINER_UPDATE, encode);
-      }
+      const container = q.container;
+      if (!container?.parts.some(part => changed.includes(part))) continue;
+      const slots = this.containerSlots(q, container);
+      this.send(q, S2C.CONTAINER_UPDATE, (w) => {
+        w.u8(slots.length);
+        for (const s of slots) w.stack(s);
+      });
     }
   }
 
   // ---- fornalha ---------------------------------------------------------------
 
   private tickFurnaces(): void {
-    if (this.tick % 4 !== 0) return;
-    for (const [key, f] of this.furnaces) {
-      const [input, fuel, output] = f.slots;
-      const smelt = !isEmpty(input) ? smeltResult(input.id) : null;
-      let progress = false;
-      if (f.burnTicks > 0) f.burnTicks -= 4;
-      if (smelt) {
-        const canOutput = isEmpty(output) || (output.id === smelt.out && output.count + 1 <= (itemDef(smelt.out)?.stack ?? 64));
-        if (canOutput) {
-          if (f.burnTicks <= 0 && !isEmpty(fuel)) {
-            const burn = FUEL_BURN_TICKS[fuel.id] ?? 0;
-            if (burn > 0) {
-              f.burnTicks = burn; f.burnTotal = burn;
-              fuel.count -= 1;
-              if (fuel.count <= 0) f.slots[1] = emptyStack();
-            }
-          }
-          if (f.burnTicks > 0) {
-            f.cookTicks += 4;
-            progress = true;
-            if (f.cookTicks >= smelt.time) {
-              f.cookTicks = 0;
-              input.count -= 1;
-              if (input.count <= 0) f.slots[0] = emptyStack();
-              if (isEmpty(output)) f.slots[2] = mkStack(smelt.out, 1);
-              else output.count += 1;
-              // xp fica no output — simplificação: dropar orb ao coletar? pular
-            }
-          }
-        }
-      } else f.cookTicks = 0;
-
-      // atualizar bloco aceso/apagado
-      const [x, y, z] = this.keyPos(key);
+    this.containers.tick((furnace, slotsChanged) => {
+      if (!slotsChanged && this.tick % 4 !== 0) return;
+      const { x, y, z } = furnace;
       const cur = this.world.getBlock(x, y, z);
-      const want = f.burnTicks > 0 ? B.FURNACE_LIT : B.FURNACE;
+      const want = furnace.burnTicks > 0 ? B.FURNACE_LIT : B.FURNACE;
       if ((cur === B.FURNACE || cur === B.FURNACE_LIT) && cur !== want) {
         this.world.setBlock(x, y, z, want);
         this.broadcastBlock(x, y, z, want);
       }
-      // enviar estado aos jogadores com fornalha aberta
+      let sent = false;
       for (const p of this.playerMap.values()) {
-        if (p.container?.kind === 'furnace' && p.container.x === x && p.container.y === y && p.container.z === z) {
-          p.container.burnTicks = f.burnTicks; p.container.cookTicks = f.cookTicks; p.container.burnTotal = f.burnTotal;
-          this.sendFurnaceState(p, f);
-          if (progress) this.sendContainerUpdate(p);
-        }
+        if (p.container?.furnace !== furnace) continue;
+        this.sendFurnaceState(p, furnace);
+        if (slotsChanged && !sent) { this.sendContainerUpdate(p); sent = true; }
       }
-    }
+    });
   }
 
-  private keyPos(k: number): [number, number, number] {
-    const y = k % 512;
-    const rest = Math.floor(k / 512);
-    const z = (rest % 60000) - 30000;
-    const x = Math.floor(rest / 60000) - 30000;
-    return [x, y, z];
-  }
-
-  private sendFurnaceState(p: ServerPlayer, f: FurnaceData): void {
+  private sendFurnaceState(p: ServerPlayer, f: Furnace): void {
     this.send(p, S2C.EFFECT, (w) => { w.u8(10).f32(f.burnTicks).f32(f.cookTicks).f32(f.burnTotal); });
   }
 
@@ -1820,6 +1723,7 @@ export class GameServer {
           const b = this.world.getBlock(bx, by, bz);
           if (b === B.BEDROCK || b === B.AIR) continue;
           if (Math.random() > 0.15 + d2 / r2) continue;
+          this.emptyBlock(bx, by, bz, b);
           this.world.setBlock(bx, by, bz, B.AIR);
           this.broadcastBlock(bx, by, bz, B.AIR);
         }

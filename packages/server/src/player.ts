@@ -1,24 +1,24 @@
 // Estado do jogador no servidor: física, inventário, crafting, containers.
 
 import {
-  Stack, mkStack, emptyStack, isEmpty, INV_SIZE, HOTBAR_SIZE, ARMOR_SLOTS,
+  Stack, emptyStack, isEmpty, INV_SIZE, HOTBAR_SIZE, ARMOR_SLOTS,
   MAX_HEALTH, MAX_HUNGER, OXYGEN_MAX, PhysicsBody,
-  PLAYER_HEIGHT, PLAYER_WIDTH, addToSlots, craft,
-  itemDef, findRecipe, CRAFT2_SIZE,
+  PLAYER_HEIGHT, PLAYER_WIDTH, addToSlots, craftResult,
+  itemDef, CRAFT2_SIZE,
 } from '@blocaria/shared';
 import type { WebSocket } from 'ws';
+import type { Furnace } from './containers.js';
 
 export type GameMode = 0 | 1 | 2; // sobrevivencia, criativo, espectador
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
 
+/** Janela de um bloco. O inventário pessoal não conta: sem bloco aberto, `container` fica indefinido. */
 export interface OpenContainer {
-  kind: 'chest' | 'furnace' | 'workbench' | 'inventory';
+  kind: 'chest' | 'furnace' | 'workbench';
   x: number; y: number; z: number;
-  slots: Stack[];              // slots do container (exclui inventário)
-  // fornalha
-  burnTicks?: number;
-  cookTicks?: number;
-  burnTotal?: number;
+  /** Listas vivas de slots, na ordem da Janela. Altere-as no lugar: outros jogadores podem vê-las. */
+  parts: Stack[][];
+  furnace?: Furnace;
 }
 
 export interface ServerPlayer {
@@ -103,27 +103,9 @@ export function heldItem(p: ServerPlayer): Stack {
   return p.inventory[INV_SIZE - HOTBAR_SIZE + p.hotbarSlot] ?? emptyStack();
 }
 
-/** Recalcula resultado da grade de craft (2x2 ou 3x3 conforme container). */
+/** Recalcula o resultado da grade de fabricação. */
 export function updateCraftResult(p: ServerPlayer): void {
-  const size = p.container?.kind === 'workbench' ? 3 : 2;
-  const grid = p.craftGrid.slice(0, size * size);
-  const ids = grid.map(s => isEmpty(s) ? 0 : s.id);
-  const r = findRecipe(ids, size, size);
-  p.craftResult = r ? mkStack(r.result, r.resultCount) : emptyStack();
-}
-
-export function takeCraftResult(p: ServerPlayer): Stack | null {
-  if (isEmpty(p.craftResult)) return null;
-  const size = p.container?.kind === 'workbench' ? 3 : 2;
-  const r = craft(p.craftGrid.slice(0, size * size), size, size);
-  if (!r) return null;
-  for (let i = 0; i < size * size; i++) {
-    const s = p.craftGrid[i];
-    if (!isEmpty(s)) { s.count -= 1; if (s.count <= 0) p.craftGrid[i] = emptyStack(); }
-  }
-  const out = p.craftResult;
-  updateCraftResult(p);
-  return out;
+  p.craftResult = craftResult(p.craftGrid);
 }
 
 export function giveItem(p: ServerPlayer, s: Stack): Stack {

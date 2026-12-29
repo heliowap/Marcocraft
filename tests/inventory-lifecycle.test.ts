@@ -56,7 +56,7 @@ it('devolve materiais ao abrir bancada e ao fechar bancada ou grade pessoal', ()
   server.useBlock(p, x, y, z);
   expect(countItem(p.inventory, B.DIRT)).toBe(2);
   expect(countItem(p.inventory, B.STONE)).toBe(3);
-  expect(p.container?.slots).toBe(p.craftGrid);
+  expect(p.container?.parts[0]).toBe(p.craftGrid);
   p.craftGrid[8] = mkStack(B.DIRT, 5);
   p.cursorItem = mkStack(B.STONE, 7);
   receive(p, C2S.INV_CLOSE);
@@ -84,7 +84,7 @@ it('envia resultado pela bancada e mantém privadas as grades de dois jogadores'
   b.packets.length = 0;
   const recipe = RECIPES.find(r => r.result === ITEM.PIC_PED)!;
   receive(a.p, C2S.CRAFT_RECIPE, new Writer().u16(recipe.id));
-  expect(a.p.container?.slots).toBe(a.p.craftGrid);
+  expect(a.p.container?.parts[0]).toBe(a.p.craftGrid);
   expect(b.p.craftGrid.every(isEmpty)).toBe(true);
   expect(b.packets).toHaveLength(0);
 
