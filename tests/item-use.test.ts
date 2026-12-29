@@ -13,7 +13,7 @@ function fixture() {
     edited.set(`${x},${y},${z}`, id);
     return true;
   };
-  server.world = { get: () => ({}), getBlock: get, setBlock: set, breakAttached: () => [] } as unknown as typeof server.world;
+  server.world = { get: () => ({}), has: () => true, getBlock: get, setBlock: set, breakAttached: () => [] } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   const p = newPlayer(1, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Jogador');
   p.y = p.body.y = 64;

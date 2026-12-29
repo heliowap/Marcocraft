@@ -125,7 +125,10 @@ export class ChunkManager {
     if (callbacks) for (const callback of callbacks) callback(chunk);
   }
 
-  /** Retorna chunk carregado ou null. */
+  /** Está carregado? Só consulta: ao contrário de `get`, não adia o descarte. */
+  has(cx: number, cz: number): boolean { return this.map.has(this.key(cx, cz)); }
+
+  /** Retorna chunk carregado ou null. Conta como uso e adia o descarte. */
   get(cx: number, cz: number): Chunk | null {
     const c = this.map.get(this.key(cx, cz));
     if (c) c.lastUsed = this.now;

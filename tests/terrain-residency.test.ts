@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import { B, blockIndex, CHUNK_VOLUME, MAX_HEALTH } from '@blocaria/shared';
+import { B, blockIndex, CHUNK_VOLUME, MAX_HEALTH, MOB, mkStack } from '@blocaria/shared';
 import { GameServer } from '../packages/server/src/server';
 import { ChunkManager } from '../packages/server/src/chunks';
-import { EntityManager } from '../packages/server/src/entities';
+import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';
 import { newPlayer, KEY, type ServerPlayer } from '../packages/server/src/player';
 
 it.each([0, 1, 2])('atravessa terreno visível após expiração com desnível de %i bloco(s)', drop => {
@@ -70,4 +70,34 @@ it('não prevê queda nem perde a mira quando o terreno do cliente ainda está e
   expect(player.yaw).toBe(.25);
   expect(player.body.x).toBeGreaterThan(16.5);
   expect(player.body.y).toBe(80);
+});
+
+it('item solto e criatura domesticada longe de todos não mantêm o terreno; perto de alguém, ele volta antes deles', () => {
+  const server = new GameServer();
+  server.db.loadChunk = () => null;
+  const world = server.world = new ChunkManager(1337, server.db, null);
+  const ents = server.ents = new EntityManager(world, server);
+  const p = newPlayer(1, { readyState: 1, OPEN: 1, send() {} } as unknown as ServerPlayer['ws'], 'Dona');
+  server.playerMap.set(p.id, p);
+  p.x = p.body.x = 1000;
+  const top = world.getSync(0, 0).heights[8 * 16 + 8] + 1;
+  const item = makeItemDrop(8.5, top, 8.5, mkStack(B.DIRT)), pet = makeEntity(MOB.LUVAR, 8.5, top, 8.5);
+  pet.tameOwner = 'Dona';
+  ents.add(item); ents.add(pet);
+  const left = item.removeAt! - server.tick;
+  const tick = (n: number) => { for (let i = 0; i < n; i++) { world.tick(++server.tick); ents.tick(server.tick); } };
+  try {
+    tick(500);
+    expect(world.has(0, 0)).toBe(false);
+    expect([item.x, item.y, pet.x, pet.y, item.removeAt! - server.tick]).toEqual([8.5, top, 8.5, top, left]);
+    p.x = p.body.x = 60;
+    tick(500);
+    expect(world.has(0, 0)).toBe(true);
+    expect(item.y).toBeGreaterThan(top - 4);
+    expect(pet.y).toBeGreaterThan(top - 20);
+    expect(item.removeAt! - server.tick).toBe(left - 500);
+    p.x = p.body.x = 1000;
+    tick(500);
+    expect(world.loadedCount()).toBe(0);
+  } finally { world.dispose(); }
 });
