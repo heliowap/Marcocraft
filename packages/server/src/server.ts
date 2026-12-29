@@ -649,7 +649,9 @@ export class GameServer {
     }
     const real = cause === 'queda' || cause === 'fome' || cause === 'afogamento' ? dmg : applyArmor(p, dmg);
     p.health -= real;
-    this.send(p, S2C.DAMAGE, (w) => w.f32(real).str(cause));
+    const source = fromId >= 0 ? this.playerMap.get(fromId) ?? this.ents.byId(fromId) : undefined;
+    this.send(p, S2C.DAMAGE, (w) => w.f32(real).str(cause).f32(source ? Math.atan2(p.x - source.x, p.z - source.z) : NaN));
+    this.sendEffect(p.id, 1); // vermelho
     this.sendSoundAt(p.x, p.y, p.z, 'hurt', 0.7);
     if (p.health <= 0) {
       p.health = 0;
@@ -816,6 +818,9 @@ export class GameServer {
       }
       case C2S.USE_STOP:
         p.eating = undefined;
+        break;
+      case C2S.SWING:
+        if (!p.dead && p.gamemode !== GM.ESPECTADOR) p.swings = (p.swings + 1) & 255;
         break;
       case C2S.USE_ITEM: {
         this.useItem(p, r.i32(), r.i16(), r.i32(), r.u8());
@@ -1958,6 +1963,7 @@ export class GameServer {
           p.knownEntities.add(q.id);
           this.send(p, S2C.ENTITY_SPAWN, (w) => msgEntitySpawn(w, {
             id: q.id, kind: MOB.PLAYER, x: q.x, y: q.y, z: q.z, yaw: q.yaw, pitch: q.pitch, name: q.name,
+            itemId: heldItem(q).id,
           }));
         } else if (known && d > VIEW_E + 16) {
           p.knownEntities.delete(q.id);
@@ -1977,7 +1983,12 @@ export class GameServer {
     }
     // players também são entidades para os outros
     for (const p of this.playerMap.values()) {
-      deltaList.push({ id: p.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, flags: (p.sneaking ? 2 : 0) | (p.sprinting ? 1 : 0), anim: 0, headYaw: p.yaw });
+      const held = heldItem(p).id;
+      if (held !== p.heldShown) {
+        p.heldShown = held;
+        this.broadcast(S2C.HELD_ITEM, (w) => w.u32(p.id).u16(held));
+      }
+      deltaList.push({ id: p.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, flags: (p.sneaking ? 2 : 0) | (p.sprinting ? 1 : 0) | (p.eating ? 8 : 0), anim: p.swings, headYaw: p.yaw });
     }
     if (deltaList.length > 0) this.broadcast(S2C.ENTITY_DELTA, (w) => msgEntityDelta(w, deltaList));
 

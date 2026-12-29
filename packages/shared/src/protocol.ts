@@ -29,6 +29,7 @@ export const C2S = {
   WINDOW_ACTION: 0x14,    // qualquer gesto numa janela (msgWindowAction)
   SWAP_HANDS: 0x15,       // F no jogo: mão principal ↔ secundária
   USE_STOP: 0x16,         // sem carga: cancela o uso contínuo iniciado por USE_ITEM
+  SWING: 0x17,            // sem carga: o braço golpeou; os outros veem pelo contador `anim`
 } as const;
 
 export const S2C = {
@@ -49,7 +50,7 @@ export const S2C = {
   SOUND: 0x0f,
   PARTICLES: 0x10,
   DIG_PROGRESS: 0x11,
-  DAMAGE: 0x12,           // dano sofrido (tela pisca)
+  DAMAGE: 0x12,           // f32 dano, str causa, f32 ângulo até o agressor (NaN sem agressor)
   DEATH: 0x13,
   RESPAWN_OK: 0x14,
   PLAYER_LIST: 0x15,
@@ -61,6 +62,7 @@ export const S2C = {
   SET_GAMEMODE: 0x1b,
   HELD_SLOT: 0x1c,
   WINDOW_ACK: 0x1d,       // u16 com o seq da última WINDOW_ACTION processada
+  HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal; só quando muda
 } as const;
 
 // ---- Writer/Reader -------------------------------------------------------
