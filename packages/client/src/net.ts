@@ -45,12 +45,15 @@ export interface NetEvents {
   onSound(name: string, x: number, y: number, z: number, vol: number): void;
   onParticles(kind: string, x: number, y: number, z: number, count: number, arg: number): void;
   onDigProgress(x: number, y: number, z: number, stage: number): void;
-  onDamage(amt: number, cause: string): void;
+  /** `direction`: ângulo do mundo até o agressor, em radianos (0 = -Z), ou null sem agressor. */
+  onDamage(amt: number, cause: string, direction: number | null): void;
   onDeath(cause: string): void;
   onRespawn(x: number, y: number, z: number): void;
   onPlayerList(players: { id: number; name: string; gamemode: number; ping: number; op: boolean }[]): void;
   onKick(reason: string): void;
   onEffect(effect: number, entityId: number): void;
+  /** Outro jogador trocou o item da mão; 0 = vazia. */
+  onHeldItem(entityId: number, itemId: number): void;
   onFurnace(burnTicks: number, cookTicks: number, burnTotal: number): void;
   onXp(xp: number, level: number): void;
   onConnectFail(msg: string): void;
@@ -158,6 +161,9 @@ export class NetClient {
   invClick(region: number, slot: number, button: number): void { const w = new Writer(); w.u8(C2S.INV_CLICK).u8(region).u8(slot).u8(button); this.send(w.out()); }
   invClose(): void { const w = new Writer(); w.u8(C2S.INV_CLOSE); this.send(w.out()); }
   dropItem(count: number): void { const w = new Writer(); w.u8(C2S.DROP_ITEM).u8(count); this.send(w.out()); }
+  /** Avisa que o braço golpeou, para os outros verem. */
+  swing(): void { const w = new Writer(); w.u8(C2S.SWING); this.send(w.out()); }
+  useStop(): void { const w = new Writer(); w.u8(C2S.USE_STOP); this.send(w.out()); }
   attack(id: number): void { const w = new Writer(); w.u8(C2S.ATTACK).u32(id); this.send(w.out()); }
   interactEntity(id: number): void { const w = new Writer(); w.u8(C2S.INTERACT_ENTITY).u32(id); this.send(w.out()); }
   respawn(): void { const w = new Writer(); w.u8(C2S.RESPAWN); this.send(w.out()); }
@@ -264,7 +270,12 @@ export class NetClient {
       case S2C.SOUND: this.ev.onSound(r.str(), r.f32(), r.f32(), r.f32(), r.f32()); break;
       case S2C.PARTICLES: this.ev.onParticles(r.str(), r.f32(), r.f32(), r.f32(), r.u8(), r.u16()); break;
       case S2C.DIG_PROGRESS: this.ev.onDigProgress(r.i32(), r.i16(), r.i32(), r.u8()); break;
-      case S2C.DAMAGE: { const amt = r.f32(); this.ev.onDamage(amt, r.str()); break; }
+      case S2C.DAMAGE: {
+        const amt = r.f32(), cause = r.str(), direction = r.remaining >= 4 ? r.f32() : NaN;
+        this.ev.onDamage(amt, cause, Number.isNaN(direction) ? null : direction);
+        break;
+      }
+      case S2C.HELD_ITEM: this.ev.onHeldItem(r.u32(), r.u16()); break;
       case S2C.DEATH: this.ev.onDeath(r.str()); break;
       case S2C.RESPAWN_OK: this.ev.onRespawn(r.f32(), r.f32(), r.f32()); break;
       case S2C.PLAYER_LIST: {
