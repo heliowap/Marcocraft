@@ -79,7 +79,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
     const { world, player, renderer } = (window as any).__blocaria;
     const V = renderer.camera.position.constructor;
     for (let y = 72; y >= 68; y--) for (const z of [-52, -54, -51, -55]) for (const x of [12, 13]) {
-      if (!world.getBlock(x, y, z) || world.getBlock(x, y + 1, z)) continue;
+      if (!player.solid(x, y, z) || world.getBlock(x, y + 1, z)) continue;
       const v = new V(x + .5, y + 1, z + .5).project(renderer.camera);
       const at = { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
       if (Math.abs(at.x - innerWidth / 2) < 60 || Math.abs(at.x - innerWidth / 2) > 220 || Math.abs(at.y - 190) > 120) continue;
