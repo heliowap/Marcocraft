@@ -72,27 +72,24 @@ function faceVerts(axis: number, d: number, x: number, y: number, z: number, w: 
   }
 }
 
-// ordem dos cantos no plano (u,v) para indexar AO bits: (u-1,v-1),(u+1,v-1),(u+1,v+1),(u-1,v+1)
-// mapear (uAxis,vAxis) para cada face
-function aoFor(axis: number, d: number, getB: (x: number, y: number, z: number) => number, nx: number, ny: number, nz: number): number[] {
-  // nx,ny,nz = bloco na frente da face
-  const out: number[] = [];
-  const occ = (x: number, y: number, z: number) => isOpaque(getB(x, y, z)) ? 1 : 0;
-  // dois eixos do plano
-  const a1 = axis === 0 ? 1 : 0; // u
-  const a2 = axis === 0 ? 2 : (axis === 1 ? 2 : 1); // v
-  const base = [nx, ny, nz];
-  for (let i = 0; i < 4; i++) {
-    const su = i === 0 || i === 3 ? -1 : 1;
-    const sv = i < 2 ? -1 : 1;
-    const s1 = base.slice(), s2 = base.slice(), c = base.slice();
-    s1[a1] += su; s2[a2] += sv; c[a1] += su; c[a2] += sv;
-    const o1 = occ(s1[0], s1[1], s1[2]);
-    const o2 = occ(s2[0], s2[1], s2[2]);
-    const oc = occ(c[0], c[1], c[2]);
-    out.push(o1 && o2 ? 0 : 3 - (o1 + o2 + oc));
-  }
-  return out;
+function cornerAO(sideU: boolean, sideV: boolean, diagonal: boolean): number {
+  return sideU && sideV ? 0 : 3 - Number(sideU) - Number(sideV) - Number(diagonal);
+}
+
+/** Empacota AO na ordem (-u,-v), (+u,-v), (+u,+v), (-u,+v). */
+function packedFaceAO(axis: number, getB: (x: number, y: number, z: number) => number, x: number, y: number, z: number): number {
+  // O plano usa u=Y/v=Z na face X, u=X/v=Z na face Y e u=X/v=Y na face Z.
+  const ux = axis === 0 ? 0 : 1, uy = axis === 0 ? 1 : 0;
+  const vy = axis === 2 ? 1 : 0, vz = axis === 2 ? 0 : 1;
+  const uLow = isOpaque(getB(x - ux, y - uy, z));
+  const uHigh = isOpaque(getB(x + ux, y + uy, z));
+  const vLow = isOpaque(getB(x, y - vy, z - vz));
+  const vHigh = isOpaque(getB(x, y + vy, z + vz));
+  const a = cornerAO(uLow, vLow, isOpaque(getB(x - ux, y - uy - vy, z - vz)));
+  const b = cornerAO(uHigh, vLow, isOpaque(getB(x + ux, y + uy - vy, z - vz)));
+  const c = cornerAO(uHigh, vHigh, isOpaque(getB(x + ux, y + uy + vy, z + vz)));
+  const d = cornerAO(uLow, vHigh, isOpaque(getB(x - ux, y - uy + vy, z + vz)));
+  return a | (b << 2) | (c << 4) | (d << 6);
 }
 
 const FACES = [
@@ -191,8 +188,7 @@ export function runMesh(j: Job): {
           if (ndef.render === 'translucent' && nid === id) continue;
           if (ndef.render === 'cutout' && def.render === 'cutout' && nid === id) continue;
           const lS = getSky(nx, ny, nz), lB = getBlk(nx, ny, nz);
-          const ao = aoFor(axis, d, getB, nx, ny, nz);
-          const aoPack = ao[0] | (ao[1] << 2) | (ao[2] << 4) | (ao[3] << 6);
+          const aoPack = packedFaceAO(axis, getB, nx, ny, nz);
           const tc = tintClass(id);
           mask[mi] = (id << 18) | (lS << 14) | (lB << 10) | (aoPack << 2) | tc;
           aux[mi] = (biomes[bidx(bx, bz)] << 2) | tc;
@@ -242,6 +238,15 @@ export function runMesh(j: Job): {
         const id = blocks[idx(px, y, pz)];
         if (id === B.AIR) continue;
         const def = blockDef(id);
+        if (def.render !== 'cross' && def.render !== 'crop' && def.render !== 'door') {
+          if (def.fluid) {
+            const col = def.fluid === 'water' ? (bioCols[bioAt(px, pz)]?.w ?? [0.3, 0.5, 0.8]) : [1, 1, 1];
+            drawFluid(trans, getB, getSky, getBlk, x, y, z, id, col);
+          } else if (def.render === 'translucent') {
+            drawCube(trans, getB, getSky, getBlk, x, y, z, px, pz, id, tintFor(id, px, pz), tileOf);
+          }
+          continue;
+        }
         const lS = getSky(px, y, pz), lB = getBlk(px, y, pz);
         const lt: [number, number][] = [[lS, lB], [lS, lB], [lS, lB], [lS, lB]];
         const col = tintFor(id, px, pz);
@@ -259,7 +264,7 @@ export function runMesh(j: Job): {
             quad(crossG, [[bx, y, bz], [ax, y, az], [ax, y + h, az], [bx, y + h, bz]],
               [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
           }
-        } else if (def.render === 'door') {
+        } else {
           const th = 0.1875;
           const open = def.doorOpen;
           const v = open
@@ -267,11 +272,6 @@ export function runMesh(j: Job): {
             : [[x, y, z], [x + th, y, z], [x + th, y + 1, z], [x, y + 1, z]];
           quad(cutout, v, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
           quad(cutout, [v[3], v[2], v[1], v[0]], [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], col, lt, [3, 3, 3, 3]);
-        } else if (def.fluid) {
-          const wcol = def.fluid === 'water' ? (bioCols[bioAt(px, pz)]?.w ?? [0.3, 0.5, 0.8]) : [1, 1, 1];
-          drawFluid(trans, getB, getSky, getBlk, x, y, z, id, wcol);
-        } else if (def.render === 'translucent' && !def.fluid) {
-          drawCube(trans, getB, getSky, getBlk, x, y, z, px, pz, id, col, tileOf);
         }
       }
     }

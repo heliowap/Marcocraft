@@ -62,7 +62,7 @@ mat(1109, 'pluma', 139, 'Pluma');
 mat(1110, 'sementes', 140, 'Sementes');
 mat(1111, 'cana_item', 141, 'Cana-doce');
 mat(1112, 'trigo_item', 142, 'Trigo');
-mat(1113, 'porta_item', 143, 'Porta', 1);
+it({ id: 1113, name: 'porta_item', kind: 'block', blockId: B.DOOR_C_B, stack: 1, tile: 143, desc: 'Porta' });
 mat(1114, 'fibra', 144, 'Fibra de Vuvu');
 mat(1115, 'couro', 145, 'Couro');
 mat(1116, 'fio', 146, 'Fio de Tecenho');

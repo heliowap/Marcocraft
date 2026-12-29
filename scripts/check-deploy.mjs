@@ -14,8 +14,15 @@ async function verify(site) {
     const res = await fetch(new URL(path, origin), {
       redirect: 'manual', signal: AbortSignal.timeout(10000),
     });
-    const ray = res.headers.get('cf-ray');
-    if (res.status !== 200) throw new Error(`${path} HTTP ${res.status}${ray ? ' · CF-Ray ' + ray : ''}`);
+    if (res.status !== 200) {
+      const ray = res.headers.get('cf-ray');
+      const time = res.headers.get('date') ?? new Date().toISOString();
+      const stage = path === '/' ? 'Página inicial' : 'Arquivo do cliente';
+      const hint = res.status === 403
+        ? ' Acesso HTTP negado antes do teste WebSocket. Confira os registros de acesso do proxy e da origem.'
+        : '';
+      throw new Error(`${stage} · GET ${path} · HTTP ${res.status} · ${time}${ray ? ' · CF-Ray ' + ray : ''}.${hint}`);
+    }
     return Buffer.from(await res.arrayBuffer());
   };
 

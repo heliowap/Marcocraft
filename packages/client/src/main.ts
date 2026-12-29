@@ -3,7 +3,7 @@
 import { aurora, guide, displayItem } from './aurora.js';
 import * as THREE from 'three';
 import {
-  B, blockDef, itemDef, isEmpty, Stack, REACH_DISTANCE,
+  B, ITEM, blockDef, itemDef, isEmpty, Stack, REACH_DISTANCE,
   MOB, BIOME, capturedKind,
 } from '@blocaria/shared';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
@@ -135,6 +135,7 @@ function makeHandlers() {
       myId = init.playerId;
       serverAllowsSwitch = init.allowSelfModeChange;
       player.body.x = init.x; player.body.y = init.y; player.body.z = init.z;
+      player.resetCameraSmoothing();
       player.yaw = init.yaw; player.pitch = init.pitch;
       player.gamemode = init.gamemode;
       player.body.flying = init.gamemode === GM.CRIATIVO;
@@ -285,6 +286,7 @@ function makeHandlers() {
       player.pending.length = 0;
       player.body.onGround = player.body.inWater = player.body.onLadder = false;
       player.body.x = x; player.body.y = y; player.body.z = z;
+      player.resetCameraSmoothing();
       player.body.vx = player.body.vy = player.body.vz = 0;
       if (player.dead) {
         player.dead = false;
@@ -376,6 +378,7 @@ function bindUI(): void {
 
 function applyMount(id: number): void {
   if (id === mountId) return;
+  player.resetCameraSmoothing();
   if (!mountId && id) {
     previousMountCamera = player.camMode;
     player.camMode = 1;
@@ -495,26 +498,29 @@ function handleInteraction(dt: number): void {
 
   // botão direito: usar/colocar
   if (input.enabled && input.rightClicked && !player.dead) {
-    const e = raycastEntity(hit?.dist ?? REACH_DISTANCE + 1);
     const held = ui.inv[27 + player.hotbarSlot];
+    // O balde vazio mira a fonte, mesmo quando o fundo está fora de alcance.
+    const targetHit = held?.id === ITEM.BALDE ? player.rayHit(REACH_DISTANCE, true) : hit;
+    const e = raycastEntity(targetHit?.dist ?? REACH_DISTANCE + 1);
     if (e && !input.down('sneak')) {
       net.interactEntity(e);
-    } else if (hit) {
-      const target = world.getBlock(hit.x, hit.y, hit.z);
+    } else if (targetHit) {
+      const target = world.getBlock(targetHit.x, targetHit.y, targetHit.z);
       const def = blockDef(target);
       if (def.interact && !input.down('sneak')) {
-        net.useBlock(hit.x, hit.y, hit.z);
+        net.useBlock(targetHit.x, targetHit.y, targetHit.z);
       } else if (held && !isEmpty(held)) {
         const idef = itemDef(held.id);
         if (idef?.blockId !== undefined) {
-          net.placeBlock(hit.x, hit.y, hit.z, faceOf(hit));
-        } else if (idef?.food || idef?.kind === 'bucket' || idef?.kind === 'special') {
-          net.useItem(hit.x, hit.y, hit.z, faceOf(hit));
+          net.placeBlock(targetHit.x, targetHit.y, targetHit.z, faceOf(targetHit));
+        } else if (idef?.food || idef?.kind === 'bucket' || idef?.kind === 'special' ||
+                   idef?.tool === 'hoe' || held.id === ITEM.ISQUEIRO || held.id === ITEM.SEMENTES) {
+          net.useItem(targetHit.x, targetHit.y, targetHit.z, faceOf(targetHit));
         }
       }
     } else if (held && !isEmpty(held)) {
       const idef = itemDef(held.id);
-      if (idef?.food || idef?.kind === 'bucket') {
+      if (idef?.food) {
         net.useItem(Math.floor(player.body.x), Math.floor(player.body.y), Math.floor(player.body.z), 255);
       }
     }
@@ -548,7 +554,7 @@ function faceOf(hit: { nx: number; ny: number; nz: number }): number {
 
 function raycastEntity(limit = REACH_DISTANCE + 1): number | null {
   const [dx, dy, dz] = player.lookDir();
-  const ex = player.body.x, ey = player.eyeY, ez = player.body.z;
+  const ex = player.body.x, ey = player.visualEyeY, ez = player.body.z;
   let best: number | null = null;
   let bestD = limit;
   for (const v of entities.values()) {
@@ -771,14 +777,14 @@ function frame(t: number): void {
     net.sendInput(++player.seq, player.keysDown(), player.yaw, player.pitch, player.hotbarSlot);
   } else {
     player.tick(dt);
+    player.advanceCamera(elapsed / 1000);
   }
   handleInteraction(dt);
 
   // relight + remesh
   world.processRelight(2);
 
-  const remesh = world.remeshQueue.splice(0, 3);
-  for (const k of remesh) {
+  if (world.remeshQueue.length) for (const k of world.remeshQueue.splice(0, 3)) {
     const cx = Math.floor(k / 65536) - 32768, cz = (k % 65536) - 32768;
     scheduleMesh(cx, cz);
   }
@@ -815,8 +821,11 @@ function frame(t: number): void {
   }
   renderer.camera.rotation.y = cyaw;
   renderer.camera.rotation.x = cpitch;
-  renderer.camera.fov = settings.fov + player.fovKick;
-  renderer.camera.updateProjectionMatrix();
+  const fov = settings.fov + player.fovKick;
+  if (renderer.camera.fov !== fov) {
+    renderer.camera.fov = fov;
+    renderer.camera.updateProjectionMatrix();
+  }
   if (player.camMode === 2) renderer.camera.rotation.y += Math.PI;
 
   // HUD

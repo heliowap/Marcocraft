@@ -49,6 +49,7 @@ export interface Entity {
   // item drop
   itemId?: number;
   itemCount?: number;
+  itemDurability?: number;
   pickupDelay?: number;
   // orb
   xpValue?: number;
@@ -80,6 +81,7 @@ export function makeEntity(kind: number, x: number, y: number, z: number): Entit
 export function makeItemDrop(x: number, y: number, z: number, s: Stack): Entity {
   const e = makeEntity(MOB.ITEM_DROP, x, y, z);
   e.itemId = s.id; e.itemCount = s.count;
+  e.itemDurability = s.durability;
   e.width = 0.3; e.height = 0.3;
   e.body.width = 0.3; e.body.height = 0.3;
   e.pickupDelay = 20;
@@ -180,7 +182,7 @@ export class EntityManager {
         const dx = p.x - e.x, dy = p.y + 0.5 - e.y, dz = p.z - e.z;
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (d < 0.7) {
-          const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount! });
+          const rest = this.server.givePlayerItem(p.id, { id: e.itemId!, count: e.itemCount!, durability: e.itemDurability });
           this.server.sendSoundAt(e.x, e.y, e.z, 'pickup', 0.5);
           if (rest.count <= 0) { e.dead = true; return; }
           e.itemCount = rest.count;

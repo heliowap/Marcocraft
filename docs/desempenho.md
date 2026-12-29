@@ -72,3 +72,17 @@ A integração passou de 28,66 s para 41,37 s com os testes adicionais de modos,
 A rodada com tipagem, testes, integração e navegador em paralelo teve caminho crítico de 113,37 s, dominado pelo navegador. Esse tempo exclui as novas tentativas. Não houve uma medição contínua de CI frio bem-sucedido. Para a próxima rodada fria, a soma das preparações e dessa amostra de navegador dá 181,46 s antes de considerar fila e novas tentativas. O primeiro alvo de otimização é o cache do Chromium.
 
 A última repetição conjunta de portal, tema com voo e fabricação no navegador passou em 50,85 s. Os 11 casos de navegador foram cobertos em rodadas incrementais.
+
+## Degraus, itens e malhas
+
+Base `b152370`. O ambiente tinha cota de quatro CPUs, 16 GiB de memória e 30 GiB de disco livre. Dependências e Chromium já estavam disponíveis. A inicialização local está incluída nos tempos de comando. Os tempos não medem fila de CI nem uma instalação fria.
+
+A subida conserva a colisão imediata e desloca a câmera com velocidade limitada a 4,5 blocos/s e amortecimento final de 14/s. No primeiro quadro de 100 ms, um degrau isolado passa de 1 bloco de deslocamento visual para 0,45, descontada a oscilação normal da caminhada. O teste também simula previsões repetidas depois de receber a posição do servidor.
+
+Na geração de malhas, a oclusão ambiente passa de 12 para 8 consultas por face e dispensa 14 arrays temporários. A segunda passagem só calcula iluminação e UV para as formas que os utilizam. Em Node 24, a mediana caiu de 17,32 para 11,88 ms por chunk (31,4%). Foram sete rodadas alternadas de 42 malhas, após aquecimento, com a seed 1337, incluindo terreno comum, Nether e uma mistura de blocos. A comparação dos buffers foi idêntica nos sete casos, com 52.144 vértices ao todo.
+
+O inventário reutiliza a imagem de cada textura enquanto o atlas permanece o mesmo. Cem pedidos da mesma textura exigem uma codificação PNG. O livro de receitas indexa formas e suas versões espelhadas ao iniciar o jogo. A consulta deixa de percorrer todas as receitas para cada alteração da grade.
+
+A verificação rápida levou 12,38 s, a integração com persistência levou 43,81 s e a compilação levou 14,60 s. Uma rodada de dez cenários de navegador levou 112 s em paralelo com outros testes. Rodar o navegador com renderização por software e simultaneamente compilar sob cota de quatro CPUs aumentou a variabilidade. O teste de quebrar e colocar bloco levou 18,8 s e o de captura, 19,2 s. Para comparar o custo de malha, use o teste isolado, sem misturar compilação ou banco no mesmo período.
+
+Na janela de cinco segundos do Chromium com SwiftShader, a amostra da base registrou 60 quadros e a nova registrou 82. A carga visível variou de 160.130 para 93.296 triângulos, com 44 e 52 chunks residentes, respectivamente. O comando completo levou 23,57 s e 27,12 s. As duas amostras não bastam para estimar o ganho de FPS em aparelho físico. A rodada de ferramentas levou 61 s, incluindo 24,8 s do portal com duas transições entre dimensões.

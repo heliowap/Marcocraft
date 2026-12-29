@@ -1,7 +1,7 @@
 // Jogador local: física preditiva, reconciliação, câmera, interação com blocos.
 
 import {
-  CHUNK_X, CHUNK_Z, PhysicsBody, stepBody, moveRelative, WALK_SPEED, FLY_SPEED,
+  CHUNK_X, CHUNK_Z, PhysicsBody, stepBody, hasGround, moveRelative, WALK_SPEED, FLY_SPEED,
   PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth,
@@ -13,6 +13,11 @@ import { NetClient } from './net.js';
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
 
 export const SPEED = { walk: WALK_SPEED, sneak: 1.3, sprint: 5.6, fly: 10.9, water: 2.2 };
+
+const CAMERA_STEP_RATE = 14;
+const CAMERA_STEP_SPEED = 4.5;
+const MAX_STEP_DELTA = 1.001;
+const STEP_CORRECTION_HOLD = 0.05;
 
 export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number }
 
@@ -39,6 +44,8 @@ export class ClientPlayer {
   digProgress = 0;   // 0..1 do lado do cliente (survival display)
   using = false;
   useTicks = 0;
+  private cameraOffsetY = 0;
+  private cameraHold = 0;
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
 
@@ -67,7 +74,13 @@ export class ClientPlayer {
     const keys = this.keysDown();
     const b = this.body;
 
+    const beforeY = b.y;
     this.move(dt, keys);
+    const rise = b.y - beforeY;
+    if (b.onGround && !b.flying && !b.noClip && rise > 0 && rise <= MAX_STEP_DELTA) {
+      this.offsetCameraForHeight(rise);
+      this.cameraHold = 0;
+    }
 
     if (send) {
       this.seq++;
@@ -113,42 +126,97 @@ export class ClientPlayer {
   /** reconciliação: servidor manda posição + seqAck */
   reconcile(sx: number, sy: number, sz: number, svx: number, svy: number, svz: number, seqAck: number): void {
     this.pending = this.pending.filter(p => p.seq > seqAck);
-    const err = Math.hypot(sx - this.body.x, sy - this.body.y, sz - this.body.z);
+    const body = this.body;
+    const { x, y, z, onGround } = body;
+    const err = Math.hypot(sx - x, sy - y, sz - z);
     if (err > 0.4) {
-      this.body.x = sx; this.body.y = sy; this.body.z = sz;
-      this.body.vx = svx; this.body.vy = svy; this.body.vz = svz;
+      body.x = sx; body.y = sy; body.z = sz;
+      body.vx = svx; body.vy = svy; body.vz = svz;
+      body.onGround = !body.flying && !body.noClip && svy <= 0 && hasGround(
+        (wx, wy, wz) => this.world.getBlock(wx, wy, wz), sx, sy, sz, body.width,
+      );
       // re-simula inputs não confirmados
       for (const pin of this.pending) {
         this.move(pin.dt, pin.keys, pin.yaw);
       }
+      // Compensa a diferença final. A volta à posição confirmada e a repetição
+      // do mesmo degrau não se tornam dois movimentos visuais separados.
+      const dy = body.y - y;
+      if (Math.hypot(body.x - x, body.z - z) > 1.5 || Math.abs(dy) > MAX_STEP_DELTA || body.flying || body.noClip) {
+        this.resetCameraSmoothing();
+      } else if (dy !== 0 && (onGround || body.onGround || this.cameraOffsetY !== 0)) {
+        if (dy > 0) this.cameraHold = 0;
+        else if (this.cameraOffsetY < 0 && this.pending.length) this.cameraHold = STEP_CORRECTION_HOLD;
+        this.offsetCameraForHeight(dy);
+      }
     }
   }
 
-  rayHit(maxDist = REACH_DISTANCE): RayHit | null {
+  private offsetCameraForHeight(dy: number): void {
+    this.cameraOffsetY = Math.max(-1.35, Math.min(1.35, this.cameraOffsetY - dy));
+  }
+
+  /** Avança a câmera uma vez por quadro usando o tempo real em segundos. */
+  advanceCamera(dt: number): void {
+    if (!(dt > 0) || (this.cameraOffsetY === 0 && this.cameraHold === 0)) return;
+    if (this.dead || this.body.flying || this.body.noClip) {
+      this.resetCameraSmoothing();
+      return;
+    }
+    const elapsed = Math.max(0, dt - this.cameraHold);
+    this.cameraHold = Math.max(0, this.cameraHold - dt);
+    const distance = Math.abs(this.cameraOffsetY);
+    const decelerationDistance = CAMERA_STEP_SPEED / CAMERA_STEP_RATE;
+    // Integra primeiro o trecho com velocidade limitada, depois o amortecimento exponencial.
+    const linearTime = Math.min(elapsed, Math.max(0, (distance - decelerationDistance) / CAMERA_STEP_SPEED));
+    const dampedDistance = (distance - CAMERA_STEP_SPEED * linearTime) * Math.exp(-CAMERA_STEP_RATE * (elapsed - linearTime));
+    this.cameraOffsetY = Math.sign(this.cameraOffsetY) * dampedDistance;
+    if (Math.abs(this.cameraOffsetY) < 0.001) this.cameraOffsetY = 0;
+  }
+
+  resetCameraSmoothing(): void {
+    this.cameraOffsetY = 0;
+    this.cameraHold = 0;
+  }
+
+  rayHit(maxDist = REACH_DISTANCE, includeSources = false): RayHit | null {
     const [dx, dy, dz] = this.lookDir();
     return raycast(
-      this.body.x, this.eyeY, this.body.z, dx, dy, dz, maxDist,
+      this.body.x, this.visualEyeY, this.body.z, dx, dy, dz, maxDist,
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
-        return id !== B.AIR && !blockDef(id).replaceable && !blockDef(id).fluid;
+        return (includeSources && (id === B.WATER_0 || id === B.LAVA_0)) ||
+          (id !== B.AIR && !blockDef(id).replaceable && !blockDef(id).fluid);
       });
+  }
+
+  private readonly solid = (x: number, y: number, z: number) => isCollidable(this.world.getBlock(x, y, z));
+
+  /** A mira e a câmera acompanham o mesmo ponto durante a subida. */
+  get visualEyeY(): number {
+    const b = this.body;
+    const ex = b.x, ez = b.z;
+    const eye = this.eyeY + Math.sin(this.bobPhase) * 0.05;
+    let ey = Math.max(b.y + 0.1, eye + this.cameraOffsetY);
+    if (ey > eye) {
+      const ceiling = raycast(ex, eye, ez, 0, 1, 0, ey - eye, this.solid);
+      if (ceiling) ey = eye + Math.max(0, ceiling.dist - 0.02);
+    }
+    return ey;
   }
 
   /** posição da câmera (terceira pessoa: colisão com blocos) */
   cameraPos(): [number, number, number, number, number] {
     const b = this.body;
-    const ex = b.x, ey = this.eyeY + Math.sin(this.bobPhase) * 0.05, ez = b.z;
-    if (this.camMode === 0) return [ex, ey, ez, this.yaw, this.pitch];
+    const ex = b.x, ez = b.z;
+    const ey = this.visualEyeY;
+    if (this.camMode === 0 || this.solid(Math.floor(ex), Math.floor(ey), Math.floor(ez))) return [ex, ey, ez, this.yaw, this.pitch];
     const [dx, dy, dz] = this.lookDir();
     const back = this.camMode === 1 ? -1 : 1;
-    let d = 0;
     const maxD = 4;
-    while (d < maxD) {
-      const px = ex + dx * back * d, py = ey + dy * back * d, pz = ez + dz * back * d;
-      if (isCollidable(this.world.getBlock(Math.floor(px), Math.floor(py), Math.floor(pz)))) break;
-      d += 0.1;
-    }
-    return [ex + dx * back * (d - 0.2), ey + dy * back * (d - 0.2), ez + dz * back * (d - 0.2), this.yaw, this.pitch];
+    const hit = raycast(ex, ey, ez, dx * back, dy * back, dz * back, maxD, this.solid);
+    const distance = Math.max(0, (hit?.dist ?? maxD) - 0.2);
+    return [ex + dx * back * distance, ey + dy * back * distance, ez + dz * back * distance, this.yaw, this.pitch];
   }
 
   azimuth(): number { return yawToAzimuth(this.yaw); }

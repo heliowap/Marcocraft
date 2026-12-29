@@ -631,7 +631,21 @@ export function tileUV(i: number): [number, number] {
 }
 
 let atlasCanvasRef: HTMLCanvasElement | null = null;
-export function setAtlasCanvas(c: HTMLCanvasElement): void { atlasCanvasRef = c; }
+const tileUrls = new Map<number, string>();
+export function setAtlasCanvas(c: HTMLCanvasElement): void {
+  atlasCanvasRef = c;
+  tileUrls.clear();
+}
+
+/** Compartilha o PNG entre slots e redesenhos da mochila até trocar o atlas. */
+export function tileUrl(tile: number): string {
+  let url = tileUrls.get(tile);
+  if (!url) {
+    url = tileCanvas(tile).toDataURL();
+    if (atlasCanvasRef) tileUrls.set(tile, url);
+  }
+  return url;
+}
 
 /** Canvas 16×16 com um tile do atlas (para itens/mobs). */
 export function tileCanvas(tile: number): HTMLCanvasElement {

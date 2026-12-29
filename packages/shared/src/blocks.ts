@@ -191,8 +191,8 @@ reg(S('fornalha_acesa', [62, 61, 60], { hardness: 3.5, tool: 'pickaxe', minTier:
 reg(S('bau', [63, 64, 64], { hardness: 2.5, tool: 'axe', soundType: 'wood', interact: 'chest', itemName: 'Baú' }));
 reg(S('cama', [65], { hardness: 0.2, soundType: 'cloth', interact: 'bed', itemName: 'Cama' }));
 
-reg(S('porta_f_b', [66], { solid: false, render: 'door', opaque: false, transparent: true, hardness: 3, tool: 'axe', soundType: 'wood', interact: 'door', doorPart: 'bottom', itemName: 'Porta', drop: 1113 }));
-reg(S('porta_f_t', [67], { solid: false, render: 'door', opaque: false, transparent: true, hardness: 3, tool: 'axe', soundType: 'wood', interact: 'door', doorPart: 'top', drop: null, itemName: 'Porta' }));
+reg(S('porta_f_b', [66], { render: 'door', opaque: false, transparent: true, hardness: 3, tool: 'axe', soundType: 'wood', interact: 'door', doorPart: 'bottom', itemName: 'Porta', drop: 1113 }));
+reg(S('porta_f_t', [67], { render: 'door', opaque: false, transparent: true, hardness: 3, tool: 'axe', soundType: 'wood', interact: 'door', doorPart: 'top', drop: null, itemName: 'Porta' }));
 reg(S('porta_a_b', [68], { solid: false, render: 'door', opaque: false, transparent: true, hardness: 3, tool: 'axe', soundType: 'wood', interact: 'door', doorPart: 'bottom', doorOpen: true, drop: 1113, itemName: 'Porta' }));
 reg(S('porta_a_t', [67], { solid: false, render: 'door', opaque: false, transparent: true, hardness: 3, tool: 'axe', soundType: 'wood', interact: 'door', doorPart: 'top', doorOpen: true, drop: null, itemName: 'Porta' }));
 reg(S('escada_mao', [69], { solid: false, collide: false, render: 'cross', opaque: false, transparent: true, hardness: 0.4, tool: 'axe', soundType: 'wood', climbable: true, itemName: 'Escada' }));

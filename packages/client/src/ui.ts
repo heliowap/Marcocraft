@@ -7,7 +7,7 @@ import {
 import { portrait } from './entities.js';
 import { aurora, dex, displayItem, guide, themeKey } from './aurora.js';
 import { itemName } from '@blocaria/shared';
-import { tileCanvas } from './atlas.js';
+import { tileUrl } from './atlas.js';
 import { NetClient, defaultServerAddress, resolveServerUrl } from './net.js';
 import { fullscreenControl } from './fullscreen.js';
 import { GM } from './player.js';
@@ -235,6 +235,7 @@ export class UI {
     }
     this.els.compassInner.innerHTML = marks.map(([t, d, big]) =>
       `<span class="compm ${big ? '' : 'sub'}" data-deg="${d}">${t}</span>`).join('');
+    new ResizeObserver(() => { this.compassYaw = NaN; }).observe(this.els.compass);
     this.compassMarks = [...this.els.compassInner.querySelectorAll('.compm')] as HTMLElement[];
 
     // chat
@@ -265,7 +266,10 @@ export class UI {
 
   // ---- HUD ----------------------------------------------------------------
 
+  private compassYaw = NaN;
   updateCompass(yaw: number): void {
+    if (this.compassYaw === yaw) return;
+    this.compassYaw = yaw;
     const az = yawToAzimuth(yaw);
     const w = this.els.compass.clientWidth;
     const pxPerDeg = w / 90; // 90° visíveis
@@ -303,7 +307,7 @@ export class UI {
     if (s && !isEmpty(s)) {
       d.dataset.item = String(s.id);
       const img = document.createElement('img');
-      img.src = tileCanvas(itemTile(s.id)).toDataURL();
+      img.src = tileUrl(itemTile(s.id));
       img.draggable = false;
       d.appendChild(img);
       if (s.count > 1) {
@@ -660,7 +664,7 @@ export class UI {
     } else {
       cursor.classList.add('moving');
       const icon = document.createElement('img');
-      icon.src = tileCanvas(itemTile(this.cursor.id)).toDataURL();
+      icon.src = tileUrl(itemTile(this.cursor.id));
       icon.alt = '';
       cursor.append(icon, `Movendo ${this.cursor.count} × ${displayItem(this.cursor.id)}`);
     }

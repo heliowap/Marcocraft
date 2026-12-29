@@ -134,57 +134,45 @@ shapeless([B.SAND, B.COBBLE, ITEM.GRAVETO], ITEM.POKEBOLA, 2, 'Esfera de Captura
 
 export const RECIPES: readonly Recipe[] = R;
 
-/** Compara grade (array plano w*h com 0s) contra a forma da receita, com offset. */
-function matchShaped(grid: number[], gw: number, gh: number, r: Recipe): boolean {
-  // encontra bounding box da grade
-  let minX = 99, minY = 99, maxX = -1, maxY = -1;
-  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
-    if (grid[y * gw + x] !== 0) {
-      minX = Math.min(minX, x); minY = Math.min(minY, y);
-      maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+// Retira somente as bordas vazias. Os vazios internos distinguem, por
+// exemplo, um capacete de um retângulo cheio. A grade original continua
+// disponível para o livro de receitas e a exigência de mesa é preservada.
+function shapeKey(grid: number[], w: number, h: number, mirror = false): string {
+  let left = w, right = -1, top = h, bottom = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!grid[y * w + x]) continue;
+    left = Math.min(left, x); right = Math.max(right, x);
+    top = Math.min(top, y); bottom = y;
+  }
+  let key = '';
+  for (let y = top; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      key += ',' + grid[y * w + (mirror ? right - x + left : x)];
     }
+    key += '/';
   }
-  if (maxX < 0) return false;
-  const bw = maxX - minX + 1, bh = maxY - minY + 1;
-  if (bw !== r.w || bh !== r.h) {
-    // tentar também forma espelhada horizontalmente
-    if (bw !== r.w || bh !== r.h) return false;
-  }
-  // compara normal e espelhado
-  for (const mirror of [false, true]) {
-    let ok = true;
-    for (let y = 0; y < r.h && ok; y++) {
-      for (let x = 0; x < r.w && ok; x++) {
-        const gx = minX + (mirror ? r.w - 1 - x : x);
-        const gy = minY + y;
-        if (grid[gy * gw + gx] !== r.pattern[y * r.w + x]) ok = false;
-      }
-    }
-    if (ok) return true;
-  }
-  return false;
+  return key;
 }
 
-function matchShapeless(grid: number[], r: Recipe): boolean {
-  const need = new Map<number, number>();
-  for (const ing of r.pattern) need.set(ing, (need.get(ing) ?? 0) + 1);
-  const have = new Map<number, number>();
-  for (const g of grid) {
-    if (g === 0) continue;
-    have.set(g, (have.get(g) ?? 0) + 1);
-  }
-  if (have.size !== need.size) return false;
-  for (const [k, v] of need) if (have.get(k) !== v) return false;
-  return true;
+function ingredientKey(grid: number[]): string {
+  return grid.filter(id => id !== 0).sort((a, b) => a - b).join(',');
+}
+
+const shapes = new Map<string, Recipe>();
+const ingredients = new Map<string, Recipe>();
+for (const r of RECIPES) {
+  if (r.shaped) {
+    shapes.set(shapeKey(r.pattern, r.w, r.h), r);
+    shapes.set(shapeKey(r.pattern, r.w, r.h, true), r);
+  } else ingredients.set(ingredientKey(r.pattern), r);
 }
 
 /** Encontra receita para uma grade (lista plana gw*gh, 0=vazio). */
 export function findRecipe(grid: number[], gw: number, gh: number): Recipe | null {
-  for (const r of RECIPES) {
-    if (r.needsTable && gw < 3) continue;
-    if (r.shaped ? matchShaped(grid, gw, gh, r) : matchShapeless(grid, r)) return r;
-  }
-  return null;
+  if (grid.length !== gw * gh) return null;
+  const r = shapes.get(shapeKey(grid, gw, gh));
+  if (r && (!r.needsTable || (gw >= 3 && gh >= 3))) return r;
+  return ingredients.get(ingredientKey(grid)) ?? null;
 }
 
 // ---- fornalha ------------------------------------------------------------

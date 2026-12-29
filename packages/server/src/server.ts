@@ -11,6 +11,7 @@ import {
   ITEM, RECIPES, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
+  aabbOverlap, playerAABB, blockAABB, isDoor,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
@@ -25,6 +26,8 @@ import { compressChunk } from '@blocaria/shared';
 interface ChestData { slots: Stack[] }
 interface FurnaceData { slots: Stack[]; burnTicks: number; cookTicks: number; burnTotal: number }
 interface Position { x: number; y: number; z: number }
+
+const BLOCK_FACE_OFFSETS = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]] as const;
 
 function validPosition(x: number, y: number, z: number): boolean {
   const limit = CHUNK_X * 32760;
@@ -854,7 +857,9 @@ export class GameServer {
       }
       case C2S.PICK_BLOCK: {
         if (p.gamemode !== GM.CRIATIVO) break;
-        const id = r.u16();
+        const picked = r.u16();
+        const id = isDoor(picked) ? ITEM.PORTA : picked;
+        if (!id || !itemDef(id)) break;
         const slot = 27 + p.hotbarSlot;
         p.inventory[slot] = mkStack(id, 1);
         this.sendInventory(p);
@@ -981,33 +986,26 @@ export class GameServer {
 
   private placeBlock(p: ServerPlayer, x: number, y: number, z: number, face: number): void {
     // x,y,z é o bloco mirado; a posição alvo é pelo face
-    const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
-    const f = FACES[face] ?? [0, 1, 0];
+    const f = BLOCK_FACE_OFFSETS[face];
+    if (!f || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const tx = x + f[0], ty = y + f[1], tz = z + f[2];
-    if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    if (ty < 0 || ty >= CHUNK_Y || Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
     const held = heldItem(p);
     if (isEmpty(held)) return;
     const idef = itemDef(held.id);
     if (!idef?.blockId) {
       return;
     }
+    this.loadTerrain(p.x, p.z, REACH_DISTANCE + 2);
     const target = this.world.getBlock(tx, ty, tz);
     const td = blockDef(target);
     if (!td.replaceable && target !== B.AIR && !td.fluid) return;
-    // não colidir com o próprio corpo
-    if (blockDef(idef.blockId).solid) {
-      const px = Math.floor(p.x), py0 = Math.floor(p.y), py1 = Math.floor(p.y + p.body.height - 0.01), pz = Math.floor(p.z);
-      const overlap = tx === px && tz === pz && (ty === py0 || ty === py1);
-      if (overlap) return;
-    }
-    // porta ocupa 2 blocos
-    let bid = idef.blockId;
-    if (held.id === ITEM.PORTA) {
-      if (ty + 1 >= CHUNK_Y || this.world.getBlock(tx, ty + 1, tz) !== B.AIR) return;
-      this.world.setBlock(tx, ty + 1, tz, B.DOOR_C_T);
-      this.broadcastBlock(tx, ty + 1, tz, B.DOOR_C_T);
-      bid = B.DOOR_C_B;
-    }
+    const door = isDoor(idef.blockId);
+    const bid = door ? B.DOOR_C_B : idef.blockId;
+    const bounds = playerAABB(p.x, p.y, p.z, p.body.height);
+    if (blockDef(bid).solid && aabbOverlap(bounds, blockAABB(tx, ty, tz))) return;
+    if (door && (ty + 1 >= CHUNK_Y || this.world.getBlock(tx, ty + 1, tz) !== B.AIR ||
+        aabbOverlap(bounds, blockAABB(tx, ty + 1, tz)))) return;
     if (bid === B.TORCH) {
       // tocha precisa de suporte abaixo ou lateral sólida — simplificação: suporte abaixo
       if (!blockDef(this.world.getBlock(tx, ty - 1, tz)).solid && !blockDef(this.world.getBlock(tx, ty, tz - 1)).solid
@@ -1020,8 +1018,12 @@ export class GameServer {
       if (!hasWall) return;
     }
     if (bid >= B.TRIGO_0 && bid <= B.TRIGO_7) return; // trigo não se coloca direto
-    this.world.setBlock(tx, ty, tz, bid);
+    if (!this.world.setBlock(tx, ty, tz, bid)) return;
     this.broadcastBlock(tx, ty, tz, bid);
+    if (door) {
+      this.world.setBlock(tx, ty + 1, tz, B.DOOR_C_T);
+      this.broadcastBlock(tx, ty + 1, tz, B.DOOR_C_T);
+    }
     this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, `place_${blockDef(bid).soundType}`, 0.7);
     if (p.gamemode === GM.SOBREVIVENCIA) {
       held.count -= 1;
@@ -1031,7 +1033,9 @@ export class GameServer {
   }
 
   useBlock(p: ServerPlayer, x: number, y: number, z: number): void {
-    if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR ||
+        Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    this.loadTerrain(x + 0.5, z + 0.5, 0);
     const id = this.world.getBlock(x, y, z);
     const def = blockDef(id);
     switch (def.interact) {
@@ -1083,18 +1087,21 @@ export class GameServer {
         break;
       }
       case 'door': {
-        const pair: Record<number, [number, number]> = {
-          [B.DOOR_C_B]: [B.DOOR_O_B, B.DOOR_O_T],
-          [B.DOOR_C_T]: [B.DOOR_O_T, B.DOOR_O_B],
-          [B.DOOR_O_B]: [B.DOOR_C_B, B.DOOR_C_T],
-          [B.DOOR_O_T]: [B.DOOR_C_T, B.DOOR_C_B],
-        };
-        const [nb, nt] = pair[id]!;
         const by = def.doorPart === 'bottom' ? y : y - 1;
-        this.world.setBlock(x, by, z, nb === B.DOOR_O_B || nb === B.DOOR_C_B ? nb : pair[id][0]);
-        this.world.setBlock(x, by + 1, z, nt === B.DOOR_O_T || nt === B.DOOR_C_T ? nt : pair[id][1]);
-        this.broadcastBlock(x, by, z, this.world.getBlock(x, by, z));
-        this.broadcastBlock(x, by + 1, z, this.world.getBlock(x, by + 1, z));
+        const [bottom, top] = def.doorOpen ? [B.DOOR_O_B, B.DOOR_O_T] : [B.DOOR_C_B, B.DOOR_C_T];
+        if (this.world.getBlock(x, by, z) !== bottom || this.world.getBlock(x, by + 1, z) !== top) return;
+        if (def.doorOpen) {
+          const doorway = { ...blockAABB(x, by, z), maxY: by + 2 };
+          for (const player of this.playerMap.values()) {
+            if (!player.dead && !player.body.noClip &&
+                aabbOverlap(doorway, playerAABB(player.x, player.y, player.z, player.body.height))) return;
+          }
+        }
+        const [nextBottom, nextTop] = def.doorOpen ? [B.DOOR_C_B, B.DOOR_C_T] : [B.DOOR_O_B, B.DOOR_O_T];
+        this.world.setBlock(x, by, z, nextBottom);
+        this.world.setBlock(x, by + 1, z, nextTop);
+        this.broadcastBlock(x, by, z, nextBottom);
+        this.broadcastBlock(x, by + 1, z, nextTop);
         this.sendSoundAt(x + 0.5, y + 0.5, z + 0.5, 'door', 0.7);
         break;
       }
@@ -1110,8 +1117,8 @@ export class GameServer {
   /** Acende a moldura de obsidiana clicada; retorna true se um portal válido foi criado. */
   private tryIgnitePortal(x: number, y: number, z: number, face: number): boolean {
     if (this.world.getBlock(x, y, z) !== B.OBSIDIANA) return false;
-    const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
-    const f = FACES[face] ?? [0, 1, 0];
+    const f = BLOCK_FACE_OFFSETS[face];
+    if (!f) return false;
     const ax = x + f[0], ay = y + f[1], az = z + f[2];
     if (this.world.getBlock(ax, ay, az) !== B.AIR) return false;
     for (const axis of ['x', 'z'] as const) {
@@ -1231,14 +1238,40 @@ export class GameServer {
 
   // ---- itens / inventário ------------------------------------------------------
 
+  private replaceHeldUnit(p: ServerPlayer, id: number): void {
+    const slot = 27 + p.hotbarSlot;
+    const rest = p.inventory[slot];
+    p.inventory[slot] = mkStack(id, 1);
+    rest.count--;
+    this.returnItems(p, [rest]);
+    this.sendInventory(p);
+  }
+
   private useItem(p: ServerPlayer, tx: number, ty: number, tz: number, face: number): void {
+    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const held = heldItem(p);
     if (isEmpty(held)) return;
     const def = itemDef(held.id);
     if (!def) return;
+    if (def.kind === 'food') {
+      if (p.hunger >= MAX_HUNGER) return;
+      p.hunger = Math.min(MAX_HUNGER, p.hunger + (def.food ?? 0));
+      p.saturation = Math.min(20, p.saturation + (def.saturation ?? 0));
+      if (--held.count === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
+      this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
+      this.sendInventory(p);
+      return;
+    }
+    const direction = BLOCK_FACE_OFFSETS[face];
+    if (!direction || ty < 0 || ty >= CHUNK_Y ||
+        Math.hypot(tx + 0.5 - p.x, ty + 0.5 - p.y, tz + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    this.loadTerrain(p.x, p.z, REACH_DISTANCE + 2);
+    // Mire na face clicada. Usar o centro do bloco pode atravessar o chão antes de chegar à face de cima.
+    if (!this.clearSight(p, tx + 0.5 + direction[0] * 0.5, ty + 0.5 + direction[1] * 0.5,
+      tz + 0.5 + direction[2] * 0.5, { x: tx, y: ty, z: tz })) return;
     const species = capturedKind(held.id);
     if (species !== undefined) {
-      if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || held.count !== 1 || face !== 1) return;
+      if (held.count !== 1 || face !== 1) return;
       const x = tx + 0.5, y = ty + 1, z = tz + 0.5;
       if (Math.hypot(x - p.x, y - p.y, z - p.z) > REACH_DISTANCE ||
           !isCollidable(this.world.getBlock(tx, ty, tz)) || !this.clearSight(p, x, y + 0.3, z)) return;
@@ -1257,27 +1290,11 @@ export class GameServer {
       this.sendChatTo(p, 'Criatura liberada.');
       return;
     }
-    if (def.kind === 'food') {
-      if (p.hunger < MAX_HUNGER && !p.dead) {
-        p.hunger = Math.min(MAX_HUNGER, p.hunger + (def.food ?? 0));
-        p.saturation = Math.min(20, p.saturation + (def.saturation ?? 0));
-        p.inventory[27 + p.hotbarSlot].count -= 1;
-        if (p.inventory[27 + p.hotbarSlot].count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-        this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
-        this.sendInventory(p);
-      }
-      return;
-    }
     if (held.id === ITEM.BALDE) {
       const b = this.world.getBlock(tx, ty, tz);
-      if (b === B.WATER_0) {
-        this.world.setBlock(tx, ty, tz, B.AIR); this.broadcastBlock(tx, ty, tz, B.AIR);
-        p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE_AGUA, 1);
-      } else if (b === B.LAVA_0) {
-        this.world.setBlock(tx, ty, tz, B.AIR); this.broadcastBlock(tx, ty, tz, B.AIR);
-        p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE_LAVA, 1);
-      }
-      this.sendInventory(p);
+      if ((b !== B.WATER_0 && b !== B.LAVA_0) || !this.world.setBlock(tx, ty, tz, B.AIR)) return;
+      this.broadcastBlock(tx, ty, tz, B.AIR);
+      this.replaceHeldUnit(p, b === B.WATER_0 ? ITEM.BALDE_AGUA : ITEM.BALDE_LAVA);
       return;
     }
     if (held.id === ITEM.ISQUEIRO) {
@@ -1291,24 +1308,20 @@ export class GameServer {
       return;
     }
     if (held.id === ITEM.BALDE_AGUA || held.id === ITEM.BALDE_LAVA) {
-      const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
-      const f = FACES[face] ?? [0, 1, 0];
-      const bx = tx + f[0], by = ty + f[1], bz = tz + f[2];
+      if (!isCollidable(this.world.getBlock(tx, ty, tz))) return;
+      const bx = tx + direction[0], by = ty + direction[1], bz = tz + direction[2];
       const tgt = this.world.getBlock(bx, by, bz);
-      if (tgt === B.AIR || blockDef(tgt).replaceable) {
-        this.world.setBlock(bx, by, bz, held.id === ITEM.BALDE_AGUA ? B.WATER_0 : B.LAVA_0);
-        this.broadcastBlock(bx, by, bz, this.world.getBlock(bx, by, bz));
-        p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.BALDE, 1);
-        this.sendInventory(p);
+      const fluid = held.id === ITEM.BALDE_AGUA ? B.WATER_0 : B.LAVA_0;
+      if ((tgt === B.AIR || blockDef(tgt).replaceable) && this.world.setBlock(bx, by, bz, fluid)) {
+        this.broadcastBlock(bx, by, bz, fluid);
+        this.replaceHeldUnit(p, ITEM.BALDE);
       }
       return;
     }
     if (held.id === ITEM.SEMENTES) {
       const b = this.world.getBlock(tx, ty, tz);
-      if (b === B.FARMLAND || b === B.FARMLAND_WET) {
-        const above = this.world.getBlock(tx, ty + 1, tz);
-        if (above === B.AIR) {
-          this.world.setBlock(tx, ty + 1, tz, B.TRIGO_0);
+      if (face === 1 && (b === B.FARMLAND || b === B.FARMLAND_WET)) {
+        if (this.world.getBlock(tx, ty + 1, tz) === B.AIR && this.world.setBlock(tx, ty + 1, tz, B.TRIGO_0)) {
           this.broadcastBlock(tx, ty + 1, tz, B.TRIGO_0);
           held.count -= 1;
           if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
@@ -1319,15 +1332,16 @@ export class GameServer {
     }
     if (def.tool === 'hoe') {
       const b = this.world.getBlock(tx, ty, tz);
-      if (b === B.GRASS || b === B.DIRT || b === B.SNOWY_GRASS) {
+      if (face === 1 && (b === B.GRASS || b === B.DIRT || b === B.SNOWY_GRASS) &&
+          this.world.getBlock(tx, ty + 1, tz) === B.AIR) {
         const wet = [B.WATER_0, B.WATER_1, B.WATER_2, B.WATER_3].some(w =>
           this.world.getBlock(tx + 1, ty, tz) === w || this.world.getBlock(tx - 1, ty, tz) === w ||
           this.world.getBlock(tx, ty, tz + 1) === w || this.world.getBlock(tx, ty, tz - 1) === w);
         const nid = wet ? B.FARMLAND_WET : B.FARMLAND;
-        this.world.setBlock(tx, ty, tz, nid);
+        if (!this.world.setBlock(tx, ty, tz, nid)) return;
         this.broadcastBlock(tx, ty, tz, nid);
         this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, 'hoe', 0.7);
-        damageItem(held);
+        if (p.gamemode === GM.SOBREVIVENCIA) damageItem(held);
         if (held.count <= 0 || held.durability === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
         this.sendInventory(p);
       }
@@ -1354,24 +1368,24 @@ export class GameServer {
     if (e.def) this.ents.damage(e, dmg, p.id);
   }
 
-  private clearSight(p: ServerPlayer, x: number, y: number, z: number): boolean {
+  private clearSight(p: ServerPlayer, x: number, y: number, z: number, target?: Position): boolean {
     const eye = p.y + PLAYER_EYE;
     const dx = x - p.x, dy = y - eye, dz = z - p.z;
     const distance = Math.hypot(dx, dy, dz);
     return !distance || !raycast(p.x, eye, p.z, dx / distance, dy / distance, dz / distance,
-      distance, (bx, by, bz) => isCollidable(this.world.getBlock(bx, by, bz)));
+      distance, (bx, by, bz) => (!target || bx !== target.x || by !== target.y || bz !== target.z) &&
+        isCollidable(this.world.getBlock(bx, by, bz)));
   }
 
   interactEntity(p: ServerPlayer, targetId: number): void {
     const e = this.ents.byId(targetId);
-    if (!e?.def) return;
+    if (!e?.def || e.dead || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const d = Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z);
     if (d > REACH_DISTANCE + 1) return;
     const held = heldItem(p);
     const def = e.def;
     if (held.id === ITEM.POKEBOLA) {
-      if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || e.dead || held.count < 1 ||
-          d > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
+      if (held.count < 1 || d > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
           !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
         this.sendChatTo(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
         return;
@@ -1420,9 +1434,8 @@ export class GameServer {
     }
     // ordenhar buvana
     if (def.kind === MOB.BUVANA && held.id === ITEM.BALDE) {
-      p.inventory[27 + p.hotbarSlot] = mkStack(1406, 1); // leite
+      this.replaceHeldUnit(p, 1406); // leite
       this.sendSoundAt(e.x, e.y, e.z, 'milk', 0.7);
-      this.sendInventory(p);
       return;
     }
     // sentar/levantar luvar domesticado

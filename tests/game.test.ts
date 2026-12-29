@@ -173,6 +173,18 @@ describe('greedy meshing', () => {
     const exposed = 16 * 16 + 4 * 16 * 51; // topo + laterais, face-a-face
     expect(quads).toBeLessThan(exposed / 4);
   });
+  it('preserva a oclusão de cada canto de uma face parcialmente sombreada', () => {
+    const job = meshJob(B.AIR, 0);
+    for (const [x, y, z] of [[5, 70, 5], [4, 71, 5], [5, 71, 4]]) {
+      job.blocks[(y * PW + z + 1) * PW + x + 1] = B.STONE;
+    }
+    const { opaque } = runMesh(job);
+    const top = [5, 71, 5, 6, 71, 5, 6, 71, 6, 5, 71, 6];
+    const vertex = Array.from({ length: opaque.count / 4 }, (_, quad) => quad * 4)
+      .find(index => top.every((coordinate, i) => opaque.pos[index * 3 + i] === coordinate));
+    expect(vertex).toBeDefined();
+    expect(opaque.ao.slice(vertex!, vertex! + 4)).toEqual([0, 2, 3, 2]);
+  });
   it('faces laterais existem acima de y=16 (regressão máscara)', () => {
     // cubo isolado em y=100 deve gerar as 6 faces (antes: laterais sumiam acima de y=15)
     const j = meshJob(B.AIR, 0);
