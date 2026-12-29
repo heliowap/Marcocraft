@@ -55,7 +55,6 @@ export interface MobDef {
   tameItem?: number;
   /** ai flags */
   burnsInSun: boolean;    // pega fogo/foge ao sol
-  fleesWhenProvoked?: boolean;
   provokedOnly?: boolean; // só ataca se provocado (neutro hostil)
   explodes?: boolean;
   explodesRadius?: number;

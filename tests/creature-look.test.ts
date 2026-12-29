@@ -81,7 +81,7 @@ it('S-91: Lambari e quem foge olham em frente', () => {
   const { server, mob, run } = meadow(MOB.VUVU);
   const wolf = makeEntity(MOB.LUVAR, 2, 60, 0);
   server.ents.add(wolf);
-  mob.targetId = wolf.id; mob.provokeTime = 100;
+  server.ents.damage(mob, 1, wolf.id);
   run();
   expect(mob.aiState).toBe('flee');
   expect(mob.headYaw - mob.yaw).toBeCloseTo(0);

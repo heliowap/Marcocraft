@@ -38,6 +38,8 @@ export interface Entity {
   repathAt?: number;
   targetId?: number;
   provokeTime?: number;
+  /** Tick em que termina a fuga (`aiState` 'flee'). */
+  fleeUntil?: number;
   tameOwner?: string;
   isBaby?: boolean;
   ageTicks?: number;
@@ -165,6 +167,12 @@ const ORB_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
 
 /** Distância em que uma criatura olha para um jogador, em blocos, e altura do olho dela, em parte da altura. Sem fonte. */
 const LOOK_RANGE = 8, MOB_EYE = 0.85;
+
+/**
+ * Passiva ferida: corre em direções aleatórias (minecraft.wiki/w/Mob#Behavior), 25% mais rápida e por alguns segundos
+ * (minecraft.wiki/w/Cow#Behavior, que marca a velocidade como não verificada). Duração exata e trechos sem fonte.
+ */
+const FLEE_SPEED = 1.25, FLEE_TICKS = 100, FLEE_LEG = 5, FLEE_LEG_TICKS = 40;
 
 export class EntityManager {
   entities = new Map<number, Entity>();
@@ -340,7 +348,7 @@ export class EntityManager {
 
     switch (e.aiState) {
       case 'idle': case 'wander': {
-        if (target) { e.aiState = this.aggroState(def); break; }
+        if (target) { e.aiState = 'chase'; break; }
         if (e.wanderAt === undefined || t >= e.wanderAt) {
           // escolhe novo destino
           const r = hash2(e.id * 31 + t, 0, 0);
@@ -394,14 +402,18 @@ export class EntityManager {
         break;
       }
       case 'flee': {
-        if (target) {
-          const dx = e.x - target.x, dz = e.z - target.z;
-          const d = Math.sqrt(dx * dx + dz * dz) || 1;
-          wishX = dx / d * def.speed * 1.5; wishZ = dz / d * def.speed * 1.5; moving = true;
-          e.yaw = Math.atan2(dx, dz);
-          this.jumpIfNeeded(e, dx / d, dz / d);
-          if (d > 24) { e.aiState = 'wander'; e.targetId = undefined; }
-        } else e.aiState = 'wander';
+        if (t >= (e.fleeUntil ?? 0)) { e.aiState = 'wander'; e.wanderAt = undefined; break; }
+        let dx = (e.wanderX ?? e.x) - e.x, dz = (e.wanderZ ?? e.z) - e.z;
+        if (e.wanderAt === undefined || t >= e.wanderAt || Math.hypot(dx, dz) < 0.8) {
+          const a = hash2(e.id * 131 + t, 7, 13) * Math.PI * 2;
+          dx = Math.sin(a) * FLEE_LEG; dz = Math.cos(a) * FLEE_LEG;
+          e.wanderX = e.x + dx; e.wanderZ = e.z + dz;
+          e.wanderAt = t + FLEE_LEG_TICKS;
+        }
+        const d = Math.hypot(dx, dz);
+        wishX = dx / d * def.speed * FLEE_SPEED; wishZ = dz / d * def.speed * FLEE_SPEED; moving = true;
+        e.yaw = Math.atan2(dx, dz);
+        this.jumpIfNeeded(e, dx / d, dz / d);
         break;
       }
       case 'chase': {
@@ -511,10 +523,6 @@ export class EntityManager {
     return { dx: x - e.x, dy: y + eye - e.y - e.height * MOB_EYE, dz: z - e.z };
   }
 
-  private aggroState(def: MobDef): AIState {
-    return def.fleesWhenProvoked ? 'flee' : 'chase';
-  }
-
   private pickTarget(e: Entity): { id: number; x: number; y: number; z: number } | null {
     const def = e.def!;
     // provocado: ataca quem bateu
@@ -535,15 +543,7 @@ export class EntityManager {
       }
       return null;
     }
-    if (def.category !== 'hostile') {
-      // passivos fogem quando atacados
-      if (e.targetId !== undefined && e.provokeTime !== undefined && e.provokeTime > 0) {
-        e.aiState = 'flee';
-        const t = this.entities.get(e.targetId);
-        if (t && !t.dead) return t;
-      }
-      return null;
-    }
+    if (def.category !== 'hostile') return null;
     // hostis: jogador sobrevivência mais próximo, à noite ou no escuro
     const p = this.server.nearestSurvivalPlayer(e.x, e.y, e.z, 24);
     if (!p) return null;
@@ -574,9 +574,17 @@ export class EntityManager {
     e.health -= hit.damage;
     e.anim = 3;
     if (fromId >= 0) {
-      e.targetId = fromId;
-      e.provokeTime = 200;
-      const from = this.server.playerMap.get(fromId) ?? this.entities.get(fromId);
+      const player = this.server.playerMap.get(fromId), from = player ?? this.entities.get(fromId);
+      // A domesticada não reage ao dono.
+      if (!player || player.name !== e.tameOwner) {
+        e.targetId = fromId;
+        e.provokeTime = 200;
+        if (e.def && e.def.category !== 'hostile' && !e.def.provokedOnly) {
+          e.aiState = 'flee';
+          e.fleeUntil = this.server.tick + FLEE_TICKS;
+          e.wanderAt = undefined;
+        }
+      }
       if (from && e.riderId === undefined) {
         const { vx, vy, vz } = recoil(e.body, view ?? { dx: e.x - from.x, dz: e.z - from.z }, hit.fresh);
         e.push = { vx, vz };
