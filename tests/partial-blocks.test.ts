@@ -18,7 +18,7 @@ it.each([B.SLAB_WOOD, B.SLAB_STONE])('laje %i sustenta o jogador a meia altura',
   expect(itemDef(id)?.blockId).toBe(id);
   const get = piece(id);
   const player = body(0.5, 1.55, 0.5);
-  stepBody(get, player, 0.05, 0, 0, false, false);
+  stepBody(get, player, 0.05, 0, 0);
   expect(player.y).toBe(1.5);
   expect(player.onGround).toBe(true);
   expect(hasGround(get, 0.5, 1.5, 0.5, 0.6)).toBe(true);
@@ -35,7 +35,7 @@ it.each([
   expect(hasGround(get, highX, 2, highZ, 0.6)).toBe(true);
   expect(hasGround(get, lowX, 2, lowZ, 0.6)).toBe(false);
   const player = body(lowX, 1.55, lowZ);
-  stepBody(get, player, 0.05, 0, 0, false, false);
+  stepBody(get, player, 0.05, 0, 0);
   expect(player.y).toBe(1.5);
   expect(player.onGround).toBe(true);
 });
@@ -45,7 +45,7 @@ it('percorre a escada de meia em meia unidade sem saltar', () => {
   const player = body(-0.35, 1, 0.5, 4);
   const levels = new Set<number>();
   for (let tick = 0; tick < 12 && player.x < 0.8; tick++) {
-    stepBody(get, player, 0.05, 4, 0, false, false);
+    stepBody(get, player, 0.05, 4, 0);
     levels.add(player.y);
   }
   expect(player.x).toBeGreaterThanOrEqual(0.8);
