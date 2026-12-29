@@ -531,8 +531,8 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   def(168, icon(null, (c, x, y) => { c.fillStyle = '#c8a060'; c.fillRect(x + 3, y + 7, 10, 3); c.fillRect(x + 12, y + 5, 2, 7); c.fillStyle = '#000'; c.fillRect(x + 4, y + 7, 1, 1); }));
 
   // ferramentas, na ordem de TOOL_TILES; pintadas no fim, porque ficam depois dos 256 tiles antigos
-  // madeira, pedra, ferro, cristalita; a pedra é mais escura que o cinza dos slots das Janelas, #8b8b8b
-  const matColors = ['#a07a48', '#5c5c5c', '#d8d8d8', '#5adfe8'];
+  // madeira, pedra, ferro, cristalita; a pedra precisa aparecer nos slots das Janelas, #8b8b8b, e na Barra rápida, escura
+  const matColors = ['#a07a48', '#b2b2b2', '#d8d8d8', '#5adfe8'];
   const tools = [pickI, axeI, shovelI, hoeI, (handle: string, blade: string) => swordI(blade, handle)]
     .flatMap(shape => matColors.map(color => shape('#6a4a28', color)));
   def(196, icon(null, (c, x, y) => {
