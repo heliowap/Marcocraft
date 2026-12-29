@@ -7,6 +7,7 @@ test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 }
 type Point = { x: number; y: number; id?: number };
 
 const keys = (page: Page) => page.evaluate(() => (window as any).__blocaria.player.keysDown() as number);
+/** No protocolo de depuração, o ponto citado em `touchEnd` é o dedo que sai; sem pontos, saem todos. */
 const touch = (cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', ...points: Point[]) =>
   cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
 
@@ -62,6 +63,8 @@ test('joystick corre só empurrado até o fim, e agachar alterna com toque duplo
 test('toque duplo em pular voa, e em descer encerra o voo', async ({ page }) => {
   await join(page, { viewDistance: 3, touch: true });
   const flying = () => page.evaluate(() => (window as any).__blocaria.player.body.flying as boolean);
+  // Trocar para Criativo liga o voo; repetir o modo não, e outro teste pode ter deixado o jogador no chão.
+  await mode(page, 'sobrevivencia', 0);
   await mode(page, 'criativo', 1);
   await page.evaluate(() => (window as any).__blocaria.net.sendChat('/tp 0.5 200 0.5'));
   await page.waitForFunction(() => Math.abs((window as any).__blocaria.player.body.y - 200) < 3);
@@ -88,11 +91,11 @@ test('com o joystick seguro, outro dedo troca o slot e abre o inventário', asyn
   const slot = { id: 2, ...await center(page, '#hotbar [data-index="4"]') };
   await touch(cdp, 'touchStart', stick);
   await touch(cdp, 'touchStart', stick, slot);
-  await touch(cdp, 'touchEnd', stick);
+  await touch(cdp, 'touchEnd', slot);
   await expect(page.locator('#hotbar [data-index="4"]')).toHaveClass(/\bsel\b/);
   const bag = { id: 3, ...await center(page, '[data-code="KeyE"]') };
   await touch(cdp, 'touchStart', stick, bag);
-  await touch(cdp, 'touchEnd', stick);
+  await touch(cdp, 'touchEnd', bag);
   await expect(page.locator('#invroot .invscreen')).toBeVisible();
   await touch(cdp, 'touchEnd');
   await expect.poll(() => keys(page)).toBe(0);
@@ -119,7 +122,7 @@ test('preferências trocam o esquema, mostram o botão de correr e o de perspect
   await touch(cdp, 'touchMove', { ...stick, y: stick.y - 75 });
   await expect.poll(() => keys(page)).toBe(KEY_FWD);
   await touch(cdp, 'touchStart', { ...stick, y: stick.y - 75 }, sprint);
-  await touch(cdp, 'touchEnd', { ...stick, y: stick.y - 75 });
+  await touch(cdp, 'touchEnd', sprint);
   await expect.poll(() => keys(page)).toBe(KEY_FWD | KEY_SPRINT);
   await touch(cdp, 'touchEnd');
   await expect.poll(() => keys(page)).toBe(0);
