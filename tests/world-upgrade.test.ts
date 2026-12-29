@@ -40,6 +40,28 @@ it('H-19: jogador salvo na curva antiga mantém nível e fração da barra, uma 
   db.close();
 });
 
+it('H-19: erro de gravação desfaz a conversão inteira e impede abrir; o mundo abre depois do conserto', async () => {
+  const raw = (db: WorldDb) => (db as unknown as { db: { exec(sql: string): void } }).db;
+  let db = await open();
+  db.deleteMeta('schema');
+  db.savePlayer('ana', JSON.stringify({ level: 10, xp: 38 }));
+  db.savePlayer('bia', JSON.stringify({ level: 10, xp: 38 }));
+  raw(db).exec("CREATE TRIGGER falha BEFORE INSERT ON players WHEN NEW.name='bia' BEGIN SELECT RAISE(ABORT,'disco cheio'); END");
+  db.close();
+  await expect(open()).rejects.toThrow('disco cheio');
+
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  const file = new DatabaseSync(join(dir, 'world.sqlite'));
+  expect(file.prepare('SELECT data FROM players').all().map(row => JSON.parse(String(row.data)).xp)).toEqual([38, 38]);
+  expect(file.prepare("SELECT * FROM meta WHERE key='schema'").all()).toEqual([]);
+  file.exec('DROP TRIGGER falha');
+  file.close();
+
+  db = await open();
+  expect([player(db, 'ana').xp, player(db, 'bia').xp]).toEqual([13, 13]);
+  db.close();
+});
+
 it('R-30: a fornalha continua após reiniciar sem ninguém abri-la, também em coordenadas negativas', async () => {
   const furnaces = [{ x: -7, y: 64, z: -1200 }, { x: 40, y: 3, z: 9 }];
   const block = (x: number, y: number, z: number) =>
