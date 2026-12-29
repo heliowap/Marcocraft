@@ -20,6 +20,7 @@ import type { PlayerItems } from './items.js';
 import { createRecipeBook, type RecipeBook } from './recipe-book.js';
 import { itemIcon } from './item-icon.js';
 import { paintStack } from './slot.js';
+import { createSlotFocus, type SlotFocus } from './slot-focus.js';
 import { installSprites, type SpriteName } from './sprites.js';
 import { createTooltip, describeStack, toggleAdvancedTooltips, type TooltipLine } from './tooltip.js';
 import { textField } from './widgets.js';
@@ -99,6 +100,21 @@ const EMPTY_ICON: Partial<Record<number, SpriteName[]>> = {
 const BOOK_BESIDE = 379;
 const NOTICE_MS = 2500;
 
+/** Nome do lugar, para quem usa leitor de tela. */
+function placeName(kind: WindowKind, { region, index }: SlotRef): string {
+  const n = index + 1;
+  switch (region) {
+    case REGION.BACKPACK: return `Mochila ${n}`;
+    case REGION.HOTBAR: return `Barra rápida ${n}`;
+    case REGION.CRAFT: return `Fabricação ${n}`;
+    case REGION.RESULT: return 'Resultado';
+    case REGION.ARMOR: return ['Capacete', 'Peitoral', 'Calças', 'Botas'][index];
+    case REGION.OFFHAND: return 'Mão secundária';
+    default: return kind === 'chest' ? `Baú ${n}` : kind === 'furnace' ? ['Entrada', 'Combustível', 'Saída'][index]
+      : index === 9 ? 'Resultado' : `Fabricação ${n}`;
+  }
+}
+
 export function createContainers(root: HTMLElement, items: PlayerItems, deps: ContainersDeps): Containers {
   installSprites();
   const { controls } = deps;
@@ -147,6 +163,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
   let doll: Doll | null = null;
   let parts: { flame: HTMLElement; arrow: HTMLElement } | null = null;
   let detach = () => {};
+  let focus: SlotFocus;
   const tooltip = createTooltip(document.body);
   const cursorEl = h('win-cursor');
   const status = h('invcursor'), details = h('invdetails');
@@ -159,6 +176,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     const el = h(big ? 'slot cell big' : 'slot cell');
     el.dataset.region = String(region);
     el.dataset.index = String(index);
+    el.setAttribute('role', 'button');
     const icon = EMPTY_ICON[region]?.[index];
     if (icon) el.style.setProperty('--empty', `var(--spr-${icon})`);
     cells.push({ el, ref: { region, index } });
@@ -255,7 +273,9 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
         const el = h('slot cell');
         el.dataset.region = String(REGION.CATALOG);
         el.dataset.index = String(id);
-        el.setAttribute('aria-label', displayItem(id));
+        el.tabIndex = -1;
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', `Catálogo, ${displayItem(id)}`);
         paintStack(el, { id, count: 1 });
         return el;
       },
@@ -323,6 +343,9 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     }
 
     const panel = h(`invpanel ${kind}${catalogOpen ? ' creative' : ''}${finishView ? ' finishing' : ''}${doll && catalogOpen ? ' own' : ''}`);
+    panel.tabIndex = -1;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', kind === 'inventory' ? 'Inventário' : kind === 'chest' ? 'Baú' : kind === 'furnace' ? 'Fornalha' : 'Mesa de trabalho');
     panel.style.setProperty('--h', String(catalogOpen ? 136 : kind === 'chest' ? 114 + rows * 18 : 166));
     if (tabs) panel.append(tabs);
     if (touch) panel.append(button('win-close', 'Fechar inventário', close, document.createTextNode('×')));
@@ -337,12 +360,24 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
       screen.append(panel);
     } else screen.append(...book ? [book.el] : [], panel, status, details);
     details.textContent = '';
+    const kept = focusedControl();
     root.replaceChildren(screen, cursorEl);
     hovered = { ...hovered, el: null };
+    focus = createSlotFocus(screen, el => {
+      const { left, right, top, bottom } = el.getBoundingClientRect();
+      gestureHost.point(el, (left + right) / 2, (top + bottom) / 2, false);
+    });
     detach = attachGestures(screen, gestureHost);
     refresh();
     // O TypeScript não vê que makeDoll o preencheu.
     (doll as Doll | null)?.look(hovered.x, hovered.y);
+    ([...screen.querySelectorAll<HTMLElement>('button')].find(el => kept && el.getAttribute('aria-label') === kept) ?? panel)
+      .focus({ preventScroll: true });
+  }
+  /** Nome do botão em foco pelo teclado, para devolver o foco quando a Janela é refeita. Com o mouse, o foco vai para a Janela. */
+  function focusedControl(): string | null {
+    const el = document.activeElement;
+    return el && screen && root.contains(el) && el.matches('button:focus-visible') ? el.getAttribute('aria-label') : null;
   }
 
   // ---- redesenho -------------------------------------------------------------------
@@ -370,14 +405,16 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
       const name = isEmpty(real) ? 'vazio' : displayItem(real!.id);
       const active = ref.region === REGION.HOTBAR && ref.index === items.hotbarSlot;
       el.classList.toggle('sel', active);
-      el.setAttribute('aria-label', ref.region === REGION.HOTBAR ? `Barra rápida ${ref.index + 1}, ${name}${active ? ', em uso' : ''}`
-        : ref.region === REGION.DESTROY ? 'Destruir item' : isEmpty(real) ? 'Slot vazio' : name);
+      const amount = !isEmpty(real) && real!.count > 1 ? `${real!.count} × ` : '';
+      el.setAttribute('aria-label', ref.region === REGION.DESTROY ? 'Destruir item'
+        : `${placeName(w.kind, ref)}, ${amount}${name}${active ? ', em uso' : ''}`);
     }
     paintStack(cursorEl, w.cursor);
     screen.classList.toggle('holding', !isEmpty(w.cursor));
     status.replaceChildren(...isEmpty(w.cursor) ? [] : [itemIcon(w.cursor.id), `Movendo ${w.cursor.count} × ${displayItem(w.cursor.id)}`]);
     book?.refresh();
     finishView?.refresh();
+    focus.refresh();
     refreshFurnace();
     refreshTooltip();
   }
@@ -425,6 +462,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
   const gestureHost = {
     get view() { return sync.view; },
     get creative() { return creative; },
+    get focus() { return focus; },
     stackAt: (ref: SlotRef) => stackIn(sync.view, ref),
     act(action: WindowAction) {
       ghost = null;

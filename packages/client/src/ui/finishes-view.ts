@@ -51,6 +51,7 @@ export function createFinishesView({ touch, view, onMake }: {
       cell.className = 'slot finish';
       cell.dataset.region = String(REGION.FINISH);
       cell.dataset.index = String(id);
+      cell.tabIndex = -1;
       cell.setAttribute('role', 'button');
       cell.setAttribute('aria-label', displayItem(id));
       cell.classList.toggle('sel', id === memory.selected);

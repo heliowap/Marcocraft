@@ -56,6 +56,11 @@
   background: var(--empty, none) center/100% 100% no-repeat; image-rendering: pixelated; opacity: .8;
 }
 .cell::after, .recipe::after, .finish::after { content: ''; position: absolute; inset: var(--g); pointer-events: none; }
+.invpanel:focus { outline: none; }
+/* Só para quem chega pelo teclado: com o mouse o foco não passa pelos slots. */
+.invscreen [data-region]:focus { outline: none; }
+.invscreen [data-region]:focus-visible { outline: max(2px, var(--g)) solid #fff; outline-offset: calc(-1 * max(2px, var(--g))); z-index: 1; }
+.invscreen [data-region]:focus-visible::after { background: rgba(255,255,255,.5); }
 .cell.dragged::after { background: rgba(255,255,255,.5); }
 @media (any-hover: hover) { .java .cell:hover::after { background: rgba(255,255,255,.5); } }
 .cell.ghost { background-color: #a87678; }

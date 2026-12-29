@@ -23,6 +23,7 @@ function setup(cursor: Stack = PEDRA) {
   };
   const detach = attachGestures(root as unknown as HTMLElement, {
     view, creative: false, stackAt: ref => inventory[ref.index], act, preview,
+    focus: { slot: null, move: () => false, yield() {}, refresh() {} },
     choose() {}, equip() {}, stored() {}, point() {},
   });
   const at = (el: FakeElement, type: string, props: object) => { dom.document.under = el; dom.fire(el, type, props); };
