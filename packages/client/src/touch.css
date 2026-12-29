@@ -51,7 +51,7 @@ body.touch-active { touch-action: manipulation; -webkit-user-select: none; user-
 #touch-stick {
   position: absolute;
   left: var(--left);
-  bottom: calc(var(--safe-bottom) + max(calc(28.5 * var(--u)), 114px));
+  bottom: calc(var(--safe-bottom) + max(calc(28.5 * var(--u)), 128px));
   width: var(--stick);
   height: var(--stick);
   display: grid;
@@ -91,24 +91,29 @@ body:not(.touch-tap) #touch-controls [data-code="Sprint"] { right: var(--right);
 }
 .touch-top button { width: 44px; height: 44px; }
 
-/* Barra rápida com o botão do inventário ao lado (W:Heads-up display#Hotbar). */
-body.touch-active {
-  --hotbar: min(396px, 100% - 52px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-  --hotbar-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+/*
+ * Uma só medida para a barra, os slots, o XP e o botão do inventário: `--hud-g`, o px de GUI do HUD no toque.
+ * A barra (182 px de GUI) e o botão de 44 px cabem juntos na largura; com 2,2 o slot chega a 44 px CSS.
+ */
+body.touch-active, body.touch-active #ui {
+  --hud-g: min(2.2px, calc((100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 52px) / 182));
+  --hud-inset: max(4px, env(safe-area-inset-bottom, 0px));
 }
-body.touch-active #ui #hotbar { bottom: var(--hotbar-bottom); left: calc(50% - 23px); width: var(--hotbar); height: 44px; gap: 0; }
+/* O conjunto barra + botão fica centrado: a barra cede 23 px para o botão (W:Heads-up display#Hotbar). */
+body.touch-active #ui #hotbar { left: calc(50% - 91 * var(--hud-g) - 23px); }
+body.touch-active #ui #offhand { left: calc(50% - 120 * var(--hud-g) - 23px); }
 #touch-controls [data-code="KeyE"] {
   position: absolute;
   width: 44px;
   height: 44px;
-  bottom: var(--hotbar-bottom);
-  left: calc(50% - 23px + var(--hotbar) / 2 + 2px);
+  bottom: var(--hud-inset);
+  left: calc(50% + 91 * var(--hud-g) - 21px);
 }
 
 /* Ações contextuais acima da barra rápida (W:Controls#Touch, Interact button). */
 .touch-context {
   position: absolute;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+  bottom: calc(var(--hud-inset) + 36 * var(--hud-g));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -123,29 +128,24 @@ body.touch-active #ui #hotbar { bottom: var(--hotbar-bottom); left: calc(50% - 2
 }
 
 /* HUD «Pocket»: vida e armadura num canto superior, fome e bolhas no outro (W:Heads-up display#Status bars). */
-body.touch-active #ui #stats { position: static; transform: none; width: auto; }
-body.touch-active #ui #bars { display: contents; }
+body.touch-active #ui #stats { position: static; width: auto; height: auto; }
 body.touch-active #ui #hearts, body.touch-active #ui #armorbar,
-body.touch-active #ui #foods, body.touch-active #ui #oxy {
-  position: absolute;
-  --hud-top: max(6px, env(safe-area-inset-top, 0px));
-  font-size: clamp(12px, 3.6vmin, 18px);
-  line-height: 1.1;
-  margin: 0;
-}
+body.touch-active #ui #foods, body.touch-active #ui #oxy { --hud-top: max(6px, env(safe-area-inset-top, 0px)); }
 body.touch-active #ui #hearts { top: var(--hud-top); left: max(6px, env(safe-area-inset-left, 0px)); }
-body.touch-active #ui #armorbar { top: calc(var(--hud-top) + 22px); left: max(6px, env(safe-area-inset-left, 0px)); }
+body.touch-active #ui #armorbar { top: calc(var(--hud-top) + 10 * var(--hud-g)); left: max(6px, env(safe-area-inset-left, 0px)); }
 body.touch-active #ui #foods { top: var(--hud-top); right: max(6px, env(safe-area-inset-right, 0px)); }
-body.touch-active #ui #oxy { top: calc(var(--hud-top) + 22px); right: max(6px, env(safe-area-inset-right, 0px)); }
-body.touch-active #ui #xpbar {
-  position: absolute;
-  bottom: calc(var(--hotbar-bottom) + 47px);
-  left: calc(50% - 23px);
-  transform: translateX(-50%);
-  width: var(--hotbar);
+body.touch-active #ui #oxy { top: calc(var(--hud-top) + 10 * var(--hud-g)); right: max(6px, env(safe-area-inset-right, 0px)); }
+body.touch-active #ui #xpbar, body.touch-active #ui #xplvl {
+  top: auto;
+  left: calc(50% - 91 * var(--hud-g) - 23px);
+  width: calc(182 * var(--hud-g));
 }
-body.touch-active #ui #itemname { bottom: calc(env(safe-area-inset-bottom, 0px) + 116px); max-width: calc(100% - 16px); text-align: center; }
-body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 52px); width: min(420px, calc(100% - 300px)); min-width: 180px; }
+body.touch-active #ui #xpbar { bottom: calc(var(--hud-inset) + 23 * var(--hud-g)); }
+body.touch-active #ui #xplvl { bottom: calc(var(--hud-inset) + 26 * var(--hud-g)); }
+/* Nome do item e aviso passageiro passam por cima dos botões contextuais. */
+body.touch-active #ui #itemname { bottom: calc(var(--hud-inset) + 36 * var(--hud-g) + 50px); }
+body.touch-active #ui #actionbar { bottom: calc(var(--hud-inset) + 47 * var(--hud-g) + 50px); }
+body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 52px); width: min(420px, calc(100% - 420px)); min-width: 180px; }
 body.touch-active #ui #azim { top: calc(env(safe-area-inset-top, 0px) + 84px); }
 body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 104px) !important; width: max-content; }
 
@@ -167,7 +167,6 @@ body.touch-tap:not(.touch-ranged) #crosshair { display: none !important; }
     max-height: 96px;
     overflow-wrap: anywhere;
   }
-  #ui #chatlog div { flex: 0 0 auto; font-size: 13px; line-height: 16px; margin-top: 0; }
   #ui.chat-open #chatlog {
     top: auto;
     bottom: calc(max(8px, env(safe-area-inset-bottom), var(--chat-keyboard, 0px)) + 50px);
@@ -196,14 +195,16 @@ body.touch-tap:not(.touch-ranged) #crosshair { display: none !important; }
   #ui:not(.chat-open) #chatlog { max-height: 48px; }
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { max-height: 32px; }
 }
+@media (max-width: 620px) {
+  body.touch-active #ui #offhand { left: calc(50% - 91 * var(--hud-g) - 23px); bottom: calc(var(--hud-inset) + 31 * var(--hud-g)); }
+}
 /* Tela estreita: a fileira do topo ocupa o meio, e vida e fome descem uma linha. */
 @media (max-width: 520px) {
   body.touch-active #ui #hearts, body.touch-active #ui #armorbar,
-  body.touch-active #ui #foods, body.touch-active #ui #oxy { --hud-top: calc(env(safe-area-inset-top, 0px) + 52px); font-size: clamp(11px, 3.4vw, 14px); }
+  body.touch-active #ui #foods, body.touch-active #ui #oxy { --hud-top: calc(env(safe-area-inset-top, 0px) + 52px); }
   body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 96px); width: min(300px, calc(100% - 24px)); }
   body.touch-active #ui #azim { top: calc(env(safe-area-inset-top, 0px) + 128px); }
   body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 148px) !important; }
   #ui #chatlog { top: calc(env(safe-area-inset-top, 0px) + 148px); }
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: calc(env(safe-area-inset-top, 0px) + 184px); }
-  body.touch-active #ui #hotbar .slot .cnt { font-size: 11px; }
 }

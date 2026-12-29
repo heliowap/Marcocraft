@@ -127,7 +127,7 @@ export class Input {
 
   down(action: keyof Binds): boolean {
     return this.enabled && (this.keys.has(this.binds[action]) || this.touchKeys.has(this.binds[action]) ||
-      (action === 'jump' && this.hit(action)) ||
+      (action === 'jump' && (this.hit(action) || this.pressed.has('TouchJump'))) ||
       (action === 'sprint' && this.doubleForward && this.keys.has(this.binds.forward)));
   }
   /** Encerra a corrida por duplo toque; é preciso outro duplo toque para voltar. A tecla de correr não é afetada. */

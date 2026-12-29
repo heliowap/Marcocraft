@@ -36,7 +36,7 @@ export interface TouchFrame {
 
 /**
  * Controles de toque. Cada dedo pertence a um controle até soltar, mesmo que saia do botão.
- * Escreve em `input`: teclas em `touchKeys`, ações em `pressed` (`ToggleFlight` e `Interact` são só do toque)
+ * Escreve em `input`: teclas em `touchKeys`, ações em `pressed` (`TouchJump`, `ToggleFlight` e `Interact` são só do toque)
  * e o ponto da cena em `aim`/`aimTapped`/`aimHeld`.
  * `onModeChange` roda quando o jogador alterna entre toque e mouse (`active`).
  */
@@ -274,15 +274,26 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
     input.rightDown = input.rightClicked = true;
     return () => { input.rightDown = false; };
   });
-  holdButton(jump, () => {
+  /** Verdadeiro no segundo toque de um toque duplo, pelo horário dos eventos e não pelos quadros. */
+  const doubleTap = () => {
+    let last = -Infinity;
+    return (e: PointerEvent) => {
+      const double = e.timeStamp - last <= DOUBLE_MS;
+      last = double ? -Infinity : e.timeStamp;
+      return double;
+    };
+  };
+  const jumpTap = doubleTap(), sneakTap = doubleTap();
+  holdButton(jump, e => {
     input.touchKeys.add(input.binds.jump);
-    input.pressed.add(input.binds.jump);
+    // Não usa a tecla do teclado: o toque duplo dela contaria o mesmo gesto outra vez.
+    input.pressed.add('TouchJump');
+    // O servidor só alterna o voo em Criativo.
+    if (jumpTap(e) && !frame.mounted) input.pressed.add('ToggleFlight');
     return () => { input.touchKeys.delete(input.binds.jump); };
   });
-  let lastSneak = -Infinity;
   holdButton(down, e => {
-    const double = e.timeStamp - lastSneak <= DOUBLE_MS;
-    lastSneak = double ? -Infinity : e.timeStamp;
+    const double = sneakTap(e);
     input.touchKeys.add(input.binds.sneak);
     // No ar o toque duplo encerra o voo; no chão, alterna o agachar. Montado, só segura.
     if (double && frame.flying && !frame.mounted) input.pressed.add('ToggleFlight');
