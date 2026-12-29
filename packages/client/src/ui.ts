@@ -8,7 +8,7 @@ import { portrait } from './entities.js';
 import { aurora, dex, displayItem, guide, themeKey } from './aurora.js';
 import { itemName } from '@blocaria/shared';
 import { tileCanvas } from './atlas.js';
-import { NetClient } from './net.js';
+import { NetClient, defaultServerAddress, resolveServerUrl } from './net.js';
 import { GM } from './player.js';
 import { azimuthToCardinal, yawToAzimuth } from '@blocaria/shared';
 
@@ -706,7 +706,7 @@ export class UI {
 
   // ---- menus ---------------------------------------------------------------
 
-  showMainMenu(onJoin: (host: string, port: number, name: string) => void): void {
+  showMainMenu(onJoin: (url: URL, name: string) => void): void {
     const root = this.els.menuroot;
     root.innerHTML = '';
     const scr = document.createElement('div');
@@ -734,16 +734,22 @@ export class UI {
     const host = document.createElement('input');
     host.className = 'px';
     host.placeholder = 'Servidor (host:porta)';
-    const defaultPort = location.protocol === 'https:' ? Number(location.port) || 443 : 25565;
-    host.value = localStorage.getItem('blocaria.server') ?? `${location.hostname}:${defaultPort}`;
+    host.value = localStorage.getItem('blocaria.server') ?? defaultServerAddress(location);
+    host.addEventListener('input', () => host.setCustomValidity(''));
     const btn = document.createElement('button');
     btn.className = 'px';
     btn.textContent = 'Entrar no jogo';
     btn.onclick = () => {
-      const [h, pt] = host.value.split(':');
+      let url: URL;
+      try { url = resolveServerUrl(host.value, location); }
+      catch (error) {
+        host.setCustomValidity((error as Error).message);
+        host.reportValidity();
+        return;
+      }
       localStorage.setItem('blocaria.name', name.value);
-      localStorage.setItem('blocaria.server', host.value);
-      onJoin(h || location.hostname, Number(pt) || defaultPort, name.value);
+      localStorage.setItem('blocaria.server', host.value.trim());
+      onJoin(url, name.value);
     };
     select.onchange = () => {
       localStorage.setItem(themeKey, select.value);

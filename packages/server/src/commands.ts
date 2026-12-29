@@ -57,20 +57,12 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       if (needOp(cmd)) return;
       if (parts.length >= 3) {
         const x = parseFloat(parts[0]), y = parseFloat(parts[1]), z = parseFloat(parts[2]);
-        if ([x, y, z].some(isNaN)) { say('Coordenadas inválidas.'); return; }
-        sv.dismountPlayer(p);
-        p.x = x; p.y = y; p.z = z;
-        p.body.x = x; p.body.y = y; p.body.z = z;
-        p.body.vx = p.body.vy = p.body.vz = 0;
-        p.sentChunks.clear(); p.knownEntities.clear();
-        say(`Teleportado para ${x} ${y} ${z}`);
+        if (!sv.teleportPlayer(p, x, y, z)) { say('Destino inválido ou sem espaço seguro.'); return; }
+        say(`Teleportado para ${p.x} ${p.y} ${p.z}`);
       } else if (parts.length === 1) {
         const t = findPlayer(parts[0]);
         if (!t) { say('Jogador não encontrado.'); return; }
-        sv.dismountPlayer(p);
-        p.x = t.x; p.y = t.y; p.z = t.z;
-        p.body.x = t.x; p.body.y = t.y; p.body.z = t.z;
-        p.sentChunks.clear(); p.knownEntities.clear();
+        if (!sv.teleportPlayer(p, t.x, t.y, t.z)) { say('Destino inválido ou sem espaço seguro.'); return; }
         say(`Teleportado para ${t.name}`);
       } else say('Uso: /tp <x> <y> <z> | /tp <jogador>');
       break;

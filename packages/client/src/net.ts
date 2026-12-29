@@ -56,6 +56,39 @@ export interface NetEvents {
   onConnectFail(msg: string): void;
 }
 
+type PageAddress = Pick<Location, 'protocol' | 'host' | 'hostname'>;
+const localServerPort = '25565';
+const invalidAddress = 'Informe um servidor como host:porta ou uma URL WebSocket.';
+
+export function defaultServerAddress(page: PageAddress): string {
+  return page.protocol === 'https:' ? page.host : `${page.hostname}:${localServerPort}`;
+}
+
+export function resolveServerUrl(value: string, page: PageAddress): URL {
+  const address = value.trim() || defaultServerAddress(page);
+  const securePage = page.protocol === 'https:';
+  const protocol = securePage ? 'wss:' : 'ws:';
+  const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(address);
+  const isRelative = address.startsWith('/');
+  let url: URL;
+  try {
+    url = new URL(hasScheme || isRelative ? address : `${protocol}//${address}`, `${protocol}//${page.host}`);
+  } catch {
+    throw new Error(invalidAddress);
+  }
+  if (url.protocol === 'https:') url.protocol = 'wss:';
+  if (url.protocol === 'http:') url.protocol = 'ws:';
+  if ((url.protocol !== 'ws:' && url.protocol !== 'wss:') || !url.hostname ||
+      address.includes('#') || url.username || url.password || url.port === '0') {
+    throw new Error(invalidAddress);
+  }
+  if (securePage && url.protocol !== 'wss:') throw new Error('Use um endereço wss:// para conectar a partir de uma página HTTPS.');
+  const authority = address.split(/[/?#]/, 1)[0];
+  if (!hasScheme && !isRelative && authority.endsWith(':')) throw new Error(invalidAddress);
+  if (!securePage && !hasScheme && !isRelative && !/:\d+$/.test(authority)) url.port = localServerPort;
+  return url;
+}
+
 const CHUNK_LEN = CHUNK_X * CHUNK_Y * CHUNK_Z;
 
 export class NetClient {
@@ -66,9 +99,7 @@ export class NetClient {
 
   constructor(ev: NetEvents) { this.ev = ev; }
 
-  connect(host: string, port: number, name: string): void {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const url = `${proto}://${host}:${port}`;
+  connect(url: URL, name: string): void {
     try { this.ws = new WebSocket(url); } catch { this.ev.onConnectFail('Endereço inválido'); return; }
     const socket = this.ws;
     let lastMessage = performance.now();
@@ -82,7 +113,7 @@ export class NetClient {
       if (reason !== undefined) this.ev.onKick(reason);
       else this.ev.onConnectFail(joined
         ? 'A comunicação com o servidor foi interrompida.'
-        : 'Não foi possível entrar em ' + url);
+        : 'Não foi possível entrar em ' + url.host);
     };
     // O servidor envia estados continuamente, mesmo com o jogador parado.
     // Também cobre uma conexão aberta que nunca recebeu INIT.

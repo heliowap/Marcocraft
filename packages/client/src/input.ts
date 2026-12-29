@@ -18,6 +18,8 @@ export const DEFAULT_BINDS: Binds = {
 
 export class Input {
   keys = new Set<string>();
+  touchKeys = new Set<string>();
+  private freeMouse = false;
   mouseDX = 0; mouseDY = 0;
   leftDown = false; rightDown = false;
   leftClicked = false; rightClicked = false; middleClicked = false;
@@ -35,17 +37,21 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
-      if (!this.locked && e.target instanceof HTMLElement &&
-          e.target.closest('input,select,button,summary') && e.code !== 'Escape') return;
+      if (e.code !== 'Escape' && e.target instanceof HTMLElement &&
+          !e.target.closest('#touch-controls') && e.target.closest('input,select,textarea,button,summary')) return;
       this.keys.add(e.code);
       this.pressed.add(e.code);
       if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => { this.keys.clear(); this.leftDown = this.rightDown = false; });
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.leftDown = this.rightDown = false;
+      this.endFrame();
+    });
 
     canvas.addEventListener('mousedown', (e) => {
-      if (!this.locked) return;
+      if (!this.enabled || (!this.locked && !this.freeMouse)) return;
       if (e.button === 0) { this.leftDown = true; this.leftClicked = true; }
       if (e.button === 2) { this.rightDown = true; this.rightClicked = true; }
       if (e.button === 1) { this.middleClicked = true; e.preventDefault(); }
@@ -56,30 +62,46 @@ export class Input {
     });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('mousemove', (e) => {
-      if (!this.locked) return;
-      this.mouseDX += e.movementX;
-      this.mouseDY += e.movementY;
+      if (!this.enabled || (!this.locked && !(this.freeMouse && e.target === canvas))) return;
+      this.mouseDX -= e.movementX;
+      this.mouseDY -= e.movementY;
     });
     canvas.addEventListener('wheel', (e) => { this.wheelDelta += Math.sign(e.deltaY); }, { passive: true });
+    document.addEventListener('pointerlockerror', () => {
+      if (this.wantsLock && !this.locked) this.freeMouse = true;
+    });
     document.addEventListener('pointerlockchange', () => {
       const was = this.locked;
       this.locked = document.pointerLockElement === canvas;
+      if (this.locked && !this.wantsLock) {
+        document.exitPointerLock();
+        return;
+      }
+      if (this.locked) this.freeMouse = false;
       if (was && !this.locked) this.onUnlock?.();
     });
   }
 
+  private wantsLock = false;
   lock(): void {
-    if (this.locked) return;
+    if (this.locked || !this.enabled) return;
+    this.wantsLock = true;
+    const fallback = () => {
+      if (this.wantsLock && this.enabled && !this.locked) this.freeMouse = true;
+    };
     try {
-      const p = this.canvas.requestPointerLock({ unadjustedMovement: true } as never);
-      (p as Promise<void>)?.catch?.(() => { try { void (this.canvas.requestPointerLock() as unknown as Promise<void>)?.catch?.(() => {}); } catch { /* ok */ } });
-    } catch {
-      try { void (this.canvas.requestPointerLock() as unknown as Promise<void>)?.catch?.(() => {}); } catch { /* ok */ }
-    }
+      // A API antiga retorna void. WebViews sem Pointer Lock usam o mouse sobre a cena.
+      const request = this.canvas.requestPointerLock();
+      request?.catch(fallback);
+    } catch { fallback(); }
   }
-  unlock(): void { if (this.locked) document.exitPointerLock(); }
+  unlock(): void {
+    this.wantsLock = false;
+    this.freeMouse = false;
+    if (this.locked) document.exitPointerLock();
+  }
 
-  down(action: keyof Binds): boolean { return this.enabled && (this.keys.has(this.binds[action]) || (action === 'jump' && this.hit(action))); }
+  down(action: keyof Binds): boolean { return this.enabled && (this.keys.has(this.binds[action]) || this.touchKeys.has(this.binds[action]) || (action === 'jump' && this.hit(action))); }
   hit(action: keyof Binds): boolean { return this.pressed.has(this.binds[action]); }
   codeHit(code: string): boolean { return this.pressed.has(code); }
 

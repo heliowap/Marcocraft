@@ -41,6 +41,14 @@ npm run dev
 - `npm run build` — build de produção; `npm start` — sobe só o servidor; `npm test` — Vitest.
 - `npm run typecheck` — tsc estrito dos 3 pacotes.
 
+### Hospedagem HTTPS
+
+Sirva `packages/client/dist` na raiz do domínio e encaminhe o upgrade de WebSocket em `/` ao processo do jogo na porta interna 25565. A página HTTPS usa automaticamente o mesmo domínio e porta em WSS. Também é possível informar um endereço como `wss://jogo.example/partida`. Se o navegador guardou a porta antiga, apague o conteúdo de **Servidor** para voltar ao padrão.
+
+Após o build, rode `node scripts/check-deploy.mjs https://marcocraft.intra.ia.br/` para comparar os arquivos publicados com os locais e verificar o upgrade WebSocket. A verificação não cria jogador e não identifica a revisão do backend.
+
+O servidor identifica jogadores pelo nome e dá poderes de operador ao primeiro jogador. Restrinja o acesso ao grupo autorizado tanto para HTTP quanto para WebSocket. Preserve o diretório do mundo e o arquivo de configuração ao atualizar o servidor.
+
 ### Validação local
 
 Use Node 24 para reproduzir o ambiente validado. Atualize cliente e servidor juntos para habilitar a identificação da montaria e o modo individual.
@@ -79,6 +87,10 @@ scripts/e2e.mjs   # teste de integração contra servidor real (2 clientes WS)
 - Se a conexão cair, toque em **Reconectar**. Ao voltar, confira a mochila. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
 - No tema Pokémon, use **Registrar** com a mira sobre a criatura. Toque em **Montar** perto de Charizard ou Zekrom. Use **Subir** e **Descer** durante o voo e **Sair** para desmontar.
 - Para mais espaço, jogue com o celular na horizontal. A distância inicial no toque é de cinco chunks. O menu de opções permite ajustar esse valor.
+
+### Dispositivos híbridos
+
+Clique na cena para controlar a câmera pelo mouse. Toque na cena para voltar ao joystick. O teclado funciona nos dois modos. Se o navegador negar a captura do cursor, mova o mouse dentro da área de jogo.
 
 ### Teclado e mouse
 

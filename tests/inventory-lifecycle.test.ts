@@ -6,7 +6,7 @@ import type { ServerPlayer } from '../packages/server/src/player';
 
 function fixture() {
   const server = new GameServer();
-  server.world = { getBlock: () => B.WORKBENCH } as unknown as typeof server.world;
+  server.world = { get: () => ({}), getBlock: (_x: number, y: number) => y === 79 ? B.WORKBENCH : B.AIR } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   server.cfg = { seed: 0, viewDistance: 2, maxPlayers: 4, motd: '' } as typeof server.cfg;
   const saved = new Map<string, string>();
@@ -50,7 +50,7 @@ it('recupera cursor e grade ao reconectar e solta o excedente uma vez', () => {
 it('devolve materiais ao abrir bancada e ao fechar bancada ou grade pessoal', () => {
   const { server, enter, receive } = fixture();
   const { p } = enter('Jogador');
-  const x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
+  const x = Math.floor(p.x), y = Math.floor(p.y) - 1, z = Math.floor(p.z);
   p.craftGrid[0] = mkStack(B.DIRT, 2);
   p.cursorItem = mkStack(B.STONE, 3);
   server.useBlock(p, x, y, z);
@@ -75,7 +75,7 @@ it('devolve materiais ao abrir bancada e ao fechar bancada ou grade pessoal', ()
 it('envia resultado pela bancada e mantém privadas as grades de dois jogadores', () => {
   const { server, enter, receive } = fixture();
   const a = enter('A'), b = enter('B');
-  const x = Math.floor(a.p.x), y = Math.floor(a.p.y), z = Math.floor(a.p.z);
+  const x = Math.floor(a.p.x), y = Math.floor(a.p.y) - 1, z = Math.floor(a.p.z);
   server.useBlock(a.p, x, y, z);
   server.useBlock(b.p, x, y, z);
   a.p.inventory[0] = mkStack(B.COBBLE, 3);

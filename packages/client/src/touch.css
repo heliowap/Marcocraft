@@ -10,9 +10,10 @@
   inset: 0;
   color: white;
   pointer-events: none;
-  --base: clamp(60px, 16vh, 110px);
+  --base: max(clamp(60px, 16dvh, 110px), calc(env(safe-area-inset-bottom) + 52px));
   --left: max(12px, env(safe-area-inset-left));
   --right: max(12px, env(safe-area-inset-right));
+  --stick-size: clamp(96px, 30vmin, 148px);
 }
 #touch-controls button, #touch-stick {
   pointer-events: auto;
@@ -27,11 +28,12 @@
   padding: 0 10px;
 }
 #touch-controls .held { background: #146c60; border-color: #84ffe3; }
+#touch-controls button:focus-visible { outline: 2px solid #84ffe3; outline-offset: 2px; }
 #touch-stick {
   position: absolute;
   left: var(--left);
   bottom: var(--base);
-  width: clamp(106px, 30vmin, 148px);
+  width: var(--stick-size);
   aspect-ratio: 1;
   border-radius: 50%;
   background: #14243566;
@@ -54,18 +56,22 @@
 }
 .touch-actions {
   bottom: var(--base);
-  grid-template-columns: repeat(2, minmax(66px, 1fr));
+  width: clamp(120px, 44vw, 152px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.touch-actions button { min-height: clamp(46px, 13vmin, 60px) !important; }
+#touch-controls .touch-actions button { min-height: clamp(44px, 13vmin, 60px); padding-inline: 4px; }
 .touch-tools {
   top: max(9px, env(safe-area-inset-top));
-  grid-auto-flow: column;
+  left: var(--left);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 @media (max-width: 940px) {
-  #touch-controls .touch-tools { top: max(48px, env(safe-area-inset-top)); }
+  #touch-controls .touch-tools { top: max(48px, calc(env(safe-area-inset-top) + 4px)); }
 }
 @media (pointer: coarse), (any-pointer: coarse) {
-  #mount-help { top: 100px !important; width: max-content; }
+  #mount-help { top: max(100px, calc(env(safe-area-inset-top) + 52px)) !important; width: max-content; }
   #ui #chatlog {
     top: max(100px, calc(env(safe-area-inset-top) + 90px));
     bottom: auto;
@@ -79,7 +85,7 @@
   #ui.chat-open #chatlog {
     top: auto;
     bottom: calc(max(8px, env(safe-area-inset-bottom), var(--chat-keyboard, 0px)) + 50px);
-    width: min(540px, calc(100% - 24px));
+    width: min(540px, calc(100% - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right))));
     max-height: max(0px, min(132px, calc(var(--chat-height, 100dvh) - 66px)));
     padding: 0 5px;
     background: #101824db;
@@ -88,7 +94,7 @@
     bottom: max(8px, env(safe-area-inset-bottom), var(--chat-keyboard, 0px));
     left: 50%;
     transform: translateX(-50%);
-    width: min(540px, calc(100% - 24px));
+    width: min(540px, calc(100% - 2 * max(12px, env(safe-area-inset-left), env(safe-area-inset-right))));
     gap: 4px;
     z-index: 1;
   }
@@ -96,17 +102,24 @@
   body:has(#ui.chat-open) #touch-controls { visibility: hidden; }
 }
 @media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (any-pointer: coarse) {
-  #ui #chatlog { width: min(460px, calc(100% - 300px)); }
+  #ui #chatlog { width: clamp(115px, calc(100% - 315px), 460px); }
 }
 @media (max-height: 350px) {
-  #touch-controls .touch-tools { top: 5px; }
+  #touch-controls {
+    --base: max(58px, calc(env(safe-area-inset-bottom) + 50px));
+    --stick-size: clamp(80px, 29vmin, 102px);
+  }
+  #touch-controls .touch-tools { top: max(5px, env(safe-area-inset-top)); }
+  #touch-controls .touch-actions { gap: 5px; }
+  #touch-controls .touch-actions button { min-height: 44px; }
 }
 @media (max-height: 350px) and (pointer: coarse), (max-height: 350px) and (any-pointer: coarse) {
   #ui #chatlog { top: max(56px, calc(env(safe-area-inset-top) + 50px)); }
 }
 @media (max-width: 390px) {
-  #touch-controls .touch-tools { gap: 4px; }
-  #touch-controls .touch-tools button { padding: 0 6px; font-size: 12px; }
+  #touch-controls .touch-tools { gap: 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
+  #touch-controls .touch-tools button { padding-inline: 3px; font-size: clamp(10px, 3.2vw, 12px); overflow-wrap: anywhere; }
+  #touch-controls .touch-actions button { font-size: 12px; }
 }
 @media (pointer: coarse), (any-pointer: coarse) {
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog {
@@ -120,4 +133,9 @@
 }
 @media (max-width: 390px) and (any-pointer: coarse) {
   #ui #itemname { bottom: 78px; line-height: 16px; font-size: 13px; }
+}
+@media (max-width: 290px) and (orientation: portrait) {
+  #mount-help { top: 150px !important; }
+  #ui:not(.chat-open) #chatlog { top: 150px; max-height: 48px; }
+  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: 184px; }
 }

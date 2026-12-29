@@ -7,11 +7,11 @@ import {
   C2S, S2C, Writer, Reader, PROTOCOL_VERSION,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
   msgContainerOpen, msgContainerUpdate, msgWorldState,
-  CHUNK_Y, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
+  CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
   ITEM, RECIPES, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
-  OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable,
+  OXYGEN_MAX, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
@@ -25,6 +25,12 @@ import { compressChunk } from '@blocaria/shared';
 
 interface ChestData { slots: Stack[] }
 interface FurnaceData { slots: Stack[]; burnTicks: number; cookTicks: number; burnTotal: number }
+interface Position { x: number; y: number; z: number }
+
+function validPosition(x: number, y: number, z: number): boolean {
+  const limit = CHUNK_X * 32760;
+  return x >= -limit && x <= NETHER_X + limit && z >= -limit && z <= limit && Math.abs(y) <= 1_000_000;
+}
 
 const MOUNT_REACH = 5;
 const MOUNT_SEAT_OFFSET = 1.1;
@@ -308,11 +314,13 @@ export class GameServer {
       this.db.setMeta('ops', JSON.stringify([...this.ops]));
     }
     const retained: Stack[] = [];
+    let needsSpawn = true;
     const saved = this.db.loadPlayer(low);
     if (saved) {
       try {
         const d = JSON.parse(saved);
         p.x = d.x; p.y = d.y; p.z = d.z; p.yaw = d.yaw ?? 0; p.pitch = d.pitch ?? 0;
+        needsSpawn = !validPosition(p.x, p.y, p.z);
         p.health = d.health ?? p.health; p.hunger = d.hunger ?? p.hunger;
         p.saturation = d.saturation ?? 5; p.xp = d.xp ?? 0; p.level = d.level ?? 0;
         p.gamemode = d.gamemode ?? 0;
@@ -326,12 +334,15 @@ export class GameServer {
         if (d.bedX !== undefined) { p.bedX = d.bedX; p.bedY = d.bedY; p.bedZ = d.bedZ; }
         if (p.health <= 0) {
           p.health = 20; p.hunger = 20; p.saturation = 5;
-          p.x = this.spawn.x; p.y = this.spawn.y; p.z = this.spawn.z;
+          needsSpawn = true;
         }
       } catch { /* spawn padrão */ }
-    } else {
-      p.x = this.spawn.x; p.y = this.spawn.y; p.z = this.spawn.z;
     }
+    if (needsSpawn) {
+      const arrival = this.respawnPosition(p);
+      p.x = arrival.x; p.y = arrival.y; p.z = arrival.z;
+    }
+    this.loadTerrain(p.x, p.z, p.body.width / 2);
     p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
     p.spawnX = this.spawn.x; p.spawnY = this.spawn.y; p.spawnZ = this.spawn.z;
     p.body.noClip = p.gamemode === GM.ESPECTADOR;
@@ -528,6 +539,11 @@ export class GameServer {
     p.sneaking = sneak;
     p.sprinting = (p.keys & KEY.SPRINT) !== 0;
 
+    const beforeY = b.y;
+    // O cache pode ter descartado chunks que o cliente ainda tem em memória.
+    const travel = Math.max(Math.abs(b.vx), Math.abs(b.vz), speed) * dt;
+    this.loadTerrain(b.x, b.z, b.width / 2 + travel);
+
     if (mount) {
       // O mesmo AABB cobre a base da montaria e o topo do jogador.
       const playerHeight = b.height;
@@ -552,18 +568,18 @@ export class GameServer {
 
     if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p, dt);
 
-    // dano de queda
-    if (mount) p.fallStartY = undefined;
-    else if (b.onGround && p.fallStartY !== undefined) {
-      const dist = p.fallStartY - p.y;
-      if (dist > 3.2 && p.gamemode === GM.SOBREVIVENCIA) {
-        this.damagePlayer(p, Math.floor(dist - 3), 'queda');
-      }
+    if (p.dead) return;
+    if (mount || b.flying || b.noClip || b.onLadder || b.inWater || feetInFluid(this.ents.getBlock, b) === 'water') {
       p.fallStartY = undefined;
-    } else if (!b.onGround && p.fallStartY === undefined && b.vy < 0) {
-      p.fallStartY = p.y;
+    } else if (b.onGround) {
+      const distance = (p.fallStartY ?? beforeY) - p.y;
+      p.fallStartY = undefined;
+      const damage = Math.floor(distance - 3);
+      if (damage > 0) this.damagePlayer(p, damage, 'queda');
+    } else {
+      p.fallStartY = Math.max(p.fallStartY ?? beforeY, p.y);
     }
-    if (b.onGround || b.vy > 0) p.fallStartY = p.fallStartY;
+    if (p.dead) return;
 
     // dig progress
     if (p.digPos) this.tickDig(p);
@@ -612,9 +628,16 @@ export class GameServer {
     if (feetFluid === 'lava' && this.tick % 10 === 0) this.damagePlayer(p, 4, 'lava');
     if (feetFluid === 'water') p.oxygen = Math.min(OXYGEN_MAX, p.oxygen + 0);
 
-    // sufocamento dentro de bloco
-    const inside = isCollidable(this.world.getBlock(Math.floor(p.x), Math.floor(p.y + PLAYER_EYE), Math.floor(p.z)));
-    if (inside && this.tick % 10 === 0) this.damagePlayer(p, 1, 'sufocamento');
+    if (this.tick % 10 === 0) {
+      // Bordas tocadas pela cabeça e blocos transparentes não sufocam.
+      const eye = p.y + PLAYER_EYE;
+      const x = Math.floor(p.x), z = Math.floor(p.z);
+      const low = this.world.getBlock(x, Math.floor(eye - 0.05), z);
+      const high = this.world.getBlock(x, Math.floor(eye + 0.05), z);
+      if (isCollidable(low) && isOpaque(low) && isCollidable(high) && isOpaque(high)) {
+        this.damagePlayer(p, 1, 'sufocamento');
+      }
+    }
     // cacto
     for (let dy = 0; dy < 2; dy++) {
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -657,21 +680,89 @@ export class GameServer {
   }
 
   respawn(p: ServerPlayer): void {
-    this.dismountPlayer(p);
+    if (!p.dead) return;
+    const arrival = this.respawnPosition(p);
     p.dead = false;
     p.health = MAX_HEALTH;
     p.hunger = MAX_HUNGER;
     p.saturation = 5;
     p.oxygen = OXYGEN_MAX;
-    const bx = p.bedX !== undefined ? p.bedX : this.spawn.x;
-    const by = p.bedY !== undefined ? p.bedY! : this.spawn.y;
-    const bz = p.bedZ !== undefined ? p.bedZ! : this.spawn.z;
-    p.x = Math.floor(bx) + 0.5; p.y = by + 1; p.z = Math.floor(bz) + 0.5;
-    p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
-    p.body.vx = p.body.vy = p.body.vz = 0;
-    p.sentChunks.clear();
-    this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(p.x).f32(p.y).f32(p.z); });
+    this.relocatePlayer(p, arrival);
     this.sendInventory(p);
+  }
+
+  private loadTerrain(x: number, z: number, radius: number): void {
+    if (!validPosition(x, 0, z) || !Number.isFinite(radius)) return;
+    for (let cz = Math.floor((z - radius) / CHUNK_Z); cz <= Math.floor((z + radius) / CHUNK_Z); cz++) {
+      for (let cx = Math.floor((x - radius) / CHUNK_X); cx <= Math.floor((x + radius) / CHUNK_X); cx++) {
+        if (!this.world.get(cx, cz)) this.world.getSync(cx, cz);
+      }
+    }
+  }
+
+  private clearArrival(p: ServerPlayer, { x, y, z }: Position): boolean {
+    const half = p.body.width / 2;
+    for (let by = Math.floor(y); by < Math.ceil(y + p.body.height); by++) {
+      for (let bz = Math.floor(z - half); bz < Math.ceil(z + half); bz++) {
+        for (let bx = Math.floor(x - half); bx < Math.ceil(x + half); bx++) {
+          const id = this.world.getBlock(bx, by, bz);
+          if (isCollidable(id) || isFluid(id)) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  private nearbyStandingSpot(p: ServerPlayer, x: number, y: number, z: number): Position | undefined {
+    this.loadTerrain(x, z, 4);
+    for (let r = 0; r <= 3; r++) {
+      for (const dy of [0, 1, -1, 2, -2, 3, -3]) {
+        for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          const spot = { x: Math.floor(x) + dx + 0.5, y: Math.floor(y) + dy, z: Math.floor(z) + dz + 0.5 };
+          if (isNetherX(spot.x) !== isNetherX(x) || spot.y <= 0 || spot.y + p.body.height > CHUNK_Y) continue;
+          const floor = this.world.getBlock(Math.floor(spot.x), spot.y - 1, Math.floor(spot.z));
+          if (isCollidable(floor) && floor !== B.CACTO && this.clearArrival(p, spot)) return spot;
+        }
+      }
+    }
+  }
+
+  private respawnPosition(p: ServerPlayer): Position {
+    if (p.bedX !== undefined && p.bedY !== undefined && p.bedZ !== undefined &&
+        validPosition(p.bedX, p.bedY, p.bedZ)) {
+      this.loadTerrain(p.bedX + 0.5, p.bedZ + 0.5, p.body.width / 2);
+      if (this.world.getBlock(p.bedX, p.bedY, p.bedZ) === B.BED) {
+        const bed = this.nearbyStandingSpot(p, p.bedX, p.bedY + 1, p.bedZ);
+        if (bed) return bed;
+      }
+    }
+    const { x, y, z } = this.spawn;
+    return (validPosition(x, y, z) ? this.nearbyStandingSpot(p, x, y, z) : undefined) ?? findInitialSpawn(this.world);
+  }
+
+  teleportPlayer(p: ServerPlayer, x: number, y: number, z: number): boolean {
+    if (p.dead || !validPosition(x, y, z) || y < 0) return false;
+    this.loadTerrain(x, z, p.body.width / 2);
+    const requested = { x, y, z };
+    const arrival = p.body.noClip || this.clearArrival(p, requested) ? requested : this.nearbyStandingSpot(p, x, y, z);
+    if (!arrival) return false;
+    this.relocatePlayer(p, arrival);
+    return true;
+  }
+
+  private relocatePlayer(p: ServerPlayer, { x, y, z }: Position, portalCooldown = 0): void {
+    this.dismountPlayer(p);
+    this.loadTerrain(x, z, p.body.width / 2);
+    const b = p.body;
+    p.x = b.x = x; p.y = b.y = y; p.z = b.z = z;
+    p.vx = b.vx = 0; p.vy = b.vy = 0; p.vz = b.vz = 0;
+    b.onGround = b.inWater = b.wasInWater = b.onLadder = false;
+    p.fallStartY = undefined;
+    p.portalT = portalCooldown;
+    p.sentChunks.clear();
+    this.chunkScan.delete(p);
+    this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(x).f32(y).f32(z); });
   }
 
   // ---- pacotes do cliente ----------------------------------------------------
@@ -1071,59 +1162,76 @@ export class GameServer {
     return cells;
   }
 
-  /** Teleporta o jogador entre mundo e nether (razão 1:8) com portal de volta. */
+  /** Teleporta o jogador entre mundo e Nether (razão 1:8). */
   private teleportPortal(p: ServerPlayer): void {
-    this.dismountPlayer(p);
     const toNether = !isNetherX(Math.floor(p.x));
-    // clamp: overworld com x<0 geraria nether abaixo de NETHER_X e isNetherX falharia na volta
-    const nx = toNether ? Math.max(NETHER_X, Math.floor(p.x / NETHER_SCALE) + NETHER_X) : Math.floor((p.x - NETHER_X) * NETHER_SCALE);
+    const nx = toNether ? Math.max(NETHER_X + 1, Math.floor(p.x / NETHER_SCALE) + NETHER_X) : Math.floor((p.x - NETHER_X) * NETHER_SCALE);
     const nz = toNether ? Math.floor(p.z / NETHER_SCALE) : Math.floor(p.z * NETHER_SCALE);
-    this.world.getSync(Math.floor(nx / 16), Math.floor(nz / 16)); // força geração do destino
-    const [bx, by, bz] = this.findPortalSpot(nx, nz);
-    this.ensurePortal(bx, by, bz);
-    p.x = bx + 1.5; p.y = by + 1; p.z = bz + 0.5; // dentro do portal (interior bx+1..bx+2)
-    p.body.x = p.x; p.body.y = p.y; p.body.z = p.z;
-    p.body.vx = p.body.vy = p.body.vz = 0;
-    p.sentChunks.clear();
-    p.portalT = -60; // cooldown pós-viagem
-    this.send(p, S2C.RESPAWN_OK, (w) => { w.f32(p.x).f32(p.y).f32(p.z); });
+    if (!validPosition(nx, 0, nz) || isNetherX(nx) !== toNether) {
+      p.portalT = -60;
+      this.sendChatTo(p, '<gray>O destino do portal está fora do mundo.</gray>');
+      return;
+    }
+    this.loadTerrain(nx, nz, 12); // inclui os blocos do portal e da plataforma no limite da busca
+    const arrival = this.findPortalArrival(p, nx, nz);
+    this.relocatePlayer(p, arrival, -60);
     this.sendChatTo(p, toNether ? '<dark_purple>Você atravessou para o Nether.</dark_purple>' : '<gray>Você voltou do Nether.</gray>');
   }
 
-  /** Procura portal existente ou solo livre perto de (nx,nz) em anéis bounded; fallback: plataforma flutuante (MC sobre lava/oceano). */
-  private findPortalSpot(nx: number, nz: number): [number, number, number] {
-    const ymax = isNetherX(nx) ? 110 : 200;
-    for (let r = 0; r <= 8; r++)
-      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
-        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue; // só o anel
-        const bx = nx + dx, bz = nz + dz;
-        if (isNetherX(bx) !== isNetherX(nx)) continue; // não cruza a fronteira da dimensão
+  private findPortalArrival(p: ServerPlayer, nx: number, nz: number): Position {
+    const nether = isNetherX(nx);
+    const ymax = nether ? 110 : CHUNK_Y - 5;
+    let base: Position | undefined;
+    for (let r = 0; r <= 8; r++) {
+      for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        const x = nx + dx, z = nz + dz;
+        if (isNetherX(x) !== nether) continue;
+        let surface = true;
         for (let y = ymax; y > 1; y--) {
-          const id = this.world.getBlock(bx, y, bz);
-          if (id === B.PORTAL) return [bx - 1, y - 1, bz]; // pousa dentro do portal existente
-          if (!isCollidable(id) || blockDef(id).fluid) continue;
-          if (this.world.getBlock(bx, y + 1, bz) === B.AIR && this.world.getBlock(bx, y + 2, bz) === B.AIR) return [bx, y, bz];
-          break; // achou sólido mas sem espaço: coluna não serve
+          const block = this.world.getBlock(x, y, z);
+          if (block === B.PORTAL && this.world.getBlock(x, y + 1, z) === B.PORTAL &&
+              isCollidable(this.world.getBlock(x, y - 1, z))) {
+            const spot = { x: x + 0.5, y, z: z + 0.5 };
+            if (this.clearArrival(p, spot)) return spot;
+          }
+          if (!isCollidable(block) && !isFluid(block)) continue;
+          if (!base && (nether ? y >= 31 && x > NETHER_X : surface) && isCollidable(block) && block !== B.CACTO &&
+              this.world.getBlock(x, y + 1, z) === B.AIR && this.world.getBlock(x, y + 2, z) === B.AIR &&
+              this.world.getBlock(x, y + 3, z) === B.AIR) base = { x, y, z };
+          surface = false;
         }
       }
-    // nenhum solo livre: altura fixa — ensurePortal constrói plataforma no ar
-    return [nx, isNetherX(nx) ? 40 : 80, nz];
+    }
+    if (!base) {
+      let y = nether ? 40 : 80;
+      if (!nether) {
+        for (let dz = -2; dz <= 2; dz++) for (let dx = -1; dx <= 3; dx++) {
+          for (let top = ymax; top > y; top--) {
+            const block = this.world.getBlock(nx + dx, top, nz + dz);
+            if (isCollidable(block) || isFluid(block)) { y = top; break; }
+          }
+        }
+      }
+      base = { x: nx, y, z: nz };
+    }
+    this.buildPortal(base.x, base.y, base.z);
+    return { x: base.x + 1.5, y: base.y + 1, z: base.z + 0.5 };
   }
 
-  /** Garante um portal em (nx,ny,nz): moldura de obsidiana acesa sobre plataforma. */
-  private ensurePortal(nx: number, ny: number, nz: number): void {
-    for (let dx = -4; dx <= 4; dx++) for (let dz = -4; dz <= 4; dz++) for (let dy = -1; dy <= 6; dy++) {
-      if (this.world.getBlock(nx + dx, ny + dy, nz + dz) === B.PORTAL) return; // já existe
-    }
+  /** Apoia o portal e sua saída em uma plataforma do mesmo nível. */
+  private buildPortal(nx: number, ny: number, nz: number): void {
     const set = (x: number, y: number, z: number, id: number): void => {
+      if (this.world.getBlock(x, y, z) === id) return;
       this.world.setBlock(x, y, z, id);
       this.broadcastBlock(x, y, z, id);
     };
-    // plataforma 5x5 de obsidiana em ny-1
-    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) set(nx + dx, ny - 1, nz + dz, B.OBSIDIANA);
-    // moldura 4x5 na parede z=nz, interior em (nx+1..nx+2, ny+1..ny+3)
-    for (let dx = 0; dx <= 3; dx++) for (let dy = 0; dy <= 4; dy++) {
-      const frame = dx === 0 || dx === 3 || dy === 0 || dy === 4;
+    for (let dx = -1; dx <= 3; dx++) for (let dz = -2; dz <= 2; dz++) {
+      set(nx + dx, ny, nz + dz, B.OBSIDIANA);
+      for (let dy = 1; dy <= 3; dy++) set(nx + dx, ny + dy, nz + dz, B.AIR);
+    }
+    for (let dx = 0; dx <= 3; dx++) for (let dy = 1; dy <= 4; dy++) {
+      const frame = dx === 0 || dx === 3 || dy === 4;
       set(nx + dx, ny + dy, nz, frame ? B.OBSIDIANA : B.PORTAL);
     }
   }

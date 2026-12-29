@@ -27,21 +27,42 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
   const button = (code: string) => root.querySelector<HTMLButtonElement>(`[data-code="${code}"]`)!;
   const jump = button('Space'), down = button('ShiftLeft'), ride = button('KeyR');
   const release = new Map<number, () => void>();
-  let active = matchMedia('(pointer: coarse)').matches;
+  const coarsePointer = matchMedia('(pointer: coarse)');
+  let active = coarsePointer.matches;
   let playable = false;
+  const finish = (pointerId: number) => {
+    const stop = release.get(pointerId);
+    release.delete(pointerId);
+    stop?.();
+  };
   const reset = () => {
-    for (const stop of release.values()) stop();
-    release.clear();
-    input.endFrame();
+    for (const pointerId of release.keys()) finish(pointerId);
+    if (active) input.endFrame();
   };
   window.addEventListener('blur', reset);
+  window.addEventListener('resize', reset);
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
-  window.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch' && !input.locked) {
+  const enableTouch = () => {
+    if (!active) {
       active = true;
+      input.unlock();
       root.hidden = !playable;
     }
+  };
+  coarsePointer.addEventListener('change', e => { if (e.matches) enableTouch(); });
+  window.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') enableTouch();
+    else if (e.pointerType === 'mouse' && e.target === canvas && playable) {
+      if (active) {
+        reset();
+        active = false;
+        root.hidden = true;
+      }
+      input.lock();
+    }
   }, true);
+  window.addEventListener('pointerup', e => finish(e.pointerId));
+  window.addEventListener('pointercancel', e => finish(e.pointerId));
 
   type Start = (e: PointerEvent) => { move?: (e: PointerEvent) => void; stop?: () => void };
   function track(el: HTMLElement, start: Start) {
@@ -50,25 +71,20 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
     el.addEventListener('pointerdown', e => {
       if (!active || !playable || e.pointerType === 'mouse' || id !== undefined) return;
       e.preventDefault();
-      el.setPointerCapture(e.pointerId);
-      id = e.pointerId;
+      const pointerId = e.pointerId;
+      el.setPointerCapture(pointerId);
+      id = pointerId;
       const action = start(e);
       move = action.move;
-      release.set(id, () => {
+      release.set(pointerId, () => {
         id = undefined;
         move = undefined;
         action.stop?.();
+        if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
       });
     });
     el.addEventListener('pointermove', e => { if (e.pointerId === id) move?.(e); });
-    const end = (e: PointerEvent) => {
-      if (id !== e.pointerId) return;
-      release.get(e.pointerId)?.();
-      release.delete(e.pointerId);
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('lostpointercapture', end);
+    el.addEventListener('lostpointercapture', e => { if (e.pointerId === id) finish(e.pointerId); });
   }
 
   track(canvas, e => {
@@ -92,38 +108,42 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
       knob.style.transform = `translate(${dx * scale}px,${dy * scale}px)`;
       const threshold = Math.max(8, len * .38);
       [-dy, dy, -dx, dx].forEach((value, i) => {
-        if (value > threshold) input.keys.add(dirs[i]);
-        else input.keys.delete(dirs[i]);
+        if (value > threshold) input.touchKeys.add(dirs[i]);
+        else input.touchKeys.delete(dirs[i]);
       });
     };
     move(e);
     return { move, stop: () => {
       knob.style.transform = '';
-      dirs.forEach(code => input.keys.delete(code));
+      dirs.forEach(code => input.touchKeys.delete(code));
     } };
   });
   for (const el of root.querySelectorAll('button')) {
     const code = el.dataset.code!;
-    // Abrir um painel no pointerdown permite que o clique sintetizado no fim
-    // do toque atinja o fundo do painel e o feche imediatamente.
-    if (code === 'KeyT') { el.onclick = openChat; continue; }
-    if (code === 'KeyE' || code === 'Escape') {
-      el.onclick = () => { if (playable) input.pressed.add(code); };
+    if (code === 'KeyT' || code === 'KeyE' || code === 'Escape' || code === 'KeyG' || code === 'KeyR') {
+      // Ações pontuais usam o clique para abrir e fechar painéis na mesma etapa do gesto.
+      el.onclick = () => {
+        if (!playable) return;
+        if (code === 'KeyT') openChat();
+        else input.pressed.add(code);
+      };
       continue;
     }
     track(el, () => {
       el.classList.add('held');
+      const bind = code === 'Space' ? input.binds.jump : input.binds.sneak;
       if (code === 'Mine') input.leftDown = input.leftClicked = true;
       else if (code === 'Use') input.rightDown = input.rightClicked = true;
       else {
-        input.keys.add(code);
+        input.touchKeys.add(bind);
+        input.pressed.add(bind);
         input.pressed.add(code);
       }
       return { stop: () => {
         el.classList.remove('held');
         if (code === 'Mine') input.leftDown = false;
         else if (code === 'Use') input.rightDown = false;
-        else input.keys.delete(code);
+        else input.touchKeys.delete(bind);
       } };
     });
   }
