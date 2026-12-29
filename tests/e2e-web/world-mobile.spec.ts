@@ -57,24 +57,31 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     return [...g.entities.values()].some(v => v.kind === 1 && v.group.position.distanceTo(g.player.body) < 5);
   });
   // A criatura é baixa e anda: a mira a acompanha até a captura.
-  const aiming = await page.evaluate(() => {
+  const aiming = await page.evaluate(clear => {
     const { entities, player } = (window as any).__blocaria;
+    const distance = (v: any) => v.group.position.distanceTo(player.body);
     return window.setInterval(() => {
-      const target = [...entities.values()].find((v: any) => v.kind === 1) as any;
-      if (!target) return;
+      const target = [...entities.values()].filter((v: any) => v.kind === 1).sort((a: any, b: any) => distance(a) - distance(b))[0] as any;
+      if (!target || distance(target) > 4.5) { player.yaw = clear; player.pitch = 0; return; }
       const { x, y, z, height } = target.volume;
       const dx = x - player.visualX, dy = y + height / 2 - player.visualEyeY, dz = z - player.visualZ;
       player.yaw = Math.atan2(-dx, -dz);
       player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
     }, 30);
-  });
+  }, clear);
   // Com a esfera vazia na mão e a criatura na mira, o botão contextual oferece a captura.
-  await expect(button('Context')).toHaveText('Capturar');
-  // Um passo da criatura pode tirá-la da mira no meio do toque.
+  // Ela pode sair da mira no meio do toque ou fugir do Alcance: nesse caso vem outra.
   await expect(async () => {
-    if (await held() !== 1601) await button('Context').tap({ timeout: 500 });
+    if (await held() !== 1601) {
+      if (!await button('Context').isVisible()) {
+        await page.evaluate(() => (window as any).__blocaria.net.sendChat('/summon pikachu'));
+        await page.waitForTimeout(500);
+      }
+      await expect(button('Context')).toHaveText('Capturar', { timeout: 500 });
+      await button('Context').tap({ timeout: 500 });
+    }
     await expect.poll(held, { timeout: 2000 }).toBe(1601);
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: 30_000 });
   await page.evaluate(id => clearInterval(id), aiming);
   await look(page, clear);
   await expect(button('Context')).toBeHidden();
