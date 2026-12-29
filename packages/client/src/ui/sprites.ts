@@ -73,13 +73,13 @@ function meter(rows: string[], colors?: Palette, half = false, flash = false) {
   return paint(9, 9, rows.map(row => [...row].map((c, x) => {
     if (c === '.') return c;
     if (!colors) return c === 'k' ? (flash ? 'w' : 'k') : 'd';
-    return c === 'k' || (half && x > 4) ? '.' : c;
-  }).join('')), colors);
+    return c === 'k' || (half && (rows === fruit ? x < 4 : x > 4)) ? '.' : c;
+  }).join('')), colors ?? { d: '#61535b' });
 }
 
 function armor(level: number) {
   return paint(9, 9, vest.map(row => [...row].map((c, x) =>
-    c === '.' || c === 'k' || x < level ? c : 'd').join('')));
+    c === '.' || c === 'k' || x < level ? c : 'd').join('')), { d: '#575460' });
 }
 
 function xp(full: boolean) {
@@ -140,6 +140,9 @@ function fire(full: boolean) {
 
 function icon(pattern: string, size = 16, active = false) {
   const rows = pattern.split(' ');
+  if (rows.length >= size || rows.some(row => row.length !== rows[0].length || row.length >= size || /[^.#]/.test(row))) {
+    throw new Error(`Máscara inválida: ${pattern}`);
+  }
   const left = Math.floor((size - rows[0].length) / 2);
   const top = Math.floor((size - rows.length) / 2);
   const ink = (x: number, y: number) => rows[y - top]?.[x - left] === '#';
@@ -188,7 +191,10 @@ function logo(aurora: boolean) {
   const width = 64 * step;
   const face = (x: number, y: number) => {
     const col = Math.floor((x - 1) / step);
-    if (y >= 1 && y <= 6 && col >= 34 && col <= 37) return col === (y < 4 ? 36 : 35) || col === 35 && y < 4;
+    if (y >= 1 && y <= 6) {
+      const start = 36 - Math.floor((y - 1) / 2);
+      return col === start || col === start + 1;
+    }
     return blocks[Math.floor(col / 8)]?.[Math.floor((y - 9) / 4)]?.[col % 8] === '#';
   };
   const relief = (x: number, y: number) => {
