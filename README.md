@@ -53,6 +53,8 @@ npm run dev
 
 Sirva `packages/client/dist` na raiz do domínio e encaminhe o upgrade de WebSocket em `/` ao processo do jogo na porta interna 25565. A página HTTPS usa automaticamente o mesmo domínio e porta em WSS. Também é possível informar um endereço como `wss://jogo.example/partida`. Se o navegador guardou a porta antiga, apague o conteúdo de **Servidor** para voltar ao padrão.
 
+Para publicar atrás de um proxy HTTPS, use `npm run build:public` e defina `BLOCARIA_ORIGIN` com o endereço público (por exemplo, `https://jogo.exemplo`). O servidor passa a entregar a página e o WebSocket na mesma porta, só em `127.0.0.1`, recusa conexões de outros endereços e não dá permissão de operador a ninguém, porque apelido sem senha não identifica o dono.
+
 Após o build, rode `node scripts/check-deploy.mjs https://marcocraft.intra.ia.br/` para comparar os arquivos publicados com os locais e verificar o upgrade WebSocket. A verificação não cria jogador e não identifica a revisão do backend.
 
 O servidor identifica jogadores pelo nome e dá poderes de operador ao primeiro jogador. Restrinja o acesso ao grupo autorizado tanto para HTTP quanto para WebSocket. Preserve o diretório do mundo e o arquivo de configuração ao atualizar o servidor.
