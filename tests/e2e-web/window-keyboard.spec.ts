@@ -139,3 +139,25 @@ test('E fecha a Janela com o foco no botão do livro de receitas', async ({ page
   await press(page, 'e');
   await expect(page.locator('.invpanel')).toBeHidden();
 });
+
+for (const [key, code] of [['Enter', 'Enter'], ['Space', 'Space']]) {
+  test(`Inventário atribuído a ${key}: num slot só ativa, e a Janela continua aberta`, async ({ page }) => {
+    await page.addInitScript(code => localStorage.setItem('blocaria.binds', JSON.stringify({ inventory: code, jump: 'KeyJ' })), code);
+    await enterWith(page, [[0, PEDRA, 10]]);
+    await press(page, key);
+    const panel = page.getByRole('dialog', { name: 'Inventário' });
+    await expect(panel).toBeFocused();
+    await own(page, 0).focus();
+    await press(page, key);
+    expect(await cursor(page)).toEqual([PEDRA, 10]);
+    await press(page, 'ArrowRight', key);
+    expect(await carried(page)).toEqual([[1, PEDRA, 10]]);
+    await page.getByRole('button', { name: 'Livro de receitas', exact: true }).focus();
+    await press(page, key);
+    await expect(page.locator('.book')).toBeVisible();
+    await confirmed(page);
+    await expect(panel).toBeVisible();
+    await press(page, 'Escape');
+    await expect(panel).toHaveCount(0);
+  });
+}
