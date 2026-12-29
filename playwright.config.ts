@@ -6,7 +6,6 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   globalSetup: './tests/e2e-web/global-setup.ts',
-  globalTeardown: './tests/e2e-web/global-teardown.ts',
   use: {
     baseURL: 'http://localhost:3100',
     launchOptions: {

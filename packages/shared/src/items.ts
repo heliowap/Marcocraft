@@ -190,4 +190,30 @@ export const ITEM = {
   TESOURA: 1220,
   BUSSOLA: 1500, MAPA: 1501, BALDE: 1502, BALDE_AGUA: 1503, BALDE_LAVA: 1504, LACO: 1505,
   ISQUEIRO: 1506,
+  POKEBOLA: 1600,
 } as const;
+
+it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile: 216, desc: 'Esfera de Captura' });
+
+// Os IDs são de MOB e devem corresponder ao guia Aurora. MOB depende deste registro.
+const captureSpecies = new Map<number, string>([
+  [1, 'Vuvu'], [2, 'Buvana'], [3, 'Pinpim'], [4, 'Fofão'],
+  [5, 'Lambari'], [6, 'Pirrê'], [7, 'Luvar'], [8, 'Gelurso'],
+  [12, 'Tecenho'], [13, 'Porção'], [14, 'Brasilha'], [15, 'Capivara'],
+]);
+
+for (const [kind, species] of captureSpecies) {
+  it({
+    id: ITEM.POKEBOLA + kind, name: `esfera_ocupada_${kind}`, kind: 'special',
+    stack: 1, tile: 217, desc: `Esfera com ${species}`,
+  });
+}
+
+export function capturable(kind: number): boolean {
+  return captureSpecies.has(kind);
+}
+
+export function capturedKind(itemId: number): number | undefined {
+  const kind = itemId - ITEM.POKEBOLA;
+  return capturable(kind) ? kind : undefined;
+}

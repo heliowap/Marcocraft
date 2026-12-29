@@ -35,6 +35,8 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) return;
+      if (!this.locked && e.target instanceof HTMLElement &&
+          e.target.closest('input,select,button,summary') && e.code !== 'Escape') return;
       this.keys.add(e.code);
       this.pressed.add(e.code);
       if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();

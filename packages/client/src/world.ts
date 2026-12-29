@@ -13,6 +13,8 @@ export interface ClientChunk {
   blk: Uint8Array;
   meshDirty: boolean;
   lightDirty: boolean;
+  /** Malhas que leram zero no preenchimento enquanto a luz estava pendente. */
+  pendingLightMeshes?: Set<ClientChunk>;
 }
 
 export const chunkKey = (cx: number, cz: number): number => (cx + 32768) * 65536 + (cz + 32768);
@@ -31,7 +33,7 @@ export class ClientWorld {
       cx, cz, blocks, biomes,
       sky: new Uint8Array(CHUNK_X * CHUNK_Y * CHUNK_Z),
       blk: new Uint8Array(CHUNK_X * CHUNK_Y * CHUNK_Z),
-      meshDirty: true, lightDirty: true,
+      meshDirty: false, lightDirty: false,
     };
     this.chunks.set(chunkKey(cx, cz), c);
     this.markRelight(cx, cz);
@@ -41,14 +43,20 @@ export class ClientWorld {
   }
 
   removeChunk(cx: number, cz: number): void {
-    this.chunks.delete(chunkKey(cx, cz));
+    if (!this.chunks.delete(chunkKey(cx, cz))) return;
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx || dz) this.markRemesh(cx + dx, cz + dz);
+      }
+    }
   }
 
   markRelight(cx: number, cz: number): void {
     const k = chunkKey(cx, cz);
     const c = this.chunks.get(k);
-    if (c && !c.lightDirty) { c.lightDirty = true; }
-    if (c) this.relightQueue.push(k);
+    if (!c || c.lightDirty) return;
+    c.lightDirty = true;
+    this.relightQueue.push(k);
   }
 
   markRemesh(cx: number, cz: number): void {
@@ -102,11 +110,8 @@ export class ClientWorld {
   /** Recomputa luz de chunks pendentes (poucos por frame). */
   processRelight(maxPerFrame = 2): void {
     let n = 0;
-    const seen = new Set<number>();
     while (this.relightQueue.length > 0 && n < maxPerFrame) {
       const k = this.relightQueue.shift()!;
-      if (seen.has(k)) continue;
-      seen.add(k);
       const c = this.chunks.get(k);
       if (!c || !c.lightDirty) continue;
       const access = {
@@ -124,14 +129,19 @@ export class ClientWorld {
       };
       const l = computeChunkLight(access, c.cx, c.cz);
       c.sky = l.sky; c.blk = l.blk; c.lightDirty = false;
-      c.meshDirty = false;
       this.markRemesh(c.cx, c.cz);
+      for (const sampledBy of c.pendingLightMeshes ?? []) {
+        if (this.get(sampledBy.cx, sampledBy.cz) === sampledBy) this.markRemesh(sampledBy.cx, sampledBy.cz);
+      }
+      c.pendingLightMeshes = undefined;
       n++;
     }
   }
 
   /** Monta região padded 18x256x18 para o mesher. */
   buildPadded(cx: number, cz: number): { blocks: Uint16Array; sky: Uint8Array; blk: Uint8Array; biomes: Uint8Array } | null {
+    const c = this.get(cx, cz);
+    if (!c) return null;
     const blocks = new Uint16Array(18 * CHUNK_Y * 18);
     const sky = new Uint8Array(18 * CHUNK_Y * 18);
     const blk = new Uint8Array(18 * CHUNK_Y * 18);
@@ -142,12 +152,14 @@ export class ClientWorld {
         const lx16 = ((lx % 16) + 16) % 16, lz16 = ((lz % 16) + 16) % 16;
         biomes[(lz + 1) * 18 + (lx + 1)] = nc ? nc.biomes[lz16 * 16 + lx16] : 0;
         if (!nc) continue;
+        const lightDirty = nc.lightDirty;
+        if (lightDirty && nc !== c) (nc.pendingLightMeshes ??= new Set()).add(c);
         for (let y = 0; y < CHUNK_Y; y++) {
           const src = blockIndex(lx16, y, lz16);
           const dst = ((y) * 18 + (lz + 1)) * 18 + (lx + 1);
           blocks[dst] = nc.blocks[src];
-          sky[dst] = nc.lightDirty ? 0 : nc.sky[src];
-          blk[dst] = nc.lightDirty ? 0 : nc.blk[src];
+          sky[dst] = lightDirty ? 0 : nc.sky[src];
+          blk[dst] = lightDirty ? 0 : nc.blk[src];
         }
       }
     }

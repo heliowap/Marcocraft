@@ -2,6 +2,7 @@
 // tiles 16x16 com ruído e variação pixel-art. Nenhum arquivo externo.
 
 import { mulberry } from '@blocaria/shared';
+import { aurora } from './aurora.js';
 
 export const ATLAS_SIZE = 256;
 export const TILE = 16;
@@ -108,6 +109,129 @@ const cross = (a: string, b?: string, c?: string): Painter => plant(a, b, c);
 const painters: Painter[] = new Array(256);
 
 function def(i: number, p: Painter): void { painters[i] = p; }
+
+function sprite(colors: string[], rows: string[], top = 2): Painter {
+  return (ctx, ox, oy) => {
+    ctx.clearRect(ox, oy, TILE, TILE);
+    const left = Math.floor((TILE - rows[0].length) / 2);
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const color = colors[Number(row[x]) - 1];
+        if (color) px(ctx, ox, oy, left + x, top + y, color);
+      }
+    });
+  };
+}
+
+function paintAuroraTiles(): void {
+  const mistRock = stone('#57647f', '#485872', '#758398');
+  const loam = stone('#69516a', '#5b435d', '#886583');
+  const moss = ['#347e77', '#40a18d', '#71bea0'];
+  const frost = ['#bed9e2', '#e1f0eb', '#f2faf0'];
+  const granular = (base: string, shade: string, accents: string[]): Painter => (c, x, y, r) => {
+    noiseFill(c, x, y, r, base, shade, 0.35);
+    speckle(c, x, y, r, accents, 16);
+  };
+  const ledge = (colors: string[]): Painter => (c, x, y, r) => {
+    loam(c, x, y, r);
+    for (let col = 0; col < TILE; col++) {
+      const height = 3 + Math.floor(r() * 4);
+      for (let row = 0; row < height; row++) {
+        const color = row === height - 1 ? colors[0] : colors[r() < 0.26 ? 2 : 1];
+        px(c, x, y, col, row, color);
+      }
+    }
+  };
+  const current = (base: string, shade: string, crest: string): Painter => (c, x, y, r) => {
+    noiseFill(c, x, y, r, base, shade, 0.23);
+    c.fillStyle = crest;
+    for (let i = 0; i < 6; i++) {
+      c.fillRect(x + Math.floor(r() * 11), y + i * 2 + Math.floor(r() * 2), 2 + Math.floor(r() * 4), 1);
+    }
+  };
+  const crystals = (shadow: string, base: string, shine: string): Painter => (c, x, y, r) => {
+    mistRock(c, x, y, r);
+    for (let i = 0; i < 4; i++) {
+      const col = 2 + (i % 2) * 7 + Math.floor(r() * 3);
+      const row = 3 + Math.floor(i / 2) * 7 + Math.floor(r() * 2);
+      c.fillStyle = shadow;
+      c.fillRect(x + col - 1, y + row, 4, 4);
+      c.fillStyle = base;
+      c.fillRect(x + col, y + row, 2, 3);
+      px(c, x, y, col, row, shine);
+      px(c, x, y, col + 1, row - 1, base);
+    }
+  };
+  const bloom = (petal: string, gleam: string): Painter => sprite(
+    ['#245f69', '#56b495', petal, gleam],
+    ['...4.....', '..343....', '.33433...', '..333....', '...1...4.', '...1..343', '.2.1...1.', '.221.2.1.', '..21.221.', '...1..21.', '...1...1.', '...1...1.'],
+    4,
+  );
+
+  def(1, mistRock);
+  def(2, loam);
+  def(3, granular(moss[1], moss[0], [moss[2], '#a3cc91']));
+  def(4, ledge(moss));
+  def(5, granular('#d7bf9d', '#c5a78f', ['#ebd4ad', '#b99891']));
+  def(6, granular('#807d93', '#686982', ['#a39ca9', '#535975']));
+  def(7, granular('#a87d87', '#936777', ['#ba95a1']));
+  def(8, granular(frost[1], frost[0], [frost[2]]));
+  def(9, ledge(frost));
+  def(10, current('#79aabd', '#6493ae', '#acd9dd'));
+  def(11, stone('#2d2946', '#211f36', '#47415e'));
+  def(12, logTop('#9a786d', '#695467'));
+  def(13, logSide('#624e66', '#7d626e'));
+  def(14, logTop('#887788', '#605368'));
+  def(15, logSide('#51455e', '#69596f'));
+  def(16, logTop('#bd9990', '#855e77'));
+  def(17, logSide('#795473', '#a77987'));
+  def(18, leaves('#426d70', '#5d9f8f', '#93c0a0'));
+  def(19, leaves('#285873', '#387e88', '#64a49b'));
+  def(20, leaves('#805a92', '#a879a6', '#cf99be'));
+  def(21, planks('#a7837b', '#725c68'));
+  def(22, planks('#817282', '#5b526e'));
+  def(23, planks('#b48999', '#805d78'));
+  def(26, granular('#57647f', '#485872', ['#4b9987', '#7db092']));
+  def(27, crystals('#30334d', '#3f425c', '#707183'));
+  def(28, crystals('#804659', '#cb7b6c', '#efa58b'));
+  def(29, crystals('#777380', '#b2adb2', '#deced4'));
+  def(30, crystals('#8c624c', '#d6a762', '#fbe8a0'));
+  def(31, crystals('#416280', '#64cbb9', '#baf5d5'));
+  def(36, metalBlock('#54acaa', '#a2e9c9', '#397b8c'));
+  def(39, granular('#d4b26e', '#b68b60', ['#ffdfa1', '#f9efba']));
+  def(40, current('#226c84', '#1d5b79', '#3c9fa5'));
+  def(41, current('#bc4c52', '#8d3d5b', '#f69b64'));
+  def(42, sprite(['#275e72', '#489c91', '#9bd1a6'], ['..3.....3..', '..2.3...2..', '3.2.2...2.3', '2.2.2.3.2.2', '2.2.2.2.2.2', '.1212.2121.', '.1111.1111.', '..111.111..', '...11.11...'], 7));
+  def(43, bloom('#b282d8', '#f6d0ff'));
+  def(44, bloom('#f0ae70', '#fff2a6'));
+  def(45, bloom('#83cfe6', '#e1fff7'));
+  def(79, current('#266880', '#1c5675', '#37959e'));
+  def(80, granular('#26233b', '#1d1c31', ['#674476', '#45355d']));
+  def(81, granular('#653a58', '#543149', ['#825166', '#ad676c']));
+  def(82, granular('#795563', '#624658', ['#3a2b48', '#ac7880']));
+  def(83, granular('#bb675b', '#aa5364', ['#ffb977', '#ffe2a3']));
+  def(84, (c, x, y, r) => {
+    c.clearRect(x, y, TILE, TILE);
+    const colors = ['#634a9bbb', '#658eccdd', '#8edde0ee'];
+    for (let row = 0; row < TILE; row++) {
+      for (let col = 0; col < TILE; col++) {
+        const wave = (row + Math.round(3 * Math.sin(col * Math.PI / 8))) & 7;
+        if (wave < colors.length) px(c, x, y, col, row, colors[wave]);
+      }
+    }
+    speckle(c, x, y, r, ['#d1fff0'], 7);
+  });
+
+  // Achados e instrumentos da expedição.
+  def(132, sprite(['#284c67', '#468da5', '#71d8c2', '#d1ffe1'], ['....1....', '...131...', '..13421..', '..13421..', '.1343221.', '113432211', '123432221', '.1323221.', '.132221..', '..1221...', '...11....']));
+  def(133, sprite(['#7a5369', '#e9a26c', '#ffe8a0'], ['.......3.', '...3..323', '..232..3.', '.22322...', '12333221.', '12232211.', '.122211..', '..1111...', '.2......2'], 4));
+  def(147, sprite(['#403759', '#956aca', '#d9b0ff', '#fff0ff'], ['......4..', '.....434.', '..2...4..', '..23.....', '.23231.3.', '123432131', '122322321', '.1222321.', '.112221..', '..1111...'], 3));
+  def(151, sprite(['#315575', '#57a3b9', '#8dded0', '#e1fff3'], ['.....11..', '....1331.', '...133421', '..133421.', '.133421..', '134421...', '134221...', '.1221....', '..11.....'], 3));
+  def(155, sprite(['#385b86', '#619dc4', '#a1eced', '#effff8'], ['....4....', '...343...', '..13421..', '.1334321.', '113333211', '.1343321.', '113433211', '.1233221.', '..12221..', '...121...', '....1....']));
+  def(220, sprite(['#473653', '#b77963', '#f0c794', '#5daeb3', '#defff0'], ['....333....', '...32123...', '..2115112..', '.211454112.', '32145454123', '31554545513', '32145454123', '.211454112.', '..2115112..', '...32123...', '....333....']));
+  def(221, sprite(['#634a62', '#be8f80', '#eed1a5', '#579b9b', '#ffd177'], ['111.....111', '12311111321', '12333333321', '12334433321', '12344544321', '12334444321', '12333443321', '12333333321', '12311111321', '111.....111'], 3));
+  def(225, sprite(['#5a3f63', '#ac768d', '#edb49d', '#9ae5c6'], ['......33..', '.....31...', '....31....', '..23122...', '.23...32..', '13.....31.', '13.....31.', '.23...32..', '..23122...', '....2244..', '......224.', '........22']));
+}
 
 export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const canvas = document.createElement('canvas');
@@ -483,6 +607,14 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   def(253, mobTex('#5a4a58', '#4a3a48'));        // tecenho corpo
   def(254, mobTex('#6a5a68', '#5a4a58', '#c83030')); // tecenho cabeça c/ olhos
   def(255, mobTex('#8a6848', '#7a5838'));        // madeira p/ player
+
+  // Esferas facetadas com fecho de cristal e anel de cobre.
+  const capsule = ['....1111....','..11233211..','.1234433321.','123433333321',
+    '123331133321','111115511111','122215512221','122221122221',
+    '122222222221','.1222222221.','..11222211..','....1111....'];
+  def(216, sprite(['#242635','#86502f','#46c6bf','#cafff0','#f4d878'], capsule));
+  def(217, sprite(['#242635','#754081','#f59a4e','#ffedb6','#faf9ff'], capsule));
+  if (aurora) paintAuroraTiles();
 
   // desenhar tudo
   for (let i = 0; i < 256; i++) {

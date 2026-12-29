@@ -129,6 +129,9 @@ shaped(3, 3, [0, 0, ITEM.FIO, 0, ITEM.FIO, 0, ITEM.FIO, 0, 0], ITEM.LACO, 1, 'La
 // Fibra tingida: fibra + tinta -> bloco de fibra tingido é complexo; mantemos fibra crua
 shapeless([ITEM.FIO, ITEM.FIO, ITEM.FIO, ITEM.FIO], ITEM.FIBRA, 1, 'Fibra de Fios');
 
+// Esfera de captura, disponível já na grade pessoal.
+shapeless([B.SAND, B.COBBLE, ITEM.GRAVETO], ITEM.POKEBOLA, 2, 'Esfera de Captura');
+
 export const RECIPES: readonly Recipe[] = R;
 
 /** Compara grade (array plano w*h com 0s) contra a forma da receita, com offset. */

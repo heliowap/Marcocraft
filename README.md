@@ -1,12 +1,38 @@
 # Blocária
 
 Jogo sandbox voxel 3D multiplayer para navegador — sobrevivência + criativo.
-100% original: nome, texturas (procedurais), sons (sintetizados), mobs e identidade.
+O visual clássico é o padrão. No menu inicial, escolha **Pokémon · Expedição Aurora** para ativar os modelos voxel adaptados das imagens enviadas, o traje de exploração, a vegetação, os minerais e os itens temáticos. A seleção recarrega a página e conserva nome e endereço.
+
+## Exploração e modos
+
+- Clique no mundo para controlar a câmera. Mire de perto em um Pokémon e pressione **G** para registrá-lo. Abra a **Pokédex** no início ou com **Esc**. As descobertas ficam no navegador, compartilhadas entre mundos. O registro é visual e mantém a criatura no mundo.
+- Há 12 espécies no tema. Os comandos continuam usando os nomes do servidor. Por exemplo, um operador pode usar `/summon vuvu` para ver Pikachu, `/summon buvana` para Bulbasaur e `/summon fofao` para Squirtle. O inventário aceita busca pelo nome clássico ou temático.
+- **Pokébolas**. Combine uma areia, um pedregulho e um graveto em qualquer ordem na grade pessoal 2×2 para obter duas. No visual clássico o item se chama Esfera de Captura.
+- **Capturar e soltar**. Selecione a Pokébola vazia e clique com o botão direito em uma das 12 espécies a até cinco blocos, sem obstáculos. A criatura deve estar viva, sem dono e sem cavaleiro. Se a pilha tiver várias bolas, deixe um slot livre. A captura registra a espécie na bola e na Pokédex do tema. Clique com a bola cheia no topo de um bloco sólido com espaço livre para soltar um novo indivíduo da espécie e recuperar a bola vazia. Atributos individuais não são preservados.
+- **Voar**. Aproxime-se de Charizard ou Zekrom a até cinco blocos e pressione **R**. Use **WASD**, **Espaço** para subir e **Shift** para descer. Pressione **R** outra vez para desmontar perto do chão. Em sobrevivência a queda pode causar dano. Um operador pode usar `/summon charizard` e `/summon zekrom` em local aberto.
+- Em **Esc**, alterne seu modo entre **Sobrevivência** e **Criativo**. **Tab** mostra o modo de cada jogador. A partida multiplayer continua durante a pausa. Todos compartilham o terreno. Inventário e posição continuam com o jogador quando ele troca de modo.
+- O primeiro jogador de um mundo novo recebe permissão de operador. Por padrão só operadores podem mudar modos, inclusive de outros jogadores com `/gamemode criativo Nome`. Para liberar apenas a troca do próprio modo a todos, configure `"allowSelfModeChange": true` em `server.config.json` e reinicie o servidor. Isso permite levar recursos criativos para sobrevivência, use em mundos de confiança.
+- A resolução 3D se adapta à cadência de quadros, mantendo os menus em resolução nativa. Para fixar a escala, use `?px=1` na URL.
+
+Consulte o [diagnóstico de usabilidade e bibliotecas](docs/usabilidade.md) e o [plano de desempenho](docs/desempenho.md).
+
+### Espécies no mundo compartilhado
+
+O tema é uma escolha local. Quem usa o visual clássico vê a mesma criatura na mesma posição. Cada espécie herda o comportamento e o habitat de sua correspondente. Mensagens administrativas podem usar os nomes clássicos.
+
+| Pokédex | Clássico | Pokédex | Clássico |
+|---|---|---|---|
+| #001 Bulbasaur | Buvana | #009 Blastoise | Gelurso |
+| #003 Venusaur | Capivara | #010 Caterpie | Tecenho |
+| #004 Charmander | Pinpim | #019 Rattata | Luvar |
+| #005 Charmeleon | Porção | #025 Pikachu | Vuvu |
+| #006 Charizard | Pirrê | #382 Kyogre | Lambari |
+| #007 Squirtle | Fofão | #644 Zekrom | Brasilha |
 
 ## Rodando
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -14,6 +40,21 @@ npm run dev
 - Servidor: ws://localhost:25565 (autoritativo, 20 TPS)
 - `npm run build` — build de produção; `npm start` — sobe só o servidor; `npm test` — Vitest.
 - `npm run typecheck` — tsc estrito dos 3 pacotes.
+
+### Validação local
+
+Use Node 24 para reproduzir o ambiente validado. Atualize cliente e servidor juntos para habilitar a identificação da montaria e o modo individual.
+
+```bash
+npm run check
+npm run test:integration
+npx playwright install chromium --only-shell
+npm run test:web
+npm run bench:start
+npm run build
+```
+
+A integração cria um mundo temporário, conecta dois clientes e reinicia o servidor para conferir a persistência. O navegador usa outro mundo, com portas 3100 e 25566. Para medir o início de sessão, rode o benchmark sem outras cargas intensas.
 
 Config do servidor em `packages/server/server.config.json` (porta, seed, max players, viewDistance, dificuldade, MOTD).
 

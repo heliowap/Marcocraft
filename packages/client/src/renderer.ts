@@ -6,6 +6,13 @@ import { ClientWorld, chunkKey } from './world.js';
 import { ATLAS_SIZE } from './atlas.js';
 import { CHUNK_X, CHUNK_Y, dayLightFactor, sunAngle, clamp, lerp, BIOMES } from '@blocaria/shared';
 
+// O worker compartilha um lote translúcido entre água, lava, gelo e vidro.
+const WATER_UV = /* glsl */`
+bool isWater(vec2 uv) {
+  vec2 tile = floor(vec2(uv.x, 1.0 - uv.y) * 16.0);
+  return tile.x == 8.0 && tile.y == 2.0; // tile 40
+}`;
+
 const VS = /* glsl */`
 attribute vec3 acol;
 attribute vec2 alight;
@@ -16,13 +23,18 @@ varying vec3 vCol;
 varying vec2 vLight;
 varying float vAo;
 varying float vFog;
+varying vec3 vSurface;
 uniform float uTime;
 uniform float uWave;    // ondulação de água (translúcido)
 uniform float uWind;    // vento em folhas/plantas (cutout/cross)
-uniform vec3 uCamPos;
+${WATER_UV}
 void main() {
   vec3 p = position;
-  if (uWave > 0.5) p.y += sin(uTime * 1.6 + (position.x + position.z) * 1.3) * 0.03;
+  vec3 world = (modelMatrix * vec4(p, 1.0)).xyz;
+  vSurface = world - cameraPosition;
+  if (uWave > 0.5 && isWater(auv)) {
+    p.y += sin(uTime * 1.6 + dot(world.xz, vec2(1.3, 0.8))) * 0.026;
+  }
   if (uWind > 0.5) p.x += sin(uTime * 1.4 + position.y * 0.8 + position.z * 1.7) * 0.04 * auv.y;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vUv = auv;
@@ -36,6 +48,13 @@ void main() {
 const FS = /* glsl */`
 uniform sampler2D uAtlas;
 uniform vec3 uFogColor;
+uniform vec3 uZenith;
+uniform vec3 uSunDir;
+uniform vec3 uSunColor;
+uniform float uSunStrength;
+uniform float uWave;
+uniform float uWind;
+uniform float uTime;
 uniform float uFogNear;
 uniform float uFogFar;
 uniform float uDay;      // 0..1 intensidade do sol
@@ -47,18 +66,49 @@ varying vec3 vCol;
 varying vec2 vLight;
 varying float vAo;
 varying float vFog;
+varying vec3 vSurface;
+${WATER_UV}
 void main() {
-  vec4 tex = texture2D(uAtlas, vUv);
+  vec3 surfaceNormal = normalize(cross(dFdx(vSurface), dFdy(vSurface)));
+  vec2 atlasUv = vUv;
+  // Repete o tile por bloco sem subdividir as faces planas mescladas.
+  if (uWind < 0.5 && uWave < 0.5) {
+    vec3 world = vSurface + cameraPosition;
+    vec2 plane = abs(surfaceNormal.y) > 0.5 ? world.xz
+      : (abs(surfaceNormal.x) > 0.5 ? world.zy : world.xy);
+    atlasUv = (floor(vUv * 16.0) + (0.5 + 15.0 * fract(plane)) / 16.0) / 16.0;
+  }
+  vec4 tex = texture2D(uAtlas, atlasUv);
   if (tex.a < uAlphaTest) discard;
   float skyL = vLight.x / 15.0;
   float blkL = vLight.y / 15.0;
-  vec3 lightRGB = vec3(0.06)                       // base mínima
-    + skyL * uDay * vec3(1.0, 0.98, 0.9)           // luz do céu
-    + blkL * uBlockLightColor;                     // luz de bloco quente
+  float sun = max(dot(surfaceNormal, uSunDir), 0.0) * uSunStrength;
+  vec3 lightRGB = vec3(0.09)
+    + skyL * (uDay * vec3(0.68, 0.78, 0.92) + sun * uSunColor)
+    + blkL * uBlockLightColor;
   lightRGB = min(lightRGB, vec3(1.25));
-  vec3 col = tex.rgb * vCol * lightRGB * (0.55 + 0.45 * (vAo / 3.0));
+  vec3 col = tex.rgb * vCol * lightRGB * mix(0.60, 1.0, vAo / 3.0);
+  // O atlas sRGB foi linearizado na amostragem. A neblina e o céu usam cores de tela.
+  col = linearToOutputTexel(vec4(col, 1.0)).rgb;
+  float alpha = tex.a * uOpacity;
+  if (uWave > 0.5 && isWater(vUv)) {
+    vec2 worldXZ = vSurface.xz + cameraPosition.xz;
+    vec3 ripples = vec3(
+      cos(dot(worldXZ, vec2(1.1, 0.7)) - uTime * 1.8), 0.0,
+      sin(dot(worldXZ, vec2(-0.5, 1.4)) + uTime * 1.2));
+    vec3 normalWater = normalize(surfaceNormal + 0.07 * ripples);
+    vec3 eye = normalize(-vSurface);
+    vec3 ray = reflect(-eye, normalWater);
+    float openSky = smoothstep(0.28, 0.92, skyL);
+    float grazing = pow(1.0 - clamp(dot(eye, normalWater), 0.0, 1.0), 4.0);
+    vec3 reflected = mix(uFogColor, uZenith, pow(max(ray.y, 0.0), 0.55));
+    float shimmer = pow(max(dot(ray, uSunDir), 0.0), 70.0) * uSunStrength;
+    col = mix(col, reflected, openSky * (0.13 + 0.45 * grazing));
+    col += uSunColor * shimmer * openSky * 0.35;
+    alpha = mix(0.69, 0.89, grazing * openSky) * tex.a;
+  }
   float f = smoothstep(uFogNear, uFogFar, vFog);
-  gl_FragColor = vec4(mix(col, uFogColor, f), tex.a * uOpacity);
+  gl_FragColor = vec4(mix(col, uFogColor, f), alpha);
   if (gl_FragColor.a < 0.01) discard;
 }`;
 
@@ -74,30 +124,24 @@ void main() {
 const SKY_FS = /* glsl */`
 uniform float uDay;       // 0 noite, 1 dia
 uniform vec3 uSunDir;
+uniform vec3 uHorizon;
+uniform vec3 uZenith;
+uniform vec3 uSunColor;
+uniform float uSunVisibility;
 uniform float uTime;
 varying vec3 vDir;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
-  // gradiente dia: azul claro -> horizonte; noite: escuro
-  vec3 dayTop = vec3(0.35, 0.62, 0.95);
-  vec3 dayHor = vec3(0.72, 0.85, 0.98);
-  vec3 nightTop = vec3(0.015, 0.02, 0.06);
-  vec3 nightHor = vec3(0.06, 0.08, 0.16);
   float sunDot = dot(d, uSunDir);
-  // amanhecer/entardecer alaranjado quando sol perto do horizonte
-  float sunset = smoothstep(0.25, -0.1, abs(uSunDir.y)) * smoothstep(-0.2, 0.35, uDay);
-  vec3 top = mix(nightTop, mix(dayTop, vec3(0.95, 0.5, 0.25), sunset * 0.5), uDay);
-  vec3 hor = mix(nightHor, mix(dayHor, vec3(1.0, 0.6, 0.3), sunset * 0.8), uDay);
-  vec3 col = mix(hor, top, clamp(h * 1.4 + 0.15, 0.0, 1.0));
-  // sol e lua
-  float sunD = acos(clamp(sunDot, -1.0, 1.0));
-  if (sunD < 0.06) col = vec3(1.0, 0.95, 0.7);
-  else if (sunD < 0.10) col = mix(col, vec3(1.0, 0.9, 0.5), 0.5 * (1.0 - sunD / 0.10));
-  float moonDot = dot(d, -uSunDir);
-  float moonD = acos(clamp(moonDot, -1.0, 1.0));
-  if (moonD < 0.045) col = vec3(0.9, 0.92, 0.98) * (0.6 + 0.4 * uDay + 0.0);
+  vec3 col = mix(uHorizon, uZenith, pow(max(h, 0.0), 0.55));
+  float halo = pow(max(sunDot, 0.0), 10.0) * uSunVisibility;
+  col += uSunColor * halo * (0.14 + 0.20 * (1.0 - max(h, 0.0)));
+  float disk = smoothstep(0.9993, 0.9997, sunDot);
+  col = mix(col, vec3(1.0, 0.96, 0.82), disk * uSunVisibility);
+  float moon = smoothstep(0.999, 0.99935, dot(d, -uSunDir));
+  col = mix(col, vec3(0.74, 0.82, 0.94), moon * (1.0 - uDay) * smoothstep(-0.02, 0.03, h));
   // estrelas (visíveis à noite)
   if (uDay < 0.35 && h > 0.0) {
     vec2 sp = d.xz / (d.y + 0.5) * 220.0;
@@ -147,14 +191,37 @@ export class Renderer {
   entityGroup = new THREE.Group();
   day = 1;
   fogColor = new THREE.Color();
+  private readonly zenithColor = new THREE.Color();
+  private readonly sunColor = new THREE.Color();
   breakOverlayPos = new THREE.Vector3();
   showSelect = false;
   crackCanvas: HTMLCanvasElement;
+
+  private readonly adaptive: boolean;
+  private readonly maxRatio: number;
+  private sampleMs = 0;
+  private sampleFrames = 0;
+
+  // Histerese para evitar oscilações. A resolução do HUD continua nativa.
+  adjustResolution(ms: number): void {
+    if (!this.adaptive || ms <= 0 || ms > 1500) return;
+    this.sampleMs += ms;
+    this.sampleFrames++;
+    if (this.sampleMs < 1200 || this.sampleFrames < 4) return;
+    const average = this.sampleMs / this.sampleFrames;
+    this.sampleMs = this.sampleFrames = 0;
+    const ratio = this.renderer.getPixelRatio();
+    const next = average > 45 ? Math.max(Math.min(0.5, this.maxRatio), ratio - 0.25)
+      : average < 19 ? Math.min(this.maxRatio, ratio + 0.125) : ratio;
+    if (next !== ratio) this.renderer.setPixelRatio(next);
+  }
 
   constructor(canvas: HTMLCanvasElement, atlasCanvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     const pxQ = Number(new URLSearchParams(location.search).get('px'));
     const pixelRatio = pxQ > 0 ? Math.min(2, pxQ) : Math.min(2, window.devicePixelRatio);
+    this.adaptive = !(pxQ > 0);
+    this.maxRatio = pixelRatio;
     this.renderer.setPixelRatio(pixelRatio);
     this.camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
     this.camera.rotation.order = 'YXZ';
@@ -170,7 +237,11 @@ export class Renderer {
         vertexShader: VS, fragmentShader: FS,
         uniforms: {
           uAtlas: { value: this.atlasTex },
-          uFogColor: { value: new THREE.Color(0.75, 0.85, 1) },
+          uFogColor: { value: this.fogColor },
+          uZenith: { value: this.zenithColor },
+          uSunColor: { value: this.sunColor },
+          uSunDir: { value: this._sunDir },
+          uSunStrength: { value: 0 },
           uFogNear: { value: 60 }, uFogFar: { value: 120 },
           uDay: { value: 1 },
           uBlockLightColor: { value: new THREE.Color(1.0, 0.78, 0.45) },
@@ -179,7 +250,6 @@ export class Renderer {
           uTime: { value: 0 },
           uWave: { value: extra.wave ?? 0 },
           uWind: { value: extra.wind ?? 0 },
-          uCamPos: { value: new THREE.Vector3() },
         },
         transparent: extra.transparent ?? false,
         depthWrite: extra.transparent ? false : true,
@@ -197,7 +267,11 @@ export class Renderer {
       new THREE.SphereGeometry(600, 16, 12),
       new THREE.ShaderMaterial({
         vertexShader: SKY_VS, fragmentShader: SKY_FS,
-        uniforms: { uDay: { value: 1 }, uSunDir: { value: new THREE.Vector3(1, 0, 0) }, uTime: { value: 0 } },
+        uniforms: {
+          uDay: { value: 1 }, uTime: { value: 0 }, uSunVisibility: { value: 1 },
+          uSunDir: { value: this._sunDir }, uHorizon: { value: this.fogColor },
+          uZenith: { value: this.zenithColor }, uSunColor: { value: this.sunColor },
+        },
         side: THREE.BackSide, depthWrite: false,
       }));
     this.skyDome.frustumCulled = false;
@@ -405,23 +479,38 @@ export class Renderer {
     // sol nasce no Leste (+X), se põe no Oeste (-X): direção do sol
     const sunDir = this._sunDir.set(Math.cos(sa), Math.sin(sa), 0).normalize();
     const skyMat = this.skyDome.material as THREE.ShaderMaterial;
-    const dark = weather > 0 ? 0.55 : 1;
+    const overcast = weather > 0 ? 0.65 : 0;
+    const daylight = clamp((sunDir.y + 0.17) / 0.55, 0, 1);
+    const twilight = (1 - clamp(Math.abs(sunDir.y) / 0.32, 0, 1)) * (1 - overcast);
+    const sunStrength = clamp((sunDir.y + 0.02) / 0.28, 0, 1) * (1 - overcast);
     const nowS = performance.now() / 1000;
-    skyMat.uniforms.uDay.value = day * dark;
-    skyMat.uniforms.uSunDir.value = sunDir;
+
+    this.fogColor.setRGB(
+      lerp(0.043, 0.68 - overcast * 0.21, daylight) + twilight * 0.19,
+      lerp(0.058, 0.79 - overcast * 0.28, daylight) + twilight * 0.045,
+      lerp(0.099, 0.87 - overcast * 0.30, daylight) - twilight * 0.035,
+    );
+    this.zenithColor.setRGB(
+      lerp(0.018, 0.23 + overcast * 0.13, daylight),
+      lerp(0.026, 0.46 - overcast * 0.14, daylight),
+      lerp(0.065, 0.73 - overcast * 0.40, daylight),
+    );
+    this.sunColor.setRGB(1, lerp(0.97, 0.64, twilight), lerp(0.89, 0.40, twilight));
+    skyMat.uniforms.uDay.value = daylight;
+    skyMat.uniforms.uSunVisibility.value = (1 - overcast) * clamp((sunDir.y + 0.055) / 0.07, 0, 1);
     skyMat.uniforms.uTime.value = nowS;
     this.skyDome.position.copy(camPos);
 
-    this.fogColor.setHSL(0.58, 0.5, lerp(0.06, 0.75, day) * dark);
     for (const m of [this.matOpaque, this.matCutout, this.matTrans, this.matCross]) {
-      m.uniforms.uFogColor.value.copy(this.fogColor);
-      m.uniforms.uDay.value = day;
+      m.uniforms.uDay.value = day * (1 - overcast * 0.28);
+      m.uniforms.uSunStrength.value = 0.44 * sunStrength;
       m.uniforms.uTime.value = nowS;
-      m.uniforms.uCamPos.value.copy(camPos);
     }
     this.cloudMesh.position.x = camPos.x + (nowS * 1.5) % 2400;
     this.cloudMesh.position.z = camPos.z;
-    (this.cloudMesh.material as THREE.MeshBasicMaterial).opacity = weather > 0 ? 0.3 : 0.55;
+    const clouds = this.cloudMesh.material as THREE.MeshBasicMaterial;
+    clouds.color.copy(this.fogColor).lerp(this.sunColor, daylight * (1 - overcast) * 0.38);
+    clouds.opacity = lerp(0.30, 0.55, daylight) + overcast * 0.12;
   }
 
   render(): void { this.renderer.render(this.scene, this.camera); }

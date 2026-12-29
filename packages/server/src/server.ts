@@ -8,9 +8,9 @@ import {
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_Y, TICK_MS, DAY_LENGTH_TICKS,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
-  ITEM, RECIPES, MOB, MOBS,
+  ITEM, RECIPES, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
-  OXYGEN_MAX, stepBody, isCollidable,
+  OXYGEN_MAX, FLY_SPEED, stepBody, isCollidable,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
@@ -24,6 +24,18 @@ import { compressChunk } from '@blocaria/shared';
 
 interface ChestData { slots: Stack[] }
 interface FurnaceData { slots: Stack[]; burnTicks: number; cookTicks: number; burnTotal: number }
+
+const MOUNT_REACH = 5;
+const MOUNT_SEAT_OFFSET = 1.1;
+
+function isMountable(entity: Entity): boolean {
+  return !entity.dead && (entity.kind === MOB.PIRRE || entity.kind === MOB.BRASILHA);
+}
+
+function isNearMount(p: ServerPlayer, mount: Entity): boolean {
+  return isNetherX(Math.floor(p.x)) === isNetherX(Math.floor(mount.x)) &&
+    Math.hypot(p.x - mount.x, p.y - mount.y, p.z - mount.z) <= MOUNT_REACH;
+}
 
 export class GameServer {
   cfg!: ServerConfig;
@@ -254,7 +266,7 @@ export class GameServer {
     this.nameIndex.set(low, p.id);
 
     this.send(p, S2C.INIT, (w) => msgInit(w, {
-      playerId: p.id, seed: this.cfg.seed,
+      playerId: p.id, seed: this.cfg.seed, allowSelfModeChange: this.cfg.allowSelfModeChange === true,
       spawnX: this.spawn.x, spawnY: this.spawn.y, spawnZ: this.spawn.z,
       gamemode: p.gamemode, time: this.worldTime, difficulty: this.difficulty, motd: this.cfg.motd,
       health: p.health, hunger: p.hunger, saturation: p.saturation, xp: p.xp, level: p.level,
@@ -267,6 +279,7 @@ export class GameServer {
   }
 
   private onLeave(p: ServerPlayer): void {
+    this.dismountPlayer(p);
     this.persistPlayer(p);
     this.playerMap.delete(p.id);
     this.nameIndex.delete(p.name.toLowerCase());
@@ -341,16 +354,94 @@ export class GameServer {
 
   players(): ServerPlayer[] { return [...this.playerMap.values()]; }
 
+  mountPlayer(p: ServerPlayer, id: number): string {
+    if (this.playerMap.get(p.id) !== p || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) {
+      return 'Você não pode montar agora.';
+    }
+    if (p.mountId !== undefined) return 'Você já está montado.';
+    const mount = this.ents.byId(id);
+    if (!mount || !isMountable(mount) || !isNearMount(p, mount)) {
+      return 'Aproxime-se a até 5 blocos de um Pirrê ou de uma Brasilha.';
+    }
+    if (mount.riderId !== undefined) return 'Essa criatura já está montada.';
+
+    const b = p.body;
+    const half = b.width / 2;
+    const top = mount.y + MOUNT_SEAT_OFFSET + b.height;
+    for (let y = Math.floor(mount.y); y < Math.ceil(top); y++) {
+      for (let z = Math.floor(mount.z - half); z < Math.ceil(mount.z + half); z++) {
+        for (let x = Math.floor(mount.x - half); x < Math.ceil(mount.x + half); x++) {
+          if (isCollidable(this.world.getBlock(x, y, z))) return 'Não há espaço para montar aqui.';
+        }
+      }
+    }
+
+    p.mountId = mount.id;
+    mount.riderId = p.id;
+    p.flightBeforeMount = b.flying;
+    b.flying = true;
+    p.fallStartY = undefined;
+    p.x = b.x = mount.x;
+    p.y = b.y = mount.y + MOUNT_SEAT_OFFSET;
+    p.z = b.z = mount.z;
+    p.vx = b.vx = 0;
+    p.vy = b.vy = 0;
+    p.vz = b.vz = 0;
+    b.onGround = false;
+    this.syncMount(p, mount);
+    return `Montaria pronta. Espaço sobe, Shift desce. Use /desmontar para sair.`;
+  }
+
+  dismountPlayer(p: ServerPlayer): boolean {
+    if (p.mountId === undefined) return false;
+    const mount = this.ents.byId(p.mountId);
+    if (mount?.riderId === p.id) {
+      mount.riderId = undefined;
+      mount.aiState = 'idle';
+      mount.targetId = undefined;
+      mount.provokeTime = 0;
+      mount.path = undefined;
+      mount.anim = 0;
+    }
+    p.mountId = undefined;
+    p.body.flying = p.gamemode === GM.CRIATIVO && p.flightBeforeMount === true;
+    p.flightBeforeMount = undefined;
+    p.fallStartY = undefined;
+    return true;
+  }
+
+  private activeMount(p: ServerPlayer): Entity | undefined {
+    if (p.mountId === undefined) return undefined;
+    const mount = this.ents.byId(p.mountId);
+    if (!p.dead && !p.sleeping && p.gamemode !== GM.ESPECTADOR &&
+        mount?.riderId === p.id && isMountable(mount) && isNearMount(p, mount)) return mount;
+    this.dismountPlayer(p);
+    return undefined;
+  }
+
+  private syncMount(p: ServerPlayer, mount: Entity): void {
+    mount.x = mount.body.x = p.x;
+    mount.y = mount.body.y = p.y - MOUNT_SEAT_OFFSET;
+    mount.z = mount.body.z = p.z;
+    mount.vx = mount.body.vx = p.vx;
+    mount.vy = mount.body.vy = p.vy;
+    mount.vz = mount.body.vz = p.vz;
+    mount.yaw = mount.headYaw = p.yaw;
+    mount.body.onGround = p.body.onGround;
+    mount.anim = Math.hypot(p.vx, p.vy, p.vz) > 0.1 ? 1 : 0;
+  }
+
   private tickPlayer(p: ServerPlayer): void {
+    const mount = this.activeMount(p);
     if (p.dead) return;
     const dt = 1 / 20;
     const b = p.body;
-    b.flying = p.gamemode === GM.CRIATIVO && b.flying;
+    b.flying = !!mount || (p.gamemode === GM.CRIATIVO && b.flying);
     b.noClip = p.gamemode === GM.ESPECTADOR;
 
     // velocidade desejada a partir das teclas
     let wx = 0, wz = 0;
-    const speed = this.moveSpeed(p);
+    const speed = mount ? FLY_SPEED : this.moveSpeed(p);
     if (p.keys & KEY.FWD) wz -= 1;
     if (p.keys & KEY.BACK) wz += 1;
     if (p.keys & KEY.LEFT) wx -= 1;
@@ -366,7 +457,15 @@ export class GameServer {
     p.sneaking = sneak;
     p.sprinting = (p.keys & KEY.SPRINT) !== 0;
 
-    stepBody(this.ents.getBlock, b, dt, rx * speed, rz * speed, jump, sneak);
+    if (mount) {
+      // O mesmo AABB cobre a base da montaria e o topo do jogador.
+      const playerHeight = b.height;
+      b.y -= MOUNT_SEAT_OFFSET;
+      b.height = playerHeight + MOUNT_SEAT_OFFSET;
+      stepBody(this.ents.getBlock, b, dt, rx * speed, rz * speed, jump, sneak);
+      b.y += MOUNT_SEAT_OFFSET;
+      b.height = playerHeight;
+    } else stepBody(this.ents.getBlock, b, dt, rx * speed, rz * speed, jump, sneak);
     p.x = b.x; p.y = b.y; p.z = b.z;
 
     // validação anti-cheat básica de velocidade
@@ -375,11 +474,16 @@ export class GameServer {
       b.vx = 0; b.vz = 0;
     }
     p.vx = b.vx; p.vy = b.vy; p.vz = b.vz;
+    if (mount) {
+      if (isNearMount(p, mount)) this.syncMount(p, mount);
+      else this.dismountPlayer(p);
+    }
 
     if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p, dt);
 
     // dano de queda
-    if (b.onGround && p.fallStartY !== undefined) {
+    if (mount) p.fallStartY = undefined;
+    else if (b.onGround && p.fallStartY !== undefined) {
       const dist = p.fallStartY - p.y;
       if (dist > 3.2 && p.gamemode === GM.SOBREVIVENCIA) {
         this.damagePlayer(p, Math.floor(dist - 3), 'queda');
@@ -459,6 +563,7 @@ export class GameServer {
     if (p.health <= 0) {
       p.health = 0;
       p.dead = true;
+      this.dismountPlayer(p);
       this.dropInventory(p);
       this.broadcastChat(`<red>${p.name} morreu (${cause})</red>`);
       this.send(p, S2C.DEATH, (w) => w.str(cause));
@@ -481,6 +586,7 @@ export class GameServer {
   }
 
   respawn(p: ServerPlayer): void {
+    this.dismountPlayer(p);
     p.dead = false;
     p.health = MAX_HEALTH;
     p.hunger = MAX_HUNGER;
@@ -503,10 +609,13 @@ export class GameServer {
     switch (op) {
       case C2S.INPUT: {
         const seq = r.u32();
-        p.keys = r.u8();
-        p.yaw = r.f32(); p.pitch = r.f32();
+        const keys = r.u8(), yaw = r.f32(), pitch = r.f32();
+        const hotbarSlot = r.u8() % 9;
+        if (!Number.isFinite(yaw) || !Number.isFinite(pitch)) break;
+        p.keys = keys;
+        p.yaw = yaw; p.pitch = pitch;
         p.seqAck = seq;
-        p.hotbarSlot = r.u8() % 9;
+        p.hotbarSlot = hotbarSlot;
         break;
       }
       case C2S.DIG_START: {
@@ -596,7 +705,7 @@ export class GameServer {
         break;
       }
       case C2S.FLIGHT_TOGGLE: {
-        if (p.gamemode === GM.CRIATIVO || p.gamemode === GM.ESPECTADOR) {
+        if (p.mountId === undefined && (p.gamemode === GM.CRIATIVO || p.gamemode === GM.ESPECTADOR)) {
           p.body.flying = !p.body.flying;
         }
         break;
@@ -606,8 +715,23 @@ export class GameServer {
 
   // ---- chat / comandos --------------------------------------------------------
 
+  private readonly modeRequests = new WeakMap<ServerPlayer, number[]>();
+
   private onChat(p: ServerPlayer, text: string): void {
     const now = Date.now();
+    // Trocas da pausa têm cota própria. A autorização continua em runCommand.
+    if (text === '/desmontar' && p.mountId !== undefined) {
+      runCommand(this, p, text);
+      return;
+    }
+    if (text.startsWith('/montar ') || text === '/gamemode criativo' || text === '/gamemode sobrevivencia') {
+      const times = (this.modeRequests.get(p) ?? []).filter(t => now - t < CHAT_RATE_WINDOW_MS);
+      if (times.length >= CHAT_RATE_LIMIT) return;
+      times.push(now);
+      this.modeRequests.set(p, times);
+      runCommand(this, p, text);
+      return;
+    }
     p.lastMsgTimes = p.lastMsgTimes.filter(t => now - t < CHAT_RATE_WINDOW_MS);
     if (p.lastMsgTimes.length >= CHAT_RATE_LIMIT) return;
     p.lastMsgTimes.push(now);
@@ -868,6 +992,7 @@ export class GameServer {
 
   /** Teleporta o jogador entre mundo e nether (razão 1:8) com portal de volta. */
   private teleportPortal(p: ServerPlayer): void {
+    this.dismountPlayer(p);
     const toNether = !isNetherX(Math.floor(p.x));
     // clamp: overworld com x<0 geraria nether abaixo de NETHER_X e isNetherX falharia na volta
     const nx = toNether ? Math.max(NETHER_X, Math.floor(p.x / NETHER_SCALE) + NETHER_X) : Math.floor((p.x - NETHER_X) * NETHER_SCALE);
@@ -933,6 +1058,27 @@ export class GameServer {
     if (isEmpty(held)) return;
     const def = itemDef(held.id);
     if (!def) return;
+    const species = capturedKind(held.id);
+    if (species !== undefined) {
+      if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || held.count !== 1 || face !== 1) return;
+      const x = tx + 0.5, y = ty + 1, z = tz + 0.5;
+      if (Math.hypot(x - p.x, y - p.y, z - p.z) > REACH_DISTANCE ||
+          !isCollidable(this.world.getBlock(tx, ty, tz)) || !this.clearSight(p, x, y + 0.3, z)) return;
+      const mob = makeEntity(species, x, y, z);
+      const half = mob.width / 2;
+      for (let bx = Math.floor(x - half); bx < x + half; bx++)
+        for (let bz = Math.floor(z - half); bz < z + half; bz++)
+          for (let by = y; by < y + mob.height; by++)
+            if (by >= CHUNK_Y || isCollidable(this.world.getBlock(bx, by, bz))) {
+              this.sendChatTo(p, 'Escolha um lugar com mais espaço.');
+              return;
+            }
+      p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.POKEBOLA, 1);
+      this.ents.add(mob);
+      this.sendInventory(p);
+      this.sendChatTo(p, 'Criatura liberada.');
+      return;
+    }
     if (def.kind === 'food') {
       if (p.hunger < MAX_HUNGER && !p.dead) {
         p.hunger = Math.min(MAX_HUNGER, p.hunger + (def.food ?? 0));
@@ -1030,6 +1176,14 @@ export class GameServer {
     if (e.def) this.ents.damage(e, dmg, p.id);
   }
 
+  private clearSight(p: ServerPlayer, x: number, y: number, z: number): boolean {
+    const eye = p.y + PLAYER_EYE;
+    const dx = x - p.x, dy = y - eye, dz = z - p.z;
+    const distance = Math.hypot(dx, dy, dz);
+    return !distance || !raycast(p.x, eye, p.z, dx / distance, dy / distance, dz / distance,
+      distance, (bx, by, bz) => isCollidable(this.world.getBlock(bx, by, bz)));
+  }
+
   interactEntity(p: ServerPlayer, targetId: number): void {
     const e = this.ents.byId(targetId);
     if (!e?.def) return;
@@ -1037,6 +1191,31 @@ export class GameServer {
     if (d > REACH_DISTANCE + 1) return;
     const held = heldItem(p);
     const def = e.def;
+    if (held.id === ITEM.POKEBOLA) {
+      if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || e.dead || held.count < 1 ||
+          d > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
+          !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
+        this.sendChatTo(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
+        return;
+      }
+      // A captura não gera drops. Valide o espaço antes de remover a entidade.
+      const slot = 27 + p.hotbarSlot;
+      if (held.count > 1) {
+        const free = p.inventory.findIndex(isEmpty);
+        if (free < 0) { this.sendChatTo(p, 'Libere um espaço no inventário.'); return; }
+        p.inventory[free] = mkStack(ITEM.POKEBOLA, held.count - 1);
+      }
+      const ball = mkStack(ITEM.POKEBOLA + e.kind, 1);
+      p.inventory[slot] = ball;
+      this.ents.entities.delete(e.id);
+      for (const viewer of this.playerMap.values()) {
+        viewer.knownEntities.delete(e.id);
+        this.send(viewer, S2C.ENTITY_REMOVE, w => w.u32(e.id));
+      }
+      this.sendInventory(p);
+      this.sendChatTo(p, 'Captura concluída! Confira o inventário.');
+      return;
+    }
     // domesticar luvar com osso
     if (def.tameItem === held.id && !e.tameOwner) {
       if (Math.random() < 0.4) {
@@ -1096,10 +1275,15 @@ export class GameServer {
   private fillCraft(p: ServerPlayer, rec: (typeof RECIPES)[number]): void {
     const size = p.container?.kind === 'workbench' ? 3 : 2;
     if (rec.needsTable && size < 3) return;
-    // limpa grade atual
-    for (let i = 0; i < size * size; i++) p.craftGrid[i] = emptyStack();
-    const inv = p.inventory;
-    const need = rec.shaped ? rec.pattern : rec.pattern;
+    // Simule a devolução da grade e a retirada dos ingredientes antes de confirmar.
+    const inv = p.inventory.map(s => ({ ...s }));
+    for (const s of p.craftGrid) {
+      if (!isEmpty(s) && !isEmpty(addToSlots(inv, { ...s }))) {
+        this.sendChatTo(p, 'Libere espaço no inventário antes de trocar a receita.');
+        return;
+      }
+    }
+    const need = rec.pattern;
     const grid = new Array<number>(size * size).fill(0);
     if (rec.shaped) {
       // posiciona no canto
@@ -1114,11 +1298,15 @@ export class GameServer {
       const want = grid[i];
       if (want === 0) continue;
       const idx = inv.findIndex(s => !isEmpty(s) && s.id === want);
-      if (idx < 0) { p.craftGrid[i] = emptyStack(); continue; }
+      if (idx < 0) {
+        this.sendChatTo(p, 'Faltam ingredientes para esta receita.');
+        return;
+      }
       inv[idx].count -= 1;
       if (inv[idx].count <= 0) inv[idx] = emptyStack();
-      p.craftGrid[i] = mkStack(want, 1);
     }
+    p.inventory = inv;
+    p.craftGrid = grid.map(id => id ? mkStack(id, 1) : emptyStack());
     updateCraftResult(p);
     this.sendInventory(p);
     this.sendContainerUpdate(p);
@@ -1483,9 +1671,10 @@ export class GameServer {
     for (const p of this.playerMap.values()) {
       const pcx = Math.floor(p.x / 16), pcz = Math.floor(p.z / 16);
       const vd = Math.min(p.viewDist, this.cfg.viewDistance);
-      // re-scan só quando muda de chunk ou a cada 2s — streaming não muda dentro do mesmo chunk
+      // Priorize a área imediata do spawn sem aumentar o lote de quatro por tick.
       const ls = this.chunkScan.get(p) ?? { x: NaN, z: NaN, t: -9999 };
-      if (ls.x === pcx && ls.z === pcz && this.tick - ls.t < 40) continue;
+      const interval = p.sentChunks.size < 12 && vd >= 2 ? 4 : 40;
+      if (ls.x === pcx && ls.z === pcz && this.tick - ls.t < interval) continue;
       this.chunkScan.set(p, { x: pcx, z: pcz, t: this.tick });
       // descarregar fora de alcance
       for (const k of [...p.sentChunks]) {
@@ -1576,7 +1765,7 @@ export class GameServer {
       this.send(p, S2C.PLAYER_STATE, (w) => {
         w.f32(p.x).f32(p.y).f32(p.z).f32(p.vx).f32(p.vy).f32(p.vz)
           .u8(Math.max(0, Math.min(255, Math.round(p.health)))).u8(Math.round(p.hunger)).u8(Math.round(p.saturation))
-          .u16(p.oxygen).u8(p.gamemode).u32(p.seqAck);
+          .u16(p.oxygen).u8(p.gamemode).u32(p.seqAck).bool(p.body.flying).u32(p.mountId ?? 0);
       });
     }
 

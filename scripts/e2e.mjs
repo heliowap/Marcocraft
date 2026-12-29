@@ -1,14 +1,17 @@
 // Teste e2e do Blocária: 2 clientes WS contra servidor autoritativo.
 // Cobre: spawn cruzado, movimento via INPUT, quebrar/colocar bloco, craft 3x3,
-// mob hostil à noite, morte/respawn, e marcador para teste de persistência.
+// mob hostil à noite, morte/respawn, montarias, captura e marcador de persistência.
 import WebSocket from 'ws';
 import { inflate } from 'pako';
 
-const PORT = 25565;
+const PORT = Number(process.env.BLOCARIA_TEST_PORT ?? 25565);
 const C2S = { HELLO: 0x01, INPUT: 0x02, DIG_START: 0x03, DIG_STOP: 0x04, BREAK_BLOCK: 0x05, PLACE_BLOCK: 0x06, USE_ITEM: 0x07, CHAT: 0x08, INV_CLICK: 0x09, INV_CLOSE: 0x0a, DROP_ITEM: 0x0b, ATTACK: 0x0c, INTERACT_ENTITY: 0x0d, RESPAWN: 0x0e, USE_BLOCK: 0x0f, SET_SETTINGS: 0x10, CRAFT_RECIPE: 0x11 };
 const S2C = { INIT: 0x01, CHUNK: 0x02, UNLOAD_CHUNK: 0x03, BLOCK_UPDATE: 0x04, ENTITY_SPAWN: 0x05, ENTITY_DELTA: 0x06, ENTITY_REMOVE: 0x07, PLAYER_STATE: 0x08, INVENTORY: 0x09, CONTAINER_OPEN: 0x0a, CONTAINER_UPDATE: 0x0b, CONTAINER_CLOSE: 0x0c, CHAT: 0x0d, WORLD_STATE: 0x0e, SOUND: 0x0f, PARTICLES: 0x10, DIG_PROGRESS: 0x11, DAMAGE: 0x12, DEATH: 0x13, RESPAWN_OK: 0x14, PLAYER_LIST: 0x15, KICK: 0x16, EFFECT: 0x17, XP: 0x18, MAP_DATA: 0x19, SLEEP: 0x1a, SET_GAMEMODE: 0x1b, HELD_SLOT: 0x1c };
 const PROTOCOL_VERSION = 1;
 const MOB_PLAYER = 100;
+const MOB_VUVU = 1, MOB_PIRRE = 6, MOB_BRASILHA = 14;
+const ITEM_CAPTURE_EMPTY = 1600, ITEM_CAPTURE_FULL = 1601;
+const KEY_JUMP = 16;
 
 class W {
   constructor() { this.buf = []; }
@@ -148,6 +151,8 @@ class Client {
         const x = r.f32(), y = r.f32(), z = r.f32();
         this.vel = [r.f32(), r.f32(), r.f32()];
         this.health = r.u8(); this.hunger = r.u8(); this.sat = r.u8(); r.u16(); this.gamemode = r.u8(); this.seqAck = r.u32();
+        this.flying = r.u8() !== 0;
+        this.mountId = r.u32();
         this.pos = { x, y, z };
         break;
       }
@@ -196,6 +201,148 @@ async function cmd(c, text) {
   await sleep(1100);
 }
 
+async function waitFor(read, timeout = 3000) {
+  const until = Date.now() + timeout;
+  do {
+    const value = read();
+    if (value) return value;
+    await sleep(35);
+  } while (Date.now() < until);
+}
+
+function clearSummonYaw(rider) {
+  const { x, y, z } = rider.pos;
+  const directions = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+  const openBlocks = yaw => {
+    const tx = Math.floor(x - Math.sin(yaw) * 3), tz = Math.floor(z + Math.cos(yaw) * 3);
+    let air = 0;
+    while (air < 8 && rider.getBlock(tx, Math.floor(y) + 1 + air, tz) === 0) air++;
+    return air;
+  };
+  return directions.reduce((best, yaw) => openBlocks(yaw) > openBlocks(best) ? yaw : best);
+}
+
+function newMobSeenByBoth(operator, witness, kind, previous, near) {
+  return waitFor(() => [...operator.entities.values()].find(entity =>
+    entity.kind === kind && !previous.has(entity.id) && witness.entities.has(entity.id)
+      && (!near || Math.hypot(entity.x - near.x, entity.y - near.y, entity.z - near.z) < 2)));
+}
+
+async function summonMount(operator, rider, kind, name) {
+  // Centralizar no bloco evita que a caixa do assento intercepte uma encosta vizinha.
+  const { x, y, z } = rider.pos;
+  const center = { x: Math.floor(x) + 0.5, y: Math.floor(y) + 1, z: Math.floor(z) + 0.5 };
+  await cmd(operator, `/tp ${center.x} ${center.y} ${center.z}`);
+  const turn = operator.seqAck + 1;
+  operator.input(turn, 0, clearSummonYaw(operator));
+  await waitFor(() => operator.seqAck === turn);
+  const previous = new Set(operator.entities.keys());
+  const pacing = cmd(operator, `/summon ${name}`);
+  const mob = await newMobSeenByBoth(operator, rider, kind, previous);
+  if (ok(mob, `os dois clientes receberam o spawn de ${name}`)) {
+    rider.chatMsg(`/montar ${mob.id}`);
+  }
+  await pacing;
+  return mob;
+}
+
+async function testMounts(operator, rider) {
+  await cmd(operator, '/time set dia');
+  if (rider.dead) {
+    rider.send(C2S.RESPAWN);
+    await waitFor(() => !rider.dead);
+  }
+  ok(rider.gamemode === 0 && !rider.flying && rider.mountId === 0, 'B inicia em sobrevivência sem voo ou montaria');
+
+  const bird = await summonMount(operator, rider, MOB_PIRRE, 'pirrê');
+  if (bird && ok(await waitFor(() => rider.mountId === bird.id && rider.flying && rider.gamemode === 0),
+    'B montou o Pirrê em sobrevivência e recebeu estado de voo')) {
+    const chatStart = operator.chat.length;
+    await cmd(operator, `/montar ${bird.id}`);
+    ok(operator.chat.slice(chatStart).some(message => message.includes('criatura já está montada'))
+      && operator.mountId === 0 && rider.mountId === bird.id, 'A tentou montar e o servidor manteve o Pirrê exclusivo de B');
+
+    const riderY = rider.pos.y;
+    const birdY = operator.entities.get(bird.id).y;
+    rider.input(rider.seqAck + 1, KEY_JUMP);
+    const climbed = await waitFor(() => rider.pos.y > riderY + 2.5 && rider.flying && rider.gamemode === 0, 5000);
+    rider.input(rider.seqAck + 1, 0);
+    ok(climbed, 'B ganhou mais de 2,5 blocos de altitude em sobrevivência');
+    ok(await waitFor(() => operator.entities.get(rider.id)?.y > riderY + 2.0
+      && operator.entities.get(bird.id)?.y > birdY + 2.0), 'A viu B e o Pirrê subirem juntos em ENTITY_DELTA');
+
+    const releaseY = rider.pos.y;
+    rider.chatMsg('/desmontar');
+    ok(await waitFor(() => rider.mountId === 0 && !rider.flying && rider.gamemode === 0),
+      'B desmontou do Pirrê e perdeu o voo de montaria');
+    ok(await waitFor(() => rider.pos.y < releaseY - 0.5 && rider.vel?.[1] < 0),
+      'B voltou a cair pela gravidade após desmontar');
+    await waitFor(() => rider.dead || Math.abs(rider.vel?.[1]) < 0.01);
+  }
+
+  if (rider.dead) {
+    rider.send(C2S.RESPAWN);
+    await waitFor(() => !rider.dead);
+  }
+  const blazeling = await summonMount(operator, rider, MOB_BRASILHA, 'brasilha');
+  if (blazeling) {
+    ok(await waitFor(() => rider.mountId === blazeling.id && rider.flying && rider.gamemode === 0),
+      'B também pode montar uma Brasilha em sobrevivência');
+    await cmd(rider, '/desmontar');
+    ok(rider.mountId === 0 && !rider.flying, 'B desmontou da Brasilha');
+  }
+}
+
+function findReleaseGround(operator) {
+  const { x, y, z } = operator.pos;
+  const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]];
+  for (const [dx, dz] of near) {
+    const tx = Math.floor(x) + dx, tz = Math.floor(z) + dz;
+    for (let ty = Math.floor(y); ty >= Math.floor(y) - 5; ty--) {
+      const ground = operator.getBlock(tx, ty, tz);
+      if (ground >= 1 && ground <= 32 && [1, 2, 3, 4].every(dy => operator.getBlock(tx, ty + dy, tz) === 0)) {
+        return { x: tx, y: ty, z: tz };
+      }
+    }
+  }
+}
+
+async function testCapture(operator, witness) {
+  const ground = findReleaseGround(operator);
+  if (!ok(ground, 'A encontrou chão próximo com espaço para soltar o Vuvu')) return;
+  await cmd(operator, `/tp ${ground.x + 0.5} ${ground.y + 2} ${ground.z + 0.5}`);
+
+  const slot = 3;
+  await cmd(operator, `/give ${operator.name} ${ITEM_CAPTURE_EMPTY} 1`);
+  if (!ok(await operator.moveToHotbar(operator, ITEM_CAPTURE_EMPTY, slot), 'A colocou a bola vazia na hotbar')) return;
+  operator.slot = slot;
+  const turn = operator.seqAck + 1;
+  operator.input(turn, 0, clearSummonYaw(operator));
+  if (!ok(await waitFor(() => operator.seqAck === turn), 'servidor confirmou o input com a bola selecionada')) return;
+
+  const previous = new Set(operator.entities.keys());
+  const pacing = cmd(operator, '/summon vuvu');
+  const vuvu = await newMobSeenByBoth(operator, witness, MOB_VUVU, previous);
+  if (!ok(vuvu, 'A e B receberam o spawn do Vuvu para captura')) return;
+  operator.send(C2S.INTERACT_ENTITY, w => w.u32(vuvu.id));
+
+  const holds = id => operator.lastInv?.hot === slot
+    && operator.lastInv.inv[27 + slot]?.id === id && operator.lastInv.inv[27 + slot].count === 1;
+  const captured = await waitFor(() => holds(ITEM_CAPTURE_FULL));
+  const removed = await waitFor(() => !operator.entities.has(vuvu.id) && !witness.entities.has(vuvu.id));
+  ok(removed, 'A e B receberam a remoção do Vuvu capturado');
+  if (!ok(captured, 'servidor substituiu a bola vazia pela bola cheia no slot ativo de A')) return;
+
+  const beforeRelease = new Set(operator.entities.keys());
+  beforeRelease.add(vuvu.id);
+  operator.send(C2S.USE_ITEM, w => w.i32(ground.x).i16(ground.y).i32(ground.z).u8(1));
+  const released = await newMobSeenByBoth(operator, witness, MOB_VUVU, beforeRelease,
+    { x: ground.x + 0.5, y: ground.y + 1, z: ground.z + 0.5 });
+  ok(released, 'A e B receberam o Vuvu solto perto do chão indicado, com um novo ID');
+  ok(await waitFor(() => holds(ITEM_CAPTURE_EMPTY)), 'a bola vazia voltou ao slot ativo depois da soltura');
+  await pacing;
+}
+
 async function main() {
   console.log('== E2E Blocária ==');
   const A = new Client('Jogador58'); // op persistido no mundo
@@ -229,6 +376,7 @@ async function main() {
   await cmd(A, '/gamemode criativo');
   await sleep(300);
   ok(A.chat.some(c => c.includes('criativo')), 'A virou criativo (op)');
+  ok(A.gamemode === 1 && B.gamemode === 0, 'A criativo e B sobrevivência no mesmo mundo');
   const bx = Math.floor(A.pos.x), bz = Math.floor(A.pos.z);
   let surf = null;
   for (let y = Math.floor(A.pos.y) - 1; y > Math.floor(A.pos.y) - 6 && !surf; y--) {
@@ -307,6 +455,7 @@ async function main() {
   await cmd(A, '/gamemode sobrevivencia');
   await sleep(400);
   console.log('  gm de A:', A.gamemode, 'hp:', A.health, 'chat:', A.chat.slice(-6));
+  ok(A.gamemode === 0 && B.gamemode === 0, 'A voltou à sobrevivência sem alterar B');
   await cmd(A, '/kill');
   await sleep(800);
   ok(A.dead, `A recebeu DEATH (dead=${A.dead}, chat=${JSON.stringify(A.chat.slice(-4))})`);
@@ -341,6 +490,10 @@ async function main() {
   ok(goldAt && goldAt[3] === 29, 'bloco de ouro colocado (marcador de persistência)');
   await cmd(A, '/save');
   await sleep(500);
+
+  // Exercita montarias depois de salvar o marcador, longe das asserções anteriores.
+  await testMounts(A, B);
+  await testCapture(A, B);
 
   console.log('  chat final de A:', JSON.stringify(A.chat));
   console.log(`\n== resultado: ${pass} pass, ${fail} fail ==`);
