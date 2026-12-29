@@ -47,7 +47,6 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
   help.id = 'mount-help';
   help.hidden = true;
   help.setAttribute('role', 'status');
-  help.style.cssText = 'position:absolute;top:62px;left:50%;transform:translateX(-50%);max-width:94vw;text-align:center;color:#fff;background:#111c;padding:5px 8px;font-size:13px;';
   helpRoot.append(help);
 
   function findNearest(): number {
