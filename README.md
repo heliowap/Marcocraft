@@ -1,4 +1,4 @@
-# Blocária
+# Marcocraft
 
 Jogo sandbox voxel 3D multiplayer para navegador — sobrevivência + criativo.
 O visual clássico é o padrão. No menu inicial, escolha **Pokémon · Expedição Aurora** para ativar os modelos voxel adaptados das imagens enviadas, o traje de exploração, a vegetação, os minerais e os itens temáticos. A seleção recarrega a página e conserva nome e endereço.

@@ -2,7 +2,7 @@
   "name": "blocaria",
   "private": true,
   "version": "1.0.0",
-  "description": "Blocária — jogo voxel sandbox multiplayer (sobrevivência + criativo) para navegador",
+  "description": "Marcocraft — jogo voxel sandbox multiplayer (sobrevivência + criativo) para navegador",
   "type": "module",
   "workspaces": [
     "packages/shared",

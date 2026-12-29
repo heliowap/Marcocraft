@@ -20,7 +20,7 @@ const DEFAULT_CONFIG: ServerConfig = {
   maxPlayers: MAX_PLAYERS,
   viewDistance: DEFAULT_VIEW_DISTANCE,
   difficulty: 'normal',
-  motd: 'Servidor Blocária',
+  motd: 'Servidor Marcocraft',
   worldDir: './world',
   pvp: true,
   allowSelfModeChange: true,

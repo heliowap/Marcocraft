@@ -4,7 +4,7 @@
   "maxPlayers": 32,
   "viewDistance": 8,
   "difficulty": "normal",
-  "motd": "Servidor Blocária",
+  "motd": "Servidor Marcocraft",
   "worldDir": "./world",
   "pvp": true,
   "allowSelfModeChange": true
