@@ -49,7 +49,7 @@ const entities = new Map<number, EntityView>();
 const net = new NetClient(serverEvents());
 const player = new ClientPlayer(world, net, input);
 const ui = new UI({
-  controls, settings, audio, onSlotAction,
+  controls, settings, onSlotAction,
   onChatSend: text => net.sendChat(text),
   onSwitchMode() {
     if (canSwitchMode()) net.sendChat('/gamemode ' + (player.gamemode === GM.CRIATIVO ? 'sobrevivencia' : 'criativo'));
