@@ -133,9 +133,10 @@ test('trocar de aba mantém o foco, e Shift+Enter guarda no baú', async ({ page
 test('E fecha a Janela com o foco no botão do livro de receitas', async ({ page }) => {
   await enterWith(page, []);
   await press(page, 'e');
-  await page.locator('.book-button').click();
+  const book = page.getByRole('button', { name: 'Livro de receitas', exact: true });
+  await book.click();
   await expect(page.locator('.book')).toBeVisible();
-  await expect(page.locator('.book-button')).toBeFocused();
+  await expect(book).toBeFocused();
   await press(page, 'e');
   await expect(page.locator('.invpanel')).toBeHidden();
 });
