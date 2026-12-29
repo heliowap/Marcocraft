@@ -87,7 +87,7 @@ export function makeItemDrop(x: number, y: number, z: number, s: Stack): Entity 
   e.itemDurability = s.durability;
   e.width = 0.3; e.height = 0.3;
   e.body.width = 0.3; e.body.height = 0.3;
-  e.pickupDelay = 20;
+  e.pickupDelay = 10; // minecraft.wiki/w/Item_(entity)#Behavior
   e.removeAt = 20 * 300; // 5 minutos
   return e;
 }

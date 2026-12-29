@@ -162,6 +162,8 @@ export class GameServer {
     this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
     this.ents = new EntityManager(this.world, this);
 
+    this.containers.resume();
+
     const savedSpawn = this.db.getMeta('spawn');
     const previous = savedSpawn ? JSON.parse(savedSpawn) : null;
     // Só a entrada automática antiga da seed padrão ficava encostada na parede.
@@ -1061,7 +1063,7 @@ export class GameServer {
     if (!this.world.setBlock(tx, ty, tz, bid)) return;
     this.broadcastBlock(tx, ty, tz, bid);
     if (circuitBlock(bid)) this.updateCircuit(tx, ty, tz);
-    if (bid === B.CHEST) this.containers.chestPlaced({ x: tx, y: ty, z: tz }, p.sneaking);
+    this.containers.placed({ x: tx, y: ty, z: tz }, p.sneaking);
     if (door) {
       this.world.setBlock(tx, ty + 1, tz, B.DOOR_C_T);
       this.broadcastBlock(tx, ty + 1, tz, B.DOOR_C_T);

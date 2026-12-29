@@ -68,6 +68,9 @@ export class WorldDb {
     const row = this.db.prepare('SELECT value FROM meta WHERE key=?').get(key) as { value: string } | undefined;
     return row?.value ?? null;
   }
+  metaKeys(prefix: string): string[] {
+    return (this.db.prepare('SELECT key FROM meta WHERE substr(key, 1, ?) = ?').all(prefix.length, prefix) as Array<{ key: string }>).map(row => row.key);
+  }
   setMeta(key: string, value: string): void {
     this.db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
   }

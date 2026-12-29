@@ -15,6 +15,7 @@ export type Furnace = FurnaceState & Position;
 
 interface MetaStore {
   getMeta(key: string): string | null;
+  metaKeys(prefix: string): string[];
   setMeta(key: string, value: string): void;
   deleteMeta(key: string): void;
 }
@@ -65,8 +66,15 @@ export class Containers {
     return { parts: first ? [chest.slots, partner.slots] : [partner.slots, chest.slots] };
   }
 
-  /** Avise ao colocar um baú. `alone` (agachado) impede que ele forme par. */
-  chestPlaced(at: Position, alone: boolean): void {
+  /**
+   * Avise ao colocar qualquer bloco. Um baú ou fornalha começa vazio, mesmo que exista conteúdo
+   * gravado ali por uma versão que não o soltava ao quebrar. `alone` (agachado) impede o par.
+   */
+  placed(at: Position, alone: boolean): void {
+    const kind = blockDef(this.block(at.x, at.y, at.z)).interact;
+    if (kind !== 'chest' && kind !== 'furnace') return;
+    this.remove(at, kind);
+    if (kind === 'furnace') return;
     const chest = this.chest(at);
     chest.pair = alone ? 0 : undefined;
     if (!alone) this.link(chest, () => true);
@@ -88,7 +96,20 @@ export class Containers {
     return { slots: chest.slots, xp: 0 };
   }
 
-  /** Avança 1 tick em cada fornalha já aberta desde o início do servidor. */
+  /** Religa as fornalhas gravadas que ainda têm o que queimar. Chame uma vez, ao abrir o Mundo. */
+  resume(): void {
+    for (const name of this.meta.metaKeys('furn_')) {
+      const key = Number(name.slice('furn_'.length));
+      const saved = this.read(name) as Partial<FurnaceState> | undefined;
+      const [input, fuel] = cells(saved?.slots, 3);
+      if (!saved?.burnTicks && (isEmpty(input) || isEmpty(fuel))) continue;
+      const column = Math.floor(key / 512);
+      const at = { x: Math.floor(column / 60000) - 30000, y: key % 512, z: column % 60000 - 30000 };
+      if (blockDef(this.block(at.x, at.y, at.z)).interact === 'furnace') this.furnace(at);
+    }
+  }
+
+  /** Avança 1 tick em cada fornalha conhecida. */
   tick(after: (furnace: Furnace, slotsChanged: boolean) => void): void {
     for (const furnace of this.furnaces.values()) after(furnace, stepFurnace(furnace));
   }
