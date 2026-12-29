@@ -135,7 +135,7 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
       const [near] = Array.from<any>(entities.values()).filter(v => v.kind === 1)
         .map(v => ({ v, distance: v.group.position.distanceTo(player.body) })).sort((a, b) => a.distance - b.distance);
       if (near?.v.hurtFlash > 0) return;
-      if (near?.distance < 2.5) {
+      if (near?.distance < 3) {
         const at = near.v.group.position, dx = at.x - player.body.x, dz = at.z - player.body.z;
         player.yaw = Math.atan2(-dx, -dz);
         player.pitch = Math.atan2(at.y + .65 - player.eyeY, Math.hypot(dx, dz));
