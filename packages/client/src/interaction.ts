@@ -170,6 +170,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
       swing();
       if (!Number.isFinite(needed)) return;
       net.breakBlock(x, y, z);
+      player.resetCharge();
       nextBreak = now + (delay + 1) * TICK_MS;
     } else if (player.gamemode === GM.SOBREVIVENCIA && blockDef(block).hardness >= 0) {
       if (!dig) {
