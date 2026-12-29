@@ -64,7 +64,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
   let sighted: number | null = null;
   let nextHit = 0;
   let dig: { x: number; y: number; z: number; id: number; heardAt: number } | null = null;
-  /** Antes disso, uma mineração abandonada pelo servidor não recomeça. */
+  /** Antes disso não começa outra mineração: a abandonada pelo servidor espera, e varrer a mira troca de bloco uma vez por tick. */
   let nextDig = 0;
   /** Próxima quebra no Criativo com o botão segurado. */
   let nextBreak = 0;
@@ -183,6 +183,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
       if (!dig) {
         if (now < nextDig) return;
         dig = { x, y, z, id: block, heardAt: now };
+        nextDig = now + TICK_MS;
         net.digStart(x, y, z);
       }
       if (now - dig.heardAt > DIG_RETRY_MS + net.ping * 2) {

@@ -157,6 +157,6 @@ it('S-63: montado, sem previsão, a Carga continua a encher', () => {
   const { player } = predicted([]);
   player.hold(0, 0.05);
   player.attack(0);
-  for (let i = 0; i < 5; i++) { player.steer(); player.hold(0, 0.05); }
+  for (let i = 0; i < 5; i++) { player.steer(0.05); player.hold(0, 0.05); }
   expect(player.charge(0)).toBe(1);
 });

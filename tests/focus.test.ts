@@ -46,7 +46,7 @@ it.each(['blur', 'visibilitychange'])('S-02: %s solta as teclas no servidor sem 
 it('S-02: montado, perder o foco também solta as teclas', () => {
   const { player, sent, key, hide } = match();
   key('keydown', 'KeyW');
-  player.steer();
+  player.steer(.05);
   hide();
   expect(sent).toEqual([KEY_FWD, 0]);
 });

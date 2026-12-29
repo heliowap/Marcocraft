@@ -131,15 +131,17 @@ export class ClientPlayer {
     const b = this.body;
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
-    if (send && this.fraction < 1 - 1e-9 &&
-        (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
-      this.send(keys);
-    }
+    if (send && this.fraction < 1 - 1e-9 && this.aimChanged) this.send(keys);
     while (this.fraction >= 1 - 1e-9) {
       this.fraction = Math.max(0, this.fraction - 1);
       this.predict(this.jumpQueued ? keys | KEY_JUMP : keys, send);
       this.jumpQueued = false;
     }
+  }
+
+  /** O slot e o olhar de um clique precisam chegar antes da ação, sem esperar o tick. */
+  private get aimChanged(): boolean {
+    return this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked;
   }
 
   private send(keys: number): void {
@@ -148,10 +150,17 @@ export class ClientPlayer {
     this.net.sendInput(++this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
   }
 
-  /** Montado, só o servidor move: envia os comandos sem prever. */
-  steer(): void {
+  /**
+   * Montado, só o servidor move: envia os comandos sem prever, uma vez por tick como a pé, e na hora quando muda
+   * uma tecla ou o slot ou há um clique. Enviar por quadro passaria do limite de pacotes do servidor em telas rápidas.
+   */
+  steer(dt: number): void {
+    const keys = this.keysDown();
     this.jumpQueued = false;
-    this.send(this.keysDown());
+    this.fraction += dt * TICK_RATE;
+    const due = this.fraction >= 1 - 1e-9;
+    if (due) this.fraction = Math.max(0, this.fraction - 1) % 1;
+    if (due || keys !== this.sentKeys || this.aimChanged) this.send(keys);
   }
 
   /** Descarta o pulo pendente e solta as teclas no servidor na hora. Com a aba oculta não há outro quadro para isso. */

@@ -481,7 +481,7 @@ function frame(t: number): void {
 
   // física + envio de input
   if (mounts.id && !player.dead) {
-    player.steer();
+    player.steer(dt);
   } else {
     player.tick(dt);
     player.advanceCamera(elapsed / 1000);
