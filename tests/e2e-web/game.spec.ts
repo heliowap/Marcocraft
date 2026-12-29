@@ -70,9 +70,11 @@ test.describe('Marcocraft e2e (browser real)', () => {
     await page.evaluate(async () => {
       const { input } = (window as any).__blocaria;
       const frame = () => new Promise(requestAnimationFrame);
-      input.locked = input.leftDown = input.leftClicked = true;
+      input.locked = true;
+      input.keys.add('Mouse0');
+      input.pressed.add('Mouse0');
       await frame(); await frame();
-      input.leftDown = false;
+      input.keys.delete('Mouse0');
     });
     await page.waitForFunction(p => (window as any).__blocaria.world.getBlock(p.x, p.y, p.z) === 0, below);
     // dar pedregulho e colocar na face de cima do bloco vizinho
@@ -104,7 +106,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
       const hit = b.player.rayHit();
       if (!hit) return { ok: false, why: 'sem hit' };
       const aimed = b.world.getBlock(hit.x, hit.y, hit.z);
-      b.input.locked = true; b.input.rightClicked = true;
+      b.input.locked = true; b.input.pressed.add('Mouse2');
       await new Promise(r => setTimeout(r, 300));
       return { ok: true, hit, aimed, face: { nx: hit.nx, ny: hit.ny, nz: hit.nz } };
     }, below);

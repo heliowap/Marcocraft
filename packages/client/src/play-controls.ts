@@ -21,7 +21,7 @@ export interface PlayControls {
 
 /** Começa segurado por `fora`: libere ao entrar no mundo. `onSuspend` avisa cada vez que a partida perde o controle. */
 export function createPlayControls(
-  input: Pick<Input, 'enabled' | 'keys' | 'leftDown' | 'rightDown' | 'endFrame' | 'lock' | 'unlock'>,
+  input: Pick<Input, 'enabled' | 'keys' | 'endFrame' | 'lock' | 'unlock'>,
   touch: { readonly active: boolean; show(visible: boolean): void },
   onSuspend?: () => void,
 ): PlayControls {
@@ -31,7 +31,6 @@ export function createPlayControls(
     touch.show(false);
     input.enabled = false;
     input.keys.clear();
-    input.leftDown = input.rightDown = false;
     input.endFrame();
     input.unlock();
   };

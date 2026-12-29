@@ -1,5 +1,6 @@
 import { TICK_MS } from '@blocaria/shared';
 import type { Input } from './input.js';
+import { DEFAULT_BINDS } from './keybinds.js';
 import type { SettingsStore } from './settings.js';
 import { creatureAction } from './touch-context.js';
 import { installSprites, type SpriteName } from './ui/sprites.js';
@@ -267,12 +268,14 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
     return { stop: () => { el.classList.remove('held'); stop(); } };
   });
   holdButton(button('Mine'), () => {
-    input.leftDown = input.leftClicked = true;
-    return () => { input.leftDown = false; };
+    input.touchKeys.add('attack');
+    input.tap(DEFAULT_BINDS.attack);
+    return () => { input.touchKeys.delete('attack'); };
   });
   holdButton(button('Use'), () => {
-    input.rightDown = input.rightClicked = true;
-    return () => { input.rightDown = false; };
+    input.touchKeys.add('use');
+    input.tap(DEFAULT_BINDS.use);
+    return () => { input.touchKeys.delete('use'); };
   });
   /** Verdadeiro no segundo toque de um toque duplo, pelo horário dos eventos e não pelos quadros. */
   const doubleTap = () => {

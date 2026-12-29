@@ -148,13 +148,13 @@ export function createInteraction({ player, items, world, entities, overlay, par
   }
 
   function attackOrDig(hit: RayHit | null, ray: Ray | undefined): void {
-    const pressed = input.leftClicked;
-    const digging = input.leftDown || (input.aimHeld && holding === 'mine');
+    const pressed = input.hit('attack');
+    const digging = input.down('attack') || (input.aimHeld && holding === 'mine');
     const entity = controls.active && (digging || pressed || dig !== null)
       ? entityInSight(hit?.dist ?? Infinity, ray) : null;
     const block = hit ? world.getBlock(hit.x, hit.y, hit.z) : 0;
     if (dig && world.getBlock(dig.x, dig.y, dig.z) === B.AIR) player.resetCharge();
-    if (dig && (!controls.active || !hit || entity !== null || input.rightClicked || !digging ||
+    if (dig && (!controls.active || !hit || entity !== null || input.hit('use') || !digging ||
         player.gamemode !== GM.SOBREVIVENCIA ||
         hit.x !== dig.x || hit.y !== dig.y || hit.z !== dig.z || block !== dig.id)) {
       stopDig();
@@ -272,8 +272,8 @@ export function createInteraction({ player, items, world, entities, overlay, par
   /** Clique, repetição com o botão apertado e andamento da refeição. */
   function useHeld(hit: RayHit | null, ray: Ray | undefined, dt: number, started: boolean): void {
     const itemId = held()?.id ?? 0;
-    const down = input.rightDown || (input.aimHeld && holding === 'use');
-    const clicked = input.rightClicked || started;
+    const down = input.down('use') || (input.aimHeld && holding === 'use');
+    const clicked = input.hit('use') || started;
     if (meal) {
       player.useTicks += dt * TICK_RATE;
       if (!controls.active || !down || meal.itemId !== itemId || meal.slot !== player.hotbarSlot) stopMeal();
@@ -316,7 +316,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
       attackOrDig(hit, ray);
       useHeld(hit, ray, dt, useStarted);
 
-      if (controls.active && input.middleClicked && hit && player.gamemode === GM.CRIATIVO) {
+      if (controls.active && input.hit('pickBlock') && hit && player.gamemode === GM.CRIATIVO) {
         const id = world.getBlock(hit.x, hit.y, hit.z);
         if (id !== B.AIR) net.pickBlock(id);
       }

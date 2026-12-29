@@ -1,9 +1,13 @@
 // Atribuição de teclas: ações remapeáveis, nomes para a interface, conflitos e gravação.
-// Uma tecla é um `KeyboardEvent.code`; texto vazio significa "sem tecla".
+// Uma tecla é um `KeyboardEvent.code` ou um botão do mouse (`mouseCode`); texto vazio significa "sem tecla".
 
 const HOTBAR = ['hotbar1', 'hotbar2', 'hotbar3', 'hotbar4', 'hotbar5', 'hotbar6', 'hotbar7', 'hotbar8', 'hotbar9'] as const;
 
+/** Código do botão do mouse, com o número de `MouseEvent.button`: 0 esquerdo, 1 meio, 2 direito, 3 em diante laterais. */
+export const mouseCode = (button: number) => `Mouse${button}`;
+
 export const DEFAULT_BINDS = {
+  attack: mouseCode(0), use: mouseCode(2), pickBlock: mouseCode(1),
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
   jump: 'Space', sneak: 'ShiftLeft', sprint: 'ControlLeft',
   inventory: 'KeyE', drop: 'KeyQ', swapHands: 'KeyF', chat: 'KeyT', command: 'Slash', playerList: 'Tab',
@@ -24,6 +28,9 @@ export const BIND_GROUPS: readonly { title: string; actions: readonly (readonly 
   { title: 'Movimento', actions: [
     ['jump', 'Pular'], ['sneak', 'Agachar'], ['sprint', 'Correr'], ['left', 'Andar para a esquerda'],
     ['right', 'Andar para a direita'], ['back', 'Andar para trás'], ['forward', 'Andar para a frente'],
+  ] },
+  { title: 'Jogabilidade', actions: [
+    ['attack', 'Atacar/destruir'], ['pickBlock', 'Escolher bloco'], ['use', 'Usar item/colocar bloco'],
   ] },
   { title: 'Inventário', actions: [
     ['inventory', 'Abrir/fechar inventário'], ['drop', 'Largar item selecionado'], ['swapHands', 'Trocar item de mão'],
@@ -64,7 +71,7 @@ export function bindConflicts(binds: Binds, action: BindAction): BindAction[] {
 }
 
 const NAMES: Record<string, string> = {
-  '': 'Sem tecla', Space: 'Espaço', Tab: 'Tab', Enter: 'Enter', Backspace: 'Backspace', CapsLock: 'Caps Lock',
+  '': 'Sem tecla', Mouse0: 'Botão esquerdo', Mouse1: 'Botão do meio', Mouse2: 'Botão direito', Space: 'Espaço', Tab: 'Tab', Enter: 'Enter', Backspace: 'Backspace', CapsLock: 'Caps Lock',
   ShiftLeft: 'Shift esquerdo', ShiftRight: 'Shift direito', ControlLeft: 'Ctrl esquerdo', ControlRight: 'Ctrl direito',
   AltLeft: 'Alt esquerdo', AltRight: 'Alt direito', MetaLeft: 'Meta esquerdo', MetaRight: 'Meta direito',
   ArrowUp: 'Seta para cima', ArrowDown: 'Seta para baixo', ArrowLeft: 'Seta esquerda', ArrowRight: 'Seta direita',
@@ -79,5 +86,7 @@ const NAMES: Record<string, string> = {
 export function keyName(code: string, layout?: { get(code: string): string | undefined }): string {
   const printed = layout?.get(code);
   if (printed?.trim()) return printed.toUpperCase();
+  // O navegador conta os botões a partir de 0; o Java mostra os laterais a partir de «Botão 4».
+  if (!NAMES[code] && code.startsWith('Mouse')) return `Botão ${Number(code.slice(5)) + 1}`;
   return NAMES[code] ?? code.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num ');
 }

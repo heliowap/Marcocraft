@@ -132,7 +132,7 @@ export class ClientPlayer {
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
     if (send && this.fraction < 1 - 1e-9 &&
-        (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
+        (this.lastSlot !== this.hotbarSlot || this.input.hit('use') || this.input.hit('attack'))) {
       this.send(keys);
     }
     while (this.fraction >= 1 - 1e-9) {

@@ -261,6 +261,70 @@ test('teclas novas remapeadas valem na partida e sobre um item da Janela', async
   await expect.poll(() => carried(page)).toEqual([[29, B.STONE, 4]]);
 });
 
+test('atacar e usar numa tecla e inventário num botão lateral valem na partida', async ({ page }) => {
+  await openMenu(page, { viewDistance: 2 });
+  const cdp = await page.context().newCDPSession(page);
+  const back = async () => {
+    for (const type of ['mousePressed', 'mouseReleased'] as const) {
+      await cdp.send('Input.dispatchMouseEvent', { type, x: 400, y: 300, button: 'back', clickCount: 1 });
+    }
+  };
+  for (const name of ['Opções...', 'Controles...', 'Atribuição de teclas...']) await button(page, name).click();
+  const key = (action: string) => page.locator(`[data-action="${action}"]`);
+  await expect(key('attack')).toHaveText('Botão esquerdo');
+  await key('attack').click();
+  await page.keyboard.press('j');
+  await key('use').click();
+  await page.keyboard.press('k');
+  await key('inventory').click();
+  await back();
+  await expect(key('inventory')).toHaveText('Botão 4');
+  // O clique que escolhe o botão não aciona o que está embaixo, aqui o próprio «Concluído».
+  await key('drop').click();
+  await button(page, 'Concluído').click();
+  await expect(page.locator('#keysscr')).toBeVisible();
+  await expect(key('drop')).toHaveText('Botão esquerdo');
+  await key('map').click();
+  await key('map').click({ button: 'right' });
+  await expect(key('map')).toHaveText('Botão direito');
+  await key('map').locator('xpath=following-sibling::button').click();
+  await expect(key('map')).toHaveText('M');
+
+  const PAO = 1402;
+  await enterWith(page, [[27, B.STONE, 20], [28, PAO, 3]]);
+  await page.evaluate(() => {
+    const { player, net } = (window as any).__blocaria;
+    player.pitch = -1.2;
+    (window as any).digs = 0;
+    const start = net.digStart.bind(net);
+    net.digStart = (...args: unknown[]) => { (window as any).digs++; start(...args); };
+    Object.defineProperty(player, 'hunger', { get: () => 10, set() {} });
+  });
+  const state = (name: string) => page.evaluate(name => (window as any).__blocaria.player[name] as number, name);
+  const stones = async () => (await carried(page)).find(([slot]) => slot === 27)?.[2] ?? 0;
+  await page.keyboard.down('k');
+  await expect.poll(stones).toBeLessThan(19);
+  await page.keyboard.up('k');
+  await page.keyboard.press('2');
+  await page.keyboard.down('k');
+  await expect.poll(() => state('useTicks')).toBeGreaterThan(4);
+  await page.keyboard.up('k');
+  await expect.poll(() => state('using')).toBe(false);
+  await page.evaluate(() => { (window as any).digs = 0; });
+  await page.keyboard.down('j');
+  await expect.poll(() => state('digProgress')).toBeGreaterThan(0);
+  await page.keyboard.up('j');
+  await expect.poll(() => state('digProgress')).toBe(0);
+  expect(await page.evaluate(() => (window as any).digs)).toBeGreaterThan(0);
+
+  const url = page.url();
+  await back();
+  await expect(page.locator('.invscreen')).toBeVisible();
+  await back();
+  await expect(page.locator('.invscreen')).toHaveCount(0);
+  expect(page.url()).toBe(url);
+});
+
 test('brilho clareia o terreno', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   await meshesSettled(page);
