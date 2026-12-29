@@ -1,6 +1,6 @@
-// Telas de menu: início, conexão, pausa, opções, morte e erro. Uma por vez.
+// Telas de menu: início, conexão, carregamento, pausa, opções, morte e erro. Uma por vez.
 
-import './screens.css';
+import { version } from '../../../../package.json';
 import { MOB } from '@blocaria/shared';
 import { aurora, themeKey } from '../aurora.js';
 import { portrait } from '../entities.js';
@@ -8,24 +8,41 @@ import { fullscreenControl } from '../fullscreen.js';
 import { defaultServerAddress, resolveServerUrl } from '../net.js';
 import type { PlayControls } from '../play-controls.js';
 import { GM, MODE_NAMES } from '../player.js';
-import { SETTING_LIMITS, type Settings, type SettingsStore } from '../settings.js';
 import { createJournal } from './journal.js';
+import { focusables, installMenuKeys } from './menu-keys.js';
+import { createOptions, nameOfKey, type OptionsDeps, type ShowSpec } from './options.js';
+import { pickSplash } from './splashes.js';
+import { createTerrainMap, type ChunkStage } from './terrain-map.js';
+import * as w from './widgets.js';
+import './screens.css'; // Depois de widgets.css: ajusta as peças comuns.
 
-export interface ScreenDeps {
+export interface ScreenDeps extends OptionsDeps {
   controls: PlayControls;
-  settings: SettingsStore;
+  /** Som de clique ao soltar um controle deslizante. O dos botões é de audio.ts. */
+  onSliderSound(): void;
   onSwitchMode(): void;
   onRespawn(): void;
   /** Sair do mundo e voltar ao início. */
   onQuit(): void;
 }
 
+export interface TerrainProgress {
+  /** 0 a 1, só da área que precisa estar pronta para entrar. */
+  done: number;
+  /** Raio do mapa, em chunks. */
+  radius: number;
+  stage(dx: number, dz: number): ChunkStage;
+}
+
 export interface Screens {
   showMainMenu(onJoin: (url: URL, name: string) => void): void;
-  showConnecting(): void;
+  showConnecting(onCancel: () => void): void;
+  /** Mostra ou atualiza o carregamento do terreno. Chame a cada quadro até entrar. */
+  showLoading(progress: TerrainProgress, onCancel: () => void): void;
   /** Não faz nada se já houver uma tela aberta. */
   showPause(): void;
-  showDeath(cause: string): void;
+  /** Os botões só respondem depois de `DEATH_DELAY_MS`. `message` é sempre texto puro. */
+  showDeath(message: string, score: number): void;
   /** `onReconnect` ausente: só oferece voltar ao início. */
   showError(title: string, message: string, onReconnect?: () => void): void;
   /** Modo de jogo confirmado pelo servidor; atualiza a Pausa e as Opções abertas. */
@@ -34,73 +51,61 @@ export interface Screens {
   close(): void;
 }
 
-function pxButton(label: string, onClick: () => void, id?: string): HTMLButtonElement {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.className = 'px';
-  el.textContent = label;
-  if (id) el.id = id;
-  el.addEventListener('click', onClick);
-  return el;
-}
-
-function heading(level: 'h1' | 'h2', text: string, id?: string): HTMLHeadingElement {
-  const el = document.createElement(level);
-  el.textContent = text;
-  if (id) el.id = id;
-  return el;
-}
-
-function field(label: string, value: string): HTMLInputElement {
-  const el = document.createElement('input');
-  el.className = 'px';
-  el.placeholder = label;
-  el.setAttribute('aria-label', label);
-  el.value = value;
-  return el;
-}
-
-function optionRow(label: string, ...controls: Node[]): HTMLElement {
-  const row = document.createElement('div');
-  row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:10px;';
-  const name = document.createElement('span');
-  name.style.color = '#fff';
-  name.textContent = label;
-  const right = document.createElement('span');
-  right.append(...controls);
-  row.append(name, right);
-  return row;
-}
+/** 20 ticks: espera antes de aceitar «Renascer», para um clique da luta não valer. */
+const DEATH_DELAY_MS = 1000;
+const NAME_KEY = 'blocaria.name', SERVER_KEY = 'blocaria.server';
+const MAX_NAME = 24;
 
 export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
   const { controls, settings } = deps;
   let mode = { gamemode: 0, canSwitch: false };
+  let leave: (() => void) | undefined;
+  let loading: ((progress: TerrainProgress) => void) | null = null;
 
-  /** Troca a tela atual. `back` é o que o Esc faz nela. */
-  function show(id: string | undefined, content: Node[], back?: () => void): { screen: HTMLElement; panel: HTMLElement } {
-    const screen = document.createElement('div');
-    screen.className = 'screen';
-    if (id) screen.id = id;
-    const panel = document.createElement('div');
-    panel.className = 'panel';
-    panel.append(...content);
-    screen.append(panel);
-    root.replaceChildren(screen);
+  installMenuKeys(root);
+  root.addEventListener('change', e => { if ((e.target as HTMLInputElement).type === 'range') deps.onSliderSound(); });
+  const applyBlur = () => root.style.setProperty('--menu-blur', String(settings.values.menuBlur));
+  settings.subscribe(key => { if (key === 'menuBlur') applyBlur(); });
+  applyBlur();
+
+  function clear(): void {
+    leave?.();
+    leave = undefined;
+    loading = null;
+    root.replaceChildren();
+  }
+
+  /** Troca a tela atual e dá a ela nome, foco e Esc. */
+  function show(screen: HTMLElement, { back, focus, onLeave }: ShowSpec = {}): void {
+    clear();
+    leave = onLeave;
+    const heading = screen.querySelector('h1');
+    if (heading) {
+      heading.id ||= 'menutitle';
+      screen.setAttribute('role', 'dialog');
+      screen.setAttribute('aria-modal', 'true');
+      screen.setAttribute('aria-labelledby', heading.id);
+    }
+    screen.tabIndex = -1;
+    root.append(screen);
     controls.hold('menu', back);
-    return { screen, panel };
+    (focus ?? focusables(screen)[0] ?? screen).focus({ preventScroll: true });
   }
 
   function close(): void {
-    root.replaceChildren();
+    clear();
     controls.release('menu');
   }
 
+  const showOptions = createOptions(deps, show);
+
   // ---- modo de jogo --------------------------------------------------------
 
-  function modeControl(): Node[] {
-    const current = heading('h2', '', 'currentMode');
-    current.setAttribute('aria-live', 'polite');
-    return [current, pxButton('', deps.onSwitchMode, 'switchMode')];
+  const switchMode = (size: w.WidgetSize) => w.button({ id: 'switchMode', label: '', size, onClick: deps.onSwitchMode });
+  function currentMode(): HTMLElement {
+    const el = w.text('', { id: 'currentMode', tone: 'muted' });
+    el.setAttribute('aria-live', 'polite');
+    return el;
   }
 
   function refreshMode(): void {
@@ -116,139 +121,263 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     if (current.textContent !== status) current.textContent = status;
   }
 
-  // ---- pausa e opções ------------------------------------------------------
+  // ---- pausa e opções da partida -------------------------------------------
 
-  function showPause(focusOptions = false): void {
-    const resume = pxButton('Voltar ao jogo', close);
-    const options = pxButton('Opções', showOptions);
+  function showPokedex(back: () => void): void {
     const journal = createJournal();
-    show('pausescr', [
-      heading('h1', 'Pausa'), ...modeControl(), ...(journal ? [journal] : []),
-      resume, options, fullscreenControl(), pxButton('Sair do mundo', deps.onQuit),
-    ]);
+    if (!journal) return;
+    show(w.screen({
+      id: 'pokedexscr', title: journal.label, list: true,
+      body: journal.render(action => nameOfKey(deps.input.binds[action])),
+      footer: [w.button({ label: 'Concluído', onClick: back })],
+    }), { back });
+  }
+
+  function showPause(focusId = 'resume'): void {
+    const again = (id: string) => () => showPause(id);
+    const heading = w.title('Menu do jogo');
+    const journal = createJournal();
+    const options = w.button({ id: 'openOptions', label: 'Opções...', size: 'half', onClick: showGameOptions });
+    const pair = w.row(options, fullscreenControl());
+    const screen = w.menu({ id: 'pausescr', top: 8, body: [
+      w.button({ id: 'resume', label: 'Voltar ao jogo', onClick: close }),
+      ...(journal ? [w.button({ id: 'openPokedex', label: journal.label, onClick: () => showPokedex(again('openPokedex')) })] : []),
+      switchMode('full'), pair,
+      w.button({ label: 'Desconectar', onClick: deps.onQuit }),
+    ] });
+    screen.prepend(heading, currentMode());
+    show(screen, { back: close, focus: screen.querySelector<HTMLElement>('#' + focusId) });
     refreshMode();
-    (focusOptions ? options : resume).focus();
   }
 
-  function rangeRow(label: string, limits: { min: number; max: number; step: number }, value: number, set: (value: number) => void): HTMLElement {
-    const range = document.createElement('input');
-    range.type = 'range';
-    range.min = String(limits.min); range.max = String(limits.max); range.step = String(limits.step);
-    range.value = String(value);
-    range.style.width = '160px';
-    range.setAttribute('aria-label', label);
-    const shown = document.createElement('span');
-    shown.style.cssText = 'color:#8f8;width:40px;';
-    shown.textContent = String(value);
-    range.addEventListener('input', () => { shown.textContent = range.value; set(Number(range.value)); });
-    return optionRow(label, range, shown);
-  }
-
-  function settingRange(label: string, key: 'viewDist' | 'fov' | 'sens', limits = {}): HTMLElement {
-    return rangeRow(label, { ...SETTING_LIMITS[key], ...limits }, settings.values[key], value => settings.set(key, value));
-  }
-
-  function settingSwitch(label: string, key: { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings]): HTMLElement {
-    const text = () => settings.values[key] ? 'ON' : 'OFF';
-    const button = pxButton(text(), () => {
-      settings.set(key, !settings.values[key]);
-      button.textContent = text();
+  function showGameOptions(): void {
+    showOptions({
+      back: () => showPause('openOptions'),
+      beside() {
+        const button = switchMode('wide');
+        // O estado já é conhecido: a tela decide o foco com o botão certo.
+        button.disabled = !mode.canSwitch;
+        queueMicrotask(refreshMode);
+        return button;
+      },
+      note: currentMode,
     });
-    return optionRow(label, button);
-  }
-
-  function showOptions(): void {
-    const goBack = () => showPause(true);
-    const back = pxButton('Voltar', goBack, 'optionsBack');
-    const languageText = () => 'Idioma: ' + (settings.values.lang === 'pt' ? 'Português' : 'English');
-    const language = pxButton(languageText(), () => {
-      settings.set('lang', settings.values.lang === 'pt' ? 'en' : 'pt');
-      language.textContent = languageText();
-    });
-    const { panel } = show('optionsscr', [
-      heading('h1', 'Opções'), ...modeControl(),
-      settingRange('Distância de renderização', 'viewDist', { min: 3 }),
-      settingRange('Campo de visão (FOV)', 'fov'),
-      settingRange('Sensibilidade', 'sens'),
-      rangeRow('Volume geral', SETTING_LIMITS.volumeMaster, settings.values.volumeMaster, v => settings.set('volumeMaster', v)),
-      rangeRow('Volume música', SETTING_LIMITS.volumeMusic, settings.values.volumeMusic, v => settings.set('volumeMusic', v)),
-      settingSwitch('Ambient Occlusion', 'ao'),
-      settingSwitch('Nuvens', 'clouds'),
-      settingSwitch('Partículas', 'particles'),
-      settingSwitch('Inverter Y', 'invertY'),
-      language, back,
-    ], goBack);
     refreshMode();
-    (panel.querySelector<HTMLButtonElement>('#switchMode:enabled') ?? back).focus();
   }
 
-  // ---- entrada -------------------------------------------------------------
+  // ---- início --------------------------------------------------------------
 
-  function showMainMenu(onJoin: (url: URL, name: string) => void): void {
-    const subtitle = heading('h2', aurora ? 'Pokémon · Expedição Aurora' : 'sandbox voxel multiplayer');
-    subtitle.style.cssText = 'text-align:center;color:#9ac;';
-    const name = field('Nome do jogador', localStorage.getItem('blocaria.name') ?? 'Jogador' + Math.floor(Math.random() * 999));
-    const host = field('Servidor (host:porta)', localStorage.getItem('blocaria.server') ?? defaultServerAddress(location));
-    host.addEventListener('input', () => host.setCustomValidity(''));
+  const savedName = () => {
+    const saved = localStorage.getItem(NAME_KEY);
+    if (saved) return saved;
+    const name = 'Jogador' + Math.floor(Math.random() * 999);
+    localStorage.setItem(NAME_KEY, name);
+    return name;
+  };
+  const savedServer = () => localStorage.getItem(SERVER_KEY) || defaultServerAddress(location);
 
-    const themeLabel = document.createElement('label');
-    const theme = document.createElement('select');
-    theme.className = 'px';
-    theme.add(new Option('Clássico', 'classic'));
-    theme.add(new Option('Pokémon · Expedição Aurora', 'aurora'));
-    theme.value = aurora ? 'aurora' : 'classic';
-    themeLabel.append('Tema visual', theme);
-    theme.onchange = () => {
-      localStorage.setItem(themeKey, theme.value);
-      localStorage.setItem('blocaria.name', name.value);
-      localStorage.setItem('blocaria.server', host.value);
-      location.reload(); // O atlas e as malhas são criados no início da página.
+  function themeButton(size: w.WidgetSize): HTMLElement {
+    return w.cycle({
+      id: 'theme', label: 'Tema', size, value: aurora ? 'aurora' : 'classic',
+      options: [{ value: 'classic', label: 'Clássico' }, { value: 'aurora', label: size === 'full' ? 'Pokémon · Expedição Aurora' : 'Expedição Aurora' }],
+      onChange(value) {
+        localStorage.setItem(themeKey, value);
+        location.reload(); // O atlas e as malhas são criados no início da página.
+      },
+    });
+  }
+
+  function splash(): HTMLElement {
+    const el = document.createElement('div');
+    el.className = 'splash';
+    el.setAttribute('aria-hidden', 'true');
+    const line = document.createElement('span');
+    line.textContent = pickSplash(aurora);
+    el.append(line);
+    // A frase encolhe conforme o comprimento, para caber ao lado do logotipo.
+    void document.fonts.load('8px Marcocraft').then(() => {
+      const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 1;
+      el.style.setProperty('--fit', String(180 / (line.offsetWidth / g + 32)));
+      el.classList.add('ready');
+    });
+    return el;
+  }
+
+  function showMainMenu(onJoin: (url: URL, name: string) => void, focusId = 'join'): void {
+    const again = (id: string) => () => showMainMenu(onJoin, id);
+    const name = savedName(), server = savedServer();
+    const join = () => {
+      try { onJoin(resolveServerUrl(savedServer(), location), savedName()); }
+      catch (error) { showServer(onJoin, (error as Error).message); }
     };
-
-    const join = pxButton('Entrar no jogo', () => {
-      let url: URL;
-      try { url = resolveServerUrl(host.value, location); }
-      catch (error) {
-        host.setCustomValidity((error as Error).message);
-        host.reportValidity();
-        return;
-      }
-      localStorage.setItem('blocaria.name', name.value);
-      localStorage.setItem('blocaria.server', host.value.trim());
-      onJoin(url, name.value);
-    });
+    const options = () => showOptions({ back: again('openOptions'), beside: () => themeButton('wide') });
     const journal = createJournal();
-    const { screen, panel } = show(undefined, [
-      heading('h1', 'MARCOCRAFT'), subtitle, name, host, themeLabel, ...(journal ? [journal] : []),
-      join, fullscreenControl(),
-    ]);
-    panel.id = 'start';
+
+    const heading = document.createElement('h1');
+    heading.className = 'logo';
+    const word = document.createElement('span');
+    word.className = 'g-hidden';
+    word.textContent = 'MARCOCRAFT';
+    heading.append(word);
+    const subtitle = document.createElement('h2');
+    subtitle.className = 'g-text subtitle';
+    subtitle.textContent = aurora ? 'Pokémon · Expedição Aurora' : 'sandbox voxel multiplayer';
+    const brand = document.createElement('div');
+    brand.className = 'brand';
+    brand.append(heading, subtitle, ...(settings.values.hideSplash ? [] : [splash()]));
+
+    const last = w.row(w.button({ id: 'openOptions', label: 'Opções...', size: 'half', onClick: options }), fullscreenControl());
+    last.classList.add('title-last');
+    const screen = w.menu({ id: 'start', top: 48, body: [
+      w.button({ id: 'join', label: 'Entrar no jogo', onClick: join }),
+      w.button({ id: 'openServer', label: 'Multijogador...', onClick: () => showServer(onJoin) }),
+      themeButton('full'),
+      ...(journal ? [w.button({ id: 'openPokedex', label: journal.label, onClick: () => showPokedex(again('openPokedex')) })] : []),
+      last,
+    ] });
     if (aurora) {
       screen.classList.add('aurora');
       const mascot = portrait(MOB.VUVU);
       mascot.className = 'mascot';
+      mascot.setAttribute('role', 'img');
       mascot.setAttribute('aria-label', 'Pikachu');
-      panel.prepend(mascot);
+      screen.querySelector('.g-column')!.append(mascot);
     }
-    join.focus({ preventScroll: true });
+    const foot = document.createElement('div');
+    foot.className = 'title-foot';
+    const about = document.createElement('span'), who = document.createElement('span');
+    about.textContent = `Marcocraft ${version}`;
+    who.textContent = `${name} · ${server}`;
+    foot.append(about, who);
+    screen.prepend(brand);
+    screen.append(foot);
+    show(screen, { focus: screen.querySelector<HTMLElement>('#' + focusId) });
+  }
+
+  /** Nome e endereço. O que foi digitado fica guardado mesmo ao voltar. */
+  function showServer(onJoin: (url: URL, name: string) => void, problem = ''): void {
+    const error = w.text(problem, { tone: 'error', id: 'serverError' });
+    error.setAttribute('role', 'alert');
+    const name = w.textField({ label: 'Nome do jogador', value: savedName(), maxLength: MAX_NAME });
+    const host = w.textField({ label: 'Servidor (host:porta)', value: savedServer(), onInput: () => setProblem('') });
+    host.setAttribute('aria-describedby', 'serverError');
+    host.autocapitalize = 'off';
+    host.spellcheck = false;
+    host.inputMode = 'url';
+    const setProblem = (message: string) => { host.setCustomValidity(message); error.textContent = message; };
+    host.setCustomValidity(problem);
+
+    const save = () => {
+      localStorage.setItem(NAME_KEY, name.value.trim());
+      localStorage.setItem(SERVER_KEY, host.value.trim());
+    };
+    const back = () => { save(); showMainMenu(onJoin, 'openServer'); };
+    const join = () => {
+      save();
+      try { onJoin(resolveServerUrl(host.value, location), savedName()); }
+      catch (failure) { setProblem((failure as Error).message); host.focus(); }
+    };
+    const labelled = (field: HTMLInputElement) => {
+      const label = document.createElement('label');
+      label.className = 'g-text field-label';
+      label.append(field.placeholder, field);
+      return label;
+    };
+    const form = document.createElement('form');
+    form.className = 'g-column';
+    form.noValidate = true;
+    form.style.setProperty('--top', '-8');
+    form.append(labelled(name), labelled(host), error,
+      Object.assign(w.button({ label: 'Entrar no servidor', onClick: () => {} }), { type: 'submit' }),
+      w.button({ label: 'Voltar', onClick: back }));
+    form.addEventListener('submit', e => { e.preventDefault(); join(); });
+    const screen = w.menu({ id: 'serverscr', top: 0, body: [] });
+    screen.replaceChildren(w.title('Multijogador'), form);
+    show(screen, { back, focus: problem ? host : name });
+  }
+
+  // ---- conexão e carregamento ----------------------------------------------
+
+  function waiting(id: string, label: string, body: Node[], onCancel: () => void): void {
+    const screen = w.menu({ id, top: 0, body: [w.title(label), ...body, w.button({ label: 'Cancelar', onClick: onCancel })] });
+    screen.classList.add('waiting');
+    show(screen, { back: onCancel });
+  }
+
+  function showLoading(progress: TerrainProgress, onCancel: () => void): void {
+    if (!loading) {
+      const map = createTerrainMap();
+      const shown = w.text('');
+      shown.setAttribute('role', 'progressbar');
+      shown.setAttribute('aria-label', 'Terreno carregado');
+      waiting('loadingscr', 'Carregando terreno', [shown, map.element], onCancel);
+      loading = ({ done, radius, stage }) => {
+        const value = Math.floor(done * 100);
+        if (shown.textContent !== `${value}%`) {
+          shown.textContent = `${value}%`;
+          shown.setAttribute('aria-valuenow', String(value));
+        }
+        map.draw(radius, stage);
+      };
+    }
+    loading(progress);
+  }
+
+  // ---- morte ---------------------------------------------------------------
+
+  /** Botões que só passam a valer depois da espera. O foco fica na tela, para Espaço e Enter não renascerem sem querer. */
+  function showDeathMenu(id: string, body: Node[], buttons: HTMLButtonElement[]): void {
+    for (const button of buttons) button.disabled = true;
+    const timer = setTimeout(() => { for (const button of buttons) button.disabled = false; }, DEATH_DELAY_MS);
+    const choices = document.createElement('div');
+    choices.className = 'g-column death-buttons';
+    choices.style.setProperty('--top', '72');
+    choices.append(...buttons);
+    const screen = w.menu({ id, top: 0, body: [] });
+    screen.classList.add('death');
+    screen.replaceChildren(...body, choices);
+    show(screen, { focus: screen, onLeave: () => clearTimeout(timer) });
+  }
+
+  const respawn = () => { close(); deps.onRespawn(); };
+
+  function showDeath(message: string, score: number): void {
+    const heading = w.title('Você morreu!');
+    heading.id = 'deathtitle';
+    const reason = document.createElement('h2');
+    reason.className = 'g-text death-reason';
+    reason.textContent = message;
+    const points = w.text('Pontuação: ');
+    points.classList.add('death-score');
+    const value = document.createElement('span');
+    value.className = 'g-warning';
+    value.textContent = String(score);
+    points.append(value);
+    showDeathMenu('deathscr', [heading, reason, points], [
+      w.button({ label: 'Renascer', onClick: respawn }),
+      w.button({ label: 'Tela de título', onClick: () => showDeathMenu('quitscr', [w.title('Tem certeza de que deseja sair?')], [
+        w.button({ label: 'Tela de título', onClick: deps.onQuit }),
+        w.button({ label: 'Renascer', onClick: respawn }),
+      ]) }),
+    ]);
   }
 
   return {
-    showMainMenu,
-    showConnecting() { show(undefined, [heading('h1', 'Conectando…')]); },
+    showMainMenu: onJoin => showMainMenu(onJoin),
+    showConnecting(onCancel) { waiting('connectingscr', 'Conectando ao servidor...', [], onCancel); },
+    showLoading,
     showPause() { if (!root.childElementCount) showPause(); },
-    showDeath(cause) {
-      const reason = heading('h2', cause);
-      reason.style.textAlign = 'center';
-      show(undefined, [heading('h1', 'Você morreu!', 'deathtitle'), reason,
-        pxButton('Renascer', () => { close(); deps.onRespawn(); })]);
-    },
+    showDeath,
     showError(title, message, onReconnect) {
-      const back = pxButton('Voltar ao início', deps.onQuit);
-      const reconnect = onReconnect && pxButton('Reconectar', onReconnect);
-      const { panel } = show(undefined, [heading('h1', title), heading('h2', message), ...(reconnect ? [reconnect] : []), back]);
-      panel.setAttribute('role', 'alert');
-      (reconnect || back).focus();
+      const alert = document.createElement('div');
+      alert.className = 'error-text';
+      alert.setAttribute('role', 'alert');
+      alert.append(w.title(title), w.text(message, { tone: 'muted' }));
+      const screen = w.menu({ id: 'errorscr', top: 0, body: [alert,
+        ...(onReconnect ? [w.button({ label: 'Reconectar', onClick: onReconnect })] : []),
+        w.button({ label: 'Voltar ao início', onClick: deps.onQuit })] });
+      screen.classList.add('waiting');
+      show(screen);
     },
     setMode(next) { mode = next; refreshMode(); },
     close,

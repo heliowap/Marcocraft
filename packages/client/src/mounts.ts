@@ -25,12 +25,14 @@ export interface Mounts {
   update(now: number, dt: number, showHelp: boolean): void;
 }
 
-export function createMounts({ player, entities, renderer, helpRoot, isTouch, sendCommand }: {
+export function createMounts({ player, entities, renderer, helpRoot, isTouch, mountKey, sendCommand }: {
   player: ClientPlayer;
   entities: ReadonlyMap<number, EntityView>;
   renderer: Renderer;
   helpRoot: HTMLElement;
   isTouch: () => boolean;
+  /** Nome da tecla de montar. */
+  mountKey: () => string;
   sendCommand: (command: string) => void;
 }): Mounts {
   let id = 0;
@@ -69,8 +71,8 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, se
     const view = entities.get(id || nearby);
     const name = view && NAMES[view.kind];
     if (isTouch()) return id ? name ?? 'Montaria' : name ? 'Toque em Montar · ' + name : '';
-    if (id) return `${name ?? 'Montaria'} · WASD mover · Espaço subir · Shift descer · R desmontar`;
-    return name ? `R para montar ${name}` : '';
+    if (id) return `${name ?? 'Montaria'} · WASD mover · Espaço subir · Shift descer · ${mountKey()} desmontar`;
+    return name ? `${mountKey()} para montar ${name}` : '';
   }
 
   function updateHelp(now: number, show: boolean): void {

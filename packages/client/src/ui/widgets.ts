@@ -126,28 +126,65 @@ export function row(...items: Node[]): HTMLElement {
   return el;
 }
 
+/** Texto curto de tela. `tone` muda só a cor. */
+export function text(content: string, { tone, id }: { tone?: 'muted' | 'warning' | 'error'; id?: string } = {}): HTMLParagraphElement {
+  const el = document.createElement('p');
+  el.className = 'g-text' + (tone ? ` g-${tone}` : '');
+  el.textContent = content;
+  if (id) el.id = id;
+  return el;
+}
+
+/** Grade de duas colunas de controles `wide`. Um controle `full` ocupa a linha inteira. */
+export function grid(...items: Node[]): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'g-grid';
+  el.append(...items);
+  return el;
+}
+
 /**
- * Tela inteira: fundo, título fixo no alto, conteúdo que rola e rodapé fixo.
- * Só monta o elemento. Exiba-o por `screens`, que cuida do controle da partida e do Esc.
+ * Tela inteira: fundo desfocado, título fixo no alto, conteúdo que rola e rodapé fixo.
+ * `list` escurece a faixa do conteúdo e a separa por linhas, como nas listas de opções.
+ * Só monta o elemento. Exiba-o por `screens`, que cuida do controle da partida, do foco e do Esc.
  */
-export function screen({ title: heading, body, footer = [], id }: {
+export function screen({ title: heading, body, footer = [], id, list = false }: {
   title: string;
   body: Node[];
   footer?: Node[];
   id?: string;
+  list?: boolean;
 }): HTMLElement {
   const el = document.createElement('div');
-  el.className = 'g-screen';
+  el.className = 'g-screen' + (list ? ' g-list' : '');
   if (id) el.id = id;
   const header = document.createElement('header');
   header.append(title(heading));
   const main = document.createElement('main');
-  main.append(...body);
+  const scroller = document.createElement('div');
+  scroller.className = 'g-scroll';
+  scroller.append(...body);
+  main.append(scroller);
+  // A barra de rolagem fica junto da lista, mas a roda vale na faixa inteira.
+  main.addEventListener('wheel', e => { if (e.target === main) scroller.scrollTop += e.deltaY; }, { passive: true });
   el.append(header, main);
   if (footer.length) {
     const foot = document.createElement('footer');
     foot.append(...footer);
     el.append(foot);
   }
+  return el;
+}
+
+/** Tela sem lista: uma coluna centrada que começa a `top` px de GUI abaixo de um quarto da altura. */
+export function menu({ id, top, body }: { id?: string; top: number; body: Node[] }): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'g-screen g-menu';
+  if (id) el.id = id;
+  const column = document.createElement('div');
+  column.className = 'g-column';
+  column.style.setProperty('--top', String(top));
+  column.append(...body);
+  el.append(column);
   return el;
 }

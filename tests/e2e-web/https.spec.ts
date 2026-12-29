@@ -46,15 +46,16 @@ test('entra por toque no build HTTPS usando WebSocket na mesma origem', async ({
     const response = await page.goto(`https://${host}/`);
     expect(response?.ok()).toBe(true);
 
+    await page.getByRole('button', { name: 'Multijogador...' }).tap();
     await page.getByLabel('Nome do jogador').fill('E2ETester');
     await expect(page.getByLabel('Servidor (host:porta)')).toHaveValue(host);
     const [socket] = await Promise.all([
       page.waitForEvent('websocket', { timeout: 10_000 }),
-      page.getByRole('button', { name: 'Entrar no jogo' }).tap(),
+      page.getByRole('button', { name: 'Entrar no servidor' }).tap(),
     ]);
     expect(socket.url()).toBe(`wss://${host}/`);
     await expect(page.locator('#touch-stick')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('button', { name: 'Entrar no jogo' })).toHaveCount(0);
+    await expect(page.locator('#menuroot > *')).toHaveCount(0);
   } finally {
     try {
       await page.close();

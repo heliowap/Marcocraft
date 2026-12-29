@@ -13,16 +13,17 @@ function storage(initial?: string) {
 
 test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s cai nos padrões', content => {
   expect(createSettings(storage(content)).values).toEqual({
-    viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true, lang: 'pt', invertY: false, guiScale: 0,
+    viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true, invertY: false, guiScale: 0,
+    brightness: 0.5, viewBobbing: true, fovEffects: 1, damageTilt: 1, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
     volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
   });
 });
 
 test('descarta só as chaves inválidas e ajusta números aos limites', () => {
   const { values } = createSettings(storage(JSON.stringify({
-    viewDist: 99, fov: '90', sens: 0, clouds: 'não', particles: false, lang: 'fr', guiScale: 2.4, intruso: 1,
+    viewDist: 99, fov: '90', sens: 0, clouds: 'não', particles: false, guiScale: 2.4, intruso: 1,
   })));
-  expect(values).toMatchObject({ viewDist: 12, fov: 75, sens: 0.1, clouds: true, particles: false, lang: 'pt', guiScale: 2 });
+  expect(values).toMatchObject({ viewDist: 12, fov: 70, sens: 0.1, clouds: true, particles: false, guiScale: 2 });
   expect(values).not.toHaveProperty('intruso');
 });
 

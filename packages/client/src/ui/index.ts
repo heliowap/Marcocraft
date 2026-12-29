@@ -3,12 +3,14 @@
 import type { Stack } from '@blocaria/shared';
 import type { PlayControls } from '../play-controls.js';
 import type { SlotAction } from '../slot-actions.js';
+import './font.css';
 import './base.css';
 import { createHud, type Hud } from './hud.js';
 import { createChat, type Chat } from './chat.js';
 import { createContainers, type Containers } from './containers.js';
 import { createScreens, type ScreenDeps, type Screens } from './screens.js';
 import { createSlots } from './slot.js';
+import { installSprites } from './sprites.js';
 import type { PlayerItems } from './items.js';
 
 export interface UiDeps extends ScreenDeps {
@@ -39,6 +41,8 @@ export class UI implements PlayerItems {
   readonly els: Record<string, HTMLElement> = {};
 
   constructor(deps: UiDeps) {
+    installSprites();
+    this.root.replaceChildren(); // Tira o aviso de abertura de index.html.
     const slots = createSlots(deps.onSlotAction);
     // A ordem de criação é a ordem de empilhamento na tela.
     this.hud = createHud(this.root, this, slots, deps.onSlotAction);

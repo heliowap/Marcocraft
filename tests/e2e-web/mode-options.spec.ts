@@ -37,7 +37,7 @@ function optionMenus(page: Page) {
   return {
     pause,
     options,
-    openOptions: pause.getByRole('button', { name: 'Opções', exact: true }),
+    openOptions: pause.getByRole('button', { name: 'Opções...', exact: true }),
     resume: pause.getByRole('button', { name: 'Voltar ao jogo' }),
     switchMode: options.locator('#switchMode'),
   };
@@ -56,6 +56,9 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     });
     if (!releasedPointer) await page.keyboard.press('Escape');
     await expect(resume).toBeFocused();
+    // Ordem da Pausa: Voltar ao jogo, Modo de jogo, Opções.
+    await page.keyboard.press('Tab');
+    await expect(pause.locator('#switchMode')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(openOptions).toBeFocused();
     await page.keyboard.press('Enter');
@@ -70,6 +73,7 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     await expect(options).toHaveCount(0);
     await expect(openOptions).toBeFocused();
     await expect(pause.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
+    await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
     await expect(resume).toBeFocused();
     await page.keyboard.press('Enter');
@@ -98,7 +102,7 @@ test.describe('Opções por toque', () => {
       await switchMode.tap();
       await expect(options.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
       await expect.poll(() => confirmedMode(page)).toBe(target);
-      await options.getByRole('button', { name: 'Voltar', exact: true }).tap();
+      await options.getByRole('button', { name: 'Concluído', exact: true }).tap();
       await expect(openOptions).toBeFocused();
       await expect(pause.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
       await pause.locator('#switchMode').tap();
@@ -117,6 +121,6 @@ test.describe('Opções por toque', () => {
     await expect(switchMode).toBeDisabled();
     await expect(switchMode).toHaveText('Troca restrita pelo servidor');
     await expect(options.locator('#currentMode')).toHaveText(`Modo atual · ${modes[guestMode]}`);
-    await expect(options.getByRole('button', { name: 'Voltar', exact: true })).toBeFocused();
+    await expect(options.getByRole('button', { name: 'Concluído', exact: true })).toBeFocused();
   });
 });

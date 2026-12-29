@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openMenu } from './helpers.js';
+import { openMenu, setTheme } from './helpers.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
 async function enter(page: Page, name: string) {
   await openMenu(page, { name, viewDistance: 3 });
-  await page.locator('select').selectOption('aurora');
-  await expect(page.locator('summary')).toContainText('Pokédex');
+  await setTheme(page, 'aurora');
   await page.getByText('Entrar no jogo').tap();
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.waitForFunction(() => (window as any).__blocaria.renderer.meshes.size > 5);

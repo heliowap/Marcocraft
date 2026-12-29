@@ -7,13 +7,27 @@ export interface Settings {
   fov: number;
   /** Multiplicador da sensibilidade do mouse. */
   sens: number;
+  /** Iluminação suave: oclusão nos cantos dos blocos. */
   ao: boolean;
   clouds: boolean;
   particles: boolean;
-  lang: 'pt' | 'en';
   invertY: boolean;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
+  /** Luz mínima do mundo: 0 = escuro, 0,5 = padrão, 1 = claro. */
+  brightness: number;
+  /** Balanço da câmera e da mão ao andar. */
+  viewBobbing: boolean;
+  /** Quanto correr, voar e outros efeitos mudam o campo de visão: 0 desliga, 1 é o efeito inteiro. */
+  fovEffects: number;
+  /** Inclinação da câmera ao sofrer dano: 0 desliga, 1 é o efeito inteiro. */
+  damageTilt: number;
+  /** Desfoque do mundo atrás dos menus: 0 a 10. */
+  menuBlur: number;
+  /** Giro do panorama no menu inicial: 0 para, 1 é a velocidade normal. */
+  panoramaSpeed: number;
+  /** Esconde a frase amarela do menu inicial. */
+  hideSplash: boolean;
   volumeMaster: number;
   volumeMusic: number;
   volumeBlocks: number;
@@ -24,8 +38,9 @@ export interface Settings {
 }
 
 const DEFAULTS: Settings = {
-  viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true,
-  lang: 'pt', invertY: false, guiScale: 0,
+  viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
+  invertY: false, guiScale: 0,
+  brightness: 0.5, viewBobbing: true, fovEffects: 1, damageTilt: 1, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
   volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
 };
 
@@ -39,9 +54,14 @@ export const SETTING_LIMITS = {
   volumeAmbient: { min: 0, max: 1, step: 0.01 },
   volumeUi: { min: 0, max: 1, step: 0.01 },
   viewDist: { min: 2, max: 12, step: 1 },
-  fov: { min: 50, max: 110, step: 1 },
-  sens: { min: 0.1, max: 3, step: 0.1 },
+  fov: { min: 30, max: 110, step: 1 },
+  sens: { min: 0.1, max: 2, step: 0.01 },
   guiScale: { min: 0, max: 16, step: 1 },
+  brightness: { min: 0, max: 1, step: 0.01 },
+  fovEffects: { min: 0, max: 1, step: 0.01 },
+  damageTilt: { min: 0, max: 1, step: 0.01 },
+  menuBlur: { min: 0, max: 10, step: 1 },
+  panoramaSpeed: { min: 0, max: 1, step: 0.01 },
 } as const;
 
 const STORAGE_KEY = 'blocaria.settings';
@@ -60,7 +80,6 @@ export interface SettingsStore {
 
 /** O valor aceito para a chave, ou undefined quando o tipo não serve. */
 function accept(key: Key, value: unknown): Settings[Key] | undefined {
-  if (key === 'lang') return value === 'pt' || value === 'en' ? value : undefined;
   if (typeof DEFAULTS[key] === 'boolean') return typeof value === 'boolean' ? value : undefined;
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
   const { min, max } = SETTING_LIMITS[key as keyof typeof SETTING_LIMITS];

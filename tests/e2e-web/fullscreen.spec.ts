@@ -5,7 +5,8 @@ test('alterna tela cheia pelo teclado e mouse no menu inicial', async ({ page })
   await page.goto('/');
   const toggle = page.getByRole('button', { name: 'Tela cheia', exact: true });
   await expect(page.getByRole('button', { name: 'Entrar no jogo' })).toBeFocused();
-  await page.keyboard.press('Tab');
+  // Voltar por Shift+Tab a partir do primeiro botão leva ao último da tela.
+  await page.keyboard.press('Shift+Tab');
   await expect(toggle).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Sair da tela cheia' })).toHaveAttribute('aria-pressed', 'true');
