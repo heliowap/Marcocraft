@@ -76,7 +76,7 @@ varying vec3 vCrop;
 void main() {
   vec4 color = vec4(vTint, 1.0);
   if (vCrop.z > 0.0) {
-    vec2 px = vCrop.xy + gl_PointCoord * (vCrop.z - 0.02) + 0.01;
+    vec2 px = vCrop.xy + gl_PointCoord * (vCrop.z - 0.16) + 0.08;
     color *= texture2D(uAtlas, vec2(px.x, ${COLS * TILE}.0 - px.y) / ${COLS * TILE}.0);
     if (color.a < 0.1) discard;
   }

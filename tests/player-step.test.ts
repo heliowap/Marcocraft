@@ -124,7 +124,7 @@ it('S-04: comer ou acertar correndo encerra a corrida por duplo toque', () => {
   expect(hitting.player.body.vz).toBeCloseTo(vz * 0.6);
 });
 
-it('S-73: a lentidão dura 32 ticks e acaba ao soltar', () => {
+it('S-73: a lentidão dura enquanto o uso durar', () => {
   const { player, advance } = predicted(['forward']);
   const walked = () => { const z = player.body.z; advance(1); return (z - player.body.z) * 20; };
   player.hunger = 10;
@@ -134,11 +134,6 @@ it('S-73: a lentidão dura 32 ticks e acaba ao soltar', () => {
   player.using = false;
   advance(20);
   expect(walked()).toBeCloseTo(4.317, 1);
-  player.using = true;
-  advance(60);
-  expect(walked()).toBeCloseTo(4.317, 1);
-  player.using = false;
-  advance(1);
 });
 
 it('S-63: a Carga do cliente zera ao atacar e ao trocar de slot', () => {

@@ -2,7 +2,8 @@
 
 import * as THREE from 'three';
 import { aurora } from './aurora.js';
-import { ArmSwing, Gait, turnBody } from './body-motion.js';
+import { TICK_RATE, clamp } from '@blocaria/shared';
+import { ArmSwing, Gait, swimStroke, turnBody } from './body-motion.js';
 import { atlasMaterial, itemModel } from './item-model.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart } from './voxels.js';
 
@@ -18,7 +19,10 @@ interface Model { group: THREE.Group; torso: THREE.Mesh; head: THREE.Mesh; armL:
 function colorsOf(skinSeed: number): { skin: Color; shirt: Color; pants: Color } {
   let s = skinSeed || 1;
   const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const skin: Color = [0.55 + rnd() * 0.35, 0.45 + rnd() * 0.3, 0.35 + rnd() * 0.25];
+  const red = 0.55 + rnd() * 0.35;
+  // Verde e azul abaixo do vermelho: sem o teto, algumas sementes davam pele esverdeada.
+  const green = Math.min(0.45 + rnd() * 0.3, red * 0.82), blue = Math.min(0.35 + rnd() * 0.25, green * 0.85);
+  const skin: Color = [red, green, blue];
   const shirt: Color = [0.3 + rnd() * 0.6, 0.3 + rnd() * 0.6, 0.3 + rnd() * 0.6];
   return { skin, shirt, pants: [rnd() * 0.4, rnd() * 0.4, 0.4 + rnd() * 0.4] };
 }
@@ -79,8 +83,30 @@ function auroraModel(seed: number): Omit<Model, 'armL' | 'armR'> {
   return { group, torso, head, legL: leg(-1), legR: leg(1) };
 }
 
+const HAIR = ['#2b1d16', '#5a3520', '#8a5a2c', '#c79a4b', '#7a2f1f', '#3b3a42'];
+const IRIS = ['#3f6fa8', '#4d7a45', '#5b3a22', '#54606b'];
+
+/** Cabeça do Tema clássico, de frente para -Z. As medidas seguem uma grade de 8×8, com 0,06 bloco por quadrado. */
+function classicHead(parent: THREE.Group, seed: number): THREE.Mesh {
+  const tone = new THREE.Color().setRGB(...colorsOf(seed).skin);
+  const hair = HAIR[Math.abs(seed) % HAIR.length], iris = IRIS[Math.abs(seed >> 3) % IRIS.length];
+  const both = (x: number, y: number, z: number, w: number, h: number, d: number, color: THREE.ColorRepresentation) =>
+    [voxel(-x, y, z, w, h, d, color), voxel(x, y, z, w, h, d, color)];
+  return voxelPart(parent, 0, HEAD_Y, 0,
+    voxel(0, 0, 0, 0.48, 0.48, 0.48, tone),
+    voxel(0, 0.2, 0.01, 0.51, 0.11, 0.51, hair),
+    voxel(0, 0.03, 0.22, 0.51, 0.3, 0.07, hair),
+    ...both(0.235, 0.09, 0.07, 0.04, 0.18, 0.3, hair),
+    voxel(-0.09, 0.13, -0.235, 0.3, 0.06, 0.03, hair),
+    ...both(0.15, -0.03, -0.238, 0.06, 0.06, 0.012, '#f4f1ea'),
+    ...both(0.09, -0.03, -0.238, 0.06, 0.06, 0.012, iris),
+    ...both(0.12, 0.035, -0.238, 0.12, 0.025, 0.014, hair),
+    voxel(0, -0.09, -0.245, 0.1, 0.05, 0.03, tone.clone().multiplyScalar(0.88)),
+    voxel(0, -0.165, -0.238, 0.15, 0.03, 0.012, tone.clone().multiplyScalar(0.5)));
+}
+
 function classicModel(seed: number): Omit<Model, 'armL' | 'armR'> {
-  const { skin, shirt, pants } = colorsOf(seed);
+  const { shirt, pants } = colorsOf(seed);
   const group = new THREE.Group();
   const box = (w: number, h: number, d: number, x: number, y: number, tile: number, tint: Color, drop = 0) => {
     const geometry = new THREE.BoxGeometry(w, h, d).translate(0, drop, 0);
@@ -91,7 +117,7 @@ function classicModel(seed: number): Omit<Model, 'armL' | 'armR'> {
   };
   const leg = (side: number) => box(0.22, 0.78, 0.24, side * HIP_X, HIP_Y, 229, pants, -0.36);
   return {
-    group, torso: box(0.5, 0.72, 0.26, 0, TORSO_Y, 227, shirt), head: box(0.48, 0.48, 0.48, 0, HEAD_Y, 228, skin),
+    group, torso: box(0.5, 0.72, 0.26, 0, TORSO_Y, 227, shirt), head: classicHead(group, seed),
     legL: leg(-1), legR: leg(1),
   };
 }
@@ -102,6 +128,10 @@ export interface PlayerPose {
   /** Olhar, em radianos: yaw 0 = -Z, pitch positivo para cima. */
   yaw: number; pitch: number;
   sneaking: boolean;
+  /** Deitado, nadando ou rastejando. */
+  prone: boolean;
+  /** Na água, o corpo deitado acompanha a inclinação do olhar. */
+  inWater: boolean;
   riding: boolean;
   /** Luz do lugar, de 0 a pouco mais de 1. */
   light: number;
@@ -120,6 +150,10 @@ export function playerModel(skinSeed: number): Model {
   return { ...base, armL, armR };
 }
 
+/** Parte do caminho entre em pé e deitado por tick. */
+const LIE_RATE = 0.09;
+const LYING = new THREE.Vector3();
+
 export class PlayerBody {
   readonly group: THREE.Group;
   /** Golpe do braço direito. Inicie com `start()`; o tempo avança em `update`. */
@@ -130,6 +164,8 @@ export class PlayerBody {
   private readonly item: THREE.Mesh;
   private itemId = 0;
   private bodyYaw?: number;
+  /** De 0, em pé, a 1, deitado. */
+  private lying = 0;
   private x = 0;
   private z = 0;
 
@@ -160,7 +196,8 @@ export class PlayerBody {
 
   /** Uma vez por quadro, com a posição já interpolada. */
   update(dt: number, pose: PlayerPose): void {
-    const { x, y, z, yaw, pitch, sneaking, riding } = pose;
+    const { x, y, z, yaw, pitch, riding, prone, inWater } = pose;
+    const sneaking = pose.sneaking && !prone;
     const first = this.bodyYaw === undefined;
     const dx = first ? 0 : x - this.x, dz = first ? 0 : z - this.z;
     this.x = x; this.z = z;
@@ -199,7 +236,32 @@ export class PlayerBody {
     legL.rotation.set(riding ? 1.14 : -leg, 0, riding ? -0.38 : 0);
     legR.position.z = legL.position.z = sneaking ? 4 * PIXEL : 0;
 
+    this.lie(prone, inWater ? pitch : 0, dt);
     this.lit.set(pose.light, pose.hurt);
+  }
+
+  /** Deita o corpo já posado, aos poucos, com as braçadas e a batida de pernas. */
+  private lie(prone: boolean, tilt: number, dt: number): void {
+    const step = LIE_RATE * dt * TICK_RATE;
+    this.lying += clamp(Number(prone) - this.lying, -step, step);
+    const amount = this.lying;
+    const { head, armL, armR, legL, legR } = this.model;
+    const { group } = this;
+    group.rotation.set((tilt - Math.PI / 2) * amount, this.bodyYaw!, 0, 'YXZ');
+    armL.rotation.order = armR.rotation.order = amount ? 'ZYX' : 'XYZ';
+    if (!amount) return;
+    // O eixo do corpo passa pelo meio dele, a 0,3 bloco do chão.
+    group.position.add(LYING.set(0, -1, 0.3).multiplyScalar(amount).applyEuler(group.rotation));
+    const blend = (from: number, to: number) => from + (to - from) * amount;
+    head.rotation.x = blend(head.rotation.x, Math.PI / 4);
+    const { x, z } = swimStroke(this.gait.phase);
+    if (!this.arm.progress) {
+      armR.rotation.set(blend(armR.rotation.x, x), blend(armR.rotation.y, -Math.PI), blend(armR.rotation.z, z));
+      armL.rotation.set(blend(armL.rotation.x, x), blend(armL.rotation.y, Math.PI), blend(armL.rotation.z, -z));
+    }
+    const kick = 0.3 * Math.cos(this.gait.phase / 3);
+    legR.rotation.x = blend(legR.rotation.x, kick);
+    legL.rotation.x = blend(legL.rotation.x, -kick);
   }
 
   dispose(): void { disposeModel(this.group); }

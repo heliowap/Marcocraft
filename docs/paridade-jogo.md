@@ -17,7 +17,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
 | S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` exige fome, direção e postura e para ao bater a mais de 8°, ao comer e ao rastejar. O golpe com recuo gasta a corrida e encerra o duplo toque (`ClientPlayer.attack`) | P1 | equivalente |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
-| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço; a pose aparece nos outros e em F5 | P1 | parcial |
+| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço. A câmera desce em alguns ticks; a pose aparece nos outros e em F5 | P1 | equivalente |
 | S-07 | Proteção de borda ao agachar | Não cai de desníveis > 0,6 | W:Sneaking#Effects | `physics.ts:moveAxis` bloqueia a saída do apoio | — | equivalente |
 | S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `stepPlayer`: 0,42 bloco/tick e 1,2522 bloco | P1 | equivalente |
 | S-09 | Corrida com pulo | Média de 7,127 m/s | W:Sprinting#Usage | Média medida de 7,136 m/s, 0,1% acima da wiki | P1 | equivalente |
@@ -27,7 +27,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,92/21,6 nos dois lados | P1 | equivalente |
 | S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Atrito 0,91 por tick, como no ar; ao soltar desliza cerca de 6 blocos. Impulso vertical sem fonte | P2 | equivalente |
 | S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | 1,96 submerso e agachar afunda mais rápido. Na superfície, com pulo, 2,33 blocos/s contra 2,20 da wiki | P2 | parcial |
-| S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | `stepPlayer`: 3,92 m/s, caixa de 0,6 e olho em 0,4; `ENTITY_DELTA.flags` bit 4. Falta desenhar a pose | P1 | parcial |
+| S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | `stepPlayer`: 3,92 m/s, caixa de 0,6 e olho em 0,4. `player-body.ts` deita o corpo, com braçadas e pernas (ritmo sem fonte), nos outros (`ENTITY_DELTA.flags` bit 4) e em F5; vale também para rastejar | P1 | equivalente |
 | S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | 0,784 m/s, sem corrida; cada tick em lava reduz a queda à metade | P1 | equivalente |
 | S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `slowFactor` 0,4: 2,508 m/s; o bloco deixou de cair | P2 | equivalente |
 | S-19 | Escada de mão | 3,00 m/s na horizontal; descida ~3 blocos/s | W:Walking#Speed; W:Player#Climbing | Sobe 2,35, desce no máximo 3,00 e anda de lado a 3,00 blocos/s; agachar segura | P2 | equivalente |
@@ -65,8 +65,8 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-41 | Partículas de quebra | Pedaços com a textura do bloco | W:Particles (Block or item particles) | `particles.ts:breakBlock`: recortes de 4×4 px do tile, 64 por bloco inteiro, uma vez por quebra | P1 | equivalente |
 | S-42 | Partículas ao minerar | Saem da face batida | W:Particles (Block or item particles); ritmo: sem fonte | `particles.ts:chip`: um pedaço por tick, na face mirada | P2 | equivalente |
 | S-43 | Partículas de corrida | Nos pés, só ao correr, com textura do bloco | W:Sprinting#Usage | `particles.ts:sprint`: um pedaço por tick, só correndo no chão, também nos outros jogadores | P2 | equivalente |
-| S-44 | Partículas de crítico | Emissor próprio no alvo | W:Particles (critical_hit_emitter) | `S2C.EFFECT` 5 no golpe crítico; `particles.ts:critical` desenha | P1 | equivalente |
-| S-45 | Partículas de varredura | Rajada `sweep_attack` | W:Particles (sweep_attack) | `S2C.EFFECT` 6 na varredura; `particles.ts:sweep` desenha | P2 | equivalente |
+| S-44 | Partículas de crítico | Emissor próprio no alvo | W:Particles (critical_hit_emitter) | `particles.ts:critical`, com `HIT_EFFECT.crit`: 3 ticks de faíscas em volta do alvo | P1 | equivalente |
+| S-45 | Partículas de varredura | Rajada `sweep_attack` | W:Particles (sweep_attack) | `particles.ts:sweep`, com `HIT_EFFECT.sweep`: arco de 2 blocos por 4 ticks, no alvo principal | P2 | equivalente |
 | S-46 | Partículas ao comer | Pedaços do item | W:Particles (breaking_item_icon) | `particles.ts:crumbs`: 5 a cada 4 ticks e 16 no fim (sem fonte) | P2 | equivalente |
 | S-47 | Sons posicionados | Audíveis perto do jogador, em geral até 16 blocos | W:Sound#Gameplay | `audio/mixer.ts`: ouvinte na posição e orientação da câmera por quadro; atenuação linear entre 2 e 16 blocos. Teste estéreo no Nether | P0 | equivalente |
 | S-48 | Som de passo | Volume 0,15, tom 1,0; não toca para si ao agachar | W:Sound#Gameplay; template W:Template:Sound_table/Block/Stone/JE; W:Sneaking#Effects | Passo por distância horizontal (1,65 bloco, sem fonte), volume 0,15 e tom base 1; silencioso ao agachar | P2 | equivalente |
@@ -109,7 +109,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | 32 ticks, comando a 20% (sem fonte) e sem corrida nos dois lados; animação, migalhas e `USE_STOP` ao soltar, trocar de item, perder o foco ou abrir Janela | P1 | equivalente |
+| S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | 32 ticks, animação, migalhas e lentidão com um só relógio (`ClientPlayer.useTicks`); `USE_STOP` ao soltar, trocar de item, perder o foco ou abrir janela | P1 | equivalente |
 | S-74 | Comer no criativo | Não gasta o item | sem fonte | Come de barriga cheia e não gasta | P2 | equivalente |
 | S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `interaction.ts:useHeld` repete a cada 4 ticks com o mesmo item. Portas, alavancas, criaturas, captura e disparo pedem um clique por ação | P1 | equivalente |
 | S-76 | Regeneração | Fome ≥ 18: 1 PV a cada 80 ticks; fome 20 com saturação: 1 PV a cada 10 ticks, gastando saturação | W:Hunger#Natural regeneration; W:Hunger#Saturation boost | `stepHunger`: 80 ticks com fome ≥ 18; 10 ticks com fome 20 e saturação | P1 | equivalente |

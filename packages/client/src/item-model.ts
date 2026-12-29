@@ -45,8 +45,8 @@ class Quads {
       this.position.push(...corner.map(c => c - 0.5));
       this.color.push(tint[0] * shade, tint[1] * shade, tint[2] * shade);
     }
-    // Recuo mínimo para a amostra não cair no tile vizinho.
-    const e = 0.01;
+    // Recuo para a amostra na borda não cair no tile vizinho.
+    const e = 0.08;
     this.uv.push(u(u0 + e), v(v1 - e), u(u1 - e), v(v1 - e), u(u1 - e), v(v0 + e), u(u0 + e), v(v0 + e));
     this.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }

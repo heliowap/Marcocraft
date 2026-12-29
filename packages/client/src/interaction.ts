@@ -191,7 +191,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
   }
 
   function eat(itemId: number): void {
-    if (player.hunger >= MAX_HUNGER) return;
+    if (player.hunger >= MAX_HUNGER && player.gamemode !== GM.CRIATIVO) return;
     meal = { itemId, slot: player.hotbarSlot };
     player.using = true;
     player.useTicks = 0;

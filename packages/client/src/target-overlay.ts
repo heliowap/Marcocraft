@@ -30,7 +30,7 @@ function crackGeometry(boxes: readonly AABB[], stage: number): THREE.BufferGeome
     const base = position.length / 3;
     for (const corner of corners) {
       position.push(...corner);
-      const inset = (value: number) => 0.01 + value * (TILE - 0.02);
+      const inset = (value: number) => 0.08 + value * (TILE - 0.16);
       uv.push(((tile % COLS) * TILE + inset(corner[u])) / (COLS * TILE),
         1 - (Math.floor(tile / COLS) * TILE + inset(1 - corner[v])) / (COLS * TILE));
     }
