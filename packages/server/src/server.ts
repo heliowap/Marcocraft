@@ -1300,7 +1300,7 @@ export class GameServer {
       p.eating = undefined;
       return;
     }
-    if ((this.tick - use.started) % 10 === 1) this.sendSoundAt(p.x, p.y, p.z, 'eat', .6);
+    if ((this.tick - use.started) % 11 === 1) this.sendSoundAt(p.x, p.y, p.z, 'eat', .6);
     const result = eatFood(held.id, this.tick - use.started, p.hunger, p.saturation);
     if (!result) return;
     p.eating = undefined;

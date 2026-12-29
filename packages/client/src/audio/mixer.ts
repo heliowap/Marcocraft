@@ -70,7 +70,12 @@ export class Mixer {
   fade(start: number, duration: number) {
     const gain = this.track.gain;
     if (!duration) {
-      gain.cancelScheduledValues(start);
+      if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(start);
+      else {
+        const level = gain.value;
+        gain.cancelScheduledValues(start);
+        gain.setValueAtTime(level, start);
+      }
       gain.setTargetAtTime(0, start, .29);
       return;
     }
