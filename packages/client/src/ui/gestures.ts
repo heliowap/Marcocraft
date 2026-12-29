@@ -234,8 +234,9 @@ export function attachGestures(root: HTMLElement, host: GestureHost): () => void
     if (el && holding() && (path.length || keyOf(refOf(el)) !== keyOf(finger.ref))) extend(refOf(el), 0);
   });
   on(window, 'pointerup', e => {
+    // Também para um toque já cancelado: o clique equivalente vem do mesmo jeito.
+    if (e.pointerType !== 'mouse') ghostUntil = performance.now() + GHOST_MOUSE_MS;
     if (e.pointerId !== finger?.id) return;
-    ghostUntil = performance.now() + GHOST_MOUSE_MS;
     const { el, ref, spent, dragging } = finger;
     const cut = split;
     endTouch();
@@ -262,12 +263,20 @@ export function attachGestures(root: HTMLElement, host: GestureHost): () => void
       if (stored) host.stored(ref.index);
     }
   });
-  on(window, 'pointercancel', e => {
-    if (e.pointerId !== finger?.id) return;
-    endTouch();
-    path = [];
-    host.preview(null);
-  });
+  // ---- interrupção ---------------------------------------------------------------
 
-  return () => { endTouch(); abort.abort(); };
+  /** Abandona o gesto em andamento, de mouse ou de toque, sem agir. O que já foi pego continua no Cursor. */
+  function cancel(): void {
+    endTouch();
+    press = null;
+    path = [];
+    last = tapped = { key: '', at: -Infinity };
+    host.preview(null);
+  }
+  on(window, 'pointercancel', e => { if (e.pointerType === 'mouse' || e.pointerId === finger?.id) cancel(); });
+  // Fora da página o soltar do botão ou do dedo não chega.
+  on(window, 'blur', cancel);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); }, { signal: abort.signal });
+
+  return () => { cancel(); abort.abort(); };
 }
