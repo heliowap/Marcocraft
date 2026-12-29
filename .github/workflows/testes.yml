@@ -1,0 +1,69 @@
+name: Testes
+
+on:
+  push:
+    branches: [main, 'ci/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      specs:
+        description: Arquivos ou filtro do Playwright (vazio = todos)
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}-${{ inputs.specs }}
+  cancel-in-progress: true
+
+jobs:
+  rapido:
+    name: ${{ matrix.nome }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: tipos, comando: npm run typecheck }
+          - { nome: unidades, comando: npm test }
+          - { nome: integracao, comando: npm run test:integration }
+          - { nome: build, comando: npm run build }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: ${{ matrix.comando }}
+
+  # Cada fatia tem máquina, servidor, mundo e portas próprios. O caminho crítico
+  # é a fatia mais lenta, por isso a divisão é por teste e não por arquivo.
+  navegador:
+    name: navegador ${{ matrix.fatia }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        fatia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install chromium --only-shell
+      - name: Playwright
+        env:
+          SPECS: ${{ inputs.specs }}
+        # SPECS sem aspas de propósito: aceita vários arquivos separados por espaço.
+        run: npx playwright test $SPECS --fully-parallel --pass-with-no-tests --reporter=list,github --shard=${{ matrix.fatia }}/12
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: navegador-${{ matrix.fatia }}
+          path: |
+            test-results
+            tests/e2e-web/.artifacts
+          include-hidden-files: true
+          retention-days: 3
