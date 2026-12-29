@@ -116,7 +116,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Exaustão por ação em `EXHAUSTION`; 4,0 custa um ponto | P1 | equivalente |
 | S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV a cada 80 ticks; para em 10, 1 ou 0 PV conforme a dificuldade do servidor (padrão normal) | P1 | equivalente |
 | S-79 | Sinais na HUD | Fome treme com saturação 0; corações tremem com ≤ 4 PV; piscam 1 s ao levar dano | W:Hunger#Saturation; W:Health#Health bar | `ui/hud-rules.ts`: `heartShake`, `foodShake`, `createHealthBlink` | P2 | equivalente |
-| S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | Som, corações piscando e tela vermelha; sem mensagem no chat. Falta a inclinação da câmera (frente sensação) | P2 | parcial |
+| S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | Som `hurt`, corações piscando e inclinação da câmera (`view-effects.ts:tilt`, opção `damageTilt`); sem mensagem no chat nem tela vermelha | P2 | equivalente |
 | S-81 | Dano de queda | `floor(distância − 3)` | W:Damage#Fall damage | `server.ts:tickPlayer` | — | equivalente |
 | S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | Queda, fome e afogamento ignoram armadura | P1 | equivalente |
 | S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `stepBreathing` reinicia a contagem ao respirar | P0 | equivalente |
