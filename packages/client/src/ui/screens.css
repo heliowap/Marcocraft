@@ -6,6 +6,10 @@
 /* Antes de entrar e depois de cair não há partida: só o menu aparece. */
 body:not(.in-game) #ui > :not(#menuroot) { visibility: hidden; }
 
+/* Atrás destas duas a imagem é fixa e já vem desfocada (`setStill`): desfocar ao vivo a cada quadro
+   entope aparelhos sem GPU e atrasa os primeiros segundos da partida. */
+#connectingscr, #loadingscr { backdrop-filter: none; background: linear-gradient(#00000059, #00000059), var(--still, none) 0 0 / 100% 100%; }
+
 /* Início: Java_Edition_26.4.1.png, 854×480 em escala 2. */
 #start { background: none; backdrop-filter: none; }
 #start::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(#0003, #0000 30% 70%, #0004); }

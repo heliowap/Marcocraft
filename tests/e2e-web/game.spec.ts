@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { chat, join as enter, meshesSettled, resetTerrainPosition } from './helpers.js';
+import { chat, itemArrived, join as enter, meshesSettled, resetTerrainPosition } from './helpers.js';
 
 test.use({ viewport: { width: 854, height: 480 } });
 
@@ -65,14 +65,18 @@ test.describe('Marcocraft e2e (browser real)', () => {
     });
     expect(below.id).toBeGreaterThan(0);
     // quebra em criativo: clique esquerdo com lock simulado
-    await page.evaluate(() => { const b = (window as any).__blocaria; b.input.locked = true; b.input.leftDown = true; b.input.leftClicked = true; });
-    await page.waitForTimeout(400);
-    await page.evaluate(() => { const b = (window as any).__blocaria; b.input.leftDown = false; });
-    const afterBreak = await page.evaluate((p) => (window as any).__blocaria.world.getBlock(p.x, p.y, p.z), below);
-    expect(afterBreak).toBe(0);
+    // Solta depois de um quadro do jogo: segurando, a quebra se repete e o jogador desce mais de um bloco.
+    await page.evaluate(async () => {
+      const { input } = (window as any).__blocaria;
+      const frame = () => new Promise(requestAnimationFrame);
+      input.locked = input.leftDown = input.leftClicked = true;
+      await frame(); await frame();
+      input.leftDown = false;
+    });
+    await page.waitForFunction(p => (window as any).__blocaria.world.getBlock(p.x, p.y, p.z) === 0, below);
     // dar pedregulho e colocar na face de cima do bloco vizinho
     await chat(page, '/give E2ETester pedregulho 4');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 20);
     const placed = await page.evaluate(async (p) => {
       const b = (window as any).__blocaria;
       // move pedregulho (id 20) do inventário p/ hotbar slot 0
@@ -103,8 +107,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
     }, below);
     expect(placed.ok, placed.why).toBe(true);
     const expectCell = { x: placed.hit.x + placed.face.nx, y: placed.hit.y + placed.face.ny, z: placed.hit.z + placed.face.nz };
-    const got = await page.evaluate((c) => (window as any).__blocaria.world.getBlock(c.x, c.y, c.z), expectCell);
-    expect(got).toBe(20); // pedregulho na célula ao lado da face clicada (não dentro do bloco)
+    await expect.poll(() => page.evaluate((c) => (window as any).__blocaria.world.getBlock(c.x, c.y, c.z), expectCell)).toBe(20); // pedregulho na célula ao lado da face clicada (não dentro do bloco)
   });
 
   test('areia cai quando perde suporte', async ({ page }) => {
@@ -113,7 +116,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
     await chat(page, '/gamemode criativo');
     await resetTerrainPosition(page);
     await chat(page, '/give E2ETester areia 2');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 4);
     const res = await page.evaluate(async () => {
       const b = (window as any).__blocaria;
       const inv = b.ui.inv;
@@ -152,7 +155,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
     await chat(page, '/gamemode criativo');
     await resetTerrainPosition(page);
     await chat(page, '/give E2ETester balde_agua 1');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 1503);
     // encontra chão plano perto do spawn e despeja água na face de cima
     const pour = await page.evaluate(async () => {
       const b = (window as any).__blocaria;
@@ -211,7 +214,7 @@ test.describe('Marcocraft e2e (browser real)', () => {
     await chat(page, '/gamemode criativo');
     await chat(page, '/give E2ETester obsidiana 32');
     await chat(page, '/give E2ETester isqueiro 1');
-    await page.waitForTimeout(300);
+    await itemArrived(page, 1506);
 
     const base = await page.evaluate(async () => {
       const b = (window as any).__blocaria;

@@ -26,8 +26,8 @@ export class ArmSwing {
 
 /** Passada das pernas, por distância percorrida. Parado, a amplitude volta a zero. */
 export class Gait {
-  private distance = 0;
   private amount = 0;
+  private distance = 0;
 
   /** `moved`: blocos percorridos na horizontal nos últimos `dt` segundos. */
   advance(dt: number, moved: number): void {
@@ -36,6 +36,9 @@ export class Gait {
     this.amount += (speed - this.amount) * approach(0.4, dt);
     this.distance += this.amount * dt * TICK_RATE;
   }
+
+  /** Fase da passada; também marca o ritmo das braçadas do nado. */
+  get phase(): number { return this.distance; }
 
   /** Ângulo da perna direita, em radianos; a esquerda usa o oposto. */
   get leg(): number { return Math.cos(this.distance * 0.6662) * 1.4 * this.amount; }
@@ -57,6 +60,21 @@ export function turnBody(body: number, head: number, dx: number, dz: number, swi
   if (swinging) target = head;
   const next = body + wrap(target - body) * approach(0.3, dt);
   return head - clamp(wrap(head - next), -MAX_NECK_TURN, MAX_NECK_TURN);
+}
+
+const STROKE = 26, PULL = 14, RECOVER = 22;
+/**
+ * Braçada do nado, em radianos, para o braço direito com a ordem de eixos ZYX; o esquerdo espelha Y e Z.
+ * Braços à frente, abertos até o lado do corpo, recolhidos e esticados de novo.
+ */
+export function swimStroke(phase: number): { x: number; z: number } {
+  const at = phase % STROKE, open = 1.87;
+  if (at < PULL) return { x: 0, z: Math.PI - open * (at * (65 - at)) / (PULL * (65 - PULL)) };
+  if (at < RECOVER) {
+    const part = (at - PULL) / (RECOVER - PULL);
+    return { x: -Math.PI / 2 * part, z: Math.PI - open * (1 - part) };
+  }
+  return { x: -Math.PI / 2 * (1 - (at - RECOVER) / (STROKE - RECOVER)), z: Math.PI };
 }
 
 /** Migalhas a soltar entre dois instantes do uso, em ticks: 5 a cada 4 ticks depois do começo e 16 ao terminar. */

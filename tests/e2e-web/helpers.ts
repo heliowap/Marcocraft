@@ -73,8 +73,8 @@ export async function resetTerrainPosition(page: Page): Promise<void> {
 export async function toHotbar(page: Page, from: number, to: number): Promise<void> {
   const item = await page.evaluate(([from, to]) => {
     const { net, ui } = (window as any).__blocaria;
-    net.invClick(0, from, 0);
-    net.invClick(1, to, 0);
+    net.windowAction(0, { mode: 'pickup', region: 0, index: from, button: 0 });
+    net.windowAction(0, { mode: 'pickup', region: 1, index: to, button: 0 });
     return ui.inv[from].id;
   }, [from, to]);
   await page.waitForFunction(([item, to]) => (window as any).__blocaria.ui.inv[27 + to].id === item, [item, to]);
@@ -124,4 +124,9 @@ export async function summonAndMount(page: Page, command: string, name: string, 
     requestAnimationFrame(step);
   }, [command, name, touch] as const);
   await page.waitForFunction(() => (window as any).__blocaria.mountId > 0, null, { timeout: 30_000 });
+}
+
+/** Espera a Mochila receber o item `id` de um `/give`, sem supor quanto a rede e o quadro demoram. */
+export async function itemArrived(page: Page, id: number): Promise<void> {
+  await page.waitForFunction(id => (window as any).__blocaria.ui.inv.some((stack: any) => stack?.id === id), id);
 }

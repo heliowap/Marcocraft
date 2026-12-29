@@ -46,7 +46,7 @@ setAtlasCanvas(atlas.canvas);
 const world = new ClientWorld();
 const renderer = new Renderer(canvas, atlas.canvas);
 const input = new Input(canvas);
-const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => scale.refresh());
+const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => { scale.refresh(); sendSettings(); });
 const controls = createPlayControls(input, touch);
 const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
 // Quem pede menos movimento ao sistema começa sem os efeitos de câmera; as Opções continuam valendo.
@@ -113,7 +113,6 @@ let deadOnArrival: string | null = null;
 /** Pontuação antes do último dano: o servidor zera a experiência antes de avisar a morte. */
 let score = 0;
 let slotKnown = false;
-let nextDrop = 0;
 let operator = false;
 let serverAllowsSwitch = false;
 let timeTicks = 0;
@@ -146,15 +145,20 @@ particles.enabled = settings.values.particles;
 settings.subscribe((key, { viewDist, clouds, ao, brightness, particles: showParticles }) => {
   if (key === 'viewDist') {
     renderer.setFogDist(viewDist);
-    net.setSettings(viewDist);
+    sendSettings();
   } else if (key === 'clouds') renderer.cloudMesh.visible = clouds;
   else if (key === 'ao') renderer.smoothLighting.value = Number(ao);
   else if (key === 'brightness') renderer.setBrightness(brightness);
   else if (key === 'particles') particles.enabled = showParticles;
 });
 
-// ---- eventos do servidor ---------------------------------------------------
+/** Informa ao servidor a distância de visão e se o jogo está no toque, que muda o Alcance de bloco. */
+function sendSettings(): void {
+  player.touch = touch.active;
+  net.setSettings(settings.values.viewDist, touch.active);
+}
 
+// ---- eventos do servidor ---------------------------------------------------
 
 function serverEvents(): NetEvents {
   return {
@@ -178,7 +182,7 @@ function serverEvents(): NetEvents {
       stage = 'terreno';
       loadTerrain();
       renderer.setFogDist(settings.values.viewDist);
-      net.setSettings(settings.values.viewDist);
+      sendSettings();
       ui.chat.add(`<yellow>${init.motd}</yellow>`);
     },
     onChunk(cx, cz, blocks, biomes) { world.addChunk(cx, cz, blocks, biomes); },
@@ -222,7 +226,6 @@ function serverEvents(): NetEvents {
     },
     onPlayerState(s) {
       const modeChanged = player.gamemode !== s.gamemode;
-      const hurt = s.health < player.health;
       player.health = s.health; player.hunger = s.hunger; player.saturation = s.saturation;
       if (s.flying !== undefined) player.body.flying = s.flying;
       else if (modeChanged) player.body.flying = s.gamemode === GM.CRIATIVO;
@@ -242,7 +245,6 @@ function serverEvents(): NetEvents {
         refreshMode();
         ui.containers.setCreative(s.gamemode === GM.CRIATIVO);
       }
-      if (hurt) ui.hud.flashDamage();
     },
     onInventory(inv, armor, offhand, cursor, craftGrid, _craftResult, hotbarSlot) {
       const caught = capturedKind(inv[27 + hotbarSlot]?.id);
@@ -274,7 +276,6 @@ function serverEvents(): NetEvents {
     onDamage(_amount, _cause, direction) {
       score = deathScore(player.level, player.xp);
       self.tilt(direction);
-      ui.hud.flashDamage();
     },
     onDeath(cause) {
       if (stage === 'terreno') deadOnArrival = cause;
@@ -415,18 +416,15 @@ function handleKeys(): void {
     (input.binds.command === 'Slash' && (input.codeHit('IntlRo') || input.codeHit('NumpadDivide')));
   if (input.hit('chat') || slash) ui.chat.open(slash ? '/' : '');
   if (input.hit('swapHands')) net.swapHands();
-  // Segurar a tecla solta um a um, um por tick depois da pausa inicial (ritmo sem fonte).
-  const now = performance.now();
-  if (input.hit('drop') || (input.down('drop') && now >= nextDrop)) {
-    net.dropItem(input.keys.has('ControlLeft') ? 64 : 1);
-    nextDrop = now + (input.hit('drop') ? 500 : 50);
-  }
+  // Segurar repete no ritmo do teclado; quem marca a repetição é `input`.
+  if (input.hit('drop')) net.dropItem(input.keys.has('ControlLeft') || input.keys.has('ControlRight') ? 64 : 1);
   if (input.hit('mount') && !map.isOpen) mounts.toggle();
   if (input.codeHit('ToggleFlight') && !mounts.id) net.flightToggle();
 
   // Dois toques em Pular alternam o voo.
   if (mounts.id) lastSpace = 0;
   else if (input.hit('jump') && player.gamemode !== GM.SOBREVIVENCIA) {
+    const now = performance.now();
     if (now - lastSpace < 280) net.flightToggle();
     lastSpace = now;
   }
@@ -542,7 +540,11 @@ function frame(t: number): void {
 
 function joinGame(url: URL, name: string): void {
   destination = [url.href, name];
-  // O último quadro do panorama continua no canvas, atrás das telas de conexão.
+  // Um quadro do panorama fica atrás das telas de conexão.
+  if (document.body.classList.contains('scene')) {
+    renderer.render();
+    ui.screens.setStill(canvas);
+  }
   panorama?.dispose();
   panorama = null;
   ui.screens.showConnecting(() => { net.cancel(); showStart(); });

@@ -1,6 +1,6 @@
 // O próprio jogador na tela: câmera, mão em primeira pessoa, corpo em terceira e partículas que ele solta.
 
-import { TICK_RATE } from '@blocaria/shared';
+import { PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, TICK_RATE } from '@blocaria/shared';
 import { crumbsDue } from './body-motion.js';
 import { createCameraRig } from './camera.js';
 import { createHand, type Hand } from './hand.js';
@@ -47,10 +47,10 @@ export function createSelfView({ player, items, world, renderer, particles, sett
   let clock = 0;
 
   function dust(dt: number, mounted: boolean): void {
-    const { x, y, z, vx, vz, width, height, onGround, inWater } = player.body;
+    const { x, y, z, width, height, onGround, inWater } = player.body;
     const ticks = Math.floor(clock + dt * TICK_RATE);
     clock += dt * TICK_RATE - ticks;
-    if (!player.sprinting || !onGround || inWater || mounted || Math.hypot(vx, vz) < 1) return;
+    if (!player.sprinting || !onGround || inWater || mounted || player.speed < 1) return;
     const under = world.getBlock(Math.floor(x), Math.floor(y - 0.1), Math.floor(z));
     for (let i = 0; i < ticks; i++) particles.sprint({ x, y, z, width, height }, under);
   }
@@ -88,7 +88,8 @@ export function createSelfView({ player, items, world, renderer, particles, sett
       const feet = player.body.y + eyeY - player.eyeY;
       body.update(dt, {
         x, y: mounted ? player.body.y - SEAT_DROP : feet, z, yaw, pitch,
-        sneaking: !mounted && player.eyeY - player.body.y < 1.5, riding: mounted, light, hurt: hurtTicks > 0,
+        sneaking: !mounted && player.body.height === PLAYER_SNEAK_HEIGHT, prone: !mounted && player.body.height <= PLAYER_SWIM_HEIGHT,
+        inWater: player.body.inWater, riding: mounted, light, hurt: hurtTicks > 0,
       });
       body.group.visible = present && player.camMode !== 0;
       hand.update(dt, renderer.camera.aspect, {

@@ -1,5 +1,5 @@
-import { itemDef } from './items.js';
-import { TICK_RATE } from './constants.js';
+import { ITEM, itemDef } from './items.js';
+import { REACH_DISTANCE, TICK_RATE } from './constants.js';
 
 /** Ticks até a carga cheia: 20 ÷ velocidade de ataque; a mão leva 5 (minecraft.wiki/w/Melee_attack#Attack_cooldown). */
 function chargeTicks(itemId: number): number {
@@ -10,9 +10,13 @@ function chargeTicks(itemId: number): number {
  * Alcance em blocos, medido dos olhos à superfície da caixa.
  * Blocos: 4,5 e 5 no Criativo. Criaturas e jogadores: 3, e 5 no Criativo com item na mão.
  * minecraft.wiki/w/Breaking#Reach (a página cita 5,2 no Criativo; o pedido fixou 5) e /Melee_attack#Attack_range.
+ * `touch`: quem joga por toque alcança blocos a 6, e a 12 no Criativo, como no Bedrock (mesma página). Criaturas não mudam.
+ * `use`: usar o item numa criatura. A Pokébola, própria do jogo, captura a até `REACH_DISTANCE` em qualquer Modo.
  */
-export function reach(creative: boolean, itemId = 0): { block: number; entity: number } {
-  return { block: creative ? 5 : 4.5, entity: creative && itemId !== 0 ? 5 : 3 };
+export function reach(creative: boolean, itemId = 0, touch = false): { block: number; entity: number; use: number } {
+  const block = touch ? (creative ? 12 : 6) : creative ? 5 : 4.5;
+  const entity = creative && itemId !== 0 ? 5 : 3;
+  return { block, entity, use: itemId === ITEM.POKEBOLA ? REACH_DISTANCE : entity };
 }
 
 /** Fração da Carga de ataque, de 0 a 1, para o indicador. O dano usa meio tick a mais. */

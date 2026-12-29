@@ -36,6 +36,8 @@ export interface TerrainProgress {
 
 export interface Screens {
   showMainMenu(onJoin: (url: URL, name: string) => void): void;
+  /** Imagem para o fundo de «Conectando» e «Carregando terreno». Chame logo depois de desenhar em `source`. */
+  setStill(source: HTMLCanvasElement): void;
   showConnecting(onCancel: () => void): void;
   /** Mostra ou atualiza o carregamento do terreno. Chame a cada quadro até entrar. */
   showLoading(progress: TerrainProgress, onCancel: () => void): void;
@@ -304,6 +306,19 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     show(screen, { back: onCancel });
   }
 
+  function setStill(source: HTMLCanvasElement): void {
+    // Reduzir e esticar de volta desfoca num raio perto do das outras telas.
+    const g = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g')) || 1;
+    const shrink = Math.max(1, settings.values.menuBlur * .8 * g);
+    const small = document.createElement('canvas');
+    small.width = Math.max(1, Math.round(innerWidth / shrink));
+    small.height = Math.max(1, Math.round(innerHeight / shrink));
+    const ctx = small.getContext('2d')!;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, 0, 0, small.width, small.height);
+    root.style.setProperty('--still', `url(${small.toDataURL()})`);
+  }
+
   function showLoading(progress: TerrainProgress, onCancel: () => void): void {
     if (!loading) {
       const map = createTerrainMap();
@@ -365,6 +380,7 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
   return {
     showMainMenu: onJoin => showMainMenu(onJoin),
     showConnecting(onCancel) { waiting('connectingscr', 'Conectando ao servidor...', [], onCancel); },
+    setStill,
     showLoading,
     showPause() { if (!root.childElementCount) showPause(); },
     showDeath,

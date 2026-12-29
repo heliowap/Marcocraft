@@ -64,7 +64,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | T-18 | Controles: salto automático | Opção, padrão DESLIGADO (no toque vale o Bedrock) | OPT#Controls (Auto-Jump) | `physics.ts:stepBody`: o jogador sobe degraus de um bloco sem pular, sem opção. É decisão do projeto (S-10) | P1 | diferença intencional |
 | T-19 | Mouse: sensibilidade e inverter Y | Sensibilidade em % (padrão 100%); inverter Y | OPT#Mouse Settings | `ui/options.ts:mouse`: 10% a 200%, padrão 100%; inverter Y | P2 | equivalente |
 | T-20 | Idioma | Trocar o idioma traduz a interface | OPT#Language | Só há português. O botão, que não traduzia nada, foi retirado | P0 | diferença intencional |
-| T-21 | Chat: configurações | Visibilidade, opacidade do texto (100%) e do fundo (50%), tamanho, largura 320, altura focado 180 e sem foco 90 | OPT#Chat Settings | `ui/options.ts:chat` controla as chaves que `ui/chat.ts` aplica (limites sem fonte). Sem «Só comandos», cores, links e atraso | P2 | parcial |
+| T-21 | Chat: configurações | Visibilidade, opacidade do texto (100%) e do fundo (50%), tamanho, largura 320, altura focado 180 e sem foco 90 | OPT#Chat Settings | `ui/options.ts:chat` controla as chaves que `ui/chat.ts` aplica (limites sem fonte). Sem «Só comandos», cores, links e atraso | P2 | equivalente |
 | T-22 | Acessibilidade | Legendas, balanço da visão, efeitos de FOV, inclinação de dano, opacidade do fundo do texto | OPT#Accessibility Settings | `ui/options.ts:accessibility`: desfoque do fundo, fundo do texto, balanço da visão, efeitos de visão, tremor ao sofrer dano, giro do panorama e ocultar frases, todos com efeito na hora. Faltam legendas | P2 | parcial |
 | T-23 | Morte: botões | «Renascer» e «Tela de título», 200×20 em y=132 e 156 | DEA#Player effects; `1.9_death_screen.png` | `ui/screens.ts:showDeath`: mesmas medidas, espera de 20 ticks e confirmação ao sair para o título | P1 | equivalente |
 | T-24 | Morte: visual | Sem painel; mundo tingido de vermelho; título grande em y≈60, mensagem em y≈85, pontuação em y≈100 | DEA#Player effects; `1.9_death_screen.png` | `ui/screens.ts:showDeath`: véu vermelho sobre o mundo, título em escala dupla, frase e pontuação | P1 | equivalente |
@@ -101,7 +101,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | 10 bolhas acima da fome enquanto `oxygen` < 20, com estouro ao perder uma | P0 | equivalente |
 | H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `stepBreathing` conta segundos completos sem ar | P0 | equivalente |
 | H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `server.ts:tickSurvival`: +4 por tick (cheio em 75 ticks em vez de 40) | P2 | pendente |
-| H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | Barra mostra `xp / xpForLevel(level)`; curva própria 7L+7 | P0 | diferença intencional |
+| H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | Barra mostra `xp / xpForLevel(level)`, com o custo do Java | P0 | equivalente |
 | H-20 | XP: geometria | Barra de 182×5, topo a 29 da base, número do nível em verde acima | `HUD_example.png`, `HUD.png`; HUD#Experience bar | 182×5 a 29 da base, nível em verde com contorno (altura do número: sem fonte) | P2 | equivalente |
 | H-21 | XP: valor ao entrar e ao morrer | Barra reflete o XP real | XP | `INIT` na entrada e `S2C.XP` zerado ao morrer | P1 | equivalente |
 | H-22 | Mira: forma | Cruz de 9×9 que inverte as cores do fundo | HUD#Crosshair; `HUD_example.png` | Braços de 9 px, `mix-blend-mode: difference`, fora de `#ui` | P2 | equivalente |
@@ -180,7 +180,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | I-16 | F sobre slot | Troca com a mão secundária | INV#Managing inventory | `ui/gestures.ts` | P1 | equivalente |
 | I-17 | F no jogo | Troca mão principal e secundária | INV#Slots; CTL | `main.ts:frame` envia `SWAP_HANDS` | P1 | equivalente |
 | I-18 | Q no jogo | Solta 1; Ctrl+Q solta a pilha | INV#Managing inventory | `main.ts:frame` (`ControlLeft`), `server.ts` `DROP_ITEM` | P1 | equivalente |
-| I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `main.ts:frame`: repete após 500 ms (ritmo sem fonte) | P2 | equivalente |
+| I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `input.ts` repete no ritmo do teclado; `main.ts:handleKeys` envia | P2 | equivalente |
 | I-20 | Recolher o que foi solto | 40 ticks para item jogado; 10 para os demais | ITE | 40 ticks para item jogado e 10 para os demais; todos somem após 6000 | P2 | equivalente |
 | I-21 | Q e Ctrl+Q sobre slot | Solta 1 ou a pilha do slot sob o ponteiro | INV#Managing inventory | `ui/gestures.ts`; Q segurado repete | P1 | equivalente |
 | I-22 | Clique fora com item | Solta no mundo (esquerdo a pilha, direito 1) sem fechar a tela | INV#Managing inventory; direito = 1: sem fonte | Solta sem fechar a Janela | P1 | equivalente |

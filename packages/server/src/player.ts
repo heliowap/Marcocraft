@@ -65,6 +65,8 @@ export interface ServerPlayer {
   ping: number;
   lastMsgTimes: number[];
   viewDist: number;
+  /** O cliente informou que joga por toque: Alcance de bloco do Bedrock. */
+  touch: boolean;
   sentChunks: Set<number>;
   spawnX: number; spawnY: number; spawnZ: number;
   bedX?: number; bedY?: number; bedZ?: number;
@@ -98,7 +100,7 @@ export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer
     cursorItem: emptyStack(),
     heldShown: 0, swings: 0,
     seqAck: 0, keys: 0, sprinting: false, sneaking: false, sprintSpent: false, moved: 0, ping: 0,
-    lastMsgTimes: [], viewDist: 8, sentChunks: new Set(),
+    lastMsgTimes: [], viewDist: 8, touch: false, sentChunks: new Set(),
     spawnX: 0, spawnY: 80, spawnZ: 0,
     digProgress: 0, digReadyAt: 0,
     sleeping: false,

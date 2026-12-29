@@ -180,7 +180,7 @@ export class NetClient {
   attack(id: number): void { const w = new Writer(); w.u8(C2S.ATTACK).u32(id); this.send(w.out()); }
   interactEntity(id: number): void { const w = new Writer(); w.u8(C2S.INTERACT_ENTITY).u32(id); this.send(w.out()); }
   respawn(): void { const w = new Writer(); w.u8(C2S.RESPAWN); this.send(w.out()); }
-  setSettings(viewDist: number): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist); this.send(w.out()); }
+  setSettings(viewDist: number, touch: boolean): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist).u8(touch ? 1 : 0); this.send(w.out()); }
   pickBlock(id: number): void { const w = new Writer(); w.u8(C2S.PICK_BLOCK).u16(id); this.send(w.out()); }
   flightToggle(): void { const w = new Writer(); w.u8(C2S.FLIGHT_TOGGLE); this.send(w.out()); }
 

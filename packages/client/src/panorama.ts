@@ -71,6 +71,8 @@ export function createPanorama({ world, renderer, meshes, settings, onReady }: {
           sampleMs = samples = 0;
         }
       }
+      // Aparelho lento já entra na partida com a resolução reduzida.
+      if (shown && !stale || !complete) renderer.adjustResolution(elapsed);
       const { camera } = renderer;
       camera.position.set(VIEW.x, VIEW.y, VIEW.z);
       camera.rotation.set(VIEW.pitch, yaw, 0);

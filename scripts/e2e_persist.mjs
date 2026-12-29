@@ -8,7 +8,7 @@ function rleDec(d,l){const o=new Uint16Array(l);let i=0,p=0;while(p<l&&i+3<d.len
 const chunks=new Map();let pos=null,init=null;
 const ws=new WebSocket('ws://localhost:' + (process.env.BLOCARIA_TEST_PORT ?? 25565));ws.binaryType='arraybuffer';
 const send=(op,f)=>{const w=new Wr().u8(op);if(f)f(w);ws.send(w.out())};
-ws.on('open',()=>send(1,w=>w.u8(1).str('PersistProbe')));
+ws.on('open',()=>send(1,w=>w.u8(2).str('PersistProbe')));
 let t0=Date.now();
 ws.on('message',d=>{const r=new R(new Uint8Array(d));const op=r.u8();
 if(op===1){const id=r.u32();const seed=r.u32();r.f32();r.f32();r.f32();const gm=r.u8();const time=r.u32();r.u8();r.str();const h=r.u8();const hu=r.u8();r.u8();r.u16();r.u16();const x=r.f32(),y=r.f32(),z=r.f32();init={id,seed,gm,time,h,hu,x,y,z};console.log('INIT',JSON.stringify(init));}

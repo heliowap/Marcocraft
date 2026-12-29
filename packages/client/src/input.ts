@@ -49,7 +49,7 @@ export class Input {
       this.keys.add(e.code);
       this.pressed.add(e.code);
       // Uma tecla atribuída não pode acionar também o navegador (F5 recarrega, Tab muda o foco).
-      if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code) ||
+      if (['Space', 'Tab', 'F1', 'F3', 'F5', 'Slash'].includes(e.code) ||
           (this.enabled && Object.values(this.binds).includes(e.code))) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {

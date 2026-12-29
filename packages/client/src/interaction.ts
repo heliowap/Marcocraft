@@ -105,12 +105,22 @@ export function createInteraction({ player, items, world, entities, overlay, par
   }
 
   /** Criatura ou jogador mais próximo na mira, ou em `ray`, antes de `limit` blocos e dentro do Alcance, contado dos olhos. */
+  /** Criatura na mira ao alcance do golpe. */
   function entityInSight(limit: number, ray?: Ray): number | null {
+    return entityWithin(player.reach(held()?.id).entity, limit, ray);
+  }
+
+  /** Criatura na mira ao alcance do uso do item, que na Pokébola é maior que o do golpe. */
+  function usableEntity(limit: number, ray?: Ray): number | null {
+    return entityWithin(player.reach(held()?.id).use, limit, ray);
+  }
+
+  function entityWithin(reach: number, limit: number, ray?: Ray): number | null {
     const eye = [player.visualX, player.visualEyeY, player.visualZ];
     const { origin: [ex, ey, ez], dir: [dx, dy, dz] } = ray ?? { origin: eye, dir: player.lookDir() };
     const behind = Math.hypot(ex - eye[0], ey - eye[1], ez - eye[2]);
     let best: number | null = null;
-    let nearest = Math.min(limit, player.reach(held()?.id).entity + behind);
+    let nearest = Math.min(limit, reach + behind);
     for (const v of entities.values()) {
       if (v.snap.id === mountId() || v.kind === MOB.ITEM_DROP || v.kind === MOB.XP_ORB || v.kind === MOB.ARROW) continue;
       const dist = rayAABB(ex, ey, ez, dx, dy, dz, v.box, nearest);
@@ -181,7 +191,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
   }
 
   function eat(itemId: number): void {
-    if (player.hunger >= MAX_HUNGER) return;
+    if (player.hunger >= MAX_HUNGER && player.gamemode !== GM.CRIATIVO) return;
     meal = { itemId, slot: player.hotbarSlot };
     player.using = true;
     player.useTicks = 0;
@@ -204,7 +214,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     if (!input.aimHeld) { holding = null; return false; }
     if (holding || !controls.active) return false;
     const stack = held(), def = stack && itemDef(stack.id);
-    const entity = entityInSight(hit?.dist ?? Infinity, ray);
+    const entity = usableEntity(hit?.dist ?? Infinity, ray);
     holding = entity !== null ? 'entity' : def?.food || def?.ranged ? 'use' : 'mine';
     if (entity !== null) { net.interactEntity(entity); swing(); }
     return holding === 'use';
@@ -218,7 +228,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     // O balde vazio mira a fonte, mesmo quando o fundo está fora de alcance.
     let hit = stack?.id === ITEM.BALDE ? player.rayHit(undefined, true, ray) : aimed;
     const sneaking = input.down('sneak');
-    const entity = entityInSight(hit?.dist ?? Infinity, ray);
+    const entity = usableEntity(hit?.dist ?? Infinity, ray);
     if (entity && !sneaking) {
       net.interactEntity(entity);
       swing();
@@ -276,7 +286,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
       ticks = Math.floor(clock + dt * TICK_RATE);
       clock += dt * TICK_RATE - ticks;
       player.lastHit = player.rayHit();
-      const target = controls.active ? entityInSight(player.lastHit?.dist ?? Infinity) : null;
+      const target = controls.active ? usableEntity(player.lastHit?.dist ?? Infinity) : null;
       sighted = target === null ? null : entities.get(target)!.kind;
       // Toque: o raio sai do ponto do dedo, e sem dedo na cena não há contorno.
       const ray = input.aim ? screenRay(input.aim) : undefined;
@@ -284,7 +294,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
       outline(input.pointAim && !input.aim ? null : hit);
 
       if (guide && controls.active && input.hit('register')) {
-        const id = entityInSight(hit?.dist ?? Infinity);
+        const id = usableEntity(hit?.dist ?? Infinity);
         const kind = id === null ? 0 : entities.get(id)!.kind;
         const known = guide.has(kind);
         announce(guide.record(kind));
