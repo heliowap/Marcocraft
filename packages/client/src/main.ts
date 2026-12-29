@@ -43,7 +43,7 @@ const world = new ClientWorld();
 const renderer = new Renderer(canvas, atlas.canvas);
 const input = new Input(canvas);
 const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => { scale.refresh(); sendSettings(); });
-const controls = createPlayControls(input, touch);
+const controls = createPlayControls(input, touch, () => player.release());
 const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
 const settings = createSettings(localStorage, {
   defaults: { viewDist: touch.active ? 5 : 8 },
@@ -421,7 +421,7 @@ function frame(t: number): void {
 
   // física + envio de input
   if (mounts.id && !player.dead) {
-    net.sendInput(++player.seq, player.keysDown(), player.yaw, player.pitch, player.hotbarSlot);
+    player.steer();
   } else {
     player.tick(dt);
     player.advanceCamera(elapsed / 1000);

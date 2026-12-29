@@ -19,10 +19,11 @@ export interface PlayControls {
   back(): boolean;
 }
 
-/** Começa segurado por `fora`: libere ao entrar no mundo. */
+/** Começa segurado por `fora`: libere ao entrar no mundo. `onSuspend` avisa cada vez que a partida perde o controle. */
 export function createPlayControls(
   input: Pick<Input, 'enabled' | 'keys' | 'leftDown' | 'rightDown' | 'endFrame' | 'lock' | 'unlock'>,
   touch: { readonly active: boolean; show(visible: boolean): void },
+  onSuspend?: () => void,
 ): PlayControls {
   const holders = new Map<ControlHolder, (() => void) | undefined>();
 
@@ -46,7 +47,9 @@ export function createPlayControls(
     hold(holder, back) {
       const wasActive = controls.active;
       holders.set(holder, back);
-      if (wasActive) suspend();
+      if (!wasActive) return;
+      suspend();
+      onSuspend?.();
     },
     release(holder) {
       if (holders.delete(holder) && controls.active) resume();

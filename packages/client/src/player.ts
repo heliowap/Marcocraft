@@ -65,6 +65,8 @@ export class ClientPlayer {
   /** Joga por toque. Avise o servidor junto (`net.setSettings`): ele valida o Alcance. */
   touch = false;
   private lastSlot = 0;
+  /** Teclas do último INPUT: o servidor continua com elas até receber outro. */
+  private sentKeys = 0;
   private sinceAttack = Infinity;
   private dx = 0;
   private dz = 0;
@@ -120,14 +122,27 @@ export class ClientPlayer {
     if (this.lastSlot !== this.hotbarSlot) this.resetCharge();
     if (send && this.fraction < 1 - 1e-9 &&
         (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
-      this.lastSlot = this.hotbarSlot;
-      this.net.sendInput(++this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
+      this.send(keys);
     }
     while (this.fraction >= 1 - 1e-9) {
       this.fraction = Math.max(0, this.fraction - 1);
       this.predict(this.jumpQueued ? keys | KEY_JUMP : keys, send);
       this.jumpQueued = false;
     }
+  }
+
+  private send(keys: number): void {
+    this.sentKeys = keys;
+    this.lastSlot = this.hotbarSlot;
+    this.net.sendInput(++this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
+  }
+
+  /** Montado, só o servidor move: envia os comandos sem prever. */
+  steer(): void { this.send(this.keysDown()); }
+
+  /** Solta as teclas no servidor na hora. Com a aba oculta não há outro quadro para isso. */
+  release(): void {
+    if (this.sentKeys) this.send(0);
   }
 
   private predict(keys: number, send: boolean): void {
@@ -146,9 +161,7 @@ export class ClientPlayer {
     }
 
     if (send) {
-      this.seq++;
-      this.lastSlot = this.hotbarSlot;
-      this.net.sendInput(this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
+      this.send(keys);
       this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch, using: this.using });
       if (this.pending.length > 120) this.pending.shift();
     }

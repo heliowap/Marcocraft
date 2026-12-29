@@ -66,13 +66,15 @@ export class Input {
       if (e.code === this.binds.forward) this.doubleForward = false;
       this.keys.delete(e.code);
     });
-    window.addEventListener('blur', () => {
+    const letGo = () => {
       this.keys.clear();
       this.lastForward = -Infinity;
       this.doubleForward = false;
       this.leftDown = this.rightDown = false;
       this.endFrame();
-    });
+    };
+    window.addEventListener('blur', letGo);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 
     canvas.addEventListener('mousedown', (e) => {
       if (!this.enabled || (!this.locked && !this.freeMouse)) return;

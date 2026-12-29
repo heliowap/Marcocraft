@@ -92,7 +92,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     if (!finished) net.useStop();
   }
   // Sem foco não há quadros para perceber que o botão foi solto.
-  const letGo = () => { stopDig(); stopMeal(); repeat = null; };
+  const letGo = () => { stopDig(); stopMeal(); repeat = null; player.release(); };
   window.addEventListener('blur', letGo);
   document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 
