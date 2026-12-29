@@ -1,17 +1,8 @@
 import { MOB, type BlockDef } from '@marcocraft/shared';
+import { aurora } from '../aurora.js';
+import { auroraEvents } from './aurora-events.js';
+import { noise, reed, tone, type Bus, type Layer, type Sound } from './sound.js';
 
-export type Bus = 'volumeBlocks' | 'volumePlayer' | 'volumeAmbient' | 'volumeMobs' | 'volumeUi' | 'volumeMusic';
-export interface Layer {
-  wave: 'sine' | 'triangle' | 'noise';
-  hz: number; end: number; duration: number; level: number; delay: number; attack: number;
-}
-export interface Sound { bus: Bus; layers: Layer[]; volume: number; pitch: number }
-
-export function tone(hz: number, duration: number, level: number, end = hz, delay = 0, attack = .003): Layer {
-  return { wave: 'sine', hz, end, duration, level, delay, attack };
-}
-function reed(...args: Parameters<typeof tone>): Layer { return { ...tone(...args), wave: 'triangle' }; }
-function noise(...args: Parameters<typeof tone>): Layer { return { ...tone(...args), wave: 'noise' }; }
 const events = new Map<string, Sound>();
 function add(name: string, bus: Bus, layers: Layer[], volume = 1, pitch = 1) {
   events.set(name, { bus, layers, volume, pitch });
@@ -100,6 +91,7 @@ player('arrow_hit', noise(1970,.12,.43), tone(239,.17,.13,115));
 player('hoe', noise(1320,.21,.45,418), reed(115,.17,.104,70));
 player('shear', noise(4800,.07,.29), noise(3680,.057,.31,1800,.079), tone(1760,.11,.05));
 player('milk', ...[0,.099,.23].map(t=>tone(420,.13,.09,211,t)), noise(875,.36,.25));
+player('release', tone(392,.12,.11,784), ...bells(588,784,996));
 player('capture', tone(996,.31,.11,174), ...bells(784,392,588));
 blocks('door', reed(165,.26,.121,321), noise(678,.19,.41), tone(97,.15,.17,66,.22));
 blocks('chest_open', reed(174,.39,.11,395), noise(891,.34,.28,1506), tone(386,.16,.08));
@@ -121,6 +113,9 @@ ui('discovery', ...bells(554,740,988,831));
 
 const aliases: Record<string,string> = { mob_die: 'mob_die_9', crit: 'attack_crit', critical: 'attack_crit', attack_critical: 'attack_crit', sweep: 'attack_sweep', weak: 'attack_weak', strong: 'attack_strong' };
 export const soundNames = [...events.keys()];
-export function sound(name: string): Sound | undefined {
-  return events.get(Object.hasOwn(aliases, name) ? aliases[name] : name);
+/** Som do evento no Tema pedido. No Tema Pokémon, sorteia uma das versões próprias e recorre às comuns no resto. */
+export function sound(name: string, inAurora = aurora): Sound | undefined {
+  const key = Object.hasOwn(aliases, name) ? aliases[name] : name;
+  const own = inAurora ? auroraEvents.get(key) : undefined;
+  return own ? own[Math.floor(Math.random() * own.length)] : events.get(key);
 }

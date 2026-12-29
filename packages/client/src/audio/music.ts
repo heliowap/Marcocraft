@@ -1,13 +1,18 @@
-import { tone, type Layer } from './events.js';
+import { aurora } from '../aurora.js';
+import { auroraPieces } from './aurora-music.js';
+import { tone, type Layer } from './sound.js';
 
-export type Scene = 'menu' | 'day' | 'night' | 'nether' | 'cave';
-interface Piece {
+/** `battle` só tem peça no Tema Pokémon. */
+export type Scene = 'menu' | 'day' | 'night' | 'nether' | 'cave' | 'battle';
+export interface Note { time: number; layers: Layer[] }
+export interface Piece { scene: Scene; name: string; score(): { notes: Note[]; duration: number } }
+interface Sketch {
   scene: Scene; name: string; bpm: number; strings: boolean;
   bass: number[]; melody: number[][]; rhythm: number[];
 }
 // Quatro compassos por frase. Cada linha da melodia distribui as notas pelos
 // acentos de um compasso; 0 é pausa. Alturas em semitons (69 = lá de 440 Hz).
-export const pieces: Piece[] = [
+const sketches: Sketch[] = [
   { scene:'day', name:'Pipa de linho', bpm:67, strings:false, rhythm:[0,.75,2.5],
     bass:[38,45,47,43,40,42,43,45,47,42,38,43,40,45,43,38],
     melody:[[66,69,76],[73,69],[71,74,78],[76,71],[67,71,74],[69,66],[0,62,69],[73],[78,76,71],[73,69],[66,64,62],[71,69],[67,62],[64,69,73],[71,67],[66]] },
@@ -37,9 +42,9 @@ export const pieces: Piece[] = [
     melody:[[65,70,72],[69,65],[62,67],[70],[72,67],[74,70],[69,72,65],[62],[63,70],[69,65],[67,62,70],[72],[67,63],[65,69,72],[70,67],[65]] },
 ];
 
-export function score(piece: Piece) {
+function play(piece: Sketch) {
   const beat = 60 / piece.bpm;
-  const notes: { time: number; layers: Layer[] }[] = [];
+  const notes: Note[] = [];
   function note(time: number, key: number, bass = false) {
     if (!key) return;
     const f = 440 * 2 ** ((key - 69) / 12);
@@ -58,34 +63,41 @@ export function score(piece: Piece) {
   return { notes: notes.sort((a,b)=>a.time-b.time), duration: beat * (piece.bass.length * 4 + 3) };
 }
 
+export const classicPieces: Piece[] = sketches.map(sketch => ({ scene: sketch.scene, name: sketch.name, score: () => play(sketch) }));
+
 /** Relógio do contexto em segundos. Um único avanço por janela, sem recuperar notas atrasadas. */
 export class Music {
   private scene: Scene | null = null;
   private next = 0;
   private previous?: Piece;
-  private current?: ReturnType<typeof score>;
+  private current?: ReturnType<Piece['score']>;
   private index = 0;
   private start = 0;
-  constructor(private emit: (layers: Layer[], at: number) => void, private fade: (start: number, duration: number) => void) {}
+  constructor(private emit: (layers: Layer[], at: number) => void, private fade: (start: number, duration: number) => void,
+    private pieces = aurora ? auroraPieces : classicPieces) {}
+
+  has(scene: Scene): boolean { return this.pieces.some(p => p.scene === scene); }
 
   select(scene: Scene | null, now: number) {
     if (this.scene === scene) return;
+    const after = this.scene;
     this.scene = scene;
     this.current = undefined;
     this.fade(now, 0);
-    this.next = now + (scene === 'menu' ? .4 : 3);
+    // A batalha entra na hora e deixa um silêncio atrás de si; os lugares esperam a peça anterior sumir.
+    this.next = now + (scene === 'battle' ? .35 : scene === 'menu' ? .4 : after === 'battle' ? 20 : 3);
   }
   tick(now: number) {
     if (!this.scene) return;
     if (now >= this.next) {
-      const choices = pieces.filter(p => p.scene === this.scene);
+      const choices = this.pieces.filter(p => p.scene === this.scene);
       const pool = choices.length > 1 ? choices.filter(p => p !== this.previous) : choices;
       this.previous = pool[Math.floor(Math.random() * pool.length)];
-      this.current = score(this.previous);
+      this.current = this.previous.score();
       this.index = 0;
       this.start = now + .08;
       this.fade(this.start, this.current.duration);
-      this.next = this.start + this.current.duration + 75 + Math.random() * 135;
+      this.next = this.start + this.current.duration + (this.scene === 'battle' ? 0 : 75 + Math.random() * 135);
     }
     if (!this.current) return;
     const notes = this.current.notes;

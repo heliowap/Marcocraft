@@ -12,7 +12,7 @@ const SINGLE: Record<string, string> = {
   swing: 'Golpe no ar', attack_weak: 'Golpe fraco', attack_strong: 'Golpe forte', attack_crit: 'Golpe crítico', attack_sweep: 'Golpe em área',
   item_break: 'Item se quebra', pickup: 'Item recolhido', xp: 'Experiência recebida', levelup: 'Jogador sobe de nível',
   splash: 'Mergulho', swim: 'Alguém nada', bubble: 'Bolhas estouram', arrow_shoot: 'Flecha disparada', arrow_hit: 'Flecha acerta',
-  hoe: 'Enxada ara a terra', shear: 'Tesoura corta', milk: 'Balde se enche de leite', capture: 'Criatura capturada',
+  hoe: 'Enxada ara a terra', shear: 'Tesoura corta', milk: 'Balde se enche de leite', capture: 'Criatura capturada', release: 'Criatura liberada',
   door: 'Porta range', chest_open: 'Baú se abre', chest_close: 'Baú se fecha', lever: 'Interruptor clica', lamp: 'Lâmpada estala',
   explosion: 'Explosão', portal: 'Portal zumbe', water: 'Água corre', lava: 'Lava borbulha', fire: 'Fogo crepita', furnace: 'Fornalha crepita',
   cave: 'Ruído sinistro', rain: 'Chuva cai', thunder: 'Trovão ressoa',

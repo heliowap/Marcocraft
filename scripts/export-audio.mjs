@@ -1,4 +1,4 @@
-// Execute na raiz. O navegador só carrega o módulo de áudio e as preferências.
+// Execute na raiz: node scripts/export-audio.mjs [pasta] [Pokémon|Clássico]. O navegador só carrega o módulo de áudio e as preferências.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -12,23 +12,39 @@ try {
   browser = await chromium.launch();
   const page = await browser.newPage();
   await page.goto(server.resolvedUrls.local[0] + 'src/settings.ts');
-  const names = await page.evaluate(async () => {
+  const names = await page.evaluate(async only => {
     const { soundNames } = await import('/src/audio/events.ts');
-    const { pieces } = await import('/src/audio/music.ts');
-    return [...soundNames, ...pieces.map(p=>p.name)];
-  });
+    const { auroraEvents } = await import('/src/audio/aurora-events.ts');
+    const { classicPieces } = await import('/src/audio/music.ts');
+    const { auroraPieces } = await import('/src/audio/aurora-music.ts');
+    const { speciesName } = await import('/src/aurora.ts');
+    const label = name => { const m = name.match(/^mob_(\w+)_(\d+)$/); return m ? `${speciesName(Number(m[2]), true)} ${{ idle: 'chama', hurt: 'machucado', die: 'desmaia' }[m[1]]}` : name; };
+    return [
+      ...auroraPieces.map(p => ({ theme: 'Pokémon', name: `pokemon ${p.name}`, piece: p.name })),
+      ...[...auroraEvents].flatMap(([event, versions]) => versions.map((_, i) => ({ theme: 'Pokémon', name: `pokemon ${label(event)}${versions.length > 1 ? ' ' + (i + 1) : ''}`, event, version: i }))),
+      ...classicPieces.map(p => ({ theme: 'Clássico', name: p.name, piece: p.name })),
+      ...soundNames.map(event => ({ theme: 'Clássico', name: event, event })),
+    ].filter(item => !only || item.theme === only);
+  }, process.argv[3]);
   const metrics = [], costs = [];
   let html = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Marcocraft • Escuta</title>
     <style>body{background:#10232b;color:#eff;font:16px system-ui;margin:3vw}section{display:flex;align-items:center;gap:1em;flex-wrap:wrap;border-top:1px solid #456;padding:8px}b{width:13em}img{width:220px}small{color:#ade}</style>
     <h1>Marcocraft • Escuta</h1><p>Volumes padrão, sem normalização. Frequências de 60 Hz a 7 kHz, graves embaixo. Tempo ajustado à duração de cada som.</p>`;
-  for (const name of names) {
-    const { pcm, png, row, times } = await page.evaluate(async name => {
+  let theme;
+  for (const item of names) {
+    const { name } = item;
+    if (theme !== item.theme) html += `<h2>Tema ${theme = item.theme}</h2>`;
+    const { pcm, png, row, times } = await page.evaluate(async item => {
+      const { name, theme, version } = item;
       const { sound } = await import('/src/audio/events.ts');
-      const { pieces, score } = await import('/src/audio/music.ts');
+      const { auroraEvents } = await import('/src/audio/aurora-events.ts');
+      const { classicPieces } = await import('/src/audio/music.ts');
+      const { auroraPieces } = await import('/src/audio/aurora-music.ts');
       const { Mixer } = await import('/src/audio/mixer.ts');
       const { createSettings } = await import('/src/settings.ts');
-      const rate = 24000, event = sound(name), piece = pieces.find(p=>p.name===name);
-      const track = piece && score(piece);
+      const rate = 24000, event = item.event && (theme === 'Pokémon' ? auroraEvents.get(item.event)[version] : sound(item.event, false));
+      const piece = [...auroraPieces, ...classicPieces].find(p => p.name === item.piece);
+      const track = piece?.score();
       const duration = track?.duration ?? Math.max(...event.layers.map(l=>l.delay+l.duration)) + .015;
       const ctx = new OfflineAudioContext(1, Math.ceil(rate*duration), rate);
       const mixer = new Mixer(ctx, createSettings({ getItem:()=>null }).values);
@@ -80,9 +96,9 @@ try {
           g.fillRect(x,63-y,1,1);
         }
       }
-      const row={name,group:event?.bus??piece.scene,peak,rms:Math.sqrt(energy/data.length),duration:data.length/rate,initial:first/rate,end:last/rate,clips};
+      const row={name,theme,group:event?.bus??piece.scene,peak,rms:Math.sqrt(energy/data.length),duration:data.length/rate,initial:first/rate,end:last/rate,clips};
       return { pcm:btoa(raw), png:canvas.toDataURL(), row, times };
-    }, name);
+    }, item);
     costs.push(...times);
     metrics.push(row);
     const data=Buffer.from(pcm,'base64'), header=Buffer.alloc(44);

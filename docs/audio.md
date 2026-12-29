@@ -1,6 +1,6 @@
 # Áudio do Marcocraft
 
-Para ouvir sem abrir uma partida, execute `node scripts/export-audio.mjs` na raiz com as dependências do projeto e o Chromium do Playwright instalados. Abra `dist/audio/index.html` ou envie esse arquivo sozinho. Ele contém os WAV mono PCM de 16 bits a 24 kHz e os espectrogramas. A mesma pasta contém cada WAV e PNG separado e `metrics.json`. É possível passar outra pasta como argumento. Nada disso entra no pacote do jogo.
+Para ouvir sem abrir uma partida, execute `node scripts/export-audio.mjs [pasta] [Pokémon|Clássico]` na raiz com as dependências do projeto e o Chromium do Playwright instalados. Abra `dist/audio/index.html` ou envie esse arquivo sozinho. Ele contém os WAV mono PCM de 16 bits a 24 kHz e os espectrogramas. A mesma pasta contém cada WAV e PNG separado e `metrics.json`. É possível passar outra pasta como argumento. Nada disso entra no pacote do jogo.
 
 ## Uso no cliente
 
@@ -18,6 +18,16 @@ As referências de volume, altura e alcance estão em [S-47 a S-53 e S-86](parid
 O servidor envia quebra, colocação, dano, abertura e fechamento de baú pelo protocolo de som já existente. O cliente detecta interruptor e lâmpada pela mudança de bloco. A cada 680 ms procura a fonte próxima de cada tipo no volume de 9 × 7 × 9 blocos em torno da câmera. O fogo crepita na fornalha acesa; o trovão é ocasional durante chuva a céu aberto. O Mundo não tem bloco independente de fogo nem estado de tempestade.
 
 `audio/mixer.ts` limita os efeitos a 32 vozes simultâneas, cada qual com camadas sincronizadas. Há uma curva de saturação suave na saída, ataque e queda por camada e desconexão no final. A música tem canal próprio. As nove partituras de `audio/music.ts` duram 16 compassos cada: quatro diurnas, duas noturnas, uma no menu, uma no Nether e uma em cavernas escuras abaixo de 50 blocos. O relógio de áudio agenda até 600 ms à frente a cada 150 ms, com 75 a 210 segundos de pausa entre peças no mesmo lugar. Uma troca de lugar encerra a peça com redução gradual do volume.
+
+## Tema Pokémon
+
+`sound(nome)` e `Music` escolhem o conjunto pelo Tema. O Tema Pokémon troca só o que lhe é próprio e recorre aos sons comuns no resto; o Tema clássico não muda.
+
+- **Vozes (`audio/aurora-events.ts`):** cada Espécie do guia diz o nome, como no desenho. `say` monta sílabas: ruído da consoante e uma onda dente de serra por três ressonâncias da boca (`Layer.mouth`), que deslizam de uma vogal a outra. `size` desloca as ressonâncias, `hz` é a altura e `rasp`, a rouquidão. Chamados têm até três versões, sorteadas a cada vez. Charizard ruge e Kyogre canta.
+- **Efeitos:** captura (arremesso, luz, três balanços, trava e festa, 3,9 s), soltura (`release`, também com som próprio no clássico), Pokédex, nível, experiência, coleta, clique, renascimento, morte e golpes.
+- **Trilha (`audio/aurora-music.ts`):** oito peças escritas em compassos e acordes. A cena `battle` começa em um golpe com força ouvido a até 16 blocos, repete sem pausa e termina 14 s depois do último; o lugar volta a ter música após 20 s.
+
+As composições e as vozes são originais do Marcocraft e sintetizadas. Não use gravações, melodias nem vinhetas da série ou dos jogos.
 
 ## Como conferir
 

@@ -6,6 +6,9 @@ import { sound } from './audio/events.js';
 import { Mixer } from './audio/mixer.js';
 import { Music, type Scene } from './audio/music.js';
 
+/** A música de batalha dura isto depois do último golpe acertado por perto. */
+const FIGHT_SECONDS = 14;
+
 /** Uma instância por página. Até o primeiro gesto e na aba oculta, eventos são descartados. */
 export class Audio {
   private ctx?: AudioContext;
@@ -16,6 +19,7 @@ export class Audio {
   private nextCall = 0;
   private nextThunder = 0;
   private nextCave = 0;
+  private fightUntil = 0;
   private ambient = true;
   private musical = true;
   private x = 0; private y = 0; private z = 0;
@@ -57,6 +61,7 @@ export class Audio {
     const s = sound(name);
     if (!s || (!this.ambient && s.bus === 'volumeAmbient')) return;
     this.onHear?.(name, x === undefined ? undefined : { x, y: y!, z: z! });
+    if (name.startsWith('attack_') && name !== 'attack_weak') this.fightUntil = (this.ctx?.currentTime ?? 0) + FIGHT_SECONDS;
     if (this.ctx && this.ctx.state !== 'closed') this.mixer?.play(s,x,y,z,volume);
   }
   /** A cada quadro, depois da câmera. Ângulos em radianos. */
@@ -71,6 +76,8 @@ export class Audio {
     const x = Math.floor(this.x), y = Math.floor(this.y), z = Math.floor(this.z);
     const sky = world?.skyAt(x,y,z) ?? 15;
     this.scene = !world ? 'menu' : isNetherX(x) ? 'nether' : sky < 5 && y < 50 ? 'cave' : night ? 'night' : 'day';
+    if (world && now < this.fightUntil && this.music?.has('battle')) this.scene = 'battle';
+    else if (!world) this.fightUntil = 0;
     if (this.musical) this.music?.select(this.scene, now);
     if (!this.ctx || !world || document.hidden) return;
     this.nextScan = now + .68;
@@ -87,11 +94,11 @@ export class Audio {
       }
     }
     if (!this.ambient) return;
-    if (this.scene === 'cave' && now >= this.nextCave) {
+    if (sky < 5 && y < 50 && !isNetherX(x) && now >= this.nextCave) {
       this.nextCave = now + 24 + Math.random() * 35;
       this.play('cave');
     }
-    if (rain && sky >= 12 && this.scene !== 'nether') {
+    if (rain && sky >= 12 && !isNetherX(x)) {
       this.play('rain');
       if (now >= this.nextThunder) {
         if (this.nextThunder) this.play('thunder');

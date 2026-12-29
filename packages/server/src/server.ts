@@ -1449,6 +1449,7 @@ export class GameServer {
       p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.POKEBOLA, 1);
       this.ents.add(mob);
       this.sendInventory(p);
+      this.sendSoundAt(x, y, z, 'release', .8);
       this.notify(p, 'Criatura liberada.');
       return;
     }

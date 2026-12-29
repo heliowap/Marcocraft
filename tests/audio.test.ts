@@ -2,7 +2,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { BLOCKS, MOB } from '@marcocraft/shared';
 import { sound } from '../packages/client/src/audio/events.js';
-import { Music, pieces, score } from '../packages/client/src/audio/music.js';
+import { auroraEvents } from '../packages/client/src/audio/aurora-events.js';
+import { auroraPieces, bars, chord, songs } from '../packages/client/src/audio/aurora-music.js';
+import { classicPieces, Music } from '../packages/client/src/audio/music.js';
+import { dex } from '../packages/client/src/aurora.js';
 import { createSettings } from '../packages/client/src/settings.js';
 
 test('todo envio do servidor tem som; novos nomes dinâmicos exigem cobertura explícita', () => {
@@ -51,7 +54,7 @@ test('agenda uma vez por nota, com antecedência, silêncio entre peças e cance
   music.select('menu',0);
   music.tick(.5);
   expect(scheduled[0]).toBeGreaterThan(.5);
-  const menu = score(pieces.find(p=>p.scene==='menu')!);
+  const menu = classicPieces.find(p=>p.scene==='menu')!.score();
   for (let t=.5;t<menu.duration+74;t+=.15) music.tick(t);
   expect(scheduled).toHaveLength(menu.notes.length);
   music.select('day',200);
@@ -61,8 +64,56 @@ test('agenda uma vez por nota, com antecedência, silêncio entre peças e cance
   music.select(null,204);
   music.tick(600);
   expect(scheduled).toHaveLength(n);
-  for (const p of pieces) {
-    expect(score(p).duration).toBeGreaterThan(55);
-    expect(score(p).notes.every(note=>Number.isFinite(note.time))).toBe(true);
+  for (const p of [...classicPieces, ...auroraPieces]) {
+    expect(p.score().duration, p.name).toBeGreaterThan(55);
+    expect(p.score().notes.every(note=>Number.isFinite(note.time))).toBe(true);
   }
+});
+
+test('no Tema Pokémon cada Espécie do guia tem voz própria, e o resto usa os sons comuns', () => {
+  for (const [kind, , name] of dex) for (const state of ['idle', 'hurt', 'die']) {
+    const own = sound(`mob_${state}_${kind}`, true);
+    expect(own?.layers.some(l => l.mouth), name).toBe(true);
+    expect(sound(`mob_${state}_${kind}`, false)?.layers.some(l => l.mouth), name).toBe(false);
+  }
+  for (const name of auroraEvents.keys()) expect(sound(name, false), `${name} também existe no Tema clássico`).toBeDefined();
+  expect(sound('break_stone', true)).toBe(sound('break_stone', false));
+  for (const [name, versions] of auroraEvents) for (const l of versions.flatMap(v => v.layers)) {
+    expect(Math.min(l.hz, l.end), name).toBeGreaterThan(20);
+    expect(l.duration, name).toBeGreaterThan(Math.max(l.attack, l.sustain ?? 0) + .003);
+  }
+});
+
+test('as músicas do Tema Pokémon têm compassos completos e melodia dentro do acorde', () => {
+  for (const { name, form, sections } of songs) {
+    for (const letter of form) expect(sections[letter], `${name} ${letter}`).toBeDefined();
+    for (const [letter, { chords, melody }] of Object.entries(sections)) {
+      const harmony = chords.split(' ').map(chord), tune = bars(melody);
+      expect(tune, `${name} ${letter}`).toHaveLength(harmony.length);
+      tune.forEach((bar, i) => {
+        const where = `${name} ${letter}${i + 1}`;
+        expect(bar.reduce((sum, [, beats]) => sum + beats, 0), where).toBe(4);
+        // Nota longa fora do acorde soa errada; as de passagem são livres.
+        for (const [key, beats] of bar) if (key && beats >= 2) expect(harmony[i].notes.map(n => n % 12), where).toContain(key % 12);
+      });
+    }
+  }
+  for (const scene of new Set(classicPieces.map(p => p.scene))) expect(auroraPieces.some(p => p.scene === scene), scene).toBe(true);
+});
+
+test('a batalha entra logo, repete sem pausa e devolve o lugar depois de um silêncio', () => {
+  const at: number[] = [], battle = auroraPieces.find(p => p.scene === 'battle')!.score();
+  const music = new Music((_, time) => at.push(time), () => {}, auroraPieces);
+  music.select('battle', 100);
+  let t = 100;
+  for (; t < 101 + battle.duration + 2; t += .15) music.tick(t);
+  expect(at[0]).toBeLessThan(100.8);
+  expect(at.length).toBeGreaterThan(battle.notes.length);
+  const heard = at.length;
+  music.select('day', t);
+  for (const end = t + 19; t < end; t += .15) music.tick(t);
+  expect(at).toHaveLength(heard);
+  for (const end = t + 3; t < end; t += .15) music.tick(t);
+  expect(at.length).toBeGreaterThan(heard);
+  expect(new Music(() => {}, () => {}, classicPieces).has('battle')).toBe(false);
 });

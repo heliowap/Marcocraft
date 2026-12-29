@@ -1,8 +1,11 @@
-import { type Bus, type Layer, type Sound } from './events.js';
+import { type Bus, type Layer, type Sound } from './sound.js';
 import type { Settings } from '../settings.js';
 
 const channels: Bus[] = ['volumeBlocks','volumePlayer','volumeAmbient','volumeMobs','volumeUi','volumeMusic'];
 const limit = Float32Array.from({ length: 2049 }, (_, i) => .93 * Math.tanh((i - 1024) / 952));
+
+/** Largura e peso das três ressonâncias da voz. */
+const MOUTH_Q = [5, 9, 12], MOUTH_LEVEL = [1, .75, .4];
 
 /** Mesmo grafo na partida e na exportação offline. Posições em blocos e ângulos em radianos. */
 export class Mixer {
@@ -90,25 +93,47 @@ export class Mixer {
   private layer(l: Layer, at: number, dest: AudioNode, pitch: number, done?: () => void) {
     const ctx = this.ctx, gain = ctx.createGain();
     const start = at + l.delay, end = start + l.duration;
-    let source: AudioBufferSourceNode | OscillatorNode, filter: BiquadFilterNode | undefined, frequency: AudioParam;
+    const filters: BiquadFilterNode[] = [], extra: GainNode[] = [];
+    const filter = (type: BiquadFilterType, hz: number, q: number) => {
+      const node = ctx.createBiquadFilter();
+      node.type = type; node.frequency.value = hz; node.Q.value = q;
+      filters.push(node);
+      return node;
+    };
+    let source: AudioBufferSourceNode | OscillatorNode, frequency: AudioParam;
     if (l.wave === 'noise') {
       source = ctx.createBufferSource(); source.buffer = this.noise; source.loop = true;
-      filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = .78;
-      frequency = filter.frequency;
-      source.connect(filter).connect(gain);
+      const band = filter('bandpass', l.hz, .78);
+      frequency = band.frequency;
+      source.connect(band).connect(gain);
     } else {
       source = ctx.createOscillator(); source.type = l.wave;
       frequency = source.frequency;
-      source.connect(gain);
+      if (l.mouth) {
+        const [from, to] = l.mouth;
+        from.forEach((hz, i) => {
+          const band = filter('bandpass', hz, MOUTH_Q[i]), share = ctx.createGain();
+          band.frequency.setValueAtTime(hz, start);
+          band.frequency.linearRampToValueAtTime(to[i], start + l.duration * .7);
+          share.gain.value = MOUTH_LEVEL[i];
+          extra.push(share);
+          source.connect(band).connect(share).connect(gain);
+        });
+      } else if (l.cut) source.connect(filter('lowpass', l.cut, .6)).connect(gain);
+      else source.connect(gain);
     }
     frequency.setValueAtTime(l.hz * pitch, start);
     frequency.exponentialRampToValueAtTime(l.end * pitch, end);
     gain.gain.setValueAtTime(0, start);
     gain.gain.linearRampToValueAtTime(l.level, start + l.attack);
+    if (l.sustain && l.sustain > l.attack) gain.gain.setValueAtTime(l.level, start + l.sustain);
     gain.gain.exponentialRampToValueAtTime(.0001, end - .003);
     gain.gain.linearRampToValueAtTime(0, end);
     gain.connect(dest);
-    source.onended = () => { source.disconnect(); filter?.disconnect(); gain.disconnect(); done?.(); };
+    source.onended = () => {
+      for (const node of [source, ...filters, ...extra, gain]) node.disconnect();
+      done?.();
+    };
     if (source instanceof AudioBufferSourceNode) source.start(start, Math.random());
     else source.start(start);
     source.stop(end);
