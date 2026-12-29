@@ -44,7 +44,7 @@ const settings = createSettings(localStorage, {
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
 const scale = installGuiScale(settings, () => touch.active);
-const audio = new Audio();
+const audio = new Audio(settings);
 const entities = new Map<number, EntityView>();
 const net = new NetClient(serverEvents());
 const player = new ClientPlayer(world, net, input);
@@ -83,8 +83,8 @@ let weather = 0;
 let fps = 60;
 let lastFrame = 0;
 let lastSpace = 0;
-let stepTimer = 0;
-let rainTimer = 0;
+let stepDistance = 0;
+let lastFeet: { x: number; z: number; ground: boolean; wet: boolean; vy: number } | undefined;
 
 const canSwitchMode = () => operator || serverAllowsSwitch;
 const refreshMode = () => ui.screens.setMode({ gamemode: player.gamemode, canSwitch: canSwitchMode() });
@@ -128,9 +128,6 @@ function serverEvents(): NetEvents {
       ui.screens.close();
       if (init.health <= 0) die('Você renasceu derrotado');
       controls.release('fora');
-      audio.resume();
-      audio.startMusic();
-      audio.startAmbient(() => player.eyeY < 40 && world.skyAt(Math.floor(player.body.x), Math.floor(player.eyeY), Math.floor(player.body.z)) < 5);
       renderer.setFogDist(settings.values.viewDist);
       net.setSettings(settings.values.viewDist);
       ui.chat.add(`<yellow>${init.motd}</yellow>`);
@@ -146,7 +143,10 @@ function serverEvents(): NetEvents {
         world.setBlock(x, y, z, id);
         if (id === B.AIR && old !== B.AIR) {
           renderer.spawnParticles(x + 0.5, y + 0.5, z + 0.5, 'block', 12, blockDef(old).tiles[0]);
-          audio.play('break_' + blockDef(old).soundType, x, y, z, 0.8);
+        } else if ((old === B.SWITCH && id === B.SWITCH_ON) || (old === B.SWITCH_ON && id === B.SWITCH)) {
+          audio.play('lever', x + .5, y + .5, z + .5);
+        } else if ((old === B.LAMP && id === B.LAMP_ON) || (old === B.LAMP_ON && id === B.LAMP)) {
+          audio.play('lamp', x + .5, y + .5, z + .5);
         }
       }
     },
@@ -179,6 +179,7 @@ function serverEvents(): NetEvents {
       if (s.flying !== undefined) player.body.flying = s.flying;
       else if (modeChanged) player.body.flying = s.gamemode === GM.CRIATIVO;
       player.body.noClip = s.gamemode === GM.ESPECTADOR;
+      for (let n = Math.ceil(player.oxygen / 2); n > Math.ceil(s.oxygen / 2); n--) audio.play(`bubble_${10 - n}`);
       player.oxygen = s.oxygen; player.gamemode = s.gamemode;
       const wasMounted = mounts.id !== 0;
       mounts.confirm(s.mountId);
@@ -197,13 +198,12 @@ function serverEvents(): NetEvents {
     },
     onInventory(inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot) {
       const caught = capturedKind(inv[27 + hotbarSlot]?.id);
-      if (guide && caught !== undefined && !guide.has(caught)) guide.record(caught);
+      if (guide && caught !== undefined && !guide.has(caught)) { guide.record(caught); audio.play('discovery'); }
       player.hotbarSlot = hotbarSlot;
       ui.setItems({ inv, armor, offhand, cursor, craftGrid, craftResult, hotbarSlot });
     },
     onContainerOpen(kind, _x, _y, _z, slots) {
       ui.containers.openContainer(kind, slots);
-      audio.play(kind === 0 ? 'chest_open' : 'furnace');
     },
     onContainerUpdate(slots) { ui.containers.setSlots(slots); },
     onChat(text) { ui.chat.add(text); audio.play('pop'); },
@@ -219,7 +219,6 @@ function serverEvents(): NetEvents {
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
     onDamage(amount, cause) {
       ui.hud.flashDamage();
-      audio.play('hurt');
       ui.chat.add(`<red>−${Number(amount.toFixed(1))} PV · ${cause}</red>`);
     },
     onDeath(cause) {
@@ -227,6 +226,7 @@ function serverEvents(): NetEvents {
       audio.play('death');
     },
     onRespawn(x, y, z) {
+      lastFeet = undefined;
       player.pending.length = 0;
       player.body.onGround = player.body.inWater = player.body.onLadder = false;
       Object.assign(player.body, { x, y, z, vx: 0, vy: 0, vz: 0 });
@@ -252,6 +252,7 @@ function serverEvents(): NetEvents {
     },
     onFurnace(burn, cook, burnTotal) { ui.containers.setFurnace({ burn, cook, burnTotal }); },
     onXp(xp, level) {
+      if (xp > player.xp || level > player.level) audio.play('xp');
       if (level > player.level) audio.play('levelup');
       player.xp = xp; player.level = level;
     },
@@ -285,7 +286,7 @@ function disconnect(message: string, retry: boolean): void {
   mounts.update(0, 0, false);
   closeOverlays();
   map.close();
-  void audio.ctx.suspend();
+  audio.surroundings();
   ui.screens.showError(joined ? 'Conexão perdida' : 'Falha ao entrar', message, retry ? () => {
     // Recomece com mundo, malhas e entrada limpos. A tentativa só vale uma vez.
     sessionStorage.setItem(retryKey, JSON.stringify(destination));
@@ -346,15 +347,23 @@ function moveCamera(): [x: number, y: number, z: number] {
   return [x, y, z];
 }
 
-function footsteps(dt: number): void {
-  const { x, y, z, vx, vz, onGround } = player.body;
-  if (onGround && Math.hypot(vx, vz) > 2 && stepTimer <= 0) {
-    const under = blockDef(world.getBlock(Math.floor(x), Math.floor(y - 0.1), Math.floor(z)));
-    audio.play('step_' + under.soundType);
-    stepTimer = 0.35;
-    if (settings.values.particles && Math.random() < 0.5) renderer.spawnParticles(x, y + 0.1, z, 'block', 1, under.tiles[0]);
+function footsteps(submerged: boolean): void {
+  const { x, y, z, vy, onGround, inWater } = player.body;
+  const previous = lastFeet;
+  lastFeet = { x, z, ground: onGround, wet: submerged, vy };
+  if (!previous || mounts.id || player.dead || player.body.flying) { stepDistance = 0; return; }
+  if (submerged && !previous.wet) audio.play('splash');
+  const distance = Math.hypot(x - previous.x, z - previous.z);
+  if (distance > 3) { stepDistance = 0; return; }
+  const under = blockDef(world.getBlock(Math.floor(x), Math.floor(y - .1), Math.floor(z)));
+  if (onGround && !previous.ground && previous.vy < -2 && !inWater) audio.play('fall_' + under.soundType);
+  if ((!onGround && !inWater) || input.down('sneak')) { stepDistance = 0; return; }
+  stepDistance += distance;
+  if (stepDistance >= 1.65) {
+    stepDistance %= 1.65;
+    audio.play(inWater ? 'swim' : 'step_' + under.soundType);
+    if (!inWater && settings.values.particles && Math.random() < 0.5) renderer.spawnParticles(x, y + 0.1, z, 'block', 1, under.tiles[0]);
   }
-  stepTimer -= dt;
 }
 
 function frame(t: number): void {
@@ -409,12 +418,10 @@ function frame(t: number): void {
   renderer.updateSky(timeTicks, renderer.camera.position, visibleWeather);
   timeTicks += dt * 20; // avanço local entre os envios do servidor
   renderer.updateParticles(dt, cameraX, cameraZ, visibleWeather);
-  audio.setListener(cameraX, cameraY, cameraZ, player.yaw);
-  if (weather === 1 && !submerged) {
-    rainTimer += dt;
-    if (rainTimer > 0.45) { rainTimer = 0; audio.play('rain', undefined, undefined, undefined, 0.35); }
-  } else rainTimer = 0;
-  footsteps(dt);
+  const camera = renderer.camera;
+  audio.setListener(camera.position.x, camera.position.y, camera.position.z, camera.rotation.y, camera.rotation.x);
+  audio.surroundings(world, entities.values(), renderer.day < .4, visibleWeather === 1 && !submerged);
+  footsteps(submerged === 'water');
 
   renderer.render();
   input.endFrame();
