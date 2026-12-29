@@ -250,10 +250,14 @@ test('teclas novas remapeadas valem na partida e sobre um item da Janela', async
   await page.keyboard.press('q');
   await page.keyboard.press('j');
   await expect.poll(calls).toEqual(['swapHands']);
+  // Espera a resposta de cada troca: soltar no meio dela pegaria a mão vazia.
+  const offhand = () => page.evaluate(() => (window as any).__marcocraft.ui.offhand.count);
+  await expect.poll(offhand).toBe(5);
   await page.keyboard.press('j');
+  await expect.poll(offhand).toBe(0);
   await expect.poll(() => carried(page)).toEqual([[27, B.STONE, 5]]);
   await page.keyboard.press('k');
-  await expect.poll(() => carried(page)).toEqual([[27, B.STONE, 4]]);
+  await expect.poll(calls).toEqual(['swapHands', 'swapHands', 'dropItem']);
   await page.keyboard.press('e');
   const box = (await own(page, 27).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
