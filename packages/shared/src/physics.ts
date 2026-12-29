@@ -1,11 +1,17 @@
-// Física AABB compartilhada: gravidade, colisão eixo a eixo, degraus, nado.
+// Física AABB compartilhada: movimento do jogador, corpos simples e colisão eixo a eixo.
 
 import {
-  GRAVITY, TERMINAL_VELOCITY, JUMP_VELOCITY, STEP_HEIGHT,
+  GRAVITY, TERMINAL_VELOCITY, STEP_HEIGHT, AUTO_STEP_HEIGHT, TICK_RATE,
+  FLY_SPEED, FLY_SPRINT_SPEED, FLY_LIFT, MOVE_SPEED, SPRINT_BOOST, SNEAK_FACTOR, USE_FACTOR, AIR_ACCEL, FLUID_ACCEL,
+  PLAYER_GRAVITY, JUMP_STRENGTH, SPRINT_JUMP_PUSH, JUMP_DELAY_TICKS, CLIMB_LIMIT, CLIMB_RISE, FLUID_LIFT, FLUID_JUMP_DEPTH,
+  AIR_FRICTION, GROUND_SLIP, SPRINT_HUNGER, MINOR_COLLISION_ANGLE,
+  PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, PLAYER_SWIM_EYE,
 } from './constants.js';
-import { isCollidable, blockDef, isFluid } from './blocks.js';
+import { BLOCKS, blockDef, isFluid } from './blocks.js';
+import { EXHAUSTION } from './survival.js';
 import type { AABB } from './math.js';
 
+/** Posição em blocos, com Y nos pés. Velocidade em blocos/s, já com o atrito do último passo. */
 export interface PhysicsBody {
   x: number; y: number; z: number;
   vx: number; vy: number; vz: number;
@@ -16,9 +22,219 @@ export interface PhysicsBody {
   onLadder: boolean;
   noClip: boolean;          // espectador
   wasInWater: boolean;
+  /** Nadando na horizontal. Só o jogador usa. */
+  swimming?: boolean;
+  /** Bateu de frente no último passo, o que impede correr. */
+  blocked?: boolean;
+  /** Ticks até poder pular de novo com a tecla segurada. */
+  jumpDelay?: number;
 }
 
 export type WorldGetBlock = (x: number, y: number, z: number) => number;
+
+export const PLAYER_KEYS = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
+export const MOUNT_SEAT_OFFSET = 1.1;
+
+/** Raio em blocos que precisa estar carregado antes de simular o próximo tick. */
+export function playerTerrainRadius(b: PhysicsBody): number {
+  const speed = Math.max(Math.abs(b.vx), Math.abs(b.vz), b.flying || b.noClip ? FLY_SPRINT_SPEED : 0);
+  // Meio bloco cobre a aceleração do passo e a procura de apoio na borda.
+  return b.width / 2 + speed / TICK_RATE + 0.5;
+}
+
+/** Altura dos olhos acima dos pés, em blocos, para a pose atual do corpo. */
+export function playerEye({ height }: { height: number }): number {
+  return height <= PLAYER_SWIM_HEIGHT ? PLAYER_SWIM_EYE : height <= PLAYER_SNEAK_HEIGHT ? PLAYER_SNEAK_EYE : PLAYER_EYE;
+}
+
+/**
+ * Um tick do jogador, igual no cliente e no servidor. Não altera `state`.
+ *
+ * `yaw` e `pitch` em radianos (pitch positivo olha para cima). `hunger` em pontos. `using` indica
+ * item em uso contínuo, como comida. Quem está em Montaria tem `mounted` e `flying` verdadeiros.
+ * A tecla SPRINT é a intenção de correr; o resultado diz se correu.
+ *
+ * Devolve o corpo novo, a pose, `distance` (blocos percorridos na horizontal) e `exhaustion` (a somar em Sobrevivência).
+ * Fórmula por tick: velocidade += aceleração; move; velocidade *= atrito (minecraft.wiki/w/Player#Movement_speed).
+ */
+export function stepPlayer(state: PhysicsBody, input: {
+  keys: number; yaw: number; pitch?: number; hunger: number; mounted?: boolean; creative?: boolean; using?: boolean;
+}, get: WorldGetBlock) {
+  const b = { ...state };
+  const { keys, yaw, mounted, using } = input;
+  const k = PLAYER_KEYS;
+  const x = Number(!!(keys & k.RIGHT)) - Number(!!(keys & k.LEFT));
+  const z = Number(!!(keys & k.BACK)) - Number(!!(keys & k.FWD));
+  const jump = !!(keys & k.JUMP);
+  const down = !!(keys & k.SNEAK);
+  const free = b.flying || b.noClip;
+
+  const water = free ? 0 : fluidDepth(get, b, 'water');
+  const lava = free ? 0 : fluidDepth(get, b, 'lava');
+  const submerged = water > 0 && headInFluid(get, b, playerEye(b)) === 'water';
+
+  const wasSwimming = !!b.swimming && water > 0;
+  const sprinting = !!(keys & k.SPRINT) && z < 0 && !mounted && (!!input.creative || input.hunger >= SPRINT_HUNGER) &&
+    (wasSwimming || (!using && !b.blocked && (free || (!down && (water === 0 || submerged)))));
+  const swimming = b.swimming = sprinting && (wasSwimming || submerged);
+
+  if (!mounted) {
+    const fits = (height: number) => b.noClip || height <= b.height ||
+      sweepAxis(get, b, 'y', height - b.height).travel >= height - b.height - EPSILON;
+    const pose = swimming ? PLAYER_SWIM_HEIGHT : down && !free ? PLAYER_SNEAK_HEIGHT : PLAYER_HEIGHT;
+    b.height = fits(pose) ? pose : fits(PLAYER_SNEAK_HEIGHT) ? PLAYER_SNEAK_HEIGHT : PLAYER_SWIM_HEIGHT;
+  }
+  const sneaking = b.height === PLAYER_SNEAK_HEIGHT;
+  const crawling = b.height === PLAYER_SWIM_HEIGHT && !swimming;
+  const ladder = b.onLadder = !free && climbing(get, b);
+  b.inWater = b.wasInWater = water > 0;
+
+  // Daqui até o fim do passo, a velocidade fica em blocos/tick.
+  const still = (v: number) => Math.abs(v) < 0.003 * TICK_RATE ? 0 : v / TICK_RATE;
+  let vx = still(b.vx), vy = still(b.vy), vz = still(b.vz);
+  const grounded = b.onGround && !free;
+  const liquid = water > 0 || lava > 0;
+  if (grounded && vy === 0) vy = liquid ? -PLAYER_GRAVITY / 16 : -PLAYER_GRAVITY * 0.98;
+
+  let delay = Math.max(0, (b.jumpDelay ?? 0) - 1), jumped = false;
+  if (free) vy += (Number(jump) - Number(down)) * FLY_LIFT;
+  else if (!jump) delay = 0;
+  else if (liquid && !(grounded && (water || lava) <= FLUID_JUMP_DEPTH)) vy += FLUID_LIFT;
+  else if (grounded && delay === 0) {
+    vy = JUMP_STRENGTH;
+    delay = JUMP_DELAY_TICKS;
+    jumped = true;
+    if (sprinting) {
+      const [px, pz] = moveRelative(yaw, 0, -1, SPRINT_JUMP_PUSH);
+      vx += px; vz += pz;
+    }
+  }
+  b.jumpDelay = delay;
+  if (water > 0 && down) vy -= FLUID_LIFT;
+  if (swimming) {
+    const look = Math.sin(input.pitch ?? 0);
+    // Sem água acima da cabeça, olhar para cima não tira o corpo da superfície.
+    if (look <= 0 || jump || isFluid(get(Math.floor(b.x), Math.floor(b.y + 0.9), Math.floor(b.z)))) {
+      vy += (look - vy) * (look < -0.2 ? 0.085 : 0.06);
+    }
+  }
+
+  const slip = blockDef(get(Math.floor(b.x), Math.floor(b.y - 0.5), Math.floor(b.z))).slipperiness ?? GROUND_SLIP;
+  const boost = sprinting ? SPRINT_BOOST : 1;
+  const accel = free ? (sprinting ? FLY_SPRINT_SPEED : FLY_SPEED) / TICK_RATE * (1 - AIR_FRICTION) / INPUT_SCALE
+    : liquid ? FLUID_ACCEL
+    : grounded ? MOVE_SPEED * boost * (GROUND_SLIP / slip) ** 3 : AIR_ACCEL * boost;
+  const slowed = ((sneaking || crawling) && !free ? SNEAK_FACTOR : 1) * (using ? USE_FACTOR : 1);
+  const [ax, az] = moveRelative(yaw, x, z, Math.min(1, Math.hypot(x, z) * INPUT_SCALE * slowed) * accel);
+  vx += ax; vz += az;
+  if (ladder && !liquid) {
+    vx = Math.max(-CLIMB_LIMIT, Math.min(CLIMB_LIMIT, vx));
+    vz = Math.max(-CLIMB_LIMIT, Math.min(CLIMB_LIMIT, vz));
+    vy = Math.max(down ? 0 : -CLIMB_LIMIT, vy);
+  }
+
+  b.vx = vx * TICK_RATE; b.vy = vy * TICK_RATE; b.vz = vz * TICK_RATE;
+  let hit = false;
+  if (b.noClip) {
+    b.x += vx; b.y += vy; b.z += vz;
+    b.onGround = false;
+  } else {
+    if (mounted) {
+      b.y -= MOUNT_SEAT_OFFSET;
+      b.height += MOUNT_SEAT_OFFSET;
+    }
+    const climb = grounded && !jump && !down && !crawling && !liquid && !ladder && (x !== 0 || z !== 0);
+    const contact = moveWithCollisions(get, b, 1 / TICK_RATE, down && !free, free ? 0 : climb ? AUTO_STEP_HEIGHT : STEP_HEIGHT);
+    hit = contact.side;
+    // Quem acabou de passar da borda ainda pode pular no tick seguinte.
+    if (contact.floor) b.onGround = true;
+    if (mounted) {
+      b.y += MOUNT_SEAT_OFFSET;
+      b.height = state.height;
+    } else if (b.onGround) b.flying = false;
+  }
+  const dx = b.x - state.x, dz = b.z - state.z, distance = Math.hypot(dx, dz);
+  const alignment = (ax * dx + az * dz) / (Math.hypot(ax, az) * distance);
+  b.blocked = hit && !(alignment > Math.cos(MINOR_COLLISION_ANGLE));
+
+  // Atrito e gravidade preparam a velocidade do próximo passo.
+  const landed = b.onGround;
+  vx = b.vx / TICK_RATE; vy = b.vy / TICK_RATE; vz = b.vz / TICK_RATE;
+  if (!free) {
+    const factor = blockDef(get(Math.floor(b.x), Math.floor(b.y), Math.floor(b.z))).slowFactor ??
+      blockDef(get(Math.floor(b.x), Math.floor(b.y - 0.5), Math.floor(b.z))).slowFactor ?? 1;
+    vx *= factor; vz *= factor;
+  }
+  let friction = AIR_FRICTION;
+  if (free) vy *= 0.6;
+  else if (liquid) {
+    friction = water > 0 ? (sprinting ? 0.9 : 0.8) : 0.5;
+    if (hit && climbing(get, b)) vy = CLIMB_RISE;
+    const deepLava = water === 0 && lava > FLUID_JUMP_DEPTH;
+    vy *= deepLava ? 0.5 : 0.8;
+    if (!sprinting && !deepLava) vy -= PLAYER_GRAVITY / 16;
+    if (water === 0) vy -= PLAYER_GRAVITY / 4;
+    // Encostar na margem ergue o corpo quando há espaço livre logo acima.
+    if (hit && clearAt(get, b, vx * friction, vy + 0.6 - (b.y - state.y), vz * friction)) vy = 0.3;
+  } else {
+    if ((hit || jump) && climbing(get, b)) vy = CLIMB_RISE;
+    vy = (vy - PLAYER_GRAVITY) * 0.98;
+    if (grounded) friction *= slip;
+  }
+  if (landed && vy < 0) vy = 0;
+  b.vx = vx * friction * TICK_RATE; b.vy = vy * TICK_RATE; b.vz = vz * friction * TICK_RATE;
+
+  const exhaustion = free ? 0 : (jumped ? sprinting ? EXHAUSTION.sprintJump : EXHAUSTION.jump : 0) +
+    (water > 0 ? EXHAUSTION.swim * (submerged ? Math.hypot(distance, b.y - state.y) : distance)
+      : landed && sprinting ? EXHAUSTION.sprint * distance : 0);
+  return { body: b, sprinting, sneaking, swimming, distance, exhaustion };
+}
+
+/** Peso do comando em um eixo. Duas teclas em diagonal chegam a 1 (minecraft.wiki/w/Walking#Speed). */
+const INPUT_SCALE = 0.98;
+
+/** Profundidade do líquido acima dos pés, em blocos. A fonte sem líquido em cima tem 8/9 de altura. */
+function fluidDepth(get: WorldGetBlock, b: PhysicsBody, kind: 'water' | 'lava'): number {
+  let depth = 0;
+  eachCell(shrink(bodyAABB(b)), (x, y, z) => {
+    const block = BLOCKS[get(x, y, z)];
+    if (block?.fluid !== kind) return;
+    const top = isFluid(get(x, y + 1, z)) === kind ? 1 : (8 - (block.fluidLevel ?? 0)) / 9;
+    depth = Math.max(depth, y + top - b.y);
+  });
+  return depth;
+}
+
+function climbing(get: WorldGetBlock, b: PhysicsBody): boolean {
+  return !!BLOCKS[get(Math.floor(b.x), Math.floor(b.y), Math.floor(b.z))]?.climbable;
+}
+
+/** O corpo deslocado não toca bloco sólido nem líquido. */
+function clearAt(get: WorldGetBlock, b: PhysicsBody, dx: number, dy: number, dz: number): boolean {
+  const box = shrink(bodyAABB({ ...b, x: b.x + dx, y: b.y + dy, z: b.z + dz }));
+  let clear = true;
+  eachCell(box, (x, y, z) => {
+    const block = BLOCKS[get(x, y, z)];
+    if (block?.fluid) clear = false;
+    if (!block?.solid || block.collide === false) return;
+    for (const part of block.shape?.boxes ?? FULL_BLOCK) {
+      if (box.maxX > x + part.minX && box.minX < x + part.maxX && box.maxY > y + part.minY && box.minY < y + part.maxY &&
+          box.maxZ > z + part.minZ && box.minZ < z + part.maxZ) clear = false;
+    }
+  });
+  return clear;
+}
+
+function shrink(box: AABB): AABB {
+  const m = 0.001;
+  return { minX: box.minX + m, minY: box.minY + m, minZ: box.minZ + m, maxX: box.maxX - m, maxY: box.maxY - m, maxZ: box.maxZ - m };
+}
+
+function eachCell(box: AABB, visit: (x: number, y: number, z: number) => void): void {
+  for (let y = Math.floor(box.minY); y <= Math.floor(box.maxY); y++)
+    for (let z = Math.floor(box.minZ); z <= Math.floor(box.maxZ); z++)
+      for (let x = Math.floor(box.minX); x <= Math.floor(box.maxX); x++) visit(x, y, z);
+}
 
 /** Converte e normaliza os eixos locais, com frente em -Z e direita em +X. */
 export function moveRelative(yaw: number, x: number, z: number, speed: number): [number, number] {
@@ -35,6 +251,7 @@ function bodyAABB(b: PhysicsBody): AABB {
 }
 
 const EPSILON = 1e-8;
+const FULL_BLOCK: readonly AABB[] = [{ minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 1, maxZ: 1 }];
 const axisBounds = { x: ['minX', 'maxX'], y: ['minY', 'maxY'], z: ['minZ', 'maxZ'] } as const;
 type Axis = keyof typeof axisBounds;
 
@@ -55,13 +272,22 @@ function sweepAxis(get: WorldGetBlock, body: PhysicsBody, axis: Axis, distance: 
   let travel = Math.abs(distance);
   let hit = false;
   for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
-    if (!isCollidable(get(x, y, z))) continue;
+    const block = BLOCKS[get(x, y, z)];
+    if (!block?.solid || block.collide === false) continue;
+    const shape = block.shape;
     const coordinate = axis === 'x' ? x : axis === 'y' ? y : z;
-    const wall = coordinate + (direction < 0 ? 1 : 0);
-    const gap = (wall - edge) * direction;
-    if (gap < -EPSILON || gap > travel + EPSILON) continue;
-    travel = Math.max(0, gap);
-    hit = true;
+    for (const part of shape?.boxes ?? FULL_BLOCK) {
+      if (shape && (
+        (axis !== 'x' && (box.maxX <= x + part.minX + EPSILON || box.minX >= x + part.maxX - EPSILON)) ||
+        (axis !== 'y' && (box.maxY <= y + part.minY + EPSILON || box.minY >= y + part.maxY - EPSILON)) ||
+        (axis !== 'z' && (box.maxZ <= z + part.minZ + EPSILON || box.minZ >= z + part.maxZ - EPSILON))
+      )) continue;
+      const wall = coordinate + part[direction < 0 ? max : min];
+      const gap = (wall - edge) * direction;
+      if (gap < -EPSILON || gap > travel + EPSILON) continue;
+      travel = Math.max(0, gap);
+      hit = true;
+    }
   }
   return { travel: travel * direction, hit };
 }
@@ -89,82 +315,63 @@ export function onClimbable(get: WorldGetBlock, b: PhysicsBody): boolean {
 }
 
 /**
- * Integra um passo de física.
- * `wishX/wishZ`: velocidade desejada no plano (já com speed aplicada).
- * `jump`: pedido de pulo; `sneak`: agachado (edge-guard).
- * `autoStep`: permite ao jogador subir um bloco inteiro ao caminhar.
+ * Integra um passo de física de Criatura, item ou esfera de XP, alterando `b`.
+ * `wishX/wishZ`: velocidade desejada no plano, em blocos/s. O jogador usa `stepPlayer`.
  */
-export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: number, wishZ: number, jump: boolean, sneak: boolean,
-  options?: { autoStep: boolean }): void {
+export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: number, wishZ: number): void {
   const fluid = feetInFluid(get, b);
   b.inWater = fluid === 'water';
   b.wasInWater = b.inWater;
   b.onLadder = onClimbable(get, b);
-  let stepHeight = STEP_HEIGHT;
-  if (options?.autoStep) {
-    const walking = !b.flying && !fluid && !b.onLadder && !jump && !sneak && (wishX !== 0 || wishZ !== 0);
-    stepHeight = walking && b.vy <= 0 && hasGround(get, b.x, b.y, b.z, b.width) ? 1 : 0;
-  }
 
   // atrito horizontal por bloco sob os pés
-  const under = get(Math.floor(b.x), Math.floor(b.y - 0.01), Math.floor(b.z));
-  const def = blockDef(under);
-  const slip = b.onGround ? (def.slipperiness ?? 1) : 1;
-  const accel = b.onGround ? 0.4 : (b.inWater ? 0.25 : 0.12);
-  b.vx += (wishX - b.vx) * Math.min(1, accel * dt * 20) * (b.onGround ? slip : 1);
-  b.vz += (wishZ - b.vz) * Math.min(1, accel * dt * 20) * (b.onGround ? slip : 1);
+  const def = blockDef(get(Math.floor(b.x), Math.floor(b.y - 0.01), Math.floor(b.z)));
+  const accel = (b.onGround ? 0.4 : b.inWater ? 0.25 : 0.12) * dt * TICK_RATE;
+  const grip = b.onGround ? (GROUND_SLIP / (def.slipperiness ?? GROUND_SLIP)) ** 3 : 1;
+  b.vx += (wishX - b.vx) * Math.min(1, accel) * grip;
+  b.vz += (wishZ - b.vz) * Math.min(1, accel) * grip;
   if (def.slowFactor && b.onGround) { b.vx *= def.slowFactor; b.vz *= def.slowFactor; }
 
-  if (b.noClip) {
-    b.x += b.vx * dt; b.z += b.vz * dt;
-    b.y += (jump ? 1 : 0) * dt * 8 + (sneak ? -1 : 0) * dt * 8;
-    b.onGround = false;
-    return;
-  }
-
-  if (b.flying) {
-    const fy = jump ? 6 : sneak ? -6 : 0;
-    b.vy += (fy - b.vy) * Math.min(1, 0.5 * dt * 20);
-  } else if (b.onLadder) {
-    b.vy = jump ? 2.2 : (sneak ? 0 : -1.5);
-    if (wishX === 0 && wishZ === 0 && !jump && !sneak) b.vy = Math.max(b.vy, -1.5);
-  } else if (b.inWater || fluid === 'lava') {
-    const targetVy = jump ? 3.5 : -2.0;
-    b.vy += (targetVy - b.vy) * Math.min(1, 0.3 * dt * 20);
+  if (b.onLadder) b.vy = -1.5;
+  else if (fluid) {
+    b.vy += (-2.0 - b.vy) * Math.min(1, 0.3 * dt * TICK_RATE);
     if (b.vy < -3.5) b.vy = -3.5;
-  } else {
-    b.vy -= GRAVITY * dt;
-    if (b.vy < -TERMINAL_VELOCITY) b.vy = -TERMINAL_VELOCITY;
-    if (jump && b.onGround) {
-      b.vy = JUMP_VELOCITY;
-      b.onGround = false;
-    }
-  }
+  } else b.vy = Math.max(-TERMINAL_VELOCITY, b.vy - GRAVITY * dt);
 
-  moveWithCollisions(get, b, dt, sneak, stepHeight);
+  moveWithCollisions(get, b, dt, false, STEP_HEIGHT);
 }
 
-function moveWithCollisions(get: WorldGetBlock, b: PhysicsBody, dt: number, sneak: boolean, stepHeight: number): void {
+/** `floor`: tocou o chão ao descer. `side`: bateu em algo na horizontal. */
+function moveWithCollisions(get: WorldGetBlock, b: PhysicsBody, dt: number, sneak: boolean, stepHeight: number) {
   const dy = b.vy * dt;
   const vertical = sweepAxis(get, b, 'y', dy);
   b.y += vertical.travel;
   if (vertical.hit) b.vy = 0;
-  b.onGround = (dy < 0 && vertical.hit) || (dy === 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width));
+  const floor = dy < 0 && vertical.hit;
+  b.onGround = floor || (dy === 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width));
   const standingY = b.y;
-  moveAxis(get, b, dt, 'x', sneak, stepHeight);
-  moveAxis(get, b, dt, 'z', sneak, Math.max(0, stepHeight - (b.y - standingY)));
+  const hitX = moveAxis(get, b, dt, 'x', sneak, stepHeight);
+  const hitZ = moveAxis(get, b, dt, 'z', sneak, Math.max(0, stepHeight - (b.y - standingY)));
   if (!b.onGround && dy <= 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width)) {
     b.onGround = true;
     b.vy = 0;
   }
+  return { floor, side: hitX || hitZ };
 }
 
-function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z', sneak: boolean, stepHeight: number): void {
+/** Devolve true se bateu em algo. */
+function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z', sneak: boolean, stepHeight: number): boolean {
   const velocity = axis === 'x' ? 'vx' : 'vz';
-  const distance = b[velocity] * dt;
-  if (distance === 0) return;
-  const start = b[axis], startY = b.y;
+  let distance = b[velocity] * dt;
+  if (distance === 0) return false;
   const wasOnGround = b.onGround;
+  if (sneak && wasOnGround) {
+    // Agachado, recua em passos de 0,05 até haver apoio a no máximo um degrau abaixo.
+    const supported = () => sweepAxis(get, { ...b, [axis]: b[axis] + distance }, 'y', -STEP_HEIGHT).hit;
+    while (distance !== 0 && !supported()) distance = Math.abs(distance) <= 0.05 ? 0 : distance - Math.sign(distance) * 0.05;
+    b[velocity] = distance / dt;
+    if (distance === 0) return false;
+  }
   let motion = sweepAxis(get, b, axis, distance);
   if (motion.hit && wasOnGround && stepHeight > EPSILON) {
     // Subir, atravessar e descer pela mesma varredura evita pousar dentro do bloco.
@@ -182,25 +389,36 @@ function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z
   }
 
   b[axis] += motion.travel;
-  if (sneak && wasOnGround && !hasGround(get, b.x, b.y, b.z, 0)) {
-    b[axis] = start;
-    b.y = startY;
-    b[velocity] = 0;
-    return;
-  }
   if (motion.hit) b[velocity] = 0;
   if (wasOnGround) b.onGround = hasGround(get, b.x, b.y, b.z, b.width);
+  return motion.hit;
 }
 
 /** Testa se há chão em (x, y-ε, z) para um corpo de largura w. */
 export function hasGround(get: WorldGetBlock, x: number, y: number, z: number, w: number): boolean {
-  const yy = Math.round(y) - 1;
-  if (Math.abs(y - (yy + 1)) > EPSILON) return false;
+  const floor = Math.round(y * 2) / 2;
+  if (Math.abs(y - floor) > EPSILON) return false;
+  const yy = Math.ceil(floor) - 1;
+  const floorY = floor - yy;
+  const atBlockTop = floorY === 1;
   const half = w / 2;
   const x0 = Math.floor(x - half + EPSILON), x1 = Math.max(x0, Math.floor(x + half - EPSILON));
   const z0 = Math.floor(z - half + EPSILON), z1 = Math.max(z0, Math.floor(z + half - EPSILON));
   for (let zz = z0; zz <= z1; zz++) for (let xx = x0; xx <= x1; xx++) {
-    if (isCollidable(get(xx, yy, zz))) return true;
+    const block = BLOCKS[get(xx, yy, zz)];
+    if (!block?.solid || block.collide === false) continue;
+    if (!block.shape) {
+      if (atBlockTop) return true;
+      continue;
+    }
+    for (const part of block.shape.boxes) {
+      if (Math.abs(floorY - part.maxY) > EPSILON) continue;
+      const overlaps = w > 0
+        ? x + half > xx + part.minX + EPSILON && x - half < xx + part.maxX - EPSILON &&
+          z + half > zz + part.minZ + EPSILON && z - half < zz + part.maxZ - EPSILON
+        : x >= xx + part.minX && x < xx + part.maxX && z >= zz + part.minZ && z < zz + part.maxZ;
+      if (overlaps) return true;
+    }
   }
   return false;
 }

@@ -1,0 +1,10 @@
+@font-face {
+  font-family: Marcocraft;
+  src: url('./fonts/marcocraft.ttf') format('truetype');
+  font-display: block;
+  font-weight: normal;
+  font-style: normal;
+  ascent-override: 87.5%;
+  descent-override: 12.5%;
+  line-gap-override: 0%;
+}

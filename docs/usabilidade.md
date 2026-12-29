@@ -1,4 +1,4 @@
-# Usabilidade e funcionamento do Blocária
+# Usabilidade e funcionamento do Marcocraft
 
 > Histórico. Consulte [os testes de toque e reconexão](testes-mobile.md) para o estado atual dos controles, da mochila e da conexão.
 
@@ -16,7 +16,7 @@ Diagnóstico da base `8073289` por leitura do cliente e dos cenários existentes
 
 ## Bibliotecas além de Three.js
 
-| Biblioteca | Uso no Blocária | Custo e validação |
+| Biblioteca | Uso no Marcocraft | Custo e validação |
 | --- | --- | --- |
 | [@axe-core/playwright](https://github.com/dequelabs/axe-core-npm/tree/develop/packages/playwright) | Medir regressões de acessibilidade em entrada, pausa, opções e inventário usando a suíte existente. | Baixo, dependência de desenvolvimento. Rodar a análise com cada tela aberta e complementar com teclado e leitor de tela para foco, ordem de navegação e ações dos slots. |
 | [a11y-dialog](https://a11y-dialog.netlify.app/) | Adotar nos menus sobrepostos se o `<dialog>` nativo exigir adaptações repetidas. Ajuda na contenção e no retorno do foco. | Baixo a médio. Ainda exige integrar o foco aos estados da partida e à captura do mouse. Pilotar em pausa e opções, conferindo Tab, Shift+Tab, Esc e retorno ao jogo. |

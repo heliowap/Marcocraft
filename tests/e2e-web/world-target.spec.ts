@@ -1,17 +1,32 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { GAME_SERVER, join, toHotbar } from './helpers.js';
+import { B, ITEM } from '../../packages/shared/src/index.js';
 import { C2S, S2C, Reader } from '../../packages/shared/src/protocol.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
-test('toque na mira minera um bloco ou ataca uma criatura, sem agir ao arrastar', async ({ page }) => {
+type Point = { x: number; y: number };
+const WORLD_OPS = [C2S.ATTACK, C2S.INTERACT_ENTITY, C2S.BREAK_BLOCK, C2S.PLACE_BLOCK, C2S.DIG_START, C2S.DIG_STOP];
+
+/** Onde um ponto do mundo aparece na tela. */
+function onScreen(page: Page, at: number[]): Promise<Point> {
+  return page.evaluate(([x, y, z]) => {
+    const { renderer } = (window as any).__blocaria;
+    const v = new renderer.camera.position.constructor(x, y, z).project(renderer.camera);
+    return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+  }, at);
+}
+
+const touch = (cdp: CDPSession, type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', ...points: (Point & { id?: number })[]) =>
+  cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+
+test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e arrastar não age', async ({ page }) => {
   const actions: number[] = [];
   const hits: number[] = [];
   page.on('websocket', socket => {
-    if (new URL(socket.url()).port !== '25566') return;
+    if (new URL(socket.url()).host !== GAME_SERVER) return;
     socket.on('framesent', ({ payload }) => {
-      if (typeof payload !== 'string' && [C2S.ATTACK, C2S.BREAK_BLOCK, C2S.DIG_START].some(op => op === payload[0])) {
-        actions.push(payload[0]);
-      }
+      if (typeof payload !== 'string' && WORLD_OPS.some(op => op === payload[0])) actions.push(payload[0]);
     });
     socket.on('framereceived', ({ payload }) => {
       if (typeof payload === 'string' || payload[0] !== S2C.EFFECT) return;
@@ -20,45 +35,103 @@ test('toque na mira minera um bloco ou ataca uma criatura, sem agir ao arrastar'
       if (r.u8() === 1) hits.push(r.u32());
     });
   });
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  await page.getByText('Entrar no jogo').tap();
+  await join(page, { viewDistance: 3, touch: true });
   await expect(page.locator('#touch-stick')).toBeVisible();
-  await page.evaluate(() => {
-    const { net, player } = (window as any).__blocaria;
+  // No esquema de tocar para interagir não há botões de atacar e usar, nem mira central.
+  await expect(page.locator('[data-code="Mine"], [data-code="Use"]').filter({ visible: true })).toHaveCount(0);
+  await expect(page.locator('#crosshair')).toBeHidden();
+  const look = () => page.evaluate(() => {
+    const { player } = (window as any).__blocaria;
     player.yaw = -Math.PI / 2;
     player.pitch = -.85;
+  });
+  await look();
+  await page.evaluate(() => {
+    const { net } = (window as any).__blocaria;
     net.sendChat('/tp 11.5 73 -52.5');
     net.sendChat('/gamemode sobrevivencia');
+    net.sendChat('/clear');
+    net.sendChat('/give E2ETester pedra 3');
   });
-  await page.waitForFunction(() => {
-    const { player } = (window as any).__blocaria;
-    return player.gamemode === 0 && player.body.x === 11.5 && player.lastHit?.x === 12;
-  });
+  await page.waitForFunction(id => {
+    const { player, ui } = (window as any).__blocaria;
+    return player.gamemode === 0 && player.body.x === 11.5 && player.lastHit?.x === 12 && ui.inv[0].id === id;
+  }, B.STONE);
+  await toHotbar(page, 0, 0);
+  await page.locator('#hotbar [data-index="0"]').tap();
   const session = await page.context().newCDPSession(page);
-  const center = {x: 422, y: 195};
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
-  await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 422, y: 230 }] });
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const center = { x: 422, y: 195 };
+
+  // Arrastar gira a câmera e não age; um toque cancelado também não.
+  // Os eventos vão sem espera entre eles: um quadro lento entre dois pedidos viraria um toque longo.
+  await Promise.all([touch(session, 'touchStart', center), touch(session, 'touchMove', { x: 422, y: 230 }),
+    touch(session, 'touchEnd')]);
   await page.waitForFunction(() => (window as any).__blocaria.player.pitch < -1);
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [center] });
-  await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-  await session.detach();
-  await page.touchscreen.tap(100, 135);
+  await Promise.all([touch(session, 'touchStart', center), touch(session, 'touchCancel')]);
+  await page.waitForTimeout(600);
   expect(actions).toEqual([]);
-  await page.touchscreen.tap(center.x, center.y);
-  await page.waitForFunction(() => {
-    const { world, player } = (window as any).__blocaria;
-    return world.getBlock(12, 72, -53) === 0 && player.lastHit?.y === 71;
-  }, null, {timeout: 5000});
-  expect(actions).toEqual([C2S.DIG_START]);
-  await page.screenshot({path: test.info().outputPath('mineracao.png')});
+  await look();
+  await page.waitForTimeout(300);
+
+  // Toque curto fora do centro: o bloco vai para onde o dedo está, não para o meio da tela.
+  // Um bloco de chão visível, longe do centro, com ar em cima: o ponto tocado é o meio do topo dele.
+  const spot = await page.evaluate(() => {
+    const { world, player, renderer } = (window as any).__blocaria;
+    const V = renderer.camera.position.constructor;
+    for (let y = 72; y >= 68; y--) for (const z of [-52, -54, -51, -55]) for (const x of [12, 13]) {
+      if (!world.getBlock(x, y, z) || world.getBlock(x, y + 1, z)) continue;
+      const v = new V(x + .5, y + 1, z + .5).project(renderer.camera);
+      const at = { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+      if (Math.abs(at.x - innerWidth / 2) < 60 || Math.abs(at.x - innerWidth / 2) > 220 || Math.abs(at.y - 190) > 120) continue;
+      const dir = new V(v.x, v.y, .5).unproject(renderer.camera).sub(renderer.camera.position).normalize();
+      const hit = player.rayHit(5, false, { origin: renderer.camera.position.toArray(), dir: dir.toArray() });
+      if (hit?.x === x && hit.y === y && hit.z === z && hit.ny === 1) return { block: [x, y + 1, z], at };
+    }
+    throw new Error('Faltou um bloco de chão fora do centro');
+  });
+  const [px, py, pz] = spot.block;
+  const blockAt = () => page.evaluate(([x, y, z]) => (window as any).__blocaria.world.getBlock(x, y, z), spot.block);
+  await page.touchscreen.tap(spot.at.x, spot.at.y);
+  await expect.poll(blockAt).toBe(B.STONE);
+  await expect.poll(() => actions).toEqual([C2S.PLACE_BLOCK]);
+
+  // Toque longo minera o bloco sob o dedo, com o anel; soltar interrompe.
+  actions.length = 0;
+  const placed = await onScreen(page, [px + .5, py + 1, pz + .5]);
+  await touch(session, 'touchStart', placed);
+  await expect(page.locator('#touch-ring')).toBeVisible();
+  await expect.poll(() => actions).toEqual([C2S.DIG_START]);
+  await touch(session, 'touchEnd');
+  await expect(page.locator('#touch-ring')).toBeHidden();
+  await expect.poll(() => actions).toEqual([C2S.DIG_START, C2S.DIG_STOP]);
+  expect(await blockAt()).toBe(B.STONE);
+
+  // Segurando a picareta até o fim, o bloco quebra; um segundo dedo gira a câmera sem interromper.
+  await page.evaluate(id => (window as any).__blocaria.net.sendChat(`/give E2ETester ${id} 1`), ITEM.PIC_CRI);
+  await page.waitForFunction(id => (window as any).__blocaria.ui.inv[0].id === id, ITEM.PIC_CRI);
+  await toHotbar(page, 0, 1);
+  await page.locator('#hotbar [data-index="1"]').tap();
+  const before = await page.evaluate(() => (window as any).__blocaria.player.yaw);
+  await touch(session, 'touchStart', { id: 1, ...placed });
+  await page.waitForFunction(() => (window as any).__blocaria.input.aimHeld);
+  await touch(session, 'touchStart', { id: 1, ...placed }, { id: 2, x: 600, y: 100 });
+  await touch(session, 'touchMove', { id: 1, ...placed }, { id: 2, x: 602, y: 100 });
+  await touch(session, 'touchMove', { id: 1, ...placed }, { id: 2, x: 614, y: 100 });
+  await page.waitForFunction(yaw => (window as any).__blocaria.player.yaw !== yaw, before);
+  await touch(session, 'touchMove', { id: 1, ...placed }, { id: 2, x: 600, y: 100 });
+  await expect.poll(blockAt, { timeout: 15_000 }).toBe(B.AIR);
+  await touch(session, 'touchEnd');
+  await session.detach();
+  await page.screenshot({ path: test.info().outputPath('mineracao.png') });
+
+  // Toque na criatura ataca.
+  actions.length = 0;
   await page.evaluate(() => (window as any).__blocaria.net.sendChat('/summon vuvu'));
   const mob = await page.waitForFunction(() => {
     const { player, entities } = (window as any).__blocaria;
     const v = Array.from<any>(entities.values()).find(v => v.kind === 1 && v.group.position.distanceTo(player.body) < 5);
     if (!v) return false;
+    // A criatura anda: a mira a acompanha até o golpe.
     const aim = () => {
       const at = v.group.position;
       const dx = at.x - player.body.x, dz = at.z - player.body.z;
@@ -68,8 +141,9 @@ test('toque na mira minera um bloco ou ataca uma criatura, sem agir ao arrastar'
     };
     aim();
     return v.snap.id;
-  }, null, {timeout: 5000});
+  }, null, { timeout: 5000 });
   await page.touchscreen.tap(center.x, center.y);
   await expect.poll(() => hits).toContain(await mob.jsonValue());
-  expect(actions).toEqual([C2S.DIG_START, C2S.ATTACK]);
+  expect(actions).toContain(C2S.ATTACK);
+  expect(actions).not.toContain(C2S.DIG_START);
 });

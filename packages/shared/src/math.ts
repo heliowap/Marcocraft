@@ -22,18 +22,47 @@ export function blockAABB(x: number, y: number, z: number): AABB {
   return { minX: x, minY: y, minZ: z, maxX: x + 1, maxY: y + 1, maxZ: z + 1 };
 }
 
+export function entityAABB(e: { x: number; y: number; z: number; width: number; height: number }, margin = 0): AABB {
+  const radius = e.width / 2 + margin;
+  return { minX: e.x - radius, maxX: e.x + radius, minY: e.y - margin, maxY: e.y + e.height + margin,
+    minZ: e.z - radius, maxZ: e.z + radius };
+}
+
+export function distanceToBox(x: number, y: number, z: number, box: AABB): number {
+  return Math.hypot(x - clamp(x, box.minX, box.maxX), y - clamp(y, box.minY, box.maxY), z - clamp(z, box.minZ, box.maxZ));
+}
+
+/** Primeiro t em origem + t × direção. Direção unitária mede blocos; deslocamento mede fração do passo. */
+export function rayAABB(x: number, y: number, z: number, dx: number, dy: number, dz: number, box: AABB, limit: number): number {
+  let enter = 0, exit = limit;
+  for (const [origin, delta, min, max] of [
+    [x, dx, box.minX, box.maxX], [y, dy, box.minY, box.maxY], [z, dz, box.minZ, box.maxZ],
+  ]) {
+    if (delta === 0) {
+      if (origin < min || origin > max) return Infinity;
+      continue;
+    }
+    const from = (min - origin) / delta, to = (max - origin) / delta;
+    enter = Math.max(enter, Math.min(from, to));
+    exit = Math.min(exit, Math.max(from, to));
+    if (enter > exit) return Infinity;
+  }
+  return enter <= exit ? enter : Infinity;
+}
+
 /** DDA raycast voxel. Retorna bloco atingido + face normal. */
 export interface RayHit {
   x: number; y: number; z: number;
   nx: number; ny: number; nz: number;
   dist: number;
+  part?: AABB;
 }
 
 export function raycast(
   ox: number, oy: number, oz: number,
   dx: number, dy: number, dz: number,
   maxDist: number,
-  hit: (x: number, y: number, z: number) => boolean,
+  hit: (x: number, y: number, z: number) => boolean | readonly AABB[],
 ): RayHit | null {
   let x = Math.floor(ox), y = Math.floor(oy), z = Math.floor(oz);
   const stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1, stepZ = dz > 0 ? 1 : -1;
@@ -53,7 +82,28 @@ export function raycast(
       z += stepZ; dist = tMaxZ; tMaxZ += tDeltaZ; nx = 0; ny = 0; nz = -stepZ;
     }
     if (dist > maxDist) return null;
-    if (hit(x, y, z)) return { x, y, z, nx, ny, nz, dist };
+    const volume = hit(x,y,z);
+    if (volume === true) return { x, y, z, nx, ny, nz, dist };
+    if (!volume) continue;
+    // Um raio pode atravessar o espaço vazio acima de uma laje.
+    let nearest: RayHit | null = null;
+    for (const part of volume) {
+      let near = -Infinity, far = Infinity, axis = 0;
+      const clip = (start: number, step: number, low: number, high: number, index: number) => {
+        if (step === 0) return start >= low && start < high;
+        const a = (low - start) / step, b = (high - start) / step;
+        const enter = Math.min(a,b);
+        if (enter > near) { near = enter; axis = index; }
+        far = Math.min(far, Math.max(a,b));
+        return near < far;
+      };
+      if (!clip(ox-x, dx, part.minX, part.maxX, 0) || !clip(oy-y, dy, part.minY, part.maxY, 1) ||
+          !clip(oz-z, dz, part.minZ, part.maxZ, 2) || near < 0 || near > maxDist ||
+          (nearest && nearest.dist <= near)) continue;
+      nearest = { x, y, z, dist: near, part, nx: axis === 0 ? -Math.sign(dx) : 0,
+        ny: axis === 1 ? -Math.sign(dy) : 0, nz: axis === 2 ? -Math.sign(dz) : 0 };
+    }
+    if (nearest) return nearest;
   }
   return null;
 }

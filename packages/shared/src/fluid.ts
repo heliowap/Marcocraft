@@ -65,6 +65,15 @@ export function fluidTick(get: GetBlock, set: SetBlock, x: number, y: number, z:
     }
   }
 
+  // Sem alimentação, o fluxo não pode repor a água que acabou de ser recolhida.
+  if (level > 0 && isFluid(get(x, y + 1, z)) !== fluid && !DIRS4.some(([dx, dz]) => {
+    const neighbor = get(x + dx, y, z + dz);
+    return isFluid(neighbor) === fluid && (blockDef(neighbor).fluidLevel ?? 0) < level;
+  })) {
+    set(x, y, z, B.AIR);
+    return [[x, y, z]];
+  }
+
   // fluxo para baixo tem prioridade (nível zera)
   if (y > 0 && canFlow(belowId)) {
     set(x, y - 1, z, (isLava ? B.LAVA_0 : B.WATER_0) + Math.min(7, level === 0 ? 1 : level));
@@ -89,21 +98,6 @@ export function fluidTick(get: GetBlock, set: SetBlock, x: number, y: number, z:
     }
   }
 
-  // decaimento: se não tem suporte (fonte ao lado/acima/abaixo conectado), secar
-  if (level > 0) {
-    let supported = false;
-    const above = get(x, y + 1, z);
-    const af = isFluid(above);
-    if (af === fluid) supported = true;
-    for (const [dx, dz] of DIRS4) {
-      const n = get(x + dx, y, z + dz);
-      if (isFluid(n) === fluid && (blockDef(n).fluidLevel ?? 0) < level) supported = true;
-    }
-    if (!supported) {
-      set(x, y, z, B.AIR);
-      changed.push([x, y, z]);
-    }
-  }
   return changed;
 }
 

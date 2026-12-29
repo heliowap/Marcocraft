@@ -7,9 +7,12 @@ export function serveGame(port: number, origin: string, maxPlayers: number): Web
   const pages = new Map<string, { type: string; data: Buffer }>();
   pages.set('/', { type: 'text/html', data: readFileSync(new URL('index.html', dist)) });
   for (const name of readdirSync(new URL('assets/', dist))) {
-    if (!name.endsWith('.js') && !name.endsWith('.css')) continue;
+    const type = name.endsWith('.js') ? 'text/javascript; charset=utf-8'
+      : name.endsWith('.css') ? 'text/css; charset=utf-8'
+      : name.endsWith('.ttf') ? 'font/ttf' : null;
+    if (!type) continue;
     pages.set(`/assets/${name}`, {
-      type: name.endsWith('.js') ? 'text/javascript' : 'text/css',
+      type,
       data: readFileSync(new URL(`assets/${name}`, dist)),
     });
   }
@@ -21,7 +24,7 @@ export function serveGame(port: number, origin: string, maxPlayers: number): Web
       return;
     }
     res.writeHead(200, {
-      'Content-Type': `${file.type}; charset=utf-8`,
+      'Content-Type': file.type === 'text/html' ? 'text/html; charset=utf-8' : file.type,
       'Cache-Control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' wss:; frame-ancestors 'none'; base-uri 'none'",
       'X-Content-Type-Options': 'nosniff',

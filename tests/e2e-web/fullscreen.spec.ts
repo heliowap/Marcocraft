@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openMenu } from './helpers.js';
 
 test('alterna tela cheia pelo teclado e mouse no menu inicial', async ({ page }) => {
   await page.goto('/');
@@ -32,9 +33,7 @@ test.describe('Tela cheia por toque', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
   test('preserva os controles na partida e sai pela pausa', async ({ page }) => {
-    await page.goto('/?vd=3');
-    await page.getByLabel('Nome do jogador').fill('E2ETester');
-    await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
+    await openMenu(page, { viewDistance: 3 });
     await page.getByRole('button', { name: 'Tela cheia', exact: true }).tap();
     await expect(page.getByRole('button', { name: 'Sair da tela cheia' })).toBeVisible();
     await page.getByRole('button', { name: 'Entrar no jogo' }).tap();

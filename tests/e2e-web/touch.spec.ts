@@ -1,12 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { WebSocket } from 'ws';
+import { GAME_SERVER, join } from './helpers.js';
 import { PROTOCOL_VERSION } from '../../packages/shared/src/constants.js';
 import { C2S, S2C, Writer } from '../../packages/shared/src/protocol.js';
 import { KEY_FWD, KEY_JUMP } from '../../packages/client/src/input.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
-const server = 'localhost:25566';
 const playerName = 'MobileTest';
 const walkAndJump = KEY_FWD | KEY_JUMP;
 
@@ -21,7 +21,7 @@ type Point = { x: number; y: number };
 
 async function claimBootstrapOperator(): Promise<void> {
   // Em um mundo novo, o servidor atribui OP à primeira conta que se conecta.
-  const peer = new WebSocket(`ws://${server}`);
+  const peer = new WebSocket(`ws://${GAME_SERVER}`);
   try {
     await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error('O servidor não confirmou a conta de preparação')), 10_000);
@@ -69,10 +69,7 @@ function readControls(page: Page) {
 
 test('joystick, câmera e salto funcionam em três toques sem capturar o ponteiro', async ({ page }) => {
   await claimBootstrapOperator();
-  await page.goto('/');
-  await page.getByRole('textbox', { name: 'Nome do jogador' }).fill(playerName);
-  await page.getByRole('textbox', { name: 'Servidor (host:porta)' }).fill(server);
-  await page.getByRole('button', { name: 'Entrar no jogo' }).tap();
+  await join(page, { name: playerName, touch: true });
   await page.waitForFunction(() => {
     const game = (window as Window & { __blocaria?: GameProbe }).__blocaria;
     return !!game?.playing && game.world.chunks.size > 0;
@@ -138,7 +135,7 @@ test('joystick, câmera e salto funcionam em três toques sem capturar o ponteir
   await expect(page.locator('#touch-stick')).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.screenshot({ path: test.info().outputPath('portrait.png') });
-  for (const el of await page.locator('#touch-controls button, #touch-stick, #hotbar .slot').all()) {
+  for (const el of await page.locator('#touch-controls button, #touch-stick, #hotbar .slot').filter({ visible: true }).all()) {
     await expect(el).toBeInViewport({ ratio: 1 });
   }
   await page.locator('[data-code="KeyT"]').tap();

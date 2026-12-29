@@ -5,9 +5,8 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
 import net from 'node:net';
+import { GAME_PORT, WEB_PORT, WEB_URL } from './ports.js';
 
-export const GAME_PORT = 25566;
-export const VITE_PORT = 3100;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const ART = join(ROOT, 'tests/e2e-web/.artifacts');
 
@@ -64,14 +63,14 @@ export default async function globalSetup() {
     procs.push(server);
 
     const viteLog = createWriteStream(join(ART, 'vite.log'));
-    const vite = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(VITE_PORT), '--strictPort'], {
+    const vite = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(WEB_PORT), '--strictPort'], {
       cwd: join(ROOT, 'packages/client'),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     vite.stdout.pipe(viteLog); vite.stderr.pipe(viteLog);
     procs.push(vite);
 
-    await Promise.all([waitTcp(GAME_PORT), waitHttp(`http://localhost:${VITE_PORT}/`)]);
+    await Promise.all([waitTcp(GAME_PORT), waitHttp(WEB_URL)]);
     return cleanup;
   } catch (e) {
     await cleanup();

@@ -9,6 +9,13 @@ export type ItemKind =
 
 export type ArmorSlot = 'head' | 'chest' | 'legs' | 'feet';
 
+export interface RangedWeapon {
+  ammo: number;
+  damage: number;
+  cooldownTicks: number;
+  speed: number;
+}
+
 export interface ItemDef {
   id: number;
   name: string;
@@ -18,8 +25,12 @@ export interface ItemDef {
   tool?: ToolType;
   tier?: Tier;               // velocidade/potência da ferramenta
   durability?: number;
-  damage?: number;           // dano de ataque
-  digSpeed?: number;         // multiplicador de mineração
+  damage?: number;           // dano de ataque com Carga cheia, em PV, contando o 1 da mão
+  /** Ticks até a Carga de ataque cheia: 20 ÷ velocidade de ataque. */
+  meleeCooldownTicks?: number;
+  attackWear?: number;       // durabilidade gasta por golpe que causa dano
+  ranged?: RangedWeapon;
+  digSpeed?: number;         // velocidade nos blocos da ferramenta; a mão tem 1
   armor?: number;            // pontos de proteção
   armorSlot?: ArmorSlot;
   food?: number;             // fome restaurada
@@ -34,10 +45,10 @@ function it(d: ItemDef): void { defs[d.id] = d; }
 // Blocos como itens (tile = face lateral)
 const blockTiles: Record<number, number> = {};
 export function registerBlockItems(): void {
-  for (let id = 1; id < 90; id++) {
+  for (let id = 1; id < BLOCKS.length; id++) {
     const b = BLOCKS[id];
     if (!b || b.render === 'airlike') continue;
-    if (b.fluid || id === B.PORTAL) continue;
+    if (b.fluid || id === B.PORTAL || id === B.SWITCH_ON || id === B.LAMP_ON) continue;
     const tile = b.tiles.length === 1 ? b.tiles[0] : (b.tiles.length >= 2 ? b.tiles[1] : b.tiles[0]);
     blockTiles[id] = tile;
     it({ id, name: b.name, kind: 'block', stack: MAX_STACK, blockId: id, tile, desc: b.itemName });
@@ -62,7 +73,7 @@ mat(1109, 'pluma', 139, 'Pluma');
 mat(1110, 'sementes', 140, 'Sementes');
 mat(1111, 'cana_item', 141, 'Cana-doce');
 mat(1112, 'trigo_item', 142, 'Trigo');
-mat(1113, 'porta_item', 143, 'Porta', 1);
+it({ id: 1113, name: 'porta_item', kind: 'block', blockId: B.DOOR_C_B, stack: 1, tile: 143, desc: 'Porta' });
 mat(1114, 'fibra', 144, 'Fibra de Vuvu');
 mat(1115, 'couro', 145, 'Couro');
 mat(1116, 'fio', 146, 'Fio de Tecenho');
@@ -97,8 +108,19 @@ const TOOL_NAMES: Record<string, string> = {
 };
 const TIER_NAMES: Record<Tier, string> = { 0: '', 1: 'Madeira', 2: 'Pedra', 3: 'Ferro', 4: 'Cristalita' };
 const TIER_DUR: Record<Tier, number> = { 0: 32, 1: 59, 2: 131, 3: 250, 4: 1561 };
-const TIER_SPEED: Record<Tier, number> = { 0: 1, 1: 2, 2: 4, 3: 6, 4: 9 };
-const TIER_DMG: Record<Tier, number> = { 0: 1, 1: 2, 2: 3, 3: 4, 4: 6 };
+// Cristalita equivale a diamante. Velocidades: minecraft.wiki/w/Breaking#Mining_efficiency.
+const TIER_SPEED: Record<Tier, number> = { 0: 1, 1: 2, 2: 4, 3: 6, 4: 8 };
+/**
+ * Dano e ticks de carga por material (madeira, pedra, ferro, cristalita) e desgaste por golpe.
+ * minecraft.wiki/w/Melee_attack#Attack_damage e #Attack_cooldown; desgaste em /Durability#Tool_&_weapon_durability.
+ */
+const MELEE: Partial<Record<ToolType, { damage: number[]; ticks: number[]; wear: number }>> = {
+  sword: { damage: [4, 5, 6, 7], ticks: [12, 12, 12, 12], wear: 1 },
+  axe: { damage: [7, 9, 9, 9], ticks: [25, 25, 22, 20], wear: 2 },
+  pickaxe: { damage: [2, 3, 4, 5], ticks: [16, 16, 16, 16], wear: 2 },
+  shovel: { damage: [2.5, 3.5, 4.5, 5.5], ticks: [20, 20, 20, 20], wear: 2 },
+  hoe: { damage: [1, 1, 1, 1], ticks: [20, 10, 6, 5], wear: 2 },
+};
 
 const tools: Array<[number, ToolType, number]> = [
   [0, 'pickaxe', 170], [1, 'axe', 175], [2, 'shovel', 180], [3, 'hoe', 185], [4, 'sword', 190],
@@ -110,19 +132,22 @@ for (const [toff, tool, tile0] of tools) {
   for (const [moff, tier, tileoff] of mats) {
     const id = 1200 + toff + moff;
     const tile = tile0 + tileoff;
+    const melee = MELEE[tool]!;
     it({
       id,
       name: `${tool}_${tier}`,
       kind: 'tool', stack: 1, tool, tier,
       durability: TIER_DUR[tier],
       digSpeed: TIER_SPEED[tier],
-      damage: tool === 'sword' ? TIER_DMG[tier] + 3 : TIER_DMG[tier],
+      damage: melee.damage[tier - 1],
+      meleeCooldownTicks: melee.ticks[tier - 1],
+      attackWear: melee.wear,
       tile,
       desc: `${TOOL_NAMES[tool]} de ${TIER_NAMES[tier]}`,
     });
   }
 }
-it({ id: 1220, name: 'tesoura', kind: 'tool', stack: 1, tool: 'shears', tier: 2, durability: 238, damage: 1, tile: 196, desc: 'Tesoura' });
+it({ id: 1220, name: 'tesoura', kind: 'tool', stack: 1, tool: 'shears', tier: 2, durability: 238, digSpeed: 2, damage: 1, tile: 196, desc: 'Tesoura' });
 
 // Armaduras
 const ARMOR_SETS: Array<[number, string, number, number, number[]]> = [
@@ -188,10 +213,29 @@ export const ITEM = {
   PIC_FER: 1210, MACH_FER: 1211, PA_FER: 1212, ENX_FER: 1213, ESP_FER: 1214,
   PIC_CRI: 1215, MACH_CRI: 1216, PA_CRI: 1217, ENX_CRI: 1218, ESP_CRI: 1219,
   TESOURA: 1220,
+  PIC_VEIO: 1221, MACH_CUNHA: 1222, PA_FENDA: 1223, LAMINA_MARE: 1224, MALHO_BRASA: 1225,
+  PROPULSOR_CENTELHAS: 1226, CAPSULA_CENTELHA: 1227,
   BUSSOLA: 1500, MAPA: 1501, BALDE: 1502, BALDE_AGUA: 1503, BALDE_LAVA: 1504, LACO: 1505,
   ISQUEIRO: 1506,
   POKEBOLA: 1600,
 } as const;
+
+// Equipamentos próprios. Cada um fica entre os níveis do Java: dano, carga e desgaste seguem a ferramenta de
+// mesmo tipo e nível. Lâmina de Maré e Malho de Brasa têm carga definida pelo jogo (8 e 19 ticks).
+it({ id: ITEM.PIC_VEIO, name: 'picareta_de_veio', kind: 'tool', stack: 1, tool: 'pickaxe', tier: 2,
+  durability: 160, digSpeed: 5.5, damage: 3, meleeCooldownTicks: 16, attackWear: 2, tile: 1100, desc: 'Picareta de Veio' });
+it({ id: ITEM.MACH_CUNHA, name: 'machado_de_cunha', kind: 'tool', stack: 1, tool: 'axe', tier: 3,
+  durability: 210, digSpeed: 7, damage: 9, meleeCooldownTicks: 22, attackWear: 2, tile: 1101, desc: 'Machado de Cunha' });
+it({ id: ITEM.PA_FENDA, name: 'pa_de_fenda', kind: 'tool', stack: 1, tool: 'shovel', tier: 2,
+  durability: 135, digSpeed: 6, damage: 3.5, meleeCooldownTicks: 20, attackWear: 2, tile: 1102, desc: 'Pá de Fenda' });
+it({ id: ITEM.LAMINA_MARE, name: 'lamina_de_mare', kind: 'tool', stack: 1, tool: 'sword', tier: 3,
+  durability: 220, damage: 6, meleeCooldownTicks: 8, attackWear: 1, tile: 1103, desc: 'Lâmina de Maré' });
+it({ id: ITEM.MALHO_BRASA, name: 'malho_de_brasa', kind: 'tool', stack: 1, tool: 'none', tier: 3,
+  durability: 280, damage: 10, meleeCooldownTicks: 19, attackWear: 1, tile: 1104, desc: 'Malho de Brasa' });
+it({ id: ITEM.PROPULSOR_CENTELHAS, name: 'propulsor_de_centelhas', kind: 'tool', stack: 1, tool: 'none',
+  durability: 144, tile: 1105, desc: 'Propulsor de Centelhas',
+  ranged: { ammo: ITEM.CAPSULA_CENTELHA, damage: 5, cooldownTicks: 12, speed: 23 } });
+mat(ITEM.CAPSULA_CENTELHA, 'capsula_de_centelha', 1106, 'Cápsula de Centelha', 48);
 
 it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile: 216, desc: 'Esfera de Captura' });
 
