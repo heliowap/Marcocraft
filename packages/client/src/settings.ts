@@ -12,21 +12,30 @@ export interface Settings {
   particles: boolean;
   lang: 'pt' | 'en';
   invertY: boolean;
+  /** Quanto a corrida e o voo alteram o campo de visão, de 0 a 1. */
+  fovEffects: number;
+  /** Balanço da câmera ao andar. */
+  viewBobbing: boolean;
+  /** Inclinação da câmera ao levar dano, de 0 a 1. */
+  damageTilt: number;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
 }
 
 const DEFAULTS: Settings = {
-  viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true,
+  viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
   lang: 'pt', invertY: false, guiScale: 0,
+  fovEffects: 1, viewBobbing: true, damageTilt: 1,
 };
 
 /** Limites aceitos para as preferências numéricas. Use-os também nos controles deslizantes. */
 export const SETTING_LIMITS = {
   viewDist: { min: 2, max: 12, step: 1 },
-  fov: { min: 50, max: 110, step: 1 },
+  fov: { min: 30, max: 110, step: 1 },
   sens: { min: 0.1, max: 3, step: 0.1 },
   guiScale: { min: 0, max: 16, step: 1 },
+  fovEffects: { min: 0, max: 1, step: 0.01 },
+  damageTilt: { min: 0, max: 1, step: 0.01 },
 } as const;
 
 const STORAGE_KEY = 'blocaria.settings';
