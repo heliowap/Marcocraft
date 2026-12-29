@@ -27,6 +27,7 @@ export function createDebug(el: HTMLElement, world: ClientWorld, player: ClientP
     toggle() {
       visible = !visible;
       el.style.display = visible ? 'block' : 'none';
+      el.parentElement?.classList.toggle('debug-open', visible);
     },
     update({ fps, time, weather, entities, ping }) {
       if (!visible) return;

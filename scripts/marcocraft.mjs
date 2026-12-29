@@ -181,7 +181,9 @@ for (const char of 'ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâã
     glyphs.set(char, [...rows, base === 'C' ? '/.##..' : '/.##.']);
     continue;
   }
-  const lines = [...accents[mark], '.', ...(base === 'i' ? rows.slice(2) : rows)];
+  // Sobre letra de 4 px, o til de 5 px ficaria torto e alargaria a letra.
+  const accent = mark === '\u0303' && rows[0].length <= 4 ? ['##.#', '#.##'] : accents[mark];
+  const lines = [...accent, '.', ...(base === 'i' ? rows.slice(2) : rows)];
   const width = Math.max(...lines.map(line => line.replace('/', '').length));
   glyphs.set(char, lines.map(line => {
     const body = line.replace('/', '');

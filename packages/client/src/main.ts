@@ -6,7 +6,6 @@ import './legacy-storage.js';
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
 import { B, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@marcocraft/shared';
-import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
@@ -43,7 +42,6 @@ import { installGuiScale } from './ui/scale.js';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const atlas = buildAtlas();
-paintGear(atlas.ctx);
 paintCircuit(atlas.ctx);
 paintEffects(atlas.ctx);
 setAtlasCanvas(atlas.canvas);

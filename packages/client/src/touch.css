@@ -145,9 +145,11 @@ body.touch-active #ui #xplvl { bottom: calc(var(--hud-inset) + 26 * var(--hud-g)
 /* Nome do item e aviso passageiro passam por cima dos botões contextuais. */
 body.touch-active #ui #itemname { bottom: calc(var(--hud-inset) + 36 * var(--hud-g) + 50px); }
 body.touch-active #ui #actionbar { bottom: calc(var(--hud-inset) + 47 * var(--hud-g) + 50px); }
-body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 52px); width: min(420px, calc(100% - 420px)); min-width: 180px; }
+body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 52px); width: min(calc(182 * var(--g)), calc(100% - 420px)); min-width: 180px; }
 body.touch-active #ui #azim { top: calc(env(safe-area-inset-top, 0px) + 84px); }
-body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 104px) !important; width: max-content; }
+/* Lista de jogadores e F3 pedem teclado, que um tablet pode ter: ficam abaixo dos botões e das barras. */
+body.touch-active #ui :is(#playerlist, #debug) { top: calc(env(safe-area-inset-top, 0px) + 54px); }
+body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 104px); }
 
 /* Anel de mineração no dedo (M-07). Tamanho: sem fonte. */
 #touch-ring { position: fixed; width: 92px; height: 92px; transform: translate(-50%, -50%); fill: none; stroke-width: 8; }
@@ -192,7 +194,7 @@ body.touch-tap:not(.touch-ranged) #crosshair { display: none !important; }
   #ui #chatlog { width: clamp(115px, calc(100% - 315px), 460px); }
 }
 @media (max-height: 520px) and (any-pointer: coarse) {
-  #ui:not(.chat-open) #chatlog { max-height: 48px; }
+  #ui:not(.chat-open) #chatlog { max-height: 72px; }
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { max-height: 32px; }
 }
 @media (max-width: 620px) {
@@ -202,9 +204,9 @@ body.touch-tap:not(.touch-ranged) #crosshair { display: none !important; }
 @media (max-width: 520px) {
   body.touch-active #ui #hearts, body.touch-active #ui #armorbar,
   body.touch-active #ui #foods, body.touch-active #ui #oxy { --hud-top: calc(env(safe-area-inset-top, 0px) + 52px); }
-  body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 96px); width: min(300px, calc(100% - 24px)); }
+  body.touch-active #ui #compass { top: calc(env(safe-area-inset-top, 0px) + 96px); width: min(calc(182 * var(--g)), calc(100% - 24px)); }
   body.touch-active #ui #azim { top: calc(env(safe-area-inset-top, 0px) + 128px); }
-  body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 148px) !important; }
+  body.touch-active #ui #mount-help { top: calc(env(safe-area-inset-top, 0px) + 148px); }
   #ui #chatlog { top: calc(env(safe-area-inset-top, 0px) + 148px); }
   #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { top: calc(env(safe-area-inset-top, 0px) + 184px); }
 }
