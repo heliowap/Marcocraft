@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { B, C2S, PROTOCOL_VERSION, REGION, Reader, Writer, mkStack, msgWindowAction, type WindowAction } from '@blocaria/shared';
+import { B, C2S, PROTOCOL_VERSION, REGION, Reader, S2C, Writer, mkStack, msgWindowAction, type WindowAction } from '@blocaria/shared';
 import { GameServer } from '../packages/server/src/server';
 
 let dir: string, server: GameServer;
@@ -130,4 +130,61 @@ it('soltar itens do catálogo em rajada não enche o Mundo', () => {
   p.gamemode = 1;
   for (let i = 0; i < 1000; i++) raw(windowAction({ mode: 'throw', region: REGION.CATALOG, index: B.DIRT, button: 1 }));
   expect([...server.ents.entities.values()].filter(e => e.itemId).length).toBe(74);
+});
+
+/** Jogador no Criativo com o Inventário cheio. */
+function hoarder() {
+  const { raw, p, ws } = connect('Dono');
+  p.gamemode = 1;
+  p.inventory = p.inventory.map(() => mkStack(B.DIRT, 64));
+  const loose = () => [...server.ents.entities.values()].reduce((n, e) => n + (e.itemCount ?? 0), 0);
+  const total = () => [...p.inventory, ...p.armor, p.offhand, p.cursorItem, ...p.craftGrid].reduce((n, s) => n + s.count, 0) + loose();
+  let confirmed = new Uint8Array();
+  ws.send = ((d: Uint8Array) => { if (d[0] === S2C.INVENTORY) confirmed = d.slice(); }) as typeof ws.send;
+  /** O Inventário do último pacote. */
+  const seen = () => {
+    const r = new Reader(confirmed.subarray(1));
+    return Array.from({ length: 36 }, () => r.stack());
+  };
+  return { raw, p, loose, total, seen };
+}
+
+it.each([
+  ['Q na Janela', (slot: number) => windowAction({ mode: 'throw', region: REGION.HOTBAR, index: slot })],
+  ['Q sem Janela', () => new Writer().u8(C2S.DROP_ITEM).u8(1).out()],
+])('%s a 20 por segundo no Criativo: o que o limite recusa fica no Inventário', (_name, packet) => {
+  const { raw, p, loose, total, seen } = hoarder();
+  const before = total();
+  for (let i = 0; i < 100; i++) {
+    if (p.inventory[27].count === 0) p.hotbarSlot = 1;
+    raw(packet(p.hotbarSlot));
+    server.tick++;
+    expect(total()).toBe(before);
+  }
+  expect(loose()).toBeGreaterThan(60);
+  expect(seen()).toEqual(p.inventory);
+});
+
+it('Ctrl+Q, soltar fora da Janela, fechar com itens na mão e morrer não destroem itens sem saldo', () => {
+  const { raw, p, loose, total, seen } = hoarder();
+  for (let i = 0; i < 100; i++) raw(windowAction({ mode: 'throw', region: REGION.CATALOG, index: B.DIRT }));
+  const before = total(), onGround = loose();
+  raw(windowAction({ mode: 'throw', region: REGION.HOTBAR, index: 0, button: 1 }));
+  raw(windowAction({}));
+  raw(windowAction({ region: REGION.OUTSIDE }));
+  expect([loose(), p.cursorItem.count, p.inventory[0].count]).toEqual([onGround, 64, 0]);
+  expect(seen()).toEqual(p.inventory);
+  // O lugar do Cursor é ocupado e a grade também tem itens: ao fechar, tudo cai, mesmo sem saldo.
+  p.inventory[0] = mkStack(B.STONE, 64);
+  p.craftGrid[0] = mkStack(B.STONE, 64);
+  raw(new Writer().u8(C2S.INV_CLOSE).out());
+  expect(total()).toBe(before + 128);
+  expect(loose()).toBe(onGround + 128);
+  // Em dívida, o catálogo não cria mais nada até o saldo voltar.
+  raw(windowAction({ mode: 'throw', region: REGION.HOTBAR, index: 0 }));
+  expect(total()).toBe(before + 128);
+  server.damagePlayer(p, 1e6, 'vazio');
+  if (!p.dead) (server as unknown as { dropInventory(p: unknown): void }).dropInventory(p);
+  expect(total()).toBe(before + 128);
+  expect(p.inventory.every(s => s.count === 0)).toBe(true);
 });
