@@ -277,6 +277,8 @@ function makeNameTag(name: string): THREE.Sprite {
 }
 
 const HURT_TICKS = 10;
+/** Tábuas de Trau: a haste da flecha. */
+const WOOD_TILE = 21;
 /** Quanto o cavaleiro afunda nas costas, como na sela do Charizard: topo a 1,15 e assento a 1,1. */
 const SEAT_SINK = 0.05;
 /** Bits de `flags` dos jogadores. */
@@ -320,7 +322,7 @@ export class EntityView {
     } else if (snap.kind === MOB.XP_ORB) {
       this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshBasicMaterial({ color: 0x7bff6a })));
     } else if (snap.kind === MOB.ARROW) {
-      this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.7), tileMaterial(172)));
+      this.group.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.7), tileMaterial(WOOD_TILE)));
     } else {
       const def = MOBS[snap.kind];
       if (def) {
