@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { B, C2S, ITEM, Reader, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
-import { EntityManager, makeItemDrop } from '../packages/server/src/entities';
+import { B, C2S, ITEM, MOB, Reader, RECIPES, Writer, REGION, countItem, isCollidable, isEmpty, mkStack, msgWindowAction } from '@blocaria/shared';
+import { EntityManager, makeEntity, makeItemDrop } from '../packages/server/src/entities';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 import { GameServer } from '../packages/server/src/server';
 
@@ -277,4 +277,24 @@ it('Espectador não recolhe itens nem XP, nem tira a vez de quem pode', () => {
   server.playerMap.set(other.id, other);
   tick(40);
   expect([countItem(other.inventory, B.DIRT), other.xp, loose()]).toEqual([3, 1, 0]);
+});
+
+it('S-63: quebrar um bloco no Criativo zera a Carga; quebrar o ar não', () => {
+  const { server, p, send, set } = fixture();
+  p.gamemode = 1;
+  p.inventory[27] = mkStack(ITEM.MACH_FER);
+  const hit = (block: number) => {
+    const mob = makeEntity(MOB.GELURSO, p.x, 64, p.z - 2);
+    server.ents.add(mob);
+    server.attackEntity(p, mob.id); // o primeiro golpe só marca o início da Carga
+    server.tick += 100;
+    set(2, 65, 0, block);
+    send(C2S.BREAK_BLOCK, new Writer().i32(2).i16(65).i32(0));
+    const before = mob.health;
+    server.attackEntity(p, mob.id);
+    server.ents.entities.delete(mob.id);
+    return before - mob.health;
+  };
+  expect(hit(B.AIR)).toBe(9);
+  expect(hit(B.STONE)).toBeLessThan(9 * 0.3); // 20% do dano com a Carga vazia
 });

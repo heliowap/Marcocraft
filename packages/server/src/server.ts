@@ -845,6 +845,8 @@ export class GameServer {
         const result = mining(id, heldItem(p).id, { onGround: true, submerged: false, creative: true });
         if (!Number.isFinite(result.ticks)) break;
         this.breakBlock(x, y, z, p, result.harvest);
+        // Quebrar um bloco zera a Carga em qualquer Modo de jogo (minecraft.wiki/w/Melee_attack#Attack_cooldown).
+        if (id !== B.AIR) this.trackWeapon(p).tick = this.tick;
         p.digReadyAt = this.tick + result.delay;
         break;
       }
