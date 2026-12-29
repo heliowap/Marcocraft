@@ -136,7 +136,61 @@ test('E fecha a Janela com o foco no botão do livro de receitas', async ({ page
   const book = page.getByRole('button', { name: 'Livro de receitas', exact: true });
   await book.click();
   await expect(page.locator('.book')).toBeVisible();
-  await book.focus(); // abrir o livro refaz a Janela
+  await expect(book).toBeFocused();
   await press(page, 'e');
   await expect(page.locator('.invpanel')).toBeHidden();
+});
+
+for (const [key, code] of [['Enter', 'Enter'], ['Space', 'Space']]) {
+  test(`Inventário atribuído a ${key}: num slot só ativa, e a Janela continua aberta`, async ({ page }) => {
+    await page.addInitScript(code => localStorage.setItem('blocaria.binds', JSON.stringify({ inventory: code, jump: 'KeyJ' })), code);
+    await enterWith(page, [[0, PEDRA, 10]]);
+    await press(page, key);
+    const panel = page.getByRole('dialog', { name: 'Inventário' });
+    await expect(panel).toBeFocused();
+    await own(page, 0).focus();
+    await press(page, key);
+    expect(await cursor(page)).toEqual([PEDRA, 10]);
+    await press(page, 'ArrowRight', key);
+    expect(await carried(page)).toEqual([[1, PEDRA, 10]]);
+    await page.getByRole('button', { name: 'Livro de receitas', exact: true }).focus();
+    await press(page, key);
+    await expect(page.locator('.book')).toBeVisible();
+    await confirmed(page);
+    await expect(panel).toBeVisible();
+    await press(page, 'Escape');
+    await expect(panel).toHaveCount(0);
+  });
+}
+
+test('refazer a Janela devolve o foco ao botão, sem contorno para quem usou o mouse', async ({ page }) => {
+  await enterWith(page, []);
+  await press(page, 'e');
+  const book = page.getByRole('button', { name: 'Livro de receitas', exact: true });
+  const seen = () => page.evaluate(() => document.activeElement!.matches(':focus-visible'));
+  await book.click();
+  await expect(book).toBeFocused();
+  expect(await seen()).toBe(false);
+  await press(page, 'Enter');
+  await expect(page.locator('.book')).toHaveCount(0);
+  await expect(book).toBeFocused();
+  expect(await seen()).toBe(true);
+
+  // A seta de página some no fim: o foco fica na que sobrou.
+  await press(page, 'Enter');
+  const next = page.getByRole('button', { name: 'Próxima página' });
+  await next.focus();
+  for (let i = 0; i < 40 && await next.isVisible(); i++) await press(page, 'Enter');
+  await expect(page.getByRole('button', { name: 'Página anterior' })).toBeFocused();
+
+  // Em tela estreita o livro cobre a Janela, e quem o fecha é o botão de dentro dele.
+  await page.setViewportSize({ width: 640, height: 480 });
+  const closer = page.getByRole('button', { name: 'Fechar o livro de receitas' });
+  await expect(closer).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Página anterior' })).toBeFocused();
+  await closer.focus();
+  await press(page, 'Enter');
+  await expect(book).toBeFocused();
+  await press(page, 'Enter');
+  await expect(closer).toBeFocused();
 });

@@ -7,7 +7,7 @@ test('ouvinte no Nether: girar inverte os canais, distância e volumes silenciam
     const { Mixer } = await load('audio/mixer');
     const { sound } = await load('audio/events');
     const { createSettings } = await load('settings');
-    const settings = createSettings({ getItem: () => null });
+    const settings = createSettings({ getItem: () => null, setItem: () => true });
     async function render(yaw: number, distance: number) {
       const ctx = new OfflineAudioContext(2, 12000, 24000);
       const mixer = new Mixer(ctx, settings.values);

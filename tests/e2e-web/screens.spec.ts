@@ -1,7 +1,7 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { B } from '@blocaria/shared';
 import { S2C } from '../../packages/shared/src/protocol.js';
-import { GAME_SERVER, join, meshesSettled, openMenu, RELOAD, setTheme } from './helpers.js';
+import { closeMenus, GAME_SERVER, join, meshesSettled, openMenu, RELOAD, setTheme } from './helpers.js';
 import { carried, enterWith, own } from './window-helpers.js';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -258,7 +258,157 @@ test('teclas novas remapeadas valem na partida e sobre um item da Janela', async
   const box = (await own(page, 27).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.keyboard.press('p');
-  await expect.poll(() => carried(page)).toEqual([[29, B.STONE, 4]]);
+  // A quantidade não importa: o item largado pode já ter sido recolhido.
+  await expect.poll(async () => (await carried(page)).map(([slot, id]) => [slot, id])).toEqual([[29, B.STONE]]);
+});
+
+test('atacar e usar numa tecla e inventário num botão lateral valem na partida', async ({ page }) => {
+  await openMenu(page, { viewDistance: 2 });
+  const cdp = await page.context().newCDPSession(page);
+  const back = async () => {
+    for (const type of ['mousePressed', 'mouseReleased'] as const) {
+      await cdp.send('Input.dispatchMouseEvent', { type, x: 400, y: 300, button: 'back', clickCount: 1 });
+    }
+  };
+  for (const name of ['Opções...', 'Controles...', 'Atribuição de teclas...']) await button(page, name).click();
+  const key = (action: string) => page.locator(`[data-action="${action}"]`);
+  await expect(key('attack')).toHaveText('Botão esquerdo');
+  await key('attack').click();
+  await page.keyboard.press('j');
+  await key('use').click();
+  await page.keyboard.press('k');
+  await key('inventory').click();
+  await back();
+  await expect(key('inventory')).toHaveText('Botão 4');
+  // O clique que escolhe o botão não aciona o que está embaixo, aqui o próprio «Concluído».
+  await key('drop').click();
+  await button(page, 'Concluído').click();
+  await expect(page.locator('#keysscr')).toBeVisible();
+  await expect(key('drop')).toHaveText('Botão esquerdo');
+  await key('map').click();
+  await key('map').click({ button: 'right' });
+  await expect(key('map')).toHaveText('Botão direito');
+  await key('map').locator('xpath=following-sibling::button').click();
+  await expect(key('map')).toHaveText('M');
+
+  const PAO = 1402;
+  await enterWith(page, [[27, B.STONE, 20], [28, PAO, 3]]);
+  await page.evaluate(() => {
+    const { player, net } = (window as any).__blocaria;
+    player.yaw = 0; // Numa diagonal, o bloco mirado aos pés seria o do próprio jogador.
+    player.pitch = -1.2;
+    (window as any).digs = (window as any).places = 0;
+    const place = net.placeBlock.bind(net);
+    net.placeBlock = (...args: unknown[]) => { (window as any).places++; place(...args); };
+    const start = net.digStart.bind(net);
+    net.digStart = (...args: unknown[]) => { (window as any).digs++; start(...args); };
+    Object.defineProperty(player, 'hunger', { get: () => 10, set() {} });
+  });
+  const state = (name: string) => page.evaluate(name => (window as any).__blocaria.player[name] as number, name);
+  await page.keyboard.down('k');
+  await expect.poll(() => page.evaluate(() => (window as any).places as number)).toBeGreaterThanOrEqual(3);
+  await expect.poll(async () => (await carried(page))[0][2]).toBeLessThan(20);
+  await page.keyboard.up('k');
+  await page.keyboard.press('2');
+  await page.keyboard.down('k');
+  await expect.poll(() => state('useTicks')).toBeGreaterThan(4);
+  await page.keyboard.up('k');
+  await expect.poll(() => state('using')).toBe(false);
+  await page.evaluate(() => { (window as any).digs = 0; });
+  await page.keyboard.down('j');
+  await expect.poll(() => state('digProgress')).toBeGreaterThan(0);
+  await page.keyboard.up('j');
+  await expect.poll(() => state('digProgress')).toBe(0);
+  expect(await page.evaluate(() => (window as any).digs)).toBeGreaterThan(0);
+
+  const url = page.url();
+  await back();
+  await expect(page.locator('.invscreen')).toBeVisible();
+  await back();
+  await expect(page.locator('.invscreen')).toHaveCount(0);
+  expect(page.url()).toBe(url);
+});
+
+for (const [title, reach, ground] of [
+  ['com cinco chunks entra com o que há', 1, true], ['sem nenhum chunk mostra o erro com saída', -1, false],
+] as const) test(`terreno incompleto: ${title}`, async ({ page }) => {
+  await openMenu(page, { viewDistance: 3 });
+  await page.evaluate(reach => {
+    const { net, player } = (window as any).__blocaria, add = net.ev.onChunk;
+    net.ev.onChunk = (cx: number, cz: number, ...rest: unknown[]) => {
+      const { x, z } = player.body;
+      if (Math.abs(cx - Math.floor(x / 16)) + Math.abs(cz - Math.floor(z / 16)) <= reach) add(cx, cz, ...rest);
+    };
+  }, reach);
+  await button(page, 'Entrar no jogo').click();
+  if (ground) {
+    await page.waitForFunction(() => (window as any).__blocaria.playing, null, { timeout: 40_000 });
+    await expect(page.locator('#menuroot > *')).toHaveCount(0);
+  } else {
+    await expect(page.locator('#errorscr')).toContainText('não enviou o terreno', { timeout: 40_000 });
+    await expect(button(page, 'Reconectar')).toBeVisible();
+    await button(page, 'Voltar ao início').click();
+    await expect(button(page, 'Entrar no jogo')).toBeVisible(RELOAD);
+  }
+});
+
+test('com o armazenamento bloqueado dá para trocar o Tema, configurar e entrar', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, { get() { throw new DOMException('bloqueado', 'SecurityError'); } });
+    }
+  });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await openMenu(page, { name: 'SemDisco', viewDistance: 3 });
+  await setTheme(page, 'aurora');
+  await setTheme(page, 'classic');
+  await join(page, { name: 'SemDisco', viewDistance: 3 });
+  await pause(page);
+  await button(page, 'Opções...').click();
+  await button(page, 'Configurações de vídeo...').click();
+  await button(page, 'Nuvens: Ligado').click();
+  await expect(button(page, 'Nuvens: Desligado')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
+  await join(page, { viewDistance: 3 });
+  const emit = () => page.evaluate(() => {
+    const { net, renderer: { camera: { position: { x, y, z } } }, player } = (window as any).__blocaria;
+    player.yaw = 0;
+    net.ev.onSound('chest_open', x + 6, y, z, 1);
+    net.ev.onSound('door', x - 6, y, z, 1);
+    net.ev.onSound('explosion', x + 40, y, z, 1);
+  });
+  const row = (text: string) => page.locator('#captions > div').filter({ hasText: text });
+  await emit();
+  await expect(page.locator('#captions > div')).toHaveCount(0);
+  await pause(page);
+  await button(page, 'Opções...').click();
+  await button(page, 'Acessibilidade...').click();
+  await button(page, 'Legendas: Desligado').click();
+  await closeMenus(page);
+  // As cores vistas na página, quadro a quadro: a leitura de fora pode chegar depois de a linha sumir.
+  await page.evaluate(() => {
+    const shades = (window as any).shades = [] as number[];
+    new MutationObserver(() => {
+      const line = document.querySelector<HTMLElement>('#captions > div');
+      if (line?.style.color) shades.push(Number(/\d+/.exec(line.style.color)![0]));
+    }).observe(document.querySelector('#captions')!, { subtree: true, childList: true, attributes: true });
+  });
+  await emit();
+  await expect(row('Baú se abre')).toHaveText('Baú se abre>');
+  await expect(row('Porta range')).toHaveText('<Porta range');
+  await expect(row('Explosão')).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('legendas.png') });
+  const box = (await page.locator('#captions').boundingBox())!, view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThan(view.width / 2);
+  expect(box.y).toBeGreaterThan(view.height / 2);
+  await expect(row('Baú se abre')).toHaveCount(0, { timeout: 10_000 });
+  const shades = await page.evaluate(() => (window as any).shades as number[]);
+  expect(Math.min(...shades)).toBeLessThan(200);
+  expect(shades).toEqual([...shades].sort((a, b) => b - a));
 });
 
 test('brilho clareia o terreno', async ({ page }) => {
@@ -303,7 +453,7 @@ test('morte espera 1 s, não renasce por engano e confirma a saída', async ({ p
   const respawn = button(page, 'Renascer');
   await expect(respawn).toBeEnabled();
   const waited = await page.evaluate(() => (window as any).times.ready - (window as any).times.shown);
-  expect(waited).toBeGreaterThanOrEqual(990);
+  expect(waited).toBeGreaterThanOrEqual(950); // O observador vê a tela alguns ms depois de o prazo começar.
   await expect(page.getByRole('heading', { name: 'E2ETester caiu de um lugar alto' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#deathscr')).toBeVisible();

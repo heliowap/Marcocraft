@@ -54,7 +54,7 @@ it('S-03: duplo toque em avançar até sete ticks, sem repetição automática',
 it('S-08: saltos e previsão não dependem da frequência dos quadros', () => {
   function run(fps: number) {
     const world = { get: () => ({}), getBlock: floor };
-    const input = { down: (key: string) => key === 'jump' || key === 'forward' };
+    const input = { down: (key: string) => key === 'jump' || key === 'forward', hit: () => false };
     const player = new ClientPlayer(world as ConstructorParameters<typeof ClientPlayer>[0],
       { sendInput() {} } as ConstructorParameters<typeof ClientPlayer>[1], input as ConstructorParameters<typeof ClientPlayer>[2]);
     player.body = start();

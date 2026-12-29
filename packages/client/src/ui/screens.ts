@@ -2,7 +2,8 @@
 
 import { version } from '../../../../package.json';
 import { MOB } from '@blocaria/shared';
-import { aurora, themeKey } from '../aurora.js';
+import { aurora, changeTheme } from '../aurora.js';
+import { local } from '../storage.js';
 import { portrait } from '../entities.js';
 import { fullscreenControl } from '../fullscreen.js';
 import { defaultServerAddress, resolveServerUrl } from '../net.js';
@@ -170,22 +171,19 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
   // ---- início --------------------------------------------------------------
 
   const savedName = () => {
-    const saved = localStorage.getItem(NAME_KEY);
+    const saved = local.getItem(NAME_KEY);
     if (saved) return saved;
     const name = 'Jogador' + Math.floor(Math.random() * 999);
-    localStorage.setItem(NAME_KEY, name);
+    local.setItem(NAME_KEY, name);
     return name;
   };
-  const savedServer = () => localStorage.getItem(SERVER_KEY) || defaultServerAddress(location);
+  const savedServer = () => local.getItem(SERVER_KEY) || defaultServerAddress(location);
 
   function themeButton(size: w.WidgetSize): HTMLElement {
     return w.cycle({
       id: 'theme', label: 'Tema', size, value: aurora ? 'aurora' : 'classic',
       options: [{ value: 'classic', label: 'Clássico' }, { value: 'aurora', label: size === 'full' ? 'Pokémon · Expedição Aurora' : 'Expedição Aurora' }],
-      onChange(value) {
-        localStorage.setItem(themeKey, value);
-        location.reload(); // O atlas e as malhas são criados no início da página.
-      },
+      onChange: changeTheme,
     });
   }
 
@@ -270,8 +268,8 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     host.setCustomValidity(problem);
 
     const save = () => {
-      localStorage.setItem(NAME_KEY, name.value.trim());
-      localStorage.setItem(SERVER_KEY, host.value.trim());
+      local.setItem(NAME_KEY, name.value.trim());
+      local.setItem(SERVER_KEY, host.value.trim());
     };
     const back = () => { save(); showMainMenu(onJoin, 'openServer'); };
     const join = () => {

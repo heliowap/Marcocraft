@@ -40,6 +40,16 @@ export async function join(page: Page, { touch = false, ...entry }: Entry & { to
   await page.waitForFunction(() => (window as any).__blocaria.playing === true, null, { timeout: 30_000 });
 }
 
+/** Fecha as telas uma a uma com Esc: o jogo lê o teclado por quadro, e dois toques no mesmo quadro contam como um. */
+export async function closeMenus(page: Page): Promise<void> {
+  const screen = page.locator('#menuroot > *');
+  while (await screen.count()) {
+    const id = await screen.getAttribute('id');
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`#menuroot > #${id}`)).toHaveCount(0);
+  }
+}
+
 let lastChat = 0;
 /** Envia uma mensagem ou comando. O servidor aceita 4 mensagens a cada 4 s: espaça para nunca estourar. */
 export async function chat(page: Page, text: string): Promise<void> {

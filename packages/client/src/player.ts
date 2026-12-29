@@ -141,7 +141,7 @@ export class ClientPlayer {
 
   /** O slot e o olhar de um clique precisam chegar antes da ação, sem esperar o tick. */
   private get aimChanged(): boolean {
-    return this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked;
+    return this.lastSlot !== this.hotbarSlot || this.input.hit('use') || this.input.hit('attack');
   }
 
   private send(keys: number): void {

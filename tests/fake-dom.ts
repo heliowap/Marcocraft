@@ -3,6 +3,7 @@
 import { vi } from 'vitest';
 
 export class FakeElement extends EventTarget {
+  constructor(readonly tag = 'div') { super(); }
   dataset: Record<string, string> = {};
   className = '';
   tabIndex = -1;
@@ -21,10 +22,15 @@ export class FakeElement extends EventTarget {
     this.parent = null;
   }
   contains(el: unknown): boolean { return el === this || this.children.some(c => c.contains(el)); }
-  /** Só os seletores que os gestos usam: `[data-region]` e `[data-outside]`. */
+  /** Só `tag`, `[data-chave]`, `.classe tag` e listas deles. */
   closest(selector: string): FakeElement | null {
-    const key = selector.match(/^\[data-(region|outside)\]$/)?.[1];
-    return key ? key in this.dataset ? this : this.parent?.closest(selector) ?? null : null;
+    const found = selector.split(',').some(one => {
+      const [, scope, tag, key] = one.match(/^(?:\.(\w+) )?(?:(\w+)|\[data-(\w+)\])$/) ?? [];
+      let above = this.parent;
+      while (scope && above && above.className !== scope) above = above.parent;
+      return (tag === this.tag || (key !== undefined && key in this.dataset)) && (!scope || !!above);
+    });
+    return found ? this : this.parent?.closest(selector) ?? null;
   }
   querySelectorAll(): FakeElement[] {
     return this.children.flatMap(c => ['region' in c.dataset ? [c] : [], c.querySelectorAll()].flat());
@@ -60,6 +66,7 @@ export function fakeDom() {
       const event = new Event(type, { cancelable: true });
       for (const [key, value] of Object.entries({ ...props, target })) Object.defineProperty(event, key, { value });
       at.dispatchEvent(event);
+      if (event.cancelBubble) break; // stopPropagation
     }
   }
   return { window, document, fire };

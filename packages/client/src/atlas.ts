@@ -233,10 +233,13 @@ function paintAuroraTiles(): void {
   def(225, sprite(['#5a3f63', '#ac768d', '#edb49d', '#9ae5c6'], ['......33..', '.....31...', '....31....', '..23122...', '.23...32..', '13.....31.', '13.....31.', '.23...32..', '..23122...', '....2244..', '......224.', '........22']));
 }
 
+/** Canvas lido de volta fica na memória comum: na GPU, cada leitura espera todos os quadros pendentes e congela a página. */
+export const IN_MEMORY: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const canvas = document.createElement('canvas');
   canvas.width = ATLAS_SIZE; canvas.height = ATLAS_SIZE;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', IN_MEMORY)!;
   const rand = mulberry(424242);
 
   // 0: vazio
@@ -615,7 +618,7 @@ export function buildAtlas(): { canvas: HTMLCanvasElement; ctx: Ctx } {
   const legacy = document.createElement('canvas');
   const legacyCols = 16;
   legacy.width = legacy.height = legacyCols * TILE;
-  const legacyCtx = legacy.getContext('2d')!;
+  const legacyCtx = legacy.getContext('2d', IN_MEMORY)!;
   for (let i = 0; i < painters.length; i++) {
     const ox = (i % legacyCols) * TILE, oy = Math.floor(i / legacyCols) * TILE;
     const p = painters[i];
@@ -664,7 +667,7 @@ export function tileUrl(tile: number): string {
 export function tileCanvas(tile: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = TILE; c.height = TILE;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', IN_MEMORY)!;
   if (atlasCanvasRef) {
     const [u, v] = tileUV(tile);
     ctx.drawImage(atlasCanvasRef, u * TILE, v * TILE, TILE, TILE, 0, 0, TILE, TILE);

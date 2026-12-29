@@ -19,7 +19,7 @@ function mine() {
     gamemode: 0, hotbarSlot: 0, digProgress: 0, reach: () => ({ block: 4.5, entity: 3, use: 3 }), lookDir: () => [0, -1, 0],
     rayHit: () => ({ x: 0, y: 0, z: 0, nx: 0, ny: 1, nz: 0, dist: 1 }), resetCharge() {}, release() {},
   };
-  const input = { leftDown: true, leftClicked: false, codeHit: () => false, down: () => false };
+  const input = { mining: true, codeHit: () => false, hit: () => false, down: (action: string) => action === 'attack' && input.mining };
   const interaction = createInteraction({
     player, net, input, controls: { active: true }, items: { inv: [] }, entities: new Map(), mountId: () => 0,
     world: { getBlock: () => B.OBSIDIANA }, overlay: { outline() {}, crack() {} }, particles: { chip() {} },
@@ -63,7 +63,7 @@ it('S-54: quando o servidor desiste, descarta o andamento e recomeça só com o 
   run(400, false);
   expect(net.digStart).toHaveBeenCalledTimes(2);
   interaction.abortDig(0, 0, 0);
-  input.leftDown = false;
+  input.mining = false;
   run(2000, false);
   expect(net.digStart).toHaveBeenCalledTimes(2);
 });

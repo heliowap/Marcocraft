@@ -5,7 +5,7 @@
 
 import type { SlotFocus } from './slot-focus.js';
 import { REGION, SWAP_OFFHAND, isEmpty, itemDef, type SlotRef, type Stack, type WindowAction, type WindowState } from '@blocaria/shared';
-import { HOTBAR_BINDS, type Binds } from '../keybinds.js';
+import { HOTBAR_BINDS, mouseCode, type Binds } from '../keybinds.js';
 
 export interface GestureHost {
   readonly view: WindowState;
@@ -91,7 +91,8 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
   // ---- mouse e teclado ---------------------------------------------------------
 
   let ghostUntil = 0;
-  let press: { button: number } | null = null;
+  /** Clique em andamento: `from` é o botão do mouse e `button`, o do protocolo (0 inteiro, 1 metade, 2 clonar). */
+  let press: { from: number; button: number } | null = null;
   let moved: { ref: SlotRef; stack: Stack } | null = null;
   let mouse: { x: number; y: number } | null = null;
 
@@ -108,6 +109,17 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     }
   }
 
+  /** Atalho sobre um slot, por tecla ou por botão do mouse. */
+  function hotkey(code: string, ref: SlotRef, all: boolean): boolean {
+    const slot = HOTBAR_BINDS.findIndex(action => binds[action] === code);
+    if (slot >= 0) act('swap', ref, slot);
+    else if (code === binds.swapHands) act('swap', ref, SWAP_OFFHAND);
+    else if (code === binds.drop) act('throw', ref, all ? 1 : 0);
+    else if (code === binds.pickBlock) act('clone', ref);
+    else return false;
+    return true;
+  }
+
   on(root, 'mousedown', e => {
     if (performance.now() < ghostUntil || press) return;
     const target = e.target as HTMLElement, el = slotOf(target);
@@ -116,23 +128,29 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     host.focus.yield();
     (document.activeElement as HTMLElement | null)?.blur();
     const ref = el ? refOf(el) : outside;
+    // Esquerdo e direito são fixos na Janela, como no Java; os outros valem pela ação atribuída.
+    const clones = e.button !== 0 && e.button !== 2;
+    if (clones && mouseCode(e.button) !== binds.pickBlock) {
+      if (el && !isChoice(ref.region) && !holding()) hotkey(mouseCode(e.button), ref, e.ctrlKey);
+      return;
+    }
     if (el && isChoice(ref.region)) {
-      if (e.button !== 1) host.choose(el, { all: e.shiftKey, alternatives: e.button === 2 });
+      if (!clones) host.choose(el, { all: e.shiftKey, alternatives: e.button === 2 });
       return;
     }
     const now = performance.now(), key = keyOf(ref);
     const twice = e.button === 0 && joins(ref) && last.key === key && now - last.at < DOUBLE_CLICK_MS;
     last = e.button === 0 && !twice ? { key, at: now } : { key: '', at: -Infinity };
-    if (ref.region === REGION.CATALOG) act(e.button === 1 ? 'clone' : e.shiftKey ? 'quickMove' : 'pickup', ref, e.button === 2 ? 1 : 0);
+    if (ref.region === REGION.CATALOG) act(clones ? 'clone' : e.shiftKey ? 'quickMove' : 'pickup', ref, e.button === 2 ? 1 : 0);
     else if (twice && e.shiftKey) moveAlike();
     else if (twice) collect(ref);
     else if (holding()) {
-      if (e.button === 1 && !host.creative) return;
-      press = { button: e.button === 2 ? 1 : e.button === 1 ? 2 : 0 };
+      if (clones && !host.creative) return;
+      press = { from: e.button, button: clones ? 2 : e.button === 2 ? 1 : 0 };
       path = [];
       extend(ref, press.button);
     } else if (!el) return;
-    else if (e.button === 1) act('clone', ref);
+    else if (clones) act('clone', ref);
     else if (e.shiftKey) {
       const stack = host.stackAt(ref);
       moved = stack && !isEmpty(stack) ? { ref, stack } : null;
@@ -150,7 +168,7 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     host.point(el, e.clientX, e.clientY, false);
   });
   on(window, 'mouseup', e => {
-    if (!press || press.button !== (e.button === 2 ? 1 : e.button === 1 ? 2 : 0)) return;
+    if (press?.from !== e.button) return;
     const { button } = press;
     press = null;
     if (finishDrag(button)) return;
@@ -169,22 +187,24 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
     if (!el || press) return;
     const ref = refOf(el);
     if (isChoice(ref.region) || (e.repeat && e.code !== binds.drop)) return;
-    const slot = HOTBAR_BINDS.findIndex(action => binds[action] === e.code);
-    if (slot >= 0) act('swap', ref, slot);
-    else if (e.code === binds.swapHands) act('swap', ref, SWAP_OFFHAND);
-    else if (e.code === binds.drop) act('throw', ref, e.ctrlKey ? 1 : 0);
-    else return;
+    if (!hotkey(e.code, ref, e.ctrlKey)) return;
     e.preventDefault();
     handled = e;
   });
   on(window, 'keydown', e => {
     if (e === handled || press || finger) return;
-    if (host.focus.move(e)) { e.preventDefault(); return; }
-    const el = host.focus.slot;
-    // Num botão ou campo em foco, Enter e Espaço são do navegador.
-    if (!el || el !== document.activeElement || !['Enter', 'NumpadEnter', 'Space'].includes(e.code)) return;
+    if (host.focus.move(e)) e.preventDefault();
+  });
+  // Na raiz, antes de chegar a `window`: num slot ou botão em foco, Enter e Espaço só o ativam,
+  // mesmo atribuídos a outra ação, como a de fechar a Janela.
+  on(root, 'keydown', e => {
+    if (!['Enter', 'NumpadEnter', 'Space'].includes(e.code)) return;
+    const target = e.target as HTMLElement, el = slotOf(target);
+    if (!el && !target.closest('button')) return;
+    e.stopPropagation();
+    if (!el) return; // o navegador aperta o botão
     e.preventDefault();
-    if (e.repeat) return;
+    if (e.repeat || press || finger) return;
     const ref = refOf(el);
     if (isChoice(ref.region)) host.choose(el, { all: e.shiftKey, alternatives: false });
     else act(e.shiftKey && (ref.region === REGION.CATALOG || !holding()) ? 'quickMove' : 'pickup', ref);

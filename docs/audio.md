@@ -6,6 +6,7 @@ Para ouvir sem abrir uma partida, execute `node scripts/export-audio.mjs` na rai
 
 - `new Audio(settings)` uma vez por página. O primeiro gesto cria o contexto; a aba oculta o suspende. `play(nome, x?, y?, z?, volume?)` toca no centro ou em coordenadas do Mundo em blocos. Volume linear, padrão 1. Eventos desconhecidos ficam silenciosos.
 - `setListener(x, y, z, yaw, pitch)` recebe posição e ângulos em radianos após atualizar a câmera. `surroundings(world, entities.values(), noite, chuva)` atualiza a paisagem sonora; sem argumentos volta ao menu. `setMusic(boolean)` e `setAmbient(boolean)` controlam a trilha e os novos efeitos ambientais.
+- `onHear(nome, posição?)` avisa cada efeito a até 16 blocos, mesmo com o volume zerado: é a fonte das legendas (`ui/captions.ts`). Evento novo fora da interface precisa de texto em `audio/captions.ts`, a menos que siga `ação_material` ou `mob_estado_N`; o teste cobra.
 - Preferências de 0 a 1, passo 0,01: `volumeMaster` 0,8; `volumeMusic` 0,22; `volumeBlocks` 1; `volumeMobs` 0,85; `volumePlayer` 1; `volumeAmbient` 0,6; `volumeUi` 0,75. A mudança vale também para sons em curso.
 
 ## Fontes e escolhas de desenho

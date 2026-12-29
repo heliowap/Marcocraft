@@ -8,6 +8,7 @@ import { displayItem } from '../aurora.js';
 import { INV_REGION, type SlotAction } from '../slot-actions.js';
 import {
   actionBarOpacity, bubbles, createHealthBlink, fills, foodShake, heartShake, hudParts, itemNameOpacity, type Fill, vignette } from './hud-rules.js';
+import type { Settings } from '../settings.js';
 import type { PlayerItems } from './items.js';
 import { createPlayerList, type PlayerRow } from './playerlist.js';
 import type { Slots } from './slot.js';
@@ -65,7 +66,7 @@ function compassMarks(): string {
 
 const sprite = (name: SpriteName) => `var(--spr-${name})`;
 
-export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, act: (action: SlotAction) => void): Hud {
+export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, settings: Readonly<Settings>, act: (action: SlotAction) => void): Hud {
   installSprites();
   // Fora de #ui, que forma um contexto próprio: só assim a mira inverte as cores da cena.
   root.insertAdjacentHTML('beforebegin',
@@ -232,7 +233,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
         onChange('level', frame.level, level => { xpLevel.textContent = level > 0 ? String(level) : ''; });
       }
       drawCrosshair(frame, frame.firstPerson && parts.crosshair && !hidden);
-      onChange('light', vignette(frame.light), strength => { vign.style.opacity = String(strength); });
+      onChange('light', settings.vignette ? vignette(frame.light) : 0, strength => { vign.style.opacity = String(strength); });
       onChange('submerged', frame.submerged, kind => {
         fluid.style.background = kind === 'water' ? 'rgba(20,40,160,0.35)'
           : kind === 'lava' ? 'rgba(200,60,0,0.45)' : 'rgba(0,0,0,0)';
