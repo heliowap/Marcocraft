@@ -52,6 +52,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
   /** Dá um golpe com o braço. */
   swing: () => void;
 }): Interaction {
+  let nextHit = 0;
   /** `single`: começou por um toque na mira e continua sem botão pressionado. */
   let dig: { x: number; y: number; z: number; id: number; single: boolean; sentAt: number; confirmed: boolean } | null = null;
   /** Próxima quebra no Criativo com o botão segurado. */
@@ -71,6 +72,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     if (!dig) return;
     overlay.crack(dig.x, dig.y, dig.z, dig.id, -1);
     dig = null;
+    nextHit = 0;
     player.digProgress = 0;
     net.digStop();
   }
@@ -123,7 +125,6 @@ export function createInteraction({ player, items, world, entities, overlay, par
       net.attack(entity);
       player.attack(held()?.id ?? 0);
       swing();
-      audio.play('swing');
       return;
     }
     if (!(pressed || input.leftDown || dig)) return;
@@ -151,6 +152,10 @@ export function createInteraction({ player, items, world, entities, overlay, par
         net.digStart(x, y, z);
       }
       swing();
+      if (now >= nextHit) {
+        audio.play('hit_' + blockDef(block).soundType, x + .5, y + .5, z + .5);
+        nextHit = now + 200;
+      }
       for (let i = 0; i < ticks; i++) particles.chip(hit, block);
     } else if (pressed) swing();
   }
@@ -234,7 +239,10 @@ export function createInteraction({ player, items, world, entities, overlay, par
 
       if (guide && controls.active && input.codeHit('KeyG')) {
         const id = entityInSight(hit?.dist ?? Infinity);
-        announce(guide.record(id === null ? 0 : entities.get(id)!.kind));
+        const kind = id === null ? 0 : entities.get(id)!.kind;
+        const known = guide.has(kind);
+        announce(guide.record(kind));
+        if (!known && guide.has(kind)) audio.play('discovery');
       }
       attackOrDig(hit);
       useHeld(hit, dt);

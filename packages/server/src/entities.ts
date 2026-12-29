@@ -236,6 +236,7 @@ export class EntityManager {
     e.vy = b.vy;
     if (hit !== undefined) this.server.damageEntity(hit, e.arrowDamage ?? 3, e.ownerId ?? -1,
       e.playerShot ? 'centelha' : 'flechada');
+    if (nearest <= 1) this.server.sendSoundAt(e.x, e.y, e.z, 'arrow_hit', .6);
     if (nearest <= 1 || e.y < -20) { e.dead = true; e.removeAt = 0; }
   }
 
@@ -501,7 +502,7 @@ export class EntityManager {
       if (rider?.mountId === e.id) this.server.dismountPlayer(rider);
       e.removeAt = 20; // corpo fica 1s
       this.dropLoot(e);
-      this.server.sendSoundAt(e.x, e.y, e.z, 'mob_die', 0.6);
+      this.server.sendSoundAt(e.x, e.y, e.z, `mob_die_${e.kind}`, 0.6);
     } else {
       this.server.sendSoundAt(e.x, e.y, e.z, `mob_hurt_${e.kind}`, 0.5);
     }

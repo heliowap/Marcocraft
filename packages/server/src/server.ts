@@ -3,7 +3,7 @@
 
 import { WebSocketServer, WebSocket } from 'ws';
 import {
-  C2S, S2C, Writer, Reader, PROTOCOL_VERSION, meleeAttack, receiveHit, knockback, type HitWindow,
+  C2S, S2C, Writer, Reader, PROTOCOL_VERSION, attackStrength, meleeAttack, receiveHit, knockback, type HitWindow,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
@@ -983,7 +983,7 @@ export class GameServer {
       this.breakBlock(x, y, z, p, harvest);
       if (itemDef(held.id)?.durability) {
         const s = held;
-        if (damageItem(s)) {
+        if (this.wearItem(p, s)) {
           p.inventory[27 + p.hotbarSlot] = emptyStack();
         }
         this.sendInventory(p);
@@ -1000,7 +1000,7 @@ export class GameServer {
     this.world.setBlock(x, y, z, B.AIR);
     this.broadcastBlock(x, y, z, B.AIR);
     if (circuitBlock(id)) this.updateCircuit(x, y, z);
-    this.sendSoundAt(x + 0.5, y + 0.5, z + 0.5, `break_${def.soundType}`, 0.7);
+    this.sendSoundAt(x + 0.5, y + 0.5, z + 0.5, `break_${def.soundType}`, 1);
     this.sendParticles(x + 0.5, y + 0.5, z + 0.5, 'block', 8, id);
     // cascata: cacto/cana quebram os de cima
     const above = this.world.getBlock(x, y + 1, z);
@@ -1071,7 +1071,7 @@ export class GameServer {
       this.world.setBlock(tx, ty + 1, tz, B.DOOR_C_T);
       this.broadcastBlock(tx, ty + 1, tz, B.DOOR_C_T);
     }
-    this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, `place_${blockDef(bid).soundType}`, 0.7);
+    this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, `place_${blockDef(bid).soundType}`, 1);
     if (p.gamemode === GM.SOBREVIVENCIA) {
       held.count -= 1;
       if (held.count <= 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
@@ -1292,7 +1292,7 @@ export class GameServer {
     this.ents.add(shot);
     this.sendSoundAt(p.x, p.y + PLAYER_EYE, p.z, 'arrow_shoot', 0.7);
     if (survival) {
-      if (damageItem(held)) p.inventory[27 + p.hotbarSlot] = emptyStack();
+      if (this.wearItem(p, held)) p.inventory[27 + p.hotbarSlot] = emptyStack();
       this.sendInventory(p);
     }
   }
@@ -1305,12 +1305,13 @@ export class GameServer {
       p.eating = undefined;
       return;
     }
+    if ((this.tick - use.started) % 11 === 1) this.sendSoundAt(p.x, p.y, p.z, 'eat', .6);
     const result = eatFood(held.id, this.tick - use.started, p.hunger, p.saturation);
     if (!result) return;
     p.eating = undefined;
     Object.assign(p, result);
     if (p.gamemode === GM.SOBREVIVENCIA && --held.count === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
-    this.sendSoundAt(p.x, p.y, p.z, 'eat', 0.6);
+    this.sendSoundAt(p.x, p.y, p.z, 'burp', 0.6);
     this.sendInventory(p);
   }
 
@@ -1363,7 +1364,7 @@ export class GameServer {
     if (held.id === ITEM.ISQUEIRO) {
       if (this.tryIgnitePortal(tx, ty, tz, face)) {
         this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, 'portal', 0.8);
-        if (p.gamemode === GM.SOBREVIVENCIA && held.durability !== undefined && --held.durability <= 0) {
+        if (p.gamemode === GM.SOBREVIVENCIA && this.wearItem(p, held)) {
           p.inventory[27 + p.hotbarSlot] = emptyStack();
         }
         this.sendInventory(p);
@@ -1404,7 +1405,7 @@ export class GameServer {
         if (!this.world.setBlock(tx, ty, tz, nid)) return;
         this.broadcastBlock(tx, ty, tz, nid);
         this.sendSoundAt(tx + 0.5, ty + 0.5, tz + 0.5, 'hoe', 0.7);
-        if (p.gamemode === GM.SOBREVIVENCIA) damageItem(held);
+        if (p.gamemode === GM.SOBREVIVENCIA) this.wearItem(p, held);
         if (held.count <= 0 || held.durability === 0) p.inventory[27 + p.hotbarSlot] = emptyStack();
         this.sendInventory(p);
       }
@@ -1436,11 +1437,13 @@ export class GameServer {
     const held = heldItem(p);
     const start = this.trackWeapon(p);
     const { damage, wear } = meleeAttack(this.tick - start.tick, held.id);
+    const charged = attackStrength(this.tick - start.tick, held.id) >= .9;
     start.tick = this.tick;
     const hit = target ? this.damagePlayer(target, damage, `ataque de ${p.name}`, p.id)
       : this.ents.damage(mob!, damage, p.id);
+    this.sendSoundAt(p.x, p.y, p.z, !hit ? 'swing' : charged ? 'attack_strong' : 'attack_weak', .8);
     if (hit && p.gamemode === GM.SOBREVIVENCIA && wear && held.durability !== undefined) {
-      if (damageItem(held)) p.inventory[27 + p.hotbarSlot] = emptyStack();
+      if (this.wearItem(p, held)) p.inventory[27 + p.hotbarSlot] = emptyStack();
       this.sendInventory(p);
     }
   }
@@ -1479,6 +1482,7 @@ export class GameServer {
       }
       const ball = mkStack(ITEM.POKEBOLA + e.kind, 1);
       p.inventory[slot] = ball;
+      this.sendSoundAt(e.x, e.y, e.z, 'capture', .8);
       this.ents.entities.delete(e.id);
       for (const viewer of this.playerMap.values()) {
         viewer.knownEntities.delete(e.id);
@@ -1508,7 +1512,7 @@ export class GameServer {
       this.ents.add(makeItemDrop(e.x, e.y + 0.5, e.z, mkStack(ITEM.FIBRA, n)));
       this.sendSoundAt(e.x, e.y, e.z, 'shear', 0.8);
       this.sendEffect(e.id, 4);
-      damageItem(held);
+      this.wearItem(p, held);
       this.sendInventory(p);
       return;
     }
@@ -1548,6 +1552,7 @@ export class GameServer {
     p.cursorItem = emptyStack();
     p.craftGrid = Array.from({ length: CRAFT2_SIZE }, emptyStack);
     p.craftResult = emptyStack();
+    if (p.container?.kind === 'chest') this.sendSoundAt(p.container.x + .5, p.container.y + .5, p.container.z + .5, 'chest_close', .8);
     p.container = undefined;
     return items;
   }
@@ -1577,6 +1582,7 @@ export class GameServer {
     const container: OpenContainer = p.container = { kind, x, y, z, ...storage };
     this.sendInventory(p);
     this.send(p, S2C.CONTAINER_OPEN, (w) => msgContainerOpen(w, WINDOW_KIND_ID[kind], x, y, z, this.containerSlots(p, container)));
+    if (kind === 'chest') this.sendSoundAt(x + .5, y + .5, z + .5, 'chest_open', .8);
     if (container.furnace) this.sendFurnaceState(p, container.furnace);
   }
 
@@ -1727,6 +1733,12 @@ export class GameServer {
   }
 
   // ---- efeitos / som / partículas -------------------------------------------------
+
+  private wearItem(p: ServerPlayer, stack: Stack): boolean {
+    if (!damageItem(stack)) return false;
+    this.sendSoundAt(p.x, p.y, p.z, 'item_break', .8);
+    return true;
+  }
 
   sendSoundAt(x: number, y: number, z: number, name: string, volume: number): void {
     // alcance de audição ~48 blocos (atenuação por distância no cliente)

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openMenu } from './helpers.js';
+import { look, openMenu, summonAndMount } from './helpers.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
@@ -43,12 +43,9 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
   await chat('/tp -31.5 70 -27.5');
   await page.waitForFunction(() => {
     const g = (window as any).__blocaria;
-    const p = g.player;
-    p.yaw = -Math.PI/2;
-    p.pitch = 0;
-    return Math.abs(p.body.y - 70) < .1 && p.pending.length &&
-      p.pending.every((v:any) => v.yaw === p.yaw) && g.world.getBlock(-31,69,-28) !== 0;
+    return Math.abs(g.player.body.y - 70) < .1 && g.world.getBlock(-31,69,-28) !== 0;
   });
+  await look(page, -Math.PI / 2);
   await chat('/summon pikachu');
   await page.waitForFunction(() => {
     const g = (window as any).__blocaria;
@@ -65,9 +62,7 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
   await button('Use').tap();
   await expect.poll(held).toBe(1600);
   await page.setViewportSize({width:320,height:640});
-  await chat('/summon charizard');
-  await expect(page.locator('#mount-help')).toContainText('Charizard');
-  await button('KeyR').tap();
+  await summonAndMount(page, 'charizard', 'Charizard', true);
   await expect(button('KeyR')).toHaveText('Sair');
   await expect(page.locator('#chatlog')).not.toContainText(/Pirrê|Shift|Espaço/);
   await page.screenshot({path:test.info().outputPath('mobile-320.png')});

@@ -20,16 +20,31 @@ export interface Settings {
   damageTilt: number;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
+  volumeMaster: number;
+  volumeMusic: number;
+  volumeBlocks: number;
+  volumeMobs: number;
+  volumePlayer: number;
+  volumeAmbient: number;
+  volumeUi: number;
 }
 
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
   lang: 'pt', invertY: false, guiScale: 0,
   fovEffects: 1, viewBobbing: true, damageTilt: 1,
+  volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
 };
 
 /** Limites aceitos para as preferências numéricas. Use-os também nos controles deslizantes. */
 export const SETTING_LIMITS = {
+  volumeMaster: { min: 0, max: 1, step: 0.01 },
+  volumeMusic: { min: 0, max: 1, step: 0.01 },
+  volumeBlocks: { min: 0, max: 1, step: 0.01 },
+  volumeMobs: { min: 0, max: 1, step: 0.01 },
+  volumePlayer: { min: 0, max: 1, step: 0.01 },
+  volumeAmbient: { min: 0, max: 1, step: 0.01 },
+  volumeUi: { min: 0, max: 1, step: 0.01 },
   viewDist: { min: 2, max: 12, step: 1 },
   fov: { min: 30, max: 110, step: 1 },
   sens: { min: 0.1, max: 3, step: 0.1 },
