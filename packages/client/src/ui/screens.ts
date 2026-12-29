@@ -2,7 +2,6 @@
 
 import './screens.css';
 import { MOB } from '@blocaria/shared';
-import type { Audio } from '../audio.js';
 import { aurora, themeKey } from '../aurora.js';
 import { portrait } from '../entities.js';
 import { fullscreenControl } from '../fullscreen.js';
@@ -15,7 +14,6 @@ import { createJournal } from './journal.js';
 export interface ScreenDeps {
   controls: PlayControls;
   settings: SettingsStore;
-  audio: Pick<Audio, 'volumes' | 'master'>;
   onSwitchMode(): void;
   onRespawn(): void;
   /** Sair do mundo e voltar ao início. */
@@ -75,7 +73,7 @@ function optionRow(label: string, ...controls: Node[]): HTMLElement {
 }
 
 export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
-  const { controls, settings, audio } = deps;
+  const { controls, settings } = deps;
   let mode = { gamemode: 0, canSwitch: false };
 
   /** Troca a tela atual. `back` é o que o Esc faz nela. */
@@ -167,14 +165,13 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
       settings.set('lang', settings.values.lang === 'pt' ? 'en' : 'pt');
       language.textContent = languageText();
     });
-    const volume = { min: 0, max: 1, step: 0.05 };
     const { panel } = show('optionsscr', [
       heading('h1', 'Opções'), ...modeControl(),
       settingRange('Distância de renderização', 'viewDist', { min: 3 }),
       settingRange('Campo de visão (FOV)', 'fov'),
       settingRange('Sensibilidade', 'sens'),
-      rangeRow('Volume geral', volume, audio.volumes.master, v => { audio.volumes.master = v; audio.master.gain.value = v; }),
-      rangeRow('Volume música', volume, audio.volumes.music, v => { audio.volumes.music = v; }),
+      rangeRow('Volume geral', SETTING_LIMITS.volumeMaster, settings.values.volumeMaster, v => settings.set('volumeMaster', v)),
+      rangeRow('Volume música', SETTING_LIMITS.volumeMusic, settings.values.volumeMusic, v => settings.set('volumeMusic', v)),
       settingSwitch('Ambient Occlusion', 'ao'),
       settingSwitch('Nuvens', 'clouds'),
       settingSwitch('Partículas', 'particles'),
