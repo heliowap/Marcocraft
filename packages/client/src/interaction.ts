@@ -16,14 +16,18 @@ import type { TargetOverlay } from './target-overlay.js';
 import type { PlayerItems } from './ui/items.js';
 import type { ClientWorld } from './world.js';
 
-/** Espera, além da ida e volta, até repetir um pedido de quebra que o servidor não confirmou. */
+/** Silêncio do servidor, além da ida e volta, até repetir um pedido de quebra. Ele informa o andamento a cada tick. */
 const DIG_RETRY_MS = 700;
+/** Pausa depois de o servidor desistir, para não trocar pedidos e recusas sem parar. Sem fonte. */
+const DIG_ABORT_TICKS = 5;
 
 export interface Interaction {
   /** Uma vez por quadro, depois do movimento e antes de `input.endFrame()`. */
   update(dt: number): void;
   /** Rachadura confirmada pelo servidor, de 0 a 9, de qualquer jogador. */
   confirmDig(x: number, y: number, z: number, stage: number): void;
+  /** O servidor desistiu deste bloco: com o botão ainda apertado, a mineração recomeça do zero. */
+  abortDig(x: number, y: number, z: number): void;
   /** Espécie da criatura ou jogador na mira central, ao Alcance, ou null. */
   readonly sighted: number | null;
 }
@@ -59,7 +63,9 @@ export function createInteraction({ player, items, world, entities, overlay, par
 }): Interaction {
   let sighted: number | null = null;
   let nextHit = 0;
-  let dig: { x: number; y: number; z: number; id: number; sentAt: number; confirmed: boolean } | null = null;
+  let dig: { x: number; y: number; z: number; id: number; heardAt: number } | null = null;
+  /** Antes disso, uma mineração abandonada pelo servidor não recomeça. */
+  let nextDig = 0;
   /** Próxima quebra no Criativo com o botão segurado. */
   let nextBreak = 0;
   /** Ação do botão de usar que se repete enquanto ele fica apertado com o mesmo item. */
@@ -75,13 +81,14 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return stack && !isEmpty(stack) ? stack : null;
   };
 
-  function stopDig(): void {
+  /** `tell`: avisa o servidor; dispensável quando foi ele que desistiu. */
+  function stopDig(tell = true): void {
     if (!dig) return;
     overlay.crack(dig.x, dig.y, dig.z, dig.id, -1);
     dig = null;
     nextHit = 0;
     player.digProgress = 0;
-    net.digStop();
+    if (tell) net.digStop();
   }
   /** `finished`: o tempo acabou e o servidor consome sozinho. */
   function stopMeal(finished = false): void {
@@ -92,7 +99,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     if (!finished) net.useStop();
   }
   // Sem foco não há quadros para perceber que o botão foi solto.
-  const letGo = () => { stopDig(); stopMeal(); repeat = null; };
+  const letGo = () => { stopDig(); stopMeal(); repeat = null; player.release(); };
   window.addEventListener('blur', letGo);
   document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
 
@@ -104,7 +111,6 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return { origin: [ex, ey, ez], dir: dir.toArray() };
   }
 
-  /** Criatura ou jogador mais próximo na mira, ou em `ray`, antes de `limit` blocos e dentro do Alcance, contado dos olhos. */
   /** Criatura na mira ao alcance do golpe. */
   function entityInSight(limit: number, ray?: Ray): number | null {
     return entityWithin(player.reach(held()?.id).entity, limit, ray);
@@ -115,6 +121,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return entityWithin(player.reach(held()?.id).use, limit, ray);
   }
 
+  /** Criatura ou jogador mais próximo na mira, ou em `ray`, antes de `limit` blocos e a até `reach` dos olhos. */
   function entityWithin(reach: number, limit: number, ray?: Ray): number | null {
     const eye = [player.visualX, player.visualEyeY, player.visualZ];
     const { origin: [ex, ey, ez], dir: [dx, dy, dz] } = ray ?? { origin: eye, dir: player.lookDir() };
@@ -174,12 +181,13 @@ export function createInteraction({ player, items, world, entities, overlay, par
       nextBreak = now + (delay + 1) * TICK_MS;
     } else if (player.gamemode === GM.SOBREVIVENCIA && blockDef(block).hardness >= 0) {
       if (!dig) {
-        dig = { x, y, z, id: block, sentAt: now, confirmed: false };
+        if (now < nextDig) return;
+        dig = { x, y, z, id: block, heardAt: now };
         net.digStart(x, y, z);
       }
-      if (!dig.confirmed && now - dig.sentAt > DIG_RETRY_MS + net.ping * 2) {
-        // O pedido pode ter chegado cedo demais ou de longe demais. Sem repetir, a mira ficaria presa neste bloco.
-        dig.sentAt = now;
+      if (now - dig.heardAt > DIG_RETRY_MS + net.ping * 2) {
+        // O servidor ignora sem avisar um pedido cedo ou longe demais. Repetir não perde o progresso.
+        dig.heardAt = now;
         net.digStart(x, y, z);
       }
       swing();
@@ -314,9 +322,14 @@ export function createInteraction({ player, items, world, entities, overlay, par
       }
     },
     get sighted() { return sighted; },
+    abortDig(x, y, z) {
+      if (dig?.x !== x || dig.y !== y || dig.z !== z) return;
+      stopDig(false);
+      nextDig = performance.now() + DIG_ABORT_TICKS * TICK_MS;
+    },
     confirmDig(x, y, z, stage) {
       if (dig && dig.x === x && dig.y === y && dig.z === z) {
-        dig.confirmed = true;
+        dig.heardAt = performance.now();
         player.digProgress = stage / 10;
       }
       overlay.crack(x, y, z, world.getBlock(x, y, z), stage);

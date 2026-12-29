@@ -47,7 +47,7 @@ const world = new ClientWorld();
 const renderer = new Renderer(canvas, atlas.canvas);
 const input = new Input(canvas);
 const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => { scale.refresh(); sendSettings(); });
-const controls = createPlayControls(input, touch);
+const controls = createPlayControls(input, touch, () => player.release());
 const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
 // Quem pede menos movimento ao sistema começa sem os efeitos de câmera; as Opções continuam valendo.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -120,7 +120,6 @@ let weather = 0;
 let fps = 60;
 let lastFrame = 0;
 let lastSpace = 0;
-let lastHeld: number | undefined;
 let stepDistance = 0;
 let lastFeet: { x: number; z: number; ground: boolean; wet: boolean; vy: number } | undefined;
 
@@ -273,6 +272,7 @@ function serverEvents(): NetEvents {
     onSound(name, x, y, z, vol) { audio.play(name, x, y, z, vol); },
     onParticles(kind, x, y, z, count, arg) { particles.emit(kind, x, y, z, count, arg); },
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
+    onDigAbort(x, y, z) { interaction.abortDig(x, y, z); },
     onDamage(_amount, _cause, direction) {
       score = deathScore(player.level, player.xp);
       self.tilt(direction);
@@ -475,9 +475,13 @@ function frame(t: number): void {
   }
   handleKeys();
 
+  const inHand = ui.inv[27 + player.hotbarSlot];
+  const held = inHand?.id ?? 0;
+  if (slotKnown) player.hold(held, elapsed / 1000);
+
   // física + envio de input
   if (mounts.id && !player.dead) {
-    net.sendInput(++player.seq, player.keysDown(), player.yaw, player.pitch, player.hotbarSlot);
+    player.steer();
   } else {
     player.tick(dt);
     player.advanceCamera(elapsed / 1000);
@@ -489,20 +493,13 @@ function frame(t: number): void {
   const showPlayers = input.down('playerList');
   self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
-  const inHand = ui.inv[27 + player.hotbarSlot];
   touch.update({
     mounted: !!mounts.id, flying: player.body.flying, swimming: player.body.inWater, mountNear: mounts.near,
-    held: inHand?.id ?? 0, target: interaction.sighted, dig: player.digProgress,
+    held, target: interaction.sighted, dig: player.digProgress,
     ranged: !!inHand && !!itemDef(inHand.id)?.ranged,
   });
 
   const submerged = player.submerged();
-  const held = inHand?.id ?? 0;
-  // A Carga zera quando o item da mão muda sem trocar de slot; o primeiro começa carregado.
-  if (held !== lastHeld) {
-    if (lastHeld !== undefined) player.resetCharge();
-    lastHeld = held;
-  }
   ui.hud.update({
     charge: player.charge(held),
     yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,

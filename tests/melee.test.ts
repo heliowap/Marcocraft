@@ -156,3 +156,18 @@ it('S-39: a Pokébola alcança 5 em Sobrevivência sem levar o golpe junto', () 
   expect(reach(false, ITEM.POKEBOLA)).toMatchObject({ entity: 3, use: 5 });
   expect(reach(false, ITEM.ESP_FER)).toMatchObject({ entity: 3, use: 3 });
 });
+
+it('S-63: no servidor, outro slot com o mesmo item mantém a Carga e outro item a zera', () => {
+  const { p, spawn, advance, strike, kinds } = fixture(ITEM.ESP_FER);
+  p.inventory[28] = mkStack(ITEM.ESP_FER, 1);
+  advance(0, 5);
+  p.hotbarSlot = 1;
+  advance(0, 1);
+  strike(spawn(2));
+  expect(kinds().at(-1)![0]).toBe(HIT_EFFECT.sweep);
+  advance(0, 30);
+  p.hotbarSlot = 2;
+  advance(0, 1);
+  strike(spawn(2));
+  expect(kinds().at(-1)![0]).toBe(HIT_EFFECT.weak);
+});

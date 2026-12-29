@@ -852,7 +852,10 @@ export class GameServer {
         const x = r.i32(), y = r.i16(), z = r.i32();
         if (p.dead || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA || !this.canReachBlock(p, x, y, z)) break;
         this.loadTerrain(x, z, 0);
-        p.digPos = [x, y, z, this.world.getBlock(x, y, z)];
+        const id = this.world.getBlock(x, y, z);
+        // O cliente repete o pedido quando fica sem notícias; a quebra em andamento continua de onde está.
+        if (p.digPos?.every((value, i) => value === [x, y, z, id][i])) break;
+        p.digPos = [x, y, z, id];
         p.digProgress = 0;
         break;
       }
