@@ -59,9 +59,13 @@ export function paintStack(el: HTMLElement, stack: Stack | undefined, { hideCoun
 export function createSlots(act: (action: SlotAction) => void): Slots {
   // Um só para todos e com o fim ouvido na página: o HUD refaz os slots a cada mudança de item,
   // e o elemento em que o toque começou pode não existir mais quando o dedo sai.
-  let timer = 0;
-  const release = () => window.clearTimeout(timer);
-  for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, release);
+  let hold: { pointer: number; timer: number } | null = null;
+  const release = () => { window.clearTimeout(hold?.timer); hold = null; };
+  /** Só o dedo que segura o slot desiste: os outros andam e olham ao mesmo tempo. */
+  const lift = (e: PointerEvent) => { if (e.pointerId === hold?.pointer) release(); };
+  window.addEventListener('pointerup', lift);
+  window.addEventListener('pointercancel', lift);
+  window.addEventListener('blur', release);
   return {
     make({ region, index, stack, selected = false, onActivate }) {
       const el = document.createElement('div');
@@ -72,11 +76,13 @@ export function createSlots(act: (action: SlotAction) => void): Slots {
       const has = stack && !isEmpty(stack);
       el.setAttribute('aria-label', has ? displayItem(stack.id) : 'Slot vazio');
       el.addEventListener('pointerdown', e => {
-        if (!has || region !== REGION.HOTBAR || e.pointerType === 'mouse') return;
-        release();
-        timer = window.setTimeout(() => act({ type: 'drop', slot: index }), HOLD_TO_DROP_MS);
+        if (!has || region !== REGION.HOTBAR || e.pointerType === 'mouse' || hold) return;
+        hold = {
+          pointer: e.pointerId,
+          timer: window.setTimeout(() => { hold = null; act({ type: 'drop', slot: index }); }, HOLD_TO_DROP_MS),
+        };
       });
-      el.addEventListener('pointerleave', release);
+      el.addEventListener('pointerleave', lift);
       el.addEventListener('contextmenu', e => e.preventDefault());
       el.addEventListener('click', onActivate);
       return el;

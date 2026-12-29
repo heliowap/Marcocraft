@@ -179,12 +179,18 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
   });
   on(window, 'keydown', e => {
     if (e === handled || press || finger) return;
-    if (host.focus.move(e)) { e.preventDefault(); return; }
-    const el = host.focus.slot;
-    // Num botão ou campo em foco, Enter e Espaço são do navegador.
-    if (!el || el !== document.activeElement || !['Enter', 'NumpadEnter', 'Space'].includes(e.code)) return;
+    if (host.focus.move(e)) e.preventDefault();
+  });
+  // Na raiz, antes de chegar a `window`: num slot ou botão em foco, Enter e Espaço só o ativam,
+  // mesmo atribuídos a outra ação, como a de fechar a Janela.
+  on(root, 'keydown', e => {
+    if (!['Enter', 'NumpadEnter', 'Space'].includes(e.code)) return;
+    const target = e.target as HTMLElement, el = slotOf(target);
+    if (!el && !target.closest('button')) return;
+    e.stopPropagation();
+    if (!el) return; // o navegador aperta o botão
     e.preventDefault();
-    if (e.repeat) return;
+    if (e.repeat || press || finger) return;
     const ref = refOf(el);
     if (isChoice(ref.region)) host.choose(el, { all: e.shiftKey, alternatives: false });
     else act(e.shiftKey && (ref.region === REGION.CATALOG || !holding()) ? 'quickMove' : 'pickup', ref);
