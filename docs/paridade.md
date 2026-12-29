@@ -96,7 +96,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-11 | Fome: posição e sentido | Alinhada à direita da hotbar, mesma linha dos corações; esvazia da esquerda para a direita | HUD#Status bars; `HUD_example.png`; sentido: sem fonte | Alinhada à direita, primeiro ícone na ponta direita | P2 | equivalente |
 | H-12 | Fome: tremor sem saturação | A barra treme periodicamente com saturação 0 | HUN | `hud-rules.ts:foodShake` (período: sem fonte) | P2 | equivalente |
 | H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `stepPlayer` verifica a fome nos dois lados em Sobrevivência | P1 | equivalente |
-| H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `server.ts:tickSurvival`: ambos a cada 40 ticks | P1 | pendente |
+| H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `shared/survival.ts:stepHunger`: cura 1 PV a cada 80 ticks com fome ≥ 18 (10 ticks com fome 20 e saturação); com fome 0 tira 1 PV a cada 80, parando em 10 no Fácil e em 1 no Normal. `tests/survival-state.test.ts` S-76 a S-78 | P1 | equivalente |
 | H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | 10 ícones com metades a 49 da base | P1 | equivalente |
 | H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | 10 bolhas acima da fome enquanto `oxygen` < 20, com estouro ao perder uma | P0 | equivalente |
 | H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `stepBreathing` conta segundos completos sem ar | P0 | equivalente |
