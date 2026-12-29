@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { Input } from '../packages/client/src/input';
-import { B, FLY_SPRINT_SPEED, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, WALK_SPEED, stepPlayer, TerrainGen, blockIndex } from '@blocaria/shared';
+import { B, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, stepPlayer, TerrainGen, blockIndex } from '@blocaria/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 
@@ -68,9 +68,9 @@ it('S-08: saltos e previsão não dependem da frequência dos quadros', () => {
 
 it('S-04/H-13: fome ou deslocamento para trás impedem a corrida', () => {
   for (const change of [{ hunger: 6 }, { keys: KEY.BACK | KEY.SPRINT }]) {
-    let b = start();
-    for (let i = 0; i < 50; i++) b = stepPlayer(b, { ...input, ...change }, floor).body;
-    expect(Math.abs(b.vz)).toBeCloseTo(WALK_SPEED);
+    let step = stepPlayer(start(), { ...input, ...change }, floor);
+    for (let i = 0; i < 50; i++) step = stepPlayer(step.body, { ...input, ...change }, floor);
+    expect(step.distance * 20).toBeCloseTo(4.317, 2);
   }
   expect(stepPlayer(start(), { ...input, hunger: 7 }, floor).sprinting).toBe(true);
 });
@@ -87,9 +87,68 @@ it('S-06: agacha na laje, só levanta ao sair de baixo do teto', () => {
 
 it('S-12/S-13: acelera em voo e desliga ao pousar, exceto em Montaria', () => {
   let b = { ...start(), flying: true, y: 5, onGround: false };
-  for (let i = 0; i < 100; i++) b = stepPlayer(b, input, floor).body;
-  expect(-b.vz).toBeCloseTo(FLY_SPRINT_SPEED);
+  let distance = 0;
+  for (let i = 0; i < 200; i++) ({ body: b, distance } = stepPlayer(b, input, floor));
+  expect(distance * 20).toBeCloseTo(21.6, 2);
   const down = { ...input, keys: KEY.SNEAK };
   expect(stepPlayer({ ...b, y: 1.01 }, down, floor).body.flying).toBe(false);
   expect(stepPlayer({ ...b, y: 2.11 }, { ...down, mounted: true }, floor).body.flying).toBe(true);
+});
+
+function predicted(keys: string[]) {
+  const world = { get: () => ({}), getBlock: floor };
+  let doubleTap = true;
+  const controls = { down: (key: string) => keys.includes(key) && (key !== 'sprint' || doubleTap), endSprint: () => { doubleTap = false; } };
+  const net = { sendInput() {} };
+  const player = new ClientPlayer(world as unknown as ConstructorParameters<typeof ClientPlayer>[0],
+    net as unknown as ConstructorParameters<typeof ClientPlayer>[1], controls as unknown as ConstructorParameters<typeof ClientPlayer>[2]);
+  player.body = start();
+  const advance = (ticks: number) => { for (let i = 0; i < ticks; i++) player.tick(0.05); };
+  return { player, advance, sprinting: () => doubleTap };
+}
+
+it('S-04: comer ou acertar correndo encerra a corrida por duplo toque', () => {
+  const eating = predicted(['forward', 'sprint']);
+  eating.player.hunger = 10;
+  eating.advance(5);
+  expect(eating.sprinting()).toBe(true);
+  eating.player.using = true;
+  eating.advance(1);
+  expect(eating.sprinting()).toBe(false);
+
+  const hitting = predicted(['forward', 'sprint']);
+  hitting.advance(5);
+  const { vz } = hitting.player.body;
+  hitting.player.attack(0);
+  expect(hitting.sprinting()).toBe(false);
+  expect(hitting.player.body.vz).toBeCloseTo(vz * 0.6);
+});
+
+it('S-73: a lentidão dura 32 ticks e acaba ao soltar', () => {
+  const { player, advance } = predicted(['forward']);
+  const walked = () => { const z = player.body.z; advance(1); return (z - player.body.z) * 20; };
+  player.hunger = 10;
+  player.using = true;
+  advance(10);
+  expect(walked()).toBeLessThan(1);
+  player.using = false;
+  advance(20);
+  expect(walked()).toBeCloseTo(4.317, 1);
+  player.using = true;
+  advance(60);
+  expect(walked()).toBeCloseTo(4.317, 1);
+  player.using = false;
+  advance(1);
+});
+
+it('S-63: a Carga do cliente zera ao atacar e ao trocar de slot', () => {
+  const { player, advance } = predicted([]);
+  expect(player.charge(0)).toBe(1);
+  player.attack(0);
+  expect(player.charge(0)).toBe(0);
+  advance(5);
+  expect(player.charge(0)).toBe(1);
+  player.hotbarSlot = 3;
+  advance(1);
+  expect(player.charge(0)).toBeLessThan(1);
 });

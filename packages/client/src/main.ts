@@ -3,7 +3,7 @@
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
-import { B, BIOME, blockDef, capturedKind } from '@blocaria/shared';
+import { B, BIOME, blockDef, capturedKind, HIT_EFFECT } from '@blocaria/shared';
 import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
@@ -80,7 +80,7 @@ const particles = createParticles({
 const self = createSelfView({ player, items: ui, world, renderer, particles, settings: settings.values });
 const interaction = createInteraction({
   player, items: ui, world, entities, overlay, particles, net, input, controls, audio,
-  mountId: () => mounts.id, announce: ui.hud.announce, attacked: ui.hud.attacked,
+  mountId: () => mounts.id, announce: ui.hud.announce,
   swing: () => { if (self.swing()) net.swing(); },
 });
 const debug = createDebug(ui.els.debug, world, player);
@@ -96,6 +96,7 @@ let weather = 0;
 let fps = 60;
 let lastFrame = 0;
 let lastSpace = 0;
+let lastHeld: number | undefined;
 let stepDistance = 0;
 let lastFeet: { x: number; z: number; ground: boolean; wet: boolean; vy: number } | undefined;
 
@@ -124,8 +125,6 @@ settings.subscribe((key, { viewDist, clouds, particles: showParticles }) => {
 
 // ---- eventos do servidor ---------------------------------------------------
 
-/** Golpes especiais em `S2C.EFFECT`; o id é o do alvo. */
-const CRITICAL_HIT = 5, SWEEP_HIT = 6;
 
 function serverEvents(): NetEvents {
   return {
@@ -273,8 +272,8 @@ function serverEvents(): NetEvents {
       const target = { x, y, z, width, height };
       if (effect === 0 || effect === 1) view ? view.hurt() : self.flash();
       else if (effect === 2) particles.emit('heart', x, y + 1, z, 5, 0);
-      else if (effect === CRITICAL_HIT) particles.critical(target);
-      else if (effect === SWEEP_HIT) particles.sweep(target, renderer.camera.position);
+      else if (effect === HIT_EFFECT.crit) particles.critical(target);
+      else if (effect === HIT_EFFECT.sweep) particles.sweep(target, renderer.camera.position);
     },
     onFurnace(burn, cook, burnTotal) { ui.containers.setFurnace({ burn, cook, burnTotal }); },
     onXp(xp, level) {
@@ -415,7 +414,14 @@ function frame(t: number): void {
   touch.update(!!mounts.id, player.body.flying);
 
   const submerged = player.submerged();
+  const held = ui.inv[27 + player.hotbarSlot]?.id ?? 0;
+  // A Carga zera quando o item da mão muda sem trocar de slot; o primeiro começa carregado.
+  if (held !== lastHeld) {
+    if (lastHeld !== undefined) player.resetCharge();
+    lastHeld = held;
+  }
   ui.hud.update({
+    charge: player.charge(held),
     yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,
     saturation: player.saturation, xp: player.xp, level: player.level, oxygen: player.oxygen, submerged,
     firstPerson: player.camMode === 0, targeting: interaction.targeting, showPlayers,

@@ -4,6 +4,8 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { xpForLevel } from '@blocaria/shared';
+
 interface StmtLike { run(...a: unknown[]): unknown; get(...a: unknown[]): unknown; all(...a: unknown[]): unknown[] }
 interface DbLike { prepare(sql: string): StmtLike; exec(sql: string): void; close(): void }
 
@@ -33,6 +35,25 @@ export class WorldDb {
       CREATE TABLE IF NOT EXISTS entities(id INTEGER PRIMARY KEY, data TEXT);
       CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
     `);
+    this.migrate();
+  }
+
+  /** Versões do formato gravado. Cada passo roda uma vez, numa transação. */
+  private migrate(): void {
+    const version = Number(this.getMeta('schema') ?? 0);
+    if (version >= 1) return;
+    this.db.exec('BEGIN');
+    try {
+      const rows = this.db.prepare('SELECT name,data FROM players').all() as Array<{ name: string; data: string }>;
+      for (const { name, data } of rows) {
+        try { this.savePlayer(name, JSON.stringify(toJavaXp(JSON.parse(data)))); } catch { /* ficha ilegível: mantém como está */ }
+      }
+      this.setMeta('schema', '1');
+      this.db.exec('COMMIT');
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
   }
 
   saveChunk(cx: number, cz: number, data: Uint8Array): void {
@@ -71,9 +92,20 @@ export class WorldDb {
   setMeta(key: string, value: string): void {
     this.db.prepare('INSERT OR REPLACE INTO meta(key,value) VALUES (?,?)').run(key, value);
   }
+  /** Pares cuja chave começa com `prefix`. */
+  listMeta(prefix: string): Array<{ key: string; value: string }> {
+    return this.db.prepare('SELECT key,value FROM meta WHERE substr(key,1,?)=?').all(prefix.length, prefix) as Array<{ key: string; value: string }>;
+  }
   deleteMeta(key: string): void {
     this.db.prepare('DELETE FROM meta WHERE key=?').run(key);
   }
 
   close(): void { this.db.close(); }
+}
+
+/** Versão 1: a curva própria custava 7 × (nível + 1). Conserva o nível e a fração da barra na curva do Java. */
+function toJavaXp(player: { level?: number; xp?: number }) {
+  const { level = 0, xp = 0 } = player;
+  const cost = xpForLevel(level);
+  return { ...player, level, xp: Math.max(0, Math.min(cost - 1, Math.round(xp / (7 * (level + 1)) * cost))) };
 }

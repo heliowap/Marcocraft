@@ -1,9 +1,9 @@
 // Jogador local: física preditiva, reconciliação, câmera, interação com blocos.
 
 import {
-  CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, PLAYER_SNEAK_HEIGHT,
-  PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
-  attackStrength, raycast, RayHit, blockDef, isCollidable, B,
+  CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, playerEye,
+  PLAYER_WIDTH, PLAYER_HEIGHT, reach, EAT_TICKS, MAX_HUNGER, attackStrength, meleeAttack,
+  raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth, playerTerrainRadius,
 } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
@@ -25,7 +25,10 @@ const REST_SPEED = 0.05;
 /** Parte do desvio corrigida a cada estado do servidor (20 por segundo) com o jogador parado. */
 const REST_CORRECTION = 0.3;
 
-export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number }
+/** minecraft.wiki/w/Melee_attack#Attack_knockback */
+const SPRINT_HIT_SLOWDOWN = 0.6;
+
+export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number; using: boolean }
 
 export class ClientPlayer {
   /** Id da própria entidade no servidor. */
@@ -47,7 +50,8 @@ export class ClientPlayer {
   spawnSet = false;
   lastHit: RayHit | null = null;
   digProgress = 0;   // 0..1 do lado do cliente (survival display)
-  using = false;     // usando o item da mão de forma contínua (comendo)
+  /** Usando o item da mão de forma contínua (comendo). A interação liga, desliga e avisa o servidor. */
+  using = false;
   useTicks = 0;      // ticks desde o início do uso
   /** Corrida confirmada pelo último passo, não a tecla. */
   sprinting = false;
@@ -59,19 +63,32 @@ export class ClientPlayer {
   private sinceAttack = Infinity;
   private dx = 0;
   private dz = 0;
+  /** Ticks comendo; Infinity depois de terminar ou trocar de slot, até soltar o botão. */
+  private eating = 0;
+  private sprintSpent = false;
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
 
-  get eyeY(): number { return this.body.y + (this.body.height === PLAYER_SNEAK_HEIGHT ? PLAYER_SNEAK_EYE : PLAYER_EYE); }
+  get eyeY(): number { return this.body.y + playerEye(this.body); }
 
-  /** Alcance em blocos. `itemId` é o item na mão (0 = vazia). */
-  reach(_itemId = 0): { block: number; entity: number } { return { block: REACH_DISTANCE, entity: REACH_DISTANCE }; }
+  /** Alcance em blocos no Modo de jogo atual, igual ao do servidor. `itemId` é o item na mão (0 = vazia). */
+  reach(itemId = 0) { return reach(this.gamemode === GM.CRIATIVO, itemId); }
 
-  /** Carga de ataque de 0 a 1. */
+  /** Carga de ataque de 0 a 1, para o indicador. */
   charge(itemId: number): number { return attackStrength(this.sinceAttack, itemId); }
 
-  /** Chame ao enviar um ataque. */
-  attack(_itemId: number): void { this.sinceAttack = 0; }
+  /** Zera a Carga: chame quando um bloco quebrar ou o item da mão mudar sem trocar de slot. */
+  resetCharge(): void { this.sinceAttack = 0; }
+
+  /** Chame ao enviar um ataque. Prevê a perda de velocidade e o fim da corrida que o servidor aplica. */
+  attack(itemId: number): void {
+    const { kind } = meleeAttack(this.sinceAttack, itemId, { sprinting: this.sprinting && !this.sprintSpent });
+    this.sinceAttack = 0;
+    if (kind !== 'knockback') return;
+    this.body.vx *= SPRINT_HIT_SLOWDOWN; this.body.vz *= SPRINT_HIT_SLOWDOWN;
+    this.sprintSpent = true;
+    this.input.endSprint();
+  }
 
   keysDown(): number {
     let k = 0;
@@ -97,7 +114,10 @@ export class ClientPlayer {
     const b = this.body;
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
-    if (this.lastSlot !== this.hotbarSlot) this.sinceAttack = 0;
+    if (this.lastSlot !== this.hotbarSlot) {
+      this.resetCharge();
+      if (this.eating) this.eating = Infinity;
+    }
     if (send && this.fraction < 1 - 1e-9 &&
         (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
       this.lastSlot = this.hotbarSlot;
@@ -113,8 +133,11 @@ export class ClientPlayer {
   private predict(keys: number, send: boolean): void {
     const b = this.body;
     const { x, y: beforeY, z } = b;
+    this.trackEating();
     this.sinceAttack++;
     this.move(keys);
+    if (keys & KEY_SPRINT && !this.sprinting) this.input.endSprint();
+    this.sprintSpent &&= this.sprinting;
     this.dx = b.x - x;
     this.dz = b.z - z;
     const rise = b.y - beforeY;
@@ -127,13 +150,23 @@ export class ClientPlayer {
       this.seq++;
       this.lastSlot = this.hotbarSlot;
       this.net.sendInput(this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
-      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch });
+      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch, using: this.isEating });
       if (this.pending.length > 120) this.pending.shift();
     }
 
   }
 
-  private move(keys: number, yaw = this.yaw): void {
+  private get isEating(): boolean { return this.eating > 0 && this.eating <= EAT_TICKS; }
+
+  /** O servidor conta os mesmos 32 ticks a partir do clique; aqui a contagem só prevê a lentidão. */
+  private trackEating(): void {
+    if (this.using && (this.hunger < MAX_HUNGER || this.gamemode === GM.CRIATIVO)) this.eating++;
+    else if (this.eating) {
+      this.eating = this.using ? Infinity : 0;
+    }
+  }
+
+  private move(keys: number, yaw = this.yaw, pitch = this.pitch, using = this.isEating): void {
     const b = this.body;
     if (!b.noClip) {
       const r = playerTerrainRadius(b);
@@ -141,7 +174,7 @@ export class ClientPlayer {
         for (let cz = Math.floor((b.z - r) / CHUNK_Z); cz <= Math.floor((b.z + r) / CHUNK_Z); cz++)
           if (!this.world.get(cx, cz)) return;
     }
-    const result = stepPlayer(b, { keys, yaw, hunger: this.hunger, creative: this.gamemode === GM.CRIATIVO },
+    const result = stepPlayer(b, { keys, yaw, pitch, using, hunger: this.hunger, creative: this.gamemode === GM.CRIATIVO },
       (x, y, z) => this.world.getBlock(x, y, z));
     Object.assign(b, result.body);
     this.sprinting = result.sprinting;
@@ -161,7 +194,7 @@ export class ClientPlayer {
       );
       // re-simula inputs não confirmados
       for (const pin of this.pending) {
-        this.move(pin.keys, pin.yaw);
+        this.move(pin.keys, pin.yaw, pin.pitch, pin.using);
       }
       // Compensa a diferença final. A volta à posição confirmada e a repetição
       // do mesmo degrau não se tornam dois movimentos visuais separados.
@@ -256,6 +289,6 @@ export class ClientPlayer {
   azimuth(): number { return yawToAzimuth(this.yaw); }
 
   submerged(): 'water' | 'lava' | null {
-    return headInFluid((x, y, z) => this.world.getBlock(x, y, z), this.body, PLAYER_EYE);
+    return headInFluid((x, y, z) => this.world.getBlock(x, y, z), this.body, playerEye(this.body));
   }
 }

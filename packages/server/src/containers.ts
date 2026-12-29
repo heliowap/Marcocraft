@@ -17,6 +17,7 @@ interface MetaStore {
   getMeta(key: string): string | null;
   setMeta(key: string, value: string): void;
   deleteMeta(key: string): void;
+  listMeta(prefix: string): Array<{ key: string; value: string }>;
 }
 
 export interface Storage {
@@ -47,6 +48,16 @@ export class Containers {
   private readonly removed = new Set<string>();
 
   constructor(private readonly meta: MetaStore, private readonly block: (x: number, y: number, z: number) => number) {}
+
+  /** Retoma as fornalhas que estavam queimando ou tinham o que assar. Chame uma vez, com o Mundo aberto. */
+  resume(): void {
+    for (const { key, value } of this.meta.listMeta('furn_')) {
+      const { burnTicks = 0, slots } = JSON.parse(value) as Partial<FurnaceState>;
+      if (burnTicks <= 0 && (isEmpty(slots?.[0]) || isEmpty(slots?.[1]))) continue;
+      const at = positionOf(Number(key.slice(5)));
+      if (blockDef(this.block(at.x, at.y, at.z)).interact === 'furnace') this.furnace(at);
+    }
+  }
 
   /** Conteúdo do bloco em `at`, ou undefined se ele não for um Recipiente. */
   open(at: Position): Storage | undefined {
@@ -88,7 +99,7 @@ export class Containers {
     return { slots: chest.slots, xp: 0 };
   }
 
-  /** Avança 1 tick em cada fornalha já aberta desde o início do servidor. */
+  /** Avança 1 tick em cada fornalha aberta ou retomada desde o início do servidor. */
   tick(after: (furnace: Furnace, slotsChanged: boolean) => void): void {
     for (const furnace of this.furnaces.values()) after(furnace, stepFurnace(furnace));
   }
@@ -156,4 +167,9 @@ export class Containers {
 /** Formato dos mundos já gravados; não mude. */
 function keyOf({ x, y, z }: Position): number {
   return ((x + 30000) * 60000 + (z + 30000)) * 512 + y;
+}
+
+function positionOf(key: number): Position {
+  const column = Math.floor(key / 512);
+  return { x: Math.floor(column / 60000) - 30000, y: key % 512, z: column % 60000 - 30000 };
 }

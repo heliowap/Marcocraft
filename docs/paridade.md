@@ -151,7 +151,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | R-27 | Fornalha: saída só retira | Não se coloca item na saída | FUR (interface) | `shared/window.ts`: a saída não aceita depósito | P1 | equivalente |
 | R-28 | Fornalha: XP ao retirar | Dá experiência ao tirar o resultado | FUR (RecipesUsed) | `furnace.ts:stepFurnace` acumula, `server.ts:giveSmeltXp` entrega ao retirar, na proporção do que saiu (Smelting#Recipes) | P1 | equivalente |
 | R-29 | Fornalha: progresso sem combustível | O progresso se perde | FUR (cooking_time_spent) | `furnace.ts:stepFurnace`: sem fogo volta 2 por tick (Smelting#Furnace); troca de entrada recomeça | P2 | equivalente |
-| R-30 | Fornalha: continua após reinício | Retoma sem precisar abrir | sem fonte | `server.ts:useBlock`: só carrega (e processa) ao ser aberta | P2 | pendente |
+| R-30 | Fornalha: continua após reinício | Retoma sem precisar abrir | sem fonte | `Containers.resume` retoma na partida as fornalhas ativas | P2 | equivalente |
 | R-31 | Baú: layout | 176×167; título em (8,6); baú em (8,18); rótulo «Inventário» (8,73); mochila (8,85); hotbar (8,143) | `Chest_GUI.png` | `ui.ts:renderInvScreen` modo `chest`: hotbar em seção «Barra rápida» | P1 | pendente |
 | R-32 | Baú e fornalha quebrados soltam o conteúdo | Itens caem no chão | CHS; FUR | `server.ts:emptyBlock` (quebra, explosão e portal) | P0 | equivalente |
 | R-33 | Recipiente quebrado fecha a tela | A tela fecha para quem estiver usando | sem fonte | `server.ts:emptyBlock` envia `CONTAINER_CLOSE`; o cliente ainda ignora esse pacote | P1 | servidor pronto |
@@ -180,7 +180,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | I-17 | F no jogo | Troca mão principal e secundária | INV#Slots; CTL | `server.ts` `SWAP_HANDS`; falta a tecla no cliente | P1 | servidor pronto |
 | I-18 | Q no jogo | Solta 1; Ctrl+Q solta a pilha | INV#Managing inventory | `main.ts:frame` (`ControlLeft`), `server.ts` `DROP_ITEM` | P1 | equivalente |
 | I-19 | Q segurado | Continua soltando um a um | CTL (Drop) | `input.ts`: ignora `e.repeat` | P2 | pendente |
-| I-20 | Recolher o que foi solto | 40 ticks para item jogado; 10 para os demais | ITE | `server.ts:throwItem`: 40 para item jogado; os demais seguem com 20 em `entities.ts:makeItemDrop` | P2 | pendente |
+| I-20 | Recolher o que foi solto | 40 ticks para item jogado; 10 para os demais | ITE | 40 ticks para item jogado e 10 para os demais; todos somem após 6000 | P2 | equivalente |
 | I-21 | Q e Ctrl+Q sobre slot | Solta 1 ou a pilha do slot sob o ponteiro | INV#Managing inventory | `shared/window.ts` `throw`; falta a tecla no cliente | P1 | servidor pronto |
 | I-22 | Clique fora com item | Solta no mundo (esquerdo a pilha, direito 1) sem fechar a tela | INV#Managing inventory; direito = 1: sem fonte | `shared/window.ts` `pickup` em `OUTSIDE`; falta o gesto no cliente | P1 | servidor pronto |
 | I-23 | Clique do meio no criativo (tela) | Pega pilha cheia sem tirar do slot; arrastar preenche | INV#Managing inventory | `shared/window.ts` `clone` e `drag` com botão 2; falta o gesto no cliente | P2 | servidor pronto |

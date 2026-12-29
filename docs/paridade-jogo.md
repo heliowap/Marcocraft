@@ -12,26 +12,26 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-01 | Velocidade ao andar | 4,317 m/s | W:Walking#Speed | `shared/constants.ts` `WALK_SPEED` 4.317; `client/player.ts:move` | — | equivalente |
-| S-02 | Velocidade ao correr | 5,612 m/s | W:Sprinting#Usage | cliente `SPEED.sprint` 5.6; `server.ts:moveSpeed` 5.612 | — | equivalente |
+| S-01 | Velocidade ao andar | 4,317 m/s | W:Walking#Speed | `stepPlayer`: 4,317 m/s medido em `tests/movement.test.ts` | — | equivalente |
+| S-02 | Velocidade ao correr | 5,612 m/s | W:Sprinting#Usage | `stepPlayer`: 5,612 m/s nos dois lados | — | equivalente |
 | S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
-| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` verifica fome, direção e postura; falta interrupção por colisão, ataque e comida | P1 | parcial |
+| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` exige fome, direção e postura e para ao bater a mais de 8°, ao comer e ao rastejar. O golpe com recuo gasta a corrida e encerra o duplo toque (`ClientPlayer.attack`, que a interação ainda precisa chamar) | P1 | equivalente |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
 | S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço; a pose aparece nos outros e em F5 | P1 | parcial |
 | S-07 | Proteção de borda ao agachar | Não cai de desníveis > 0,6 | W:Sneaking#Effects | `physics.ts:moveAxis` bloqueia a saída do apoio | — | equivalente |
-| S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `stepPlayer` a 20 Hz nos dois lados, com impulso de Blocária (8,8 blocos/s) | P1 | parcial |
-| S-09 | Corrida com pulo | Média de 7,127 m/s | W:Sprinting#Usage | Sem impulso no pulo (`stepBody`, aceleração aérea 0.12); máximo 5,612 | P1 | pendente |
+| S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `stepPlayer`: 0,42 bloco/tick e 1,2522 bloco | P1 | equivalente |
+| S-09 | Corrida com pulo | Média de 7,127 m/s | W:Sprinting#Usage | Média medida de 7,136 m/s, 0,1% acima da wiki | P1 | equivalente |
 | S-10 | Subida de degraus | `step_height` 0,6; auto-pulo desligado por padrão | W:Attribute#Step Height; W:Options#Controls | `stepBody(autoStep)` sobe 1 bloco com câmera suave (`player.ts:advanceCamera`) | — | diferença intencional |
 | S-11 | Voo: alternar | Toque duplo no pulo (criativo) | W:Flying#Controls | `main.ts:frame`, janela de 280 ms | — | equivalente |
 | S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | `stepPlayer` desliga ao pousar descendo, exceto em Montaria | P1 | equivalente |
 | S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,89/21,6 nos dois lados | P1 | equivalente |
-| S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Aceleração 0.12/tick no ar; subida e descida ±6 m/s | P2 | pendente |
+| S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Atrito 0,91 por tick, como no ar; ao soltar desliza cerca de 6 blocos. Impulso vertical sem fonte | P2 | equivalente |
 | S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | `stepPlayer` usa 2,4 nos dois lados; agachar não altera a velocidade vertical | P2 | parcial |
-| S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | Não existe | P1 | pendente |
-| S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | `move`/`moveSpeed` só reduzem em água; na lava anda a 4,317 | P1 | pendente |
-| S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `areia_alma` usa `slipperiness` 0.6 (só atrasa a aceleração), sem redução de velocidade | P2 | pendente |
-| S-19 | Escada de mão | 3,00 m/s na horizontal; descida ~3 blocos/s | W:Walking#Speed; W:Player#Climbing | `stepBody`: sobe 2.2, desce 1.5, horizontal 4,317 | P2 | pendente |
-| S-20 | Mesma física no cliente e no servidor | Movimento consistente, sem puxões | sem fonte (requisito do jogo) | Constantes duplicadas em `player.ts:SPEED` e `server.ts:moveSpeed`; cliente integra por quadro e servidor por tick | P2 | pendente |
+| S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | `stepPlayer`: 3,92 m/s, caixa de 0,6 e olho em 0,4; `ENTITY_DELTA.flags` bit 4. Falta desenhar a pose | P1 | parcial |
+| S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | 0,784 m/s, sem corrida; cada tick em lava reduz a queda à metade | P1 | equivalente |
+| S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `slowFactor` 0,4: 2,508 m/s; o bloco deixou de cair | P2 | equivalente |
+| S-19 | Escada de mão | 3,00 m/s na horizontal; descida ~3 blocos/s | W:Walking#Speed; W:Player#Climbing | Sobe 2,35, desce no máximo 3,00 e anda de lado a 3,00 blocos/s; agachar segura | P2 | equivalente |
+| S-20 | Mesma física no cliente e no servidor | Movimento consistente, sem puxões | sem fonte (requisito do jogo) | Uma só função, `stepPlayer`, a 20 Hz nos dois lados; constantes em `shared/constants.ts` | P2 | equivalente |
 | S-21 | FOV padrão | 70° vertical ("Normal") | W:Options#Video Settings | `settings.ts` 70, de 30 a 110 | P2 | equivalente |
 | S-22 | FOV ao correr | Alarga um pouco; multiplicador: sem fonte. Há opção "Efeitos de FOV" (100%) | W:Sprinting; W:Options#Accessibility Settings | `view-effects.ts`: 1,15 com a corrida confirmada pelo passo (valor sem fonte), transição de metade da distância por tick; opção `fovEffects` | P1 | equivalente |
 | S-23 | FOV ao voar | +10%; maior ainda correndo | W:Flying#Controls | `view-effects.ts`: 1,1, que multiplica o da corrida | P1 | equivalente |
@@ -54,7 +54,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-35 | Rachaduras | 10 estágios proporcionais ao progresso | W:Breaking#Basics of breaking (contagem de 10: sem fonte no texto) | `target-overlay.ts`: 10 estágios cumulativos, na forma do bloco, em vários blocos ao mesmo tempo | — | equivalente |
 | S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `block-look.ts:targetBoxes` serve à mira, ao contorno e à rachadura. Cama, cerca e escada de mão continuam com a forma que o jogo desenha | P1 | equivalente |
 | S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | `target-overlay.ts`: preto a 40%, 2,5 px em 1920 de largura (sem fonte) | P2 | equivalente |
-| S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; mineração, colocação e uso de item medem dos olhos à caixa, inclusive em lajes. `useBlock` mantém a validação anterior | P1 | parcial |
+| S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `reach(criativo)`: 4,5 e 5, dos olhos à caixa, em mineração, colocação, item e `useBlock`; `ClientPlayer.rayHit` usa o mesmo limite | P1 | equivalente |
 | S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). A mira do cliente usa o mesmo valor por `player.reach` | P1 | parcial |
 | S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `interaction.ts:entityInSight` usa `rayAABB` com a caixa desenhada da Espécie | P1 | equivalente |
 
@@ -80,15 +80,15 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
-| S-54 | Tempo base | dureza × 1,5 s se pode colher, × 5 se não, ÷ velocidade, arredondado para cima em ticks. Pedra: 7,5 s à mão, 1,15 s com picareta de madeira; terra 0,75 s | W:Breaking#Mining efficiency | `mining` arredonda para cima e acumula progresso por tick. Mantém dureza em segundos de Blocária, sem multiplicador por colheita | P1 | parcial |
-| S-55 | Velocidade por material | mão 1, madeira 2, pedra 4, ferro 6, diamante 8; tesoura 2 (lã 5, folhas 15); espada 1,5 | W:Breaking#Mining efficiency | `items.ts:TIER_SPEED` 1,2,4,6,9; sem bônus de espada/tesoura por bloco | P2 | pendente |
+| S-54 | Tempo base | dureza × 1,5 s se pode colher, × 5 se não, ÷ velocidade, arredondado para cima em ticks. Pedra: 7,5 s à mão, 1,15 s com picareta de madeira; terra 0,75 s | W:Breaking#Mining efficiency | `mining`: dureza × 1,5 ou × 5, arredondado para cima em ticks; dureza do Java em todo bloco com equivalente e por analogia nos Acabamentos | P1 | equivalente |
+| S-55 | Velocidade por material | mão 1, madeira 2, pedra 4, ferro 6, diamante 8; tesoura 2 (lã 5, folhas 15); espada 1,5 | W:Breaking#Mining efficiency | `digSpeed` 2, 4, 6 e 8; `toolSpeeds` para tesoura (folhas 15, lã 5) e espada (folhas e abóbora 1,5) | P2 | equivalente |
 | S-56 | "Pode colher" | Ferramenta e nível mínimos para obter o drop | W:Breaking#Basics of breaking | `mining` retorna `harvest` a partir do catálogo | — | equivalente |
 | S-57 | Penalidade na água | ×5 com a cabeça submersa | W:Breaking#Mining efficiency | `mining` recebe submersão na altura dos olhos | P1 | equivalente |
 | S-58 | Penalidade no ar | ×5 sem pés no chão (25× flutuando) | W:Breaking#Mining efficiency | `mining` acumula as duas penalidades | P1 | equivalente |
 | S-59 | Atraso entre blocos | 6 ticks, salvo quebra instantânea | W:Breaking#Instant breaking | `tickDig` aguarda 6 ticks após quebra não instantânea | P1 | equivalente |
 | S-60 | Quebra no criativo | Instantânea, com intervalo entre blocos ao segurar (valor exato: sem fonte); espada não quebra | W:Breaking#Instant breaking | O clique quebra na hora; segurando, o intervalo é o de `mining().delay` mais 1 tick; espada só golpeia | P0 | equivalente |
 | S-61 | Progresso reinicia | Ao soltar ou mudar de bloco | W:Breaking#Basics of breaking | `handleInteraction`/`stopDig` | — | equivalente |
-| S-62 | Desgaste em bloco instantâneo | Não gasta durabilidade | W:Breaking#Best tools | `tickDig` gasta 1 em qualquer bloco | P2 | pendente |
+| S-62 | Desgaste em bloco instantâneo | Não gasta durabilidade | W:Breaking#Best tools | `mining` devolve `wear`: 0 em bloco instantâneo, 1 em ferramentas, 2 em espada | P2 | equivalente |
 
 ### Combate
 
@@ -96,10 +96,10 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 |---|---|---|---|---|---|---|
 | S-63 | Carga de ataque | 20 ÷ velocidade de ataque (mão 5 ticks, espada 12, picareta 16, machado 20–25); indicador sob a mira | W:Melee attack#Attack cooldown | `attackStrength`: Lâmina de Maré 8 e Malho de Brasa 19 (catálogo próprio, sem fonte externa); demais 5. Indicador sob a mira em `ui/hud.ts` | P1 | equivalente |
 | S-64 | Dano por carga | base × (0,2 + 0,8p²) | W:Melee attack#Attack cooldown | `meleeAttack` calcula o dano antes da armadura | P1 | equivalente |
-| S-65 | Dano por arma | Ver tabela auxiliar | W:Melee attack#Attack damage | `items.ts:TIER_DMG` | P1 | pendente |
-| S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | Não existe | P1 | pendente |
-| S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | Não existe | P2 | pendente |
-| S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | Impulso de Blocária após a IA: 6 horizontal e 3 vertical em blocos/s, sem bônus de corrida | P2 | parcial |
+| S-65 | Dano por arma | Ver tabela auxiliar | W:Melee attack#Attack damage | `items.ts:MELEE`, com os danos da tabela auxiliar | P1 | equivalente |
+| S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | `meleeAttack` devolve `crit`; o servidor manda `S2C.EFFECT` 5. Faltam partícula e som (S-44) | P1 | parcial |
+| S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | 1 PV e recuo de 0,4 nos vizinhos; `S2C.EFFECT` 6. Faltam partícula e som (S-45) | P2 | parcial |
+| S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | 0,4 bloco/tick na direção do olhar, mais 0,5 correndo; o atacante fica com 60% da velocidade. Dura até a criatura pousar | P2 | equivalente |
 | S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Blocária também ao jogador | P1 | equivalente |
 | S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks; o alvo fica vermelho, inclusive jogadores | P1 | equivalente |
 | S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `EntityView.hurt`: 10 ticks por tempo decorrido | P2 | equivalente |
@@ -110,20 +110,20 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | ID | Item | Original (com números) | Fonte | Atual | Gravidade | Estado |
 |---|---|---|---|---|---|---|
 | S-73 | Tempo de comer | 32 ticks segurando usar, com animação e lentidão | W:Food#Consumption time; W:Sprinting#Usage | Animação, migalhas e `USE_STOP` ao soltar, trocar de item, perder o foco ou abrir janela. Falta a lentidão no passo | P1 | parcial |
-| S-74 | Comer no criativo | Não gasta o item | sem fonte | `useItem` gasta em qualquer modo | P2 | pendente |
+| S-74 | Comer no criativo | Não gasta o item | sem fonte | Come de barriga cheia e não gasta | P2 | equivalente |
 | S-75 | Repetição do botão direito | Segurar repete colocar/usar; intervalo de 4 ticks citado no pedido, sem fonte | sem fonte | `interaction.ts:useHeld` repete a cada 4 ticks com o mesmo item. Portas, alavancas, criaturas, captura e disparo pedem um clique por ação | P1 | equivalente |
-| S-76 | Regeneração | Fome ≥ 18: 1 PV a cada 80 ticks; fome 20 com saturação: 1 PV a cada 10 ticks, gastando saturação | W:Hunger#Natural regeneration; W:Hunger#Saturation boost | `tickSurvival`: 1 PV a cada 40 ticks, −0,6 saturação; a fome nunca cai por curar | P1 | pendente |
-| S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Só corrida: 0,1 de saturação por segundo | P1 | pendente |
-| S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV/40 ticks até morrer | P1 | pendente |
+| S-76 | Regeneração | Fome ≥ 18: 1 PV a cada 80 ticks; fome 20 com saturação: 1 PV a cada 10 ticks, gastando saturação | W:Hunger#Natural regeneration; W:Hunger#Saturation boost | `stepHunger`: 80 ticks com fome ≥ 18; 10 ticks com fome 20 e saturação | P1 | equivalente |
+| S-77 | Exaustão | 4,0 = 1 saturação/fome. Pulo 0,05; pulo correndo 0,2; corrida 0,1/m; ataque e dano 0,1; mineração 0,005; regeneração consome | W:Hunger#Exhaustion | Exaustão por ação em `EXHAUSTION`; 4,0 custa um ponto | P1 | equivalente |
+| S-78 | Inanição | 1 PV/80 ticks; para em 10 PV (fácil) ou 1 PV (normal) | W:Hunger#Starvation | 1 PV a cada 80 ticks; para em 10, 1 ou 0 PV conforme a dificuldade do servidor (padrão normal) | P1 | equivalente |
 | S-79 | Sinais na HUD | Fome treme com saturação 0; corações tremem com ≤ 4 PV; piscam 1 s ao levar dano | W:Hunger#Saturation; W:Health#Health bar | `ui/hud-rules.ts`: `heartShake`, `foodShake`, `createHealthBlink` | P2 | equivalente |
 | S-80 | Aviso de dano | Som, piscar dos corações e inclinação; sem mensagem no chat | W:Damage#Effects | Som, corações piscando e tela vermelha; sem mensagem no chat. Falta a inclinação da câmera (frente sensação) | P2 | parcial |
 | S-81 | Dano de queda | `floor(distância − 3)` | W:Damage#Fall damage | `server.ts:tickPlayer` | — | equivalente |
 | S-82 | Armadura contra queda e afins | Armadura não reduz queda; inanição ignora armadura | W:Armor#Enchantments; W:Hunger#Starvation | Queda, fome e afogamento ignoram armadura | P1 | equivalente |
 | S-83 | Dano de afogamento | 2 PV por segundo, a partir de 1 s após o ar acabar | W:Damage#Drowning | `stepBreathing` reinicia a contagem ao respirar | P0 | equivalente |
 | S-84 | Bolhas | 10 bolhas enquanto submerso ou recuperando (ar 300 ticks = 15 s) | W:Damage#Drowning; W:Heads-up display#Status bars | `PLAYER_STATE.oxygen` em pontos de 0 a 20 (2 por bolha); 20 só com a reserva cheia | P0 | equivalente |
-| S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | +4 ticks de ar por tick (≈1 bolha a cada 7,5 ticks) | P2 | pendente |
+| S-85 | Recuperação do ar | 1 bolha a cada 4 ticks | W:Oxygen (texto "1 bubble every 0.2 seconds") | `stepBreathing` devolve 7,5 ticks de ar por tick: uma bolha a cada 4 | P2 | equivalente |
 | S-86 | Estalo de bolha | Som a cada bolha, cada vez mais agudo | W:Damage#Drowning | Um estalo por bolha perdida (2 pontos de oxigênio), dez alturas crescentes | P2 | equivalente |
-| S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | `main.ts:frame`; `input.ts` ignora repetição, e Ctrl+Q usa só Ctrl esquerdo | P2 | pendente |
+| S-87 | Soltar item | Q solta 1; Ctrl+Q a pilha; segurar Q solta em série | W:Controls#Configurable controls | Segurar a tecla repete no ritmo do teclado; o servidor recusa morto e Espectador. Falta `main.ts` aceitar o Ctrl direito | P2 | parcial |
 
 ## 6. Toque
 
@@ -167,7 +167,7 @@ Medidas de botões: imagem da wiki `Customize Touch Controls (Bedrock).png` (240
 
 ## Tabela auxiliar: blocos
 
-Dureza e velocidade: W:Module:Hardness values e W:Breaking. Ferramenta: infobox de cada página (W:Stone, W:Dirt etc.). "nível" = `minTier` (0 mão, 1 madeira, 2 pedra, 3 ferro, 4 cristalita ≈ diamante). Diferenças marcadas com ≠.
+Dureza e velocidade: W:Module:Hardness values e W:Breaking. Ferramenta: infobox de cada página (W:Stone, W:Dirt etc.). "nível" = `minTier` (0 mão, 1 madeira, 2 pedra, 3 ferro, 4 cristalita ≈ diamante). Conferida em `tests/mining.test.ts`.
 
 | Bloco (`shared/blocks.ts`) | Atual: dureza, ferramenta, nível | Equivalente: dureza, ferramenta para drop/rapidez | Veredito |
 |---|---|---|---|
@@ -175,26 +175,26 @@ Dureza e velocidade: W:Module:Hardness values e W:Breaking. Ferramenta: infobox 
 | terra / grama | 0,5 / 0,6 shovel | Dirt 0,5 / Grass Block 0,6, pá | igual |
 | areia, cascalho, argila | 0,5 / 0,6 / 0,6 shovel | idem | igual |
 | grama_nevada | 0,6 shovel | Grass Block 0,6 | igual |
-| neve | 0,2 shovel 0 | Snow Block 0,2, exige pá | ≠ nível (dropa à mão) |
+| neve | 0,2 shovel 1 | Snow Block 0,2, exige pá | igual |
 | gelo | 0,5 pick | Ice 0,5 | igual |
 | rocha-mae | −1 | Bedrock −1 | igual |
 | troncos, tábuas (3 madeiras) | 2 axe | 2, machado | igual |
-| folhas (3) | 0,2 none | Leaves 0,2, tesoura/enxada/espada aceleram | ≠ ferramenta |
+| folhas (3) | 0,2 hoe; tesoura 15, espada 1,5 | Leaves 0,2, tesoura/enxada/espada aceleram | igual |
 | pedregulho, pedra_musgosa | 2 pick 1 | 2, picareta | igual |
-| tijolos_pedra | 2 pick 1 | Stone Bricks 1,5 | ≠ dureza |
+| tijolos_pedra | 1,5 pick 1 | Stone Bricks 1,5 | igual |
 | minerio_carvao | 3 pick 1 | Coal Ore 3, madeira | igual |
 | minerio_cobre / ferro | 3 pick 2 | 3, pedra | igual |
 | minerio_ouro | 3 pick 3 | 3, ferro | igual |
-| minerio_cristalita | 4 pick 3 | Diamond Ore 3, ferro | ≠ dureza |
+| minerio_cristalita | 3 pick 3 | Diamond Ore 3, ferro | igual |
 | bloco_ferro | 5 pick 2 | Block of Iron 5, pedra | igual |
-| bloco_ouro | 5 pick 3 | Block of Gold 3, ferro | ≠ dureza |
-| bloco_cobre | 5 pick 2 | Block of Copper 3, pedra | ≠ dureza |
+| bloco_ouro | 3 pick 3 | Block of Gold 3, ferro | igual |
+| bloco_cobre | 3 pick 2 | Block of Copper 3, pedra | igual |
 | bloco_carvao | 5 pick 1 | Block of Coal 5, madeira | igual |
 | bloco_cristalita | 5 pick 3 | Block of Diamond 5, ferro | igual (emite luz: próprio) |
 | vidro | 0,3 | Glass 0,3 | igual |
 | tocha, flores, capim, cana, mudas, trigo | 0 | 0 | igual |
 | cacto | 0,4 | Cactus 0,4 | igual |
-| pedralume | 3 pick 1 | próprio; o análogo Glowstone é 0,3 sem ferramenta | sem equivalente direto |
+| pedralume | 3 pick 1 | próprio; o análogo Glowstone é 0,3 sem ferramenta | próprio: solta pó como um minério e usa a dureza dos minérios |
 | terra_arada (2) | 0,6 shovel | Farmland 0,6, pá | igual |
 | mesa_trabalho, bau | 2,5 axe | 2,5, machado | igual |
 | fornalha (2) | 3,5 pick 1 | Furnace 3,5, madeira | igual |
@@ -202,19 +202,24 @@ Dureza e velocidade: W:Module:Hardness values e W:Breaking. Ferramenta: infobox 
 | porta (4 estados) | 3 axe | Oak Door 3 | igual |
 | escada_mao | 0,4 axe | Ladder 0,4, machado | igual |
 | cerca | 2 axe | Fence 2 | igual |
-| obsidiana | 15 pick 3 | Obsidian 50, diamante | ≠ dureza e nível |
-| netherrocha | 0,4 pick 0 | Netherrack 0,4, exige picareta | ≠ nível |
-| areia_alma | 0,5 shovel, cai | Soul Sand 0,5, pá, não cai | dureza igual; ≠ queda |
+| obsidiana | 50 pick 4 | Obsidian 50, diamante | igual |
+| netherrocha | 0,4 pick 1 | Netherrack 0,4, exige picareta | igual |
+| areia_alma | 0,5 shovel, não cai | Soul Sand 0,5, pá, não cai | igual |
 | pedraluz | 0,3 | Glowstone 0,3 | igual |
 | portal | −1 | Nether Portal −1 | igual |
 | bloco_fibra | 0,8 shears | Wool 0,8, tesoura | igual |
 | estante | 1,5 axe | Bookshelf 1,5, machado | igual |
 | abobruma | 1 axe | Pumpkin 1, machado | igual |
+| laje e escada de madeira / pedra | 2 axe / 2 pick 1 | Oak Slab 2, machado / Cobblestone Slab 2, picareta | igual |
+| interruptor, lâmpada, condutor | 0,5 / 0,3 / 3 pick 2 | próprios; como Lever, Redstone Lamp e Block of Copper | analogia |
+| Acabamentos (636) | `blockCatalog.ts` cita o bloco copiado em cada família | próprios | analogia |
 | água, lava | −1 | líquidos não podem ser mirados (W:Breaking#Best tools) | igual |
 
 ## Tabela auxiliar: armas e ferramentas
 
-Dano em PV (inclui o 1 base) e golpes por segundo: W:Melee attack#Attack damage e #Attack cooldown. Atual: `items.ts:TIER_DMG`, espada +3; velocidade de ataque não existe (ilimitada). Cristalita comparada a diamante.
+Dano em PV (inclui o 1 base) e golpes por segundo: W:Melee attack#Attack damage e #Attack cooldown. Os valores do Java estão em `items.ts:MELEE`; a tabela guarda o que havia antes ("atual → Java"). Cristalita comparada a diamante.
+
+Equipamentos próprios, por analogia com a ferramenta de mesmo tipo e nível: Picareta de Veio 3 PV e 16 ticks; Machado de Cunha 9 e 22; Pá de Fenda 3,5 e 20. Lâmina de Maré (6 PV, 8 ticks) e Malho de Brasa (10 PV, 19 ticks) têm carga definida pelo jogo.
 
 | Item | Madeira atual → Java (vel.) | Pedra | Ferro | Cristalita/Diamante |
 |---|---|---|---|---|
@@ -229,4 +234,4 @@ Dano em PV (inclui o 1 base) e golpes por segundo: W:Melee attack#Attack damage 
 
 ## Sem fonte
 
-Multiplicadores de FOV (correr, arco); fórmula do balanço de câmera; duração da animação do braço; cor e espessura do contorno; contagem de 10 rachaduras no texto da wiki; intervalo de 4 ticks do botão direito; intervalo de quebra no criativo; consumo de comida no criativo; ritmo de passos e de partículas de mineração; ícone de três pontos; posição central dos botões de pausa/chat; disposição exata da mochila, do título e da pausa no Bedrock.
+Multiplicadores de FOV (correr, arco); fórmula do balanço de câmera; duração da animação do braço; cor e espessura do contorno; contagem de 10 rachaduras no texto da wiki; intervalo de 4 ticks do botão direito; intervalo de quebra no criativo; consumo de comida no criativo; ritmo de passos e de partículas de mineração; ícone de três pontos; posição central dos botões de pausa/chat; disposição exata da mochila, do título e da pausa no Bedrock; redução do comando ao usar item (20%); impulso vertical do voo; altura do olho nadando (0,4).

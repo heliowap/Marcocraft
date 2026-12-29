@@ -134,11 +134,11 @@ it('S-64/S-72: o golpe adiantado do malho é mais fraco e gasta durabilidade', (
   hit(first);
   hit(second);
   expect(first.health).toBe(first.def!.health - malho.damage!);
-  expect(second.health).toBe(second.def!.health - 2);
+  expect(second.health).toBeCloseTo(second.def!.health - 2, 1);
   expect(p.inventory[27].durability).toBe(1);
   server.tick += malho.meleeCooldownTicks!;
   hit(second);
-  expect(second.health).toBe(second.def!.health - 2 - malho.damage!);
+  expect(second.health).toBeCloseTo(second.def!.health - 2 - malho.damage!, 1);
   expect(p.inventory[27].count).toBe(0);
 });
 
@@ -162,20 +162,27 @@ it('S-68: a IA não descarta o recuo antes da física', () => {
   const { server, p } = fixture();
   const mob = makeEntity(MOB.GELURSO, 2, 64, .5);
   mob.wanderAt = 100;
+  mob.body.onGround = true;
   server.ents.add(mob);
   server.attackEntity(p, mob.id);
   server.ents.tick(++server.tick);
-  expect(mob.x).toBeCloseTo(2.3);
+  expect(mob.x).toBeCloseTo(2.4); // 0,4 bloco/tick
+  expect(mob.y).toBeGreaterThan(64);
 });
 
-it('S-39: o Alcance vai até a superfície da caixa, sem somar a largura inteira', () => {
+it.each([
+  { mode: 0, held: 0, limit: 3 }, { mode: 0, held: ITEM.ESP_PED, limit: 3 },
+  { mode: 1, held: 0, limit: 3 }, { mode: 1, held: ITEM.ESP_PED, limit: 5 },
+] as const)('S-39: Alcance $limit até a superfície da caixa no modo $mode com item $held', ({ mode, held, limit }) => {
   const { server, p } = fixture();
+  p.gamemode = mode;
+  p.inventory[27] = mkStack(held, held ? 1 : 0);
   const mob = makeEntity(MOB.GELURSO, 2, 64.5, .5);
   server.ents.add(mob);
-  mob.x = mob.body.x = p.x + 5 + mob.width * .75;
+  mob.x = mob.body.x = p.x + limit + mob.width / 2 + .05;
   server.attackEntity(p, mob.id);
   expect(mob.health).toBe(mob.def!.health);
-  mob.x = mob.body.x = p.x + 5 + mob.width / 2;
+  mob.x = mob.body.x = p.x + limit + mob.width / 2;
   server.attackEntity(p, mob.id);
   expect(mob.health).toBeLessThan(mob.def!.health);
 });

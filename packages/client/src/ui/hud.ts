@@ -3,7 +3,7 @@
 
 import './font.css';
 import './hud.css';
-import { attackStrength, azimuthToCardinal, isEmpty, itemDef, xpForLevel, yawToAzimuth } from '@blocaria/shared';
+import { azimuthToCardinal, isEmpty, itemDef, xpForLevel, yawToAzimuth } from '@blocaria/shared';
 import { displayItem } from '../aurora.js';
 import { INV_REGION, type SlotAction } from '../slot-actions.js';
 import {
@@ -17,6 +17,8 @@ import { installSprites, type SpriteName } from './sprites.js';
 export type { PlayerRow };
 
 export interface HudFrame {
+  /** Carga de ataque, de 0 a 1. */
+  charge: number;
   yaw: number;
   gamemode: number;
   health: number;
@@ -41,8 +43,6 @@ export interface Hud {
   refreshItems(): void;
   /** Aviso passageiro acima da barra rápida. */
   announce(text: string): void;
-  /** Um golpe saiu: a Carga de ataque recomeça do zero. */
-  attacked(): void;
   flashDamage(): void;
   setPlayers(players: PlayerRow[]): void;
   /** Alterna o HUD inteiro, inclusive chat, F3 e avisos (F1). */
@@ -99,7 +99,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
   const players = createPlayerList(root);
 
   let hidden = false;
-  let nameAt = -Infinity, actionAt = -Infinity, attackAt = -Infinity, poppedAt = -Infinity;
+  let nameAt = -Infinity, actionAt = -Infinity, poppedAt = -Infinity;
   let heldId: number | undefined;
   let lastBubbles = 10;
   const blink = createHealthBlink();
@@ -188,17 +188,14 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
     const held = items.inv[27 + items.hotbarSlot];
     const id = held && !isEmpty(held) ? held.id : 0;
     if (id === heldId) return;
-    // O servidor zera a Carga de ataque quando o item da mão muda; o primeiro começa carregado.
-    if (heldId !== undefined) attackAt = performance.now();
     heldId = id;
     itemName.textContent = id ? displayItem(id) : '';
     nameAt = performance.now();
   }
 
-  function drawCrosshair(frame: HudFrame, visible: boolean, now: number): void {
+  function drawCrosshair(frame: HudFrame, visible: boolean): void {
     onChange('crosshair', visible, show => { crosshair.style.display = show ? '' : 'none'; });
-    const ticks = Math.floor((now - attackAt) / TICK);
-    const strength = attackStrength(ticks, heldId ?? 0);
+    const strength = frame.charge;
     const slow = (itemDef(heldId ?? 0)?.meleeCooldownTicks ?? 5) > 5;
     onChange('charge', strength < 1 ? Math.floor(strength * 17) : -1, width => {
       charge.hidden = width < 0;
@@ -215,7 +212,6 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
       actionBar.textContent = text;
       actionAt = performance.now();
     },
-    attacked() { attackAt = performance.now(); },
     update(frame) {
       const now = performance.now(), tick = Math.floor(now / TICK);
       const parts = hudParts(frame.gamemode);
@@ -236,7 +232,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
         });
         onChange('level', frame.level, level => { xpLevel.textContent = level > 0 ? String(level) : ''; });
       }
-      drawCrosshair(frame, frame.firstPerson && parts.crosshair && !hidden, now);
+      drawCrosshair(frame, frame.firstPerson && parts.crosshair && !hidden);
       onChange('submerged', frame.submerged, kind => {
         fluid.style.background = kind === 'water' ? 'rgba(20,40,160,0.35)'
           : kind === 'lava' ? 'rgba(200,60,0,0.45)' : 'rgba(0,0,0,0)';

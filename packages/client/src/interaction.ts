@@ -36,7 +36,7 @@ function faceOf({ nx, ny, nz }: RayHit): number {
 /** Uso sem bloco na mira. */
 const NO_FACE = 255;
 
-export function createInteraction({ player, items, world, entities, overlay, particles, net, input, controls, audio, mountId, announce, attacked, swing }: {
+export function createInteraction({ player, items, world, entities, overlay, particles, net, input, controls, audio, mountId, announce, swing }: {
   player: ClientPlayer;
   items: Readonly<PlayerItems>;
   world: ClientWorld;
@@ -51,8 +51,6 @@ export function createInteraction({ player, items, world, entities, overlay, par
   mountId: () => number;
   /** Texto passageiro do HUD. */
   announce: (text: string) => void;
-  /** Um golpe foi enviado. */
-  attacked: () => void;
   /** Dá um golpe com o braço. */
   swing: () => void;
 }): Interaction {
@@ -119,6 +117,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
     const acting = pressed || input.leftDown || dig !== null;
     const entity = controls.active && acting ? entityInSight(hit?.dist ?? Infinity) : null;
     const block = hit ? world.getBlock(hit.x, hit.y, hit.z) : 0;
+    if (dig && world.getBlock(dig.x, dig.y, dig.z) === B.AIR) player.resetCharge();
     if (dig && (!controls.active || !hit || entity !== null || input.rightClicked ||
         player.gamemode !== GM.SOBREVIVENCIA || (!dig.single && !input.leftDown) ||
         hit.x !== dig.x || hit.y !== dig.y || hit.z !== dig.z || block !== dig.id)) {
@@ -128,7 +127,6 @@ export function createInteraction({ player, items, world, entities, overlay, par
     if (entity !== null) {
       if (!pressed) return;
       net.attack(entity);
-      attacked();
       player.attack(held()?.id ?? 0);
       swing();
       return;
