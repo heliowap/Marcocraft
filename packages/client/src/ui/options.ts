@@ -74,7 +74,7 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
       slider('Renderização', 'viewDist', { min: 3, format: value => `${value} chunks` }),
       slider('Brilho', 'brightness', { format: v => v === 0 ? 'Escuro' : v === .5 ? 'Padrão' : v === 1 ? 'Claro' : `${Math.round(v * 100)}%` }),
       toggle('Iluminação suave', 'ao'), toggle('Nuvens', 'clouds'), toggle('Partículas', 'particles'),
-      toggle('Balanço da visão', 'viewBobbing'),
+      toggle('Balanço da visão', 'viewBobbing'), toggle('Vinheta', 'vignette'),
     )]);
   }
 
@@ -102,7 +102,7 @@ export function createOptions({ settings, input, scale, isTouch }: OptionsDeps, 
       slider('Fundo do texto', 'chatBackground', { format: percent }),
       toggle('Balanço da visão', 'viewBobbing'), slider('Efeitos de visão', 'fovEffects', { format: percent }),
       slider('Tremor ao sofrer dano', 'damageTilt', { format: percent }), slider('Giro do panorama', 'panoramaSpeed', { format: percent }),
-      toggle('Ocultar frases', 'hideSplash'),
+      toggle('Vinheta', 'vignette'), toggle('Ocultar frases', 'hideSplash'),
     )], { focus: focusId ? openControls : null });
   }
 

@@ -148,6 +148,14 @@ test.describe('HUD no desktop', () => {
     await expect(page.locator('#vign')).toHaveCSS('opacity', '0.8');
     await light(1.1);
     await expect(page.locator('#vign')).toHaveCSS('opacity', '0');
+    await light(0.2);
+    await expect(page.locator('#vign')).toHaveCSS('opacity', '0.8');
+    await page.keyboard.press('Escape');
+    for (const name of ['Opções...', 'Acessibilidade...', 'Vinheta: Ligado']) await page.getByRole('button', { name, exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Vinheta: Desligado' })).toBeVisible();
+    for (let n = 0; n < 3; n++) await page.keyboard.press('Escape');
+    await expect(page.locator('#menuroot > *')).toHaveCount(0);
+    await expect(page.locator('#vign')).toHaveCSS('opacity', '0');
   });
 
   test('preferências do chat mudam tamanho, fundo e visibilidade', async ({ page }) => {

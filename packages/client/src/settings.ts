@@ -20,6 +20,8 @@ export interface Settings {
   viewBobbing: boolean;
   /** Inclinação da câmera ao levar dano, de 0 a 1. */
   damageTilt: number;
+  /** Bordas da tela escurecidas no escuro. */
+  vignette: boolean;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
   /** Brilho do terreno: 0 = escuro, 0,5 = padrão, 1 = claro. */
@@ -66,7 +68,7 @@ export interface Settings {
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
   invertY: false, guiScale: 0,
-  fovEffects: 1, viewBobbing: true, damageTilt: 1,
+  fovEffects: 1, viewBobbing: true, damageTilt: 1, vignette: true,
   brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
   touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
   captions: false,
