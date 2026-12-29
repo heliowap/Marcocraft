@@ -185,8 +185,10 @@ export class ClientPlayer {
       this.body.x, this.visualEyeY, this.body.z, dx, dy, dz, maxDist,
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
+        const def = blockDef(id);
+        if (def.shape) return def.shape.boxes;
         return (includeSources && (id === B.WATER_0 || id === B.LAVA_0)) ||
-          (id !== B.AIR && !blockDef(id).replaceable && !blockDef(id).fluid);
+          (id !== B.AIR && !def.replaceable && !def.fluid);
       });
   }
 

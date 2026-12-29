@@ -6,7 +6,8 @@ import {
 } from '@blocaria/shared';
 import { portrait } from './entities.js';
 import { aurora, dex, displayItem, guide, themeKey } from './aurora.js';
-import { itemName } from '@blocaria/shared';
+import { finishes, FINISH_RECIPE } from '@blocaria/shared';
+import { CatalogView } from './catalog-view.js';
 import { tileUrl } from './atlas.js';
 import { NetClient, defaultServerAddress, resolveServerUrl } from './net.js';
 import { fullscreenControl } from './fullscreen.js';
@@ -98,7 +99,18 @@ select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; 
 .invcursor.moving { padding: 2px 5px; background: #e0f0e9; color: #133a32; }
 .invcursor img { width: 20px; height: 20px; image-rendering: pixelated; }
 .invtransfer .invrow .slot { cursor: pointer; }
-.creative-items { max-height: 260px; overflow-y: auto; }
+.creative-items { max-height: 260px; overflow-y: auto; min-height: 40px; }
+.catalog-view { display: grid; gap: 6px; color: #262632; font-size: 13px; }
+.catalog-nav { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 4px; }
+.catalog-nav > * { min-width: 0; }
+.catalog-pager { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.catalog-view .tab { min-width: 40px; min-height: 34px; }
+.catalog-view .slot { cursor:pointer; }
+.catalog-view .tab:disabled { opacity:.55; }
+.workshop { max-width:430px; color:#222; }
+.workshop summary { cursor:pointer; font-weight:bold; padding:9px 4px; }
+.workshop button.px { width:100%; white-space:normal; padding:7px; }
+.workshop button:disabled { opacity:.65; }
 .recipes { display: flex; flex-wrap: wrap; gap: 4px; max-width: 250px; max-height: 380px; overflow-y: auto; }
 .recipes .slot { width: 34px; height: 34px; }
 .recipes .slot img { width: 28px; height: 28px; }
@@ -150,10 +162,6 @@ kbd { background: #333; border: 1px solid #666; padding: 1px 5px; font-size: 12p
 }
 `;
 
-function searchKey(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
-}
-
 const CHAT_COLORS: Record<string, string> = {
   white: '#fff', yellow: '#ff5', red: '#f55', green: '#5f5', aqua: '#5ff', gray: '#aaa', gold: '#fa5', blue: '#59f',
 };
@@ -178,8 +186,10 @@ export class UI {
   containerSlots: Stack[] = [];
   containerKind = -1;
   hotbarSlot = 0;
-  creativeTab = 0;
-  creativeSearch = '';
+  private creative = new CatalogView();
+  private workshop = new CatalogView();
+  private workshopOpen = false;
+  private finishId = 0;
   private inspecting = false;
   private inspectedText = '';
   furnaceState = { burn: 0, cook: 0, burnTotal: 1 };
@@ -319,6 +329,7 @@ export class UI {
       const notes = [displayItem(s.id)];
       if (def?.durability) notes.push(`Durabilidade: ${s.durability ?? def.durability}/${def.durability}`);
       if (def?.food) notes.push(`+${def.food} fome`);
+      if (def?.ranged) notes.push(`Usar para disparar · ${displayItem(def.ranged.ammo)} · Dano ${def.ranged.damage}`);
       if (def?.damage) notes.push(`Dano: ${def.damage}`);
       if (def?.armor) notes.push(`Armadura: +${def.armor}`);
       if (recipeText) notes.push(recipeText);
@@ -475,6 +486,8 @@ export class UI {
     if (!this.invOpen) return;
     this.net.invClose();
     this.invOpen = false;
+    this.workshopOpen = false;
+    this.finishId = 0;
     this.inspecting = false;
     this.inspectedText = '';
     this.containerOpen = false;
@@ -581,6 +594,7 @@ export class UI {
       leftCol.appendChild(w);
       // livro de receitas
       leftCol.appendChild(this.recipeBook(mode === 'workbench' ? 3 : 2));
+      if (mode === 'workbench') leftCol.append(this.finishPicker());
     } else if (mode === 'chest') {
       leftCol.appendChild(grid(this.containerSlots.slice(0, 27), INV_REGION.CONTAINER, 9, 'Baú'));
     } else if (mode === 'furnace') {
@@ -598,53 +612,9 @@ export class UI {
       burn.textContent = `Combustível ${Math.round(this.furnaceState.burn)}/${Math.round(this.furnaceState.burnTotal)}  Progresso ${Math.round(this.furnaceState.cook)}%`;
       leftCol.appendChild(burn);
     } else if (mode === 'creative') {
-      const tabs = document.createElement('div');
-      tabs.className = 'tabbar';
-      const cats = ['Blocos', 'Natureza', 'Ferramentas', 'Comida', 'Redstone', 'Mobs', 'Todos'];
-      cats.forEach((c, i) => {
-        const t = document.createElement('button');
-        t.type = 'button';
-        t.className = 'tab' + (i === this.creativeTab ? ' active' : '');
-        t.textContent = c;
-        t.addEventListener('click', () => { this.creativeTab = i; this.renderInvScreen('creative'); });
-        tabs.appendChild(t);
-      });
-      leftCol.appendChild(tabs);
-      const search = document.createElement('input');
-      search.className = 'px';
-      search.placeholder = 'Buscar...';
-      search.value = this.creativeSearch;
-      search.setAttribute('aria-label', 'Buscar itens');
-      search.addEventListener('keydown', e => {
-        if (e.key === 'Escape') this.closeInventory();
-        e.stopPropagation();
-      });
-      leftCol.appendChild(search);
-      const gridEl = document.createElement('div');
-      gridEl.className = 'invgrid creative-items';
-      const renderItems = () => {
-        gridEl.replaceChildren();
-        const items = this.creativeItems(this.creativeTab, this.creativeSearch);
-        for (let r = 0; r < Math.ceil(items.length / 9); r++) {
-          const row = document.createElement('div');
-          row.className = 'invrow';
-          for (const it of items.slice(r * 9, r * 9 + 9)) {
-            const d = this.slotEl(-1, it, { id: it, count: 64 }, false, () => {
-              this.cursor = { id: it, count: 64 };
-              this.onInvAction?.(INV_REGION.HOTBAR, this.hotbarSlot, 3); // 3 = set direto criativo
-            });
-            row.appendChild(d);
-          }
-          gridEl.appendChild(row);
-        }
-      };
-      search.addEventListener('input', () => {
-        this.creativeSearch = search.value;
-        renderItems();
-        gridEl.scrollTop = 0;
-      });
-      renderItems();
-      leftCol.appendChild(gridEl);
+      leftCol.append(this.creative.render(false, id => this.slotEl(-1, id, { id, count: 1 }, false, () => {
+        this.net.pickBlock(id);
+      }), () => this.closeInventory()));
     }
 
     // inventário do jogador
@@ -762,26 +732,44 @@ export class UI {
     return w;
   }
 
-  private creativeItems(tab: number, search: string): number[] {
-    const out: number[] = [];
-    const s = searchKey(search);
-    for (let id = 1; id <= ITEM.POKEBOLA; id++) {
-      const d = itemDef(id);
-      if (!d) continue;
-      if (s) {
-        const aliases = id === ITEM.POKEBOLA ? 'pokebola' : '';
-        if (searchKey(`${displayItem(id)} ${itemName(id)} ${aliases}`).includes(s)) out.push(id);
-        continue;
-      }
-      const cat = d.kind === 'block'
-          ? (blockDef(d.blockId ?? 0)?.render === 'cross' || blockDef(d.blockId ?? 0)?.isSapling ? 1 : 0)
-        : d.kind === 'tool' || d.kind === 'armor' ? 2
-        : d.kind === 'food' ? 3
-        : d.kind === 'material' || d.kind === 'bucket' ? 4 : 6;
-      if (tab !== 6 && cat !== tab) continue;
-      out.push(id);
-    }
-    return out;
+  private finishPicker(): HTMLElement {
+    const panel = document.createElement('details');
+    panel.className = 'workshop';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Acabamentos de blocos';
+    panel.append(summary);
+    const show = () => {
+      if (panel.childElementCount > 1) return;
+      const make = document.createElement('button');
+      make.type = 'button';
+      make.className = 'px';
+      const select = (id: number) => {
+        this.finishId = id;
+        const source = finishes.get(id)?.sourceId;
+        const have = this.inv.some(s => s.id === source && s.count > 0);
+        make.disabled = !have;
+        make.textContent = source
+          ? (have ? 'Criar ' : 'Falta material para ') + displayItem(id) + ' · 1× ' + displayItem(source)
+          : 'Escolha um acabamento';
+        for (const cell of panel.querySelectorAll<HTMLElement>('.slot')) {
+          cell.classList.toggle('sel', Number(cell.dataset.item) === id);
+        }
+      };
+      make.onclick = () => this.onRecipeClick?.(FINISH_RECIPE + this.finishId);
+      const grid = this.workshop.render(true, id =>
+        this.slotEl(-3, id, { id, count: 1 }, this.finishId === id, () => select(id),
+          'Requer 1× ' + displayItem(finishes.get(id)!.sourceId)), () => this.closeInventory());
+      panel.append(grid, make);
+      select(this.finishId);
+    };
+    panel.open = this.workshopOpen;
+    if (panel.open) show();
+    panel.ontoggle = () => {
+      if (!panel.isConnected) return;
+      this.workshopOpen = panel.open;
+      if (panel.open) show();
+    };
+    return panel;
   }
 
   // ---- menus ---------------------------------------------------------------
@@ -894,19 +882,29 @@ export class UI {
     root.appendChild(scr);
   }
 
-  showPause(onOpt: () => void, onQuit: () => void, onMode: () => void, onResume: () => void): void {
+  modeControl(onMode: () => void): DocumentFragment {
+    const controls = document.createDocumentFragment();
+    const current = document.createElement('h2');
+    current.id = 'currentMode';
+    current.setAttribute('aria-live', 'polite');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'switchMode';
+    button.className = 'px';
+    button.onclick = onMode;
+    controls.append(current, button);
+    return controls;
+  }
+
+  showPause(onOpt: () => void, onQuit: () => void, onMode: () => void, onResume: () => void, focusOptions = false): void {
     const root = this.els.menuroot;
     const scr = document.createElement('div');
     scr.className = 'screen';
     scr.id = 'pausescr';
     const p = document.createElement('div');
     p.className = 'panel';
-    p.innerHTML = '<h1>Pausa</h1><h2 id="currentMode" aria-live="polite"></h2>';
-    const mode = document.createElement('button');
-    mode.id = 'switchMode';
-    mode.className = 'px';
-    mode.onclick = onMode;
-    p.append(mode);
+    p.innerHTML = '<h1>Pausa</h1>';
+    p.append(this.modeControl(onMode));
     const b1 = document.createElement('button'); b1.className = 'px'; b1.textContent = 'Voltar ao jogo';
     b1.onclick = () => { scr.remove(); onResume(); };
     const b2 = document.createElement('button'); b2.className = 'px'; b2.textContent = 'Opções';
@@ -917,7 +915,7 @@ export class UI {
     p.append(b1, b2, fullscreenControl(), b3);
     scr.appendChild(p);
     root.appendChild(scr);
-    b1.focus();
+    (focusOptions ? b2 : b1).focus();
   }
 
   closeMenus(): void { this.els.menuroot.innerHTML = ''; }

@@ -16,7 +16,7 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
     net.sendChat('/gamemode sobrevivencia');
     net.sendChat('/tp -31.5 70 -27.5');
     net.sendChat('/clear');
-    net.sendChat('/give E2ETester tabuas_trau 10');
+    net.sendChat('/give E2ETester tabuas_trau 11');
   });
   await page.waitForFunction(id => {
     const { player, ui } = (window as any).__blocaria;
@@ -57,6 +57,14 @@ test('fabrica e coloca uma mesa, cria uma porta e abre pela metade superior', as
   await craft(B.WORKBENCH, '[data-region="5"]');
   await place(B.WORKBENCH);
   await use.tap();
+  await page.getByText('Acabamentos de blocos').tap();
+  await page.getByLabel('Buscar itens').fill('parquete trau');
+  const finish = page.locator('.creative-items .slot').first();
+  const finishId = await finish.getAttribute('data-item');
+  await finish.tap();
+  await page.locator('.workshop button.px').tap();
+  await expect(page.locator(`.invpanel [data-region="0"][data-item="${finishId}"]`)).toBeVisible();
+  await page.getByText('Acabamentos de blocos').tap();
   await craft(ITEM.PORTA, '[data-region="3"][data-index="9"]');
   const door = await place(B.DOOR_C_B);
   await page.evaluate(({x, z}) => {

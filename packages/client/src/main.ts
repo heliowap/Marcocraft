@@ -6,6 +6,8 @@ import {
   B, ITEM, blockDef, itemDef, isEmpty, Stack, REACH_DISTANCE,
   MOB, BIOME, capturedKind,
 } from '@blocaria/shared';
+import { paintGear } from './gear-art.js';
+import { paintCircuit } from './circuit-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
 import { ClientWorld, bioColorList, chunkKey } from './world.js';
 import { Renderer } from './renderer.js';
@@ -20,6 +22,8 @@ import type { Job } from './meshworker.js';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
 const atlas = buildAtlas();
+paintGear(atlas.ctx);
+paintCircuit(atlas.ctx);
 setAtlasCanvas(atlas.canvas);
 
 const world = new ClientWorld();
@@ -358,11 +362,6 @@ function showConnectionError(message: string, retry: boolean): void {
 
 function bindUI(): void {
   ui.onInvAction = (region, slot, button) => {
-    if (button === 3) {
-      // criativo: colocar item clicado na hotbar diretamente (cliente decide; servidor aceita pick_block)
-      net.pickBlock(ui.cursor.id || 0);
-      return;
-    }
     net.invClick(region, slot, button);
   };
   ui.onChatSend = (t) => { if (t.trim()) net.sendChat(t); };
@@ -458,7 +457,17 @@ function handleInteraction(dt: number): void {
   const hit = player.rayHit();
   player.lastHit = hit;
   renderer.selectBox.visible = !!hit && !player.dead;
-  if (hit) renderer.selectBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+  if (hit) {
+    const part = hit.part;
+    if (part) {
+      renderer.selectBox.scale.set(part.maxX-part.minX, part.maxY-part.minY, part.maxZ-part.minZ);
+      renderer.selectBox.position.set(hit.x + (part.maxX+part.minX)/2, hit.y + (part.maxY+part.minY)/2,
+        hit.z + (part.maxZ+part.minZ)/2);
+    } else {
+      renderer.selectBox.scale.setScalar(1);
+      renderer.selectBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+    }
+  }
 
   if (guide && controlsActive() && !player.dead && input.codeHit('KeyG')) {
     const id = raycastEntity(hit?.dist ?? REACH_DISTANCE);
@@ -502,7 +511,9 @@ function handleInteraction(dt: number): void {
     // O balde vazio mira a fonte, mesmo quando o fundo está fora de alcance.
     const targetHit = held?.id === ITEM.BALDE ? player.rayHit(REACH_DISTANCE, true) : hit;
     const e = raycastEntity(targetHit?.dist ?? REACH_DISTANCE + 1);
-    if (e && !input.down('sneak')) {
+    if (held && itemDef(held.id)?.ranged) {
+      net.useItem(Math.floor(player.body.x), Math.floor(player.body.y), Math.floor(player.body.z), 255);
+    } else if (e && !input.down('sneak')) {
       net.interactEntity(e);
     } else if (targetHit) {
       const target = world.getBlock(targetHit.x, targetHit.y, targetHit.z);
@@ -578,13 +589,23 @@ function raycastEntity(limit = REACH_DISTANCE + 1): number | null {
 // Esc durante pointer lock não chega à página: o browser consome a tecla e só
 // dispara pointerlockchange — o pause abre via input.onUnlock.
 function refreshMode(): void {
-  const button = document.querySelector<HTMLButtonElement>('#switchMode');
-  if (!button) return;
+  const menu = ui.els.menuroot;
+  const button = menu.querySelector<HTMLButtonElement>('#switchMode');
+  const current = menu.querySelector('#currentMode');
+  if (!button || !current) return;
   const allowed = operator || serverAllowsSwitch;
   const next = player.gamemode === GM.CRIATIVO ? 'Sobrevivência' : 'Criativo';
+  const action = allowed ? 'Mudar para ' + next : 'Troca restrita pelo servidor';
+  const status = 'Modo atual · ' + modeNames[player.gamemode];
   button.disabled = !allowed;
-  button.textContent = allowed ? 'Mudar para ' + next : 'Troca restrita pelo servidor';
-  document.getElementById('currentMode')!.textContent = 'Modo atual · ' + modeNames[player.gamemode];
+  if (button.textContent !== action) button.textContent = action;
+  if (current.textContent !== status) current.textContent = status;
+}
+
+function requestModeSwitch(): void {
+  if (operator || serverAllowsSwitch) {
+    net.sendChat('/gamemode ' + (player.gamemode === GM.CRIATIVO ? 'sobrevivencia' : 'criativo'));
+  }
 }
 
 function suspendControls(): void {
@@ -606,22 +627,22 @@ function resumeControls(): void {
   if (!touch.active) input.lock();
 }
 
-function openPause(): void {
+function openPause(focusOptions = false): void {
   if (ui.els.menuroot.childElementCount) return;
   suspendControls();
-  ui.showPause(() => showOptions(openPause), quit, () => {
-    net.sendChat('/gamemode ' + (player.gamemode === GM.CRIATIVO ? 'sobrevivencia' : 'criativo'));
-  }, resumeControls);
+  ui.showPause(showOptions, quit, requestModeSwitch, resumeControls, focusOptions);
   refreshMode();
 }
 
-function showOptions(back: () => void): void {
+function showOptions(): void {
   const root = ui.els.menuroot;
   const scr = document.createElement('div');
   scr.className = 'screen';
+  scr.id = 'optionsscr';
   const p = document.createElement('div');
   p.className = 'panel';
   p.innerHTML = '<h1>Opções</h1>';
+  p.append(ui.modeControl(requestModeSwitch));
   const opt = <T extends string | number | boolean>(label: string, get: () => T, set: (v: T) => void, min = 0, max = 10, step = 1) => {
     const row = document.createElement('div');
     row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.alignItems = 'center'; row.style.gap = '10px';
@@ -668,11 +689,14 @@ function showOptions(back: () => void): void {
   p.appendChild(langBtn);
   const backBtn = document.createElement('button');
   backBtn.className = 'px'; backBtn.textContent = 'Voltar';
-  backBtn.onclick = () => { scr.remove(); back(); };
+  backBtn.id = 'optionsBack';
+  backBtn.onclick = () => { scr.remove(); openPause(true); };
   p.appendChild(backBtn);
   scr.appendChild(p);
   root.appendChild(scr);
-  backBtn.focus();
+  refreshMode();
+  const modeButton = p.querySelector<HTMLButtonElement>('#switchMode:enabled');
+  (modeButton ?? backBtn).focus();
 }
 
 function applySettings(): void {
@@ -730,7 +754,11 @@ function frame(t: number): void {
   if (input.codeHit('Escape')) {
     if (ui.chatOpen) ui.closeChat();
     else if (ui.invOpen) ui.closeInventory();
-    else if (!player.dead) openPause();
+    else if (!player.dead) {
+      const back = ui.els.menuroot.querySelector<HTMLButtonElement>('#optionsBack');
+      if (back) back.click();
+      else openPause();
+    }
   }
   if (input.codeHit('KeyE') && ui.invOpen) ui.closeInventory();
   else if (input.codeHit('KeyE') && controlsActive()) {
