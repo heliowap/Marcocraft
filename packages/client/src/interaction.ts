@@ -19,6 +19,8 @@ export interface Interaction {
   update(dt: number): void;
   /** Progresso confirmado pelo servidor, de 0 a 10. */
   confirmDig(x: number, y: number, z: number, stage: number): void;
+  /** Há criatura ou jogador na mira, ao alcance. */
+  readonly targeting: boolean;
 }
 
 /** Face no protocolo: -y=0, +y=1, -z=2, +z=3, -x=4, +x=5. */
@@ -30,7 +32,7 @@ function faceOf({ nx, ny, nz }: RayHit): number {
 /** Uso sem bloco na mira. */
 const NO_FACE = 255;
 
-export function createInteraction({ player, items, world, entities, renderer, net, input, controls, audio, mountId, announce }: {
+export function createInteraction({ player, items, world, entities, renderer, net, input, controls, audio, mountId, announce, attacked }: {
   player: ClientPlayer;
   items: Readonly<PlayerItems>;
   world: ClientWorld;
@@ -44,8 +46,11 @@ export function createInteraction({ player, items, world, entities, renderer, ne
   mountId: () => number;
   /** Texto passageiro do HUD. */
   announce: (text: string) => void;
+  /** Um golpe foi enviado. */
+  attacked: () => void;
 }): Interaction {
   let crackUntil = 0;
+  let targeting = false;
   /** `single`: começou por um toque na mira e continua sem botão pressionado. */
   let dig: { x: number; y: number; z: number; id: number; single: boolean } | null = null;
 
@@ -109,6 +114,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
     if (entity !== null) {
       if (!pressed) return;
       net.attack(entity);
+      attacked();
       player.swing = 1;
       audio.play('swing');
       return;
@@ -162,6 +168,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
       }
       const hit = player.lastHit = player.rayHit();
       outline(hit);
+      targeting = controls.active && entityInSight(hit?.dist ?? REACH_DISTANCE) !== null;
 
       if (guide && controls.active && input.codeHit('KeyG')) {
         const id = entityInSight(hit?.dist ?? REACH_DISTANCE);
@@ -181,6 +188,7 @@ export function createInteraction({ player, items, world, entities, renderer, ne
         if (id !== B.AIR) net.pickBlock(id);
       }
     },
+    get targeting() { return targeting; },
     confirmDig(x, y, z, stage) {
       if (dig && (dig.x !== x || dig.y !== y || dig.z !== z)) return;
       if (dig) player.digProgress = stage / 10;

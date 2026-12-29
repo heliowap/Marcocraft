@@ -49,7 +49,7 @@ export class Input {
       }
       this.keys.add(e.code);
       this.pressed.add(e.code);
-      if (['Space', 'Tab', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();
+      if (['Space', 'Tab', 'F1', 'F3', 'F5', 'Slash'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => {
       if (e.code === this.binds.forward) this.doubleForward = false;

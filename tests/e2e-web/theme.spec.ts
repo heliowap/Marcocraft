@@ -46,7 +46,7 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
       const dx = pos.x - p.body.x, dz = pos.z - p.body.z;
       p.yaw = Math.atan2(-dx, -dz);
       p.pitch = Math.atan2(pos.y + 0.7 - p.eyeY, Math.hypot(dx, dz));
-      if (!document.getElementById('itemname')!.dataset.discovery) requestAnimationFrame(follow);
+      if (!document.getElementById('actionbar')!.dataset.discovery) requestAnimationFrame(follow);
     };
     follow();
     b.input.locked = true;
@@ -54,13 +54,13 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   });
   // Registre o texto transitório mesmo se o navegador demorar a devolver o evento de teclado.
   await page.evaluate(() => {
-    const label = document.getElementById('itemname')!;
+    const label = document.getElementById('actionbar')!;
     new MutationObserver(() => {
       if (label.textContent?.includes('Pikachu')) label.dataset.discovery = label.textContent;
     }).observe(label, { childList: true });
   });
   await page.keyboard.press('g');
-  await expect(page.locator('#itemname')).toHaveAttribute('data-discovery', /Pikachu/);
+  await expect(page.locator('#actionbar')).toHaveAttribute('data-discovery', /Pikachu/);
   await page.screenshot({ path: test.info().outputPath("encontro.png") });
   await page.evaluate(() => {
     const b = (window as any).__blocaria;

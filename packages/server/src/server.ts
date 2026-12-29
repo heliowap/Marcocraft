@@ -1989,7 +1989,7 @@ export class GameServer {
     for (const p of this.playerMap.values()) {
       this.send(p, S2C.PLAYER_STATE, (w) => {
         w.f32(p.x).f32(p.y).f32(p.z).f32(p.vx).f32(p.vy).f32(p.vz)
-          .u8(Math.max(0, Math.min(255, Math.round(p.health)))).u8(Math.round(p.hunger)).u8(Math.round(p.saturation))
+          .u8(Math.max(0, Math.min(255, Math.ceil(p.health)))).u8(Math.round(p.hunger)).u8(Math.round(p.saturation))
           .u16(oxygenForHud(p.oxygen)).u8(p.gamemode).u32(p.seqAck).bool(p.body.flying).u32(p.mountId ?? 0);
       });
     }

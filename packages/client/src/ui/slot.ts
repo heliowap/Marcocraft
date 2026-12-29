@@ -69,7 +69,11 @@ export function createSlots(act: (action: SlotAction) => void): Slots {
     if (max && stack.durability !== undefined && stack.durability < max) {
       const bar = document.createElement('div');
       bar.className = 'dur';
-      bar.style.width = `calc((100% - 6px) * ${stack.durability / max})`;
+      const ratio = stack.durability / max;
+      bar.style.width = `calc((100% - 6px) * ${ratio})`;
+      // Para quem desenha a barra de 13 px do Java, do verde ao vermelho.
+      bar.style.setProperty('--dur-px', String(Math.round(13 * ratio)));
+      bar.style.setProperty('--dur-hue', String(Math.round(120 * ratio)));
       el.append(bar);
     }
     el.addEventListener('mouseenter', () => {

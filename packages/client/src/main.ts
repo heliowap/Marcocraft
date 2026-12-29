@@ -68,7 +68,7 @@ const mounts = createMounts({
 });
 const interaction = createInteraction({
   player, items: ui, world, entities, renderer, net, input, controls, audio,
-  mountId: () => mounts.id, announce: ui.hud.announce,
+  mountId: () => mounts.id, announce: ui.hud.announce, attacked: ui.hud.attacked,
 });
 const debug = createDebug(ui.els.debug, world, player);
 const map = createMap(world);
@@ -221,10 +221,9 @@ function serverEvents(): NetEvents {
       if (settings.values.particles) renderer.spawnParticles(x, y, z, kind, count, arg);
     },
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
-    onDamage(amount, cause) {
+    onDamage() {
       ui.hud.flashDamage();
       audio.play('hurt');
-      ui.chat.add(`<red>−${Number(amount.toFixed(1))} PV · ${cause}</red>`);
     },
     onDeath(cause) {
       die(cause);
@@ -244,8 +243,8 @@ function serverEvents(): NetEvents {
     },
     onPlayerList(list) {
       const me = list.find(p => p.id === player.id);
-      ui.playerNames = list.map(p => p.name);
       if (me) { net.ping = me.ping; operator = me.op; refreshMode(); }
+      ui.playerNames = list.map(p => p.name);
       ui.hud.setPlayers(list.map(p => ({ name: p.name, operator: p.op, mode: MODE_NAMES[p.gamemode], ping: p.ping })));
     },
     onKick(reason) { disconnect(reason, false); },
@@ -400,8 +399,9 @@ function frame(t: number): void {
 
   const submerged = player.submerged();
   ui.hud.update({
-    yaw: player.yaw, health: player.health, hunger: player.hunger, xp: player.xp, level: player.level,
-    oxygen: player.oxygen, submerged, firstPerson: player.camMode === 0, showPlayers,
+    yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,
+    saturation: player.saturation, xp: player.xp, level: player.level, oxygen: player.oxygen, submerged,
+    firstPerson: player.camMode === 0, targeting: interaction.targeting, showPlayers,
   });
 
   // O servidor só manda chuva ou seco; em biomas frios a chuva vira neve.

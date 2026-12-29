@@ -1,38 +1,96 @@
-/* HUD da partida, F3, lista de jogadores e mapa. */
-#crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 20px; color: rgba(255,255,255,.8); }
-#hotbar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; }
-#stats { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-#bars { display: flex; gap: 60px; }
-#hearts, #foods { display: flex; gap: 1px; font-size: 18px; }
-#hearts span { color: #e33; }
-#foods span { color: #d93; }
-#armorbar { display: flex; gap: 1px; font-size: 14px; color: #aac; }
-#xpbar { width: 380px; height: 5px; background: rgba(0,0,0,.5); border: 1px solid #000; }
-#xpfill { height: 100%; background: #7e2; }
-#xplvl { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); color: #7e2; font-size: 14px; }
-#oxy { display: flex; gap: 2px; font-size: 14px; color: #7df; margin-top: 2px; }
+/* HUD da partida, F3, lista de jogadores e mapa.
+   Medidas em px de GUI: docs/paridade.md, seção 2. A base da tela é o zero vertical.
+   Para reposicionar no toque: --hud-g (px CSS por px de GUI) e --hud-inset (distância da base), em #ui. */
+#hotbar, #offhand, #stats, #itemname, #actionbar { --u: var(--hud-g, var(--g)); --base: var(--hud-inset, 0px); }
+#ui [hidden] { display: none; }
+
+/* Mira e Carga de ataque: fora de #ui para inverter as cores da cena. */
+#crosshair { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: difference; image-rendering: pixelated; }
+#crosshair i { position: absolute; left: round(down, 50%, 1px); top: round(down, 50%, 1px); background-size: 100% 100%; }
+#crosshair .cross { width: calc(15 * var(--g)); height: calc(15 * var(--g)); margin: calc(-7.5 * var(--g)) 0 0 calc(-7.5 * var(--g)); background-image: var(--spr-crosshair); }
+#crosshair .charge { width: calc(16 * var(--g)); height: calc(4 * var(--g)); margin: calc(9 * var(--g)) 0 0 calc(-8 * var(--g)); background-image: var(--spr-ataque-fundo); }
+#crosshair .charge i { left: 0; top: 0; width: calc(var(--w, 0) * var(--g)); height: 100%; background: var(--spr-ataque-cheio) 0 0 / calc(16 * var(--g)) 100% no-repeat; }
+#crosshair .ready { width: calc(5 * var(--g)); height: calc(5 * var(--g)); margin: calc(9 * var(--g)) 0 0 calc(-2.5 * var(--g)); background: linear-gradient(#fff, #fff) center / var(--g) 100% no-repeat, linear-gradient(#fff, #fff) center / 100% var(--g) no-repeat; }
+#crosshair [hidden] { display: none; }
+
+/* Barra rápida 182×22; ícone 16×16 a cada 20; seleção 24×24 sobre o slot. */
+#hotbar { position: absolute; bottom: var(--base); left: calc(50% - 91 * var(--u)); width: calc(182 * var(--u)); height: calc(22 * var(--u)); background: var(--spr-hotbar) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#offhand { position: absolute; bottom: var(--base); left: calc(50% - 120 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: var(--spr-hotbar) 0 0 / calc(182 * var(--u)) 100% no-repeat; box-shadow: inset calc(-1 * var(--u)) 0 #15151c; image-rendering: pixelated; }
+#offhand.off { display: none; }
+#hotbar .slot, #offhand .slot { position: absolute; top: var(--u); width: calc(20 * var(--u)); height: calc(20 * var(--u)); background: none; border: 0; box-shadow: none; touch-action: manipulation; }
+#hotbar .slot { left: calc((1 + 20 * var(--i)) * var(--u)); }
+#offhand .slot { left: var(--u); }
+#hotbar .slot:nth-child(1) { --i: 0; }
+#hotbar .slot:nth-child(2) { --i: 1; }
+#hotbar .slot:nth-child(3) { --i: 2; }
+#hotbar .slot:nth-child(4) { --i: 3; }
+#hotbar .slot:nth-child(5) { --i: 4; }
+#hotbar .slot:nth-child(6) { --i: 5; }
+#hotbar .slot:nth-child(7) { --i: 6; }
+#hotbar .slot:nth-child(8) { --i: 7; }
+#hotbar .slot:nth-child(9) { --i: 8; }
+#hotbar .slot.sel { z-index: 1; }
+#hotbar .slot.sel::before { content: ''; position: absolute; left: calc(-2 * var(--u)); top: calc(-2 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); background: var(--spr-hotbar-selecao) 0 0 / 100% 100%; pointer-events: none; }
+#hotbar .slot img, #offhand .slot img { position: absolute; left: calc(2 * var(--u)); top: calc(2 * var(--u)); width: calc(16 * var(--u)); height: calc(16 * var(--u)); margin: 0; }
+#hotbar .slot .cnt, #offhand .slot .cnt { position: absolute; right: var(--u); bottom: var(--u); font: normal calc(8 * var(--u)) / calc(8 * var(--u)) Marcocraft, monospace; color: #fff; text-shadow: var(--u) var(--u) 0 #3f3f3f; }
+.mode-creative :is(#hotbar, #offhand) .cnt { display: none; }
+/* Durabilidade 13×2: trilho preto, 1 px colorido (--dur-px e --dur-hue vêm do slot). */
+#hotbar .slot .dur, #offhand .slot .dur { left: calc(4 * var(--u)); top: calc(15 * var(--u)); bottom: auto; width: calc(13 * var(--u)) !important; height: calc(2 * var(--u)); background: linear-gradient(hsl(var(--dur-hue) 100% 50%), hsl(var(--dur-hue) 100% 50%)) 0 0 / calc(var(--dur-px) * var(--u)) var(--u) no-repeat #000; }
+
+/* Status: caixa de 182×49 sobre a base; ícones 9×9 a cada 8. */
+#stats { position: absolute; bottom: var(--base); left: calc(50% - 91 * var(--u)); width: calc(182 * var(--u)); height: calc(49 * var(--u)); image-rendering: pixelated; }
+#stats .row { position: absolute; width: calc(81 * var(--u)); height: calc(9 * var(--u)); }
+#stats .left { left: 0; }
+#stats .right { right: 0; }
+#armorbar, #oxy { top: 0; }
+#hearts, #foods { top: calc(10 * var(--u)); }
+#stats .ic { position: absolute; top: calc(var(--y, 0) * var(--u)); width: calc(9 * var(--u)); height: calc(9 * var(--u)); background-size: 100% 100%; }
+#stats .left .ic { left: calc(var(--i) * 8 * var(--u)); }
+#stats .right .ic { right: calc(var(--i) * 8 * var(--u)); }
+#xpbar { position: absolute; left: 0; top: calc(20 * var(--u)); width: 100%; height: calc(5 * var(--u)); background: var(--spr-xp-fundo) 0 0 / 100% 100%; }
+#xpfill { width: calc(var(--w, 0) * var(--u)); height: 100%; background: var(--spr-xp-cheio) 0 0 / calc(182 * var(--u)) 100% no-repeat; }
+#xplvl { position: absolute; left: 0; width: 100%; top: calc(14 * var(--u)); text-align: center; font: normal calc(8 * var(--u)) / calc(8 * var(--u)) Marcocraft, monospace; color: #80ff20; text-shadow: var(--u) 0 #000, calc(-1 * var(--u)) 0 #000, 0 var(--u) #000, 0 calc(-1 * var(--u)) #000; }
+
+/* Nome do item e aviso passageiro. */
+#itemname, #actionbar { position: absolute; left: 0; width: 100%; padding: 0 4px; text-align: center; pointer-events: none; font: normal calc(8 * var(--u)) / calc(9 * var(--u)) Marcocraft, monospace; color: #fff; text-shadow: var(--u) var(--u) 0 #3f3f3f; }
+#itemname { bottom: calc(var(--base) + 50 * var(--u)); }
+.mode-creative #itemname, .mode-spectator #itemname { bottom: calc(var(--base) + 36 * var(--u)); }
+#actionbar { bottom: calc(var(--base) + 63 * var(--u)); }
+
+/* F1. Chat aberto continua à vista. */
+.hud-hidden :is(#hotbar, #offhand, #stats, #itemname, #actionbar, #compass, #azim, #playerlist, #debug, #mount-help),
+.hud-hidden:not(.chat-open) #chatlog { display: none !important; }
+
 #compass { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 420px; height: 30px; overflow: hidden; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); }
 #compassInner { position: absolute; top: 0; height: 100%; white-space: nowrap; }
 .compm { position: absolute; top: 2px; font-size: 14px; color: #fff; transform: translateX(-50%); }
 .compm.sub { font-size: 11px; top: 15px; color: #ccc; }
 #azim { position: absolute; top: 38px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #ffe; text-shadow: 1px 1px 0 #000; }
-#itemname { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 15px; transition: opacity .3s; }
-#debug { position: absolute; left: 8px; top: 8px; color: #fff; font-size: 12px; text-shadow: 1px 1px 0 #000; background: rgba(0,0,0,.4); padding: 8px; display: none; white-space: pre; }
-#playerlist { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.5); padding: 10px; display: none; min-width: 200px; }
-#playerlist div { color: #fff; font-size: 14px; display: flex; justify-content: space-between; gap: 20px; }
+.players-open :is(#compass, #azim) { visibility: hidden; }
+
+/* F3: duas colunas, fundo por linha. */
+#debug { position: absolute; inset: 0; z-index: 2; display: none; pointer-events: none; font: normal calc(8 * var(--g)) / calc(9 * var(--g)) Marcocraft, monospace; color: #e0e0e0; }
+#debug > div { position: absolute; top: calc(2 * var(--g)); display: flex; flex-direction: column; align-items: flex-start; max-width: 50%; }
+#debug > div:first-child { left: calc(2 * var(--g)); }
+#debug > div:last-child { right: calc(2 * var(--g)); align-items: flex-end; text-align: right; }
+#debug span { min-height: calc(9 * var(--g)); padding: 0 var(--g); white-space: pre-wrap; overflow-wrap: anywhere; }
+#debug span:not(:empty) { background: rgba(80,80,80,.56); }
+
+/* Lista de jogadores: no alto, linhas de 8 com vão de 1. */
+#playerlist { position: absolute; z-index: 1; top: calc(10 * var(--g)); left: 50%; transform: translateX(-50%); display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 1), calc(8 * var(--g))); grid-auto-columns: minmax(calc(100 * var(--g)), max-content); gap: var(--g) calc(5 * var(--g)); max-width: 100%; max-height: 100%; overflow: hidden; padding: var(--g); background: rgba(0,0,0,.5); font: normal calc(8 * var(--g)) / calc(8 * var(--g)) Marcocraft, monospace; color: #fff; text-shadow: var(--g) var(--g) 0 #3f3f3f; }
+#playerlist > div { display: flex; align-items: center; gap: var(--g); background: rgba(255,255,255,.125); white-space: nowrap; }
+#playerlist > div[data-mode="Espectador"] { color: #999; font-style: italic; }
+#playerlist canvas { width: calc(8 * var(--g)); height: calc(8 * var(--g)); image-rendering: pixelated; }
+#playerlist .ping { width: calc(10 * var(--g)); height: calc(8 * var(--g)); margin-left: auto; background-size: 100% 100%; image-rendering: pixelated; }
+#playerlist .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 #vign { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px rgba(0,0,0,.5); }
 #dmgv { position: absolute; inset: 0; pointer-events: none; background: rgba(255,0,0,0); transition: background .1s; }
 #waterfog { position: absolute; inset: 0; pointer-events: none; background: rgba(20,40,160,0); }
 #mapview { image-rendering: pixelated; border: 2px solid #444; }
+
 @media (pointer: coarse), (any-pointer: coarse) {
-  #hotbar { bottom: 6px; width: min(360px, calc(100% - 12px)); height: 36px; }
-  #hotbar .slot { flex: 1 1 0; min-width: 0; height: 100%; touch-action: manipulation; }
-  #hotbar .slot img { display: block; width: min(28px, calc(100% - 2px)); height: auto; margin: 2px auto 0; }
-  #stats { bottom: 46px; width: min(360px, calc(100% - 12px)); gap: 2px; }
-  #bars { gap: clamp(8px, 4vw, 24px); }
-  #hearts, #foods { font-size: clamp(10px, 4vw, 16px); }
-  #xpbar { width: 100%; }
-  #itemname { bottom: 91px; max-width: calc(100% - 16px); text-align: center; }
+  /* Padrão no toque: barra de até 364 px, inteira na tela. */
+  #ui { --hud-g: min(2px, calc((100vw - 12px) / 182)); --hud-inset: max(6px, env(safe-area-inset-bottom)); }
   #compass { width: min(420px, calc(100% - 112px)); }
-  #hotbar .slot .cnt { font-size: 11px; }
 }
