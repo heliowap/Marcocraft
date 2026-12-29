@@ -20,6 +20,10 @@ const CAMERA_STEP_RATE = 14;
 const CAMERA_STEP_SPEED = 4.5;
 const MAX_STEP_DELTA = 1.001;
 const STEP_CORRECTION_HOLD = 0.05;
+/** Abaixo disso, em blocos/s, o corpo conta como parado. */
+const REST_SPEED = 0.05;
+/** Parte do desvio corrigida a cada estado do servidor (20 por segundo) com o jogador parado. */
+const REST_CORRECTION = 0.3;
 
 export interface PendingInput { seq: number; dt: number; keys: number; yaw: number; pitch: number }
 
@@ -127,7 +131,7 @@ export class ClientPlayer {
     this.applyStep((wx, wy, wz) => this.world.getBlock(wx, wy, wz), dt, wishX, wishZ, (keys & KEY_JUMP) !== 0, sneak);
   }
 
-  /** reconciliação: servidor manda posição + seqAck */
+  /** Reconciliação com o estado do servidor. Desvio acima de 0,4 bloco é corrigido na hora; o resto, com o jogador parado. */
   reconcile(sx: number, sy: number, sz: number, svx: number, svy: number, svz: number, seqAck: number): void {
     this.pending = this.pending.filter(p => p.seq > seqAck);
     const body = this.body;
@@ -153,6 +157,13 @@ export class ClientPlayer {
         else if (this.cameraOffsetY < 0 && this.pending.length) this.cameraHold = STEP_CORRECTION_HOLD;
         this.offsetCameraForHeight(dy);
       }
+    } else if (err > 0 && this.keysDown() === 0 && this.pending.every(p => p.keys === 0) &&
+        Math.hypot(svx, svy, svz) < REST_SPEED && Math.hypot(body.vx, body.vy, body.vz) < REST_SPEED) {
+      // Em movimento, um desvio pequeno é só a latência. Com os dois lados parados, ele nunca sairia sozinho.
+      const part = err < 0.005 ? 1 : REST_CORRECTION;
+      body.x = part === 1 ? sx : x + (sx - x) * part;
+      body.y = part === 1 ? sy : y + (sy - y) * part;
+      body.z = part === 1 ? sz : z + (sz - z) * part;
     }
   }
 

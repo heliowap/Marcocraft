@@ -121,3 +121,29 @@ it('mira na mesma altura da câmera enquanto sobe um degrau', () => {
   client.advanceCamera(1);
   expect(client.rayHit()?.y).toBe(3);
 });
+
+it('parado, corrige aos poucos até o menor desvio da posição do servidor', () => {
+  // Um quadro entre o teleporte e o aviso de voo derruba o corpo menos que o limite de correção.
+  const client = player(() => B.AIR, '');
+  Object.assign(client.body, { x: 0.5, y: 66.72, z: 0.5, vx: 0, onGround: false, flying: true });
+  client.reconcile(0.5, 67, 0.5, 0, 0, 0, client.seq);
+  expect(client.body.y).toBeGreaterThan(66.72);
+  expect(client.body.y).toBeLessThan(67);
+  for (let i = 0; i < 40; i++) {
+    client.tick(0.05);
+    client.reconcile(0.5, 67, 0.5, 0, 0, 0, client.seq);
+  }
+  expect(client.body).toMatchObject({ x: 0.5, y: 67, z: 0.5 });
+});
+
+it.each([
+  ['o jogador anda', 'right', 4, 0],
+  ['o servidor ainda freia', '', 0, 2],
+])('não puxa a previsão enquanto %s', (_, action, clientSpeed, serverSpeed) => {
+  const client = player(() => B.AIR, action);
+  Object.assign(client.body, { x: 0.5, y: 67, vx: clientSpeed, flying: true });
+  client.tick(0.05);
+  const { x } = client.body;
+  client.reconcile(x - 0.2, 67, 0.5, serverSpeed, 0, 0, client.seq);
+  expect(client.body.x).toBe(x);
+});
