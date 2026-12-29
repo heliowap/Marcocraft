@@ -21,7 +21,7 @@ import {
 import type { AABB } from '@blocaria/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
-import { EntityManager, Entity, makeArrow, makeEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
+import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
@@ -229,11 +229,8 @@ export class GameServer {
     // restaurar entidades persistidas
     for (const r of this.db.loadEntities()) {
       try {
-        const d = JSON.parse(r.json);
-        const e = makeEntity(d.kind, d.x, d.y, d.z);
-        e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
-        e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
-        this.ents.add(e);
+        const e = restoreEntity(JSON.parse(r.json), this.tick);
+        if (e) this.ents.add(e);
       } catch { /* ignora */ }
     }
 
@@ -282,9 +279,8 @@ export class GameServer {
     for (const p of this.playerMap.values()) this.db.savePlayer(p.name.toLowerCase(), playerRecord(p));
     const rows: Array<{ id: number; json: string }> = [];
     for (const e of this.ents.entities.values()) {
-      if (e.def && !e.dead) {
-        rows.push({ id: e.id, json: JSON.stringify({ kind: e.kind, x: e.x, y: e.y, z: e.z, yaw: e.yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby }) });
-      }
+      const record = entityRecord(e, this.tick);
+      if (record) rows.push({ id: e.id, json: JSON.stringify(record) });
     }
     this.db.saveEntities(rows);
     this.db.setMeta('time', String(this.worldTime));

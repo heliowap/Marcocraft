@@ -119,3 +119,31 @@ it('gravação que falha no meio não muda o banco, mantém quem saiu e se compl
     expect(next.total(next.enter('Ana').p, next.enter('Bia').p)).toBe(12);
   } finally { errors.mockRestore(); }
 });
+
+it('o conteúdo do baú quebrado continua no chão após reiniciar, com durabilidade e tempo restante', async () => {
+  const { server, a, chest, crash } = await world();
+  a.p.inventory[28] = mkStack(ITEM.PIC_FER, 1, 9);
+  a.shift(REGION.HOTBAR, 0); a.shift(REGION.HOTBAR, 1);
+  server.breakBlock(...chest, null, false);
+  server.ents.dropXp(chest[0], chest[1], chest[2], 3);
+  server.tick += 5900; // faltam 100 dos 6000 ticks
+  a.leave();
+  crash();
+
+  const next = await boot();
+  const found = () => next.drops().map(e => mkStack(e.itemId!, e.itemCount!, e.itemDurability));
+  expect(found()).toEqual([mkStack(ITEM.CRISTALITA, 7), mkStack(ITEM.PIC_FER, 1, 9)]);
+  // Longe de todos o terreno é descarregado: o item espera, sem cair no vazio nem gastar o tempo.
+  const tick = (n: number) => { for (let i = 0; i < n; i++) { next.server.world.tick(++next.server.tick); next.server.ents.tick(next.server.tick); } };
+  const { get } = next.server.world;
+  next.server.world.get = () => null;
+  tick(500);
+  next.server.world.get = get;
+  next.server.world.getSync(chest[0] >> 4, chest[2] >> 4);
+  tick(90);
+  expect(found()).toHaveLength(2);
+  expect(next.drops()[0].y).toBeGreaterThan(chest[1] - 3);
+  expect([...next.server.ents.entities.values()].filter(e => e.xpValue).map(e => e.xpValue)).toEqual([3]);
+  tick(20);
+  expect(next.server.ents.entities.size).toBe(0);
+});
