@@ -27,7 +27,7 @@ interface Geom {
 }
 const newGeom = (): Geom => ({ pos: [], uv: [], col: [], light: [], ao: [], idx: [], count: 0 });
 
-function quad(g: Geom, v: number[][], uvs: number[][], col: number[], light: [number, number][], ao: number[]): void {
+function quad(g: Geom, v: number[][], uvs: number[][], col: number[], light: [number, number][], ao: number[], reverse = false): void {
   const base = g.count;
   for (let i = 0; i < 4; i++) {
     g.pos.push(v[i][0], v[i][1], v[i][2]);
@@ -37,8 +37,15 @@ function quad(g: Geom, v: number[][], uvs: number[][], col: number[], light: [nu
     g.ao.push(ao[i]);
   }
   const flip = ao[0] + ao[2] > ao[1] + ao[3];
-  if (flip) g.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  else g.idx.push(base + 1, base + 2, base + 3, base + 1, base + 3, base);
+  if (flip) {
+    const first = reverse ? base + 3 : base + 1;
+    const last = reverse ? base + 1 : base + 3;
+    g.idx.push(base, first, base + 2, base, base + 2, last);
+  } else {
+    const first = reverse ? base : base + 2;
+    const last = reverse ? base + 2 : base;
+    g.idx.push(base + 1, first, base + 3, base + 1, base + 3, last);
+  }
   g.count += 4;
 }
 
@@ -49,7 +56,7 @@ function faceVerts(axis: number, d: number, x: number, y: number, z: number, w: 
   const fx = axis === 0 ? x + (d > 0 ? 1 : 0) : x;
   const fy = axis === 1 ? y + (d > 0 ? 1 : 0) : y;
   const fz = axis === 2 ? z + (d > 0 ? 1 : 0) : z;
-  // cantos ordenados CCW vistos de fora
+  // Esta ordem preserva os cantos do UV e AO. Nos eixos X/Y, quad inverte os índices.
   if (axis === 0) {
     return d > 0
       ? [[fx, fy, fz], [fx, fy, fz + h], [fx, fy + w, fz + h], [fx, fy + w, fz]]
@@ -175,7 +182,7 @@ export function runMesh(j: Job): {
           const mi = v * uN + u;
           if (id === B.AIR) continue;
           const def = blockDef(id);
-          if (def.render !== 'cube' && !(def.render === 'cutout' && isOpaque(id))) continue;
+          if (def.render !== 'cube' && def.render !== 'cutout') continue;
           if (def.fluid) continue;
           const nx = bx + (axis === 0 ? d : 0), ny = by + (axis === 1 ? d : 0), nz = bz + (axis === 2 ? d : 0);
           const nid = getB(nx, ny, nz);
@@ -221,7 +228,7 @@ export function runMesh(j: Job): {
           const lt: [number, number][] = [[lS, lB], [lS, lB], [lS, lB], [lS, lB]];
           quad(g, quad2,
             [[u0, v0t], [u1, v0t], [u1, v1t], [u0, v1t]],
-            tint, lt, mAo);
+            tint, lt, mAo, axis !== 2);
         }
       }
     }
@@ -237,7 +244,7 @@ export function runMesh(j: Job): {
         const def = blockDef(id);
         const lS = getSky(px, y, pz), lB = getBlk(px, y, pz);
         const lt: [number, number][] = [[lS, lB], [lS, lB], [lS, lB], [lS, lB]];
-        const col = tintFor(id, x, z);
+        const col = tintFor(id, px, pz);
         const t = tileOf(id, 2, 1);
         const [u0, v0, u1, v1] = tileUVs(t);
         if (def.render === 'cross' || def.render === 'crop') {
@@ -261,10 +268,8 @@ export function runMesh(j: Job): {
           quad(cutout, v, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col, lt, [3, 3, 3, 3]);
           quad(cutout, [v[3], v[2], v[1], v[0]], [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], col, lt, [3, 3, 3, 3]);
         } else if (def.fluid) {
-          const fl = def.fluidLevel ?? 0;
-          const h = fl === 0 ? 1 : 1 - fl / 8 - 0.05;
           const wcol = def.fluid === 'water' ? (bioCols[bioAt(px, pz)]?.w ?? [0.3, 0.5, 0.8]) : [1, 1, 1];
-          drawFluid(trans, getB, getSky, getBlk, x, y, z, px, pz, id, h, wcol);
+          drawFluid(trans, getB, getSky, getBlk, x, y, z, id, wcol);
         } else if (def.render === 'translucent' && !def.fluid) {
           drawCube(trans, getB, getSky, getBlk, x, y, z, px, pz, id, col, tileOf);
         }
@@ -290,36 +295,45 @@ function drawCube(g: Geom, getB: (x: number, y: number, z: number) => number, ge
     const [u0, v0, u1, v1] = tileUVs(t);
     const vv = faceVerts(axis, d, x, y, z, 1, 1);
     quad(g, vv, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], col,
-      [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+      [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3], axis !== 2);
   }
 }
 
+function fluidHeight(level: number): number {
+  return level === 0 ? 1 : 1 - level / 8 - 0.05;
+}
+
 function drawFluid(g: Geom, getB: (x: number, y: number, z: number) => number, getSky: (x: number, y: number, z: number) => number, getBlk: (x: number, y: number, z: number) => number,
-  x: number, y: number, z: number, px: number, pz: number, id: number, h: number, wcol: number[]): void {
-  const t = tileOf(id, 2, 1);
-  const [u0, v0, u1, v1] = tileUVs(t);
+  x: number, y: number, z: number, id: number, wcol: number[]): void {
+  const fluid = blockDef(id);
+  const height = fluidHeight(fluid.fluidLevel ?? 0);
+  const [u0, v0, u1, v1] = tileUVs(tileOf(id, 2, 1));
   for (const { a: axis, d } of FACES) {
     const np = [x + 1, y, z + 1]; np[axis] += d;
     const nid = getB(np[0], np[1], np[2]);
-    const ndef = blockDef(nid);
-    if (ndef.fluid === blockDef(id).fluid) continue;
     if (isOpaque(nid)) continue;
-    // face do topo só se o de cima não for mesmo fluido
-    const lS = getSky(np[0], np[1], np[2]), lB = getBlk(np[0], np[1], np[2]);
-    if (axis === 1 && d > 0) {
-      // topo com altura h
-      quad(g, [[x, y + h, z], [x + 1, y + h, z], [x + 1, y + h, z + 1], [x, y + h, z + 1]],
-        [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
-      continue;
-    }
+    const neighbor = blockDef(nid);
+    const sameFluid = neighbor.fluid === fluid.fluid;
+    if (axis === 1 && sameFluid) continue;
+    const lower = sameFluid ? fluidHeight(neighbor.fluidLevel ?? 0) : 0;
+    if (lower >= height) continue;
+
+    const ls = getSky(np[0], np[1], np[2]), lb = getBlk(np[0], np[1], np[2]);
+    const light: [number, number][] = [[ls, lb], [ls, lb], [ls, lb], [ls, lb]];
     if (axis === 1) {
-      quad(g, [[x, y, z + 1], [x + 1, y, z + 1], [x + 1, y, z], [x, y, z]],
-        [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+      // faceVerts posiciona a face +Y um bloco acima da origem.
+      const originY = d > 0 ? y + height - 1 : y;
+      const vertices = faceVerts(axis, d, x, originY, z, 1, 1);
+      quad(g, vertices, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, light, [3, 3, 3, 3], true);
       continue;
     }
-    // laterais com topo rebaixado: extensão vertical é w no eixo 0, h no eixo 2
-    const vv = axis === 0 ? faceVerts(axis, d, x, y, z, h, 1) : faceVerts(axis, d, x, y, z, 1, h);
-    quad(g, vv, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], wcol, [[lS, lB], [lS, lB], [lS, lB], [lS, lB]], [3, 3, 3, 3]);
+    const span = height - lower;
+    const vertices = axis === 0
+      ? faceVerts(axis, d, x, y + lower, z, span, 1)
+      : faceVerts(axis, d, x, y + lower, z, 1, span);
+    const vBottom = v0 + (v1 - v0) * lower;
+    const vTop = v0 + (v1 - v0) * height;
+    quad(g, vertices, [[u0, vBottom], [u1, vBottom], [u1, vTop], [u0, vTop]], wcol, light, [3, 3, 3, 3], axis === 0);
   }
 }
 

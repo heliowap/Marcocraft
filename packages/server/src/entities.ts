@@ -29,6 +29,7 @@ export interface Entity {
   body: PhysicsBody;
   // mob
   def?: MobDef;
+  riderId?: number;
   aiState?: AIState;
   path?: Array<[number, number, number]>;
   pathIdx?: number;
@@ -138,6 +139,13 @@ export class EntityManager {
         continue;
       }
       if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
+      if (e.riderId !== undefined) {
+        if (this.server.playerMap.get(e.riderId)?.mountId === e.id) {
+          if (e.hurtTimer) e.hurtTimer--;
+          continue;
+        }
+        e.riderId = undefined;
+      }
       if (e.kind === MOB.ITEM_DROP) this.tickItemDrop(e);
       else if (e.kind === MOB.XP_ORB) this.tickXpOrb(e);
       else if (e.kind === MOB.ARROW) this.tickArrow(e);
@@ -466,6 +474,8 @@ export class EntityManager {
     this.server.sendEffect(e.id, 1); // flash
     if (e.health <= 0) {
       e.dead = true;
+      const rider = e.riderId === undefined ? undefined : this.server.playerMap.get(e.riderId);
+      if (rider?.mountId === e.id) this.server.dismountPlayer(rider);
       e.removeAt = 20; // corpo fica 1s
       this.dropLoot(e);
       this.server.sendSoundAt(e.x, e.y, e.z, 'mob_die', 0.6);

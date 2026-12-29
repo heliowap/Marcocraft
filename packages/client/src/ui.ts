@@ -1,9 +1,12 @@
 // UI: HUD pixel-art, menus, inventários, chat, bússola, F3, livro de receitas.
 
 import {
-  Stack, isEmpty, itemDef, itemName, RECIPES,
-  itemTile, B, blockDef,
+  Stack, isEmpty, itemDef, RECIPES,
+  itemTile, B, MOB, ITEM, blockDef,
 } from '@blocaria/shared';
+import { portrait } from './entities.js';
+import { aurora, dex, displayItem, guide, themeKey } from './aurora.js';
+import { itemName } from '@blocaria/shared';
 import { tileCanvas } from './atlas.js';
 import { NetClient } from './net.js';
 import { GM } from './player.js';
@@ -53,7 +56,21 @@ const css = `
 button.px { background: #4a4a55; color: #fff; border: 2px solid #222; box-shadow: 0 0 0 2px #777 inset, 0 3px 0 #222; padding: 9px 18px; font-family: monospace; font-weight: bold; font-size: 15px; cursor: pointer; }
 button.px:hover { background: #5a5a68; }
 button.px:active { transform: translateY(2px); box-shadow: 0 0 0 2px #777 inset; }
-input.px { background: #14141c; border: 2px solid #444; color: #fff; padding: 8px; font-family: monospace; font-size: 14px; }
+#start { width: min(360px, 94vw); }
+#start label, .journal { color: #bdeee1; font-size: 14px; line-height: 1.5; }
+#start select { width: 100%; margin-top: 4px; cursor: pointer; }
+#start :focus-visible { outline: 2px solid #6debd5; outline-offset: 2px; }
+.aurora { background: linear-gradient(155deg,#16213f 15%,#23625c 56%,#181832 90%); }
+.aurora #start { background: #15243b; box-shadow: inset 0 0 0 2px #478583, 8px 8px #101726; }
+.aurora #start button { background: #82efc5; color: #13293a; box-shadow: inset 0 0 0 2px #bfffe1, 0 3px #111; }
+#start .mascot { align-self: center; margin: -4px auto; image-rendering: pixelated; }
+.journal { max-width: 310px; }
+.journal summary { cursor: pointer; font-weight: bold; color: #ffd75e; }
+.dex { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+.dex article { padding: 7px; font-size: 13px; color: white; text-align: center; }
+.dex canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+.dex small { display: block; color: #fff; }
+select.px, input.px { background: #14141c; border: 2px solid #444; color: #fff; padding: 8px; font-family: monospace; font-size: 14px; }
 .invgrid { display: grid; gap: 2px; }
 .invrow { display: flex; gap: 2px; }
 #uibig { display: none; }
@@ -106,6 +123,7 @@ export class UI {
   furnaceState = { burn: 0, cook: 0, burnTotal: 1 };
   onInvAction: ((region: number, slot: number, button: number) => void) | null = null;
   onChatSend: ((t: string) => void) | null = null;
+  onOverlayClose: (() => void) | null = null;
   onRespawn: (() => void) | null = null;
   onRecipeClick: ((id: number) => void) | null = null;
   tooltipEl: HTMLDivElement;
@@ -200,7 +218,7 @@ export class UI {
     }
     const sel = this.inv[27 + this.hotbarSlot];
     if (sel && !isEmpty(sel)) {
-      this.els.itemname.textContent = itemName(sel.id);
+      this.els.itemname.textContent = displayItem(sel.id);
       this.itemNameTimer = performance.now();
     }
   }
@@ -227,7 +245,7 @@ export class UI {
       }
       d.addEventListener('mouseenter', (e) => {
         this.tooltipEl.style.display = 'block';
-        let txt = itemName(s.id);
+        let txt = displayItem(s.id);
         if (def?.durability) txt += `\nDurabilidade: ${s.durability}/${def.durability}`;
         if (def?.food) txt += `\n+${def.food} fome`;
         if (def?.damage) txt += `\nDano: ${def.damage}`;
@@ -326,6 +344,7 @@ export class UI {
     this.chatOpen = false;
     (this.els.chatinput as HTMLInputElement).style.display = 'none';
     (this.els.chatinput as HTMLInputElement).blur();
+    this.onOverlayClose?.();
   }
 
   // ---- inventário ----------------------------------------------------------
@@ -349,6 +368,7 @@ export class UI {
     if (this.containerOpen) { this.net.invClose(); this.containerOpen = false; this.containerKind = -1; }
     this.els.invroot.innerHTML = '';
     this.tooltipEl.style.display = 'none';
+    this.onOverlayClose?.();
   }
 
   renderInvScreen(mode: 'inv' | 'creative' | 'chest' | 'furnace' | 'workbench'): void {
@@ -450,8 +470,16 @@ export class UI {
       search.className = 'px';
       search.placeholder = 'Buscar...';
       search.value = this.creativeSearch;
-      search.addEventListener('input', () => { this.creativeSearch = search.value; this.renderInvScreen('creative'); });
-      search.addEventListener('keydown', e => e.stopPropagation());
+      search.addEventListener('input', () => { this.creativeSearch = search.value;
+        const caret = search.selectionStart;
+        this.renderInvScreen('creative');
+        const next = this.els.invroot.querySelector<HTMLInputElement>('input[placeholder="Buscar..."]');
+        next?.focus();
+        next?.setSelectionRange(caret, caret); });
+      search.addEventListener('keydown', e => {
+        if (e.key === 'Escape') this.closeInventory();
+        e.stopPropagation();
+      });
       leftCol.appendChild(search);
       const gridEl = document.createElement('div');
       gridEl.className = 'invgrid';
@@ -510,7 +538,7 @@ export class UI {
     for (const r of RECIPES) {
       if (r.needsTable === needsTable || (needsTable && !r.needsTable)) {
         const d = this.slotEl(-2, r.id, { id: r.result, count: r.resultCount });
-        d.title = itemName(r.result);
+        d.title = displayItem(r.result);
         d.addEventListener('mousedown', (e) => {
           e.stopPropagation();
           this.onRecipeClick?.(r.id);
@@ -525,10 +553,10 @@ export class UI {
   private creativeItems(tab: number, search: string): number[] {
     const out: number[] = [];
     const s = search.toLowerCase();
-    for (let id = 1; id < 1600; id++) {
+    for (let id = 1; id <= ITEM.POKEBOLA; id++) {
       const d = itemDef(id);
       if (!d) continue;
-      if (s && !itemName(id).toLowerCase().includes(s)) continue;
+      if (s && !displayItem(id).toLowerCase().includes(s) && !itemName(id).toLowerCase().includes(s)) continue;
       const cat = d.kind === 'block'
           ? (blockDef(d.blockId ?? 0)?.render === 'cross' || blockDef(d.blockId ?? 0)?.isSapling ? 1 : 0)
         : d.kind === 'tool' || d.kind === 'armor' ? 2
@@ -550,6 +578,19 @@ export class UI {
     const p = document.createElement('div');
     p.className = 'panel';
     p.innerHTML = `<h1>BLOCÁRIA</h1><h2 style="text-align:center;color:#9ac">sandbox voxel multiplayer</h2>`;
+    p.id = 'start';
+    if (aurora) {
+      scr.classList.add('aurora');
+      const mascot = portrait(MOB.VUVU);
+      mascot.className = 'mascot';
+      mascot.setAttribute('aria-label', 'Pikachu');
+      p.prepend(mascot);
+      p.querySelector('h2')!.textContent = 'Pokémon · Expedição Aurora';
+    }
+    const theme = document.createElement('label');
+    theme.innerHTML = 'Tema visual<select class="px"><option value="classic">Clássico</option><option value="aurora">Pokémon · Expedição Aurora</option></select>';
+    const select = theme.querySelector('select')!;
+    select.value = aurora ? 'aurora' : 'classic';
     const name = document.createElement('input');
     name.className = 'px';
     name.placeholder = 'Nome do jogador';
@@ -568,9 +609,45 @@ export class UI {
       localStorage.setItem('blocaria.server', host.value);
       onJoin(h || location.hostname, Number(pt) || defaultPort, name.value);
     };
-    p.append(name, host, btn);
+    select.onchange = () => {
+      localStorage.setItem(themeKey, select.value);
+      localStorage.setItem('blocaria.name', name.value);
+      localStorage.setItem('blocaria.server', host.value);
+      location.reload(); // O atlas e as malhas são criados no início da página.
+    };
+    name.setAttribute('aria-label', name.placeholder);
+    host.setAttribute('aria-label', host.placeholder);
+    p.append(name, host, theme);
+    if (guide) p.append(this.journal());
+    p.append(btn);
     scr.appendChild(p);
     root.appendChild(scr);
+  }
+
+  private journal(): HTMLElement {
+    const details = document.createElement('details');
+    details.className = 'journal';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Pokédex · ' + guide!.progress;
+    details.append(summary, 'G registra. Com a Pokébola, clique com o botão direito no Pokémon para capturar ou no chão para soltar. R monta e desmonta Charizard e Zekrom.');
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      const grid = document.createElement('div');
+      grid.className = 'dex';
+      for (const [kind, number, name, type, color] of dex) {
+        const found = guide!.has(kind);
+        const row = document.createElement('article');
+        row.style.background = color;
+        const caption = document.createElement('small');
+        caption.textContent = '#' + String(number).padStart(3, '0') + ' · ' + type;
+        const picture = portrait(kind);
+        if (!found) picture.style.filter = 'brightness(0.22)';
+        row.append(caption, picture, found ? '✓ ' + name : '???');
+        grid.append(row);
+      }
+      details.append(grid);
+    }, { once: true });
+    return details;
   }
 
   showDeath(cause: string): void {
@@ -588,23 +665,30 @@ export class UI {
     root.appendChild(scr);
   }
 
-  showPause(onOpt: () => void, onQuit: () => void): void {
+  showPause(onOpt: () => void, onQuit: () => void, onMode: () => void, onResume: () => void): void {
     const root = this.els.menuroot;
     const scr = document.createElement('div');
     scr.className = 'screen';
     scr.id = 'pausescr';
     const p = document.createElement('div');
     p.className = 'panel';
-    p.innerHTML = '<h1>Pausa</h1>';
+    p.innerHTML = '<h1>Pausa</h1><h2 id="currentMode" aria-live="polite"></h2>';
+    const mode = document.createElement('button');
+    mode.id = 'switchMode';
+    mode.className = 'px';
+    mode.onclick = onMode;
+    p.append(mode);
     const b1 = document.createElement('button'); b1.className = 'px'; b1.textContent = 'Voltar ao jogo';
-    b1.onclick = () => scr.remove();
+    b1.onclick = () => { scr.remove(); onResume(); };
     const b2 = document.createElement('button'); b2.className = 'px'; b2.textContent = 'Opções';
-    b2.onclick = onOpt;
+    b2.onclick = () => { scr.remove(); onOpt(); };
     const b3 = document.createElement('button'); b3.className = 'px'; b3.textContent = 'Sair do mundo';
     b3.onclick = onQuit;
+    if (guide) p.append(this.journal());
     p.append(b1, b2, b3);
     scr.appendChild(p);
     root.appendChild(scr);
+    b1.focus();
   }
 
   closeMenus(): void { this.els.menuroot.innerHTML = ''; }

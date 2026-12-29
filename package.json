@@ -18,7 +18,11 @@
     "build:public": "npm run build && esbuild packages/server/src/index.ts packages/server/src/genworker.ts --bundle --platform=node --format=esm --external:better-sqlite3 --external:ws --external:pako --outdir=packages/server/dist",
     "start": "npm run start -w @blocaria/server",
     "test": "vitest run",
-    "typecheck": "tsc -b packages/shared packages/server packages/client"
+    "typecheck": "tsc -b packages/shared packages/server packages/client",
+    "test:integration": "node scripts/check-world.mjs",
+    "test:web": "playwright test",
+    "bench:start": "node scripts/check-world.mjs --bench",
+    "check": "concurrently \"npm run typecheck\" \"npm test -- --maxWorkers=2 --minWorkers=1\""
   },
   "devDependencies": {
     "@playwright/test": "^1.64.1",

@@ -13,11 +13,19 @@ export interface EntitySnap {
 }
 
 export interface InitInfo {
+  allowSelfModeChange: boolean;
   playerId: number; seed: number;
   spawnX: number; spawnY: number; spawnZ: number;
   gamemode: number; time: number; difficulty: number; motd: string;
   health: number; hunger: number; saturation: number; xp: number; level: number;
   x: number; y: number; z: number; yaw: number; pitch: number;
+}
+
+export interface PlayerStateInfo {
+  x: number; y: number; z: number;
+  vx: number; vy: number; vz: number;
+  health: number; hunger: number; saturation: number; oxygen: number;
+  gamemode: number; seqAck: number; flying?: boolean; mountId: number;
 }
 
 export interface NetEvents {
@@ -28,7 +36,7 @@ export interface NetEvents {
   onEntitySpawn(e: EntitySnap): void;
   onEntityDelta(deltas: { id: number; x: number; y: number; z: number; yaw: number; pitch: number; flags: number; anim: number; headYaw: number }[]): void;
   onEntityRemove(id: number): void;
-  onPlayerState(state: { x: number; y: number; z: number; vx: number; vy: number; vz: number; health: number; hunger: number; saturation: number; oxygen: number; gamemode: number; seqAck: number }): void;
+  onPlayerState(state: PlayerStateInfo): void;
   onInventory(inv: Stack[], armor: Stack[], offhand: Stack, cursor: Stack, craftGrid: Stack[], craftResult: Stack, hotbarSlot: number): void;
   onContainerOpen(kind: number, x: number, y: number, z: number, slots: Stack[]): void;
   onContainerUpdate(slots: Stack[]): void;
@@ -110,6 +118,7 @@ export class NetClient {
           gamemode: r.u8(), time: r.u32(), difficulty: r.u8(), motd: r.str(),
           health: r.u8(), hunger: r.u8(), saturation: r.u8(), xp: r.u16(), level: r.u16(),
           x: r.f32(), y: r.f32(), z: r.f32(), yaw: r.f32(), pitch: r.f32(),
+          allowSelfModeChange: r.remaining > 0 && r.bool(),
         });
         break;
       }
@@ -154,6 +163,8 @@ export class NetClient {
           x: r.f32(), y: r.f32(), z: r.f32(), vx: r.f32(), vy: r.f32(), vz: r.f32(),
           health: r.u8(), hunger: r.u8(), saturation: r.u8(), oxygen: r.u16(),
           gamemode: r.u8(), seqAck: r.u32(),
+          flying: r.remaining ? r.bool() : undefined,
+          mountId: r.remaining >= 4 ? r.u32() : 0,
         });
         break;
       }

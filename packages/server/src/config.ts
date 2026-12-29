@@ -11,6 +11,7 @@ export interface ServerConfig {
   motd: string;
   worldDir: string;
   pvp: boolean;
+  allowSelfModeChange: boolean;
 }
 
 const DEFAULT_CONFIG: ServerConfig = {
@@ -22,6 +23,7 @@ const DEFAULT_CONFIG: ServerConfig = {
   motd: 'Servidor Blocária',
   worldDir: './world',
   pvp: true,
+  allowSelfModeChange: false,
 };
 
 export function loadConfig(dir: string): ServerConfig {

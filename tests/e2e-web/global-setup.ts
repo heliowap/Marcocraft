@@ -1,5 +1,5 @@
 import { spawn, ChildProcess } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, createWriteStream } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, createWriteStream, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ export const GAME_PORT = 25566;
 export const VITE_PORT = 3100;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const ART = join(ROOT, 'tests/e2e-web/.artifacts');
-const STATE = join(ART, 'pids.json');
+
 
 function waitTcp(port: number, ms = 30_000): Promise<void> {
   const t0 = Date.now();
@@ -38,16 +38,24 @@ function waitHttp(url: string, ms = 30_000): Promise<void> {
 export default async function globalSetup() {
   mkdirSync(ART, { recursive: true });
   const procs: ChildProcess[] = [];
-  const killAll = () => { for (const p of procs) try { p.kill('SIGKILL'); } catch { /* ok */ } };
+  const worldCwd = mkdtempSync(join(tmpdir(), 'blocaria-e2e-'));
+  const cleanup = async () => {
+    await Promise.all(procs.map(p => new Promise<void>(resolve => {
+      if (!p.pid || p.exitCode !== null || p.signalCode !== null) return resolve();
+      const fallback = setTimeout(() => p.kill('SIGKILL'), 3000);
+      p.once('exit', () => { clearTimeout(fallback); resolve(); });
+      p.kill('SIGTERM');
+    })));
+    rmSync(worldCwd, { recursive: true, force: true });
+  };
   try {
     // mundo isolado em tmpdir — config gravada pelo próprio servidor se ausente
-    const worldCwd = mkdtempSync(join(tmpdir(), 'blocaria-e2e-'));
     writeFileSync(join(worldCwd, 'server.config.json'), JSON.stringify({
       port: GAME_PORT, seed: 1337, maxPlayers: 8, viewDistance: 8,
       difficulty: 'normal', motd: 'e2e', worldDir: './world', pvp: true,
     }));
     const serverLog = createWriteStream(join(ART, 'server.log'));
-    const server = spawn('npx', ['tsx', join(ROOT, 'packages/server/src/index.ts')], {
+    const server = spawn(process.execPath, ['--import', import.meta.resolve('tsx'), join(ROOT, 'packages/server/src/index.ts')], {
       cwd: worldCwd,
       env: { ...process.env, BLOCARIA_PERF: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -56,7 +64,7 @@ export default async function globalSetup() {
     procs.push(server);
 
     const viteLog = createWriteStream(join(ART, 'vite.log'));
-    const vite = spawn('npx', ['vite', '--port', String(VITE_PORT), '--strictPort'], {
+    const vite = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), '--port', String(VITE_PORT), '--strictPort'], {
       cwd: join(ROOT, 'packages/client'),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -64,9 +72,9 @@ export default async function globalSetup() {
     procs.push(vite);
 
     await Promise.all([waitTcp(GAME_PORT), waitHttp(`http://localhost:${VITE_PORT}/`)]);
-    writeFileSync(STATE, JSON.stringify({ pids: procs.map(p => p.pid), worldCwd }));
+    return cleanup;
   } catch (e) {
-    killAll();
+    await cleanup();
     throw e;
   }
 }

@@ -6,7 +6,7 @@ import { GM } from './player.js';
 import { makeEntity, makeItemDrop } from './entities.js';
 import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, emptyStack, isEmpty } from '@blocaria/shared';
 
-const USAGE = 'Uso: /gamemode /tp /time /weather /give /summon /kill /setspawn /seed /op /kick /ban /save';
+const USAGE = 'Uso: /gamemode /montar /desmontar /tp /time /weather /give /summon /kill /setspawn /seed /op /kick /ban /save';
 
 export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void {
   const parts = text.slice(1).trim().split(/\s+/);
@@ -20,16 +20,35 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
   const findPlayer = (n: string) => sv.playerByName(n);
 
   switch (cmd) {
+    case 'montar': {
+      const id = Number(parts[0]);
+      if (parts.length !== 1 || !Number.isInteger(id) || id <= 0 || id > 0xffffffff) {
+        say('Uso: /montar <id>');
+        break;
+      }
+      say(sv.mountPlayer(p, id));
+      break;
+    }
+    case 'desmontar': {
+      say(sv.dismountPlayer(p) ? 'Você desmontou.' : 'Você não está montado.');
+      break;
+    }
     case 'gamemode': case 'gm': {
-      if (needOp(cmd)) return;
       const modeName = (parts[0] ?? '').toLowerCase();
+      const ownMode = sv.cfg.allowSelfModeChange === true && parts.length === 1 &&
+        ['criativo', 'sobrevivencia', 'sobrevivência', '0', '1'].includes(modeName);
+      if (!ownMode && needOp(cmd)) return;
       const target = parts[1] ? findPlayer(parts[1]) : p;
       if (!target) { say('Jogador não encontrado.'); return; }
       const mode = modeName.startsWith('c') || modeName === '1' ? GM.CRIATIVO
         : modeName.startsWith('e') || modeName.startsWith('spec') || modeName === '2' ? GM.ESPECTADOR
         : GM.SOBREVIVENCIA;
+      if (mode !== target.gamemode) {
+        sv.dismountPlayer(target);
+        target.fallStartY = undefined;
+      }
       target.gamemode = mode;
-      target.body.flying = mode === GM.CRIATIVO;
+      target.body.flying = target.mountId !== undefined || mode === GM.CRIATIVO;
       target.body.noClip = mode === GM.ESPECTADOR;
       say(`Modo de ${target.name}: ${['sobrevivência', 'criativo', 'espectador'][mode]}`);
       break;
@@ -39,6 +58,7 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       if (parts.length >= 3) {
         const x = parseFloat(parts[0]), y = parseFloat(parts[1]), z = parseFloat(parts[2]);
         if ([x, y, z].some(isNaN)) { say('Coordenadas inválidas.'); return; }
+        sv.dismountPlayer(p);
         p.x = x; p.y = y; p.z = z;
         p.body.x = x; p.body.y = y; p.body.z = z;
         p.body.vx = p.body.vy = p.body.vz = 0;
@@ -47,6 +67,7 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       } else if (parts.length === 1) {
         const t = findPlayer(parts[0]);
         if (!t) { say('Jogador não encontrado.'); return; }
+        sv.dismountPlayer(p);
         p.x = t.x; p.y = t.y; p.z = t.z;
         p.body.x = t.x; p.body.y = t.y; p.body.z = t.z;
         p.sentChunks.clear(); p.knownEntities.clear();
@@ -184,6 +205,8 @@ function resolveItem(name: string): number | null {
 }
 
 function resolveMob(name: string): number | null {
+  if (name === 'charizard') return MOB.PIRRE;
+  if (name === 'zekrom' || name === 'zekrum') return MOB.BRASILHA;
   const n = name.toLowerCase();
   for (const m of Object.values(MOBS)) {
     if (m.name.toLowerCase() === n) return m.kind;

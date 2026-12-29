@@ -37,6 +37,8 @@ export interface ServerPlayer {
   gamemode: GameMode;
   op: boolean;
   dead: boolean;
+  mountId?: number;
+  flightBeforeMount?: boolean;
   respawnAt?: number;
   lastAttackerId?: number;
   body: PhysicsBody;

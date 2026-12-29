@@ -165,6 +165,7 @@ export function decompressChunk(data: Uint8Array, length: number): Uint16Array {
 // ---- mensagens de alto nível ----------------------------------------------
 
 export function msgInit(w: Writer, payload: {
+  allowSelfModeChange?: boolean;
   playerId: number; seed: number; spawnX: number; spawnY: number; spawnZ: number;
   gamemode: number; time: number; difficulty: number; motd: string;
   health: number; hunger: number; saturation: number; xp: number; level: number;
@@ -175,6 +176,7 @@ export function msgInit(w: Writer, payload: {
     .u8(payload.gamemode).u32(payload.time).u8(payload.difficulty).str(payload.motd)
     .u8(payload.health).u8(payload.hunger).u8(Math.round(payload.saturation)).u16(payload.xp).u16(payload.level)
     .f32(payload.posX).f32(payload.posY).f32(payload.posZ).f32(payload.yaw).f32(payload.pitch);
+  if (payload.allowSelfModeChange !== undefined) w.bool(payload.allowSelfModeChange);
 }
 
 export function msgChunk(w: Writer, cx: number, cz: number, biomes: Uint8Array, compressed: Uint8Array): void {

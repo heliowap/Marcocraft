@@ -74,7 +74,7 @@ export function fluidTick(get: GetBlock, set: SetBlock, x: number, y: number, z:
 
   // fluxo lateral com nível+1
   if (level < 7) {
-    const spread = Math.min(6, isLava ? level + 2 : level + 1);
+    const spread = Math.min(7, isLava ? level + 2 : level + 1);
     for (const [dx, dz] of DIRS4) {
       const nx = x + dx, nz = z + dz;
       const nid = get(nx, y, nz);

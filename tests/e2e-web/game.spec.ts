@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 
 const SERVER = 'localhost:25566';
+test.use({ viewport: { width: 854, height: 480 } });
 
 async function join(page: Page, name = 'E2ETester') {
   await page.goto('/');
@@ -22,15 +23,14 @@ async function chat(page: Page, text: string) {
   await page.waitForTimeout(150);
 }
 
-async function meshesSettled(page: Page, idleMs = 1200) {
-  await page.waitForFunction((idle) => {
+async function meshesSettled(page: Page) {
+  // Aguarde a malha da região jogável de 3×3 chunks, sem bloquear por regiões distantes.
+  await page.waitForFunction(() => {
     const b = (window as any).__blocaria;
-    if (!b.__idleT0) b.__idleT0 = performance.now();
-    const quiet = performance.now() - (b.__lastMeshT ?? 0) > idle;
-    const nowJobs = b.perf.meshJobs;
-    if (b.__lastJobs !== nowJobs) { b.__lastJobs = nowJobs; b.__lastMeshT = performance.now(); return false; }
-    return quiet;
-  }, idleMs, { timeout: 30_000, polling: 200 });
+    const cx = Math.floor(b.player.body.x / 16), cz = Math.floor(b.player.body.z / 16);
+    return b.renderer.meshes.size > 5 && [-1, 0, 1].every(dx =>
+      [-1, 0, 1].every(dz => b.renderer.meshes.has((cx + dx + 32768) * 65536 + cz + dz + 32768)));
+  }, null, { timeout: 30_000 });
 }
 
 test.describe('Blocária e2e (browser real)', () => {
@@ -131,46 +131,6 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(got).toBe(20); // pedregulho na célula ao lado da face clicada (não dentro do bloco)
   });
 
-  test('água flui depois de despejada', async ({ page }) => {
-    await join(page);
-    await meshesSettled(page);
-    await chat(page, '/gamemode criativo');
-    await chat(page, '/give E2ETester balde_agua 1');
-    await page.waitForTimeout(300);
-    // encontra chão plano perto do spawn e despeja água na face de cima
-    const pour = await page.evaluate(async () => {
-      const b = (window as any).__blocaria;
-      const px = Math.floor(b.player.body.x), pz = Math.floor(b.player.body.z);
-      let y = Math.floor(b.player.body.y) - 1;
-      while (y > 0 && b.world.getBlock(px, y, pz) === 0) y--;
-      const inv = b.ui.inv;
-      const idx = inv.findIndex((s: any) => s && s.id === 1503); // ITEM.BALDE_AGUA
-      if (idx < 0) return { ok: false, idx, inv: inv.map((s: any) => s?.id) };
-      b.net.invClick(0, idx, 0);
-      await new Promise(r => setTimeout(r, 200));
-      b.net.invClick(1, 0, 0);
-      await new Promise(r => setTimeout(r, 200));
-      b.player.hotbarSlot = 0;
-      b.net.useItem(px, y, pz, 1); // face 1 = topo na ordem do protocolo (−y,+y,−z,+z,−x,+x)
-      return { ok: true, x: px, y: y + 1, z: pz };
-    });
-    expect(pour.ok).toBe(true);
-    // após ticks de fluido, uma célula vizinha deve virar água
-    await page.waitForTimeout(2500);
-    const spread = await page.evaluate((p) => {
-      const b = (window as any).__blocaria;
-      const isWater = (id: number) => id >= 36 && id <= 43; // WATER_0..WATER_7
-      let water = 0;
-      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) {
-        const id = b.world.getBlock(p.x + dx, p.y, p.z + dz);
-        if (isWater(id)) water++;
-      }
-      return { water, at: b.world.getBlock(p.x, p.y, p.z) };
-    }, pour);
-    expect(spread.at).toBe(36); // fonte WATER_0 presente
-    expect(spread.water).toBeGreaterThan(1); // espalhou para vizinho — prova drain do fluido
-  });
-
   test('areia cai quando perde suporte', async ({ page }) => {
     await join(page);
     await meshesSettled(page);
@@ -187,27 +147,83 @@ test.describe('Blocária e2e (browser real)', () => {
       b.net.invClick(1, 0, 0);
       await new Promise(r => setTimeout(r, 200));
       b.player.hotbarSlot = 0;
-      const px = Math.floor(b.player.body.x), pz = Math.floor(b.player.body.z);
-      let gy = Math.floor(b.player.body.y) - 1;
-      while (gy > 0 && (b.world.getBlock(px, gy, pz) === 0 || (b.world.getBlock(px, gy, pz) >= 36 && b.world.getBlock(px, gy, pz) <= 51))) gy--;
-      // coloca areia em cima de um bloco de pedra temporário, depois quebra o suporte
-      b.net.placeBlock(px, gy, pz, 1); // face 1 = topo -> areia em (px, gy+1, pz)
-      await new Promise(r => setTimeout(r, 300));
-      return { ok: true, x: px, sandY: gy + 1, z: pz, baseY: gy };
+      const body = b.player.body;
+      const get = (x: number, y: number, z: number) => b.world.getBlock(x, y, z);
+      for (const dx of [1, -1, 2, -2]) for (const dz of [0, 1, -1]) {
+        const x = Math.floor(body.x) + dx, z = Math.floor(body.z) + dz;
+        for (let y = Math.floor(body.y) + 1; y >= Math.floor(body.y) - 3; y--) {
+          if (![1,2,3].includes(get(x,y,z)) || ![1,2,3].includes(get(x,y-1,z)) || get(x,y+1,z)) continue;
+          b.net.placeBlock(x, y, z, 1);
+          return { ok: true, x, z, y };
+        }
+      }
+      return { ok: false };
     });
     expect(res.ok).toBe(true);
-    // quebra o suporte (criativo = instantâneo)
-    await page.evaluate(async (p) => {
+    await page.waitForFunction(({ x, y, z }) =>
+      (window as any).__blocaria.world.getBlock(x, y + 1, z) === 4, res, { timeout: 5000 });
+    await page.evaluate(({ x, y, z }) => (window as any).__blocaria.net.breakBlock(x, y, z), res);
+    await page.waitForFunction(({ x, y, z }) => {
+      const w = (window as any).__blocaria.world;
+      return w.getBlock(x, y + 1, z) === 0 && w.getBlock(x, y, z) === 4;
+    }, res, { timeout: 5000 });
+  });
+
+  test('água flui depois de despejada', async ({ page }) => {
+    await join(page);
+    await meshesSettled(page);
+    await chat(page, '/gamemode criativo');
+    await chat(page, '/give E2ETester balde_agua 1');
+    await page.waitForTimeout(300);
+    // encontra chão plano perto do spawn e despeja água na face de cima
+    const pour = await page.evaluate(async () => {
       const b = (window as any).__blocaria;
-      b.net.breakBlock(p.x, p.baseY, p.z);
-      await new Promise(r => setTimeout(r, 1200));
-    }, res);
-    const fell = await page.evaluate((p) => ({
-      atSandY: (window as any).__blocaria.world.getBlock(p.x, p.sandY, p.z),
-      below: (window as any).__blocaria.world.getBlock(p.x, p.baseY, p.z),
-    }), res);
-    expect(fell.atSandY).toBe(0); // areia não ficou flutuando
-    expect(fell.below === 4 || fell.below === 0).toBe(true); // caiu para o próximo apoio ou virou drop
+      // O teste anterior pode ter cavado um buraco de um bloco no ponto de partida.
+      const get = (x: number, y: number, z: number) => b.world.getBlock(x, y, z);
+      const body = b.player.body;
+      let px = 0, pz = 0, y = -1;
+      outer: for (const dx of [0, 1, -1, 2, -2]) for (const dz of [0, 1, -1, 2, -2]) {
+        px = Math.floor(body.x) + dx;
+        pz = Math.floor(body.z) + dz;
+        for (let h = Math.floor(body.y); h >= Math.floor(body.y) - 3; h--) {
+          if (get(px, h, pz) === 0 || get(px, h + 1, pz) !== 0) continue;
+          if ([[1,0],[-1,0],[0,1],[0,-1]].some(([x,z]) =>
+            get(px+x,h,pz+z) !== 0 && get(px+x,h+1,pz+z) === 0)) { y = h; break outer; }
+        }
+      }
+      if (y < 0) return { ok: false, why: 'sem superfície plana' };
+      const inv = b.ui.inv;
+      const idx = inv.findIndex((s: any) => s && s.id === 1503); // ITEM.BALDE_AGUA
+      if (idx < 0) return { ok: false, idx, inv: inv.map((s: any) => s?.id) };
+      b.net.invClick(0, idx, 0);
+      await new Promise(r => setTimeout(r, 200));
+      b.net.invClick(1, 0, 0);
+      await new Promise(r => setTimeout(r, 200));
+      b.player.hotbarSlot = 0;
+      b.net.useItem(px, y, pz, 1); // face 1 = topo na ordem do protocolo (−y,+y,−z,+z,−x,+x)
+      return { ok: true, x: px, y: y + 1, z: pz };
+    });
+    expect(pour.ok).toBe(true);
+    // após ticks de fluido, uma célula vizinha deve virar água
+    await page.waitForFunction(p => {
+      const world = (window as any).__blocaria.world;
+      return [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz]) => {
+        const id = world.getBlock(p.x + dx, p.y, p.z + dz);
+        return id >= 36 && id <= 43;
+      });
+    }, pour, { timeout: 5000 });
+    const spread = await page.evaluate((p) => {
+      const b = (window as any).__blocaria;
+      const isWater = (id: number) => id >= 36 && id <= 43; // WATER_0..WATER_7
+      let water = 0;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) {
+        const id = b.world.getBlock(p.x + dx, p.y, p.z + dz);
+        if (isWater(id)) water++;
+      }
+      return { water, at: b.world.getBlock(p.x, p.y, p.z) };
+    }, pour);
+    expect(spread.at).toBe(36); // fonte WATER_0 presente
+    expect(spread.water).toBeGreaterThan(1); // espalhou para vizinho — prova drain do fluido
   });
 
   test('portal do nether: acende, atravessa e volta', async ({ page }) => {
@@ -335,4 +351,33 @@ test.describe('Blocária e2e (browser real)', () => {
     expect(dbg.text).toContain('FPS');
     expect(dbg.azim).toMatch(/°/);
   });
+});
+
+test('pausa altera o modo do jogador e Tab mostra a confirmação do servidor', async ({ page }) => {
+  page.on('pageerror', error => { throw error; });
+  await join(page);
+  await page.evaluate(() => document.exitPointerLock());
+  if (!await page.locator('#pausescr').isVisible()) await page.keyboard.press('Escape');
+  const mode = page.locator('#switchMode');
+  await expect(mode).toBeEnabled();
+  const current = page.locator('#currentMode');
+  const initial = await current.innerText();
+  const next = initial.includes('Criativo') ? 'Sobrevivência' : 'Criativo';
+  await mode.click({ timeout: 5000 });
+  await expect(current).toContainText(next);
+  const resume = page.getByRole('button', { name: 'Voltar ao jogo' });
+  await resume.press('Enter');
+  await expect(page.locator('#pausescr')).toHaveCount(0);
+  await page.keyboard.down('Tab');
+  const playerList = page.locator('#playerlist');
+  await expect(playerList).toBeVisible();
+  await expect(playerList.locator('div').filter({ hasText: 'E2ETester' })).toContainText(next);
+  await page.keyboard.up('Tab');
+  await expect(playerList).toBeHidden();
+  await page.evaluate(() => document.exitPointerLock());
+  if (!await page.locator('#pausescr').isVisible()) await page.keyboard.press('Escape');
+  await mode.press('Enter');
+  await expect(current).toHaveText(initial);
+  await page.getByText('Voltar ao jogo').press('Enter');
+  await expect(page.locator('#pausescr')).toHaveCount(0);
 });

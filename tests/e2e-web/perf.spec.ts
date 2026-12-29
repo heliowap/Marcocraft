@@ -14,12 +14,10 @@ test('perf snapshot', async ({ page }) => {
   await inputs.nth(1).fill('localhost:25566');
   await page.locator('.panel button.px', { hasText: 'Entrar no jogo' }).click();
   await page.waitForFunction(() => (window as any).__blocaria?.playing === true, null, { timeout: 30_000 });
-  // espera malha estabilizar (sem jobs novos por 1.5s)
+  // Confirma a fila de iluminação, a fila de malhas e os workers antes da medição.
   await page.waitForFunction(() => {
     const b = (window as any).__blocaria;
-    const now = b.perf.meshJobs;
-    if (b.__lastJobs !== now) { b.__lastJobs = now; b.__lastT = performance.now(); return false; }
-    return performance.now() - b.__lastT > 1500;
+    return b.world.chunks.size > 10 && b.meshIdle && b.renderer.meshes.size > 5;
   }, null, { timeout: 60_000, polling: 250 });
 
   const before = await page.evaluate(() => {
