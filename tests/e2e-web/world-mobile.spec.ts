@@ -41,7 +41,16 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
     const g = (window as any).__blocaria;
     return Math.abs(g.player.body.y - 70) < .1 && g.world.getBlock(-31,69,-28) !== 0;
   });
-  await look(page, -Math.PI / 2);
+  // Outro teste pode ter construído ali: a criatura nasce numa direção sem blocos no caminho.
+  const clear = await page.evaluate(() => {
+    const { player } = (window as any).__blocaria;
+    for (let turn = 0; turn < 16; turn++) {
+      player.yaw = -Math.PI / 2 + turn * Math.PI / 8;
+      if ([0, -.2, -.35].every(pitch => { player.pitch = pitch; return !((player.rayHit(5)?.dist ?? 9) < 4); })) return player.yaw as number;
+    }
+    throw new Error('Nenhuma direção livre para invocar');
+  });
+  await look(page, clear);
   await chat('/summon pikachu');
   await page.waitForFunction(() => {
     const g = (window as any).__blocaria;
@@ -61,10 +70,13 @@ test('captura e solta pelo toque, com pesquisa sem acento e leitura dos itens', 
   });
   // Com a esfera vazia na mão e a criatura na mira, o botão contextual oferece a captura.
   await expect(button('Context')).toHaveText('Capturar');
-  await button('Context').tap();
-  await expect.poll(held).toBe(1601);
+  // Um passo da criatura pode tirá-la da mira no meio do toque.
+  await expect(async () => {
+    if (await held() !== 1601) await button('Context').tap({ timeout: 500 });
+    await expect.poll(held, { timeout: 2000 }).toBe(1601);
+  }).toPass({ timeout: 20_000 });
   await page.evaluate(id => clearInterval(id), aiming);
-  await look(page, -Math.PI / 2);
+  await look(page, clear);
   await expect(button('Context')).toBeHidden();
   await page.screenshot({path:test.info().outputPath('captura.png')});
   const cdp = await page.context().newCDPSession(page);

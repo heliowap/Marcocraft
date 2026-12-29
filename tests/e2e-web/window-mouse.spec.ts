@@ -221,10 +221,13 @@ test('dica aparece com o Cursor vazio, some com item nele e cabe na tela', async
   await page.keyboard.up('F3');
   await expect(tip).toContainText('#' + ITEM.PIC_FER);
   await page.setViewportSize({ width: 400, height: 720 });
-  await hover(page, own(page, 8));
-  const box = (await tip.boundingBox())!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(400);
+  // A Janela só se rearruma no quadro seguinte à mudança de tamanho.
+  await expect(async () => {
+    await hover(page, own(page, 8));
+    const box = (await tip.boundingBox({ timeout: 500 }))!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(400);
+  }).toPass({ timeout: 10_000 });
   await own(page, 0).click();
   await expect(tip).toBeHidden();
 });
