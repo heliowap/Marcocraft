@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openMenu } from './helpers.js';
 
 const modes = ['Sobrevivência', 'Criativo', 'Espectador'];
 const commands = ['sobrevivencia', 'criativo', 'espectador'];
@@ -12,9 +13,7 @@ type GameProbe = {
 type GameWindow = Window & { __blocaria?: GameProbe };
 
 async function join(page: Page, name: string, touch = false): Promise<void> {
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill(name);
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
+  await openMenu(page, { name, viewDistance: 3 });
   const enter = page.getByRole('button', { name: 'Entrar no jogo' });
   if (touch) await enter.tap();
   else await enter.press('Enter');

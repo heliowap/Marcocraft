@@ -1,8 +1,11 @@
 import type { Input } from './input.js';
 import './touch.css';
 
-/** Each finger owns one control until release, even when it moves outside the button. */
-export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: boolean, openChat: () => void) {
+/**
+ * Each finger owns one control until release, even when it moves outside the button.
+ * `onModeChange` roda quando o jogador alterna entre toque e mouse (`active`).
+ */
+export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: boolean, openChat: () => void, onModeChange: () => void) {
   const root = document.createElement('div');
   root.id = 'touch-controls';
   root.hidden = true;
@@ -47,6 +50,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
       active = true;
       input.unlock();
       root.hidden = !playable;
+      onModeChange();
     }
   };
   coarsePointer.addEventListener('change', e => { if (e.matches) enableTouch(); });
@@ -57,6 +61,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
         reset();
         active = false;
         root.hidden = true;
+        onModeChange();
       }
       input.lock();
     }

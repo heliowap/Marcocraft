@@ -1,0 +1,37 @@
+/* Telas de menu. */
+.screen { position: absolute; inset: 0; background: rgba(10,10,20,.75); display: flex; align-items: center; justify-content: center; pointer-events: auto; flex-direction: column; }
+.panel { background: #2b2b35; border: 3px solid #111; box-shadow: 0 0 0 2px #555 inset, 8px 8px 0 rgba(0,0,0,.4); padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow: auto; }
+.panel h1 { color: #ffd75e; font-size: 26px; margin: 0; text-align: center; text-shadow: 2px 2px 0 #000; }
+.panel h2 { color: #fff; font-size: 16px; margin: 4px 0; }
+#start { width: min(360px, 94vw); }
+#start label, .journal { color: #bdeee1; font-size: 14px; line-height: 1.5; }
+#start select { width: 100%; margin-top: 4px; cursor: pointer; }
+#start :focus-visible { outline: 2px solid #6debd5; outline-offset: 2px; }
+.aurora { background: linear-gradient(155deg,#16213f 15%,#23625c 56%,#181832 90%); }
+.aurora #start { background: #15243b; box-shadow: inset 0 0 0 2px #478583, 8px 8px #101726; }
+.aurora #start button { background: #82efc5; color: #13293a; box-shadow: inset 0 0 0 2px #bfffe1, 0 3px #111; }
+#start .mascot { align-self: center; margin: -4px auto; image-rendering: pixelated; }
+.journal { max-width: 310px; }
+.journal summary { cursor: pointer; font-weight: bold; color: #ffd75e; }
+.journal-touch { display: none; }
+.dex { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+.dex article { padding: 7px; font-size: 13px; color: white; text-align: center; }
+.dex canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+.dex small { display: block; color: #fff; }
+#deathtitle { color: #f55; font-size: 42px; text-shadow: 3px 3px 0 #000; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  .screen { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: pan-y; }
+  .panel { max-width: 100%; max-height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  .panel { padding: 12px; gap: 8px; }
+  .panel h1 { font-size: 22px; }
+  .panel > * { flex-shrink: 0; }
+  .panel input[type="range"] { width: min(28vw, 160px) !important; min-height: 28px; }
+  .panel input.px, .panel select.px { min-width: 0; }
+  .panel button.px { min-height: 44px; }
+  .journal-touch { display: block; }
+  .journal-desktop { display: none; }
+  .journal summary { min-height: 34px; }
+}
+@media (max-height: 400px) and (pointer: coarse), (max-height: 400px) and (any-pointer: coarse) {
+  #start .mascot { width: 48px; height: 48px; }
+}

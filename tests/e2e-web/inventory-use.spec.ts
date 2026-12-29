@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { join } from './helpers.js';
 
 const GLASS = 33;
 const STONE = 1;
@@ -22,12 +23,7 @@ interface Game {
 type GameWindow = Window & { __blocaria: Game };
 
 async function enter(page: Page, touch: boolean) {
-  await page.goto('/?vd=3');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
-  const join = page.getByRole('button', { name: 'Entrar no jogo' });
-  if (touch) await join.tap(); else await join.click();
-  await page.waitForFunction(() => (window as unknown as GameWindow).__blocaria.playing);
+  await join(page, { viewDistance: 3, touch });
   await page.evaluate(() => {
     const { net } = (window as unknown as GameWindow).__blocaria;
     net.sendChat('/gamemode sobrevivencia');

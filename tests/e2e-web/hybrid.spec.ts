@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { join } from './helpers.js';
 import { KEY_FWD, KEY_LEFT } from '../../packages/client/src/input.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
@@ -24,10 +25,7 @@ function controls(page: Page) {
 }
 
 test('alterna entre toque, mouse e teclado sem soltar uma tecla física', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('textbox', { name: 'Nome do jogador' }).fill('E2ETester');
-  await page.getByRole('textbox', { name: 'Servidor (host:porta)' }).fill('localhost:25566');
-  await page.getByRole('button', { name: 'Entrar no jogo' }).tap();
+  await join(page, { touch: true });
   await page.waitForFunction(() => {
     const game = (window as Window & { __blocaria?: GameProbe }).__blocaria;
     return !!game?.playing && game.world.chunks.size > 0;

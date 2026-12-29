@@ -1,9 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { openMenu } from './helpers.js';
 
 test('fabrica duas Pokébolas pelo livro de receitas em sobrevivência', async ({ page }) => {
-  await page.goto('/?vd=2');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.getByLabel('Servidor (host:porta)').fill('localhost:25566');
+  await openMenu(page, { viewDistance: 2 });
   await page.getByRole('combobox', { name: 'Tema visual' }).selectOption('aurora');
   await expect(page.locator('summary')).toContainText('Pokédex');
   await page.getByText('Entrar no jogo').click();
