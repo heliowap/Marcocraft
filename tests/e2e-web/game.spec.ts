@@ -3,8 +3,8 @@ import { test, expect, Page } from '@playwright/test';
 const SERVER = 'localhost:25566';
 test.use({ viewport: { width: 854, height: 480 } });
 
-async function join(page: Page, name = 'E2ETester') {
-  await page.goto('/');
+async function join(page: Page, name = 'E2ETester', localTerrain = false) {
+  await page.goto(localTerrain ? '/?vd=3' : '/');
   await expect(page.locator('.panel h1')).toHaveText('BLOCÁRIA');
   const inputs = page.locator('.panel input.px');
   await inputs.nth(0).fill(name);
@@ -31,6 +31,15 @@ async function meshesSettled(page: Page) {
     return b.renderer.meshes.size > 5 && [-1, 0, 1].every(dx =>
       [-1, 0, 1].every(dz => b.renderer.meshes.has((cx + dx + 32768) * 65536 + cz + dz + 32768)));
   }, null, { timeout: 30_000 });
+}
+
+// O salto, a direção e o terreno no fim da caminhada variam conforme a taxa de quadros.
+async function resetTerrainPosition(page: Page) {
+  await chat(page, '/tp 0.5 66 -17.5');
+  await page.waitForFunction(() => {
+    const { x, y, z } = (window as any).__blocaria.player.body;
+    return Math.hypot(x - 0.5, y - 66, z + 17.5) < 0.05;
+  });
 }
 
 test.describe('Blocária e2e (browser real)', () => {
@@ -75,9 +84,10 @@ test.describe('Blocária e2e (browser real)', () => {
   });
 
   test('quebrar e colocar bloco via input real (face correta)', async ({ page }) => {
-    await join(page);
+    await join(page, 'E2ETester', true);
     await meshesSettled(page);
     await chat(page, '/gamemode criativo');
+    await resetTerrainPosition(page);
     // bloco embaixo dos pés; mira pra baixo com pitch negativo
     const below = await page.evaluate(() => {
       const b = (window as any).__blocaria;
@@ -125,16 +135,17 @@ test.describe('Blocária e2e (browser real)', () => {
       await new Promise(r => setTimeout(r, 300));
       return { ok: true, hit, face: { nx: hit.nx, ny: hit.ny, nz: hit.nz } };
     }, below);
-    expect(placed.ok).toBe(true);
+    expect(placed.ok, placed.why).toBe(true);
     const expectCell = { x: placed.hit.x + placed.face.nx, y: placed.hit.y + placed.face.ny, z: placed.hit.z + placed.face.nz };
     const got = await page.evaluate((c) => (window as any).__blocaria.world.getBlock(c.x, c.y, c.z), expectCell);
     expect(got).toBe(20); // pedregulho na célula ao lado da face clicada (não dentro do bloco)
   });
 
   test('areia cai quando perde suporte', async ({ page }) => {
-    await join(page);
+    await join(page, 'E2ETester', true);
     await meshesSettled(page);
     await chat(page, '/gamemode criativo');
+    await resetTerrainPosition(page);
     await chat(page, '/give E2ETester areia 2');
     await page.waitForTimeout(300);
     const res = await page.evaluate(async () => {
@@ -170,9 +181,10 @@ test.describe('Blocária e2e (browser real)', () => {
   });
 
   test('água flui depois de despejada', async ({ page }) => {
-    await join(page);
+    await join(page, 'E2ETester', true);
     await meshesSettled(page);
     await chat(page, '/gamemode criativo');
+    await resetTerrainPosition(page);
     await chat(page, '/give E2ETester balde_agua 1');
     await page.waitForTimeout(300);
     // encontra chão plano perto do spawn e despeja água na face de cima
@@ -203,7 +215,7 @@ test.describe('Blocária e2e (browser real)', () => {
       b.net.useItem(px, y, pz, 1); // face 1 = topo na ordem do protocolo (−y,+y,−z,+z,−x,+x)
       return { ok: true, x: px, y: y + 1, z: pz };
     });
-    expect(pour.ok).toBe(true);
+    expect(pour.ok, JSON.stringify(pour)).toBe(true);
     // após ticks de fluido, uma célula vizinha deve virar água
     await page.waitForFunction(p => {
       const world = (window as any).__blocaria.world;

@@ -66,11 +66,58 @@
 }
 @media (pointer: coarse), (any-pointer: coarse) {
   #mount-help { top: 100px !important; width: max-content; }
+  #ui #chatlog {
+    top: max(100px, calc(env(safe-area-inset-top) + 90px));
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(460px, calc(100% - 24px));
+    max-height: 96px;
+    overflow-wrap: anywhere;
+  }
+  #ui #chatlog div { flex: 0 0 auto; font-size: 13px; line-height: 16px; margin-top: 0; }
+  #ui.chat-open #chatlog {
+    top: auto;
+    bottom: calc(max(8px, env(safe-area-inset-bottom), var(--chat-keyboard, 0px)) + 50px);
+    width: min(540px, calc(100% - 24px));
+    max-height: max(0px, min(132px, calc(var(--chat-height, 100dvh) - 66px)));
+    padding: 0 5px;
+    background: #101824db;
+  }
+  #ui #chatcompose {
+    bottom: max(8px, env(safe-area-inset-bottom), var(--chat-keyboard, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(540px, calc(100% - 24px));
+    gap: 4px;
+    z-index: 1;
+  }
+  #ui #chatcompose button { display: inline-block; min-width: 44px; min-height: 44px; padding-inline: 8px; }
+  body:has(#ui.chat-open) #touch-controls { visibility: hidden; }
+}
+@media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (any-pointer: coarse) {
+  #ui #chatlog { width: min(460px, calc(100% - 300px)); }
 }
 @media (max-height: 350px) {
   #touch-controls .touch-tools { top: 5px; }
 }
+@media (max-height: 350px) and (pointer: coarse), (max-height: 350px) and (any-pointer: coarse) {
+  #ui #chatlog { top: max(56px, calc(env(safe-area-inset-top) + 50px)); }
+}
 @media (max-width: 390px) {
   #touch-controls .touch-tools { gap: 4px; }
   #touch-controls .touch-tools button { padding: 0 6px; font-size: 12px; }
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog {
+    top: max(134px, calc(env(safe-area-inset-top) + 124px));
+    max-height: 96px;
+  }
+}
+@media (max-height: 520px) and (any-pointer: coarse) {
+  #ui:not(.chat-open) #chatlog { max-height: 48px; }
+  #ui:not(.chat-open):has(#mount-help:not([hidden])) #chatlog { max-height: 32px; }
+}
+@media (max-width: 390px) and (any-pointer: coarse) {
+  #ui #itemname { bottom: 78px; line-height: 16px; font-size: 13px; }
 }

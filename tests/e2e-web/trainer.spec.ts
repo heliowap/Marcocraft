@@ -10,7 +10,7 @@ test('fabrica duas Pokébolas pelo livro de receitas em sobrevivência', async (
   await page.waitForFunction(() => (window as any).__blocaria.playing);
   await page.evaluate(() => {
     const b = (window as any).__blocaria;
-    b.net.sendChat('/tp -7.5 59 -7.5');
+    b.net.sendChat('/tp 0.5 66 -17.5');
     b.net.sendChat('/gamemode sobrevivencia');
     for (const item of ['areia', 'pedregulho', 'graveto']) b.net.sendChat('/give E2ETester ' + item + ' 1');
     b.input.locked = true;

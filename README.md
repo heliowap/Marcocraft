@@ -74,6 +74,9 @@ scripts/e2e.mjs   # teste de integração contra servidor real (2 clientes WS)
 - Arraste o joystick da esquerda para andar e deslize outro dedo na cena para mirar. É possível pular enquanto anda e olha ao redor.
 - Segure **Atacar** para minerar. Toque em **Usar** para colocar um bloco, interagir ou usar uma Pokébola. Toque em um dos nove espaços da barra inferior para trocar o item.
 - **Mochila** abre o inventário e as receitas. Role o painel e toque em **Fechar** para voltar. **Ⅱ** abre a pausa e a troca de modo.
+- Ative **Detalhes** e toque em um item ou receita para ler os atributos e ingredientes sem mover nada. Desative **Detalhes** para voltar a manipular os itens. No criativo, a busca aceita `pokebola` em qualquer aba.
+- Em sobrevivência, use uma areia, um pedregulho e um graveto na receita de Pokébola. Toque no resultado para recolher as duas bolas.
+- Se a conexão cair, toque em **Reconectar**. Ao voltar, confira a mochila. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
 - No tema Pokémon, use **Registrar** com a mira sobre a criatura. Toque em **Montar** perto de Charizard ou Zekrom. Use **Subir** e **Descer** durante o voo e **Sair** para desmontar.
 - Para mais espaço, jogue com o celular na horizontal. A distância inicial no toque é de cinco chunks. O menu de opções permite ajustar esse valor.
 

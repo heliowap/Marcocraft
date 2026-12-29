@@ -1,7 +1,7 @@
 // Jogador local: física preditiva, reconciliação, câmera, interação com blocos.
 
 import {
-  PhysicsBody, stepBody, WALK_SPEED, FLY_SPEED,
+  PhysicsBody, stepBody, moveRelative, WALK_SPEED, FLY_SPEED,
   PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth,
@@ -58,9 +58,8 @@ export class ClientPlayer {
 
   /** direção do olhar (vetor) */
   lookDir(): [number, number, number] {
-    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
-    return [-sy * cp, sp, -cy * cp];
+    const [x, z] = moveRelative(this.yaw, 0, -1, Math.cos(this.pitch));
+    return [x, Math.sin(this.pitch), z];
   }
 
   tick(dt: number, send = true): void {
@@ -68,24 +67,7 @@ export class ClientPlayer {
     const keys = this.keysDown();
     const b = this.body;
 
-    // física com predição
-    const get = (x: number, y: number, z: number) => this.world.getBlock(x, y, z);
-    let speed = SPEED.walk;
-    if (b.flying) speed = SPEED.fly;
-    else if (b.inWater) speed = SPEED.water;
-    else if (keys & KEY_SNEAK) speed = SPEED.sneak;
-    else if (keys & KEY_SPRINT) speed = SPEED.sprint;
-
-    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
-    let mx = 0, mz = 0;
-    if (keys & KEY_FWD) { mx -= sy; mz -= cy; }
-    if (keys & KEY_BACK) { mx += sy; mz += cy; }
-    if (keys & KEY_LEFT) { mx -= cy; mz += sy; }
-    if (keys & KEY_RIGHT) { mx += cy; mz -= sy; }
-    const len = Math.hypot(mx, mz) || 1;
-    const wishX = mx / len * speed, wishZ = mz / len * speed;
-
-    this.applyStep(get, dt, wishX, wishZ, (keys & KEY_JUMP) !== 0, (keys & KEY_SNEAK) !== 0);
+    this.move(dt, keys);
 
     if (send) {
       this.seq++;
@@ -105,6 +87,17 @@ export class ClientPlayer {
     stepBody(get, this.body, dt, wishX, wishZ, jump, sneak);
   }
 
+  private move(dt: number, keys: number): void {
+    const b = this.body;
+    const sneak = (keys & KEY_SNEAK) !== 0;
+    const speed = b.flying ? SPEED.fly : b.inWater ? SPEED.water
+      : sneak ? SPEED.sneak : (keys & KEY_SPRINT) ? SPEED.sprint : SPEED.walk;
+    const x = Number(!!(keys & KEY_RIGHT)) - Number(!!(keys & KEY_LEFT));
+    const z = Number(!!(keys & KEY_BACK)) - Number(!!(keys & KEY_FWD));
+    const [wishX, wishZ] = moveRelative(this.yaw, x, z, speed);
+    this.applyStep((wx, wy, wz) => this.world.getBlock(wx, wy, wz), dt, wishX, wishZ, (keys & KEY_JUMP) !== 0, sneak);
+  }
+
   /** reconciliação: servidor manda posição + seqAck */
   reconcile(sx: number, sy: number, sz: number, svx: number, svy: number, svz: number, seqAck: number): void {
     this.pending = this.pending.filter(p => p.seq > seqAck);
@@ -112,19 +105,10 @@ export class ClientPlayer {
     if (err > 0.4) {
       this.body.x = sx; this.body.y = sy; this.body.z = sz;
       this.body.vx = svx; this.body.vy = svy; this.body.vz = svz;
-      const get = (x: number, y: number, z: number) => this.world.getBlock(x, y, z);
       // re-simula inputs não confirmados
       for (const pin of this.pending) {
         this.yaw = pin.yaw; this.pitch = pin.pitch;
-        const syy = Math.sin(pin.yaw), cyy = Math.cos(pin.yaw);
-        let mx = 0, mz = 0;
-        if (pin.keys & KEY_FWD) { mx -= syy; mz -= cyy; }
-        if (pin.keys & KEY_BACK) { mx += syy; mz += cyy; }
-        if (pin.keys & KEY_LEFT) { mx -= cyy; mz += syy; }
-        if (pin.keys & KEY_RIGHT) { mx += cyy; mz -= syy; }
-        const len = Math.hypot(mx, mz) || 1;
-        const speed = this.body.flying ? SPEED.fly : (pin.keys & KEY_SNEAK) ? SPEED.sneak : (pin.keys & KEY_SPRINT) ? SPEED.sprint : SPEED.walk;
-        stepBody(get, this.body, pin.dt, mx / len * speed, mz / len * speed, (pin.keys & KEY_JUMP) !== 0, (pin.keys & KEY_SNEAK) !== 0);
+        this.move(pin.dt, pin.keys);
       }
     }
   }
