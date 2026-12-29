@@ -394,7 +394,7 @@ test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   await page.evaluate(() => {
     const shades = (window as any).shades = [] as number[];
     new MutationObserver(() => {
-      const line = document.querySelector<HTMLElement>('#captions > div');
+      const line = [...document.querySelectorAll<HTMLElement>('#captions > div')].find(el => el.textContent!.includes('Baú se abre'));
       if (line?.style.color) shades.push(Number(/\d+/.exec(line.style.color)![0]));
     }).observe(document.querySelector('#captions')!, { subtree: true, childList: true, attributes: true });
   });

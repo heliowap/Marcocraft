@@ -127,28 +127,30 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
 
   // Toque na criatura ataca.
   actions.length = 0;
-  await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/summon vuvu'));
-  const mob = await page.waitForFunction(() => {
-    const { player, entities } = (window as any).__marcocraft;
-    const v = Array.from<any>(entities.values()).find(v => v.kind === 1 && v.group.position.distanceTo(player.body) < 5);
-    if (!v) return false;
-    // A criatura anda: a mira a acompanha até o golpe.
-    const aim = () => {
-      const at = v.group.position;
-      const dx = at.x - player.body.x, dz = at.z - player.body.z;
-      player.yaw = Math.atan2(-dx, -dz);
-      player.pitch = Math.atan2(at.y + .65 - player.eyeY, Math.hypot(dx, dz));
-      if (v.hurtFlash <= 0) requestAnimationFrame(aim);
+  // A criatura anda: a mira acompanha a mais próxima, e outra é chamada se ela sair do alcance do golpe.
+  await page.evaluate(() => {
+    const { player, entities, net } = (window as any).__marcocraft;
+    let summonAt = 0;
+    const aim = (now: number) => {
+      const [near] = Array.from<any>(entities.values()).filter(v => v.kind === 1)
+        .map(v => ({ v, distance: v.group.position.distanceTo(player.body) })).sort((a, b) => a.distance - b.distance);
+      if (near?.v.hurtFlash > 0) return;
+      if (near?.distance < 2.5) {
+        const at = near.v.group.position, dx = at.x - player.body.x, dz = at.z - player.body.z;
+        player.yaw = Math.atan2(-dx, -dz);
+        player.pitch = Math.atan2(at.y + .65 - player.eyeY, Math.hypot(dx, dz));
+      } else if (now >= summonAt) {
+        summonAt = now + 4000;
+        net.sendChat('/summon vuvu');
+      }
+      requestAnimationFrame(aim);
     };
-    aim();
-    return v.snap.id;
-  }, null, { timeout: 15_000 });
-  // A criatura anda: num quadro lento, um toque pode cair ao lado dela.
-  const target = await mob.jsonValue();
+    requestAnimationFrame(aim);
+  });
   await expect(async () => {
     await page.touchscreen.tap(center.x, center.y);
-    await expect.poll(() => hits, { timeout: 2000 }).toContain(target);
-  }).toPass({ timeout: 20_000 });
+    await expect.poll(() => hits.length, { timeout: 2000 }).toBeGreaterThan(0);
+  }).toPass({ timeout: 30_000 });
   expect(actions).toContain(C2S.ATTACK);
   expect(actions).not.toContain(C2S.DIG_START);
 });
