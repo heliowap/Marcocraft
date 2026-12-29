@@ -44,6 +44,7 @@ export interface Entity {
   regrowAt?: number;
   fuseTicks?: number;
   hitWindow?: HitWindow;
+  impulse?: ReturnType<typeof knockback>;
   attackCd?: number;
   shootCd?: number;
   breedCd?: number;
@@ -417,6 +418,10 @@ export class EntityManager {
     }
 
     b.vx = wishX; b.vz = wishZ;
+    if (e.impulse) {
+      b.vx += e.impulse.x; b.vy += e.impulse.y; b.vz += e.impulse.z;
+      e.impulse = undefined;
+    }
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
     else if (e.anim !== 2 && e.anim !== 7) e.anim = 0;
     if (!moving && e.anim === 1) e.anim = 0;
@@ -487,10 +492,7 @@ export class EntityManager {
       e.targetId = fromId;
       e.provokeTime = 200;
       const from = this.server.playerMap.get(fromId) ?? this.entities.get(fromId);
-      if (from) {
-        const push = knockback(e, from);
-        e.body.vx += push.x; e.body.vz += push.z; e.body.vy += push.y;
-      }
+      if (from && e.riderId === undefined) e.impulse = knockback(e, from);
     }
     this.server.sendEffect(e.id, 1); // flash
     if (e.health <= 0) {

@@ -157,3 +157,25 @@ it('S-70: PvP só aplica a diferença do golpe maior e trocar de arma reinicia a
   expect(target.health).toBe(18);
   expect(target.body.vx).toBeGreaterThan(0);
 });
+
+it('S-68: a IA não descarta o recuo antes da física', () => {
+  const { server, p } = fixture();
+  const mob = makeEntity(MOB.GELURSO, 2, 64, .5);
+  mob.wanderAt = 100;
+  server.ents.add(mob);
+  server.attackEntity(p, mob.id);
+  server.ents.tick(++server.tick);
+  expect(mob.x).toBeCloseTo(2.3);
+});
+
+it('S-39: o Alcance vai até a superfície da caixa, sem somar a largura inteira', () => {
+  const { server, p } = fixture();
+  const mob = makeEntity(MOB.GELURSO, 2, 64.5, .5);
+  server.ents.add(mob);
+  mob.x = mob.body.x = p.x + 5 + mob.width * .75;
+  server.attackEntity(p, mob.id);
+  expect(mob.health).toBe(mob.def!.health);
+  mob.x = mob.body.x = p.x + 5 + mob.width / 2;
+  server.attackEntity(p, mob.id);
+  expect(mob.health).toBeLessThan(mob.def!.health);
+});

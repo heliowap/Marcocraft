@@ -28,6 +28,10 @@ export function entityAABB(e: { x: number; y: number; z: number; width: number; 
     minZ: e.z - radius, maxZ: e.z + radius };
 }
 
+export function distanceToBox(x: number, y: number, z: number, box: AABB): number {
+  return Math.hypot(x - clamp(x, box.minX, box.maxX), y - clamp(y, box.minY, box.maxY), z - clamp(z, box.minZ, box.maxZ));
+}
+
 /** Primeiro t em origem + t × direção. Direção unitária mede blocos; deslocamento mede fração do passo. */
 export function rayAABB(x: number, y: number, z: number, dx: number, dy: number, dz: number, box: AABB, limit: number): number {
   let enter = 0, exit = limit;

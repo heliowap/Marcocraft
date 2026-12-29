@@ -55,7 +55,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `renderer.ts:selectBox` é sempre cubo 1,002 | P1 | pendente |
 | S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | Preto, opacidade 0,7, linha de 1 px | P2 | pendente |
 | S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; servidor aceita até 6 do pé ao centro | P1 | pendente |
-| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | `main.ts:raycastEntity` até 5 (6 ao usar); `server.ts:attackEntity` 5 + largura | P1 | pendente |
+| S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). Falta integrar a mira do cliente | P1 | parcial |
 | S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `rayAABB` e `entityAABB` compartilhadas com projéteis; falta ligar `main.ts` | P1 | parcial |
 
 ### Partículas e sons
@@ -99,7 +99,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-65 | Dano por arma | Ver tabela auxiliar | W:Melee attack#Attack damage | `items.ts:TIER_DMG` | P1 | pendente |
 | S-66 | Crítico | +50% caindo, carga ≥ 84,8%, sem correr, fora de água/escada | W:Melee attack#Critical hit | Não existe | P1 | pendente |
 | S-67 | Varredura | Espada, no chão, sem correr, carga ≥ 84,8%: 1 PV nos vizinhos | W:Melee attack#Sweep attack | Não existe | P2 | pendente |
-| S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | `server/entities.ts:damage` +6 horizontal e +3 vertical; sem bônus de corrida | P2 | pendente |
+| S-68 | Recuo em criaturas | Empurrão na direção do olhar, vertical até 0,4 bloco/tick; correndo soma e encerra a corrida | W:Melee attack#Attack knockback; W:Knockback (mechanic)#Sprint-knockback attack | Impulso de Blocária após a IA: 6 horizontal e 3 vertical em blocos/s, sem bônus de corrida | P2 | parcial |
 | S-69 | Recuo no jogador | Dano de criaturas/jogadores empurra o alvo | W:Damage#Effects | `knockback` aplica o impulso de Blocária também ao jogador | P1 | equivalente |
 | S-70 | Invulnerabilidade | 10 ticks, alvo vermelho | W:Damage#Immunity | `receiveHit` desconta o maior golpe anterior por 10 ticks em combate; efeito visual pendente | P1 | parcial |
 | S-71 | Vermelho no alvo | 10 ticks (0,5 s) | W:Damage#Immunity | `entities.ts:update` `hurtFlash` −0,05 por quadro (varia com o fps) | P2 | pendente |

@@ -12,7 +12,7 @@ import {
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
   OXYGEN_MAX, oxygenForHud, stepBreathing, playerTerrainRadius, stepPlayer, moveRelative, isCollidable, isOpaque, feetInFluid,
   MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE, mining, headInFluid, eatFood,
-  aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
+  aabbOverlap, playerAABB, blockAABB, entityAABB, distanceToBox, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
 } from '@blocaria/shared';
@@ -1436,9 +1436,10 @@ export class GameServer {
     if (target && (target === p || target.dead || target.gamemode !== GM.SOBREVIVENCIA || !this.cfg.pvp)) return;
     if (!target && (!mob?.def || mob.dead)) return;
     const victim = target ?? mob!;
-    const size = target?.body ?? mob!;
-    if (Math.hypot(victim.x - p.x, victim.y - p.y, victim.z - p.z) > REACH_DISTANCE + size.width ||
-        !this.clearSight(p, victim.x, victim.y + size.height / 2, victim.z)) return;
+    const box = target ? playerAABB(target.x, target.y, target.z, target.body.height) : entityAABB(mob!);
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
+    if (distanceToBox(p.x, eye, p.z, box) > REACH_DISTANCE ||
+        !this.clearSight(p, victim.x, (box.minY + box.maxY) / 2, victim.z)) return;
 
     const held = heldItem(p);
     const start = this.trackWeapon(p);
@@ -1453,12 +1454,15 @@ export class GameServer {
   }
 
   private clearSight(p: ServerPlayer, x: number, y: number, z: number, target?: Position): boolean {
-    const eye = p.y + PLAYER_EYE;
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
     const dx = x - p.x, dy = y - eye, dz = z - p.z;
     const distance = Math.hypot(dx, dy, dz);
     return !distance || !raycast(p.x, eye, p.z, dx / distance, dy / distance, dz / distance,
-      distance, (bx, by, bz) => (!target || bx !== target.x || by !== target.y || bz !== target.z) &&
-        isCollidable(this.world.getBlock(bx, by, bz)));
+      distance, (bx, by, bz) => {
+        if (target && bx === target.x && by === target.y && bz === target.z) return false;
+        const id = this.world.getBlock(bx, by, bz);
+        return isCollidable(id) && (blockDef(id).shape?.boxes ?? true);
+      });
   }
 
   interactEntity(p: ServerPlayer, targetId: number): void {
