@@ -499,6 +499,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
   window.addEventListener('keyup', e => { if (e.code === 'F3') f3 = false; });
   let wasTouch = deps.isTouch();
   window.addEventListener('resize', () => {
+    tooltip.hide(); // o slot sob o ponteiro mudou de lugar
     // Girar o aparelho não muda a árvore; trocar de entrada ou ficar sem espaço para o livro, sim.
     const narrow = !!book && !wasTouch;
     if (open && (deps.isTouch() !== wasTouch || narrow)) build();
