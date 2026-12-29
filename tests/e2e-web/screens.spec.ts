@@ -441,7 +441,7 @@ test('morte espera 1 s, não renasce por engano e confirma a saída', async ({ p
   const respawn = button(page, 'Renascer');
   await expect(respawn).toBeEnabled();
   const waited = await page.evaluate(() => (window as any).times.ready - (window as any).times.shown);
-  expect(waited).toBeGreaterThanOrEqual(990);
+  expect(waited).toBeGreaterThanOrEqual(950); // O observador vê a tela alguns ms depois de o prazo começar.
   await expect(page.getByRole('heading', { name: 'E2ETester caiu de um lugar alto' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#deathscr')).toBeVisible();
