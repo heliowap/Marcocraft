@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { Input } from '../packages/client/src/input';
-import { B, FLY_SPRINT_SPEED, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, WALK_SPEED, stepPlayer } from '@blocaria/shared';
+import { B, FLY_SPRINT_SPEED, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, WALK_SPEED, stepPlayer, TerrainGen, blockIndex } from '@blocaria/shared';
 import { ClientPlayer } from '../packages/client/src/player';
 import { KEY, newPlayer, type ServerPlayer } from '../packages/server/src/player';
 
@@ -10,6 +10,22 @@ function start() {
   return { ...body, onGround: true, y: 1 };
 }
 const input = { keys: KEY.FWD | KEY.SPRINT, yaw: 0, hunger: 20 };
+
+it('desce e volta pela trilha da seed 1337 ao soltar o controle logo depois de X=18', () => {
+  const gen = new TerrainGen(1337);
+  const chunks = [gen.generate(0, -4), gen.generate(1, -4)];
+  const get = (x: number, y: number, z: number) => chunks[x >> 4].blocks[blockIndex(x & 15, y, z & 15)];
+  let b = { ...start(), x: 11.5, y: 73, z: -52.5 };
+  const advance = (keys: number) => {
+    b = stepPlayer(b, { keys, yaw: Math.fround(-Math.PI / 2), hunger: 20 }, get).body;
+  };
+  for (let i = 0; i < 50 && b.x <= 18; i++) advance(KEY.FWD);
+  for (let i = 0; i < 20; i++) advance(0);
+  expect(b.y).toBe(71);
+  for (let i = 0; i < 50 && b.x > 11.5; i++) advance(KEY.BACK);
+  expect(b.x).toBeLessThanOrEqual(11.5);
+  expect(b.y).toBe(73);
+});
 
 it('S-03: duplo toque em avançar até sete ticks, sem repetição automática', () => {
   const target = new EventTarget();
