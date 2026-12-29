@@ -115,7 +115,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-30 | F1 | Esconde o HUD (inclusive chat) | HUD#Description | F1 esconde HUD, mira, chat fechado, lista, F3, bússola e ajuda da montaria; contorno do bloco e mão são da frente sensação | P2 | equivalente |
 | H-31 | F3: conteúdo | XYZ, Block, Chunk (3 eixos), direção, bioma, luz; duas colunas, fundo por linha | DBG#Information lines (player_position, biome, light_levels) | `ui/debug.ts`: duas colunas com fundo por linha; XYZ, Bloco, Chunk com 3 eixos, direção, luz, bioma, bloco mirado, memória e tela. Rótulos em português | P2 | equivalente |
 | H-32 | F3: abrir e fechar | F3 alterna | DBG | `main.ts:frame` | P2 | equivalente |
-| H-33 | Vinheta | Escurece conforme a escuridão; opção liga/desliga | OPT#Video Settings, #Preferences (Show Vignette) | `ui.ts:css #vign`: fixa | P2 | pendente |
+| H-33 | Vinheta | Escurece conforme a escuridão; opção liga/desliga | OPT#Video Settings, #Preferences (Show Vignette) | `ui/hud.css #vign` acompanha a luz nos olhos (`hud-rules.ts:vignette`, `ClientWorld.brightness`); some na luz. Curva linear própria. Falta a opção «Show Vignette» (tela de opções, frente telas) | P2 | parcial |
 | H-34 | Bússola no topo | Não existe no HUD do jogador (recurso próprio do projeto; preservar, avaliar opção para ocultar) | HUD#Compass (só no Editor) | Mantida; some sob a lista de jogadores e com F1 | P2 | diferença intencional |
 
 ## 3. Recipientes

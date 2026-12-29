@@ -74,8 +74,13 @@ test.describe('HUD no desktop', () => {
       inv[29] = { id: 1225, count: 1 };
       ui.containers.confirmItems({ inv, armor: ui.armor, offhand: ui.offhand, cursor: ui.cursor, craftGrid: ui.craftGrid });
     });
+    // A carga dura menos de 1 s: um observador registra a aparição mesmo com poucos quadros.
+    await page.evaluate(() => {
+      const bar = document.querySelector<HTMLElement>('#crosshair .charge')!;
+      new MutationObserver(() => { if (!bar.hidden) bar.dataset.seen = ''; }).observe(bar, { attributeFilter: ['hidden'] });
+    });
     await page.keyboard.press('3');
-    await expect(page.locator('#crosshair .charge')).toBeVisible();
+    await expect(page.locator('#crosshair .charge')).toHaveAttribute('data-seen', '');
     await expect(page.locator('#crosshair .charge')).toBeHidden();
 
     await page.evaluate(() => { (window as any).__blocaria.player.gamemode = 1; });
@@ -134,6 +139,15 @@ test.describe('HUD no desktop', () => {
     await page.evaluate(() => (window as any).__blocaria.net.sendChat('/montar 999999'));
     await expect(page.locator('#actionbar')).toContainText('Aproxime-se');
     await expect(page.locator('#chatlog')).not.toContainText('Aproxime-se');
+  });
+
+  test('a vinheta acompanha a luz onde o jogador está', async ({ page }) => {
+    await join(page, { viewDistance: 2 });
+    const light = (value: number) => page.evaluate(v => { (window as any).__blocaria.world.brightness = () => v; }, value);
+    await light(0.2);
+    await expect(page.locator('#vign')).toHaveCSS('opacity', '0.8');
+    await light(1.1);
+    await expect(page.locator('#vign')).toHaveCSS('opacity', '0');
   });
 
   test('preferências do chat mudam tamanho, fundo e visibilidade', async ({ page }) => {

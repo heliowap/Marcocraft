@@ -503,6 +503,7 @@ function frame(t: number): void {
   const submerged = player.submerged();
   ui.hud.update({
     charge: player.charge(held),
+    light: world.brightness(player.body.x, player.eyeY, player.body.z, renderer.day),
     yaw: player.yaw, gamemode: player.gamemode, health: player.health, hunger: player.hunger,
     saturation: player.saturation, xp: player.xp, level: player.level, oxygen: player.oxygen, submerged,
     firstPerson: player.camMode === 0, targeting: interaction.sighted !== null, showPlayers,

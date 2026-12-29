@@ -7,8 +7,7 @@ import { azimuthToCardinal, isEmpty, itemDef, xpForLevel, yawToAzimuth } from '@
 import { displayItem } from '../aurora.js';
 import { INV_REGION, type SlotAction } from '../slot-actions.js';
 import {
-  actionBarOpacity, bubbles, createHealthBlink, fills, foodShake, heartShake, hudParts, itemNameOpacity, type Fill,
-} from './hud-rules.js';
+  actionBarOpacity, bubbles, createHealthBlink, fills, foodShake, heartShake, hudParts, itemNameOpacity, type Fill, vignette } from './hud-rules.js';
 import type { PlayerItems } from './items.js';
 import { createPlayerList, type PlayerRow } from './playerlist.js';
 import type { Slots } from './slot.js';
@@ -19,6 +18,8 @@ export type { PlayerRow };
 export interface HudFrame {
   /** Carga de ataque, de 0 a 1. */
   charge: number;
+  /** Luz nos olhos, para a vinheta. */
+  light: number;
   yaw: number;
   gamemode: number;
   health: number;
@@ -90,7 +91,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
   const el = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
   const compass = el('compass'), strip = el('compassInner'), azimuth = el('azim');
   const itemName = el('itemname'), actionBar = el('actionbar'), hotbar = el('hotbar'), offhand = el('offhand');
-  const xpFill = el('xpfill'), xpLevel = el('xplvl'), fluid = el('waterfog');
+  const xpFill = el('xpfill'), xpLevel = el('xplvl'), fluid = el('waterfog'), vign = el('vign');
   const row = (id: string) => [...el(id).children] as HTMLElement[];
   const hearts = row('hearts'), foods = row('foods'), armorRow = row('armorbar'), oxygenRow = row('oxy');
   const charge = crosshair.querySelector<HTMLElement>('.charge')!, ready = crosshair.querySelector<HTMLElement>('.ready')!;
@@ -231,6 +232,7 @@ export function createHud(root: HTMLElement, items: PlayerItems, slots: Slots, a
         onChange('level', frame.level, level => { xpLevel.textContent = level > 0 ? String(level) : ''; });
       }
       drawCrosshair(frame, frame.firstPerson && parts.crosshair && !hidden);
+      onChange('light', vignette(frame.light), strength => { vign.style.opacity = String(strength); });
       onChange('submerged', frame.submerged, kind => {
         fluid.style.background = kind === 'water' ? 'rgba(20,40,160,0.35)'
           : kind === 'lava' ? 'rgba(200,60,0,0.45)' : 'rgba(0,0,0,0)';
