@@ -150,7 +150,7 @@ export function createHand(atlas: THREE.Texture, skin: number): Hand {
         pose.identity();
         poseItem(0, null, off.height);
         offItem.geometry = model.geometry;
-        offItem.matrix.multiplyMatrices(view, otherHand(pose.multiply(model.firstPerson)));
+        offItem.matrix.multiplyMatrices(view, otherHand(pose.multiply(model.firstPerson), model));
       }
       root.matrixWorldNeedsUpdate = true;
     },

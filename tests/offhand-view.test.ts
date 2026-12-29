@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { B } from '@blocaria/shared';
+import { B, ITEM } from '@blocaria/shared';
 import { createHand, type HandFrame } from '../packages/client/src/hand.js';
 import { PlayerBody } from '../packages/client/src/player-body.js';
 
@@ -57,4 +57,23 @@ it('S-89: em terceira pessoa o item vai no braço esquerdo', () => {
   expectMirrored(shown);
   body.hold(0, 0);
   expect(items(body.group).filter(m => m.userData.shared)).toHaveLength(0);
+});
+
+it('S-89: na mão esquerda o cabo e a ponta da ferramenta ficam onde o espelho os põe', () => {
+  const ctx = new Proxy({}, { get: (_, key) => key === 'getImageData' ? () => ({ data: new Uint8ClampedArray(16 * 16 * 4) }) : () => {}, set: () => true });
+  vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) });
+  const body = new PlayerBody(1, new THREE.Texture());
+  const hand = createHand(new THREE.Texture(), 1);
+  for (const id of [ITEM.PIC_CRI, ITEM.CRISTALITA]) {
+    body.hold(id, id);
+    for (let i = 0; i < 40; i++) hand.update(.05, 1.6, { ...frame, itemId: id, offhandId: id });
+    for (const root of [body.group, hand.scene]) {
+      const [left, right] = items(root).filter(m => m.userData.shared || root === hand.scene).sort((a, b) => center(a).x - center(b).x);
+      expect(left.matrixWorld.determinant()).toBeGreaterThan(0);
+      for (const corner of [[-.5, -.5, 0], [.5, .5, 0]]) {
+        const [a, b] = [left, right].map(m => new THREE.Vector3(...corner).applyMatrix4(m.matrixWorld));
+        expect(a.distanceTo(b.setX(-b.x))).toBeCloseTo(0);
+      }
+    }
+  }
 });

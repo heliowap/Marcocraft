@@ -195,7 +195,7 @@ export class PlayerBody {
       const model = itemModel(itemId);
       mesh.geometry = model.geometry;
       mesh.matrix.copy(GRIP).multiply(model.thirdPerson);
-      if (side) otherHand(mesh.matrix);
+      if (side) otherHand(mesh.matrix, model);
       mesh.matrixWorldNeedsUpdate = true;
     });
   }

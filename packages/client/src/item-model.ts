@@ -9,6 +9,8 @@ import { targetBoxes, tintKind } from './block-look.js';
 export interface ItemModel {
   /** Centrada na origem, com 1 bloco de lado, UV do atlas e luz por face nas cores. Compartilhada: não descarte. */
   readonly geometry: THREE.BufferGeometry;
+  /** Desenho com espessura, e não bloco. */
+  readonly icon: boolean;
   /** Posição e escala do modelo na mão, no espaço da câmera e no do braço. */
   readonly firstPerson: THREE.Matrix4;
   readonly thirdPerson: THREE.Matrix4;
@@ -108,11 +110,14 @@ function iconGeometry(tile: number, tint: Color): THREE.BufferGeometry {
 
 const models = new Map<number, ItemModel>();
 
-const MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1);
+const MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1), MIRROR_DEPTH = new THREE.Matrix4().makeScale(1, 1, -1);
 
-/** A mesma pose na outra mão: troca o lado e o sentido dos giros sem inverter o desenho do item. */
-export function otherHand(pose: THREE.Matrix4): THREE.Matrix4 {
-  return pose.premultiply(MIRROR).multiply(MIRROR);
+/**
+ * A pose na outra mão, como num espelho. A segunda reflexão impede que o modelo saia do avesso: o ícone é refletido
+ * pela espessura, em que os dois lados são iguais; pela largura, o cabo da ferramenta trocaria de ponta.
+ */
+export function otherHand(pose: THREE.Matrix4, { icon }: ItemModel): THREE.Matrix4 {
+  return pose.premultiply(MIRROR).multiply(icon ? MIRROR_DEPTH : MIRROR);
 }
 
 /** Modelo do item, montado na primeira vez e reaproveitado. Exige o atlas pronto. */
@@ -122,8 +127,8 @@ export function itemModel(id: number): ItemModel {
     const item = itemDef(id);
     const block = item?.blockId === undefined ? undefined : blockDef(item.blockId);
     const solid = block && ['cube', 'cutout', 'translucent', 'shape'].includes(block.render);
-    model = solid ? { geometry: blockGeometry(block.id), ...BLOCK }
-      : { geometry: iconGeometry(item?.tile ?? 0, itemTint(block?.id ?? B.AIR)), ...(item?.kind === 'tool' ? TOOL : ICON) };
+    model = solid ? { icon: false, geometry: blockGeometry(block.id), ...BLOCK }
+      : { icon: true, geometry: iconGeometry(item?.tile ?? 0, itemTint(block?.id ?? B.AIR)), ...(item?.kind === 'tool' ? TOOL : ICON) };
     models.set(id, model);
   }
   return model;
