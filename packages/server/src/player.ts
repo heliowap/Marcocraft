@@ -72,7 +72,7 @@ export interface ServerPlayer {
   portalT: number;             // ticks parado dentro de um portal
 }
 
-export const KEY = { FWD: 1, BACK: 2, LEFT: 4, RIGHT: 8, JUMP: 16, SNEAK: 32, SPRINT: 64 } as const;
+export { PLAYER_KEYS as KEY } from '@blocaria/shared';
 
 export function newPlayer(id: number, ws: WebSocket, name: string): ServerPlayer {
   return {

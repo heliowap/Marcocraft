@@ -10,7 +10,8 @@ import {
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
   ITEM, RECIPES, FINISH_RECIPE, makeFinish, MOB, MOBS, capturable, capturedKind, raycast,
   smeltResult, FUEL_BURN_TICKS, REACH_DISTANCE, MAX_HUNGER, MAX_HEALTH,
-  OXYGEN_MAX, oxygenForHud, stepBreathing, FLY_SPEED, stepBody, moveRelative, isCollidable, isOpaque, feetInFluid,
+  OXYGEN_MAX, oxygenForHud, stepBreathing, playerTerrainRadius, stepPlayer, moveRelative, isCollidable, isOpaque, feetInFluid,
+  MOUNT_SEAT_OFFSET, PLAYER_SNEAK_EYE,
   aabbOverlap, playerAABB, blockAABB, isDoor, removeItems, type RangedWeapon,
   PLAYER_EYE, CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, addToSlots, NETHER_X, NETHER_SCALE, isNetherX,
@@ -18,7 +19,7 @@ import {
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { EntityManager, Entity, makeArrow, makeEntity, makeItemDrop, makeXpOrb } from './entities.js';
-import { ServerPlayer, newPlayer, GM, KEY, heldItem, updateCraftResult, takeCraftResult, giveItem, applyArmor } from './player.js';
+import { ServerPlayer, newPlayer, GM, heldItem, updateCraftResult, takeCraftResult, giveItem, applyArmor } from './player.js';
 import { loadConfig, ServerConfig } from './config.js';
 import { WorldDb } from './db.js';
 import { runCommand } from './commands.js';
@@ -36,7 +37,6 @@ function validPosition(x: number, y: number, z: number): boolean {
 }
 
 const MOUNT_REACH = 5;
-const MOUNT_SEAT_OFFSET = 1.1;
 
 function isMountable(entity: Entity): boolean {
   return !entity.dead && (entity.kind === MOB.PIRRE || entity.kind === MOB.BRASILHA);
@@ -519,35 +519,19 @@ export class GameServer {
     const mount = this.activeMount(p);
     if (p.dead) return;
     this.trackWeapon(p);
-    const dt = 1 / 20;
     const b = p.body;
     b.flying = !!mount || (p.gamemode === GM.CRIATIVO && b.flying);
     b.noClip = p.gamemode === GM.ESPECTADOR;
 
-    // velocidade desejada a partir das teclas
-    const speed = mount ? FLY_SPEED : this.moveSpeed(p);
-    const x = Number(!!(p.keys & KEY.RIGHT)) - Number(!!(p.keys & KEY.LEFT));
-    const z = Number(!!(p.keys & KEY.BACK)) - Number(!!(p.keys & KEY.FWD));
-    const [wishX, wishZ] = moveRelative(p.yaw, x, z, speed);
-    const jump = (p.keys & KEY.JUMP) !== 0;
-    const sneak = (p.keys & KEY.SNEAK) !== 0;
-    p.sneaking = sneak;
-    p.sprinting = (p.keys & KEY.SPRINT) !== 0;
-
     const beforeY = b.y;
     // O cache pode ter descartado chunks que o cliente ainda tem em memória.
-    const travel = Math.max(Math.abs(b.vx), Math.abs(b.vz), speed) * dt;
-    this.loadTerrain(b.x, b.z, b.width / 2 + travel);
+    this.loadTerrain(b.x, b.z, playerTerrainRadius(b));
 
-    if (mount) {
-      // O mesmo AABB cobre a base da montaria e o topo do jogador.
-      const playerHeight = b.height;
-      b.y -= MOUNT_SEAT_OFFSET;
-      b.height = playerHeight + MOUNT_SEAT_OFFSET;
-      stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak);
-      b.y += MOUNT_SEAT_OFFSET;
-      b.height = playerHeight;
-    } else stepBody(this.ents.getBlock, b, dt, wishX, wishZ, jump, sneak, { autoStep: true });
+    const step = stepPlayer(b, { keys: p.keys, yaw: p.yaw, hunger: p.hunger,
+      mounted: !!mount, creative: p.gamemode === GM.CRIATIVO }, this.ents.getBlock);
+    Object.assign(b, step.body);
+    p.sneaking = step.sneaking;
+    p.sprinting = step.sprinting;
     p.x = b.x; p.y = b.y; p.z = b.z;
 
     // validação anti-cheat básica de velocidade
@@ -561,7 +545,7 @@ export class GameServer {
       else this.dismountPlayer(p);
     }
 
-    if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p, dt);
+    if (p.gamemode === GM.SOBREVIVENCIA) this.tickSurvival(p);
 
     if (p.dead) return;
     if (mount || b.flying || b.noClip || b.onLadder || b.inWater || feetInFluid(this.ents.getBlock, b) === 'water') {
@@ -589,15 +573,7 @@ export class GameServer {
     if (p.y < -30) this.damagePlayer(p, 1000, 'void');
   }
 
-  private moveSpeed(p: ServerPlayer): number {
-    if (p.gamemode === GM.ESPECTADOR) return 8;
-    if (p.body.flying) return p.sprinting ? 21.6 : 10.89;
-    if (p.body.inWater) return 2.4;
-    if (p.sneaking) return 1.31;
-    return p.sprinting ? 5.612 : 4.317;
-  }
-
-  private tickSurvival(p: ServerPlayer, dt: number): void {
+  private tickSurvival(p: ServerPlayer): void {
     // fome/saturação
     const moving = Math.hypot(p.vx, p.vz) > 0.1;
     if (moving && p.sprinting && this.tick % 20 === 0) {
@@ -611,7 +587,8 @@ export class GameServer {
     if (p.hunger <= 0 && this.tick % 40 === 0) this.damagePlayer(p, 1, 'fome');
 
     // afogamento
-    const headY = Math.floor(p.y + PLAYER_EYE);
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
+    const headY = Math.floor(eye);
     const inWaterHead = isFluid(this.world.getBlock(Math.floor(p.x), headY, Math.floor(p.z))) === 'water';
     const breath = stepBreathing(p, inWaterHead);
     p.oxygen = breath.oxygen;
@@ -624,7 +601,6 @@ export class GameServer {
 
     if (this.tick % 10 === 0) {
       // Bordas tocadas pela cabeça e blocos transparentes não sufocam.
-      const eye = p.y + PLAYER_EYE;
       const x = Math.floor(p.x), z = Math.floor(p.z);
       const low = this.world.getBlock(x, Math.floor(eye - 0.05), z);
       const high = this.world.getBlock(x, Math.floor(eye + 0.05), z);

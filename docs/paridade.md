@@ -95,7 +95,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-10 | Fome: meio ícone | 20 pontos = 10 ícones com metades | HUN | `ui.ts:updateStats`: `food > i*2` acende o ícone inteiro (19 parece cheio) | P1 | pendente |
 | H-11 | Fome: posição e sentido | Alinhada à direita da hotbar, mesma linha dos corações; esvazia da esquerda para a direita | HUD#Status bars; `HUD_example.png`; sentido: sem fonte | `ui.ts:css #bars`: vão fixo, esvazia da direita para a esquerda | P2 | pendente |
 | H-12 | Fome: tremor sem saturação | A barra treme periodicamente com saturação 0 | HUN | Não há | P2 | pendente |
-| H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `server.ts:moveSpeed`, `player.ts:move`: sem limite | P1 | pendente |
+| H-13 | Fome: corrida bloqueada | Com fome ≤ 6 não corre | HUN#Sprinting | `stepPlayer` verifica a fome nos dois lados em Sobrevivência | P1 | equivalente |
 | H-14 | Fome: cura e inanição | Cura com fome ≥ 18 a cada 80 ticks; fome 0 tira 1 ponto a cada 80 ticks | HUN | `server.ts:tickSurvival`: ambos a cada 40 ticks | P1 | pendente |
 | H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | `ui.ts:updateStats`: «▣▣ N» centrado | P1 | pendente |
 | H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | `oxygenForHud` envia 19 na primeira perda de ar e 20 ao completar; posição do HUD a conferir | P0 | parcial |

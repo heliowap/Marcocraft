@@ -14,19 +14,19 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 |---|---|---|---|---|---|---|
 | S-01 | Velocidade ao andar | 4,317 m/s | W:Walking#Speed | `shared/constants.ts` `WALK_SPEED` 4.317; `client/player.ts:move` | — | equivalente |
 | S-02 | Velocidade ao correr | 5,612 m/s | W:Sprinting#Usage | cliente `SPEED.sprint` 5.6; `server.ts:moveSpeed` 5.612 | — | equivalente |
-| S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | Só `ControlLeft` (`input.ts:DEFAULT_BINDS`). Sem duplo toque. No navegador, Ctrl+W (correr andando) fecha a aba; não há `keyboard.lock` nem `beforeunload` | P0 | pendente |
-| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `server.ts:moveSpeed` e `player.ts:move` aplicam corrida a qualquer direção e com fome 0; nada a encerra | P1 | pendente |
+| S-03 | Atalho de correr | Tecla de correr ou duplo toque em W; janela padrão de 7 ticks | W:Sprinting#Activating; W:Options#Controls | `Input` aceita duplo toque na tecla de avançar em 7 ticks; Ctrl+W continua reservado pelo navegador | P0 | parcial |
+| S-04 | Condições para correr | Fome ≥ 7; só para a frente; termina ao bater em bloco (> 8°), atacar ou comer | W:Sprinting#Usage | `stepPlayer` verifica fome, direção e postura; falta interrupção por colisão, ataque e comida | P1 | parcial |
 | S-05 | Velocidade ao agachar | ~1,3 m/s | W:Sneaking#Effects | cliente 1.3; servidor 1.31 | — | equivalente |
-| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | Câmera vai a 1.27 sem transição (`player.ts:eyeY`); hitbox continua 1,8 (`physics.ts:stepBody`), não passa em vãos de 1,5; boneco remoto não se curva | P1 | pendente |
+| S-06 | Altura ao agachar | Olho desce 0,35; hitbox 1,5 | W:Sneaking#Effects | `stepPlayer` reduz a caixa e só permite levantar com espaço; falta pose remota | P1 | parcial |
 | S-07 | Proteção de borda ao agachar | Não cai de desníveis > 0,6 | W:Sneaking#Effects | `physics.ts:moveAxis` bloqueia a saída do apoio | — | equivalente |
-| S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `JUMP_VELOCITY` 8.8, `GRAVITY` 27: ≈1,66 no servidor (20 Hz) e ≈1,51 no cliente a 60 fps (integração depende do passo) | P1 | pendente |
+| S-08 | Altura do pulo | 1,2522 bloco; impulso 0,42 bloco/tick | W:Jumping#Jump height; W:Attribute#Jump Strength | `stepPlayer` a 20 Hz nos dois lados, com impulso de Blocária (8,8 blocos/s) | P1 | parcial |
 | S-09 | Corrida com pulo | Média de 7,127 m/s | W:Sprinting#Usage | Sem impulso no pulo (`stepBody`, aceleração aérea 0.12); máximo 5,612 | P1 | pendente |
 | S-10 | Subida de degraus | `step_height` 0,6; auto-pulo desligado por padrão | W:Attribute#Step Height; W:Options#Controls | `stepBody(autoStep)` sobe 1 bloco com câmera suave (`player.ts:advanceCamera`) | — | diferença intencional |
 | S-11 | Voo: alternar | Toque duplo no pulo (criativo) | W:Flying#Controls | `main.ts:frame`, janela de 280 ms | — | equivalente |
-| S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | Continua voando no chão | P1 | pendente |
-| S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | Servidor 10.89/21.6; o cliente ignora a corrida (`player.ts:move` usa `SPEED.fly` 10.9), o que gera correção contínua ao voar com Ctrl | P1 | pendente |
+| S-12 | Voo: desligar ao pousar | No criativo, o voo desliga ao descer até uma superfície | W:Flying#Controls | `stepPlayer` desliga ao pousar descendo, exceto em Montaria | P1 | equivalente |
+| S-13 | Voo: velocidade | ~10,92 m/s; 21,6 correndo | W:Flying#Speed | `stepPlayer` usa 10,89/21,6 nos dois lados | P1 | equivalente |
 | S-14 | Voo: inércia | Atrito como no gelo; desliza alguns blocos ao parar | W:Flying#Speed | Aceleração 0.12/tick no ar; subida e descida ±6 m/s | P2 | pendente |
-| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | 2.2 no cliente e 2.4 no servidor (divergem); vy +3,5 ou −2,0; agachar não altera | P2 | pendente |
+| S-15 | Nado na superfície | 2,20 blocos/s parado; agachar afunda mais rápido | W:Swimming#Usage | `stepPlayer` usa 2,4 nos dois lados; agachar não altera a velocidade vertical | P2 | parcial |
 | S-16 | Nado com corrida | 3,918 m/s, pose horizontal de 0,6 de altura, passa em vão de 1 | W:Swimming#Sprint-swimming | Não existe | P1 | pendente |
 | S-17 | Lentidão na lava | 0,784 m/s | W:Walking#Speed | `move`/`moveSpeed` só reduzem em água; na lava anda a 4,317 | P1 | pendente |
 | S-18 | Areia de alma | 2,508 m/s | W:Walking#Speed | `areia_alma` usa `slipperiness` 0.6 (só atrasa a aceleração), sem redução de velocidade | P2 | pendente |

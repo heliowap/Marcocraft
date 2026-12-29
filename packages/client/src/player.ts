@@ -1,18 +1,16 @@
 // Jogador local: física preditiva, reconciliação, câmera, interação com blocos.
 
 import {
-  CHUNK_X, CHUNK_Z, PhysicsBody, stepBody, hasGround, moveRelative, WALK_SPEED, FLY_SPEED,
+  CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, PLAYER_SNEAK_HEIGHT,
   PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
-  headInFluid, yawToAzimuth,
+  headInFluid, yawToAzimuth, playerTerrainRadius,
 } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { Input, KEY_FWD, KEY_BACK, KEY_LEFT, KEY_RIGHT, KEY_JUMP, KEY_SNEAK, KEY_SPRINT } from './input.js';
 import { NetClient } from './net.js';
 
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
-
-export const SPEED = { walk: WALK_SPEED, sneak: 1.3, sprint: 5.6, fly: 10.9, water: 2.2 };
 
 const CAMERA_STEP_RATE = 14;
 const CAMERA_STEP_SPEED = 4.5;
@@ -46,10 +44,16 @@ export class ClientPlayer {
   useTicks = 0;
   private cameraOffsetY = 0;
   private cameraHold = 0;
+  private fraction = 0;
+  private jumpQueued = false;
+  private lastSlot = 0;
+  private dx = 0;
+  private dz = 0;
+  private sprinting = false;
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
 
-  get eyeY(): number { return this.body.y + (this.keysDown() & KEY_SNEAK ? PLAYER_SNEAK_EYE : PLAYER_EYE); }
+  get eyeY(): number { return this.body.y + (this.body.height === PLAYER_SNEAK_HEIGHT ? PLAYER_SNEAK_EYE : PLAYER_EYE); }
 
   keysDown(): number {
     let k = 0;
@@ -70,12 +74,33 @@ export class ClientPlayer {
   }
 
   tick(dt: number, send = true): void {
-    if (this.dead) return;
+    if (this.dead || !Number.isFinite(dt) || dt <= 0) return;
     const keys = this.keysDown();
     const b = this.body;
+    this.fraction += dt * TICK_RATE;
+    this.jumpQueued ||= !!(keys & KEY_JUMP);
+    if (send && this.fraction < 1 - 1e-9 &&
+        (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
+      this.lastSlot = this.hotbarSlot;
+      this.net.sendInput(++this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
+    }
+    while (this.fraction >= 1 - 1e-9) {
+      this.fraction = Math.max(0, this.fraction - 1);
+      this.predict(this.jumpQueued ? keys | KEY_JUMP : keys, send);
+      this.jumpQueued = false;
+    }
+    const hSpeed = Math.hypot(b.vx, b.vz);
+    if (b.onGround && hSpeed > 0.5) this.bobPhase += dt * hSpeed * 1.6;
+    this.fovKick += ((this.sprinting && !b.flying ? 12 : 0) - this.fovKick) * Math.min(1, dt * 8);
+    if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 6);
+  }
 
-    const beforeY = b.y;
-    this.move(dt, keys);
+  private predict(keys: number, send: boolean): void {
+    const b = this.body;
+    const { x, y: beforeY, z } = b;
+    this.move(keys);
+    this.dx = b.x - x;
+    this.dz = b.z - z;
     const rise = b.y - beforeY;
     if (b.onGround && !b.flying && !b.noClip && rise > 0 && rise <= MAX_STEP_DELTA) {
       this.offsetCameraForHeight(rise);
@@ -84,43 +109,26 @@ export class ClientPlayer {
 
     if (send) {
       this.seq++;
+      this.lastSlot = this.hotbarSlot;
       this.net.sendInput(this.seq, keys, this.yaw, this.pitch, this.hotbarSlot);
-      this.pending.push({ seq: this.seq, dt, keys, yaw: this.yaw, pitch: this.pitch });
+      this.pending.push({ seq: this.seq, dt: 1 / TICK_RATE, keys, yaw: this.yaw, pitch: this.pitch });
       if (this.pending.length > 120) this.pending.shift();
     }
 
-    // head bob + fov
-    const hSpeed = Math.hypot(b.vx, b.vz);
-    if (b.onGround && hSpeed > 0.5) this.bobPhase += dt * hSpeed * 1.6;
-    this.fovKick += (((keys & KEY_SPRINT) && !b.flying ? 12 : 0) - this.fovKick) * Math.min(1, dt * 8);
-    if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 6);
   }
 
-  applyStep(get: (x: number, y: number, z: number) => number, dt: number, wishX: number, wishZ: number, jump: boolean, sneak: boolean): void {
-    stepBody(get, this.body, dt, wishX, wishZ, jump, sneak, { autoStep: true });
-  }
-
-  private move(dt: number, keys: number, yaw = this.yaw): void {
+  private move(keys: number, yaw = this.yaw): void {
     const b = this.body;
-    const sneak = (keys & KEY_SNEAK) !== 0;
-    const speed = b.flying ? SPEED.fly : b.inWater ? SPEED.water
-      : sneak ? SPEED.sneak : (keys & KEY_SPRINT) ? SPEED.sprint : SPEED.walk;
-    const x = Number(!!(keys & KEY_RIGHT)) - Number(!!(keys & KEY_LEFT));
-    const z = Number(!!(keys & KEY_BACK)) - Number(!!(keys & KEY_FWD));
-    const [wishX, wishZ] = moveRelative(yaw, x, z, speed);
-    // Um chunk ainda em trânsito não é ar. Aguarde o servidor sem interromper
-    // o envio dos controles nem inventar uma queda na borda do terreno.
     if (!b.noClip) {
-      const half = b.width / 2;
-      const x0 = Math.floor((b.x - half + Math.min(0, b.vx, wishX) * dt) / CHUNK_X);
-      const x1 = Math.floor((b.x + half + Math.max(0, b.vx, wishX) * dt) / CHUNK_X);
-      const z0 = Math.floor((b.z - half + Math.min(0, b.vz, wishZ) * dt) / CHUNK_Z);
-      const z1 = Math.floor((b.z + half + Math.max(0, b.vz, wishZ) * dt) / CHUNK_Z);
-      for (let cx = x0; cx <= x1; cx++) {
-        for (let cz = z0; cz <= z1; cz++) if (!this.world.get(cx, cz)) return;
-      }
+      const r = playerTerrainRadius(b);
+      for (let cx = Math.floor((b.x - r) / CHUNK_X); cx <= Math.floor((b.x + r) / CHUNK_X); cx++)
+        for (let cz = Math.floor((b.z - r) / CHUNK_Z); cz <= Math.floor((b.z + r) / CHUNK_Z); cz++)
+          if (!this.world.get(cx, cz)) return;
     }
-    this.applyStep((wx, wy, wz) => this.world.getBlock(wx, wy, wz), dt, wishX, wishZ, (keys & KEY_JUMP) !== 0, sneak);
+    const result = stepPlayer(b, { keys, yaw, hunger: this.hunger, creative: this.gamemode === GM.CRIATIVO },
+      (x, y, z) => this.world.getBlock(x, y, z));
+    Object.assign(b, result.body);
+    this.sprinting = result.sprinting;
   }
 
   /** reconciliação: servidor manda posição + seqAck */
@@ -137,7 +145,7 @@ export class ClientPlayer {
       );
       // re-simula inputs não confirmados
       for (const pin of this.pending) {
-        this.move(pin.dt, pin.keys, pin.yaw);
+        this.move(pin.keys, pin.yaw);
       }
       // Compensa a diferença final. A volta à posição confirmada e a repetição
       // do mesmo degrau não se tornam dois movimentos visuais separados.
@@ -175,6 +183,7 @@ export class ClientPlayer {
   }
 
   resetCameraSmoothing(): void {
+    this.dx = this.dz = 0;
     this.cameraOffsetY = 0;
     this.cameraHold = 0;
   }
@@ -182,7 +191,7 @@ export class ClientPlayer {
   rayHit(maxDist = REACH_DISTANCE, includeSources = false): RayHit | null {
     const [dx, dy, dz] = this.lookDir();
     return raycast(
-      this.body.x, this.visualEyeY, this.body.z, dx, dy, dz, maxDist,
+      this.visualX, this.visualEyeY, this.visualZ, dx, dy, dz, maxDist,
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
         const def = blockDef(id);
@@ -195,9 +204,11 @@ export class ClientPlayer {
   private readonly solid = (x: number, y: number, z: number) => isCollidable(this.world.getBlock(x, y, z));
 
   /** A mira e a câmera acompanham o mesmo ponto durante a subida. */
+  get visualX(): number { return this.body.x - this.dx * (1 - this.fraction); }
+  get visualZ(): number { return this.body.z - this.dz * (1 - this.fraction); }
   get visualEyeY(): number {
     const b = this.body;
-    const ex = b.x, ez = b.z;
+    const ex = this.visualX, ez = this.visualZ;
     const eye = this.eyeY + Math.sin(this.bobPhase) * 0.05;
     let ey = Math.max(b.y + 0.1, eye + this.cameraOffsetY);
     if (ey > eye) {
@@ -209,8 +220,7 @@ export class ClientPlayer {
 
   /** posição da câmera (terceira pessoa: colisão com blocos) */
   cameraPos(): [number, number, number, number, number] {
-    const b = this.body;
-    const ex = b.x, ez = b.z;
+    const ex = this.visualX, ez = this.visualZ;
     const ey = this.visualEyeY;
     if (this.camMode === 0 || this.solid(Math.floor(ex), Math.floor(ey), Math.floor(ez))) return [ex, ey, ez, this.yaw, this.pitch];
     const [dx, dy, dz] = this.lookDir();
