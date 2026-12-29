@@ -361,12 +361,12 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     } else screen.append(...book ? [book.el] : [], panel, status, details);
     details.textContent = '';
     const kept = focusedControl();
-    root.replaceChildren(screen, cursorEl);
-    hovered = { ...hovered, el: null };
     focus = createSlotFocus(screen, el => {
       const { left, right, top, bottom } = el.getBoundingClientRect();
       gestureHost.point(el, (left + right) / 2, (top + bottom) / 2, false);
     });
+    root.replaceChildren(screen, cursorEl);
+    hovered = { ...hovered, el: null };
     detach = attachGestures(screen, gestureHost);
     refresh();
     // O TypeScript não vê que makeDoll o preencheu.
