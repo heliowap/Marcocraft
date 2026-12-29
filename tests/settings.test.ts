@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { safeStorage } from '../packages/client/src/storage.js';
 import { createSettings } from '../packages/client/src/settings.js';
 
 const KEY = 'blocaria.settings';
@@ -6,7 +7,7 @@ function storage(initial?: string) {
   const data = new Map(initial === undefined ? [] : [[KEY, initial]]);
   return {
     getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => { data.set(key, value); },
+    setItem: (key: string, value: string) => { data.set(key, value); return true; },
     saved: () => JSON.parse(data.get(KEY) ?? 'null'),
   };
 }
@@ -63,7 +64,7 @@ test('valor da sessão não é gravado até o jogador mudar a mesma preferência
 });
 
 test('armazenamento cheio não impede a mudança na sessão', () => {
-  const settings = createSettings({ getItem: () => null, setItem: () => { throw new Error('cheio'); } });
+  const settings = createSettings(safeStorage(() => { throw new Error('bloqueado'); }));
   settings.set('sens', 2);
   expect(settings.values.sens).toBe(2);
 });

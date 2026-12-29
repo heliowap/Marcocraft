@@ -14,6 +14,7 @@ import { Input } from './input.js';
 import { NetClient, resolveServerUrl, type NetEvents } from './net.js';
 import { ClientPlayer, GM, MODE_NAMES } from './player.js';
 import { Audio } from './audio.js';
+import { local, session } from './storage.js';
 import { HOTBAR_BINDS } from './keybinds.js';
 import { createTerrainGate } from './terrain-gate.js';
 import { createPanorama, type Panorama } from './panorama.js';
@@ -53,7 +54,7 @@ const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
 // Quem pede menos movimento ao sistema começa sem os efeitos de câmera; as Opções continuam valendo.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   ? { viewBobbing: false, fovEffects: 0, damageTilt: 0, panoramaSpeed: 0 } : {};
-const settings = createSettings(localStorage, {
+const settings = createSettings(local, {
   defaults: { viewDist: touch.active ? 5 : 8, ...calm },
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
@@ -392,7 +393,7 @@ function disconnect(message: string, retry: boolean): void {
   audio.surroundings();
   ui.screens.showError(joined ? 'Conexão perdida' : 'Falha ao entrar', message, retry ? () => {
     // Recomece com mundo, malhas e entrada limpos. A tentativa só vale uma vez.
-    sessionStorage.setItem(retryKey, JSON.stringify(destination));
+    session.setItem(retryKey, JSON.stringify(destination));
     location.reload();
   } : undefined);
 }
@@ -568,9 +569,9 @@ function showStart(): void {
 
 /** Endereço e nome guardados por «Reconectar», inclusive no formato antigo com a porta separada. */
 function takeRetry(): [URL, string] | null {
-  const retry = sessionStorage.getItem(retryKey);
+  const retry = session.getItem(retryKey);
   if (!retry) return null;
-  sessionStorage.removeItem(retryKey);
+  session.removeItem(retryKey);
   try {
     const [address, nameOrPort, legacyName] = JSON.parse(retry);
     if (typeof address !== 'string') return null;

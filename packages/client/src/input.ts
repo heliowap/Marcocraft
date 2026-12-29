@@ -1,5 +1,6 @@
 // Entrada: teclado remapeável, mouse com Pointer Lock, binds.
 import { PLAYER_KEYS, TICK_MS } from '@blocaria/shared';
+import { local } from './storage.js';
 import { DEFAULT_BINDS, loadBinds, mouseCode, saveBinds, type BindAction, type Binds } from './keybinds.js';
 
 export { DEFAULT_BINDS, type Binds };
@@ -31,7 +32,7 @@ export class Input {
   enabled = true; // false quando UI aberta
 
   constructor(private canvas: HTMLCanvasElement) {
-    this.binds = loadBinds(localStorage);
+    this.binds = loadBinds(local);
 
     window.addEventListener('keydown', (e) => {
       if (e.repeat) {
@@ -160,7 +161,7 @@ export class Input {
     this.wheelDelta = 0;
   }
 
-  saveBinds(): void { saveBinds(localStorage, this.binds); }
+  saveBinds(): void { saveBinds(local, this.binds); }
 }
 
 export const { FWD: KEY_FWD, BACK: KEY_BACK, LEFT: KEY_LEFT, RIGHT: KEY_RIGHT,

@@ -1,5 +1,7 @@
 // Preferências do jogador: um valor sempre válido por chave, gravado a cada mudança.
 
+import type { SafeStorage } from './storage.js';
+
 export interface Settings {
   /** Distância de renderização, em chunks. */
   viewDist: number;
@@ -145,7 +147,7 @@ function acceptAll(source: unknown): Partial<Settings> {
  * (parâmetro da URL) e não é gravado, a menos que o jogador altere a mesma chave.
  */
 export function createSettings(
-  storage: Pick<Storage, 'getItem' | 'setItem'>,
+  storage: Pick<SafeStorage, 'getItem' | 'setItem'>,
   { defaults, session }: { defaults?: Partial<Settings>; session?: Partial<Settings> } = {},
 ): SettingsStore {
   let stored: unknown;
@@ -162,7 +164,7 @@ export function createSettings(
       const changed = values[key] !== next;
       Object.assign(values, { [key]: next });
       Object.assign(saved, { [key]: next });
-      try { storage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch { /* Vale só nesta sessão. */ }
+      storage.setItem(STORAGE_KEY, JSON.stringify(saved));
       if (changed) for (const listener of [...listeners]) listener(key, values);
     },
     subscribe(listener) {

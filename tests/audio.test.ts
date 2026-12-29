@@ -38,7 +38,7 @@ test('todas as superfícies usam o volume e o tom da ação', () => {
 });
 
 test('os volumes têm limites independentes e música baixa', () => {
-  const settings = createSettings({ getItem:()=>null, setItem:()=>{} });
+  const settings = createSettings({ getItem:()=>null, setItem:()=>true });
   expect(settings.values.volumeMusic).toBeLessThan(.3);
   settings.set('volumeMusic', -1);
   settings.set('volumeAmbient', 42);

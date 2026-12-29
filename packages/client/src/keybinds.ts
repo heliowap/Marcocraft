@@ -1,6 +1,8 @@
 // Atribuição de teclas: ações remapeáveis, nomes para a interface, conflitos e gravação.
 // Uma tecla é um `KeyboardEvent.code` ou um botão do mouse (`mouseCode`); texto vazio significa "sem tecla".
 
+import type { SafeStorage } from './storage.js';
+
 const HOTBAR = ['hotbar1', 'hotbar2', 'hotbar3', 'hotbar4', 'hotbar5', 'hotbar6', 'hotbar7', 'hotbar8', 'hotbar9'] as const;
 
 /** Código do botão do mouse, com o número de `MouseEvent.button`: 0 esquerdo, 1 meio, 2 direito, 3 em diante laterais. */
@@ -50,7 +52,7 @@ const STORAGE_KEY = 'blocaria.binds';
 const actions = Object.keys(DEFAULT_BINDS) as BindAction[];
 
 /** Tecla gravada de outro tipo, ação desconhecida ou JSON inválido caem no padrão. */
-export function loadBinds(storage: Pick<Storage, 'getItem'>): Binds {
+export function loadBinds(storage: Pick<SafeStorage, 'getItem'>): Binds {
   let saved: Partial<Record<string, unknown>> | null = null;
   try { saved = JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null'); } catch { /* Usa os padrões. */ }
   const binds: Binds = { ...DEFAULT_BINDS };
@@ -61,8 +63,8 @@ export function loadBinds(storage: Pick<Storage, 'getItem'>): Binds {
   return binds;
 }
 
-export function saveBinds(storage: Pick<Storage, 'setItem'>, binds: Binds): void {
-  try { storage.setItem(STORAGE_KEY, JSON.stringify(binds)); } catch { /* Vale só nesta sessão. */ }
+export function saveBinds(storage: Pick<SafeStorage, 'setItem'>, binds: Binds): void {
+  storage.setItem(STORAGE_KEY, JSON.stringify(binds));
 }
 
 /** Outras ações com a mesma tecla. Ação sem tecla nunca conflita. */

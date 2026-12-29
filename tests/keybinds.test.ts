@@ -27,7 +27,7 @@ test('conflito lista as outras ações; ações sem tecla não conflitam entre s
 
 test('grava e carrega de volta', () => {
   let stored = '';
-  saveBinds({ setItem: (_, value) => { stored = value; } }, { ...DEFAULT_BINDS, sprint: 'KeyF' });
+  saveBinds({ setItem: (_, value) => { stored = value; return true; } }, { ...DEFAULT_BINDS, sprint: 'KeyF' });
   expect(load(stored).sprint).toBe('KeyF');
 });
 

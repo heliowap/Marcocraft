@@ -348,6 +348,26 @@ for (const [title, reach, ground] of [
   }
 });
 
+test('com o armazenamento bloqueado dá para trocar o Tema, configurar e entrar', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, { get() { throw new DOMException('bloqueado', 'SecurityError'); } });
+    }
+  });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await openMenu(page, { name: 'SemDisco', viewDistance: 3 });
+  await setTheme(page, 'aurora');
+  await setTheme(page, 'classic');
+  await join(page, { name: 'SemDisco', viewDistance: 3 });
+  await pause(page);
+  await button(page, 'Opções...').click();
+  await button(page, 'Configurações de vídeo...').click();
+  await button(page, 'Nuvens: Ligado').click();
+  await expect(button(page, 'Nuvens: Desligado')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   const emit = () => page.evaluate(() => {
