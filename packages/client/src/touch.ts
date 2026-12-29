@@ -26,14 +26,14 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
   const knob = stick.querySelector('span')!;
   const button = (code: string) => root.querySelector<HTMLButtonElement>(`[data-code="${code}"]`)!;
   const jump = button('Space'), down = button('ShiftLeft'), ride = button('KeyR');
-  const release = new Map<number, () => void>();
+  const release = new Map<number, (up?: PointerEvent) => void>();
   const coarsePointer = matchMedia('(pointer: coarse)');
   let active = coarsePointer.matches;
   let playable = false;
-  const finish = (pointerId: number) => {
+  const finish = (pointerId: number, up?: PointerEvent) => {
     const stop = release.get(pointerId);
     release.delete(pointerId);
-    stop?.();
+    stop?.(up);
   };
   const reset = () => {
     for (const pointerId of release.keys()) finish(pointerId);
@@ -61,10 +61,10 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
       input.lock();
     }
   }, true);
-  window.addEventListener('pointerup', e => finish(e.pointerId));
+  window.addEventListener('pointerup', e => finish(e.pointerId, e));
   window.addEventListener('pointercancel', e => finish(e.pointerId));
 
-  type Start = (e: PointerEvent) => { move?: (e: PointerEvent) => void; stop?: () => void };
+  type Start = (e: PointerEvent) => { move?: (e: PointerEvent) => void; stop?: (up?: PointerEvent) => void };
   function track(el: HTMLElement, start: Start) {
     let id: number | undefined;
     let move: ((event: PointerEvent) => void) | undefined;
@@ -76,10 +76,10 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
       id = pointerId;
       const action = start(e);
       move = action.move;
-      release.set(pointerId, () => {
+      release.set(pointerId, up => {
         id = undefined;
         move = undefined;
-        action.stop?.();
+        action.stop?.(up);
         if (el.hasPointerCapture(pointerId)) el.releasePointerCapture(pointerId);
       });
     });
@@ -89,13 +89,23 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
 
   track(canvas, e => {
     let x = e.clientX, y = e.clientY;
-    return { move: next => {
-      // Horizontal drag to the right turns toward +X. Vertical drag up looks up.
-      input.mouseDX += (x - next.clientX) * 2.6;
-      input.mouseDY += (y - next.clientY) * 2.6;
-      x = next.clientX;
-      y = next.clientY;
-    } };
+    const bounds = canvas.getBoundingClientRect();
+    const radius = Math.max(32, Math.min(52, Math.min(bounds.width, bounds.height) * .1));
+    let tap = Math.hypot(x - bounds.left - bounds.width / 2, y - bounds.top - bounds.height / 2) <= radius;
+    return {
+      move: next => {
+        // A pequena oscilação do dedo ao tocar não deve deslocar a mira.
+        if (tap && Math.hypot(next.clientX - x, next.clientY - y) <= 9) return;
+        tap = false;
+        input.mouseDX += (x - next.clientX) * 2.6;
+        input.mouseDY += (y - next.clientY) * 2.6;
+        x = next.clientX;
+        y = next.clientY;
+      },
+      stop: up => {
+        if (tap && up && Math.hypot(up.clientX - x, up.clientY - y) <= 9) input.aimTapped = true;
+      },
+    };
   });
   track(stick, e => {
     const box = stick.getBoundingClientRect();

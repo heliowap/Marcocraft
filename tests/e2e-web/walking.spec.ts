@@ -3,10 +3,13 @@ import { Reader, S2C } from '../../packages/shared/src/protocol.js';
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
 
-test('caminha em sobrevivência sobre a divisa de chunks e desce sem dano', async ({ page }) => {
+test('desce por toque e sobe a mesma trilha pelo teclado sem pular ou sofrer dano', async ({ page }) => {
   const damage: string[] = [];
-  let x = 0, y = 0, lowest = Infinity;
+  const returnHeights = new Set<number>();
+  let x = 0, y = 0, z = 0, health = 0, lowest = Infinity;
   let walking = false;
+  let returning = false;
+  let arrival: number[] | undefined;
   page.on('websocket', socket => {
     if (new URL(socket.url()).port !== '25566') return;
     socket.on('framereceived', ({ payload }) => {
@@ -15,8 +18,14 @@ test('caminha em sobrevivência sobre a divisa de chunks e desce sem dano', asyn
       const op = r.u8();
       if (op === S2C.DAMAGE) damage.push(r.f32() + ' ' + r.str());
       if (op !== S2C.PLAYER_STATE) return;
-      x = r.f32(); y = r.f32();
+      x = r.f32(); y = r.f32(); z = r.f32();
+      r.f32(); r.f32(); r.f32();
+      health = r.u8();
       if (walking) lowest = Math.min(lowest, y);
+      if (returning) {
+        returnHeights.add(y);
+        if (x <= 11.5) arrival ??= [y, z];
+      }
     });
   });
   await page.goto('/?vd=3');
@@ -54,4 +63,19 @@ test('caminha em sobrevivência sobre a divisa de chunks e desce sem dano', asyn
   expect(lowest).toBeGreaterThanOrEqual(71);
   expect(damage).toEqual([]);
   await page.screenshot({path: test.info().outputPath('trilha.png')});
+
+  const healthBeforeReturn = health;
+  returning = true;
+  await page.keyboard.down('s');
+  try {
+    // Mantém a mira para leste e volta para oeste pelo mesmo caminho, sem Espaço nem novo toque.
+    await expect.poll(() => arrival, { intervals: [60, 90] }).toEqual([73, -52.5]);
+  } finally {
+    await page.keyboard.up('s');
+    returning = false;
+  }
+  expect(returnHeights.has(72)).toBe(true);
+  expect(health).toBe(healthBeforeReturn);
+  expect(damage).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('trilha-volta.png') });
 });

@@ -80,19 +80,22 @@ scripts/e2e.mjs   # teste de integração contra servidor real (2 clientes WS)
 ### Celular e tablet
 
 - Arraste o joystick da esquerda para andar e deslize outro dedo na cena para mirar. É possível pular enquanto anda e olha ao redor.
-- Segure **Atacar** para minerar. Toque em **Usar** para colocar um bloco, interagir ou usar uma Pokébola. Toque em um dos nove espaços da barra inferior para trocar o item.
-- **Mochila** abre o inventário e as receitas. Role o painel e toque em **Fechar** para voltar. **Ⅱ** abre a pausa e a troca de modo.
+- Caminhe contra um degrau de um bloco para subir automaticamente. Deixe espaço livre acima da cabeça e solte o comando de agachar.
+- Toque na mira central para atacar a criatura ou minerar um único bloco. Mantenha a mira no bloco até ele quebrar. Arraste para olhar ao redor. Segure **Atacar** para minerar continuamente. Toque em **Usar** para colocar um bloco, interagir ou usar uma Pokébola. Toque em um dos nove espaços da barra inferior para trocar o item.
+- **Mochila** abre o inventário e as receitas. Com **Detalhes** desligado, toque na pilha e depois em um espaço da **Barra rápida**. O jogo seleciona esse espaço. Feche a mochila, mire e toque em **Usar**. **Ⅱ** abre a pausa e a troca de modo.
 - Ative **Detalhes** e toque em um item ou receita para ler os atributos e ingredientes sem mover nada. Desative **Detalhes** para voltar a manipular os itens. No criativo, a busca aceita `pokebola` em qualquer aba.
 - Em sobrevivência, use uma areia, um pedregulho e um graveto na receita de Pokébola. Toque no resultado para recolher as duas bolas.
 - Se a conexão cair, toque em **Reconectar**. Ao voltar, confira a mochila. Os materiais da grade e do cursor voltam ao inventário. Se faltar espaço, o excedente cai ao lado do personagem.
 - No tema Pokémon, use **Registrar** com a mira sobre a criatura. Toque em **Montar** perto de Charizard ou Zekrom. Use **Subir** e **Descer** durante o voo e **Sair** para desmontar.
-- Para mais espaço, jogue com o celular na horizontal. A distância inicial no toque é de cinco chunks. O menu de opções permite ajustar esse valor.
+- Selecione **Tela cheia** no menu inicial ou na pausa, em navegadores compatíveis. Para mais espaço, jogue com o celular na horizontal. A distância inicial no toque é de cinco chunks. O menu de opções permite ajustar esse valor.
 
 ### Dispositivos híbridos
 
 Clique na cena para controlar a câmera pelo mouse. Toque na cena para voltar ao joystick. O teclado funciona nos dois modos. Se o navegador negar a captura do cursor, mova o mouse dentro da área de jogo.
 
 ### Teclado e mouse
+
+Na mochila (E), arraste a pilha para a barra rápida ou clique na origem e depois no destino. Shift + clique transfere entre a mochila e a barra quando não há recipiente aberto. Feche a mochila, selecione o espaço com 1–9 e use o botão direito.
 
 WASD mover · Espaço pular · Shift agachar · Ctrl correr · mouse olhar (clique p/ pointer lock)
 Esq quebrar/atacar · Dir colocar/usar · roda ou 1–9 hotbar · E inventário · Q soltar item

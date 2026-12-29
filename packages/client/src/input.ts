@@ -22,6 +22,7 @@ export class Input {
   private freeMouse = false;
   mouseDX = 0; mouseDY = 0;
   leftDown = false; rightDown = false;
+  aimTapped = false;
   leftClicked = false; rightClicked = false; middleClicked = false;
   wheelDelta = 0;
   pressed = new Set<string>();   // borda de subida neste frame
@@ -108,6 +109,7 @@ export class Input {
   /** chama no fim do frame */
   endFrame(): void {
     this.pressed.clear();
+    this.aimTapped = false;
     this.mouseDX = 0; this.mouseDY = 0;
     this.leftClicked = this.rightClicked = this.middleClicked = false;
     this.wheelDelta = 0;

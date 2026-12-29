@@ -92,12 +92,19 @@ export function onClimbable(get: WorldGetBlock, b: PhysicsBody): boolean {
  * Integra um passo de física.
  * `wishX/wishZ`: velocidade desejada no plano (já com speed aplicada).
  * `jump`: pedido de pulo; `sneak`: agachado (edge-guard).
+ * `autoStep`: permite ao jogador subir um bloco inteiro ao caminhar.
  */
-export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: number, wishZ: number, jump: boolean, sneak: boolean): void {
+export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: number, wishZ: number, jump: boolean, sneak: boolean,
+  options?: { autoStep: boolean }): void {
   const fluid = feetInFluid(get, b);
   b.inWater = fluid === 'water';
   b.wasInWater = b.inWater;
   b.onLadder = onClimbable(get, b);
+  let stepHeight = STEP_HEIGHT;
+  if (options?.autoStep) {
+    const walking = !b.flying && !fluid && !b.onLadder && !jump && !sneak && (wishX !== 0 || wishZ !== 0);
+    stepHeight = walking && b.vy <= 0 && hasGround(get, b.x, b.y, b.z, b.width) ? 1 : 0;
+  }
 
   // atrito horizontal por bloco sob os pés
   const under = get(Math.floor(b.x), Math.floor(b.y - 0.01), Math.floor(b.z));
@@ -134,33 +141,34 @@ export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: 
     }
   }
 
-  moveWithCollisions(get, b, dt, sneak);
+  moveWithCollisions(get, b, dt, sneak, stepHeight);
 }
 
-function moveWithCollisions(get: WorldGetBlock, b: PhysicsBody, dt: number, sneak: boolean): void {
+function moveWithCollisions(get: WorldGetBlock, b: PhysicsBody, dt: number, sneak: boolean, stepHeight: number): void {
   const dy = b.vy * dt;
   const vertical = sweepAxis(get, b, 'y', dy);
   b.y += vertical.travel;
   if (vertical.hit) b.vy = 0;
   b.onGround = (dy < 0 && vertical.hit) || (dy === 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width));
-  moveAxis(get, b, dt, 'x', sneak);
-  moveAxis(get, b, dt, 'z', sneak);
+  const standingY = b.y;
+  moveAxis(get, b, dt, 'x', sneak, stepHeight);
+  moveAxis(get, b, dt, 'z', sneak, Math.max(0, stepHeight - (b.y - standingY)));
   if (!b.onGround && dy <= 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width)) {
     b.onGround = true;
     b.vy = 0;
   }
 }
 
-function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z', sneak: boolean): void {
+function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z', sneak: boolean, stepHeight: number): void {
   const velocity = axis === 'x' ? 'vx' : 'vz';
   const distance = b[velocity] * dt;
   if (distance === 0) return;
   const start = b[axis], startY = b.y;
   const wasOnGround = b.onGround;
   let motion = sweepAxis(get, b, axis, distance);
-  if (motion.hit && wasOnGround) {
+  if (motion.hit && wasOnGround && stepHeight > EPSILON) {
     // Subir, atravessar e descer pela mesma varredura evita pousar dentro do bloco.
-    const rise = sweepAxis(get, b, 'y', STEP_HEIGHT).travel;
+    const rise = sweepAxis(get, b, 'y', stepHeight).travel;
     const step = { ...b, y: b.y + rise };
     const across = sweepAxis(get, step, axis, distance);
     if (Math.abs(across.travel) > Math.abs(motion.travel) + EPSILON) {

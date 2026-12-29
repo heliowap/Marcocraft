@@ -113,9 +113,8 @@ let weather = 0;
 let spawnPos = { x: 0, y: 80, z: 0 };
 let myId = 0;
 let playing = false;
-let hitTarget: { x: number; y: number; z: number } | null = null;
-let digTarget: { x: number; y: number; z: number } | null = null;
-let digTime = 0;
+let crackUntil = 0;
+let digTarget: { x: number; y: number; z: number; id: number; single: boolean } | null = null;
 let lastFrame = 0;
 let fps = 60;
 let ui: UI;
@@ -263,7 +262,10 @@ function makeHandlers() {
       if (settings.particles) renderer.spawnParticles(x, y, z, kind, count, arg);
     },
     onDigProgress(x: number, y: number, z: number, stage: number): void {
+      if (digTarget && (digTarget.x !== x || digTarget.y !== y || digTarget.z !== z)) return;
+      if (digTarget) player.digProgress = stage / 10;
       renderer.setCrack(x, y, z, stage >= 10 ? -1 : stage);
+      crackUntil = performance.now() + 300;
     },
     onDamage(amt: number, cause: string): void {
       ui.damageFlash(); audio.play('hurt');
@@ -303,8 +305,7 @@ function makeHandlers() {
     onEffect(effect: number, entityId: number): void {
       const v = entities.get(entityId);
       if (!v) return;
-      if (effect === 0) v.hurtFlash = 1;
-      if (effect === 1) v.deathT = 0;
+      if (effect === 0 || effect === 1) v.hurtFlash = 1;
       if (effect === 2) renderer.spawnParticles(v.group.position.x, v.group.position.y + 1, v.group.position.z, 'heart', 5);
     },
     onFurnace(burn: number, cook: number, total: number): void {
@@ -435,7 +436,22 @@ function blockSound(id: number, verb: 'step' | 'break' | 'place'): string {
   return `${verb}_${blockDef(id).soundType}`;
 }
 
+function stopDig(): void {
+  if (!digTarget) return;
+  const { x, y, z } = digTarget;
+  digTarget = null;
+  player.digProgress = 0;
+  renderer.setCrack(x, y, z, -1);
+  net.digStop();
+}
+window.addEventListener('blur', stopDig);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopDig(); });
+
 function handleInteraction(dt: number): void {
+  if (crackUntil && performance.now() > crackUntil) {
+    renderer.setCrack(0, 0, 0, -1);
+    crackUntil = 0;
+  }
   const hit = player.rayHit();
   player.lastHit = hit;
   renderer.selectBox.visible = !!hit && !player.dead;
@@ -447,58 +463,39 @@ function handleInteraction(dt: number): void {
     ui.itemNameTimer = performance.now();
   }
 
-  // quebrar (botão esquerdo segurado)
-  if (input.enabled && (input.leftDown || (touch.active && input.leftClicked)) && !player.dead) {
-    if (hit) {
-      const id = world.getBlock(hit.x, hit.y, hit.z);
-      const def = blockDef(id);
-      if (player.gamemode === GM.CRIATIVO) {
-        net.breakBlock(hit.x, hit.y, hit.z);
-        player.swing = 1;
-      } else if (def.hardness >= 0) {
-        if (!digTarget || digTarget.x !== hit.x || digTarget.y !== hit.y || digTarget.z !== hit.z) {
-          digTarget = { x: hit.x, y: hit.y, z: hit.z };
-          digTime = 0;
-          net.digStart(hit.x, hit.y, hit.z);
-        }
-        // tempo estimado do cliente (servidor é autoritativo)
-        const held = ui.inv[27 + player.hotbarSlot];
-        const hd = held ? itemDef(held.id) : undefined;
-        const toolMul = (hd?.tool === def.tool && def.tool !== 'none') ? (hd.digSpeed ?? 2) : 0.3;
-        const needed = def.hardness * 1.5 / Math.max(0.3, toolMul);
-        digTime += dt;
-        player.digProgress = digTime / needed;
-        player.swing = 0.5 + Math.sin(performance.now() / 80) * 0.5;
-        renderer.setCrack(hit.x, hit.y, hit.z, Math.min(9, Math.floor(player.digProgress * 10)));
-        if (Math.random() < 0.3) renderer.spawnParticles(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, 'block', 1, def.tiles[0]);
-        if (digTime >= needed) {
-          net.digStop();
-          digTarget = null;
-          renderer.setCrack(hit.x, hit.y, hit.z, -1);
-        }
-      } else {
-        // indestrutível
-        if (digTarget) { const d = digTarget; net.digStop(); digTarget = null; renderer.setCrack(d.x, d.y, d.z, -1); }
-      }
-    } else if (digTarget) {
-      net.digStop();
-      renderer.setCrack(digTarget.x, digTarget.y, digTarget.z, -1);
-      digTarget = null;
-    }
-  } else {
-    if (digTarget) { const d = digTarget; net.digStop(); digTarget = null; renderer.setCrack(d.x, d.y, d.z, -1); }
-    player.digProgress = 0;
+  // Um toque inicia uma única ação. Segurar Atacar continua minerando.
+  const tap = input.aimTapped;
+  const pressed = tap || input.leftClicked;
+  const entity = controlsActive() && (pressed || input.leftDown || digTarget)
+    ? raycastEntity(hit?.dist ?? REACH_DISTANCE) : null;
+  const block = hit && world.getBlock(hit.x, hit.y, hit.z);
+  if (digTarget && (!controlsActive() || !hit || entity !== null || input.rightClicked ||
+      player.gamemode !== GM.SOBREVIVENCIA || (!digTarget.single && !input.leftDown) ||
+      hit.x !== digTarget.x || hit.y !== digTarget.y || hit.z !== digTarget.z || block !== digTarget.id)) {
+    stopDig();
   }
-
-  // ataque a entidade (clique esquerdo sem bloco atingido ou sobre entidade)
-  if (input.enabled && input.leftClicked && !player.dead) {
-    const e = raycastEntity();
-    if (e) { net.attack(e); player.swing = 1; audio.play('swing'); }
+  if (controlsActive() && entity !== null && pressed) {
+    net.attack(entity);
+    player.swing = 1;
+    audio.play('swing');
+  } else if (controlsActive() && entity === null && hit && block && (pressed || input.leftDown || digTarget)) {
+    const { x, y, z } = hit;
+    if (player.gamemode === GM.CRIATIVO) {
+      net.breakBlock(x, y, z);
+      player.swing = 1;
+    } else if (player.gamemode === GM.SOBREVIVENCIA && blockDef(block).hardness >= 0) {
+      if (!digTarget) {
+        digTarget = { x, y, z, id: block, single: tap };
+        net.digStart(x, y, z);
+      } else if (tap) digTarget.single = true;
+      player.swing = 0.5 + Math.sin(performance.now() / 80) * 0.5;
+      if (Math.random() < .3) renderer.spawnParticles(x + .5, y + .5, z + .5, 'block', 1, blockDef(block).tiles[0]);
+    }
   }
 
   // botão direito: usar/colocar
   if (input.enabled && input.rightClicked && !player.dead) {
-    const e = raycastEntity();
+    const e = raycastEntity(hit?.dist ?? REACH_DISTANCE + 1);
     const held = ui.inv[27 + player.hotbarSlot];
     if (e && !input.down('sneak')) {
       net.interactEntity(e);
@@ -555,7 +552,7 @@ function raycastEntity(limit = REACH_DISTANCE + 1): number | null {
   let best: number | null = null;
   let bestD = limit;
   for (const v of entities.values()) {
-    if (v.snap.id === mountId) continue;
+    if (v.snap.id === mountId || v.kind === MOB.ITEM_DROP || v.kind === MOB.XP_ORB || v.kind === MOB.ARROW) continue;
     const p = v.group.position;
     // esfera aproximada
     const w = 0.7, h = 1.4;
@@ -585,6 +582,7 @@ function refreshMode(): void {
 }
 
 function suspendControls(): void {
+  stopDig();
   touch.show(false);
   input.enabled = false;
   input.keys.clear();
