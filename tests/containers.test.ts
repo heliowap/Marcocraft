@@ -13,11 +13,11 @@ function fixture(meta = new Map<string, string>(), blocks = new Map<string, numb
   const server = new GameServer();
   const get = (x: number, y: number, z: number) => blocks.get(`${x},${y},${z}`) ?? (y < 64 ? B.STONE : B.AIR);
   const set = (x: number, y: number, z: number, id: number) => { blocks.set(`${x},${y},${z}`, id); return true; };
-  server.world = { get: () => ({}), getBlock: get, setBlock: set, breakAttached: () => [], saveAll() {}, tick() {}, drainQueues() {}, request() {} } as unknown as typeof server.world;
+  server.world = { get: () => ({}), getBlock: get, setBlock: set, breakAttached: () => [], saveAll: () => () => {}, tick() {}, drainQueues() {}, request() {} } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   server.cfg = { viewDistance: 2 } as typeof server.cfg;
   Object.assign(server.db, {
-    hasChunk: () => true, getMeta: (key: string) => meta.get(key) ?? null, listMeta: (prefix: string) => [...meta].filter(([key]) => key.startsWith(prefix)).map(([key, value]) => ({ key, value })), setMeta: (key: string, value: string) => { meta.set(key, value); },
+    transaction: (write: () => unknown) => write(), hasChunk: () => true, getMeta: (key: string) => meta.get(key) ?? null, listMeta: (prefix: string) => [...meta].filter(([key]) => key.startsWith(prefix)).map(([key, value]) => ({ key, value })), setMeta: (key: string, value: string) => { meta.set(key, value); },
     deleteMeta: (key: string) => { meta.delete(key); }, savePlayer() {}, saveEntities() {},
   });
   const internals = server as unknown as { onPacket(p: ServerPlayer, op: number, r: Reader): void; tickFurnaces(): void; closeStaleWindows(): void };

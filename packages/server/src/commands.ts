@@ -165,8 +165,7 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
     }
     case 'save': {
       if (needOp(cmd)) return;
-      sv.saveAll();
-      say('Mundo salvo.');
+      say(sv.trySave() ? 'Mundo salvo.' : 'Falha ao salvar. Veja o registro do servidor.');
       break;
     }
     case 'clear': {

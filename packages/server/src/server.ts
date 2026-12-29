@@ -167,38 +167,7 @@ export class GameServer {
   async start(): Promise<void> {
     this.cfg = loadConfig(process.cwd());
     this.difficulty = { pacifico: 0, facil: 1, normal: 2, dificil: 3 }[this.cfg.difficulty] as 0 | 1 | 2 | 3;
-    await this.db.open(this.cfg.worldDir);
-    const workerFile = new URL('./genworker.js', import.meta.url).pathname;
-    this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
-    this.ents = new EntityManager(this.world, this);
-
-    const savedSpawn = this.db.getMeta('spawn');
-    const previous = savedSpawn ? JSON.parse(savedSpawn) : null;
-    // Só a entrada automática antiga da seed padrão ficava encostada na parede.
-    // /setspawn usa coordenadas inteiras. Não mover posições salvas de jogadores.
-    const oldDefault = this.cfg.seed === 1337 && previous?.x === -7.5 &&
-      previous.y === 59 && previous.z === -7.5;
-    this.spawn = previous && !oldDefault ? previous : findInitialSpawn(this.world);
-    this.world.getSync(Math.floor(this.spawn.x / 16), Math.floor(this.spawn.z / 16));
-    const t = this.db.getMeta('time');
-    if (t) this.worldTime = parseInt(t, 10);
-    const w = this.db.getMeta('weather');
-    if (w) this.weather = parseInt(w, 10);
-    const bn = this.db.getMeta('banned'); if (bn) this.banned = new Set(JSON.parse(bn));
-    const op = this.db.getMeta('ops'); if (op) this.ops = new Set(JSON.parse(op));
-
-    // restaurar entidades persistidas
-    for (const r of this.db.loadEntities()) {
-      try {
-        const d = JSON.parse(r.json);
-        const e = makeEntity(d.kind, d.x, d.y, d.z);
-        e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
-        e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
-        this.ents.add(e);
-      } catch { /* ignora */ }
-    }
-
-    this.containers.resume();
+    await this.openWorld(new URL('./genworker.js', import.meta.url).pathname);
 
     this.wss = new WebSocketServer({ port: this.cfg.port });
     this.wss.on('connection', (ws) => this.onConnection(ws));
@@ -236,18 +205,81 @@ export class GameServer {
     process.on('SIGTERM', () => this.shutdown());
   }
 
-  shutdown(): void {
-    console.log('[blocaria] salvando e saindo...');
-    this.saveAll();
-    for (const p of this.playerMap.values()) this.kick(p, 'Servidor fechado');
-    this.world.dispose();
-    this.db.close();
-    process.exit(0);
+  /** Abre o Mundo de `cfg.worldDir` e retoma o que estava gravado. Sem `workerFile`, gera o terreno neste processo. */
+  async openWorld(workerFile: string | null): Promise<void> {
+    await this.db.open(this.cfg.worldDir);
+    this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
+    this.ents = new EntityManager(this.world, this);
+
+    const savedSpawn = this.db.getMeta('spawn');
+    const previous = savedSpawn ? JSON.parse(savedSpawn) : null;
+    // Só a entrada automática antiga da seed padrão ficava encostada na parede.
+    // /setspawn usa coordenadas inteiras. Não mover posições salvas de jogadores.
+    const oldDefault = this.cfg.seed === 1337 && previous?.x === -7.5 &&
+      previous.y === 59 && previous.z === -7.5;
+    this.spawn = previous && !oldDefault ? previous : findInitialSpawn(this.world);
+    this.world.getSync(Math.floor(this.spawn.x / 16), Math.floor(this.spawn.z / 16));
+    const t = this.db.getMeta('time');
+    if (t) this.worldTime = parseInt(t, 10);
+    const w = this.db.getMeta('weather');
+    if (w) this.weather = parseInt(w, 10);
+    const bn = this.db.getMeta('banned'); if (bn) this.banned = new Set(JSON.parse(bn));
+    const op = this.db.getMeta('ops'); if (op) this.ops = new Set(JSON.parse(op));
+
+    // restaurar entidades persistidas
+    for (const r of this.db.loadEntities()) {
+      try {
+        const d = JSON.parse(r.json);
+        const e = makeEntity(d.kind, d.x, d.y, d.z);
+        e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
+        e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
+        this.ents.add(e);
+      } catch { /* ignora */ }
+    }
+
+    this.containers.resume();
   }
 
+  shutdown(): void {
+    console.log('[blocaria] salvando e saindo...');
+    const saved = this.trySave();
+    for (const p of this.playerMap.values()) {
+      this.send(p, S2C.KICK, (w) => w.str('Servidor fechado'));
+      p.ws.close();
+    }
+    this.world.dispose();
+    this.db.close();
+    process.exit(saved ? 0 : 1);
+  }
+
+  /** Fichas de quem já saiu e ainda não estão no banco. */
+  private readonly departed = new Map<string, string>();
+
+  /**
+   * Grava o Mundo inteiro num só instante. Jogadores, Recipientes, itens soltos e terreno trocam itens
+   * entre si: gravar só uma parte perderia ou duplicaria o que estava no meio do caminho.
+   * Se algo falhar, nada muda no banco, o erro sobe e a próxima chamada tenta tudo de novo.
+   */
   saveAll(): void {
-    this.world.saveAll();
-    for (const p of this.playerMap.values()) this.persistPlayer(p);
+    const confirm = this.db.transaction(() => this.writeAll());
+    for (const done of confirm) done();
+    this.departed.clear();
+  }
+
+  /** `saveAll` que registra o erro e devolve false, para não derrubar o servidor. */
+  trySave(): boolean {
+    try {
+      this.saveAll();
+      return true;
+    } catch (e) {
+      console.error('[blocaria] falha ao salvar; nada foi gravado:', e);
+      return false;
+    }
+  }
+
+  private writeAll(): Array<() => void> {
+    for (const [name, json] of this.departed) this.db.savePlayer(name, json);
+    for (const p of this.playerMap.values()) this.db.savePlayer(p.name.toLowerCase(), playerRecord(p));
     const rows: Array<{ id: number; json: string }> = [];
     for (const e of this.ents.entities.values()) {
       if (e.def && !e.dead) {
@@ -260,7 +292,7 @@ export class GameServer {
     this.db.setMeta('spawn', JSON.stringify(this.spawn));
     this.db.setMeta('banned', JSON.stringify([...this.banned]));
     this.db.setMeta('ops', JSON.stringify([...this.ops]));
-    this.containers.save();
+    return [this.world.saveAll(), this.containers.save()];
   }
 
   // ---- conexão ------------------------------------------------------------
@@ -339,7 +371,8 @@ export class GameServer {
     }
     const retained: Stack[] = [];
     let needsSpawn = true;
-    const saved = this.db.loadPlayer(low);
+    const saved = this.departed.get(low) ?? this.db.loadPlayer(low);
+    this.departed.delete(low);
     if (saved) {
       try {
         const d = JSON.parse(saved);
@@ -396,9 +429,10 @@ export class GameServer {
   private onLeave(p: ServerPlayer): void {
     if (this.playerMap.get(p.id) !== p) return;
     this.dismountPlayer(p);
-    this.persistPlayer(p);
+    this.departed.set(p.name.toLowerCase(), playerRecord(p));
     this.playerMap.delete(p.id);
     this.nameIndex.delete(p.name.toLowerCase());
+    this.trySave();
     this.broadcastChat(`<yellow>${p.name} saiu do jogo</yellow>`);
   }
 
@@ -407,17 +441,6 @@ export class GameServer {
     let id = 1_000_000 + Math.floor(Math.random() * 1_000_000);
     while (this.playerMap.has(id)) id++;
     return id;
-  }
-
-  persistPlayer(p: ServerPlayer): void {
-    this.db.savePlayer(p.name.toLowerCase(), JSON.stringify({
-      x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
-      health: p.health, hunger: p.hunger, saturation: p.saturation, exhaustion: p.exhaustion, foodTicks: p.foodTicks,
-      xp: p.xp, level: p.level, gamemode: p.gamemode,
-      inventory: p.inventory, armor: p.armor, offhand: p.offhand,
-      cursorItem: p.cursorItem, craftGrid: p.craftGrid,
-      bedX: p.bedX, bedY: p.bedY, bedZ: p.bedZ,
-    }));
   }
 
   // ---- loop de tick ---------------------------------------------------------
@@ -458,7 +481,7 @@ export class GameServer {
 
     if (this.tick - this.lastAutosave > AUTOSAVE_INTERVAL_MS / TICK_MS) {
       this.lastAutosave = this.tick;
-      this.saveAll();
+      this.trySave();
     }
   }
 
@@ -2064,6 +2087,17 @@ export class GameServer {
       try { (p.ws as unknown as { ping(): void }).ping?.(); } catch { /* ignore */ }
     }
   }
+}
+
+function playerRecord(p: ServerPlayer): string {
+  return JSON.stringify({
+    x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch,
+    health: p.health, hunger: p.hunger, saturation: p.saturation, exhaustion: p.exhaustion, foodTicks: p.foodTicks,
+    xp: p.xp, level: p.level, gamemode: p.gamemode,
+    inventory: p.inventory, armor: p.armor, offhand: p.offhand,
+    cursorItem: p.cursorItem, craftGrid: p.craftGrid,
+    bedX: p.bedX, bedY: p.bedY, bedZ: p.bedZ,
+  });
 }
 
 /** Alcance de bloco em blocos, conforme o Modo de jogo e a forma de jogar. */

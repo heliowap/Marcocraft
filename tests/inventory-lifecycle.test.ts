@@ -6,13 +6,15 @@ import type { ServerPlayer } from '../packages/server/src/player';
 
 function fixture() {
   const server = new GameServer();
-  server.world = { get: () => ({}), getBlock: (_x: number, y: number) => y === 79 ? B.WORKBENCH : B.AIR } as unknown as typeof server.world;
+  server.world = { saveAll: () => () => {}, get: () => ({}), getBlock: (_x: number, y: number) => y === 79 ? B.WORKBENCH : B.AIR } as unknown as typeof server.world;
   server.ents = new EntityManager(server.world, server);
   server.cfg = { seed: 0, viewDistance: 2, maxPlayers: 4, motd: '' } as typeof server.cfg;
   const saved = new Map<string, string>();
   server.db.loadPlayer = name => saved.get(name) ?? null;
   server.db.savePlayer = (name, json) => { saved.set(name, json); };
   server.db.setMeta = () => {};
+  server.db.saveEntities = () => {};
+  server.db.transaction = write => write();
   const handlers = server as unknown as {
     onHello(ws: ServerPlayer['ws'], reader: Reader): ServerPlayer;
     onLeave(player: ServerPlayer): void;

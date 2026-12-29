@@ -53,6 +53,8 @@ export class Containers {
   /** Fornalhas que ainda podem mudar sozinhas. As outras não custam nada por tick nem seguram o terreno. */
   private readonly active = new Set<Furnace>();
   private readonly removed = new Set<string>();
+  /** Último valor confirmado no banco, para gravar só o que mudou. */
+  private readonly written = new Map<string, string>();
 
   constructor(private readonly meta: MetaStore, private readonly block: (x: number, y: number, z: number) => number) {}
 
@@ -134,22 +136,33 @@ export class Containers {
     }
   }
 
-  save(): void {
+  /**
+   * Grava o que mudou. Chame dentro da transação que grava jogadores e terreno, e chame a função
+   * devolvida só depois de confirmá-la: sem isso, a próxima gravação repete tudo.
+   */
+  save(): () => void {
+    const batch = new Map<string, string>();
+    const put = (key: string, value: string) => {
+      if (!this.removed.has(key) && this.written.get(key) === value) return;
+      this.meta.setMeta(key, value);
+      batch.set(key, value);
+    };
     for (const key of this.removed) this.meta.deleteMeta(key);
-    this.removed.clear();
-    for (const [key, { slots, pair }] of this.chests) {
-      this.meta.setMeta(`chest_${key}`, JSON.stringify(slots));
-      if (pair !== undefined) this.meta.setMeta(`chestpair_${key}`, JSON.stringify(pair));
-      else this.meta.deleteMeta(`chestpair_${key}`);
+    for (const [key, { slots, pair = null }] of this.chests) {
+      put(`chest_${key}`, JSON.stringify(slots));
+      put(`chestpair_${key}`, JSON.stringify(pair));
     }
-    for (const [key, { x: _x, y: _y, z: _z, ...furnace }] of this.furnaces) {
-      this.meta.setMeta(`furn_${key}`, JSON.stringify(furnace));
-    }
+    for (const [key, { x: _x, y: _y, z: _z, ...furnace }] of this.furnaces) put(`furn_${key}`, JSON.stringify(furnace));
+    return () => {
+      for (const key of this.removed) this.written.delete(key);
+      for (const [key, value] of batch) this.written.set(key, value);
+      this.removed.clear();
+    };
   }
 
   private read(key: string): unknown {
     const saved = this.removed.has(key) ? null : this.meta.getMeta(key);
-    return saved ? JSON.parse(saved) : undefined;
+    return saved ? JSON.parse(saved) ?? undefined : undefined;
   }
 
   /** Move o registro antigo para quem o pediu: depois disto ninguém mais o lê. */
