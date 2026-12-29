@@ -83,12 +83,17 @@ export class ChunkManager {
       const [cx, cz] = this.queue[0];
       const k = this.key(cx, cz);
       if (this.genBusy.has(k)) { this.queue.shift(); continue; }
+      const ready = this.get(cx, cz);
+      if (ready) {
+        this.queue.shift();
+        this.finishGeneration(k, ready);
+        continue;
+      }
       if (this.fallbackSync) {
         this.queue.shift();
         this.genBusy.add(k);
         const g = this.gen.generate(cx, cz);
         this.onGenerated(cx, cz, g.blocks, g.biomes, g.heights);
-        this.genBusy.delete(k);
         continue;
       }
       const w = this.workerIdle.pop();
@@ -100,8 +105,12 @@ export class ChunkManager {
   }
 
   private onGenerated(cx: number, cz: number, blocks: Uint16Array, biomes: Uint8Array, heights: Uint8Array): void {
-    const k = this.key(cx, cz);
-    // tenta carregar delta persistido
+    // Um acesso síncrono pode ter instalado e alterado o chunk enquanto o worker gerava.
+    const chunk = this.get(cx, cz) ?? this.storeGenerated(cx, cz, { blocks, biomes, heights });
+    this.finishGeneration(this.key(cx, cz), chunk);
+  }
+
+  private storeGenerated(cx: number, cz: number, { blocks, biomes, heights }: GeneratedChunk): Chunk {
     const saved = this.db.loadChunk(cx, cz);
     let dirty = false;
     if (saved) {
@@ -110,12 +119,16 @@ export class ChunkManager {
         dirty = true;
       } catch { /* mantém gerado */ }
     }
-    const c: Chunk = { cx, cz, blocks, biomes, heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
-    this.map.set(k, c);
-    const cbs = this.pending.get(k);
-    this.pending.delete(k);
-    this.genBusy.delete(k);
-    if (cbs) for (const cb of cbs) cb(c);
+    const chunk: Chunk = { cx, cz, blocks, biomes, heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
+    this.map.set(this.key(cx, cz), chunk);
+    return chunk;
+  }
+
+  private finishGeneration(key: number, chunk: Chunk): void {
+    const callbacks = this.pending.get(key);
+    this.pending.delete(key);
+    this.genBusy.delete(key);
+    if (callbacks) for (const callback of callbacks) callback(chunk);
   }
 
   /** Retorna chunk carregado ou null. */
@@ -141,27 +154,9 @@ export class ChunkManager {
     this.pump();
   }
 
-  /** Gera sincronamente (para spawn inicial / comandos). */
+  /** Carrega ou gera o terreno quando ele é necessário no tick atual. */
   getSync(cx: number, cz: number): Chunk {
-    const k = this.key(cx, cz);
-    let c = this.map.get(k);
-    if (c) { c.lastUsed = this.now; return c; }
-    if (this.genBusy.has(k) || this.pending.has(k)) {
-      // worker vai completar; mas precisamos agora: gera inline duplicado (barato o suficiente p/ spawn)
-      const g = this.gen.generate(cx, cz);
-      const saved = this.db.loadChunk(cx, cz);
-      if (saved) { try { g.blocks = decompressChunk(saved, CHUNK_X * CHUNK_Y * CHUNK_Z); } catch { /* ignore */ } }
-      c = { cx, cz, ...g, dirty: !!saved, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
-      this.map.set(k, c);
-      return c;
-    }
-    const g = this.gen.generate(cx, cz);
-    let blocks = g.blocks; let dirty = false;
-    const saved = this.db.loadChunk(cx, cz);
-    if (saved) { try { blocks = decompressChunk(saved, CHUNK_X * CHUNK_Y * CHUNK_Z); dirty = true; } catch { /* ignore */ } }
-    c = { cx, cz, blocks, biomes: g.biomes, heights: g.heights, dirty, lightDirty: true, lastUsed: this.now, fluids: [], falls: [] };
-    this.map.set(k, c);
-    return c;
+    return this.get(cx, cz) ?? this.storeGenerated(cx, cz, this.gen.generate(cx, cz));
   }
 
   getBlock(wx: number, wy: number, wz: number): number {

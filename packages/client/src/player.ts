@@ -1,7 +1,7 @@
 // Jogador local: física preditiva, reconciliação, câmera, interação com blocos.
 
 import {
-  PhysicsBody, stepBody, moveRelative, WALK_SPEED, FLY_SPEED,
+  CHUNK_X, CHUNK_Z, PhysicsBody, stepBody, moveRelative, WALK_SPEED, FLY_SPEED,
   PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
   raycast, RayHit, blockDef, isCollidable, itemDef, B,
   headInFluid, yawToAzimuth,
@@ -87,14 +87,26 @@ export class ClientPlayer {
     stepBody(get, this.body, dt, wishX, wishZ, jump, sneak);
   }
 
-  private move(dt: number, keys: number): void {
+  private move(dt: number, keys: number, yaw = this.yaw): void {
     const b = this.body;
     const sneak = (keys & KEY_SNEAK) !== 0;
     const speed = b.flying ? SPEED.fly : b.inWater ? SPEED.water
       : sneak ? SPEED.sneak : (keys & KEY_SPRINT) ? SPEED.sprint : SPEED.walk;
     const x = Number(!!(keys & KEY_RIGHT)) - Number(!!(keys & KEY_LEFT));
     const z = Number(!!(keys & KEY_BACK)) - Number(!!(keys & KEY_FWD));
-    const [wishX, wishZ] = moveRelative(this.yaw, x, z, speed);
+    const [wishX, wishZ] = moveRelative(yaw, x, z, speed);
+    // Um chunk ainda em trânsito não é ar. Aguarde o servidor sem interromper
+    // o envio dos controles nem inventar uma queda na borda do terreno.
+    if (!b.noClip) {
+      const half = b.width / 2;
+      const x0 = Math.floor((b.x - half + Math.min(0, b.vx, wishX) * dt) / CHUNK_X);
+      const x1 = Math.floor((b.x + half + Math.max(0, b.vx, wishX) * dt) / CHUNK_X);
+      const z0 = Math.floor((b.z - half + Math.min(0, b.vz, wishZ) * dt) / CHUNK_Z);
+      const z1 = Math.floor((b.z + half + Math.max(0, b.vz, wishZ) * dt) / CHUNK_Z);
+      for (let cx = x0; cx <= x1; cx++) {
+        for (let cz = z0; cz <= z1; cz++) if (!this.world.get(cx, cz)) return;
+      }
+    }
     this.applyStep((wx, wy, wz) => this.world.getBlock(wx, wy, wz), dt, wishX, wishZ, (keys & KEY_JUMP) !== 0, sneak);
   }
 
@@ -107,8 +119,7 @@ export class ClientPlayer {
       this.body.vx = svx; this.body.vy = svy; this.body.vz = svz;
       // re-simula inputs não confirmados
       for (const pin of this.pending) {
-        this.yaw = pin.yaw; this.pitch = pin.pitch;
-        this.move(pin.dt, pin.keys);
+        this.move(pin.dt, pin.keys, pin.yaw);
       }
     }
   }

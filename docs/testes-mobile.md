@@ -15,10 +15,22 @@ O Playwright usa Chromium com toque emulado e WebGL via SwiftShader. O servidor 
 - Interromper a receita em um tablet de 768 × 1024. Conferir o total de materiais após reconectar, refazer a receita e recolher exatamente duas Pokébolas.
 - Simular ausência de resposta antes e depois da entrada, expulsão e notificações de fechamento repetidas. Verificar devolução de materiais, morte, excesso de itens e isolamento das bancadas.
 
+## Teclado, mouse e HTTPS
+
+- Em uma tela sensível ao toque, entrar por toque e clicar no mundo com o mouse. Verificar a captura do cursor, a mira e a mochila pelo teclado. Voltar ao toque com W pressionado e conferir se o joystick libera somente a própria direção.
+- Com a captura recusada, conferir os dois eixos do mouse, a roda, a mochila e a digitação no chat.
+- Com OpenSSL disponível, o teste HTTPS cria um certificado local temporário, compila o cliente e usa um proxy de teste para validar o upgrade WSS na mesma origem. O cenário não depende do DNS público.
+
 ## Reprodução
 
-Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts world-mobile.spec.ts`. Cada execução web precisa das portas 3100 e 25566. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
+Com as dependências instaladas, execute `npm run check`, `npm run test:integration` e `npm run test:web`. Para repetir somente os cenários de toque, use `npm run test:web -- navigation.spec.ts touch.spec.ts world-mobile.spec.ts https.spec.ts hybrid.spec.ts mouse.spec.ts walking.spec.ts`. Cada execução web precisa das portas 3100 e 25566. Os testes web compartilham o mundo e o operador, por isso usam um único worker. A integração abre outra porta e outro banco. O build escreve em dist e deve ser coordenado com outras compilações.
 
 ## Publicação
 
 Atualize o servidor e o cliente juntos. A entrada automática antiga da seed 1337 em `(-7.5, 59, -7.5)` é recalculada em terreno aberto. Posições salvas dos jogadores e pontos definidos por administradores são preservados. Para conferir o novo ponto, use um jogador novo.
+
+## Quedas ao caminhar
+
+O cliente pode continuar mostrando um trecho já removido do cache do servidor. O teste `terrain-residency.test.ts` simula 420 ticks em repouso (21 segundos), deixa expirar o trecho vizinho e avança sobre um piso salvo com lava embaixo. Antes da correção, a posição vertical caiu de 80 para 19,15 no plano e nos dois desníveis. A regressão exige altura mínima de 80, 79 ou 78 conforme o piso e nenhum evento de dano.
+
+O servidor carrega os trechos alcançáveis antes da colisão. No cliente, a falta de dados adia a previsão do movimento. O teste `walking.spec.ts` parte de `(11.5, 73, -52.5)` na seed 1337, atravessa a divisa X=16 com o joystick e confere a altura e os eventos de dano recebidos pela rede. Para repetir apenas esse cenário, rode `npm run test:web -- walking.spec.ts`.

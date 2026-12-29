@@ -11,7 +11,7 @@ import { ClientWorld, bioColorList, chunkKey } from './world.js';
 import { Renderer } from './renderer.js';
 import { touchControls } from './touch.js';
 import { Input, KEY_JUMP, KEY_SNEAK } from './input.js';
-import { NetClient, EntitySnap, PlayerStateInfo } from './net.js';
+import { NetClient, EntitySnap, PlayerStateInfo, resolveServerUrl } from './net.js';
 import { ClientPlayer, GM } from './player.js';
 import { UI } from './ui.js';
 import { Audio } from './audio.js';
@@ -31,7 +31,7 @@ const touch = touchControls(canvas, input, aurora, () => {
   ui.openChat();
 });
 function controlsActive(): boolean {
-  return input.enabled && (input.locked || touch.active);
+  return input.enabled && playing && !player.dead;
 }
 const audio = new Audio();
 
@@ -267,7 +267,7 @@ function makeHandlers() {
     },
     onDamage(amt: number, cause: string): void {
       ui.damageFlash(); audio.play('hurt');
-      void amt; void cause;
+      ui.chat(`<red>−${Number(amt.toFixed(1))} PV · ${cause}</red>`);
     },
     onDeath(cause: string): void {
       player.dead = true;
@@ -280,11 +280,16 @@ function makeHandlers() {
       audio.play('death');
     },
     onRespawn(x: number, y: number, z: number): void {
+      player.pending.length = 0;
+      player.body.onGround = player.body.inWater = player.body.onLadder = false;
       player.body.x = x; player.body.y = y; player.body.z = z;
       player.body.vx = player.body.vy = player.body.vz = 0;
-      if (player.dead) { player.dead = false; player.health = 20; }
-      audio.play('respawn');
-      resumeControls();
+      if (player.dead) {
+        player.dead = false;
+        player.health = 20;
+        audio.play('respawn');
+        resumeControls();
+      }
     },
     onPlayerList(list: { id: number; name: string; gamemode: number; ping: number; op: boolean }[]): void {
       const me = list.find(p => p.id === myId);
@@ -317,7 +322,7 @@ function makeHandlers() {
 }
 
 const retryKey = 'blocaria.retry';
-let destination: [string, number, string];
+let destination: [string, string];
 function showConnectionError(message: string, retry: boolean): void {
   const joined = playing;
   playing = false;
@@ -897,9 +902,6 @@ function quit(): void {
 // ---- boot -------------------------------------------------------------------
 
 window.addEventListener('resize', () => renderer.resize());
-canvas.addEventListener('click', () => {
-  if (!touch.active && !input.locked) resumeControls();
-});
 
 net = new NetClient(makeHandlers() as never);
 ui = new UI(net);
@@ -912,15 +914,15 @@ ui = new UI(net);
   get playing() { return playing; }, get fps() { return fps; },
   get timeTicks() { return timeTicks; }, get weather() { return weather; },
 };
-function joinGame(host: string, port: number, name: string): void {
-  destination = [host, port, name];
+function joinGame(url: URL, name: string): void {
+  destination = [url.href, name];
   player = new ClientPlayer(world, net, input);
   bindUI();
   input.onUnlock = () => {
-    if (playing && player && !player.dead && !ui.invOpen && !ui.chatOpen) openPause();
+    if (!touch.active && controlsActive() && !ui.invOpen && !ui.chatOpen) openPause();
   };
   ui.els.menuroot.innerHTML = '<div class="screen"><div class="panel"><h1>Conectando…</h1></div></div>';
-  net.connect(host, port, name);
+  net.connect(url, name);
 }
 
 function boot(): void {
@@ -928,10 +930,16 @@ function boot(): void {
   if (retry) {
     sessionStorage.removeItem(retryKey);
     try {
-      const [host, port, name] = JSON.parse(retry);
-      if (typeof host === 'string' && Number.isInteger(port) && typeof name === 'string') {
-        joinGame(host, port, name);
-        return;
+      const [address, nameOrPort, legacyName] = JSON.parse(retry);
+      if (typeof address === 'string') {
+        if (typeof nameOrPort === 'string') {
+          joinGame(resolveServerUrl(address, location), nameOrPort);
+          return;
+        }
+        if (Number.isInteger(nameOrPort) && typeof legacyName === 'string') {
+          joinGame(resolveServerUrl(`${address}:${nameOrPort}`, location), legacyName);
+          return;
+        }
       }
     } catch { /* Uma tentativa inválida não impede a entrada pelo menu. */ }
   }

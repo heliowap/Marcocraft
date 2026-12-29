@@ -8,7 +8,7 @@ import type { ServerPlayer } from '../packages/server/src/player';
 
 it.each([0, 45, 90, 135, 180, 225, 270, 315])('alinha frente e direita a %i° no servidor e no cliente', degrees => {
   const yaw = degrees * Math.PI / 180;
-  const world = { getBlock: () => B.AIR };
+  const world = { get: () => ({}), getBlock: () => B.AIR };
   const server = new GameServer();
   server.world = world as typeof server.world;
   server.ents = new EntityManager(server.world, server);

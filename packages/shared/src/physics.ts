@@ -4,7 +4,7 @@ import {
   GRAVITY, TERMINAL_VELOCITY, JUMP_VELOCITY, STEP_HEIGHT,
 } from './constants.js';
 import { isCollidable, blockDef, isFluid } from './blocks.js';
-import { AABB, aabbOverlap, blockAABB } from './math.js';
+import type { AABB } from './math.js';
 
 export interface PhysicsBody {
   x: number; y: number; z: number;
@@ -34,21 +34,36 @@ function bodyAABB(b: PhysicsBody): AABB {
   return { minX: b.x - w, minY: b.y, minZ: b.z - w, maxX: b.x + w, maxY: b.y + b.height, maxZ: b.z + w };
 }
 
-/** Coleta blocos sólidos que colidem com a AABB expandida. */
-function colliders(get: WorldGetBlock, a: AABB): AABB[] {
-  const out: AABB[] = [];
-  const x0 = Math.floor(a.minX), x1 = Math.floor(a.maxX - 1e-9);
-  const y0 = Math.floor(a.minY), y1 = Math.floor(a.maxY - 1e-9);
-  const z0 = Math.floor(a.minZ), z1 = Math.floor(a.maxZ - 1e-9);
-  for (let y = y0; y <= y1; y++) {
-    for (let z = z0; z <= z1; z++) {
-      for (let x = x0; x <= x1; x++) {
-        const id = get(x, y, z);
-        if (isCollidable(id)) out.push(blockAABB(x, y, z));
-      }
-    }
+const EPSILON = 1e-8;
+const axisBounds = { x: ['minX', 'maxX'], y: ['minY', 'maxY'], z: ['minZ', 'maxZ'] } as const;
+type Axis = keyof typeof axisBounds;
+
+/** Varre a face dianteira ao longo de um eixo, mantendo o encaixe exato na primeira face sólida. */
+function sweepAxis(get: WorldGetBlock, body: PhysicsBody, axis: Axis, distance: number): { travel: number; hit: boolean } {
+  if (distance === 0) return { travel: 0, hit: false };
+  const [min, max] = axisBounds[axis];
+  const box = bodyAABB(body);
+  const direction = Math.sign(distance);
+  const edge = distance > 0 ? box[max] : box[min];
+  const destination = edge + distance;
+  box[min] = Math.min(edge, destination) - 2 * EPSILON;
+  box[max] = Math.max(edge, destination) + 2 * EPSILON;
+  const x0 = Math.floor(box.minX + EPSILON), x1 = Math.floor(box.maxX - EPSILON);
+  const y0 = Math.floor(box.minY + EPSILON), y1 = Math.floor(box.maxY - EPSILON);
+  const z0 = Math.floor(box.minZ + EPSILON), z1 = Math.floor(box.maxZ - EPSILON);
+
+  let travel = Math.abs(distance);
+  let hit = false;
+  for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+    if (!isCollidable(get(x, y, z))) continue;
+    const coordinate = axis === 'x' ? x : axis === 'y' ? y : z;
+    const wall = coordinate + (direction < 0 ? 1 : 0);
+    const gap = (wall - edge) * direction;
+    if (gap < -EPSILON || gap > travel + EPSILON) continue;
+    travel = Math.max(0, gap);
+    hit = true;
   }
-  return out;
+  return { travel: travel * direction, hit };
 }
 
 export function feetInFluid(get: WorldGetBlock, b: PhysicsBody): 'water' | 'lava' | null {
@@ -123,105 +138,61 @@ export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: 
 }
 
 function moveWithCollisions(get: WorldGetBlock, b: PhysicsBody, dt: number, sneak: boolean): void {
-  const a = () => bodyAABB(b);
-  b.onGround = false;
-
-  // eixo Y primeiro
-  b.y += b.vy * dt;
-  let box = a();
-  for (const c of colliders(get, box)) {
-    if (!aabbOverlap(a(), c)) continue;
-    if (b.vy <= 0 && box.minY < c.maxY) {
-      b.y = c.maxY;
-      b.vy = 0;
-      b.onGround = true;
-    } else if (b.vy > 0 && box.maxY > c.minY) {
-      b.y = c.minY - b.height;
-      b.vy = 0;
-    }
-    box = a();
-  }
-
-  // X
+  const dy = b.vy * dt;
+  const vertical = sweepAxis(get, b, 'y', dy);
+  b.y += vertical.travel;
+  if (vertical.hit) b.vy = 0;
+  b.onGround = (dy < 0 && vertical.hit) || (dy === 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width));
   moveAxis(get, b, dt, 'x', sneak);
-  // Z
   moveAxis(get, b, dt, 'z', sneak);
+  if (!b.onGround && dy <= 0 && !b.flying && hasGround(get, b.x, b.y, b.z, b.width)) {
+    b.onGround = true;
+    b.vy = 0;
+  }
 }
 
 function moveAxis(get: WorldGetBlock, b: PhysicsBody, dt: number, axis: 'x' | 'z', sneak: boolean): void {
-  const v = axis === 'x' ? b.vx : b.vz;
-  if (v === 0) return;
-  const a = () => bodyAABB(b);
-  const prev = axis === 'x' ? b.x : b.z;
+  const velocity = axis === 'x' ? 'vx' : 'vz';
+  const distance = b[velocity] * dt;
+  if (distance === 0) return;
+  const start = b[axis], startY = b.y;
   const wasOnGround = b.onGround;
-  if (axis === 'x') b.x += v * dt; else b.z += v * dt;
-  let box = a();
-  let blocked = false;
-  for (const c of colliders(get, box)) {
-    if (!aabbOverlap(a(), c)) continue;
-    blocked = true;
-    if (axis === 'x') {
-      b.x = v > 0 ? c.minX - b.width / 2 - 1e-6 : c.maxX + b.width / 2 + 1e-6;
-    } else {
-      b.z = v > 0 ? c.minZ - b.width / 2 - 1e-6 : c.maxZ + b.width / 2 + 1e-6;
-    }
-    box = a();
-  }
-
-  // Edge-guard do sneak: se ia cair da borda e está no chão, volta.
-  // Amostra o chão sob a posição candidata (b.x/b.z já incluem o passo).
-  if (sneak && wasOnGround && !blocked) {
-    const fy0 = Math.floor(b.y - 0.4), fy1 = Math.floor(b.y - 1.4);
-    if (!isCollidable(get(Math.floor(b.x), fy0, Math.floor(b.z)))
-      && !isCollidable(get(Math.floor(b.x), fy1, Math.floor(b.z)))) {
-      if (axis === 'x') { b.x = prev; b.vx = 0; } else { b.z = prev; b.vz = 0; }
-    }
-  }
-
-  // Degrau: se bloqueado e no chão, tenta subir STEP_HEIGHT
-  if (blocked && wasOnGround) {
-    const bx = b.x, bz = b.z;
-    if (axis === 'x') b.x = prev + v * dt; else b.z = prev + v * dt;
-    const oldY = b.y;
-    b.y += STEP_HEIGHT;
-    let ok = true;
-    for (const c of colliders(get, a())) {
-      if (aabbOverlap(a(), c)) { ok = false; break; }
-    }
-    if (ok) {
-      // aterrissa no degrau
-      const oldVy = b.vy; b.vy = -9.8 * dt;
-      b.y = oldY + STEP_HEIGHT;
-      // cair até encostar
-      let y = b.y;
-      while (y > oldY) {
-        b.y = y;
-        let hitG = false;
-        for (const c of colliders(get, a())) {
-          if (aabbOverlap(a(), c)) { hitG = true; break; }
-        }
-        if (hitG) break;
-        y -= 0.05;
+  let motion = sweepAxis(get, b, axis, distance);
+  if (motion.hit && wasOnGround) {
+    // Subir, atravessar e descer pela mesma varredura evita pousar dentro do bloco.
+    const rise = sweepAxis(get, b, 'y', STEP_HEIGHT).travel;
+    const step = { ...b, y: b.y + rise };
+    const across = sweepAxis(get, step, axis, distance);
+    if (Math.abs(across.travel) > Math.abs(motion.travel) + EPSILON) {
+      step[axis] += across.travel;
+      const down = sweepAxis(get, step, 'y', -rise);
+      if (down.hit) {
+        b.y = step.y + down.travel;
+        motion = across;
       }
-      b.y = y;
-      b.vy = oldVy;
-      b.onGround = true;
-    } else {
-      if (axis === 'x') b.x = bx; else b.z = bz;
-      if (axis === 'x') b.vx = 0; else b.vz = 0;
     }
-  } else if (blocked) {
-    if (axis === 'x') b.vx = 0; else b.vz = 0;
   }
+
+  b[axis] += motion.travel;
+  if (sneak && wasOnGround && !hasGround(get, b.x, b.y, b.z, 0)) {
+    b[axis] = start;
+    b.y = startY;
+    b[velocity] = 0;
+    return;
+  }
+  if (motion.hit) b[velocity] = 0;
+  if (wasOnGround) b.onGround = hasGround(get, b.x, b.y, b.z, b.width);
 }
 
 /** Testa se há chão em (x, y-ε, z) para um corpo de largura w. */
 export function hasGround(get: WorldGetBlock, x: number, y: number, z: number, w: number): boolean {
-  const yy = Math.floor(y - 0.1);
-  for (const dx of [-w / 2 + 0.05, w / 2 - 0.05]) {
-    for (const dz of [-w / 2 + 0.05, w / 2 - 0.05]) {
-      if (isCollidable(get(Math.floor(x + dx), yy, Math.floor(z + dz)))) return true;
-    }
+  const yy = Math.round(y) - 1;
+  if (Math.abs(y - (yy + 1)) > EPSILON) return false;
+  const half = w / 2;
+  const x0 = Math.floor(x - half + EPSILON), x1 = Math.max(x0, Math.floor(x + half - EPSILON));
+  const z0 = Math.floor(z - half + EPSILON), z1 = Math.max(z0, Math.floor(z + half - EPSILON));
+  for (let zz = z0; zz <= z1; zz++) for (let xx = x0; xx <= x1; xx++) {
+    if (isCollidable(get(xx, yy, zz))) return true;
   }
   return false;
 }
