@@ -199,11 +199,17 @@ export class EntityManager {
         if (e.removeAt !== undefined && t >= e.removeAt) this.entities.delete(e.id);
         continue;
       }
-      // Fora do terreno carregado o chão é lido como ar: sem esperar, tudo cairia no vazio. O relógio de
-      // sumir também para (minecraft.wiki/w/Item_(entity)#Despawning).
-      if (e.kind !== MOB.ARROW && !this.world.get(Math.floor(e.x / CHUNK_X), Math.floor(e.z / CHUNK_Z))) {
-        if (e.removeAt !== undefined) e.removeAt++;
-        continue;
+      // Longe de todos a entidade espera, e o terreno dela pode ser descarregado. Perto de alguém, ele volta
+      // antes dela: sem o chunk o chão é lido como ar e tudo cairia no vazio. O relógio de sumir também para
+      // (minecraft.wiki/w/Item_(entity)#Despawning).
+      if (e.kind !== MOB.ARROW) {
+        const cx = Math.floor(e.x / CHUNK_X), cz = Math.floor(e.z / CHUNK_Z);
+        const near = this.server.hasPlayerWithin(e.x, e.z, MOB_DESPAWN_DIST);
+        if (near && !this.world.has(cx, cz)) this.world.request(cx, cz);
+        if (!near || !this.world.has(cx, cz)) {
+          if (e.removeAt !== undefined) e.removeAt++;
+          continue;
+        }
       }
       if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
       if (e.kind === MOB.ARROW) { this.tickArrow(e); continue; }
