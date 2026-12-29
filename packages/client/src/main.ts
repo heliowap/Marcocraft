@@ -353,7 +353,7 @@ function loadTerrain(elapsed: number): void {
   const chunkStage = (dx: number, dz: number) =>
     renderer.meshes.has(chunkKey(cx + dx, cz + dz)) ? 2 : world.get(cx + dx, cz + dz) ? 1 : 0;
   const deadline = performance.now() + 12;
-  do meshes.update(); while (!meshes.idle && performance.now() < deadline);
+  while (meshes.update() && performance.now() < deadline);
 
   let steps = 0;
   for (let dx = -ENTRY_RADIUS; dx <= ENTRY_RADIUS; dx++) {
