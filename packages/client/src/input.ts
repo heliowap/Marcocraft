@@ -27,6 +27,8 @@ export class Input {
   private taps = new Set<BindAction>();
   binds: Binds;
   locked = false;
+  /** O primeiro movimento depois de prender o ponteiro pode trazer a distância até o centro da tela. */
+  private justLocked = false;
   /** chamado quando o pointer lock é perdido (ex.: Esc consumido pelo browser) */
   onUnlock: (() => void) | null = null;
   enabled = true; // false quando UI aberta
@@ -79,6 +81,7 @@ export class Input {
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('mousemove', (e) => {
       if (!this.enabled || (!this.locked && !(this.freeMouse && e.target === canvas))) return;
+      if (this.justLocked) { this.justLocked = false; return; }
       this.mouseDX -= e.movementX;
       this.mouseDY -= e.movementY;
     });
@@ -93,6 +96,7 @@ export class Input {
         document.exitPointerLock();
         return;
       }
+      this.justLocked = this.locked;
       if (this.locked) this.freeMouse = false;
       if (was && !this.locked) this.onUnlock?.();
     });
