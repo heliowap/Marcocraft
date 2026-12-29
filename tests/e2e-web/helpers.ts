@@ -137,6 +137,6 @@ export async function summonAndMount(page: Page, command: string, name: string, 
 }
 
 /** Espera a Mochila receber o item `id` de um `/give`, sem supor quanto a rede e o quadro demoram. */
-export async function itemArrived(page: Page, id: number): Promise<void> {
-  await page.waitForFunction(id => (window as any).__marcocraft.ui.inv.some((stack: any) => stack?.id === id), id);
+export async function itemArrived(page: Page, id: number, timeout?: number): Promise<void> {
+  await page.waitForFunction(id => (window as any).__marcocraft.ui.inv.some((stack: any) => stack?.id === id), id, { timeout });
 }

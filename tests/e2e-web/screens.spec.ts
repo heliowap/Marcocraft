@@ -417,16 +417,17 @@ test('brilho clareia o terreno', async ({ page }) => {
   await meshesSettled(page);
   const light = await page.evaluate(() => {
     const { renderer } = (window as any).__marcocraft;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 32;
-    const ctx = canvas.getContext('2d')!;
+    // Lido direto da placa: uma cópia do canvas pode trazer um quadro anterior.
+    const gl: WebGL2RenderingContext = renderer.renderer.getContext();
+    const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
+    const pixels = new Uint8Array(width * height * 4);
     // Para baixo, para a imagem ser só terreno.
     renderer.camera.rotation.set(-1.2, 0, 0);
     return [0, 0.5, 1].map(value => {
       renderer.setBrightness(value);
       renderer.render();
-      ctx.drawImage(renderer.renderer.domElement, 0, 0, 32, 32);
-      return ctx.getImageData(0, 0, 32, 32).data.reduce((sum, v, i) => i % 4 === 3 ? sum : sum + v, 0);
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      return pixels.reduce((sum, v, i) => i % 4 === 3 ? sum : sum + v, 0);
     });
   });
   expect(light[1]).toBeGreaterThan(light[0]);

@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession, type Page } from '@playwright/test';
-import { GAME_SERVER, join, toHotbar } from './helpers.js';
+import { GAME_SERVER, itemArrived, join, toHotbar } from './helpers.js';
 import { B, ITEM } from '../../packages/shared/src/index.js';
 import { C2S, S2C, Reader } from '../../packages/shared/src/protocol.js';
 
@@ -108,8 +108,11 @@ test('toque curto coloca no ponto, toque longo minera, toque na criatura ataca e
   expect(await blockAt()).toBe(B.STONE);
 
   // Segurando a picareta até o fim, o bloco quebra; um segundo dedo gira a câmera sem interromper.
-  await page.evaluate(id => (window as any).__marcocraft.net.sendChat(`/give E2ETester ${id} 1`), ITEM.PIC_CRI);
-  await page.waitForFunction(id => (window as any).__marcocraft.ui.inv[0].id === id, ITEM.PIC_CRI);
+  // O servidor ignora mensagens seguidas demais, e as quatro do começo já contam.
+  await expect(async () => {
+    await page.evaluate(id => (window as any).__marcocraft.net.sendChat(`/give E2ETester ${id} 1`), ITEM.PIC_CRI);
+    await itemArrived(page, ITEM.PIC_CRI, 3000);
+  }).toPass();
   await toHotbar(page, 0, 1);
   await page.locator('#hotbar [data-index="1"]').tap();
   const before = await page.evaluate(() => (window as any).__marcocraft.player.yaw);
