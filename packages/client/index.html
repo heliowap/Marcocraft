@@ -3,24 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Marcocraft: jogo de blocos multijogador no navegador.">
+<meta name="theme-color" content="#1b2333">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%232b171b' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23804424' d='M1 1h6v6H1z'/%3E%3Cpath fill='%23ffe8a6' d='M1 1h2v1h2V1h2v6H5V4H3v3H1z'/%3E%3C/svg%3E">
 <title>Marcocraft</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1b2333; }
   body { font-family: 'Courier New', monospace; }
   #app { position: relative; width: 100%; height: 100%; }
   canvas#game { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* Cobre a cena até o panorama ou a partida terem o que mostrar. */
+  #app::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#2c4a7c, #7d9cc4 55%, #2d3f33 56%, #16201a); transition: opacity 1s; }
+  body.scene #app::before { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #app::before { transition: none; } }
   .ui-layer { position: absolute; inset: 0; pointer-events: none; }
-  .ui-layer .screen, .ui-layer .invscreen, .ui-layer input, .ui-layer button, .ui-layer .slot { pointer-events: auto; }
-  .pixelfont { font-family: 'Courier New', monospace; font-weight: bold; text-shadow: 2px 2px 0 rgba(0,0,0,0.7); color: #fff; }
+  .ui-layer .invscreen, .ui-layer input, .ui-layer button, .ui-layer .slot { pointer-events: auto; }
   button { cursor: pointer; font-family: 'Courier New', monospace; font-weight: bold; }
+  #boot { position: absolute; inset: 45% 0 auto; text-align: center; color: #fff; }
 </style>
 </head>
 <body>
 <div id="app">
   <canvas id="game"></canvas>
-  <div id="ui" class="ui-layer"></div>
+  <div id="ui" class="ui-layer"><p id="boot" role="status">Carregando Marcocraft...</p></div>
 </div>
+<noscript>O Marcocraft precisa de JavaScript para funcionar.</noscript>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

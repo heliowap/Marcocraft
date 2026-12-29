@@ -1,37 +1,109 @@
-/* Telas de menu. */
-.screen { position: absolute; inset: 0; background: rgba(10,10,20,.75); display: flex; align-items: center; justify-content: center; pointer-events: auto; flex-direction: column; }
-.panel { background: #2b2b35; border: 3px solid #111; box-shadow: 0 0 0 2px #555 inset, 8px 8px 0 rgba(0,0,0,.4); padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow: auto; }
-.panel h1 { color: #ffd75e; font-size: 26px; margin: 0; text-align: center; text-shadow: 2px 2px 0 #000; }
-.panel h2 { color: #fff; font-size: 16px; margin: 4px 0; }
-#start { width: min(360px, 94vw); }
-#start label, .journal { color: #bdeee1; font-size: 14px; line-height: 1.5; }
-#start select { width: 100%; margin-top: 4px; cursor: pointer; }
-#start :focus-visible { outline: 2px solid #6debd5; outline-offset: 2px; }
-.aurora { background: linear-gradient(155deg,#16213f 15%,#23625c 56%,#181832 90%); }
-.aurora #start { background: #15243b; box-shadow: inset 0 0 0 2px #478583, 8px 8px #101726; }
-.aurora #start button { background: #82efc5; color: #13293a; box-shadow: inset 0 0 0 2px #bfffe1, 0 3px #111; }
-#start .mascot { align-self: center; margin: -4px auto; image-rendering: pixelated; }
-.journal { max-width: 310px; }
-.journal summary { cursor: pointer; font-weight: bold; color: #ffd75e; }
+/* Telas de menu. Posições em px de GUI, medidas nas imagens citadas em docs/paridade.md (T-02 a T-24). */
+
+/* Acima do slot ativo, do F3 e do campo do chat, que têm `z-index` próprio. */
+#menuroot { position: absolute; inset: 0; z-index: 3; }
+
+/* Antes de entrar e depois de cair não há partida: só o menu aparece. */
+body:not(.in-game) #ui > :not(#menuroot) { visibility: hidden; }
+
+/* Atrás destas duas a imagem é fixa e já vem desfocada (`setStill`): desfocar ao vivo a cada quadro
+   entope aparelhos sem GPU e atrasa os primeiros segundos da partida. */
+#connectingscr, #loadingscr { backdrop-filter: none; background: linear-gradient(#00000059, #00000059), var(--still, none) 0 0 / 100% 100%; }
+
+/* Início: Java_Edition_26.4.1.png, 854×480 em escala 2. */
+#start { background: none; backdrop-filter: none; }
+#start::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(#0003, #0000 30% 70%, #0004); }
+.brand { position: absolute; top: calc(30 * var(--g)); left: 50%; width: min(calc(256 * var(--g)), 100% - 8 * var(--g)); transform: translateX(-50%); }
+.logo { margin: 0; aspect-ratio: 256 / 44; background: var(--spr-logo) 0 0 / 100% 100%; image-rendering: pixelated; }
+.aurora .logo { background-image: var(--spr-logo-aurora); }
+.subtitle { margin: calc(4 * var(--g)) auto 0; }
+.splash {
+  position: absolute; left: min(calc(251 * var(--g)), 50% + 50vw - 44 * var(--g)); top: calc(39 * var(--g)); width: 0; height: 0;
+  opacity: 0; transform: rotate(-20deg) scale(var(--fit, 1));
+}
+.splash.ready { opacity: 1; }
+/* `translate` centra a frase; `transform` fica para a pulsação. */
+.splash span { position: absolute; translate: -50% -50%; color: #ff0; text-shadow: var(--g) var(--g) 0 #3f3f00; white-space: nowrap; animation: splash .5s infinite; }
+/* Duas pulsações por segundo: https://minecraft.wiki/w/Splash. */
+@keyframes splash {
+  0%, 100% { transform: scale(1); animation-timing-function: ease-out; }
+  50% { transform: scale(.944); animation-timing-function: ease-in; }
+}
+#start:not(.aurora) .title-last { margin-top: calc(24 * var(--g)); }
+.title-foot {
+  position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; gap: calc(8 * var(--g));
+  padding: 0 calc(2 * var(--g)) calc(1 * var(--g)); line-height: calc(9 * var(--g)); text-shadow: var(--g) var(--g) 0 #3f3f3f;
+}
+.title-foot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#start .g-column { position: relative; }
+.mascot { position: absolute; bottom: calc(4 * var(--g)); left: calc(50% - 160 * var(--g)); width: calc(48 * var(--g)); height: calc(48 * var(--g)); image-rendering: pixelated; }
+@media (max-aspect-ratio: 1/1) {
+  .mascot { position: static; }
+  /* Sem espaço ao lado do logotipo: a frase desce para baixo do subtítulo. */
+  .splash { left: calc(50% + 50vw - 62 * var(--g)); top: calc(70 * var(--g)); }
+  #start:not(.aurora) .title-last { margin-top: 0; }
+}
+.g-fullscreen { display: flex; }
+.g-fullscreen .g-text {
+  position: fixed; left: 50%; bottom: calc(12 * var(--g)); transform: translateX(-50%); z-index: 1;
+  width: max-content; max-width: 96vw; padding: calc(2 * var(--g)); background: #000c;
+}
+.g-menu .g-row { column-gap: calc(4 * var(--g)); }
+
+/* Título solto das telas de coluna. */
+.g-menu > .g-title { position: absolute; inset: calc(25dvh - 28 * var(--g)) 0 auto; }
+#pausescr > #currentMode { position: absolute; inset: calc(25dvh - 14 * var(--g)) 0 auto; margin: 0 auto; }
+/* Pausa: Java_Edition_Multiplayer_Pause_Menu.png, 1920×1080 em escala 4. */
+#pausescr .g-full { width: calc(204 * var(--g)); }
+/* Aqui o quarto da altura arredonda para cima: 1080/4 dá 68 px de GUI. */
+@supports (width: round(up, 5px, 2px)) {
+  #pausescr .g-column { padding-top: calc(round(up, 25dvh, var(--g)) + var(--top) * var(--g)); }
+}
+#pausescr .g-row { column-gap: calc(8 * var(--g)); }
+#serverscr > .g-title { top: calc(20 * var(--g)); }
+.field-label { display: grid; gap: calc(3 * var(--g)); text-align: left; color: #a0a0a0; }
+#serverError { min-height: calc(18 * var(--g)); display: grid; place-items: center; }
+
+/* Opções: Settings_Screen.png, 854×480 em escala 2. */
+#optionsscr .g-scroll { padding: 0; gap: 0; }
+#optionsscr .g-grid { gap: calc(4 * var(--g)) calc(8 * var(--g)); width: min(100%, calc(308 * var(--g))); }
+#optionsscr > header { min-height: calc(29 * var(--g)); }
+.options-note { min-height: calc(38 * var(--g)); display: grid; place-items: center; }
+
+/* Atribuição de teclas: Key_Binds.png, 854×480 em escala 2. */
+#keysscr { --list-width: calc(368 * var(--g)); }
+#keysscr .g-scroll { gap: 0; }
+.bind-group { margin: calc(3 * var(--g)) 0 calc(6 * var(--g)); }
+.bind-row { display: flex; align-items: center; gap: calc(5 * var(--g)); width: min(calc(336 * var(--g)), 100%); min-height: calc(20 * var(--g)); text-shadow: var(--g) var(--g) 0 #3f3f3f; }
+.bind-row > span { flex: 1; min-width: 0; }
+.bind-row .bind-key { width: calc(86 * var(--g)); }
+.bind-row .bind-reset { width: calc(56 * var(--g)); }
+.bind-key.conflict { color: #f55; }
+.bind-key.waiting { color: #ff5; }
+
+/* Conexão e carregamento. */
+.waiting .g-column { min-height: 100%; justify-content: center; padding-block: calc(8 * var(--g)); gap: calc(10 * var(--g)); }
+.error-text { display: grid; gap: calc(10 * var(--g)); justify-items: center; }
+.waiting .g-title { max-width: 100%; }
+.terrain-map { width: calc(var(--side) * var(--g)); height: calc(var(--side) * var(--g)); image-rendering: pixelated; }
+
+/* Morte: 1.9_death_screen.png, 854×480 em escala 2. Cor do véu: sem fonte, ajustada por comparação. */
+.death { background: linear-gradient(#50000060, #702020a8); backdrop-filter: none; }
+#deathtitle { top: calc(60 * var(--g)); inset-inline: 0; font-size: calc(16 * var(--g)); line-height: calc(16 * var(--g)); text-shadow: calc(2 * var(--g)) calc(2 * var(--g)) 0 #3f3f3f; }
+.death-reason { position: absolute; inset: calc(85 * var(--g)) 0 auto; margin: 0 auto; }
+.death-score { position: absolute; inset: calc(100 * var(--g)) 0 auto; margin: 0 auto; }
+#quitscr > .g-title { top: calc(70 * var(--g)); }
+
+/* Pokédex. */
+.dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(72 * var(--g)), 1fr)); gap: calc(4 * var(--g)); width: 100%; }
+.dex article {
+  display: grid; justify-items: center; gap: calc(1 * var(--g)); padding: calc(4 * var(--g)) calc(2 * var(--g));
+  background: var(--type); box-shadow: inset 0 0 0 var(--g) #0006; text-align: center; text-shadow: var(--g) var(--g) 0 #0008;
+}
+.dex canvas { width: calc(48 * var(--g)); height: calc(48 * var(--g)); image-rendering: pixelated; }
+.dex .unseen { filter: brightness(.22); }
+.dex strong, .dex small { font-weight: normal; font-size: calc(8 * var(--g)); line-height: calc(10 * var(--g)); }
 .journal-touch { display: none; }
-.dex { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin-top: 8px; }
-.dex article { padding: 7px; font-size: 13px; color: white; text-align: center; }
-.dex canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
-.dex small { display: block; color: #fff; }
-#deathtitle { color: #f55; font-size: 42px; text-shadow: 3px 3px 0 #000; }
-@media (pointer: coarse), (any-pointer: coarse) {
-  .screen { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); touch-action: pan-y; }
-  .panel { max-width: 100%; max-height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
-  .panel { padding: 12px; gap: 8px; }
-  .panel h1 { font-size: 22px; }
-  .panel > * { flex-shrink: 0; }
-  .panel input[type="range"] { width: min(28vw, 160px) !important; min-height: 28px; }
-  .panel input.px, .panel select.px { min-width: 0; }
-  .panel button.px { min-height: 44px; }
-  .journal-touch { display: block; }
-  .journal-desktop { display: none; }
-  .journal summary { min-height: 34px; }
-}
-@media (max-height: 400px) and (pointer: coarse), (max-height: 400px) and (any-pointer: coarse) {
-  #start .mascot { width: 48px; height: 48px; }
-}
+@media (pointer: coarse) { .journal-touch { display: block; } .journal-desktop { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { .splash span { animation: none; } }

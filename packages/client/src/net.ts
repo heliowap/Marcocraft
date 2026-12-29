@@ -111,9 +111,9 @@ export class NetClient {
     const socket = this.ws;
     let lastMessage = performance.now();
     const finish = (reason?: string) => {
+      window.clearInterval(watchdog);
       if (this.ws !== socket) return;
       this.ws = null;
-      window.clearInterval(watchdog);
       const joined = this.connected;
       this.connected = false;
       if (socket.readyState < WebSocket.CLOSING) socket.close();
@@ -145,6 +145,14 @@ export class NetClient {
       this.handle(r, op);
       if (this.connected) lastMessage = performance.now();
     };
+  }
+
+  /** Desiste da conexão sem avisar os eventos. */
+  cancel(): void {
+    const socket = this.ws;
+    this.ws = null;
+    this.connected = false;
+    socket?.close();
   }
 
   send(b: Uint8Array): void { if (this.ws && this.ws.readyState === 1) this.ws.send(b); }

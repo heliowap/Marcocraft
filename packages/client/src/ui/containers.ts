@@ -12,6 +12,7 @@ import { displayItem } from '../aurora.js';
 import {
   DESKTOP_TABS, TOUCH_TABS, catalogItems, createScrollGrid, sectionLabel, type ScrollGrid, type Tab,
 } from '../catalog-view.js';
+import type { Binds } from '../keybinds.js';
 import type { PlayControls } from '../play-controls.js';
 import { createDoll, type Doll } from './doll.js';
 import { createFinishesView, type FinishesView } from './finishes-view.js';
@@ -33,6 +34,8 @@ export interface FurnaceState { burn: number; cook: number; burnTotal: number }
 export interface ContainersDeps {
   controls: PlayControls;
   isTouch(): boolean;
+  /** Teclas atuais, para largar, trocar de mão e escolher slot com o ponteiro sobre um item. */
+  binds: Readonly<Binds>;
   /** Aparência do boneco do próprio jogador. */
   skinSeed(): number;
   sendAction(seq: number, action: WindowAction): void;
@@ -339,7 +342,7 @@ export function createContainers(root: HTMLElement, items: PlayerItems, deps: Co
     details.textContent = '';
     root.replaceChildren(screen, cursorEl);
     hovered = { ...hovered, el: null };
-    detach = attachGestures(screen, gestureHost);
+    detach = attachGestures(screen, gestureHost, deps.binds);
     refresh();
     // O TypeScript não vê que makeDoll o preencheu.
     (doll as Doll | null)?.look(hovered.x, hovered.y);

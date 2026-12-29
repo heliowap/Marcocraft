@@ -36,7 +36,7 @@ export interface TouchFrame {
 
 /**
  * Controles de toque. Cada dedo pertence a um controle até soltar, mesmo que saia do botão.
- * Escreve em `input`: teclas em `touchKeys`, ações em `pressed` (`TouchJump`, `ToggleFlight` e `Interact` são só do toque)
+ * Escreve em `input`: ações seguradas em `touchKeys`, as pontuais por `tap` (`TouchJump`, `ToggleFlight` e `Interact` são só do toque)
  * e o ponto da cena em `aim`/`aimTapped`/`aimHeld`.
  * `onModeChange` roda quando o jogador alterna entre toque e mouse (`active`).
  */
@@ -90,13 +90,13 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
   const setSneakLock = (locked: boolean) => {
     sneakLocked = locked;
     down.setAttribute('aria-pressed', String(locked));
-    if (locked) input.touchKeys.add(input.binds.sneak);
-    else input.touchKeys.delete(input.binds.sneak);
+    if (locked) input.touchKeys.add('sneak');
+    else input.touchKeys.delete('sneak');
   };
   const applySprint = () => {
     sprint.setAttribute('aria-pressed', String(sprintLocked));
-    if (sprintLocked || pushed) input.touchKeys.add(input.binds.sprint);
-    else input.touchKeys.delete(input.binds.sprint);
+    if (sprintLocked || pushed) input.touchKeys.add('sprint');
+    else input.touchKeys.delete('sprint');
   };
   const applySettings = () => {
     const values = settings?.values;
@@ -149,7 +149,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
     // Só o primeiro dedo gera «click»: com o joystick seguro, a barra rápida precisa disto.
     if (e.isPrimary || e.pointerType === 'mouse' || !playable || !(e.target instanceof Element)) return;
     const slot = e.target.closest<HTMLElement>('#hotbar .slot');
-    if (slot) input.pressed.add(`Digit${Number(slot.dataset.index) + 1}`);
+    if (slot) input.tap(`Digit${Number(slot.dataset.index) + 1}`);
   });
   window.addEventListener('pointercancel', e => finish(e.pointerId));
   // Pressão longa em imagem ou botão abriria o menu do navegador; no iOS, a pinça daria zoom.
@@ -233,7 +233,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
 
   track(stick, e => {
     const box = stick.getBoundingClientRect();
-    const dirs = [input.binds.forward, input.binds.back, input.binds.left, input.binds.right];
+    const dirs = ['forward', 'back', 'left', 'right'] as const;
     const move = (p: PointerEvent) => {
       const dx = p.clientX - box.left - box.width / 2;
       const dy = p.clientY - box.top - box.height / 2;
@@ -254,7 +254,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
     move(e);
     return { move, stop: () => {
       knob.style.transform = '';
-      dirs.forEach(code => input.touchKeys.delete(code));
+      dirs.forEach(action => input.touchKeys.delete(action));
       pushed = sprintLocked = false;
       applySprint();
     } };
@@ -285,20 +285,20 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
   };
   const jumpTap = doubleTap(), sneakTap = doubleTap();
   holdButton(jump, e => {
-    input.touchKeys.add(input.binds.jump);
+    input.touchKeys.add('jump');
     // Não usa a tecla do teclado: o toque duplo dela contaria o mesmo gesto outra vez.
     input.pressed.add('TouchJump');
     // O servidor só alterna o voo em Criativo.
     if (jumpTap(e) && !frame.mounted) input.pressed.add('ToggleFlight');
-    return () => { input.touchKeys.delete(input.binds.jump); };
+    return () => { input.touchKeys.delete('jump'); };
   });
   holdButton(down, e => {
     const double = sneakTap(e);
-    input.touchKeys.add(input.binds.sneak);
+    input.touchKeys.add('sneak');
     // No ar o toque duplo encerra o voo; no chão, alterna o agachar. Montado, só segura.
     if (double && frame.flying && !frame.mounted) input.pressed.add('ToggleFlight');
     else if (double && !frame.flying && !frame.mounted) setSneakLock(!sneakLocked);
-    return () => { if (!sneakLocked) input.touchKeys.delete(input.binds.sneak); };
+    return () => { if (!sneakLocked) input.touchKeys.delete('sneak'); };
   });
   holdButton(sprint, () => {
     sprintLocked = !sprintLocked;
@@ -313,7 +313,7 @@ export function touchControls(canvas: HTMLCanvasElement, input: Input, guide: bo
     const run = () => {
       if (!playable) return;
       if (code === 'KeyT') openChat();
-      else input.pressed.add(code === 'Context' ? 'Interact' : code);
+      else input.tap(code === 'Context' ? 'Interact' : code);
     };
     el.addEventListener('click', run);
     el.addEventListener('pointerup', e => {

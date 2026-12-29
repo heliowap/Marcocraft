@@ -8,12 +8,14 @@ import { paintGear } from './gear-art.js';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
-import { ClientWorld } from './world.js';
+import { ClientWorld, chunkKey } from './world.js';
 import { Renderer } from './renderer.js';
 import { Input } from './input.js';
 import { NetClient, resolveServerUrl, type NetEvents } from './net.js';
 import { ClientPlayer, GM, MODE_NAMES } from './player.js';
 import { Audio } from './audio.js';
+import { HOTBAR_BINDS } from './keybinds.js';
+import { createPanorama, type Panorama } from './panorama.js';
 import { EntityView } from './entities.js';
 import { createSettings } from './settings.js';
 import { createPlayControls } from './play-controls.js';
@@ -28,6 +30,8 @@ import { createTargetOverlay } from './target-overlay.js';
 import { UI } from './ui/index.js';
 import { createDebug } from './ui/debug.js';
 import { createMap } from './ui/map.js';
+import { deathMessage, deathScore } from './ui/death-message.js';
+import { nameOfKey } from './ui/options.js';
 import { installGuiScale } from './ui/scale.js';
 
 // ---- composição ------------------------------------------------------------
@@ -45,8 +49,11 @@ const input = new Input(canvas);
 const touch = touchControls(canvas, input, aurora, () => { if (controls.active) ui.chat.open(); }, () => { scale.refresh(); sendSettings(); });
 const controls = createPlayControls(input, touch);
 const viewDistParam = Number(new URLSearchParams(location.search).get('vd'));
+// Quem pede menos movimento ao sistema começa sem os efeitos de câmera; as Opções continuam valendo.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? { viewBobbing: false, fovEffects: 0, damageTilt: 0, panoramaSpeed: 0 } : {};
 const settings = createSettings(localStorage, {
-  defaults: { viewDist: touch.active ? 5 : 8 },
+  defaults: { viewDist: touch.active ? 5 : 8, ...calm },
   session: viewDistParam >= 2 && viewDistParam <= 12 ? { viewDist: viewDistParam } : {},
 });
 const scale = installGuiScale(settings, () => touch.active);
@@ -56,9 +63,10 @@ const entities = new Map<number, EntityView>();
 const net = new NetClient(serverEvents());
 const player = new ClientPlayer(world, net, input);
 const ui = new UI({
-  controls, settings, onSlotAction,
+  controls, settings, input, scale, isTouch: () => touch.active, onSlotAction,
+  onSliderSound: () => audio.play('click'),
   windows: {
-    isTouch: () => touch.active,
+    isTouch: () => touch.active, binds: input.binds,
     skinSeed: () => skinSeed(destination?.[1] ?? ''),
     sendAction: (seq, action) => net.windowAction(seq, action),
     sendClose: () => net.invClose(),
@@ -79,7 +87,7 @@ const perf = {
 const meshes = createMeshes(world, renderer, perf);
 const mounts = createMounts({
   player, entities, renderer, helpRoot: ui.root,
-  isTouch: () => touch.active, sendCommand: command => net.sendChat(command),
+  isTouch: () => touch.active, mountKey: () => nameOfKey(input.binds.mount), sendCommand: command => net.sendChat(command),
 });
 const overlay = createTargetOverlay(renderer.scene, renderer.atlasTex);
 const particles = createParticles({
@@ -97,7 +105,13 @@ const map = createMap(world);
 
 // ---- estado da partida -----------------------------------------------------
 
-let playing = false;
+/** `menu`: sem servidor. `terreno`: aceito no mundo, esperando o chão. `partida`: jogando. */
+let stage: 'menu' | 'terreno' | 'partida' = 'menu';
+let panorama: Panorama | null = null;
+/** Morte recebida antes de entrar na partida. */
+let deadOnArrival: string | null = null;
+/** Pontuação antes do último dano: o servidor zera a experiência antes de avisar a morte. */
+let score = 0;
 let slotKnown = false;
 let operator = false;
 let serverAllowsSwitch = false;
@@ -125,12 +139,16 @@ function onSlotAction(action: SlotAction): void {
 }
 
 renderer.cloudMesh.visible = settings.values.clouds;
+renderer.smoothLighting.value = Number(settings.values.ao);
+renderer.setBrightness(settings.values.brightness);
 particles.enabled = settings.values.particles;
-settings.subscribe((key, { viewDist, clouds, particles: showParticles }) => {
+settings.subscribe((key, { viewDist, clouds, ao, brightness, particles: showParticles }) => {
   if (key === 'viewDist') {
     renderer.setFogDist(viewDist);
     sendSettings();
   } else if (key === 'clouds') renderer.cloudMesh.visible = clouds;
+  else if (key === 'ao') renderer.smoothLighting.value = Number(ao);
+  else if (key === 'brightness') renderer.setBrightness(brightness);
   else if (key === 'particles') particles.enabled = showParticles;
 });
 
@@ -160,10 +178,9 @@ function serverEvents(): NetEvents {
       refreshMode();
       slotKnown = false;
       ui.containers.setCreative(init.gamemode === GM.CRIATIVO);
-      playing = true;
-      ui.screens.close();
-      if (init.health <= 0) die('Você renasceu derrotado');
-      controls.release('fora');
+      if (init.health <= 0) deadOnArrival = '';
+      stage = 'terreno';
+      loadTerrain();
       renderer.setFogDist(settings.values.viewDist);
       sendSettings();
       ui.chat.add(`<yellow>${init.motd}</yellow>`);
@@ -257,10 +274,12 @@ function serverEvents(): NetEvents {
     onParticles(kind, x, y, z, count, arg) { particles.emit(kind, x, y, z, count, arg); },
     onDigProgress(x, y, z, stage) { interaction.confirmDig(x, y, z, stage); },
     onDamage(_amount, _cause, direction) {
+      score = deathScore(player.level, player.xp);
       self.tilt(direction);
     },
     onDeath(cause) {
-      die(cause);
+      if (stage === 'terreno') deadOnArrival = cause;
+      else die(cause);
       audio.play('death');
     },
     onRespawn(x, y, z) {
@@ -269,6 +288,7 @@ function serverEvents(): NetEvents {
       player.body.onGround = player.body.inWater = player.body.onLadder = false;
       Object.assign(player.body, { x, y, z, vx: 0, vy: 0, vz: 0 });
       player.resetCameraSmoothing();
+      deadOnArrival = null;
       if (player.dead) {
         player.dead = false;
         player.health = 20;
@@ -316,15 +336,44 @@ function die(cause: string): void {
   controls.hold('morte');
   mounts.confirm(0);
   closeOverlays();
-  ui.screens.showDeath(cause);
+  ui.screens.showDeath(deathMessage(destination?.[1] ?? '', cause), score);
+}
+
+/** Raio, em chunks, do terreno exigido para entrar. O servidor manda logo os 12 chunks mais próximos. */
+const ENTRY_RADIUS = 1;
+
+/** Prepara o mundo sem desenhá-lo e entra quando houver chão em volta do jogador. */
+function loadTerrain(): void {
+  const cx = Math.floor(player.body.x / 16), cz = Math.floor(player.body.z / 16);
+  const chunkStage = (dx: number, dz: number) =>
+    renderer.meshes.has(chunkKey(cx + dx, cz + dz)) ? 2 : world.get(cx + dx, cz + dz) ? 1 : 0;
+  const deadline = performance.now() + 12;
+  do meshes.update(); while (!meshes.idle && performance.now() < deadline);
+
+  let steps = 0;
+  for (let dx = -ENTRY_RADIUS; dx <= ENTRY_RADIUS; dx++) {
+    for (let dz = -ENTRY_RADIUS; dz <= ENTRY_RADIUS; dz++) steps += chunkStage(dx, dz);
+  }
+  const done = steps / (2 * (2 * ENTRY_RADIUS + 1) ** 2);
+  if (done < 1) {
+    ui.screens.showLoading({ done, radius: settings.values.viewDist, stage: chunkStage }, () => location.reload());
+    return;
+  }
+  stage = 'partida';
+  document.body.classList.add('scene', 'in-game');
+  ui.screens.close();
+  if (deadOnArrival !== null) die(deadOnArrival);
+  deadOnArrival = null;
+  controls.release('fora');
 }
 
 const retryKey = 'blocaria.retry';
 let destination: [address: string, name: string] | undefined;
 
 function disconnect(message: string, retry: boolean): void {
-  const joined = playing;
-  playing = false;
+  const joined = stage !== 'menu';
+  stage = 'menu';
+  document.body.classList.remove('in-game');
   controls.hold('fora');
   mounts.confirm(0);
   mounts.update(0, 0, false);
@@ -349,38 +398,39 @@ function screenshot(): void {
 }
 
 function handleKeys(): void {
-  if (input.codeHit('F5')) player.camMode = (player.camMode + 1) % 3;
-  if (input.codeHit('F3')) debug.toggle();
-  if (input.codeHit('F1')) ui.hud.toggle();
-  if (input.codeHit('F2')) screenshot();
-  if (input.codeHit('KeyM')) map.toggle(player.body.x, player.body.z);
+  if (input.hit('camMode')) player.camMode = (player.camMode + 1) % 3;
+  if (input.hit('debug')) debug.toggle();
+  if (input.hit('hideHud')) ui.hud.toggle();
+  if (input.hit('screenshot')) screenshot();
+  if (input.hit('map')) map.toggle(player.body.x, player.body.z);
 
   if (input.codeHit('Escape') && !controls.back()) ui.screens.showPause();
-  if (input.codeHit('KeyE')) {
+  if (input.hit('inventory')) {
     if (ui.containers.isOpen) ui.containers.close();
     else if (controls.active) ui.containers.openInventory();
   }
   if (!controls.active) { lastSpace = 0; return; }
 
-  // IntlRo é a tecla «/» do teclado ABNT2.
-  const slash = input.codeHit('Slash') || input.codeHit('IntlRo') || input.codeHit('NumpadDivide');
-  if (input.codeHit('KeyT') || slash) ui.chat.open(slash ? '/' : '');
-  if (input.codeHit('KeyF')) net.swapHands();
-  // Segurar Q repete no ritmo do teclado; quem marca a repetição é `input`.
-  if (input.codeHit('KeyQ')) net.dropItem(input.keys.has('ControlLeft') || input.keys.has('ControlRight') ? 64 : 1);
-  if (input.codeHit('KeyR') && !map.isOpen) mounts.toggle();
+  // Com a tecla padrão, valem também o «/» do teclado ABNT2 (IntlRo) e o do teclado numérico.
+  const slash = input.hit('command') ||
+    (input.binds.command === 'Slash' && (input.codeHit('IntlRo') || input.codeHit('NumpadDivide')));
+  if (input.hit('chat') || slash) ui.chat.open(slash ? '/' : '');
+  if (input.hit('swapHands')) net.swapHands();
+  // Segurar repete no ritmo do teclado; quem marca a repetição é `input`.
+  if (input.hit('drop')) net.dropItem(input.keys.has('ControlLeft') || input.keys.has('ControlRight') ? 64 : 1);
+  if (input.hit('mount') && !map.isOpen) mounts.toggle();
   if (input.codeHit('ToggleFlight') && !mounts.id) net.flightToggle();
 
-  // Dois toques em Espaço alternam o voo.
+  // Dois toques em Pular alternam o voo.
   if (mounts.id) lastSpace = 0;
-  else if (input.codeHit('Space') && player.gamemode !== GM.SOBREVIVENCIA) {
+  else if (input.hit('jump') && player.gamemode !== GM.SOBREVIVENCIA) {
     const now = performance.now();
     if (now - lastSpace < 280) net.flightToggle();
     lastSpace = now;
   }
 
   if (input.wheelDelta !== 0) selectSlot(((player.hotbarSlot + input.wheelDelta) % 9 + 9) % 9);
-  for (let i = 0; i < 9; i++) if (input.codeHit('Digit' + (i + 1))) selectSlot(i);
+  HOTBAR_BINDS.forEach((action, i) => { if (input.hit(action)) selectSlot(i); });
 }
 
 function footsteps(submerged: boolean): void {
@@ -407,7 +457,13 @@ function frame(t: number): void {
   const elapsed = t - lastFrame;
   const dt = Math.min(0.1, elapsed / 1000);
   lastFrame = t;
-  if (!playing) return;
+  if (stage !== 'partida') {
+    if (input.codeHit('Escape')) controls.back();
+    input.endFrame();
+    if (stage === 'terreno') loadTerrain();
+    else panorama?.update(elapsed);
+    return;
+  }
   fps = 1000 / (0.9 * (1000 / fps) + 0.1 * Math.max(1, elapsed));
   if (!document.hidden) renderer.adjustResolution(elapsed);
 
@@ -430,7 +486,7 @@ function frame(t: number): void {
   meshes.update();
 
   for (const view of entities.values()) view.update(dt, world, renderer.day, particles);
-  const showPlayers = input.enabled && input.keys.has('Tab');
+  const showPlayers = input.down('playerList');
   self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
   mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
   const inHand = ui.inv[27 + player.hotbarSlot];
@@ -484,8 +540,22 @@ function frame(t: number): void {
 
 function joinGame(url: URL, name: string): void {
   destination = [url.href, name];
-  ui.screens.showConnecting();
+  // Um quadro do panorama fica atrás das telas de conexão.
+  if (document.body.classList.contains('scene')) {
+    renderer.render();
+    ui.screens.setStill(canvas);
+  }
+  panorama?.dispose();
+  panorama = null;
+  ui.screens.showConnecting(() => { net.cancel(); showStart(); });
   net.connect(url, name);
+}
+
+function showStart(): void {
+  panorama ??= createPanorama({
+    world, renderer, meshes, settings, onReady: () => document.body.classList.add('scene'),
+  });
+  ui.screens.showMainMenu(joinGame);
 }
 
 /** Endereço e nome guardados por «Reconectar», inclusive no formato antigo com a porta separada. */
@@ -513,11 +583,11 @@ Object.assign(window, { __blocaria: {
   world, renderer, entities, particles, settings: settings.values, perf, input, net, player, ui,
   get meshIdle() { return meshes.idle; },
   get mountId() { return mounts.id; },
-  get playing() { return playing; }, get fps() { return fps; },
+  get playing() { return stage === 'partida'; }, get fps() { return fps; },
   get timeTicks() { return timeTicks; }, get weather() { return weather; },
 } });
 
 const retry = takeRetry();
 if (retry) joinGame(...retry);
-else ui.screens.showMainMenu(joinGame);
+else showStart();
 requestAnimationFrame(frame);

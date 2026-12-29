@@ -21,8 +21,7 @@ test('nome, mensagem e causa da morte com marcação aparecem como texto', async
   await expect(row).toHaveText(`${markup}, Sobrevivência, 12 ms`);
   await expect(page.locator('#chatlog > div').nth(-2)).toHaveText(`${markup} &lt;fim`);
   await expect(page.locator('#chatlog > div').last()).toHaveText(`<${markup}> <red>a</red> <b`);
-  const death = page.locator('#menuroot .panel');
-  await expect(death.locator('h2')).toHaveText(markup);
+  await expect(page.locator('#deathscr h2')).toHaveText(`E2ETester morreu (${markup})`);
   await expect(page.locator('#playerlist :is(img, b), #chatlog :is(img, b), #menuroot :is(img, b)')).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).invaded)).toBeUndefined();
 });

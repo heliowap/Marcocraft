@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { openMenu } from './helpers.js';
+import { openMenu, setTheme } from './helpers.js';
 
 test('fabrica duas Pokébolas pelo livro de receitas em sobrevivência', async ({ page }) => {
   await openMenu(page, { viewDistance: 2 });
-  await page.getByRole('combobox', { name: 'Tema visual' }).selectOption('aurora');
-  await expect(page.locator('summary')).toContainText('Pokédex');
+  await setTheme(page, 'aurora');
   await page.getByText('Entrar no jogo').click();
   await page.waitForFunction(() => (window as any).__blocaria.playing);
   await page.evaluate(() => {

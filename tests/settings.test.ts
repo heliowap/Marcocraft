@@ -13,8 +13,9 @@ function storage(initial?: string) {
 
 test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s cai nos padrões', content => {
   expect(createSettings(storage(content)).values).toEqual({
-    viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true, lang: 'pt', invertY: false, guiScale: 0,
+    viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true, invertY: false, guiScale: 0,
     fovEffects: 1, viewBobbing: true, damageTilt: 1,
+    brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
     touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
     volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
     chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
@@ -24,9 +25,9 @@ test.each([undefined, '{', 'null', '[]', '"texto"', '7'])('conteúdo gravado %s 
 
 test('descarta só as chaves inválidas e ajusta números aos limites', () => {
   const { values } = createSettings(storage(JSON.stringify({
-    viewDist: 99, fov: '90', sens: 0, clouds: 'não', particles: false, lang: 'fr', guiScale: 2.4, intruso: 1,
+    viewDist: 99, fov: '90', sens: 0, clouds: 'não', particles: false, guiScale: 2.4, intruso: 1,
   })));
-  expect(values).toMatchObject({ viewDist: 12, fov: 70, sens: 0.1, clouds: true, particles: false, lang: 'pt', guiScale: 2 });
+  expect(values).toMatchObject({ viewDist: 12, fov: 70, sens: 0.1, clouds: true, particles: false, guiScale: 2 });
   expect(values).not.toHaveProperty('intruso');
 });
 

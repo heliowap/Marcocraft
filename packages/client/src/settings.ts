@@ -7,10 +7,10 @@ export interface Settings {
   fov: number;
   /** Multiplicador da sensibilidade do mouse. */
   sens: number;
+  /** Iluminação suave: oclusão nos cantos dos blocos. */
   ao: boolean;
   clouds: boolean;
   particles: boolean;
-  lang: 'pt' | 'en';
   invertY: boolean;
   /** Quanto a corrida e o voo alteram o campo de visão, de 0 a 1. */
   fovEffects: number;
@@ -20,6 +20,14 @@ export interface Settings {
   damageTilt: number;
   /** Escala da interface: 0 = automática; de 1 em diante, px CSS por px de GUI. */
   guiScale: number;
+  /** Brilho do terreno: 0 = escuro, 0,5 = padrão, 1 = claro. */
+  brightness: number;
+  /** Desfoque do mundo atrás dos menus: 0 a 10. */
+  menuBlur: number;
+  /** Giro do panorama no menu inicial: 0 para, 1 é a velocidade normal. */
+  panoramaSpeed: number;
+  /** Esconde a frase amarela do menu inicial. */
+  hideSplash: boolean;
   /** Toque: `toque` age no ponto tocado; `mira` usa a mira central e os botões Atacar e Usar. */
   touchScheme: 'toque' | 'mira';
   /** Toque: empurrar o joystick até o fim para a frente corre. Desligado, aparece o botão de correr. */
@@ -53,8 +61,9 @@ export interface Settings {
 
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 70, sens: 1, ao: true, clouds: true, particles: true,
-  lang: 'pt', invertY: false, guiScale: 0,
+  invertY: false, guiScale: 0,
   fovEffects: 1, viewBobbing: true, damageTilt: 1,
+  brightness: 0.5, menuBlur: 5, panoramaSpeed: 1, hideSplash: false,
   touchScheme: 'toque', joystickSprint: true, perspectiveButton: false, touchSize: 1, touchOpacity: 1,
   volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
   chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
@@ -72,7 +81,10 @@ export const SETTING_LIMITS = {
   volumeUi: { min: 0, max: 1, step: 0.01 },
   viewDist: { min: 2, max: 12, step: 1 },
   fov: { min: 30, max: 110, step: 1 },
-  sens: { min: 0.1, max: 3, step: 0.1 },
+  sens: { min: 0.1, max: 2, step: 0.01 },
+  brightness: { min: 0, max: 1, step: 0.01 },
+  menuBlur: { min: 0, max: 10, step: 1 },
+  panoramaSpeed: { min: 0, max: 1, step: 0.01 },
   guiScale: { min: 0, max: 16, step: 1 },
   // Padrões do Java (minecraft.wiki/w/Options#Chat_Settings); os limites não têm fonte.
   chatOpacity: { min: 0.1, max: 1, step: 0.01 },
@@ -89,7 +101,7 @@ export const SETTING_LIMITS = {
 } as const;
 
 /** Valores aceitos para as preferências de escolha. */
-const CHOICES = { lang: ['pt', 'en'], touchScheme: ['toque', 'mira'] } as const;
+const CHOICES = { touchScheme: ['toque', 'mira'] } as const;
 
 const STORAGE_KEY = 'blocaria.settings';
 

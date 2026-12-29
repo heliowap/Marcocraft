@@ -294,7 +294,7 @@ export function createInteraction({ player, items, world, entities, overlay, par
       const hit = ray ? player.rayHit(undefined, false, ray) : player.lastHit;
       outline(input.pointAim && !input.aim ? null : hit);
 
-      if (guide && controls.active && input.codeHit('KeyG')) {
+      if (guide && controls.active && input.hit('register')) {
         const id = usableEntity(hit?.dist ?? Infinity);
         const kind = id === null ? 0 : entities.get(id)!.kind;
         const known = guide.has(kind);

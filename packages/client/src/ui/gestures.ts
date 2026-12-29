@@ -4,6 +4,7 @@
 // Fora da Janela é a própria raiz, ou um elemento com `data-outside`. O resto do painel não reage.
 
 import { REGION, SWAP_OFFHAND, isEmpty, itemDef, type SlotRef, type Stack, type WindowAction, type WindowState } from '@blocaria/shared';
+import { HOTBAR_BINDS, type Binds } from '../keybinds.js';
 
 export interface GestureHost {
   readonly view: WindowState;
@@ -34,8 +35,8 @@ const same = (a: Stack, b: Stack) => a.id === b.id && (a.durability ?? 0) === (b
 const isChoice = (region: number) => region === REGION.RECIPE || region === REGION.FINISH;
 const isStore = (region: number) => region <= REGION.OFFHAND && region !== REGION.RESULT;
 
-/** Liga os gestos a `root` e devolve quem os desliga. */
-export function attachGestures(root: HTMLElement, host: GestureHost): () => void {
+/** Liga os gestos a `root` e devolve quem os desliga. `binds` é lido a cada tecla. */
+export function attachGestures(root: HTMLElement, host: GestureHost, binds: Readonly<Binds>): () => void {
   const abort = new AbortController();
   const on = <K extends keyof WindowEventMap>(target: EventTarget, type: K, run: (e: WindowEventMap[K]) => void, passive = false) =>
     target.addEventListener(type, run as EventListener, { signal: abort.signal, passive });
@@ -158,10 +159,11 @@ export function attachGestures(root: HTMLElement, host: GestureHost): () => void
     const el = mouse && slotOf(under(mouse.x, mouse.y));
     if (!el || press) return;
     const ref = refOf(el);
-    if (isChoice(ref.region) || (e.repeat && e.code !== 'KeyQ')) return;
-    if (/^Digit[1-9]$/.test(e.code)) act('swap', ref, Number(e.code[5]) - 1);
-    else if (e.code === 'KeyF') act('swap', ref, SWAP_OFFHAND);
-    else if (e.code === 'KeyQ') act('throw', ref, e.ctrlKey ? 1 : 0);
+    if (isChoice(ref.region) || (e.repeat && e.code !== binds.drop)) return;
+    const slot = HOTBAR_BINDS.findIndex(action => binds[action] === e.code);
+    if (slot >= 0) act('swap', ref, slot);
+    else if (e.code === binds.swapHands) act('swap', ref, SWAP_OFFHAND);
+    else if (e.code === binds.drop) act('throw', ref, e.ctrlKey ? 1 : 0);
     else return;
     e.preventDefault();
   });

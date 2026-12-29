@@ -1,3 +1,5 @@
+import { button as makeButton, text, type WidgetSize } from './ui/widgets.js';
+
 interface WebKitDocument extends Document {
   webkitFullscreenElement?: Element | null;
   webkitFullscreenEnabled?: boolean;
@@ -11,8 +13,13 @@ interface WebKitElement extends HTMLElement {
 let control: HTMLElement | undefined;
 let refreshControl: (() => void) | undefined;
 
-export function fullscreenControl(): HTMLElement {
+/**
+ * Botão que entra e sai da tela cheia, com o aviso de quando o navegador não permite.
+ * Há um só na página: pedir de novo move o mesmo elemento para a tela atual.
+ */
+export function fullscreenControl(size: WidgetSize = 'half'): HTMLElement {
   if (control) {
+    control.firstElementChild!.className = `g-button g-${size}`;
     refreshControl?.();
     return control;
   }
@@ -20,13 +27,10 @@ export function fullscreenControl(): HTMLElement {
   const doc: WebKitDocument = document;
   const target: WebKitElement = doc.documentElement;
   control = doc.createElement('div');
-  control.style.cssText = 'display:grid;gap:4px;';
-  const button = doc.createElement('button');
-  button.type = 'button';
-  button.className = 'px';
-  const status = doc.createElement('p');
+  control.className = 'g-fullscreen';
+  const button = makeButton({ label: '', size, onClick: () => {} });
+  const status = text('');
   status.setAttribute('role', 'status');
-  status.style.cssText = 'color:#f5dfaa;font-size:13px;';
   control.append(button, status);
 
   const isFullscreen = () => !!(doc.fullscreenElement ?? doc.webkitFullscreenElement);

@@ -1,20 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { GAME_SERVER, look, summonAndMount } from './helpers.js';
+import { GAME_SERVER, look, openMenu, setTheme, summonAndMount } from './helpers.js';
 
 test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e volta ao clássico', async ({ page }) => {
-  await page.goto('/?vd=5');
-  const theme = page.getByRole('combobox', { name: 'Tema visual' });
-  await expect(theme).toHaveValue('classic');
-  await page.getByLabel('Nome do jogador').fill('E2ETester');
-  await page.keyboard.press('Tab');
-  const server = page.getByLabel('Servidor (host:porta)');
-  await expect(server).toBeFocused();
-  await server.fill(GAME_SERVER);
-  await theme.selectOption('aurora');
-  await expect(page.locator('summary')).toContainText('0/');
-  await expect(server).toHaveValue(GAME_SERVER);
+  await openMenu(page, { viewDistance: 5 });
+  await expect(page.locator('#theme')).toHaveText('Tema: Clássico');
+  await setTheme(page, 'aurora');
+  await expect(page.locator('#openPokedex')).toContainText('0/');
+  await expect(page.locator('.title-foot')).toContainText(`E2ETester · ${GAME_SERVER}`);
   await page.locator("#start").screenshot({ path: test.info().outputPath("pokemon.png") });
-  await expect(page.getByLabel('Nome do jogador')).toHaveValue('E2ETester');
   await page.getByText('Entrar no jogo').click();
   await page.waitForFunction(() => (window as any).__blocaria.renderer.meshes.size > 5);
   // O teste do portal pode ter deixado o operador no Nether.
@@ -83,9 +76,10 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   await page.keyboard.press('r');
   await page.waitForFunction(() => (window as any).__blocaria.mountId === 0);
   await page.reload();
-  await page.locator('summary').click();
-  await expect(page.locator('details')).toContainText('Pikachu');
-  await theme.selectOption('classic');
+  await page.locator('#openPokedex').click();
+  await expect(page.locator('#pokedexscr')).toContainText('Pikachu');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#openPokedex')).toBeFocused();
+  await setTheme(page, 'classic');
   await expect(page.locator('#start h2')).toHaveText('sandbox voxel multiplayer');
-  await expect(page.locator('details')).toHaveCount(0);
 });

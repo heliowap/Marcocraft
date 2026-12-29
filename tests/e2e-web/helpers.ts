@@ -1,6 +1,9 @@
 import { expect, type Page } from '@playwright/test';
 import { GAME_SERVER } from './ports.js';
 
+/** Recarregar a página com WebGL por software leva de 3 a 6 s nas máquinas de teste. */
+export const RELOAD = { timeout: 20_000 };
+
 export { GAME_PORT, GAME_SERVER } from './ports.js';
 
 interface Entry {
@@ -13,12 +16,23 @@ interface Entry {
 /** Abre o menu inicial e preenche nome e servidor, sem entrar. */
 export async function openMenu(page: Page, { name = 'E2ETester', viewDistance }: Entry = {}): Promise<void> {
   await page.goto(viewDistance ? `/?vd=${viewDistance}` : '/');
-  await expect(page.locator('.panel h1')).toHaveText('MARCOCRAFT');
+  await expect(page.getByRole('heading', { name: 'MARCOCRAFT' })).toBeVisible();
+  await page.getByRole('button', { name: 'Multijogador...' }).click();
   await page.getByLabel('Nome do jogador').fill(name);
   await page.getByLabel('Servidor (host:porta)').fill(GAME_SERVER);
+  await page.getByRole('button', { name: 'Voltar', exact: true }).click();
 }
 
-/** Entra no mundo e volta quando o servidor confirmou a entrada. O terreno pode ainda estar chegando. */
+/** Troca o Tema no menu inicial e espera a página recarregar com ele. */
+export async function setTheme(page: Page, theme: 'classic' | 'aurora'): Promise<void> {
+  const button = page.locator('#start #theme');
+  const label = theme === 'aurora' ? /Expedição Aurora/ : /Clássico/;
+  if (!label.test(await button.innerText())) await button.click();
+  await expect(button).toHaveText(label, RELOAD);
+  await expect(page.locator('#start #openPokedex')).toHaveCount(theme === 'aurora' ? 1 : 0);
+}
+
+/** Entra no mundo e volta quando a partida começa, com o terreno em volta do jogador pronto. */
 export async function join(page: Page, { touch = false, ...entry }: Entry & { touch?: boolean } = {}): Promise<void> {
   await openMenu(page, entry);
   const enter = page.getByRole('button', { name: 'Entrar no jogo' });
