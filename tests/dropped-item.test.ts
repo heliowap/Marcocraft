@@ -1,6 +1,7 @@
 import { expect, it, vi, afterEach } from 'vitest';
 import * as THREE from 'three';
-import { B, ITEM, MOB, S2C, Reader, mkStack } from '@marcocraft/shared';
+import { B, ITEM, MOB, S2C, Reader, itemDef, mkStack } from '@marcocraft/shared';
+import { COLS } from '../packages/client/src/atlas-layout.js';
 import { DroppedItem, dropCopies } from '../packages/client/src/dropped-item.js';
 import { EntityManager, makeItemDrop } from '../packages/server/src/entities';
 import { newPlayer, type ServerPlayer } from '../packages/server/src/player';
@@ -141,4 +142,16 @@ it('a lava destrói o item', () => {
   server.ents.add(makeItemDrop(10, 64, 0, mkStack(B.DIRT)));
   tick(1);
   expect(loose()).toEqual([]);
+});
+
+it('S-90: nenhuma face do item plano, nem a de trás, lê o tile vizinho', () => {
+  opaqueIcons();
+  const { tile } = itemDef(ITEM.CRISTALITA)!;
+  const uv = new DroppedItem(ITEM.CRISTALITA, 1, 1, atlas).mesh.geometry.getAttribute('uv');
+  const col = tile % COLS, row = Math.floor(tile / COLS);
+  for (let i = 0; i < uv.count; i++) {
+    const u = uv.getX(i) * COLS - col, v = (1 - uv.getY(i)) * COLS - row;
+    expect(Math.min(u, v)).toBeGreaterThan(0);
+    expect(Math.max(u, v)).toBeLessThan(1);
+  }
 });
