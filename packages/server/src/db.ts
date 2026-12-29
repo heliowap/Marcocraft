@@ -35,23 +35,38 @@ export class WorldDb {
       CREATE TABLE IF NOT EXISTS entities(id INTEGER PRIMARY KEY, data TEXT);
       CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
     `);
-    this.migrate();
+    try {
+      this.migrate();
+    } catch (e) {
+      this.db.close();
+      throw e;
+    }
   }
 
   /** Versões do formato gravado. Cada passo roda uma vez, numa transação. */
   private migrate(): void {
     const version = Number(this.getMeta('schema') ?? 0);
     if (version >= 1) return;
-    this.db.exec('BEGIN');
-    try {
+    this.transaction(() => {
       const rows = this.db.prepare('SELECT name,data FROM players').all() as Array<{ name: string; data: string }>;
       for (const { name, data } of rows) {
-        try { this.savePlayer(name, JSON.stringify(toJavaXp(JSON.parse(data)))); } catch { /* ficha ilegível: mantém como está */ }
+        const player = parseObject(data);
+        if (player) this.savePlayer(name, JSON.stringify(toJavaXp(player))); // ficha ilegível: fica como está
       }
       this.setMeta('schema', '1');
+    });
+  }
+
+  /** Grava tudo o que `write` gravar, ou nada. Relança o erro depois de desfazer. Não aceita aninhamento. */
+  transaction<T>(write: () => T): T {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const result = write();
       this.db.exec('COMMIT');
+      return result;
     } catch (e) {
-      this.db.exec('ROLLBACK');
+      // Em erros como disco cheio o SQLite já desfez tudo, e o ROLLBACK falha.
+      try { this.db.exec('ROLLBACK'); } catch { /* já desfeita */ }
       throw e;
     }
   }
@@ -65,6 +80,11 @@ export class WorldDb {
     if (!row) return null;
     const d = row.data;
     return new Uint8Array(d.buffer as ArrayBuffer, d.byteOffset, d.byteLength);
+  }
+
+  /** Se o chunk já foi alterado e gravado alguma vez. */
+  hasChunk(cx: number, cz: number): boolean {
+    return this.db.prepare('SELECT 1 FROM chunks WHERE cx=? AND cz=?').get(cx, cz) !== undefined;
   }
 
   savePlayer(name: string, json: string): void {
@@ -101,6 +121,15 @@ export class WorldDb {
   }
 
   close(): void { this.db.close(); }
+}
+
+function parseObject(json: string): object | undefined {
+  try {
+    const value: unknown = JSON.parse(json);
+    return value && typeof value === 'object' ? value : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Versão 1: a curva própria custava 7 × (nível + 1). Conserva o nível e a fração da barra na curva do Java. */

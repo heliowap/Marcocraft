@@ -59,3 +59,18 @@ it('fabrica duas bolas em sobrevivência sem perder materiais ao trocar a receit
   expect(w.inventory.filter(s => s.count)).toEqual([mkStack(B.DIRT, 2)]);
   expect(w.grid.every(s => !s.count)).toBe(true);
 });
+
+it('não monta através de parede', () => {
+  const server = new GameServer();
+  let wall: number = B.STONE;
+  server.world = { get: () => ({}), getBlock: (x: number, y: number) => y < 60 || (x === 2 && y < 63) ? wall : B.AIR } as unknown as typeof server.world;
+  const mob = makeEntity(MOB.PIRRE, 4.5, 60, 0.5);
+  server.ents = { byId: () => mob } as unknown as typeof server.ents;
+  const p = newPlayer(123, null!, 'Treinador');
+  Object.assign(p, { x: 0.5, y: 60, z: 0.5 });
+  server.playerMap.set(p.id, p);
+  expect(server.mountPlayer(p, mob.id)).toContain('bloco entre você');
+  expect([p.mountId, mob.riderId]).toEqual([undefined, undefined]);
+  wall = B.AIR;
+  expect(server.mountPlayer(p, mob.id)).toBe('Montaria pronta.');
+});

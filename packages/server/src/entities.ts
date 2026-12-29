@@ -4,7 +4,7 @@
 import {
   MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
   isCollidable, blockDef, isFluid,
-  B, mkStack, Stack, hasGround, hash2,
+  B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
 } from '@blocaria/shared';
@@ -126,6 +126,35 @@ export function makeArrow(ownerId: number, x: number, y: number, z: number, dx: 
   return e;
 }
 
+/** O que vai para o banco, ou undefined para o que não se grava (disparos e o que já morreu). */
+export function entityRecord(e: Entity, tick: number): object | undefined {
+  if (e.dead) return undefined;
+  const { kind, x, y, z, yaw } = e;
+  if (kind === MOB.ITEM_DROP) return { kind, x, y, z, itemId: e.itemId, itemCount: e.itemCount, itemDurability: e.itemDurability, pickupDelay: e.pickupDelay, left: timeLeft(e, tick) };
+  if (kind === MOB.XP_ORB) return { kind, x, y, z, xpValue: e.xpValue, left: timeLeft(e, tick) };
+  return e.def && { kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby };
+}
+
+const timeLeft = (e: Entity, tick: number) => (e.removeAt ?? tick + DROP_LIFETIME) - tick;
+
+/** Refaz a entidade de `entityRecord`, ou undefined se o registro não servir mais. */
+export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: number): Entity | undefined {
+  const { kind = 0, x = NaN, y = NaN, z = NaN } = d;
+  if (![x, y, z].every(Number.isFinite)) return undefined;
+  if (kind === MOB.ITEM_DROP || kind === MOB.XP_ORB) {
+    const item = kind === MOB.ITEM_DROP;
+    if (item ? !itemDef(d.itemId ?? 0) || !(d.itemCount! > 0) : !(d.xpValue! > 0)) return undefined;
+    const e = item ? makeItemDrop(x, y, z, { id: d.itemId!, count: d.itemCount!, durability: d.itemDurability }) : makeXpOrb(x, y, z, d.xpValue!);
+    if (item) e.pickupDelay = d.pickupDelay ?? 0;
+    e.removeAt = tick + (d.left ?? DROP_LIFETIME);
+    return e;
+  }
+  const e = makeEntity(kind, x, y, z);
+  e.yaw = d.yaw ?? 0; e.health = d.health ?? e.health;
+  e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
+  return e;
+}
+
 // ---- tick da entidade ------------------------------------------------------
 
 /** Itens e esferas de XP somem após 5 minutos. */
@@ -170,6 +199,12 @@ export class EntityManager {
         if (e.removeAt !== undefined && t >= e.removeAt) this.entities.delete(e.id);
         continue;
       }
+      // Fora do terreno carregado o chão é lido como ar: sem esperar, tudo cairia no vazio. O relógio de
+      // sumir também para (minecraft.wiki/w/Item_(entity)#Despawning).
+      if (e.kind !== MOB.ARROW && !this.world.get(Math.floor(e.x / CHUNK_X), Math.floor(e.z / CHUNK_Z))) {
+        if (e.removeAt !== undefined) e.removeAt++;
+        continue;
+      }
       if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
       if (e.kind === MOB.ARROW) { this.tickArrow(e); continue; }
       if (e.riderId !== undefined) {
@@ -197,7 +232,7 @@ export class EntityManager {
     if (e.pickupDelay !== undefined && e.pickupDelay > 0) e.pickupDelay--;
     // atração por jogadores próximos
     if (e.pickupDelay === 0) {
-      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2);
+      const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.2, true);
       if (p) {
         const dx = p.x - e.x, dy = p.y + 0.5 - e.y, dz = p.z - e.z;
         const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -216,7 +251,7 @@ export class EntityManager {
   }
 
   private tickXpOrb(e: Entity): void {
-    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5);
+    const p = this.server.nearestPlayer(e.x, e.y, e.z, 2.5, true);
     if (p) {
       const dx = p.x - e.x, dy = p.y + 1 - e.y, dz = p.z - e.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -609,9 +644,9 @@ export class EntityManager {
         this.add(e);
       }
     }
-    // despawn por distância
+    // Longe de todos, as selvagens somem; quem tem dono espera por ele.
     for (const e of this.entities.values()) {
-      if (!e.def || e.dead) continue;
+      if (!e.def || e.dead || e.tameOwner) continue;
       const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
       if (!p) { this.entities.delete(e.id); }
     }

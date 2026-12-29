@@ -19,6 +19,7 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 - `entityAABB({ x, y, z, width, height }, margin?)` usa a base central e dimensões em blocos. Use os tamanhos da Espécie ou `playerAABB` para jogadores. `distanceToBox(x,y,z,box)` mede a menor distância à caixa. S-40.
 - `rayAABB(x,y,z,dx,dy,dz,box,limit)` devolve o primeiro parâmetro entre zero e `limit`, ou `Infinity` se não atingir. Com direção unitária o resultado é em blocos. Na mira, limite pelo bloco mais próximo e pelo Alcance. Nos projéteis a direção é o deslocamento do passo e o limite é 1.
 - `mining(blockId,itemId,{ onGround, submerged, creative? },previous = 0)` avança um tick. `submerged` diz se os olhos estão na água. Passe o `progress` anterior, fração de 0 a 1, apenas para o mesmo bloco. `ticks` é o tempo total nas condições atuais, `Infinity` indica quebra proibida. `stage` corresponde ao byte 0–9 de `S2C.DIG_PROGRESS`. `harvest` permite soltar o item, `delay` informa o intervalo em ticks e `wear` o desgaste ao concluir. S-54 a S-62.
+- `S2C.DIG_ABORT` (`0x1f`: `i32` x, `i16` y, `i32` z) chega só a quem minerava quando o servidor desiste sem quebrar: longe demais, bloco trocado, outro Modo de jogo. Um `DIG_START` recusado de início não tem resposta.
 
 ## Combate
 
@@ -39,3 +40,14 @@ Importe de `@blocaria/shared`. O servidor aplica os efeitos. Os cálculos não e
 ## Pose dos outros jogadores
 
 `ENTITY_DELTA.flags` de um jogador: 1 correndo, 2 agachado, 4 nadando ou rastejando.
+
+## Gravação do Mundo
+
+- `GameServer.saveAll()` grava jogadores, Recipientes, entidades, itens soltos e terreno numa só transação. Roda a cada 5 minutos, em `/save`, ao desligar e sempre que alguém sai. Não grave uma dessas partes sozinha: elas trocam itens entre si. `trySave()` registra o erro e devolve `false`.
+- Um chunk alterado fica na memória até a próxima gravação geral.
+- Itens soltos e esferas de XP guardam o tempo que falta para sumir. Em terreno descarregado, entidades ficam paradas e esse tempo não corre.
+- Recipientes usam a chave `x,y,z`. Registros antigos, de chave numérica, passam para a nova quando o bloco é aberto, quebrado ou retomado; sem dono certo, continuam gravados.
+
+## Limites da rede
+
+Pacote de até 64 KiB; 200 por segundo, com folga de 2000, e quem passa disso é desconectado. Giro acima de 100.000 rad é ignorado e a inclinação fica entre ±π/2. No Criativo, soltar itens tem saldo de 74 seguidos e depois um por segundo. Valores sem fonte.
