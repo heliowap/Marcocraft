@@ -56,3 +56,21 @@ it('S-02: parado, perder o foco não envia nada', () => {
   hide();
   expect(sent).toEqual([]);
 });
+
+it.each(['foco', 'janela', 'morte'] as const)('S-05: um pulo pendente não sai depois de %s', how => {
+  const { player, controls, sent, key, hide } = match();
+  key('keydown', 'Space');
+  player.tick(.01); // ainda sem completar um tick
+  key('keyup', 'Space');
+  if (how === 'foco') hide();
+  else {
+    player.dead = how === 'morte';
+    controls.hold(how);
+    player.tick(.05);
+    player.dead = false;
+    controls.release(how);
+  }
+  player.tick(.1);
+  expect(sent.length).toBeGreaterThan(0);
+  expect(sent.some(keys => keys & KEY_JUMP)).toBe(false);
+});

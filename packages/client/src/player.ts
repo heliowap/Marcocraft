@@ -138,10 +138,14 @@ export class ClientPlayer {
   }
 
   /** Montado, só o servidor move: envia os comandos sem prever. */
-  steer(): void { this.send(this.keysDown()); }
+  steer(): void {
+    this.jumpQueued = false;
+    this.send(this.keysDown());
+  }
 
-  /** Solta as teclas no servidor na hora. Com a aba oculta não há outro quadro para isso. */
+  /** Descarta o pulo pendente e solta as teclas no servidor na hora. Com a aba oculta não há outro quadro para isso. */
   release(): void {
+    this.jumpQueued = false;
     if (this.sentKeys) this.send(0);
   }
 
