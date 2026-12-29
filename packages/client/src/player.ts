@@ -3,12 +3,14 @@
 import {
   CHUNK_X, CHUNK_Z, PhysicsBody, stepPlayer, hasGround, moveRelative, TICK_RATE, PLAYER_SNEAK_HEIGHT,
   PLAYER_WIDTH, PLAYER_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, REACH_DISTANCE,
-  raycast, RayHit, blockDef, isCollidable, itemDef, B,
+  attackStrength, raycast, RayHit, blockDef, isCollidable, B,
   headInFluid, yawToAzimuth, playerTerrainRadius,
 } from '@blocaria/shared';
 import { ClientWorld } from './world.js';
 import { Input, KEY_FWD, KEY_BACK, KEY_LEFT, KEY_RIGHT, KEY_JUMP, KEY_SNEAK, KEY_SPRINT } from './input.js';
 import { NetClient } from './net.js';
+import { cameraDistance } from './camera.js';
+import { isFullTarget, targetBoxes } from './block-look.js';
 
 export const GM = { SOBREVIVENCIA: 0, CRIATIVO: 1, ESPECTADOR: 2 } as const;
 /** Nome de cada Modo de jogo na interface, pelo número do protocolo. */
@@ -41,27 +43,35 @@ export class ClientPlayer {
   seq = 0;
   pending: PendingInput[] = [];
   camMode = 0; // 0=1a pessoa, 1=3a traseira, 2=3a frontal
-  bobPhase = 0;
-  fovKick = 0;
-  swing = 0;         // 0..1 animação do braço
   dead = false;
   spawnSet = false;
   lastHit: RayHit | null = null;
   digProgress = 0;   // 0..1 do lado do cliente (survival display)
-  using = false;
-  useTicks = 0;
+  using = false;     // usando o item da mão de forma contínua (comendo)
+  useTicks = 0;      // ticks desde o início do uso
+  /** Corrida confirmada pelo último passo, não a tecla. */
+  sprinting = false;
   private cameraOffsetY = 0;
   private cameraHold = 0;
   private fraction = 0;
   private jumpQueued = false;
   private lastSlot = 0;
+  private sinceAttack = Infinity;
   private dx = 0;
   private dz = 0;
-  private sprinting = false;
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
 
   get eyeY(): number { return this.body.y + (this.body.height === PLAYER_SNEAK_HEIGHT ? PLAYER_SNEAK_EYE : PLAYER_EYE); }
+
+  /** Alcance em blocos. `itemId` é o item na mão (0 = vazia). */
+  reach(_itemId = 0): { block: number; entity: number } { return { block: REACH_DISTANCE, entity: REACH_DISTANCE }; }
+
+  /** Carga de ataque de 0 a 1. */
+  charge(itemId: number): number { return attackStrength(this.sinceAttack, itemId); }
+
+  /** Chame ao enviar um ataque. */
+  attack(_itemId: number): void { this.sinceAttack = 0; }
 
   keysDown(): number {
     let k = 0;
@@ -87,6 +97,7 @@ export class ClientPlayer {
     const b = this.body;
     this.fraction += dt * TICK_RATE;
     this.jumpQueued ||= !!(keys & KEY_JUMP);
+    if (this.lastSlot !== this.hotbarSlot) this.sinceAttack = 0;
     if (send && this.fraction < 1 - 1e-9 &&
         (this.lastSlot !== this.hotbarSlot || this.input.rightClicked || this.input.leftClicked)) {
       this.lastSlot = this.hotbarSlot;
@@ -97,15 +108,12 @@ export class ClientPlayer {
       this.predict(this.jumpQueued ? keys | KEY_JUMP : keys, send);
       this.jumpQueued = false;
     }
-    const hSpeed = Math.hypot(b.vx, b.vz);
-    if (b.onGround && hSpeed > 0.5) this.bobPhase += dt * hSpeed * 1.6;
-    this.fovKick += ((this.sprinting && !b.flying ? 12 : 0) - this.fovKick) * Math.min(1, dt * 8);
-    if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * 6);
   }
 
   private predict(keys: number, send: boolean): void {
     const b = this.body;
     const { x, y: beforeY, z } = b;
+    this.sinceAttack++;
     this.move(keys);
     this.dx = b.x - x;
     this.dz = b.z - z;
@@ -203,16 +211,14 @@ export class ClientPlayer {
     this.cameraHold = 0;
   }
 
-  rayHit(maxDist = REACH_DISTANCE, includeSources = false): RayHit | null {
+  rayHit(maxDist = this.reach().block, includeSources = false): RayHit | null {
     const [dx, dy, dz] = this.lookDir();
     return raycast(
       this.visualX, this.visualEyeY, this.visualZ, dx, dy, dz, maxDist,
       (x, y, z) => {
         const id = this.world.getBlock(x, y, z);
-        const def = blockDef(id);
-        if (def.shape) return def.shape.boxes;
-        return (includeSources && (id === B.WATER_0 || id === B.LAVA_0)) ||
-          (id !== B.AIR && !def.replaceable && !def.fluid);
+        if (isFullTarget(id)) return true;
+        return (includeSources && (id === B.WATER_0 || id === B.LAVA_0)) || targetBoxes(id);
       });
   }
 
@@ -224,7 +230,7 @@ export class ClientPlayer {
   get visualEyeY(): number {
     const b = this.body;
     const ex = this.visualX, ez = this.visualZ;
-    const eye = this.eyeY + Math.sin(this.bobPhase) * 0.05;
+    const eye = this.eyeY;
     let ey = Math.max(b.y + 0.1, eye + this.cameraOffsetY);
     if (ey > eye) {
       const ceiling = raycast(ex, eye, ez, 0, 1, 0, ey - eye, this.solid);
@@ -233,17 +239,18 @@ export class ClientPlayer {
     return ey;
   }
 
-  /** posição da câmera (terceira pessoa: colisão com blocos) */
-  cameraPos(): [number, number, number, number, number] {
-    const ex = this.visualX, ez = this.visualZ;
-    const ey = this.visualEyeY;
-    if (this.camMode === 0 || this.solid(Math.floor(ex), Math.floor(ey), Math.floor(ez))) return [ex, ey, ez, this.yaw, this.pitch];
-    const [dx, dy, dz] = this.lookDir();
-    const back = this.camMode === 1 ? -1 : 1;
-    const maxD = 4;
-    const hit = raycast(ex, ey, ez, dx * back, dy * back, dz * back, maxD, this.solid);
-    const distance = Math.max(0, (hit?.dist ?? maxD) - 0.2);
-    return [ex + dx * back * distance, ey + dy * back * distance, ez + dz * back * distance, this.yaw, this.pitch];
+  /** Posição e giro da câmera, sem efeitos. Em terceira pessoa a distância encurta diante de blocos. */
+  cameraPos(): [x: number, y: number, z: number, yaw: number, pitch: number] {
+    const eye = [this.visualX, this.visualEyeY, this.visualZ] as const;
+    const [ex, ey, ez] = eye;
+    if (this.camMode === 0) return [ex, ey, ez, this.yaw, this.pitch];
+    const front = this.camMode === 2;
+    // De frente, a câmera olha de volta para o jogador: gira meia volta e inverte a inclinação.
+    const yaw = front ? this.yaw + Math.PI : this.yaw, pitch = front ? -this.pitch : this.pitch;
+    if (this.solid(Math.floor(ex), Math.floor(ey), Math.floor(ez))) return [ex, ey, ez, yaw, pitch];
+    const back = this.lookDir().map(v => front ? v : -v);
+    const distance = cameraDistance((x, y, z) => this.world.getBlock(x, y, z), eye, back);
+    return [ex + back[0] * distance, ey + back[1] * distance, ez + back[2] * distance, yaw, pitch];
   }
 
   azimuth(): number { return yawToAzimuth(this.yaw); }
