@@ -44,7 +44,7 @@ export class UI implements PlayerItems {
     const slots = createSlots(deps.onSlotAction);
     // A ordem de criação é a ordem de empilhamento na tela.
     this.hud = createHud(this.root, this, slots, deps.onSlotAction);
-    this.chat = createChat(this.root, deps.controls, deps.onChatSend, () => this.playerNames);
+    this.chat = createChat(this.root, deps.controls, deps.settings, deps.onChatSend, () => this.playerNames);
     this.root.insertAdjacentHTML('beforeend', '<div id="debug"></div><div id="invroot"></div><div id="menuroot"></div>');
     for (const el of this.root.querySelectorAll<HTMLElement>('[id]')) this.els[el.id] = el;
     this.containers = createContainers(this.els.invroot, this, slots, deps.controls, deps.onSlotAction);

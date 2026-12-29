@@ -2,6 +2,7 @@
 
 import './chat.css';
 import type { PlayControls } from '../play-controls.js';
+import type { SettingsStore } from '../settings.js';
 import { CHAT_MESSAGES, CHAT_SHOW_MS, chatOpacity, completions, createHistory } from './chat-rules.js';
 
 const COLORS: Record<string, string> = {
@@ -44,8 +45,10 @@ function colored(message: string): Node[] {
   });
 }
 
-/** `names`: jogadores conectados, para completar com Tab. */
-export function createChat(root: HTMLElement, controls: PlayControls, send: (text: string) => void, names: () => string[]): Chat {
+/** `names`: jogadores conectados, para completar com Tab. As preferências `chat*` valem na hora. */
+export function createChat(
+  root: HTMLElement, controls: PlayControls, settings: SettingsStore, send: (text: string) => void, names: () => string[],
+): Chat {
   root.insertAdjacentHTML('beforeend', `
     <div id="chatlog"></div>
     <div id="chatsuggest" hidden></div>
@@ -64,6 +67,18 @@ export function createChat(root: HTMLElement, controls: PlayControls, send: (tex
   let cycle: { start: number; tail: string; options: string[]; index: number } | undefined;
 
   const toBottom = () => { log.scrollTop = log.scrollHeight; };
+
+  function applySettings(): void {
+    const v = settings.values;
+    root.classList.toggle('chat-off', !v.chatVisible);
+    for (const [name, value] of [
+      ['opacity', v.chatOpacity], ['background', v.chatBackground], ['scale', v.chatScale], ['width', v.chatWidth],
+      ['focused', v.chatHeightFocused], ['unfocused', v.chatHeightUnfocused], ['spacing', v.chatLineSpacing],
+    ] as const) root.style.setProperty(`--chat-${name}`, String(value));
+    toBottom();
+  }
+  settings.subscribe(key => { if (key.startsWith('chat')) applySettings(); });
+  applySettings();
   const lineHeight = () => parseFloat(getComputedStyle(log).lineHeight) || 9;
   const scroll = (lines: number) => { log.scrollTop += lines * lineHeight(); };
 
@@ -121,7 +136,11 @@ export function createChat(root: HTMLElement, controls: PlayControls, send: (tex
   const chat: Chat = {
     get isOpen() { return isOpen; },
     add(message) { push(colored(message)); },
-    say(name, text) { push([document.createTextNode(`<${name}> ${text}`)]); },
+    say(name, text) {
+      const span = document.createElement('span');
+      span.textContent = `<${name}> ${text}`;
+      push([span]);
+    },
     open(text = '') {
       isOpen = true;
       controls.hold('chat', chat.close);

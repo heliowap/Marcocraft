@@ -21,12 +21,27 @@ export interface Settings {
   volumePlayer: number;
   volumeAmbient: number;
   volumeUi: number;
+  /** Chat mostrado; desligado, só aparece enquanto o campo está aberto. */
+  chatVisible: boolean;
+  /** Opacidade do texto e do fundo das linhas, de 0 a 1. */
+  chatOpacity: number;
+  chatBackground: number;
+  /** Tamanho do chat em relação ao HUD. */
+  chatScale: number;
+  /** Largura e alturas máximas, em px de GUI; `Focused` vale com o campo aberto. */
+  chatWidth: number;
+  chatHeightFocused: number;
+  chatHeightUnfocused: number;
+  /** Espaço extra entre linhas, em frações da linha. */
+  chatLineSpacing: number;
 }
 
 const DEFAULTS: Settings = {
   viewDist: 8, fov: 75, sens: 1, ao: true, clouds: true, particles: true,
   lang: 'pt', invertY: false, guiScale: 0,
   volumeMaster: 0.8, volumeMusic: 0.22, volumeBlocks: 1, volumeMobs: 0.85, volumePlayer: 1, volumeAmbient: 0.6, volumeUi: 0.75,
+  chatVisible: true, chatOpacity: 1, chatBackground: 0.5, chatScale: 1,
+  chatWidth: 320, chatHeightFocused: 180, chatHeightUnfocused: 90, chatLineSpacing: 0,
 };
 
 /** Limites aceitos para as preferências numéricas. Use-os também nos controles deslizantes. */
@@ -42,6 +57,14 @@ export const SETTING_LIMITS = {
   fov: { min: 50, max: 110, step: 1 },
   sens: { min: 0.1, max: 3, step: 0.1 },
   guiScale: { min: 0, max: 16, step: 1 },
+  // Padrões do Java (minecraft.wiki/w/Options#Chat_Settings); os limites não têm fonte.
+  chatOpacity: { min: 0.1, max: 1, step: 0.01 },
+  chatBackground: { min: 0, max: 1, step: 0.01 },
+  chatScale: { min: 0.25, max: 1, step: 0.01 },
+  chatWidth: { min: 40, max: 320, step: 1 },
+  chatHeightFocused: { min: 20, max: 180, step: 1 },
+  chatHeightUnfocused: { min: 20, max: 180, step: 1 },
+  chatLineSpacing: { min: 0, max: 1, step: 0.01 },
 } as const;
 
 const STORAGE_KEY = 'blocaria.settings';

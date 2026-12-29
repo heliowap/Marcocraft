@@ -1,9 +1,12 @@
 /* Chat: canto inferior esquerdo, 320 de largura, linhas de 9 e fundo a 50% por linha. Posição no toque: touch.css. */
-#chatlog { position: absolute; left: 0; bottom: calc(40 * var(--g)); width: calc(328 * var(--g)); max-width: 100%; max-height: calc(90 * var(--g)); overflow: hidden; display: flex; flex-direction: column; font: normal calc(8 * var(--g)) / calc(9 * var(--g)) Marcocraft, monospace; }
-#chatlog > div { flex: none; padding: 0 calc(4 * var(--g)); background: rgba(0,0,0,.5); color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* `--chat-*` vêm das preferências (chat.ts). */
+#chatlog { --c: calc(var(--g) * var(--chat-scale, 1)); position: absolute; left: 0; bottom: calc(40 * var(--g)); width: calc((var(--chat-width, 320) + 8) * var(--c)); max-width: 100%; max-height: calc(var(--chat-unfocused, 90) * var(--c)); overflow: hidden; display: flex; flex-direction: column; font: normal calc(8 * var(--c)) / calc(9 * (1 + var(--chat-spacing, 0)) * var(--c)) Marcocraft, monospace; }
+#chatlog > div { flex: none; padding: 0 calc(4 * var(--c)); background: rgb(0 0 0 / var(--chat-background, .5)); color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; }
 #chatlog > div:first-child { margin-top: auto; }
-#chatlog, #chatlog span { text-shadow: var(--g) var(--g) 0 color-mix(in srgb, currentColor 25%, #000); }
-.chat-open #chatlog { max-height: min(calc(180 * var(--g)), calc(100% - 60 * var(--g))); pointer-events: auto; }
+#chatlog > div > span { opacity: var(--chat-opacity, 1); }
+#chatlog, #chatlog span { text-shadow: var(--c) var(--c) 0 color-mix(in srgb, currentColor 25%, #000); }
+.chat-off:not(.chat-open) #chatlog { display: none; }
+.chat-open #chatlog { max-height: min(calc(var(--chat-focused, 180) * var(--c)), calc(100% - 60 * var(--g))); pointer-events: auto; }
 .chat-open #chatlog > div { opacity: 1 !important; }
 #chatcompose { position: absolute; left: calc(2 * var(--g)); right: calc(2 * var(--g)); bottom: calc(2 * var(--g)); display: flex; pointer-events: auto; z-index: 1; }
 #chatcompose[hidden], #chatcompose button { display: none; }

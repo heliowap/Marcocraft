@@ -128,6 +128,23 @@ test.describe('HUD no desktop', () => {
     await expect(input).toBeHidden();
   });
 
+  test('preferências do chat mudam tamanho, fundo e visibilidade', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('blocaria.settings',
+      JSON.stringify({ chatVisible: false, chatWidth: 160, chatHeightFocused: 45, chatBackground: 0.2, chatScale: 0.5 })));
+    await join(page, { viewDistance: 2 });
+    await page.evaluate(() => {
+      const { ev } = (window as any).__blocaria.net;
+      for (let i = 0; i < 20; i++) ev.onChat(`linha ${i}`);
+    });
+    const log = page.locator('#chatlog');
+    await expect(log).toBeHidden();
+    await page.keyboard.press('t');
+    await expect(log).toBeVisible();
+    // 160 + 8 de margem e 45 de altura, à metade do tamanho.
+    expect((await gui(page, '#chatlog')).slice(2)).toEqual([84, 22.5]);
+    await expect(log.locator('> div').last()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.2)');
+  });
+
   test('Tab segurado mostra os jogadores com barras de ping', async ({ page }) => {
     await join(page, { viewDistance: 2 });
     await page.evaluate(() => {
