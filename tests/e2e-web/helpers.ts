@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { MOBS } from '@marcocraft/shared';
 import { GAME_SERVER } from './ports.js';
 
 /** Recarregar a página com WebGL por software leva de 3 a 6 s nas máquinas de teste. */
@@ -115,24 +116,42 @@ export async function look(page: Page, yaw: number, pitch = 0): Promise<void> {
  * Chame com o jogador no chão, em local aberto.
  */
 export async function summonAndMount(page: Page, command: string, name: string, touch = false): Promise<void> {
-  await page.evaluate(([command, name, touch]) => {
-    let summonAt = 0, pressAt = 0; // intervalos dentro do limite de mensagens do servidor
+  const kinds = Object.entries(MOBS).filter(([, mob]) => mob?.mount).map(([kind]) => Number(kind));
+  await page.evaluate(([command, name, touch, kinds]) => {
+    let summonAt = 0, pressAt = 0, refused = false; // intervalos dentro do limite de mensagens do servidor
+    const { x, y, z } = (window as any).__marcocraft.player.body, home = { x, y, z };
+    const label = document.getElementById('actionbar')!;
+    const answers = new MutationObserver(() => { if (label.textContent && label.textContent !== 'Montaria pronta.') refused = true; });
+    answers.observe(label, { childList: true, characterData: true, subtree: true });
     const step = (now: number) => {
-      const game = (window as any).__marcocraft;
-      if (game.mountId) return;
+      const { mountId, net, entities, player: { body } } = (window as any).__marcocraft;
+      if (mountId) { answers.disconnect(); return; }
       const offered = document.getElementById('mount-help')!.textContent!.includes(name);
-      if (offered && now >= pressAt) {
-        pressAt = now + 6000; // repetir cedo demais, numa página lenta, desmontaria
+      if (offered && refused) {
+        // Atrás de um bloco, vai até ela; encostada numa parede, volta ao lugar aberto e chama outra.
+        refused = false;
+        pressAt = now + 2500;
+        if (label.textContent!.includes('espaço')) {
+          net.sendChat(`/tp ${home.x} ${home.y} ${home.z}`);
+          net.sendChat('/summon ' + command);
+          requestAnimationFrame(step);
+          return;
+        }
+        const [near] = Array.from<any>(entities.values()).filter(v => kinds.includes(v.kind)).map(v => v.snapB)
+          .sort((a, b) => Math.hypot(a.x - body.x, a.y - body.y, a.z - body.z) - Math.hypot(b.x - body.x, b.y - body.y, b.z - body.z));
+        if (near) net.sendChat(`/tp ${near.x} ${near.y} ${near.z}`);
+      } else if (offered && now >= pressAt) {
+        pressAt = now + 6000; // sem resposta, espera: repetir cedo demais, numa página lenta, desmontaria
         if (touch) document.querySelector<HTMLElement>('[data-code="KeyR"]')!.click();
         else for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyR' }));
       } else if (!offered && now >= summonAt) {
         summonAt = now + 4000;
-        game.net.sendChat('/summon ' + command);
+        net.sendChat('/summon ' + command);
       }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
-  }, [command, name, touch] as const);
+  }, [command, name, touch, kinds] as const);
   await page.waitForFunction(() => (window as any).__marcocraft.mountId > 0, null, { timeout: 30_000 });
 }
 
