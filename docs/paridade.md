@@ -100,7 +100,7 @@ Uma linha por comportamento verificável. «Atual» aponta arquivo:função do c
 | H-15 | Armadura | 10 ícones (2 pontos cada, com metades) acima dos corações, topo a 49 da base | ARM; `HUD_example.png` | 10 ícones com metades a 49 da base | P1 | equivalente |
 | H-16 | Ar: quando aparece | 10 bolhas acima da fome assim que o jogador submerge (15 s de ar) | HUD#Status bars; DRO | 10 bolhas acima da fome enquanto `oxygen` < 20, com estouro ao perder uma | P0 | equivalente |
 | H-17 | Ar: dano de afogamento | 2 pontos por segundo depois que o ar acaba | DRO | `stepBreathing` conta segundos completos sem ar | P0 | equivalente |
-| H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `server.ts:tickSurvival`: +4 por tick (cheio em 75 ticks em vez de 40) | P2 | pendente |
+| H-18 | Ar: recuperação | 1 bolha a cada 4 ticks | DRO | `stepBreathing`: 7,5 de ar por tick, uma bolha a cada 4 ticks. `tests/survival-state.test.ts` S-85 | P2 | equivalente |
 | H-19 | XP: preenchimento | Custo do próximo nível: 2L+7 (0–15), 5L−38 (16–30), 9L−158 (31+); a barra mostra a fração | XP (fórmulas de nível) | Barra mostra `xp / xpForLevel(level)`, com o custo do Java | P0 | equivalente |
 | H-20 | XP: geometria | Barra de 182×5, topo a 29 da base, número do nível em verde acima | `HUD_example.png`, `HUD.png`; HUD#Experience bar | 182×5 a 29 da base, nível em verde com contorno (altura do número: sem fonte) | P2 | equivalente |
 | H-21 | XP: valor ao entrar e ao morrer | Barra reflete o XP real | XP | `INIT` na entrada e `S2C.XP` zerado ao morrer | P1 | equivalente |
