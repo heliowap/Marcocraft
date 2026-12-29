@@ -51,6 +51,18 @@ it.each([MOB.PIRRE, MOB.BRASILHA])('Montaria %i: sob teto baixo não monta; com 
   expect(p.body.height).toBeCloseTo(1.8);
 });
 
+it.each([-28, 0, 7])('criatura encostada no canto de duas paredes (coluna %i) se afasta só o bastante para o jogador caber', column => {
+  const { server, p, mob } = cave(MOB.PIRRE, 70);
+  server.world.getBlock = (x: number, y: number, z: number) => y < 60 || x > column || z > column ? B.STONE : B.AIR;
+  const edge = column + 1 - mob.width / 2 - 1e-6;
+  Object.assign(p, { x: column - 1.5, z: column - .5 });
+  Object.assign(p.body, { x: p.x, z: p.z });
+  Object.assign(mob, { x: edge, z: edge });
+  Object.assign(mob.body, { x: edge, z: edge });
+  expect(server.mountPlayer(p, mob.id)).toBe('Montaria pronta.');
+  for (const at of [p.x, p.z, p.body.x, p.body.z, mob.x, mob.z]) expect(at).toBeCloseTo(column + .7, 4);
+});
+
 it('no Tema clássico, o Pirrê encosta no cavaleiro e volta ao lugar quando fica livre', () => {
   const canvas = () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: () => () => {}, set: () => true }) });
   vi.stubGlobal('document', { createElement: canvas });

@@ -543,22 +543,30 @@ export class GameServer {
     const half = b.width / 2;
     const seat = seatOf(mount)!;
     const top = mount.y + seat + b.height;
-    for (let y = Math.floor(mount.y); y < Math.ceil(top); y++) {
-      for (let z = Math.floor(mount.z - half); z < Math.ceil(mount.z + half); z++) {
-        for (let x = Math.floor(mount.x - half); x < Math.ceil(mount.x + half); x++) {
-          if (isCollidable(this.world.getBlock(x, y, z))) return 'Não há espaço para montar aqui.';
+    const fits = (sx: number, sz: number): boolean => {
+      for (let y = Math.floor(mount.y); y < Math.ceil(top); y++) {
+        for (let z = Math.floor(sz - half); z < Math.ceil(sz + half); z++) {
+          for (let x = Math.floor(sx - half); x < Math.ceil(sx + half); x++) {
+            if (isCollidable(this.world.getBlock(x, y, z))) return false;
+          }
         }
       }
-    }
+      return true;
+    };
+    // Encostada numa parede, a criatura estreita deixa o jogador sem lugar: ela se afasta sem trocar de coluna.
+    const margin = half + 1e-6; // sem a folga, o arredondamento pode encostar no bloco vizinho
+    const inColumn = (v: number): number => Math.min(Math.max(v, Math.floor(v) + margin), Math.floor(v) + 1 - margin);
+    const seats = [[mount.x, mount.z], [inColumn(mount.x), mount.z], [mount.x, inColumn(mount.z)], [inColumn(mount.x), inColumn(mount.z)]] as const;
+    const place = seats.find(([x, z]) => fits(x, z));
+    if (!place) return 'Não há espaço para montar aqui.';
 
     p.mountId = mount.id;
     mount.riderId = p.id;
     p.flightBeforeMount = b.flying;
     b.flying = true;
     p.fallStartY = undefined;
-    p.x = b.x = mount.x;
+    [p.x, p.z] = [b.x, b.z] = place;
     p.y = b.y = mount.y + seat;
-    p.z = b.z = mount.z;
     p.vx = b.vx = 0;
     p.vy = b.vy = 0;
     p.vz = b.vz = 0;
