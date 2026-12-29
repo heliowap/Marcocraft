@@ -775,8 +775,7 @@ export class GameServer {
       }
       case C2S.DIG_START: {
         const x = r.i32(), y = r.i16(), z = r.i32();
-        if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
-        if (p.dead || p.gamemode !== GM.SOBREVIVENCIA) break;
+        if (p.dead || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA || !this.canReachBlock(p, x, y, z)) break;
         this.loadTerrain(x, z, 0);
         p.digPos = [x, y, z, this.world.getBlock(x, y, z)];
         p.digProgress = 0;
@@ -788,7 +787,7 @@ export class GameServer {
       case C2S.BREAK_BLOCK: {
         if (p.dead || p.sleeping || p.gamemode !== GM.CRIATIVO || this.tick < p.digReadyAt) break;
         const x = r.i32(), y = r.i16(), z = r.i32();
-        if (Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) break;
+        if (!this.canReachBlock(p, x, y, z)) break;
         const id = this.world.getBlock(x, y, z);
         const result = mining(id, heldItem(p).id, { onGround: true, submerged: false, creative: true });
         if (!Number.isFinite(result.ticks)) break;
@@ -936,12 +935,20 @@ export class GameServer {
 
   // ---- blocos ----------------------------------------------------------------
 
+  private canReachBlock(p: ServerPlayer, x: number, y: number, z: number): boolean {
+    if (y < 0 || y >= CHUNK_Y) return false;
+    const eye = p.y + (p.sneaking ? PLAYER_SNEAK_EYE : PLAYER_EYE);
+    if (distanceToBox(p.x, eye, p.z, blockAABB(x, y, z)) > REACH_DISTANCE) return false;
+    const shape = blockDef(this.world.getBlock(x, y, z)).shape;
+    return !shape || shape.boxes.some(box => distanceToBox(p.x - x, eye - y, p.z - z, box) <= REACH_DISTANCE);
+  }
+
   private tickDig(p: ServerPlayer): void {
     if (this.tick < p.digReadyAt) return;
     const [x, y, z, original] = p.digPos!;
     const id = this.world.getBlock(x, y, z);
-    if (id === B.AIR || id !== original || p.gamemode !== GM.SOBREVIVENCIA ||
-        Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) {
+    if (id === B.AIR || id !== original || p.sleeping || p.gamemode !== GM.SOBREVIVENCIA ||
+        !this.canReachBlock(p, x, y, z)) {
       p.digPos = undefined;
       return;
     }
@@ -1006,7 +1013,7 @@ export class GameServer {
     const f = BLOCK_FACE_OFFSETS[face];
     if (!f || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const tx = x + f[0], ty = y + f[1], tz = z + f[2];
-    if (ty < 0 || ty >= CHUNK_Y || Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y, z + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    if (ty < 0 || ty >= CHUNK_Y || !this.canReachBlock(p, x, y, z)) return;
     const held = heldItem(p);
     if (isEmpty(held)) return;
     const idef = itemDef(held.id);
@@ -1334,8 +1341,7 @@ export class GameServer {
       return;
     }
     const direction = BLOCK_FACE_OFFSETS[face];
-    if (!direction || ty < 0 || ty >= CHUNK_Y ||
-        Math.hypot(tx + 0.5 - p.x, ty + 0.5 - p.y, tz + 0.5 - p.z) > REACH_DISTANCE + 1) return;
+    if (!direction || !this.canReachBlock(p, tx, ty, tz)) return;
     this.loadTerrain(p.x, p.z, REACH_DISTANCE + 2);
     // Mire na face clicada. Usar o centro do bloco pode atravessar o chão antes de chegar à face de cima.
     if (!this.clearSight(p, tx + 0.5 + direction[0] * 0.5, ty + 0.5 + direction[1] * 0.5,

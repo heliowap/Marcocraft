@@ -54,7 +54,7 @@ Estado: `pendente`, `equivalente` ou `diferença intencional` (só o que o pedid
 | S-35 | Rachaduras | 10 estágios proporcionais ao progresso | W:Breaking#Basics of breaking (contagem de 10: sem fonte no texto) | `server.ts:tickDig` envia 0..9; `renderer.ts:setCrack` gera a textura; só uma rachadura visível por vez | — | equivalente |
 | S-36 | Contorno: forma | Segue a forma do bloco (tocha, flor, porta, escada, cama) | W:Breaking#Basics of breaking; forma por bloco: sem fonte | `renderer.ts:selectBox` é sempre cubo 1,002 | P1 | pendente |
 | S-37 | Contorno: cor e espessura | Arame escuro; valores exatos: sem fonte | W:Breaking#Basics of breaking | Preto, opacidade 0,7, linha de 1 px | P2 | pendente |
-| S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; servidor aceita até 6 do pé ao centro | P1 | pendente |
+| S-38 | Alcance de bloco | Sobrevivência 4,5; criativo 5,2 na wiki (o pedido cita 5) | W:Breaking#Reach | `REACH_DISTANCE` 5 nos dois; mineração, colocação e uso de item medem dos olhos à caixa, inclusive em lajes. `useBlock` mantém a validação anterior | P1 | parcial |
 | S-39 | Alcance de entidade | 3; no criativo 5 segurando um item | W:Melee attack#Attack range; W:Attribute#Entity Interaction Range | Servidor mede dos olhos à superfície da caixa; mantém o Alcance de Blocária (5). Falta integrar a mira do cliente | P1 | parcial |
 | S-40 | Alvo de entidade | A hitbox de cada criatura | W:Melee attack#Attack range | `rayAABB` e `entityAABB` compartilhadas com projéteis; falta ligar `main.ts` | P1 | parcial |
 

@@ -34,6 +34,18 @@ function fixture() {
   return { server, p, get, set, send, click, use, place, advance };
 }
 
+it('S-38: mede o Alcance de mineração dos olhos até a face mais próxima', () => {
+  const { p, send, set } = fixture();
+  p.x = p.body.x = .8;
+  const dig = (x: number) => send(C2S.DIG_START, new Writer().i32(x).i16(65).i32(0));
+  set(6, 65, 0, B.STONE);
+  set(5, 65, 0, B.STONE);
+  dig(6);
+  expect(p.digPos).toBeUndefined();
+  dig(5);
+  expect(p.digPos).toEqual([5, 65, 0, B.STONE]);
+});
+
 it('S-73: fabrica pão, equipa na Barra rápida e come após 32 ticks sem interrupção', () => {
   const { p, send, click, use, advance } = fixture();
   const bread = RECIPES.find(recipe => recipe.name === 'Pão')!;
