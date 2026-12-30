@@ -3,6 +3,9 @@
 
 import { B, BLOCKS, blockDef, ToolType, Tier } from './blocks.js';
 import { MAX_STACK } from './constants.js';
+import {
+  SPECIES, MASTER_BALL_ITEM_ID, POKEBALL_ITEM_ID, isRare,
+} from './species/catalog.js';
 
 export type ItemKind =
   | 'block' | 'tool' | 'armor' | 'food' | 'material' | 'bucket' | 'special';
@@ -216,8 +219,8 @@ export const ITEM = {
   PROPULSOR_CENTELHAS: 1226, CAPSULA_CENTELHA: 1227,
   BUSSOLA: 1500, MAPA: 1501, BALDE: 1502, BALDE_AGUA: 1503, BALDE_LAVA: 1504, LACO: 1505,
   ISQUEIRO: 1506,
-  ESFERA_MESTRA: 1599,
-  POKEBOLA: 1600,
+  ESFERA_MESTRA: MASTER_BALL_ITEM_ID,
+  POKEBOLA: POKEBALL_ITEM_ID,
 } as const;
 
 // Equipamentos próprios. Cada um fica entre os níveis do Java: dano, carga e desgaste seguem a ferramenta de
@@ -242,37 +245,12 @@ it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile
 it({ id: ITEM.ESFERA_MESTRA, name: 'esfera_mestra', kind: 'special', stack: 16, tile: 218, desc: 'Esfera Mestra',
   hint: 'Captura lendárias; no topo de um bloco, solta a criatura.' });
 
-// Os IDs são de MOB e devem corresponder ao guia Aurora. MOB depende deste registro.
-/** Lambari (Kyogre) e Brasilha (Zekrom): só a Esfera Mestra os captura. */
-const LEGENDARY: ReadonlySet<number> = new Set([5, 14]);
-export const isLegendary = (kind: number): boolean => LEGENDARY.has(kind);
-const captureSpecies = new Map<number, string>([
-  [1, 'Vuvu'], [2, 'Buvana'], [3, 'Pinpim'], [4, 'Fofão'],
-  [5, 'Lambari'], [6, 'Pirrê'], [7, 'Luvar'], [8, 'Gelurso'],
-  [12, 'Tecenho'], [13, 'Porção'], [14, 'Brasilha'], [15, 'Capivara'],
-]);
-
-for (const [kind, species] of captureSpecies) {
+// Uma esfera ocupada por espécie (u16): id = ITEM.POKEBOLA + kind (atual até 3625; formas futuras até 6600).
+for (const species of SPECIES) {
   it({
-    id: ITEM.POKEBOLA + kind, name: `esfera_ocupada_${kind}`, kind: 'special',
-    stack: 1, tile: isLegendary(kind) ? 219 : 217, desc: `Esfera com ${species}`,
+    id: species.ball, name: `esfera_ocupada_${species.kind}`, kind: 'special',
+    stack: 1, tile: isRare(species.kind) ? 219 : 217,
+    desc: `Esfera com ${species.classicName ?? species.name}`,
     hint: 'Use em uma criatura selvagem para duelar; no topo de um bloco, solta.',
   });
-}
-
-export function capturable(kind: number): boolean {
-  return captureSpecies.has(kind);
-}
-
-/** Esfera que captura a Espécie e volta para a mão quando ela é solta. */
-export const ballFor = (kind: number): number => isLegendary(kind) ? ITEM.ESFERA_MESTRA : ITEM.POKEBOLA;
-
-export function capturedKind(itemId: number): number | undefined {
-  const kind = itemId - ITEM.POKEBOLA;
-  return capturable(kind) ? kind : undefined;
-}
-
-/** Esfera vazia que captura a Espécie (comum ou Mestra). */
-export function emptyBallFor(kind: number): number {
-  return ballFor(kind);
 }

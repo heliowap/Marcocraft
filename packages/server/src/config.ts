@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULT_VIEW_DISTANCE, MAX_PLAYERS } from '@marcocraft/shared';
+import { DEFAULT_VIEW_DISTANCE, MAX_PLAYERS, normalizeWorldTheme, type WorldTheme } from '@marcocraft/shared';
 
 export interface ServerConfig {
   port: number;
@@ -14,6 +14,8 @@ export interface ServerConfig {
   allowSelfModeChange: boolean;
   /** Qualquer jogador pode se teletransportar; sem isto, só operadores. */
   allowSelfTeleport: boolean;
+  /** Tema padrão para mundos criados novos; o tema gravado no mundo tem precedência. */
+  worldTheme: WorldTheme;
 }
 
 export const MAX_VIEW_DISTANCE = 12;
@@ -29,6 +31,7 @@ const DEFAULT_CONFIG: ServerConfig = {
   pvp: true,
   allowSelfModeChange: true,
   allowSelfTeleport: true,
+  worldTheme: 'classic',
 };
 
 export function loadConfig(dir: string): ServerConfig {
@@ -42,6 +45,7 @@ export function loadConfig(dir: string): ServerConfig {
     const cfg: ServerConfig = { ...DEFAULT_CONFIG, allowSelfModeChange: false, allowSelfTeleport: false, ...raw };
     const chunks = Math.floor(Number(cfg.viewDistance));
     cfg.viewDistance = Number.isNaN(chunks) ? DEFAULT_CONFIG.viewDistance : Math.max(1, Math.min(MAX_VIEW_DISTANCE, chunks));
+    cfg.worldTheme = normalizeWorldTheme(cfg.worldTheme);
     return cfg;
   } catch (e) {
     console.error('server.config.json inválido, usando padrões restritos:', e);

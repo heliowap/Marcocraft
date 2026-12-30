@@ -1,7 +1,8 @@
 // Itens do catálogo criativo: categorias, abas, busca sem acento e a grade que só monta as linhas visíveis.
 
-import { B, ITEM, ITEMS, blockDef, finishes, itemName } from '@marcocraft/shared';
+import { B, ITEM, ITEMS, blockDef, finishes, isItemEligible, itemName } from '@marcocraft/shared';
 import { displayItem } from './aurora.js';
+import { worldTheme } from './world-theme.js';
 
 const labels = {
   base: 'Blocos básicos', stone: 'Pedras', wood: 'Madeiras', ceramic: 'Cerâmicas',
@@ -80,7 +81,9 @@ export function matches(id: number, query: string): boolean {
 const catalog = ITEMS.flatMap(d => d && d.id <= ITEM.POKEBOLA ? [d.id] : []);
 /** Itens da aba. A de busca mostra todos; `query` filtra. */
 export function catalogItems({ sections }: Pick<Tab, 'sections'>, query = ''): number[] {
-  return catalog.filter(id => (!sections.length || sections.includes(section(id))) && matches(id, query));
+  const theme = worldTheme();
+  return catalog.filter(id => isItemEligible(id, theme) &&
+    (!sections.length || sections.includes(section(id))) && matches(id, query));
 }
 export const finishItems = (source: number, query: string): number[] =>
   [...finishes.values()].flatMap(f => (!source || f.sourceId === source) && matches(f.id, query) ? [f.id] : []);

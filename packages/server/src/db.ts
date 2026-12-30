@@ -1,20 +1,24 @@
 // Persistência SQLite: chunks modificados, jogadores, entidades, metadados.
 // Driver: better-sqlite3 se disponível, senão node:sqlite (Node >= 22).
 
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { xpForLevel } from '@marcocraft/shared';
+
+/** Versão atual do formato gravado. v3: kinds u16, tema do mundo e espécies do catálogo. */
+export const CURRENT_SCHEMA = 3;
 
 interface StmtLike { run(...a: unknown[]): unknown; get(...a: unknown[]): unknown; all(...a: unknown[]): unknown[] }
 interface DbLike { prepare(sql: string): StmtLike; exec(sql: string): void; close(): void }
 
 export class WorldDb {
   private db!: DbLike;
+  private file = '';
 
   async open(dir: string): Promise<void> {
     mkdirSync(dir, { recursive: true });
-    const path = join(dir, 'world.sqlite');
+    const path = this.file = join(dir, 'world.sqlite');
     let opened = false;
     try {
       const mod = await import('better-sqlite3');
@@ -43,21 +47,55 @@ export class WorldDb {
     }
   }
 
-  /** Versões do formato gravado. Cada passo roda uma vez, numa transação. */
+  /** Caminho do arquivo SQLite e do backup pré-v3 (quando existir). */
+  get filePath(): string { return this.file; }
+  get preV3Backup(): string { return this.file + '.pre-v3.bak'; }
+
+  /** Copia o arquivo do mundo para um backup datado, sem parar o servidor. */
+  backupWorld(tag = 'manual'): string {
+    if (!this.file) throw new Error('mundo não aberto');
+    const safe = tag.replace(/[^a-zA-Z0-9_-]+/g, '-') || 'backup';
+    const target = `${this.file}.${safe}-${Date.now()}.bak`;
+    copyFileSync(this.file, target);
+    return target;
+  }
+
+  private hasWorldData(version: number): boolean {
+    if (version > 0) return true;
+    const row = this.db.prepare(
+      'SELECT (SELECT count(*) FROM meta) + (SELECT count(*) FROM players) + (SELECT count(*) FROM entities) + (SELECT count(*) FROM chunks) AS n',
+    ).get() as { n: number } | undefined;
+    return Number(row?.n ?? 0) > 0;
+  }
+
+  /**
+   * Versões do formato gravado. Cada passo roda uma vez, numa transação.
+   * Antes de atualizar um mundo antigo, copia o arquivo para world.sqlite.pre-v3.bak.
+   * Mundos novos e vazios não recebem worldTheme aqui: o servidor usa o padrão da configuração.
+   */
   private migrate(): void {
     const version = Number(this.getMeta('schema') ?? 0);
-    if (version >= 2) return;
+    if (version > CURRENT_SCHEMA) throw new Error(`mundo criado por versão mais nova (schema ${version} > ${CURRENT_SCHEMA})`);
+    if (version === CURRENT_SCHEMA) return;
+    const old = this.hasWorldData(version);
+    if (old && this.file && !existsSync(this.preV3Backup)) copyFileSync(this.file, this.preV3Backup);
     this.transaction(() => {
-      // O céu contava a hora desde a meia-noite; agora é desde o amanhecer. O sol fica onde estava.
-      const time = parseInt(this.getMeta('time') ?? '', 10);
-      if (time >= 0) this.setMeta('time', String((time + 18000) % 24000));
-      this.setMeta('schema', '2');
-      if (version >= 1) return;
-      const rows = this.db.prepare('SELECT name,data FROM players').all() as Array<{ name: string; data: string }>;
-      for (const { name, data } of rows) {
-        const player = parseObject(data);
-        if (player) this.savePlayer(name, JSON.stringify(toJavaXp(player))); // ficha ilegível: fica como está
+      if (version < 2) {
+        // O céu contava a hora desde a meia-noite; agora é desde o amanhecer. O sol fica onde estava.
+        const time = parseInt(this.getMeta('time') ?? '', 10);
+        if (time >= 0) this.setMeta('time', String((time + 18000) % 24000));
+        this.setMeta('schema', '2');
+        if (version < 1) {
+          const rows = this.db.prepare('SELECT name,data FROM players').all() as Array<{ name: string; data: string }>;
+          for (const { name, data } of rows) {
+            const player = parseObject(data);
+            if (player) this.savePlayer(name, JSON.stringify(toJavaXp(player))); // ficha ilegível: fica como está
+          }
+        }
       }
+      // Save antigo sem tema é um mundo Clássico; nunca vira Pokémon só por mudar a configuração.
+      if (old) this.setMeta('worldTheme', 'classic');
+      this.setMeta('schema', String(CURRENT_SCHEMA));
     });
   }
 

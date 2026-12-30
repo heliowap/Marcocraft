@@ -247,9 +247,9 @@ it('vencer evolui a mesma Esfera no mesmo Slot, sem atravessar duas etapas nem r
   expect(ends.length).toBe(1);
   expect(ends[0].u32()).toBeGreaterThan(0);
   expect(ends[0].u8()).toBe(BATTLE_RESULT.WIN);
-  expect(ends[0].u8()).toBe(MOB.PORCAO);
+  expect(ends[0].u16()).toBe(MOB.PORCAO);
   expect(ends[0].bool()).toBe(true);
-  expect(ends[0].u8()).toBe(MOB.BUVANA);
+  expect(ends[0].u16()).toBe(MOB.BUVANA);
   expect(ends[0].bool()).toBe(false);
   const finalDamage = ends[0].u16();
   expect(finalDamage).toBeGreaterThan(0);
@@ -427,7 +427,7 @@ it('ID de duelo + turno rejeitam pacotes velhos ou reenviados sem gastar turno',
   expect(server.startBattle(p, enemy, MOB.PINPIM)).toBe(true);
   const state = events(S2C.BATTLE_STATE).at(-1)!;
   const duelId = state.u32();
-  state.u8(); state.u16(); state.u16(); state.u32(); state.u8(); state.u16(); state.u16(); state.u8();
+  state.u16(); state.u16(); state.u16(); state.u32(); state.u16(); state.u16(); state.u16(); state.u8();
   const turn = state.u16();
   const beforeEnemy = p.duel!.duel.enemyHp;
   server.handleBattleAction(p, BATTLE.ATTACK, duelId + 99, turn);

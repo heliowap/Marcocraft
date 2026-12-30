@@ -1,5 +1,8 @@
 import { local, type SafeStorage } from './storage.js';
-import { MOB, MOBS, ITEM, itemName, capturedKind, isLegendary } from '@marcocraft/shared';
+import {
+  MOBS, itemName, capturedKind, isRare, SPECIES, speciesByKind, speciesDisplayName,
+  speciesTypeLabel, TYPE_COLORS, POKEBALL_ITEM_ID,
+} from '@marcocraft/shared';
 
 const themeKey = 'marcocraft.theme';
 const THEME_PARAM = 'tema';
@@ -12,26 +15,19 @@ export function changeTheme(theme: string): void {
   if (local.setItem(themeKey, theme)) url.searchParams.delete(THEME_PARAM);
   else url.searchParams.set(THEME_PARAM, theme);
   if (url.href === location.href) location.reload();
-  else location.replace(url);
+  else location.replace(url.href);
 }
 
-export const dex = [
-  [MOB.BUVANA, 1, 'Bulbasaur', 'Planta', '#27634d'],
-  [MOB.CAPIVARA, 3, 'Venusaur', 'Planta', '#27634d'],
-  [MOB.PINPIM, 4, 'Charmander', 'Fogo', '#91472e'],
-  [MOB.PORCAO, 5, 'Charmeleon', 'Fogo', '#91472e'],
-  [MOB.PIRRE, 6, 'Charizard', 'Fogo · Voador', '#91472e'],
-  [MOB.FOFAO, 7, 'Squirtle', 'Água', '#27528a'],
-  [MOB.GELURSO, 9, 'Blastoise', 'Água', '#27528a'],
-  [MOB.TECENHO, 10, 'Caterpie', 'Inseto', '#4c6625'],
-  [MOB.LUVAR, 19, 'Rattata', 'Normal', '#675879'],
-  [MOB.VUVU, 25, 'Pikachu', 'Elétrico', '#805718'],
-  [MOB.LAMBARI, 382, 'Kyogre', 'Água', '#27528a'],
-  [MOB.BRASILHA, 644, 'Zekrom', 'Dragão · Elétrico', '#433e70'],
-] as const;
-const species = new Map<number, string>(dex.map(([id, , name]) => [id, name]));
-/** Nome da Espécie no Tema pedido. */
-export const speciesName = (kind: number, inAurora: boolean) => (inAurora && species.get(kind)) || (MOBS[kind]?.name ?? 'Criatura');
+/** [kind, número, nome oficial, tipos em PT, cor principal] — derivado do catálogo das 1025. */
+export const dex = SPECIES.map(s => [
+  s.kind, s.no, s.name, speciesTypeLabel(s.kind), TYPE_COLORS[s.types[0]] ?? '#8e8e8e',
+] as const);
+
+/** Nome da Espécie no Tema pedido. As novas mantêm o nome oficial nos dois Temas. */
+export const speciesName = (kind: number, inAurora: boolean): string =>
+  speciesDisplayName(kind, inAurora) ?? MOBS[kind]?.name ?? 'Criatura';
+
+const allSpeciesKinds = new Set<number>(SPECIES.map(s => s.kind));
 
 export class FieldGuide {
   private seen = new Set<number>();
@@ -39,12 +35,12 @@ export class FieldGuide {
   constructor(private storage: Pick<SafeStorage, 'getItem' | 'setItem'>) {
     try {
       const saved: unknown = JSON.parse(storage.getItem('marcocraft.guide') ?? '[]');
-      if (Array.isArray(saved)) this.seen = new Set(saved.filter(id => species.has(id)));
+      if (Array.isArray(saved)) this.seen = new Set(saved.filter(id => allSpeciesKinds.has(id)));
     } catch { /* Um diário ilegível não impede a entrada no jogo. */ }
   }
 
   record(kind: number): string {
-    const name = species.get(kind);
+    const name = speciesByKind(kind)?.name;
     if (!name) return 'Aproxime-se e mire em um Pokémon';
     if (this.seen.has(kind)) return name;
     this.seen.add(kind);
@@ -52,8 +48,11 @@ export class FieldGuide {
     return 'Descoberta! ' + name + ' · ' + this.progress;
   }
 
-  get progress(): string { return this.seen.size + '/' + species.size; }
+  get progress(): string { return this.seen.size + '/' + SPECIES.length; }
   has(id: number): boolean { return this.seen.has(id); }
+  get total(): number { return SPECIES.length; }
+  get seenCount(): number { return this.seen.size; }
+  get discovered(): ReadonlySet<number> { return this.seen; }
 }
 
 export const guide = aurora ? new FieldGuide(local) : null;
@@ -64,7 +63,9 @@ const names: Record<number, string> = {
 };
 export function displayItem(id: number): string {
   if (!aurora) return itemName(id);
-  if (id === ITEM.POKEBOLA) return 'Pokébola';
+  if (id === POKEBALL_ITEM_ID) return 'Pokébola';
   const kind = capturedKind(id);
-  return kind !== undefined ? (isLegendary(kind) ? 'Esfera Mestra · ' : 'Pokébola · ') + species.get(kind) : names[id] ?? itemName(id);
+  return kind !== undefined
+    ? (isRare(kind) ? 'Esfera Mestra · ' : 'Pokébola · ') + (speciesByKind(kind)?.name ?? 'Criatura')
+    : names[id] ?? itemName(id);
 }

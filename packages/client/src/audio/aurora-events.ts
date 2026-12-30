@@ -1,6 +1,6 @@
 // Sons próprios do Tema Pokémon. As criaturas dizem o nome, como no desenho; o resto do conjunto vem de events.ts.
 // Tudo é sintetizado e composto para o Marcocraft: nenhuma gravação, melodia ou vinheta da série.
-import { MOB } from '@marcocraft/shared';
+import { MOB, SPECIES } from '@marcocraft/shared';
 import { noise, reed, tone, type Bus, type Layer, type Sound } from './sound.js';
 
 type Formants = [number, number, number];
@@ -81,6 +81,20 @@ const voices: Record<number, Voice> = {
     calls: [[['z','e','e',1,1.25,.35], ['k','r','o',1.3,.8,.5], ['','m','m',.75,.6,.35]], [['z','e','a',1,1.4,.75]]],
     hurt: [['z','a','a',1.6,1,.4]], faint: [['z','e','o',1.1,.7,.6], ['','o','m',.68,.36,1]] },
 };
+
+// Preset determinístico das 1013 espécies novas (voz própria nos dois Temas; F2b refina o gerador).
+for (const species of SPECIES) {
+  if (voices[species.kind]) continue;
+  const preset = species.voice;
+  const call = (start: number, end: number, length: number): Syllable[] =>
+    [['', 'o', 'a', start, end, length]];
+  voices[species.kind] = {
+    hz: preset.hz, size: preset.size, rasp: preset.rasp,
+    calls: [call(0.9, 1.15, .16 + preset.size * .06), call(1.02, preset.bend, .12 + preset.size * .05)],
+    hurt: call(1.25, 1.05, .14 + preset.size * .04),
+    faint: call(1, .55, .24 + preset.size * .08),
+  };
+}
 
 /** Cada nome guarda uma ou mais versões; o jogo sorteia uma a cada vez. */
 export const auroraEvents = new Map<string, Sound[]>();

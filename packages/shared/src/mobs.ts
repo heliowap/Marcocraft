@@ -1,6 +1,8 @@
 // Espécies de criaturas ORIGINAIS do Marcocraft + modelo de caixas hierárquico.
 
 import { ITEM } from './items.js';
+import { SPECIES, SPECIES_BY_KIND } from './species/catalog.js';
+import type { MobCategory, Species } from './species/types.js';
 
 export type MobKind = number;
 export const MOB = {
@@ -28,8 +30,6 @@ export const MOB = {
   XP_ORB: 102,
   ARROW: 103,
 } as const;
-
-export type MobCategory = 'passive' | 'neutral' | 'hostile' | 'aquatic' | 'ambient' | 'special';
 
 export interface BoxPart {
   /** offset relativo ao centro do corpo, tamanho em unidades (1 bloco = 1) */
@@ -66,6 +66,10 @@ export interface MobDef {
   aquatic?: boolean;
   /** Só a Esfera Mestra captura. A que voa mora no alto das montanhas e não se afasta de lá. */
   legendary?: boolean;
+  /** Mítica: também exige a Esfera Mestra, separada da lendária no catálogo. */
+  mythical?: boolean;
+  /** Número da Pokédex Nacional (1–1025), ausente nos 3 mobs originais. */
+  speciesNo?: number;
   canShear?: boolean;
   shearDrops?: number[];
   babyScale?: number;
@@ -86,7 +90,7 @@ export interface MobDef {
 const q = (x: number, y: number, z: number, w: number, h: number, d: number, tile: number, tint?: [number, number, number]): BoxPart =>
   ({ x, y, z, w, h, d, tile, tint });
 
-export const MOBS: Record<MobKind, MobDef> = {
+export const LEGACY_MOBS: Record<number, MobDef> = {
   [MOB.VUVU]: {
     kind: MOB.VUVU, name: 'Vuvu', category: 'passive',
     health: 10, speed: 0.9, damage: 0, width: 0.9, height: 1.1, xpDrop: 3,
@@ -333,3 +337,77 @@ export const MOBS: Record<MobKind, MobDef> = {
     ],
   },
 };
+
+const clampNum = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+
+function hexTint(color: string): [number, number, number] {
+  const n = parseInt(color.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return [clampNum(r / 255, 0.15, 1), clampNum(g / 255, 0.15, 1), clampNum(b / 255, 0.15, 1)];
+}
+
+/**
+ * MobDef derivado do catálogo para as 1013 espécies novas.
+ * F1 fornece o mínimo válido (corpo/caixas de fallback e stats-base); F3b refina IA/drops/economia.
+ * As caixas reais do modelo vêm do módulo lazy de F2a no cliente.
+ */
+function buildSpeciesDef(s: Species): MobDef {
+  const { width, height } = { width: s.size[0], height: s.size[1] };
+  const category = s.category;
+  const active = category === 'hostile' || category === 'neutral';
+  const health = s.statsOverride?.health ?? Math.max(4, Math.round(s.stats.hp / 4));
+  const speed = s.statsOverride?.speed ?? Math.round(clampNum(0.55 + s.stats.spe / 180, 0.55, 2.2) * 100) / 100;
+  const damage = s.statsOverride?.damage ?? (active
+    ? Math.max(1, Math.round((category === 'hostile' ? Math.max(s.stats.atk, s.stats.spa) : s.stats.atk) / (category === 'hostile' ? 20 : 25)))
+    : 0);
+  const xpDrop = s.statsOverride?.xpDrop ?? clampNum(Math.round((s.stats.total - 200) / 90) + 2, 2, 40);
+  const main = hexTint(s.palette[0]);
+  const box = q(0, Math.min(height / 2, 2), 0, width, height, width, 226, main);
+  const def: MobDef = {
+    kind: s.kind,
+    name: s.name,
+    category,
+    health,
+    speed,
+    damage,
+    width,
+    height,
+    xpDrop,
+    drops: s.drops ? s.drops.map(d => ({ ...d })) : [],
+    burnsInSun: s.flags.burnsInSun === true,
+    provokedOnly: s.flags.provokedOnly === true || category === 'neutral',
+    explodes: s.flags.explodes === true,
+    explodesRadius: s.flags.explodesRadius,
+    shootsArrows: s.flags.shootsArrows === true,
+    climbs: s.flags.climbs === true,
+    flying: s.flags.flying === true,
+    aquatic: s.flags.aquatic === true || category === 'aquatic',
+    legendary: s.flags.legendary === true || s.flags.mythical === true,
+    mythical: s.flags.mythical === true,
+    speciesNo: s.no,
+    foodItem: s.flags.foodItem,
+    tameItem: s.flags.tameItem,
+    canShear: s.flags.canShear === true,
+    shearDrops: s.flags.shearDrops ? [...s.flags.shearDrops] : undefined,
+    babyScale: s.flags.babyScale,
+    nightSpawn: s.flags.nightSpawn,
+    rally: s.flags.rally,
+    mount: s.mount,
+    head: [],
+    limbs: [],
+    bodyParts: [box],
+  };
+  return def;
+}
+
+const SPECIES_MOB_DEFS: Record<number, MobDef> = {};
+for (const s of SPECIES) {
+  if (!s.legacy) SPECIES_MOB_DEFS[s.kind] = buildSpeciesDef(s);
+}
+
+/** Todas as criaturas do jogo: os 15 mobs clássicos + as 1013 espécies novas. */
+export const MOBS: Record<number, MobDef> = { ...LEGACY_MOBS, ...SPECIES_MOB_DEFS };
+
+export function mobDef(kind: number): MobDef | undefined { return MOBS[kind]; }
+
+export function isKnownSpeciesKind(kind: number): boolean { return SPECIES_BY_KIND.has(kind); }

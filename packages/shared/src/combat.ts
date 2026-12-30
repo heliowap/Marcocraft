@@ -1,4 +1,5 @@
-import { ITEM, capturedKind, itemDef } from './items.js';
+import { ITEM, itemDef } from './items.js';
+import { capturedKind } from './species/catalog.js';
 import { REACH_DISTANCE, TICK_RATE } from './constants.js';
 
 /** Ticks até a carga cheia: 20 ÷ velocidade de ataque; a mão leva 5 (minecraft.wiki/w/Melee_attack#Attack_cooldown). */

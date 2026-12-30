@@ -20,6 +20,28 @@ export function swimmable(get: WorldGetBlock, x: number, y: number, z: number, h
   return wet(get, x, y + height, z);
 }
 
+/**
+ * Volume de água necessário para soltar uma criatura aquática: largura inteira (bordas e centro),
+ * comprimento e altura toda, não só a coluna central nem `min(altura, 0.9)`.
+ */
+export function swimmableVolume(get: WorldGetBlock, x: number, y: number, z: number, width: number, height: number): boolean {
+  if (!(width > 0) || !(height > 0)) return false;
+  const half = width / 2;
+  const steps = Math.max(2, Math.ceil(width / 0.4));
+  const levels = Math.max(2, Math.ceil(height / 0.4));
+  for (let i = 0; i <= steps; i++) {
+    const dx = -half + (width * i) / steps;
+    for (let j = 0; j <= steps; j++) {
+      const dz = -half + (width * j) / steps;
+      for (let k = 0; k <= levels; k++) {
+        const h = .01 + ((height - .01) * k) / levels;
+        if (!wet(get, x + dx, y + h, z + dz)) return false;
+      }
+    }
+  }
+  return true;
+}
+
 /** Altura do chão numa coluna carregada. */
 export function groundAt(world: ChunkManager, x: number, z: number): number | undefined {
   const bx = Math.floor(x), bz = Math.floor(z), chunk = world.get(Math.floor(bx / CHUNK_X), Math.floor(bz / CHUNK_Z));

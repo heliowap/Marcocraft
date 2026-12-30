@@ -20,11 +20,13 @@ import {
   distanceToBox,
   CHAT_RATE_LIMIT, CHAT_RATE_WINDOW_MS, MAX_MESSAGE_LEN,
   AUTOSAVE_INTERVAL_MS, NETHER_X, NETHER_SCALE, isNetherX,
+  isItemEligible, isMobEligible, normalizeWorldTheme, ballItemId,
+  type WorldTheme,
 } from '@marcocraft/shared';
 import { isNight, type AABB } from '@marcocraft/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
-import { groundAt, swimmable } from './habitat.js';
+import { groundAt, swimmable, swimmableVolume } from './habitat.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, BattleSession, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
@@ -173,10 +175,12 @@ export class GameServer {
   difficulty: 0 | 1 | 2 | 3 = 2;
   sleeping = false;
   lastAutosave = 0;
+  /** Tema do mundo (metadado do save). O tema visual local do cliente não interfere. */
+  worldTheme: WorldTheme = 'classic';
   private readonly containers = new Containers(this.db, (x, y, z) => {
     this.loadTerrain(x, z, 0);
     return this.world.getBlock(x, y, z);
-  });
+  }, () => this.worldTheme);
   rng = Math.random;
   playerColor = 0;
   private readonly weaponReadyAt = new WeakMap<ServerPlayer, number>();
@@ -230,6 +234,10 @@ export class GameServer {
   /** Abre o Mundo de `cfg.worldDir` e retoma o que estava gravado. Sem `workerFile`, gera o terreno neste processo. */
   async openWorld(workerFile: string | null): Promise<void> {
     await this.db.open(this.cfg.worldDir);
+    // O tema gravado no mundo tem precedência; a configuração só vale para mundos novos.
+    const savedTheme = this.db.getMeta('worldTheme');
+    this.worldTheme = savedTheme ? normalizeWorldTheme(savedTheme) : normalizeWorldTheme(this.cfg.worldTheme);
+    this.db.setMeta('worldTheme', this.worldTheme);
     this.world = new ChunkManager(this.cfg.seed, this.db, workerFile);
     this.ents = new EntityManager(this.world, this);
 
@@ -248,10 +256,10 @@ export class GameServer {
     const bn = this.db.getMeta('banned'); if (bn) this.banned = new Set(JSON.parse(bn));
     const op = this.db.getMeta('ops'); if (op) this.ops = new Set(JSON.parse(op));
 
-    // restaurar entidades persistidas
+    // restaurar entidades persistidas (kinds/itens fora do tema do mundo são descartados)
     for (const r of this.db.loadEntities()) {
       try {
-        const e = restoreEntity(JSON.parse(r.json), this.tick);
+        const e = restoreEntity(JSON.parse(r.json), this.tick, this.worldTheme);
         if (e) this.ents.add(e);
       } catch { /* ignora */ }
     }
@@ -310,7 +318,27 @@ export class GameServer {
     this.db.setMeta('spawn', JSON.stringify(this.spawn));
     this.db.setMeta('banned', JSON.stringify([...this.banned]));
     this.db.setMeta('ops', JSON.stringify([...this.ops]));
+    this.db.setMeta('worldTheme', this.worldTheme);
     return [this.world.saveAll(), this.containers.save()];
+  }
+
+  /**
+   * Converte explicitamente o tema do mundo, com backup prévio do SQLite.
+   * Só pode ser chamada sem jogadores conectados; a mudança vale no próximo início.
+   */
+  convertWorldTheme(theme: WorldTheme): { backup: string; theme: WorldTheme } {
+    if (this.playerMap.size > 0) throw new Error('Saia do mundo antes de converter o tema.');
+    const next = normalizeWorldTheme(theme);
+    if (next === this.worldTheme) return { backup: '', theme: next };
+    const backup = this.db.backupWorld('theme-' + this.worldTheme + '-para-' + next);
+    this.worldTheme = next;
+    this.db.setMeta('worldTheme', next);
+    for (const [id, e] of [...this.ents.entities]) {
+      if (!isMobEligible(e.kind, next) || (e.kind === MOB.ITEM_DROP && !isItemEligible(e.itemId ?? 0, next))) {
+        this.ents.entities.delete(id);
+      }
+    }
+    return { backup, theme: next };
   }
 
   // ---- conexão ------------------------------------------------------------
@@ -422,13 +450,14 @@ export class GameServer {
         p.exhaustion = d.exhaustion ?? 0; p.foodTicks = d.foodTicks ?? 0;
         p.saturation = d.saturation ?? 5; p.xp = d.xp ?? 0; p.level = d.level ?? 0;
         p.gamemode = d.gamemode ?? 0;
-        p.inventory = (d.inventory ?? []).map((s: Stack | null) => s ?? emptyStack());
+        const clean = (s: Stack | null | undefined) => this.sanitizeStack(s);
+        p.inventory = (d.inventory ?? []).map((s: Stack | null) => clean(s));
         while (p.inventory.length < 36) p.inventory.push(emptyStack());
-        p.armor = (d.armor ?? []).map((s: Stack | null) => s ?? emptyStack());
+        p.armor = (d.armor ?? []).map((s: Stack | null) => clean(s));
         while (p.armor.length < 4) p.armor.push(emptyStack());
-        p.offhand = d.offhand ?? emptyStack();
-        if (!isEmpty(d.cursorItem)) retained.push(d.cursorItem);
-        if (Array.isArray(d.craftGrid)) retained.push(...d.craftGrid.filter((s: Stack | null) => !isEmpty(s)));
+        p.offhand = clean(d.offhand);
+        if (!isEmpty(d.cursorItem)) { const s = clean(d.cursorItem); if (!isEmpty(s)) retained.push(s); }
+        if (Array.isArray(d.craftGrid)) retained.push(...d.craftGrid.map((s: Stack | null) => clean(s)).filter((s: Stack) => !isEmpty(s)));
         if (d.bedX !== undefined) { p.bedX = d.bedX; p.bedY = d.bedY; p.bedZ = d.bedZ; }
         if (p.health <= 0) {
           p.health = 20; p.hunger = 20; p.saturation = 5;
@@ -456,12 +485,18 @@ export class GameServer {
       spawnX: this.spawn.x, spawnY: this.spawn.y, spawnZ: this.spawn.z,
       gamemode: p.gamemode, time: this.worldTime, difficulty: this.difficulty, motd: this.cfg.motd,
       health: p.health, hunger: p.hunger, saturation: p.saturation, xp: p.xp, level: p.level,
-      posX: p.x, posY: p.y, posZ: p.z, yaw: p.yaw, pitch: p.pitch,
+      posX: p.x, posY: p.y, posZ: p.z, yaw: p.yaw, pitch: p.pitch, worldTheme: this.worldTheme,
     }));
     this.sendInventory(p);
     this.broadcastChat(`<yellow>${name} entrou no jogo</yellow>`);
     this.sendWorldState(p);
     return p;
+  }
+
+  /** Pilha vazia para item desconhecido ou bloqueado no tema atual do mundo. */
+  private sanitizeStack(s: Stack | null | undefined, theme: WorldTheme = this.worldTheme): Stack {
+    if (!s || isEmpty(s) || !itemDef(s.id) || !isItemEligible(s.id, theme)) return emptyStack();
+    return s;
   }
 
   private onLeave(p: ServerPlayer): void {
@@ -1472,6 +1507,10 @@ export class GameServer {
       tz + 0.5 + direction[2] * 0.5, { x: tx, y: ty, z: tz })) return;
     const species = capturedKind(held.id);
     if (species !== undefined) {
+      if (!isItemEligible(held.id, this.worldTheme) || !isMobEligible(species, this.worldTheme)) {
+        this.notify(p, 'Esta criatura não existe neste mundo.');
+        return;
+      }
       if (held.count !== 1 || face !== 1) return;
       const x = tx + 0.5, y = ty + 1, z = tz + 0.5;
       if (Math.hypot(x - p.x, y - p.y, z - p.z) > REACH_DISTANCE ||
@@ -1480,13 +1519,13 @@ export class GameServer {
       const half = mob.width / 2;
       for (let bx = Math.floor(x - half); bx < x + half; bx++)
         for (let bz = Math.floor(z - half); bz < z + half; bz++)
-          for (let by = y; by < y + mob.height; by++)
+          for (let by = Math.floor(y); by < y + mob.height; by++)
             if (by >= CHUNK_Y || isCollidable(this.world.getBlock(bx, by, bz))) {
               this.notify(p, 'Escolha um lugar com mais espaço.');
               return;
             }
-      if (mob.def!.aquatic && !swimmable(this.world.getBlock.bind(this.world), x, y, z, Math.min(mob.height, .9))) {
-        this.notify(p, 'Esta criatura vive na água. Solte-a no fundo de um rio ou do mar.');
+      if (mob.def!.aquatic && !swimmableVolume(this.world.getBlock.bind(this.world), x, y, z, mob.width, mob.height)) {
+        this.notify(p, 'Esta criatura vive na água. Solte-a num volume de água que caiba o corpo inteiro.');
         return;
       }
       mob.kept = true;
@@ -1645,12 +1684,17 @@ export class GameServer {
     if (e.duelPlayerId !== undefined) return;
     const allyKind = capturedKind(held.id);
     if (allyKind !== undefined) {
+      if (!isItemEligible(held.id, this.worldTheme) || !isMobEligible(e.kind, this.worldTheme)) {
+        this.notify(p, 'Esta criatura não existe neste mundo.');
+        return;
+      }
       this.startBattle(p, e, allyKind);
       return;
     }
     if (held.id === ITEM.POKEBOLA || held.id === ITEM.ESFERA_MESTRA) {
       // A captura é própria do jogo e conserva o Alcance dela.
-      if (held.count < 1 || Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
+      if (!isItemEligible(held.id, this.worldTheme) || !isMobEligible(e.kind, this.worldTheme) ||
+          held.count < 1 || Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
           e.duelPlayerId !== undefined ||
           !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
         this.notify(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
@@ -1667,7 +1711,7 @@ export class GameServer {
         if (free < 0) { this.notify(p, 'Libere um espaço no inventário.'); return; }
         p.inventory[free] = mkStack(held.id, held.count - 1);
       }
-      const ball = mkStack(ITEM.POKEBOLA + e.kind, 1);
+      const ball = mkStack(ballItemId(e.kind), 1);
       p.inventory[slot] = ball;
       this.sendSoundAt(e.x, e.y, e.z, 'capture', .8);
       this.ents.entities.delete(e.id);
@@ -1748,11 +1792,11 @@ export class GameServer {
       return false;
     }
     const held = heldItem(p);
-    if (held.count !== 1 || capturedKind(held.id) !== allyKind) {
+    if (held.count !== 1 || capturedKind(held.id) !== allyKind || !isItemEligible(held.id, this.worldTheme)) {
       this.notify(p, 'Use uma Esfera ocupada de quantidade 1 no Slot ativo.');
       return false;
     }
-    if (!enemy.def || enemy.dead || !capturable(enemy.kind) || !battleStats(enemy.kind) ||
+    if (!enemy.def || enemy.dead || !isMobEligible(enemy.kind, this.worldTheme) || !capturable(enemy.kind) || !battleStats(enemy.kind) ||
         enemy.riderId !== undefined || enemy.tameOwner || enemy.kept || enemy.duelPlayerId !== undefined) {
       this.notify(p, 'Escolha uma criatura selvagem livre e próxima.');
       return false;
@@ -1841,6 +1885,7 @@ export class GameServer {
     }
     const before = session.duel;
     const step = duelAction(session.duel, action);
+    // A ação é processada normalmente; golpes/evolução continuam no servidor.
     if (!step.ok) {
       session.feedback = step.feedback;
       this.sendBattleState(p);
@@ -2108,6 +2153,15 @@ export class GameServer {
     }
     if (p.dead || p.gamemode === GM.ESPECTADOR) return { state: before, dropped: [], smelted: 0 };
     const outcome = applyWindowAction(before, action, p.gamemode === GM.CRIATIVO);
+    const allowed = (s: Stack) => isEmpty(s) || (!!itemDef(s.id) && isItemEligible(s.id, this.worldTheme));
+    const nextState = outcome.state;
+    if ([...nextState.inventory, ...nextState.armor, nextState.offhand, nextState.cursor,
+      ...nextState.grid, ...nextState.storage, ...outcome.dropped].some(s => !allowed(s))) {
+      // Cliente hostil tentou puxar item bloqueado do catálogo criativo ou de um baú antigo.
+      this.sendInventory(p);
+      this.sendContainerUpdate(p);
+      return { state: before, dropped: [], smelted: 0 };
+    }
     const dropped = outcome.dropped.filter(s => !isEmpty(s));
     if (!this.canDrop(p, dropped.length)) {
       // O gesto inteiro é recusado; o cliente volta ao estado confirmado.
@@ -2330,6 +2384,7 @@ export class GameServer {
   }
 
   givePlayerItem(playerId: number, s: Stack): Stack {
+    if (!itemDef(s.id) || !isItemEligible(s.id, this.worldTheme)) return s;
     const p = this.playerMap.get(playerId);
     if (!p) return s;
     const rest = giveItem(p, s);

@@ -17,6 +17,7 @@ export interface EntitySnap {
 export interface InitInfo {
   allowSelfModeChange: boolean;
   allowSelfTeleport: boolean;
+  worldTheme: 'classic' | 'pokemon';
   playerId: number; seed: number;
   spawnX: number; spawnY: number; spawnZ: number;
   gamemode: number; time: number; difficulty: number; motd: string;
@@ -223,6 +224,7 @@ export class NetClient {
           x: r.f32(), y: r.f32(), z: r.f32(), yaw: r.f32(), pitch: r.f32(),
           allowSelfModeChange: r.remaining > 0 && r.bool(),
           allowSelfTeleport: r.remaining > 0 && r.bool(),
+          worldTheme: r.remaining > 0 && r.u8() === 1 ? 'pokemon' : 'classic',
         });
         break;
       }
@@ -243,7 +245,7 @@ export class NetClient {
       }
       case S2C.ENTITY_SPAWN: {
         this.ev.onEntitySpawn({
-          id: r.u32(), kind: r.u8(), x: r.f32(), y: r.f32(), z: r.f32(),
+          id: r.u32(), kind: r.u16(), x: r.f32(), y: r.f32(), z: r.f32(),
           yaw: r.f32(), pitch: r.f32(), headYaw: 0, flags: 0, anim: 0,
           name: r.str(), itemId: r.u16(), itemCount: r.u8(), offhandId: r.remaining >= 2 ? r.u16() : 0,
         });
@@ -345,16 +347,16 @@ export class NetClient {
       case S2C.BATTLE_STATE: {
         this.ev.onBattleState({
           duelId: r.u32(),
-          allyKind: r.u8(), allyHp: r.u16(), allyMax: r.u16(),
-          enemyId: r.u32(), enemyKind: r.u8(), enemyHp: r.u16(), enemyMax: r.u16(),
+          allyKind: r.u16(), allyHp: r.u16(), allyMax: r.u16(),
+          enemyId: r.u32(), enemyKind: r.u16(), enemyHp: r.u16(), enemyMax: r.u16(),
           specialLeft: r.u8(), turn: r.u16(), message: r.str(),
         });
         break;
       }
       case S2C.BATTLE_END: {
         this.ev.onBattleEnd({
-          duelId: r.u32(), result: r.u8(), allyKind: r.u8(), allyEvolved: r.bool(),
-          enemyKind: r.u8(), enemyEvolved: r.bool(),
+          duelId: r.u32(), result: r.u8(), allyKind: r.u16(), allyEvolved: r.bool(),
+          enemyKind: r.u16(), enemyEvolved: r.bool(),
           damage: r.u16(), allyHp: r.u16(), allyMax: r.u16(), enemyHp: r.u16(), enemyMax: r.u16(),
           message: r.str(),
         });

@@ -5,6 +5,7 @@ import {
   MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
   isCollidable, blockDef, isFluid,
   B, mkStack, itemDef, Stack, hasGround, hash2,
+  isItemEligible, isMobEligible, type WorldTheme,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
   isDarkOutside, feetInFluid, maxStack, stepDrop, stepFree,
@@ -170,19 +171,22 @@ export function entityRecord(e: Entity, tick: number): object | undefined {
 
 const timeLeft = (e: Entity, tick: number) => (e.removeAt ?? tick + DROP_LIFETIME) - tick;
 
-/** Refaz a entidade de `entityRecord`, ou undefined se o registro não servir mais. */
-export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: number): Entity | undefined {
+/** Refaz a entidade de `entityRecord`, ou undefined se o registro não servir mais ou não pertencer ao tema. */
+export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: number, theme: WorldTheme = 'pokemon'): Entity | undefined {
   const { kind = 0, x = NaN, y = NaN, z = NaN } = d;
   if (![x, y, z].every(Number.isFinite)) return undefined;
   if (kind === MOB.ITEM_DROP || kind === MOB.XP_ORB) {
     const item = kind === MOB.ITEM_DROP;
-    if (item ? !itemDef(d.itemId ?? 0) || !(d.itemCount! > 0) : !(d.xpValue! > 0)) return undefined;
+    if (item ? !itemDef(d.itemId ?? 0) || !isItemEligible(d.itemId ?? 0, theme) || !(d.itemCount! > 0) : !(d.xpValue! > 0)) return undefined;
     const e = item ? makeItemDrop(x, y, z, { id: d.itemId!, count: d.itemCount!, durability: d.itemDurability }) : makeXpOrb(x, y, z, d.xpValue!);
     if (item) e.pickupDelay = d.pickupDelay ?? 0;
     e.removeAt = tick + (d.left ?? DROP_LIFETIME);
     return e;
   }
+  // v3: kind desconhecido (sem MobDef) ou só de mundo Pokémon é descartado sem quebrar o save.
+  if (!isMobEligible(kind, theme) || !MOBS[kind]) return undefined;
   const e = makeEntity(kind, x, y, z);
+  if (!e.def) return undefined;
   e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
   e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
   e.home = d.home ?? e.home; e.kept = d.kept;
@@ -236,6 +240,9 @@ export class EntityManager {
   collide: (x: number, y: number, z: number) => boolean = (x, y, z) => isCollidable(this.world.getBlock(x, y, z));
 
   add(e: Entity): void {
+    const theme: WorldTheme = this.server.worldTheme ?? 'classic';
+    if (!isMobEligible(e.kind, theme)) return;
+    if (e.kind === MOB.ITEM_DROP && e.itemId !== undefined && !isItemEligible(e.itemId, theme)) return;
     if (e.kind === MOB.ITEM_DROP || e.kind === MOB.XP_ORB) e.removeAt ??= this.server.tick + DROP_LIFETIME;
     this.entities.set(e.id, e);
   }

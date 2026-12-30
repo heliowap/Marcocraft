@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { B, CHUNK_X, CHUNK_Z, ITEM, MOB, MOBS, SEA_LEVEL, ballFor, capturable, isCollidable, mkStack } from '@marcocraft/shared';
+import { B, CHUNK_X, CHUNK_Z, ITEM, MOB, MOBS, SEA_LEVEL, ballFor, capturable, isCollidable, isRare, mkStack } from '@marcocraft/shared';
 import { EntityManager, entityRecord, makeEntity, restoreEntity } from '../packages/server/src/entities';
 import { HOME_DROP, HOME_RANGE, PEAK_Y, nearestColumn, pickHabitat } from '../packages/server/src/habitat';
 import { runCommand } from '../packages/server/src/commands';
@@ -21,10 +21,12 @@ function place(height: (x: number, z: number) => number) {
   return { server, p, getBlock };
 }
 
-it('só a Esfera Mestra serve para Zekrom e Kyogre', () => {
+it('só a Esfera Mestra serve para lendárias e míticas; comuns usam a Pokébola', () => {
   for (const { kind } of Object.values(MOBS)) {
-    if (capturable(kind)) expect(ballFor(kind)).toBe(kind === MOB.BRASILHA || kind === MOB.LAMBARI ? ITEM.ESFERA_MESTRA : ITEM.POKEBOLA);
+    if (capturable(kind)) expect(ballFor(kind)).toBe(isRare(kind) ? ITEM.ESFERA_MESTRA : ITEM.POKEBOLA);
   }
+  expect(ballFor(MOB.BRASILHA)).toBe(ITEM.ESFERA_MESTRA);
+  expect(ballFor(MOB.LAMBARI)).toBe(ITEM.ESFERA_MESTRA);
 });
 
 it('Zekrom só nasce no alto, e Kyogre só dentro da água', () => {

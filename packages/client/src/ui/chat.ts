@@ -4,6 +4,7 @@ import './chat.css';
 import type { PlayControls } from '../play-controls.js';
 import type { SettingsStore } from '../settings.js';
 import { CHAT_MESSAGES, CHAT_SHOW_MS, chatOpacity, completions, createHistory } from './chat-rules.js';
+import { worldTheme } from '../world-theme.js';
 
 const COLORS: Record<string, string> = {
   white: '#fff', yellow: '#ff5', red: '#f55', green: '#5f5', aqua: '#5ff', gray: '#aaa', gold: '#fa5', blue: '#59f',
@@ -90,7 +91,7 @@ export function createChat(
   function complete(step: number): void {
     if (!cycle) {
       const caret = input.selectionStart ?? input.value.length;
-      const { start, options } = completions(input.value, caret, names());
+      const { start, options } = completions(input.value, caret, names(), worldTheme());
       if (!options.length) return;
       cycle = { start, tail: input.value.slice(caret), options, index: step > 0 ? 0 : options.length - 1 };
     } else cycle.index = (cycle.index + step + cycle.options.length) % cycle.options.length;

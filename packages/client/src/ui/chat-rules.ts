@@ -1,6 +1,8 @@
 // Regras do chat, sem DOM: tempo na tela, histórico de enviados e completar com Tab.
 
-import { ITEMS, MOBS, NAMED_TIMES } from '@marcocraft/shared';
+import {
+  ITEMS, MOBS, NAMED_TIMES, SPECIES, isItemEligible, isMobEligible, type WorldTheme,
+} from '@marcocraft/shared';
 
 /** Mensagens guardadas para rolar. */
 export const CHAT_MESSAGES = 100;
@@ -43,32 +45,69 @@ export const COMMANDS = [
   'setspawn', 'summon', 'time', 'tp', 'weather',
 ];
 
-function argumentOptions(command: string, args: string[], names: string[]): string[] {
+const normalize = (s: string): string => s.replace(/♀/g, ' f ').replace(/♂/g, ' m ')
+  .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+function itemNames(theme: WorldTheme): string[] {
+  return ITEMS.flatMap(item => item && isItemEligible(item.id, theme) ? [item.name] : []);
+}
+
+function summonNames(theme: WorldTheme): string[] {
+  const names = new Set<string>();
+  for (const species of SPECIES) {
+    if (!isMobEligible(species.kind, theme)) continue;
+    names.add(species.name.toLowerCase());
+    names.add(species.slug);
+    if (species.classicName) names.add(species.classicName.toLowerCase());
+  }
+  for (const mob of Object.values(MOBS)) {
+    if (mob && isMobEligible(mob.kind, theme) && !SPECIES.some(s => s.kind === mob.kind)) names.add(mob.name.toLowerCase());
+  }
+  return [...names];
+}
+
+function argumentOptions(command: string, args: string[], names: string[], theme: WorldTheme): string[] {
   const at = args.length;
   switch (command) {
     case 'gamemode': return at === 0 ? ['criativo', 'espectador', 'sobrevivencia'] : at === 1 ? names : [];
     case 'time': return at === 0 ? [...TIMES, 'set'] : at === 1 && args[0] === 'set' ? TIMES : [];
     case 'weather': return at === 0 ? ['chuva', 'limpo', 'neve'] : [];
     case 'give': {
-      const items = ITEMS.flatMap(item => (item ? [item.name] : []));
+      const items = itemNames(theme);
       return at === 0 ? [...names, ...items] : at === 1 && names.includes(args[0]) ? items : [];
     }
-    // O servidor lê um só termo: espécie com espaço no nome não dá para invocar.
-    case 'summon': return at === 0 ? Object.values(MOBS).map(mob => mob.name.toLowerCase()).filter(n => !n.includes(' ')) : [];
+    case 'summon': return []; // tratado em completions: aceita nomes com espaço
     case 'tp': case 'kill': case 'op': case 'kick': case 'ban': return at === 0 ? names : [];
     default: return [];
   }
 }
 
 /** Opções para a palavra que termina em `caret`; `start` é onde ela começa. Sem opções, lista vazia. */
-export function completions(input: string, caret: number, names: string[]): { start: number; options: string[] } {
+export function completions(input: string, caret: number, names: string[], theme: WorldTheme = 'pokemon'): { start: number; options: string[] } {
   const before = input.slice(0, caret);
+  if (!before.startsWith('/')) {
+    const start = before.lastIndexOf(' ') + 1;
+    const word = before.slice(start).toLowerCase();
+    return { start, options: word ? names.filter(n => n.toLowerCase().startsWith(word)).sort((a, b) => a.localeCompare(b)) : [] };
+  }
+  const firstSpace = before.indexOf(' ');
+  // Ainda digitando o nome do comando.
+  if (firstSpace < 0) {
+    const prefix = before.toLowerCase();
+    return { start: 0, options: COMMANDS.map(command => '/' + command).filter(o => o.startsWith(prefix)).sort((a, b) => a.localeCompare(b)) };
+  }
+  const command = before.slice(1, firstSpace).toLowerCase();
+  if (command === 'summon') {
+    const start = firstSpace + 1;
+    const typed = before.slice(start);
+    const wanted = normalize(typed);
+    const options = summonNames(theme).filter(name => normalize(name).startsWith(wanted))
+      .sort((a, b) => a.localeCompare(b));
+    return { start, options };
+  }
   const start = before.lastIndexOf(' ') + 1;
   const word = before.slice(start).toLowerCase();
   const words = before.slice(0, start).split(' ').filter(Boolean);
-  let options: string[];
-  if (!before.startsWith('/')) options = word ? names : [];
-  else if (start === 0) options = COMMANDS.map(command => '/' + command);
-  else options = argumentOptions(words[0].slice(1).toLowerCase(), words.slice(1), names);
+  const options = argumentOptions(command, words.slice(1), names, theme);
   return { start, options: [...new Set(options)].filter(o => o.toLowerCase().startsWith(word)).sort((a, b) => a.localeCompare(b)) };
 }

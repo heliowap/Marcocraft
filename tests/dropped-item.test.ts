@@ -67,7 +67,7 @@ it('S-90: recolher parte da pilha avisa quem a vê', () => {
   expect(drop.itemCount).toBe(36);
   const again = sent.filter(m => m[0] === S2C.ENTITY_SPAWN).map(m => {
     const r = new Reader(m); r.u8();
-    const id = r.u32(), kind = r.u8();
+    const id = r.u32(), kind = r.u16();
     for (let i = 0; i < 5; i++) r.f32();
     r.str();
     return [id, kind, r.u16(), r.u8()];

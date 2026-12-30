@@ -5,6 +5,7 @@ import './legacy-storage.js';
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
+import { setWorldTheme } from './world-theme.js';
 import { B, BATTLE_RESULT, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@marcocraft/shared';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
@@ -188,6 +189,7 @@ function serverEvents(): NetEvents {
   return {
     onInit(init) {
       player.id = init.playerId;
+      setWorldTheme(init.worldTheme);
       serverAllowsSwitch = init.allowSelfModeChange;
       serverAllowsTeleport = init.allowSelfTeleport;
       Object.assign(player.body, { x: init.x, y: init.y, z: init.z });

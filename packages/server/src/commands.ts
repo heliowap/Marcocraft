@@ -5,7 +5,10 @@ import type { ServerPlayer } from './player.js';
 import { GM } from './player.js';
 import { PEAK_Y, nearestColumn } from './habitat.js';
 import { makeEntity, makeItemDrop } from './entities.js';
-import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, SEA_LEVEL, emptyStack, isEmpty } from '@marcocraft/shared';
+import {
+  ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, SEA_LEVEL, emptyStack, isEmpty,
+  isItemEligible, isMobEligible, resolveSpeciesKind, speciesByKind,
+} from '@marcocraft/shared';
 
 /** Ticks entre dois teletransportes de quem não é Operador: cada um pode gerar terreno novo. */
 const TELEPORT_WAIT = 40;
@@ -108,6 +111,10 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       if (!target) { say('Jogador não encontrado.'); return; }
       const id = resolveItem(itemName);
       if (id === null) { say(`Item desconhecido: ${itemName}`); return; }
+      if (!isItemEligible(id, sv.worldTheme)) {
+        say('Este item só existe em mundo de tema Pokémon.');
+        return;
+      }
       const rest = sv.givePlayerItem(target.id, mkStack(id, count));
       if (rest.count > 0) sv.spawnEntity(makeItemDrop(target.x, target.y + 1, target.z, rest));
       say(`Dado ${count}x ${itemDef(id)?.desc ?? id} para ${target.name}`);
@@ -118,6 +125,11 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       const name = parts.join(' ').toLowerCase();
       const kind = resolveMob(name);
       if (kind === null) { say(`Mob desconhecido: ${name}`); return; }
+      if (!isMobEligible(kind, sv.worldTheme)) {
+        const species = speciesByKind(kind);
+        say(species ? `${species.name} só existe em mundo de tema Pokémon.` : 'Esta criatura não existe neste mundo.');
+        return;
+      }
       const dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw);
       const e = makeEntity(kind, p.x + dx * 3, p.y + 1, p.z + dz * 3);
       sv.spawnEntity(e);
@@ -207,13 +219,13 @@ function resolveItem(name: string): number | null {
 }
 
 function resolveMob(name: string): number | null {
-  if (name === 'pikachu') return MOB.VUVU;
-  if (name === 'charizard') return MOB.PIRRE;
-  if (name === 'zekrom' || name === 'zekrum') return MOB.BRASILHA;
+  if (name === 'zekrum') return MOB.BRASILHA;
+  const fromCatalog = resolveSpeciesKind(name);
+  if (fromCatalog !== undefined) return fromCatalog;
   const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const n = plain(name);
   for (const m of Object.values(MOBS)) {
-    if (plain(m.name) === n) return m.kind;
+    if (m && !speciesByKind(m.kind) && plain(m.name) === n) return m.kind;
   }
   return null;
 }

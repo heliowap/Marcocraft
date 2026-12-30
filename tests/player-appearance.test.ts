@@ -56,7 +56,7 @@ it('S-33: mostra o item na mão ao aparecer e avisa só quando ele muda', () => 
   snapshot(); snapshot();
   const [spawn] = inbox(b, S2C.ENTITY_SPAWN);
   expect(spawn.u32()).toBe(a.id);
-  spawn.u8();
+  spawn.u16();
   for (let i = 0; i < 5; i++) spawn.f32();
   spawn.str();
   expect(spawn.u16()).toBe(ITEM.PIC_FER);

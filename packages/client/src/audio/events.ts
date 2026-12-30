@@ -1,4 +1,4 @@
-import { MOB, type BlockDef } from '@marcocraft/shared';
+import { MOB, SPECIES, type BlockDef } from '@marcocraft/shared';
 import { aurora } from '../aurora.js';
 import { auroraEvents } from './aurora-events.js';
 import { noise, reed, tone, type Bus, type Layer, type Sound } from './sound.js';
@@ -47,6 +47,12 @@ const calls: Record<number, number[]> = {
   [MOB.PORCAO]: [196, 1.23, .26, 3, 628], [MOB.BRASILHA]: [117, 2.3, .47, 2, 2180],
   [MOB.CAPIVARA]: [526, 1.17, .22, 2, 1400],
 };
+// As 1013 espécies novas também têm chamados clássicos próprios, derivados do preset do catálogo.
+for (const species of SPECIES) {
+  if (calls[species.kind]) continue;
+  const v = species.voice;
+  calls[species.kind] = [v.hz, v.bend, .12 + v.size * .09, v.pulses, v.breath];
+}
 for (const [kind, [base, bend, length, pulses, breath]] of Object.entries(calls)) {
   for (const state of ['idle', 'hurt', 'die']) {
     const layers: Layer[] = [];

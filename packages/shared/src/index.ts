@@ -1,5 +1,6 @@
 export * from './constants.js';
 export * from './blocks.js';
+export * from './species/index.js';
 export * from './items.js';
 export * from './biomes.js';
 export * from './noise.js';

@@ -178,9 +178,34 @@ const auroraCreatures: Partial<Record<number, AuroraCreature>> = {
   },
 };
 
+/** Retrato de fallback das espécies sem arte própria ainda (F1; F2a substitui pelos modelos reais). */
+function placeholderPortrait(kind: number): HTMLCanvasElement {
+  const def = MOBS[kind];
+  const w = def?.width ?? 0.8, h = def?.height ?? 1;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 96;
+  const ctx = canvas.getContext('2d')!;
+  const color = def?.bodyParts[0]?.tint
+    ? `rgb(${def.bodyParts[0].tint.map(v => Math.round(v * 255)).join(' ')})` : '#8d8d8d';
+  const bh = Math.max(10, Math.min(84, 44 * h / Math.max(w, 0.5)));
+  const bw = Math.max(10, Math.min(84, 48 * w / Math.max(h, 0.5)));
+  ctx.fillStyle = '#00000022';
+  ctx.fillRect(48 - bw / 2, 88 - Math.min(8, bh / 4), bw, Math.max(2, bh / 6));
+  ctx.fillStyle = color;
+  ctx.fillRect(48 - bw / 2, 88 - bh, bw, bh);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(48 - bw * .28, 88 - bh * .78, Math.max(2, bw * .13), Math.max(2, bw * .13));
+  ctx.fillRect(48 + bw * .15, 88 - bh * .78, Math.max(2, bw * .13), Math.max(2, bw * .13));
+  ctx.fillStyle = '#1b1a24';
+  ctx.fillRect(48 - bw * .25, 88 - bh * .75, Math.max(1, bw * .07), Math.max(1, bw * .07));
+  ctx.fillRect(48 + bw * .18, 88 - bh * .75, Math.max(1, bw * .07), Math.max(1, bw * .07));
+  return canvas;
+}
+
 // Retratos frontais dos mesmos voxels do mundo, sem contexto WebGL adicional.
 export function portrait(kind: number): HTMLCanvasElement {
-  const parts = auroraCreatures[kind]!;
+  const parts = auroraCreatures[kind];
+  if (!parts) return placeholderPortrait(kind);
   const boxes = [...parts.body, ...(parts.limbs ?? [])];
   for (const pivot of [parts.head, parts.tail]) {
     if (pivot) for (const b of pivot.boxes) boxes.push({ ...b, y: b.y + pivot.y, z: b.z + pivot.z });

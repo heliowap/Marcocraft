@@ -184,6 +184,7 @@ export function msgInit(w: Writer, payload: {
   gamemode: number; time: number; difficulty: number; motd: string;
   health: number; hunger: number; saturation: number; xp: number; level: number;
   posX: number; posY: number; posZ: number; yaw: number; pitch: number;
+  worldTheme?: 'classic' | 'pokemon';
 }): void {
   w.u32(payload.playerId).u32(payload.seed >>> 0)
     .f32(payload.spawnX).f32(payload.spawnY).f32(payload.spawnZ)
@@ -191,6 +192,7 @@ export function msgInit(w: Writer, payload: {
     .u8(payload.health).u8(payload.hunger).u8(Math.round(payload.saturation)).u16(payload.xp).u16(payload.level)
     .f32(payload.posX).f32(payload.posY).f32(payload.posZ).f32(payload.yaw).f32(payload.pitch);
   if (payload.allowSelfModeChange !== undefined) w.bool(payload.allowSelfModeChange).bool(payload.allowSelfTeleport === true);
+  w.u8(payload.worldTheme === 'pokemon' ? 1 : 0);
 }
 
 export function msgChunk(w: Writer, cx: number, cz: number, biomes: Uint8Array, compressed: Uint8Array): void {
@@ -211,7 +213,7 @@ export function msgEntitySpawn(w: Writer, e: {
   id: number; kind: number; x: number; y: number; z: number; yaw: number; pitch: number;
   name?: string; itemId?: number; itemCount?: number; offhandId?: number;
 }): void {
-  w.u32(e.id).u8(e.kind).f32(e.x).f32(e.y).f32(e.z).f32(e.yaw).f32(e.pitch);
+  w.u32(e.id).u16(e.kind).f32(e.x).f32(e.y).f32(e.z).f32(e.yaw).f32(e.pitch);
   w.str(e.name ?? '');
   w.u16(e.itemId ?? 0).u8(e.itemCount ?? 0).u16(e.offhandId ?? 0);
 }
@@ -247,8 +249,8 @@ export interface BattleStateMsg {
 }
 
 export function msgBattleState(w: Writer, s: BattleStateMsg): void {
-  w.u32(s.duelId).u8(s.allyKind).u16(s.allyHp).u16(s.allyMax)
-    .u32(s.enemyId).u8(s.enemyKind).u16(s.enemyHp).u16(s.enemyMax)
+  w.u32(s.duelId).u16(s.allyKind).u16(s.allyHp).u16(s.allyMax)
+    .u32(s.enemyId).u16(s.enemyKind).u16(s.enemyHp).u16(s.enemyMax)
     .u8(s.specialLeft).u16(s.turn).str(s.message);
 }
 
@@ -263,7 +265,7 @@ export interface BattleEndMsg {
 }
 
 export function msgBattleEnd(w: Writer, e: BattleEndMsg): void {
-  w.u32(e.duelId).u8(e.result).u8(e.allyKind).bool(e.allyEvolved).u8(e.enemyKind).bool(e.enemyEvolved)
+  w.u32(e.duelId).u8(e.result).u16(e.allyKind).bool(e.allyEvolved).u16(e.enemyKind).bool(e.enemyEvolved)
     .u16(e.damage).u16(e.allyHp).u16(e.allyMax).u16(e.enemyHp).u16(e.enemyMax).str(e.message);
 }
 

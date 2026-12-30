@@ -131,7 +131,7 @@ class Client {
         break;
       }
       case S2C.ENTITY_SPAWN: {
-        const id = r.u32(), kind = r.u8(), x = r.f32(), y = r.f32(), z = r.f32(), yaw = r.f32(), pitch = r.f32();
+        const id = r.u32(), kind = r.u16(), x = r.f32(), y = r.f32(), z = r.f32(), yaw = r.f32(), pitch = r.f32();
         const name = r.str(); const itemId = r.u16(); const itemCount = r.u8();
         this.entities.set(id, { id, kind, x, y, z, name, itemId, itemCount });
         break;

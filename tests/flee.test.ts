@@ -27,7 +27,8 @@ function meadow(kind: number) {
   return { server, p, mob, run };
 }
 
-const passive = Object.values(MOBS).filter(d => d.category === 'passive').map(d => d.kind);
+// Os 12 legados + mobs originais mantêm o comportamento testado aqui; as 1013 espécies novas têm cobertura própria em F3b.
+const passive = Object.values(MOBS).filter(d => d.kind < 100 && d.category === 'passive').map(d => d.kind);
 
 it.each(passive)('S-93: a passiva %i ferida por um jogador foge 25% mais rápida e para depois de 5 s', kind => {
   const { server, p, mob, run } = meadow(kind);

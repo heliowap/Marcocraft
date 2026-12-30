@@ -1,8 +1,8 @@
 // Recipientes do Mundo: conteúdo de baús e fornalhas, par do baú duplo e gravação.
 
 import {
-  B, CHUNK_X, CHUNK_Z, blockDef, emptyStack, isEmpty, stepFurnace,
-  type FurnaceState, type Stack,
+  B, CHUNK_X, CHUNK_Z, blockDef, emptyStack, isEmpty, isItemEligible, normalizeWorldTheme, stepFurnace,
+  type FurnaceState, type Stack, type WorldTheme,
 } from '@marcocraft/shared';
 
 interface Position { x: number; y: number; z: number }
@@ -30,10 +30,15 @@ export interface Storage {
 const CHEST_SLOTS = 27;
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
-function cells(saved: unknown, size: number): Stack[] {
+function cells(saved: unknown, size: number, theme: WorldTheme): Stack[] {
   const list = Array.isArray(saved) ? saved as Array<Stack | null> : [];
   // Se um dado antigo tiver slots a mais, eles continuam gravados e saem ao quebrar.
-  return Array.from({ length: Math.max(size, list.length) }, (_, i) => isEmpty(list[i]) ? emptyStack() : list[i]!);
+  // Itens desconhecidos ou só de mundo Pokémon viram vazio ao abrir no Clássico.
+  return Array.from({ length: Math.max(size, list.length) }, (_, i) => {
+    const stack = list[i];
+    if (isEmpty(stack) || !isItemEligible(stack!.id, theme)) return emptyStack();
+    return stack!;
+  });
 }
 
 /**
@@ -56,7 +61,11 @@ export class Containers {
   /** Último valor confirmado no banco, para gravar só o que mudou. */
   private readonly written = new Map<string, string>();
 
-  constructor(private readonly meta: MetaStore, private readonly block: (x: number, y: number, z: number) => number) {}
+  constructor(
+    private readonly meta: MetaStore,
+    private readonly block: (x: number, y: number, z: number) => number,
+    private readonly theme: () => WorldTheme = () => 'classic',
+  ) {}
 
   /** Retoma as fornalhas que estavam queimando ou tinham o que assar. Chame uma vez, com o Mundo aberto. */
   resume(): void {
@@ -97,11 +106,11 @@ export class Containers {
     const { x, y, z } = at, key = keyOf(at);
     if (kind === 'furnace') {
       this.removed.add(`furn_${key}`);
-      this.furnaces.set(key, { x, y, z, slots: cells(undefined, 3), burnTicks: 0, burnTotal: 0, cookTicks: 0 });
+      this.furnaces.set(key, { x, y, z, slots: cells(undefined, 3, normalizeWorldTheme(this.theme())), burnTicks: 0, burnTotal: 0, cookTicks: 0 });
       return;
     }
     this.removed.add(`chest_${key}`).add(`chestpair_${key}`);
-    const chest: Chest = { x, y, z, slots: cells(undefined, CHEST_SLOTS), pair: alone ? 0 : undefined };
+    const chest: Chest = { x, y, z, slots: cells(undefined, CHEST_SLOTS, normalizeWorldTheme(this.theme())), pair: alone ? 0 : undefined };
     this.chests.set(key, chest);
     if (!alone) this.link(chest, () => true);
   }
@@ -194,7 +203,7 @@ export class Containers {
           pair = other && keyOf(other);
         }
       }
-      chest = { x, y, z, slots: cells(slots, CHEST_SLOTS), pair: pair as Chest['pair'] };
+      chest = { x, y, z, slots: cells(slots, CHEST_SLOTS, normalizeWorldTheme(this.theme())), pair: pair as Chest['pair'] };
       this.chests.set(key, chest);
     }
     return chest;
@@ -205,7 +214,7 @@ export class Containers {
     let furnace = this.furnaces.get(key);
     if (!furnace) {
       const saved = (this.read(`furn_${key}`) ?? this.claim(`furn_${legacyKeyOf({ x, y, z })}`)) as Partial<FurnaceState> | undefined;
-      furnace = { burnTicks: 0, burnTotal: 0, cookTicks: 0, ...saved, slots: cells(saved?.slots, 3), x, y, z };
+      furnace = { burnTicks: 0, burnTotal: 0, cookTicks: 0, ...saved, slots: cells(saved?.slots, 3, normalizeWorldTheme(this.theme())), x, y, z };
       this.furnaces.set(key, furnace);
       this.active.add(furnace);
     }
