@@ -21,6 +21,7 @@ export interface ClientChunk {
 
 export const chunkKey = (cx: number, cz: number): number => (cx + 32768) * 65536 + (cz + 32768);
 
+/** Oeste, leste, norte e sul, na ordem de `SideLights`. */
 const SIDES = [[-1, 0], [1, 0], [0, -1], [0, 1]] as const;
 
 /** A luz de `from` entra em `to`, seu vizinho em (dx, dz), por alguma célula da divisa. */
@@ -132,20 +133,10 @@ export class ClientWorld {
       const k = this.relightQueue.shift()!;
       const c = this.chunks.get(k);
       if (!c || !c.lightDirty) continue;
-      const access = {
-        getBlock: (x: number, y: number, z: number) => this.getBlock(x, y, z),
-        getSky: (x: number, y: number, z: number) => {
-          const nc = this.get(Math.floor(x / 16), Math.floor(z / 16));
-          if (!nc || y < 0 || y >= CHUNK_Y || nc.lightDirty) return -1;
-          return nc.sky[blockIndex(((x % 16) + 16) % 16, y, ((z % 16) + 16) % 16)];
-        },
-        getBlk: (x: number, y: number, z: number) => {
-          const nc = this.get(Math.floor(x / 16), Math.floor(z / 16));
-          if (!nc || y < 0 || y >= CHUNK_Y || nc.lightDirty) return -1;
-          return nc.blk[blockIndex(((x % 16) + 16) % 16, y, ((z % 16) + 16) % 16)];
-        },
-      };
-      const l = computeChunkLight(access, c.cx, c.cz);
+      const l = computeChunkLight(c.blocks, SIDES.map(([dx, dz]) => {
+        const side = this.get(c.cx + dx, c.cz + dz);
+        return side?.lightDirty ? undefined : side;
+      }));
       c.sky = l.sky; c.blk = l.blk; c.lightDirty = false;
       this.markRemesh(c.cx, c.cz);
       for (const sampledBy of c.pendingLightMeshes ?? []) {

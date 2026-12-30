@@ -36,44 +36,44 @@ describe('crafting', () => {
 // ---- iluminação voxel --------------------------------------------------------
 
 describe('iluminação voxel', () => {
-  const CHUNK_X = 16, CHUNK_Y = 256, CHUNK_Z = 16;
-  function makeAccess(world: (x: number, y: number, z: number) => number) {
-    const sky = new Map<string, number>(), blk = new Map<string, number>();
-    return {
-      getBlock: world,
-      getSky: (x: number, y: number, z: number) => sky.get(`${x},${y},${z}`) ?? -1,
-      getBlk: (x: number, y: number, z: number) => blk.get(`${x},${y},${z}`) ?? -1,
-    };
-  }
   const idx = (x: number, y: number, z: number) => (y * 16 + z) * 16 + x;
+  const fill = (world: (x: number, y: number, z: number) => number) =>
+    Uint16Array.from({ length: 16 * 16 * 256 }, (_, i) => world(i % 16, i >> 8, (i >> 4) % 16));
 
   it('céu aberto ilumina tudo com 15', () => {
-    const acc = makeAccess(() => B.AIR);
-    const l = computeChunkLight(acc, 0, 0);
-    expect(l.sky[idx(5, 100, 5)]).toBe(15);
-    expect(l.sky[idx(0, 1, 0)]).toBe(15);
+    const l = computeChunkLight(fill(() => B.AIR));
+    expect(l.sky.every(v => v === 15)).toBe(true);
   });
   it('bloco opaco no topo bloqueia a luz do céu', () => {
-    const acc = makeAccess((x, y, z) => (y === 200 ? B.STONE : B.AIR));
-    const l = computeChunkLight(acc, 0, 0);
+    const l = computeChunkLight(fill((x, y) => (y === 200 ? B.STONE : B.AIR)));
     expect(l.sky[idx(3, 201, 3)]).toBe(15);
     expect(l.sky[idx(3, 199, 3)]).toBe(0);
   });
+  it('a luz do céu entra por baixo de uma cobertura, um nível a menos por bloco', () => {
+    const l = computeChunkLight(fill((x, y) => (y === 200 && x < 12 || y === 100 ? B.STONE : B.AIR)));
+    expect([12, 11, 8, 0].map(x => l.sky[idx(x, 150, 5)])).toEqual([15, 14, 11, 3]);
+  });
   it('tocha propaga luz de bloco com decaimento', () => {
-    const acc = makeAccess((x, y) => (y === 50 ? B.STONE : B.AIR));
-    const l = computeChunkLight(acc, 0, 0);
-    // sem fonte de luz: blk 0
-    expect(l.blk[idx(8, 51, 8)]).toBe(0);
-    const acc2 = makeAccess((x, y, z) => {
-      if (y === 50) return B.STONE;
-      if (x === 8 && y === 51 && z === 8) return B.TORCH;
-      return B.AIR;
-    });
-    const l2 = computeChunkLight(acc2, 0, 0);
-    const src = l2.blk[idx(8, 51, 8)];
+    expect(computeChunkLight(fill((x, y) => (y === 50 ? B.STONE : B.AIR))).blk.every(v => v === 0)).toBe(true);
+    const l = computeChunkLight(fill((x, y, z) => y === 50 ? B.STONE : x === 8 && y === 51 && z === 8 ? B.TORCH : B.AIR));
+    const src = l.blk[idx(8, 51, 8)];
     expect(src).toBeGreaterThan(10);
-    const far = l2.blk[idx(8, 58, 8)];
-    expect(far).toBeLessThan(src);
+    expect(l.blk[idx(8, 58, 8)]).toBe(src - 7);
+    expect(l.blk[idx(5, 51, 6)]).toBe(src - 5);
+  });
+  it('a luz do vizinho entra pela divisa em qualquer altura, vinda dos quatro lados', () => {
+    const dark = fill((x, y) => (y === 200 ? B.STONE : B.AIR));
+    const lit = () => ({ sky: new Uint8Array(65536), blk: new Uint8Array(65536) });
+    // Célula acesa no vizinho e a primeira daqui: oeste, leste, norte e sul.
+    const edges = [[15, 7, 0, 7], [0, 7, 15, 7], [7, 15, 7, 0], [7, 0, 7, 15]];
+    edges.forEach(([fx, fz, x, z], side) => {
+      for (const y of [40, 41, 42, 43]) {
+        const from = lit();
+        from.blk[idx(fx, y, fz)] = 10;
+        const { blk } = computeChunkLight(dark, [0, 1, 2, 3].map(i => i === side ? from : undefined));
+        expect([blk[idx(x, y, z)], blk[idx(x, y + 1, z)]], `${side} ${y}`).toEqual([9, 8]);
+      }
+    });
   });
 });
 

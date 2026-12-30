@@ -221,11 +221,7 @@ export class ChunkManager {
     const c = this.get(cx, cz);
     if (!c || wy < 0 || wy >= CHUNK_Y) return { sky: 15, blk: 0 };
     if (c.lightDirty || !c.sky || !c.blk) {
-      const access = {
-        getBlock: (x: number, y: number, z: number) => this.getBlock(x, y, z),
-        getSky: () => -1, getBlk: () => -1,
-      };
-      const l = computeChunkLight(access, cx, cz);
+      const l = computeChunkLight(c.blocks);
       c.sky = l.sky; c.blk = l.blk; c.lightDirty = false;
     }
     const lx = ((wx % 16) + 16) % 16, lz = ((wz % 16) + 16) % 16;
