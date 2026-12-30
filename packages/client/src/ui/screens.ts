@@ -141,7 +141,7 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
       id: 'pokedexscr', title: journal.label, list: true,
       body: journal.render(action => nameOfKey(deps.input.binds[action])),
       footer: [w.button({ label: 'Concluído', onClick: back })],
-    }), { back });
+    }), { back, onLeave: () => journal.dispose() });
   }
 
   const openTeleport = () => w.button({ id: 'openTeleport', label: 'Teletransporte...', onClick: () => showTeleport(() => showPause('openTeleport')) });

@@ -90,8 +90,12 @@ _Avoid_: veículo, cavalo
 Item que guarda a **Espécie** de uma **Criatura** e a devolve ao **Mundo** como um novo indivíduo. No **Tema** Aurora chama-se Pokébola.
 _Avoid_: bola
 
+**Pokédex**:
+Lista das 1025 **Espécies** e registro das descobertas do jogador. Só existe no **Tema** Expedição Aurora em mundo de tema Pokémon; o progresso fica no navegador (`marcocraft.guide`) e é compartilhado entre mundos Pokémon. **Espécies** não vistas aparecem como `???` e não são reveladas por busca, filtro ou contagem individual.
+_Avoid_: diário, journal
+
 **Registrar**:
-Anotar uma **Espécie** na Pokédex. A **Criatura** continua no **Mundo**; quem a retira é a captura.
+Anotar uma **Espécie** na **Pokédex**. A **Criatura** continua no **Mundo**; quem a retira é a captura.
 _Avoid_: capturar, escanear
 
 ### Combate e mineração

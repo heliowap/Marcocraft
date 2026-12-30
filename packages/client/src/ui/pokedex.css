@@ -1,0 +1,77 @@
+/* Pokédex virtualizada: barra de busca/filtro, contagem e grade de 4 colunas. */
+
+#pokedexscr { --list-width: calc(340 * var(--g)); }
+#pokedexscr .g-scroll { gap: calc(3 * var(--g)); padding: calc(4 * var(--g)) 0 calc(8 * var(--g)); }
+
+.dex { display: flex; flex-direction: column; align-items: center; gap: calc(3 * var(--g)); width: 100%; max-width: calc(340 * var(--g)); min-width: 0; }
+
+.dex-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; gap: calc(3 * var(--g)); width: 100%; }
+.dex-search {
+  flex: 1 1 calc(150 * var(--g)); min-width: 0; width: auto;
+  height: calc(17 * var(--g)); font-size: calc(7 * var(--g));
+}
+.dex-type {
+  flex: 0 1 calc(105 * var(--g)); min-width: 0; height: calc(17 * var(--g));
+  padding: 0 calc(2 * var(--g)); border: var(--g) solid #a0a0a0; border-radius: 0;
+  background: #000; color: #fff; font-family: Marcocraft, 'Courier New', monospace;
+  font-size: calc(7 * var(--g));
+}
+.dex-type:focus-visible { border-color: #fff; outline: none; }
+
+.dex-status {
+  margin: 0; min-height: calc(9 * var(--g)); text-align: center; color: #d8d8de;
+  font-size: calc(7 * var(--g)); line-height: calc(9 * var(--g)); text-shadow: var(--g) var(--g) 0 #3f3f3f;
+}
+.dex-warning { font-size: calc(7 * var(--g)); line-height: calc(9 * var(--g)); color: #ff5; }
+.dex-warning[hidden] { display: none; }
+
+.dex-gridwrap { display: flex; align-items: stretch; gap: calc(2 * var(--g)); width: 100%; min-width: 0; }
+.dex-grid.creative-items {
+  position: relative; flex: 1 1 auto; min-width: 0; width: 100%;
+  height: min(55dvh, calc(116 * var(--g))); min-height: 176px;
+  overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none;
+  touch-action: pan-y; background: rgba(0, 0, 0, .25);
+}
+.dex-grid.creative-items::-webkit-scrollbar { display: none; }
+.dex-grid > div { position: relative; }
+.dex-grid .invrow {
+  position: absolute; left: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr);
+  width: 100%; height: var(--row);
+}
+.dex-bar { flex: 0 0 auto; align-self: stretch; width: calc(8 * var(--g)); height: auto; min-height: 0; }
+
+.dex-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto;
+  grid-template-areas: "art no" "art name" "art types";
+  align-items: center; column-gap: calc(1.5 * var(--g)); min-width: 0; overflow: hidden;
+  margin: calc(.5 * var(--g)); padding: calc(1 * var(--g));
+  background: var(--type, #2b2b34); color: #fff; text-align: left;
+  box-shadow: inset 0 0 0 var(--g) #0006; text-shadow: var(--g) var(--g) 0 #0008;
+}
+.dex-card.unseen { background: #2b2b34; color: #c8c8d0; box-shadow: inset 0 0 0 var(--g) #0008; }
+.dex-card:focus-visible { outline: calc(1.5 * var(--g)) solid #fff; outline-offset: calc(-1.5 * var(--g)); z-index: 1; }
+.dex-card > * { min-width: 0; }
+.dex-no { grid-area: no; font-size: calc(5.5 * var(--g)); line-height: calc(6.5 * var(--g)); opacity: .8; }
+.dex-name {
+  grid-area: name; font-size: calc(6.5 * var(--g)); line-height: calc(8 * var(--g));
+  font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dex-types {
+  grid-area: types; font-size: calc(5.5 * var(--g)); line-height: calc(6.5 * var(--g));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9;
+}
+.dex-art { grid-area: art; width: calc(22 * var(--g)); height: calc(22 * var(--g)); image-rendering: pixelated; }
+.dex-unseen-art {
+  display: grid; place-items: center; border: var(--g) dashed #666; color: #888;
+  background: #1c1c24; font-size: calc(9 * var(--g)); line-height: 1;
+}
+
+.journal-touch { display: none; }
+@media (pointer: coarse) {
+  .journal-touch { display: block; }
+  .journal-desktop { display: none; }
+  .dex-search, .dex-type { min-height: 44px; font-size: 16px; }
+  .dex-type { padding-inline: 8px; }
+  .dex-card { margin: 0; }
+  .dex-bar { display: none; }
+}
