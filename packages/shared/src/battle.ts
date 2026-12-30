@@ -65,13 +65,15 @@ export function battleTypeMultiplier(attack: BattleType, defense: BattleType): n
 }
 
 const BATTLE_TYPE_BY_POKEMON: Readonly<Record<string, BattleType>> = {
-  Electric: 'electric', Grass: 'grass', Fire: 'fire', Water: 'water', Bug: 'bug',
+  Electric: 'electric', Grass: 'grass', Fire: 'fire', Water: 'water', Ice: 'water', Bug: 'bug',
 };
 const clampStat = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 /**
  * Valores de duelo das espécies do catálogo: os 12 legados mantêm a tabela manual;
- * as 1013 novas derivam dos stats oficiais e reduzem os 18 tipos aos 6 de duelo.
+ * as 1013 novas derivam dos stats oficiais e reduzem os 18 tipos aos 6 de duelo
+ * (primeiro tipo mapeado, depois o secundário; os demais viram `normal`).
+ * Faixas observáveis: PV 22–64, ataque 4–20, defesa 2–16.
  */
 export function battleStats(kind: number): BattleSpecies | undefined {
   const legacy = BATTLE_SPECIES[kind];
@@ -79,11 +81,12 @@ export function battleStats(kind: number): BattleSpecies | undefined {
   const species = speciesByKind(kind);
   if (!species) return undefined;
   const { hp, atk, def, spa } = species.stats;
+  const type = species.types.map(t => BATTLE_TYPE_BY_POKEMON[t]).find((t): t is BattleType => t !== undefined) ?? 'normal';
   return {
     hp: clampStat(Math.round(hp / 3.2) + 14, 22, 64),
     attack: clampStat(Math.round(Math.max(atk, spa) / 7) + 2, 4, 20),
     defense: clampStat(Math.round(def / 8) + 2, 2, 16),
-    type: BATTLE_TYPE_BY_POKEMON[species.types[0]] ?? 'normal',
+    type,
   };
 }
 

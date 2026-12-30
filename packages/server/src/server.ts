@@ -26,7 +26,7 @@ import {
 import { isNight, type AABB } from '@marcocraft/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
-import { groundAt, swimmable, swimmableVolume } from './habitat.js';
+import { groundAt, swimmableVolume } from './habitat.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, BattleSession, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
@@ -1524,7 +1524,7 @@ export class GameServer {
               this.notify(p, 'Escolha um lugar com mais espaço.');
               return;
             }
-      if (mob.def!.aquatic && !swimmableVolume(this.world.getBlock.bind(this.world), x, y, z, mob.width, mob.height)) {
+      if (mob.def!.aquatic && !mob.def!.flying && !swimmableVolume(this.world.getBlock.bind(this.world), x, y, z, mob.width, mob.height)) {
         this.notify(p, 'Esta criatura vive na água. Solte-a num volume de água que caiba o corpo inteiro.');
         return;
       }
@@ -1701,7 +1701,9 @@ export class GameServer {
         return;
       }
       if (held.id !== ballFor(e.kind)) {
-        this.notify(p, def.legendary ? 'Criatura lendária: só a Esfera Mestra a captura.' : 'Guarde a Esfera Mestra para uma lendária. Esta cabe na esfera comum.');
+        this.notify(p, def.legendary ? 'Criatura lendária: só a Esfera Mestra a captura.'
+          : def.mythical ? 'Criatura mítica: só a Esfera Mestra a captura.'
+          : 'Guarde a Esfera Mestra para uma lendária. Esta cabe na esfera comum.');
         return;
       }
       // A captura não gera drops. Valide o espaço antes de remover a entidade.
@@ -2018,7 +2020,8 @@ export class GameServer {
       return false;
     };
     if (!this.fitsEvolution(e, nextDef.width, nextDef.height)) return postpone();
-    if (nextDef.aquatic && !swimmable(this.world.getBlock.bind(this.world), e.x, e.y, e.z, Math.min(nextDef.height, 0.9))) {
+    if (nextDef.aquatic && !nextDef.flying &&
+        !swimmableVolume(this.world.getBlock.bind(this.world), e.x, e.y, e.z, nextDef.width, nextDef.height)) {
       return postpone();
     }
     // Evita dois indivíduos no mesmo ponto: outra criatura ou jogador na caixa nova adia a mudança.
@@ -2048,7 +2051,7 @@ export class GameServer {
       attackCd: undefined, shootCd: undefined, fuseTicks: undefined, breedCd: undefined,
       anim: 0, intentX: 0, intentZ: 0, growthTicks: 0, evolveRetryAt: undefined,
     });
-    if (!e.kept && nextDef.legendary && !e.home) e.home = [e.x, e.y, e.z];
+    if (!e.kept && (nextDef.legendary || nextDef.mythical) && !e.home) e.home = [e.x, e.y, e.z];
     // Quem já vê a criatura recebe a nova forma, malha e caixa.
     this.resendEntity(e);
     return true;

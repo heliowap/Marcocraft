@@ -41,3 +41,4 @@ O catálogo do Marcocraft cobre as **1025 espécies canônicas** da Pokédex Nac
 - `tests/species.test.ts`: integridade das 1025, fórmula de kinds, esferas, raridade, resolução de nomes, regeneração, ausência de ciclo de importação e protocolo `u16`.
 - `docs/mundo-tema.md`: tema do mundo, elegibilidade Clássico × Pokémon, conversão com backup, rollback e downgrade.
 - `docs/spawn.md` e `docs/audio.md`: regras de spawn (F3a) e vozes/exportação (F2b).
+- `docs/balanceamento.md`: IA/locomoção, arquétipos, drops/economia, montarias, combate e faixas numéricas das 1013 novas (F3b).
