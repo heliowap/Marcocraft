@@ -1,8 +1,10 @@
 name: Testes
 
 on:
+  # Sem filtro de branches: TODO push dispara o workflow, mas só o job `rapido`
+  # (tipos/unidades/integracao/build) roda em branches comuns. O job pesado
+  # `navegador` é restringido pelo `if` do próprio job (ver abaixo).
   push:
-    branches: [main, 'ci/**']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -39,8 +41,18 @@ jobs:
 
   # Cada fatia tem máquina, servidor, mundo e portas próprios. O caminho crítico
   # é a fatia mais lenta, por isso a divisão é por teste e não por arquivo.
+  #
+  # Híbrido: como o push não tem mais filtro de branches (ver gatilho acima),
+  # o navegador — 12 shards × ~30 min de runner — roda apenas quando o feedback
+  # pesado vale o custo: pushes na main, pushes em branches ci/**, qualquer
+  # pull_request e disparo manual (workflow_dispatch). Em push de branch comum
+  # o evento é 'push' com ref fora de main/ci/**, e o job é pulado.
   navegador:
     name: navegador ${{ matrix.fatia }}
+    if: >-
+      github.event_name != 'push' ||
+      github.ref == 'refs/heads/main' ||
+      startsWith(github.ref, 'refs/heads/ci/')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:

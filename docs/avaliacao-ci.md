@@ -1,5 +1,7 @@
 # Avaliação — CI pesado único no fim × CI contínuo/por PR
 
+> **Errata (2026-12-30):** este documento foi corrigido após a entrega, quando o dono encontrou defeitos reais que escaparam para a `main` — contradizendo a afirmação original de "nenhum defeito escapado" (corrigida na seção de defeitos), e revelando que os tempos de parede incluíam longa parada ociosa (corrigido na linha do tempo) e que a projeção de custo do cenário contínuo assumia o workflow completo em todo push (refeita com a configuração híbrida adotada no workflow). Os dados originais medidos (tokens, durações dos runs, resultados dos testes) foram preservados como histórico; apenas as interpretações erradas foram corrigidas.
+
 Avaliação da metodologia usada neste repositório para implementar as **1025 espécies canônicas** (issues #1–#42): **testes rápidos + validação funcional local por issue/lote, sem gate de CI/GitHub Actions, e um único teste pesado completo no final** — comparada à metodologia padrão de **CI contínua/por PR** (workflow `testes.yml` rodando em cada push/PR). Registro da issue #42.
 
 ## Desenho do eval
@@ -22,7 +24,7 @@ Avaliação da metodologia usada neste repositório para implementar as **1025 e
   - 6 fundações (#2 F1 na sessão principal; #37 F1b, #3 F2a, #38 F2b, #4 F3a e #39 F3b em worktrees);
   - #40 F4 em duas tentativas (a 1ª falhou por indisponibilidade do modelo do provedor, não por defeito de código; retomada finalizou);
   - 8 workers de lotes, cada um com 4 lotes Bxx (32 lotes no total), em worktrees isoladas e com commits próprios.
-- Linha do tempo (horários locais de commit): primeiro commit de dados `6d2122f` em 12:10:46; fundações/F1–F3b integradas até 13:06:54; F4 `0a57470` em 15:13:36; 32 lotes integrados até 15:32; ajuste de integração de spawn `960198a` em 15:37:15 — **~3 h 26 min de parede** até a árvore verde local.
+- Linha do tempo (horários locais de commit): primeiro commit de dados `6d2122f` em 12:10:46; fundações/F1–F3b integradas até 13:06:54; F4 `0a57470` em 15:13:36; 32 lotes integrados até 15:32; ajuste de integração de spawn `960198a` em 15:37:15 — **~3 h 26 min de parede total** até a árvore verde local, das quais **~1 h 46 min foram parada ociosa** na falha do F4 (indisponibilidade do modelo do provedor: as fundações ficaram integradas às 13:06:54, mas F4 só commitou às 15:13:36), restando **~1 h 40 min de trabalho ativo**. *(Corrigido na errata 2026-12-30: a redação original tratava as 3 h 26 como tempo de trabalho.)*
 
 ### Tokens reais (banco de sessões do OpenCode)
 
@@ -56,13 +58,19 @@ Observações:
 - Runs anteriores no mesmo dia (repositório privado, bloqueio de gastos/billing): 8 falhas rápidas de 10–21 s (`52706624779`, `52651025128`, etc.) antes de o repositório ser tornado público; um dispatch manual (`52744278291`) foi cancelado por concorrência. Isso mostra o custo operacional/fila do CI contínuo em repositório privado e o ruído de notificações, mas não serve para medir o tempo de teste em si.
 - Em repositório público, minutos de runner padrão do GitHub são gratuitos; ainda assim, o custo em tempo de parede/CPU e a limitação de concorrência existem. Em conta privada equivalente, 31,8 min × US$ 0,008/min ≈ US$ 0,25 por execução completa (sem contar armazenamento/artefatos).
 
-### Projeção do cenário “CI contínua/por PR”
+### Projeção do cenário “CI contínuo/por PR”
 
-Se cada uma das 39 issues/lotes e cada integração/merge tivesse passado pelo workflow completo (≈ 45 execuções, incluindo re-trabalho), teríamos aproximadamente:
+*(Projeção refeita na errata 2026-12-30. A versão original assumia 45 execuções do workflow **completo** de 16 jobs — 45 × 35,2 ≈ **1.584 min de runner**, ~720 jobs, ~US$ 12,60 em conta privada — o que é irreal: na configuração híbrida adotada no `testes.yml`, os 4 jobs rápidos rodam em todo push, mas os 12 shards de navegador só rodam em push na `main`/`ci/**`, em PR e em dispatch.)*
 
-- **~1.584 minutos de runner** (45 × 35,2 min, usando o run pesado desta entrega; ~1.431 se usar a referência de 31,8 min), contra **1 execução completa no fim** (35,2 min de runner no CI + validação local paralela);
-- **~7–11 min de espera de parede por PR** (sem contar fila/limite de concorrência; o grupo `concurrency` cancela execuções antigas do mesmo ref, o que pode descartar validações);
-- ~45 × 16 = ~720 jobs e notificações; em conta privada, ~US$ 12–13 de minutos de runner ao preço público de US$ 0,008/min (45 × US$ 0,28 ≈ US$ 12,60), além do risco de bloqueio por gastos como o observado.
+Com a configuração híbrida, os mesmos ≈ 45 pushes/PRs custariam aproximadamente:
+
+- **Jobs rápidos em todo push:** 45 × ~2,7 min de runner somados (tipos 0,28 + unidades 0,93 + integração 0,97 + build 0,45) ≈ **~121 min**;
+- **Navegador só em PR/merge na main:** estimando ~10–12 execuções × ~32 min de runner somados dos 12 shards ≈ **~320–384 min**;
+- **Total ≈ 440–505 min de runner** — cerca de um terço dos ~1.584 min projetados originalmente — contra os **35,2 min** que de fato aconteceram (1 execução completa no fim + validação local paralela);
+- **~2–3 min de feedback rápido por push** (tipos/unidades/integração/build em paralelo) e ~7–11 min de parede só nos momentos de PR/merge (sem contar fila/limite de concorrência; o grupo `concurrency` cancela execuções antigas do mesmo ref, o que pode descartar validações);
+- ~300–325 jobs e notificações (vs. ~720 na projeção original); em conta privada, ~US$ 3,50–4,00 de minutos de runner ao preço de US$ 0,008/min, além do risco de bloqueio por gastos como o observado.
+
+Ou seja: o híbrido entrega feedback automatizado contínuo por uma fração do custo projetado antes, mas ainda assim não teria pego nenhum dos três defeitos escapados (ver seção seguinte) — eles estavam fora do alcance de qualquer teste automatizado da suíte.
 
 ## Defeitos, feedback e qualidade
 
@@ -71,7 +79,12 @@ Se cada uma das 39 issues/lotes e cada integração/merge tivesse passado pelo w
   - violações específicas das fundações pegas pelos testes paramétricos dos próprios workers (ex.: F2a silhuetas/limites/fallback, F3a tetos/densidade, F3b drops/legados, F2b determinismo/RNG, F1b não revelar não vistos);
   - **defeito de interação entre lotes:** a curadoria de 32 lotes em paralelo alterou a soma de pesos de spawn; a checagem completa **local** `npm run check` (pós-integração dos lotes) pegou `bioma 7 land` sem legado e `water day` com 4,96% de legado (<5%). Corrigido em `960198a` com ajuste mínimo (restrição de bioma de Klawf/Iron Bundle e Staryu/Starmie noturnos) antes de qualquer push; detectado só na integração final, não em CI por PR isolado.
   - a falha do worker F4 foi indisponibilidade do modelo (`opencode-go/deepseek-v4.1-flash`), não defeito de código; a retomada validou o mesmo diff parcial.
-- **Defeitos escapados para a `main`:** nenhum até o fechamento desta avaliação; o push final ocorre após o teste pesado único verde.
+- **Defeitos escapados para a `main`:** *(corrigido na errata 2026-12-30)* — a redação original dizia "nenhum até o fechamento desta avaliação", o que estava **errado**. Após a entrega, o dono encontrou **três defeitos reais que escaparam** de todos os gates automatizados (inclusive do CI pesado único verde, 16/16 jobs):
+  1. **`PROTOCOL_VERSION` ficou em `3`** apesar da mudança de formato do protocolo (kind `u16`, byte de tema no `INIT`): os probes e2e usavam a versão literal hardcoded, o que escondeu o descasamento — teste e código concordavam no erro;
+  2. **Victini (#494) faltou na lista de míticos** (`special.json`): entrou como spawn comum de peso 100 em vez de raro de peso 2 — defeito de dados que nenhum teste de formato/soma de pesos detecta;
+  3. **Fidelidade visual das 1013 espécies:** nenhum worker abriu imagem de referência das espécies; o `invalid=0` da folha de contato só validava geometria (colisão/encaixe de blocos), não semelhança com a criatura. Resultado: criaturas irreconhecíveis (ex.: Roggenrola virou quadrúpede; Pidgey/Spearow cinza-azulados; quadrúpedes de B16 diferindo só na cor).
+  
+  **Classificação:** os três são defeitos de dados/requisito visual **fora do alcance dos testes automatizados** — o CI pesado único não os pegou, mas um CI contínuo por PR tampouco os pegaria, porque a suíte inteira passa com dados errados. A lição é que **gates de formato/dados (ex.: checar `PROTOCOL_VERSION` contra o literal do protocolo, validar listas de classificação contra a fonte canônica) e revisão visual humana das folhas de contato não são substituíveis por CI** — são gates de natureza diferente, que precisam existir independentemente da metodologia de integração.
 - **Limitação de Feedback:** o modelo single-heavy concentra a detecção de regressões cruzadas no fim; neste mapa isso custou um ciclo curto de correção (~5 min) porque o teste rápido completo local foi rodado antes do push. Em mapas com 32 lotes concorrentes, um erro de integração que só apareça no Playwright final pode custar mais caro (retrabalho de várias branches); a mitigação adotada foi rodar `npm run check` completo após integrar os lotes e antes do CI pesado.
 
 ## Conclusão e recomendação
@@ -90,7 +103,11 @@ Se cada uma das 39 issues/lotes e cada integração/merge tivesse passado pelo w
 - quando o Playwright pesado é rápido e confiável em runners hospedados, e o custo de minutos é gratuito/aceitável;
 - quando o feedback precoce por PR vale mais que a economia de minutos de runner.
 
-**Recomendação para o próximo mapa:** manter o modelo adotado para ondas de lotes isolados, com **duas salvaguardas baratas**: (1) rodar o `npm run check` completo (typecheck + Vitest) **uma vez após integrar cada onda de merges** e antes do teste pesado final (foi o que pegou o defeito de densidade de spawn); (2) reservar o Playwright completo para **uma única execução pesada final** em runner com GPU/mais CPU (ou workflow dedicado), já que nesta máquina 4 vCPU/SwiftShader ele é o gargalo (49/127 testes em 30 min; `perf.spec` não atinge 2 fps). Para alterações sensíveis de protocolo/servidor ou colaboração externa, usar CI por PR apenas nesses caminhos — não em todos os 32 lotes.
+**Recomendação para o próximo mapa** *(atualizada na errata 2026-12-30)*: adotar o **modelo híbrido** — jobs rápidos (tipos/unidades/integração/build) em **todo push** e o Playwright pesado restrito a **PR/merge na main** — que é a configuração agora implementada no `testes.yml`. O híbrido captura a maior parte do benefício do CI contínuo (feedback rápido de regressão em ~2–3 min por push, gate pesado nos momentos de integração) por ~440–505 min projetados nesta entrega, contra ~1.584 min do CI completo em todo push — e com muito menos ruído. O single-heavy puro segue mais barato em minutos (35,2 no fim + validação local), mas entrega feedback muito mais tarde.
+
+Com qualquer uma das metodologias, manter as salvaguardas que **não dependem de CI** e que esta entrega mostrou serem insubstituíveis: (1) rodar o `npm run check` completo após integrar cada onda de merges e antes do teste pesado final (foi o que pegou o defeito de densidade de spawn); (2) reservar o Playwright completo para execução em runner com GPU/mais CPU (nesta máquina 4 vCPU/SwiftShader ele é o gargalo: 49/127 testes em 30 min; `perf.spec` não atinge 2 fps); (3) **gates de formato/dados explícitos** — versão de protocolo checada contra o literal usado nos probes, listas de classificação (míticos/lendários) validadas contra a fonte canônica — e **revisão visual humana das folhas de contato com imagens de referência**, pois os três defeitos escapados passariam por qualquer CI. Para alterações sensíveis de protocolo/servidor ou colaboração externa, o gate de PR no híbrido já cobre o caminho.
+
+Sobre lead time: o **~1 h 40 min de trabalho ativo** (vs. 3 h 26 de parede com parada ociosa) reforça que o gargalo deste mapa foi disponibilidade de modelo e validação — não minutos de CI —, o que enfraquece ainda mais o argumento de economia de runner como razão para adiar todo o feedback.
 
 ## Limitações do eval
 

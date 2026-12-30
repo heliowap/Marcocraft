@@ -24,10 +24,12 @@ Distribuição atual das 1025 espécies habilitadas:
 
 | Grupo (`spawn.group`) | Espécies | Ambiente |
 |---|---:|---|
-| terrestres (`land`) | 698 | `land` |
-| aquáticas (`water`) | 136 | `water` |
-| aéreas (`air`) | 98 | `air` |
-| lendárias/míticas (`rare`) | 93 | conforme `water`/`air` (73 terra, 8 água, 12 ar) |
+| terrestres (`land`) | 693 | `land` |
+| aquáticas (`water`) | 142 | `water` |
+| aéreas (`air`) | 96 | `air` |
+| lendárias/míticas (`rare`) | 94 | conforme `water`/`air` (75 terra, 7 água, 12 ar) |
+
+*(Valores medidos no catálogo em 2026-12-30, após a correção de Victini para mítico/raro e a curadoria de densidade; a tabela anterior estava desatualizada.)*
 
 Pesos: comuns novos = 100; lendários = 4; míticos = 2; os 12 legados têm os perfis abaixo (adicionados nos lotes `b01.ts`, `b12.ts`, `b20.ts` e no gerador `scripts/generate-species.mjs`).
 
