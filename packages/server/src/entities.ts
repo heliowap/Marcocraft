@@ -8,12 +8,16 @@ import {
   isItemEligible, isMobEligible, type WorldTheme,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
-  isDarkOutside, feetInFluid, maxStack, stepDrop, stepFree,
+  isDarkOutside, isNight, feetInFluid, maxStack, stepDrop, stepFree,
   nextForm, MATURITY_TICKS, EVOLVE_RETRY_TICKS,
 } from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
 import { atHome, hover, pickHabitat, swim } from './habitat.js';
+import {
+  POKEMON_SPAWN_TABLE, SPAWN_ATTEMPT_INTERVAL, collectWildCounts, isWildMob,
+  planPokemonSpawn, recordWildCount, spawnCaps, type SpawnDifficulty,
+} from './spawn.js';
 import type { ChunkManager } from './chunks.js';
 import type { GameServer } from './server.js';
 import { GM, type ServerPlayer } from './player.js';
@@ -773,31 +777,44 @@ export class EntityManager {
 
   /** Selvagem nascida no mundo: começa uma forma inicial com prazo distribuído, sem converter todas juntas. */
   private spawnWild(kind: number, x: number, y: number, z: number): Entity {
+    const rng = this.server.rng ?? Math.random;
     const e = makeEntity(kind, x, y, z);
-    if (nextForm(kind) !== undefined) e.growthTicks = -Math.floor(Math.random() * MATURITY_TICKS);
+    if (nextForm(kind) !== undefined) e.growthTicks = -Math.floor(rng() * MATURITY_TICKS);
     this.add(e);
     return e;
   }
 
-  /** Spawn natural perto de jogadores. */
+  /** Spawn natural perto de jogadores: legado no Clássico, tabela das 1025 no Pokémon. */
   trySpawn(t: number): void {
     const difficulty = this.server.difficulty;
     if (difficulty === 0) return;
+    if (this.server.worldTheme === 'pokemon') this.trySpawnPokemon(t, difficulty);
+    else this.trySpawnClassic(t);
+    this.despawnFar();
+  }
+
+  /**
+   * Mundo Clássico: preserva os 15 mobs originais (12 espécies legadas kinds 1–8/12–15 e
+   * Esquálido/Ossarco/Surrão 9–11), com as mesmas escolhas e probabilidades. Só corrige a
+   * contagem: drops/orbes/mortos e kept/domesticados não ocupam vaga e o teto é 24 (não 25).
+   */
+  private trySpawnClassic(t: number): void {
+    const rng = this.server.rng ?? Math.random;
     for (const p of this.server.players()) {
       const day = !isDarkOutside(this.server.worldTime);
-      if ((t + p.id) % 80 !== 0) continue;
-      const native = pickHabitat(this.world, this.getBlock, this.entities.values(), p);
+      if ((t + p.id) % SPAWN_ATTEMPT_INTERVAL !== 0) continue;
+      const native = pickHabitat(this.world, this.getBlock, this.entities.values(), p, rng);
       if (native) this.spawnWild(native.kind, native.x, native.y, native.z);
-      // contar mobs no raio
+      // contar mobs selvagens no raio
       let count = 0;
       for (const e of this.entities.values()) {
-        if (e.def?.aquatic || e.def?.legendary) continue; // têm conta própria
+        if (!isWildMob(e) || e.def?.aquatic || e.def?.legendary) continue; // têm conta própria
         const d = Math.hypot(e.x - p.x, e.z - p.z);
         if (d < 128) count++;
       }
-      if (count > 24) continue;
-      const a = Math.random() * Math.PI * 2;
-      const r = 24 + Math.random() * 56;
+      if (count >= 24) continue;
+      const a = rng() * Math.PI * 2;
+      const r = 24 + rng() * 56;
       const wx = Math.floor(p.x + Math.cos(a) * r), wz = Math.floor(p.z + Math.sin(a) * r);
       const chunk = this.world.get(Math.floor(wx / 16), Math.floor(wz / 16));
       if (!chunk) continue;
@@ -815,12 +832,12 @@ export class EntityManager {
       } else if (!day || light.sky <= 7) {
         // hostis à noite ou no escuro
         if (light.blk + light.sky > MOB_SPAWN_MIN_LIGHT && light.sky > MOB_SPAWN_MIN_LIGHT) continue;
-        const pick = Math.random();
+        const pick = rng();
         const kind = pick < 0.4 ? MOB.ESQUALIDO : pick < 0.65 ? MOB.OSSARCO : pick < 0.85 ? MOB.TECENHO : MOB.SURRAO;
         this.spawnWild(kind, wx + 0.5, y, wz + 0.5);
       } else {
         // passivos de dia por bioma
-        const m = Math.random();
+        const m = rng();
         let kind = 0;
         if (biome === 3) kind = m < 0.3 ? MOB.GELURSO : MOB.LUVAR;
         else if (m < 0.25) kind = MOB.VUVU;
@@ -833,7 +850,31 @@ export class EntityManager {
         this.spawnWild(kind, wx + 0.5, y, wz + 0.5);
       }
     }
-    // Longe de todos, as selvagens somem; quem tem dono espera por ele.
+  }
+
+  /** Mundo Pokémon: tabela das 1025, com tetos locais por grupo/global e RNG controlável. */
+  private trySpawnPokemon(t: number, difficulty: Exclude<SpawnDifficulty, 0>): void {
+    const players = this.server.players();
+    if (!players.length) return;
+    const due = players.filter(p => (t + p.id) % SPAWN_ATTEMPT_INTERVAL === 0);
+    if (!due.length) return;
+    const caps = spawnCaps(difficulty);
+    const counts = collectWildCounts(this.entities.values(), players);
+    const night = isNight(this.server.worldTime);
+    const rng = this.server.rng ?? Math.random;
+    for (const p of due) {
+      const plan = planPokemonSpawn({
+        world: this.world, get: this.getBlock, table: POKEMON_SPAWN_TABLE,
+        players, player: p, counts, caps, difficulty, night, rng,
+      });
+      if (!plan) continue;
+      const e = this.spawnWild(plan.kind, plan.x, plan.y, plan.z);
+      if (this.entities.has(e.id)) recordWildCount(counts, plan.group, plan.x, plan.z, players);
+    }
+  }
+
+  /** Longe de todos, as selvagens somem; quem tem dono espera por ele. */
+  private despawnFar(): void {
     for (const e of this.entities.values()) {
       if (!e.def || e.dead || e.tameOwner || e.kept || e.duelPlayerId !== undefined) continue;
       const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
