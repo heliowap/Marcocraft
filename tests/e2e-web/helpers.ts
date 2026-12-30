@@ -12,15 +12,17 @@ interface Entry {
   name?: string;
   /** Distância de renderização só desta página (`?vd=`). */
   viewDistance?: number;
+  /** Padrão: o servidor compartilhado da suíte. Especs com servidor próprio passam o endereço dele. */
+  server?: string;
 }
 
 /** Abre o menu inicial e preenche nome e servidor, sem entrar. */
-export async function openMenu(page: Page, { name = 'E2ETester', viewDistance }: Entry = {}): Promise<void> {
+export async function openMenu(page: Page, { name = 'E2ETester', viewDistance, server = GAME_SERVER }: Entry = {}): Promise<void> {
   await page.goto(viewDistance ? `/?vd=${viewDistance}` : '/');
   await expect(page.getByRole('heading', { name: 'MARCOCRAFT' })).toBeVisible();
   await page.getByRole('button', { name: 'Multijogador...' }).click();
   await page.getByLabel('Nome do jogador').fill(name);
-  await page.getByLabel('Servidor (host:porta)').fill(GAME_SERVER);
+  await page.getByLabel('Servidor (host:porta)').fill(server);
   await page.getByRole('button', { name: 'Voltar', exact: true }).click();
 }
 

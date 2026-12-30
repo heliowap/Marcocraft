@@ -50,9 +50,15 @@ export default async function globalSetup() {
   };
   try {
     // mundo isolado em tmpdir — config gravada pelo próprio servidor se ausente
+    // E2E_WORLD_THEME escolhe o tema do mundo novo (docs/mundo-tema.md); padrão 'classic'.
+    const envTheme = process.env.E2E_WORLD_THEME ?? 'classic';
+    if (envTheme !== 'classic' && envTheme !== 'pokemon') {
+      throw new Error(`E2E_WORLD_THEME inválido: ${envTheme} (use 'classic' ou 'pokemon')`);
+    }
     writeFileSync(join(worldCwd, 'server.config.json'), JSON.stringify({
       port: GAME_PORT, seed: 1337, maxPlayers: 8, viewDistance: 8,
       difficulty: 'normal', motd: 'e2e', worldDir: './world', pvp: true,
+      worldTheme: envTheme,
     }));
     // Num mundo novo, o primeiro a entrar vira Operador: sem isto, o papel dependeria da ordem dos testes.
     const db = new WorldDb();
