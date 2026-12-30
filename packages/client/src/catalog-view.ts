@@ -97,17 +97,24 @@ export interface ScrollGrid {
   setItems(ids: readonly number[]): void;
   /** Redesenha as células visíveis. */
   refresh(): void;
+  /** Medidas atuais, para quem navega por teclado ou repõe o foco depois de reciclar linhas. */
+  layout(): { cols: number; rowHeight: number; rows: number; first: number; last: number };
 }
 
 /**
  * Grade em que só as linhas visíveis existem no DOM. Com `fixed`, a área mostra sempre esse número
  * de colunas e linhas; sem ele, cabem quantas colunas de pelo menos 46 px houver.
+ * `overscan` guarda linhas acima e abaixo da área visível; `onDraw` roda depois de cada desenho.
  */
-export function createScrollGrid({ cell, fixed, empty }: {
+export function createScrollGrid({ cell, fixed, empty, overscan = 0, onDraw }: {
   cell: (id: number) => HTMLElement;
   fixed?: { cols: number; rows: number };
   /** Texto quando não há itens. */
   empty: string;
+  /** Linhas extras montadas antes e depois das visíveis. */
+  overscan?: number;
+  /** Avisa depois de trocar as linhas do DOM, inclusive ao medir e ao rolar. */
+  onDraw?: () => void;
 }): ScrollGrid {
   const el = document.createElement('div');
   el.className = 'creative-items';
@@ -119,15 +126,19 @@ export function createScrollGrid({ cell, fixed, empty }: {
   el.append(sizer);
   let ids: readonly number[] = [];
   let shown = new Map<number, HTMLElement>();
-  let cols = 1, rowHeight = 1;
+  let cols = 1, rowHeight = 1, totalRows = 0, firstRow = 0, lastRow = 0;
+  const buffer = Math.max(0, Math.floor(overscan));
 
   const limit = () => Math.max(0, el.scrollHeight - el.clientHeight);
   function draw(): void {
     if (!el.clientHeight) return;
-    const first = Math.floor(el.scrollTop / rowHeight + 0.01);
-    const last = Math.min(Math.ceil(ids.length / cols), Math.ceil((el.scrollTop + el.clientHeight) / rowHeight - 0.01));
+    totalRows = Math.ceil(ids.length / cols);
+    const start = Math.floor(el.scrollTop / rowHeight + 0.01);
+    const end = Math.min(totalRows, Math.ceil((el.scrollTop + el.clientHeight) / rowHeight - 0.01));
+    firstRow = Math.max(0, start - buffer);
+    lastRow = Math.min(totalRows, end + buffer);
     const next = new Map<number, HTMLElement>();
-    for (let row = first; row < last; row++) {
+    for (let row = firstRow; row < lastRow; row++) {
       let line = shown.get(row);
       if (!line) {
         line = document.createElement('div');
@@ -144,6 +155,7 @@ export function createScrollGrid({ cell, fixed, empty }: {
     const max = limit();
     bar.classList.toggle('off', max < 1);
     knob.style.setProperty('--at', String(max < 1 ? 0 : el.scrollTop / max));
+    onDraw?.();
   }
   function measure(): void {
     if (!el.clientWidth) return;
@@ -188,5 +200,6 @@ export function createScrollGrid({ cell, fixed, empty }: {
       measure();
     },
     refresh() { shown.clear(); draw(); },
+    layout() { return { cols, rowHeight, rows: totalRows, first: firstRow, last: lastRow }; },
   };
 }

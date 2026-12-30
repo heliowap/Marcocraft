@@ -95,16 +95,4 @@ body:not(.in-game) #ui > :not(#menuroot) { visibility: hidden; }
 .death-score { position: absolute; inset: calc(100 * var(--g)) 0 auto; margin: 0 auto; }
 #quitscr > .g-title { top: calc(70 * var(--g)); }
 
-/* Pokédex. */
-.dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(72 * var(--g)), 1fr)); gap: calc(4 * var(--g)); width: 100%; }
-.dex article {
-  display: grid; justify-items: center; gap: calc(1 * var(--g)); padding: calc(4 * var(--g)) calc(2 * var(--g));
-  background: var(--type); box-shadow: inset 0 0 0 var(--g) #0006; text-align: center; text-shadow: var(--g) var(--g) 0 #0008;
-}
-.dex canvas { width: calc(48 * var(--g)); height: calc(48 * var(--g)); image-rendering: pixelated; }
-.dex .unseen { filter: brightness(.22); }
-.dex strong, .dex small { font-weight: normal; font-size: calc(8 * var(--g)); line-height: calc(10 * var(--g)); }
-.journal-touch { display: none; }
-@media (pointer: coarse) { .journal-touch { display: block; } .journal-desktop { display: none; } }
-
 @media (prefers-reduced-motion: reduce) { .splash span { animation: none; } }

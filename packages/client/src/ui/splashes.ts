@@ -8,7 +8,7 @@ const COMMON = [
   'Pontes sem corrimão!',
 ];
 const AURORA = [
-  'Pikachu à vista!', 'Pokédex na mochila!', 'Doze para registrar!', 'Voe de Charizard!', 'Kyogre faz ondas!',
+  'Pikachu à vista!', 'Pokédex na mochila!', '1025 para registrar!', 'Voe de Charizard!', 'Kyogre faz ondas!',
   'Mire, respire, lance!', 'Aurora no horizonte!', 'Expedição completa?',
 ];
 

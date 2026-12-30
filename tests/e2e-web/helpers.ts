@@ -30,7 +30,8 @@ export async function setTheme(page: Page, theme: 'classic' | 'aurora'): Promise
   const label = theme === 'aurora' ? /Expedição Aurora/ : /Clássico/;
   if (!label.test(await button.innerText())) await button.click();
   await expect(button).toHaveText(label, RELOAD);
-  await expect(page.locator('#start #openPokedex')).toHaveCount(theme === 'aurora' ? 1 : 0);
+  // A Pokédex só existe no Tema Aurora E em mundo de tema Pokémon (conhecido depois do INIT).
+  await expect(page.locator('#start #openPokedex')).toHaveCount(0);
 }
 
 /** Entra no mundo e volta quando a partida começa, com o terreno em volta do jogador pronto. */
