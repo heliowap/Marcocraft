@@ -46,7 +46,7 @@ Pesos: comuns novos = 100; lendários = 4; míticos = 2; os 12 legados têm os p
 | Kyogre | Lambari | 5 | rare (water) | 5,6,7 | any | 700 |
 | Zekrom | Brasilha | 14 | rare (air) | 4 | any | 4 |
 
-**Densidade mínima dos legados**: em todo balde não vazio de bioma × ambiente × dia/noite, a soma dos pesos dos legados é **≥ 5%** do total (mínimo observado: 5,14% na água diurna dos biomas 6 e 7; 5,29% no ar diurno do bioma 0; 6,0% na terra noturna do bioma 4). O teste de densidade percorre todos os baldes e falha se algum cair abaixo de 5%. Os legados continuam sendo as fontes de lã/leite/ovos/carne/peixe até F3b/F4 definirem drops das novas espécies.
+**Densidade mínima dos legados**: em todo balde não vazio de bioma × ambiente × dia/noite, a soma dos pesos dos legados é **≥ 5%** do total (mínimo observado: 5,14% na água diurna dos biomas 6 e 7; 5,29% no ar diurno do bioma 0; 6,0% na terra noturna do bioma 4). O teste de densidade percorre todos os baldes e falha se algum cair abaixo de 5%. F3b definiu drops de materiais/fruta raros para as novas, mas mantém os legados como fontes de lã/leite/ovos/carne/peixe (nenhum drop novo usa 1400/1405/1406/1407/1408).
 
 ### Espécies sem spawn natural e outra obtenção
 
@@ -80,7 +80,8 @@ No Clássico, a contagem antiga incluía entidades sem `def` e usava `count > 24
 - **Dimensão**: a tabela Pokémon só nasce na superfície (`x < NETHER_X`); se o jogador está no Nether (`isNetherX(p.x)`), `planPokemonSpawn` retorna sem tentar. No Clássico o Nether continua gerando apenas Porção (kind 13).
 - **Posicionamento**: F3a chama os helpers existentes de `habitat.ts` — `groundAt` (altura da coluna carregada), `roomy` (corpo livre de colisão/fluido, exportado), `swimmableVolume` (volume de água para o corpo inteiro) — e não duplica `swim`/`hover`. Água escolhe uma altura entre `max(ground+1, minY)` e `min(maxY, SEA_LEVEL+1 - height)`, testando `swimmableVolume`; ar escolhe uma altura livre acima da superfície/água dentro de `minY..maxY`; terra usa `ground+1` com `roomy`. `SPAWN_SPOT_TRIES = 12`, `SPAWN_SPECIES_TRIES = 4`, `SPAWN_WATER_TRIES = 4`.
 - **RNG**: todo sorteio do spawn (clássico e Pokémon) usa `server.rng` (padrão `Math.random`); `seededRng(seed)` exporta mulberry32 para testes determinísticos.
-- **Fronteira F3b**: F3a é dona da tabela, seleção, posicionamento inicial, elegibilidade, tetos e `planPokemonSpawn`; F3b é dona de refinar `swim`/`hover` e locomoção (`habitat.ts`), combate, drops/economia e balanceamento. O spawn de espécies aquáticas/voadoras novas usa os helpers atuais e a IA genérica de `entities.ts`; Kyogre/Lambari e Zekrom/Brasilha continuam com os comportamentos legados de `swim`/`hover`.
+- **Contrato F3a × F3b (`habitat.ts`)**: F3a é dona da tabela, seleção, posicionamento inicial, elegibilidade, tetos e `planPokemonSpawn`, e consome de `habitat.ts` os helpers puros **`groundAt`**, **`roomy`** e **`swimmableVolume`** (sem RNG, corpo inteiro: largura × altura). F3b é dona de **`swim`**, **`hover`**, **`atHome`/`home`**, **`pickHabitat`** (somente spawn Clássico de Brasilha/Lambari), da validação de volume na soltura/evolução (`swimmableVolume` em `server.ts`) e de IA, combate, drops/economia e balanceamento (`entities.ts`, `mobs.ts`, `battle.ts`). `roomy` e `swimmableVolume` agora conferem o corpo inteiro (largura e altura), não só a coluna central nem `min(altura, 0.9)`.
+- **Locomoção implementada em F3b**: todos os voadores novos pairam (`hover`) com largura inteira; aquáticos nadam (`swim`) pelo volume de água do corpo inteiro; voador+aquático (ex.: Gyarados) nada na água e paira fora dela; territoriais (lendárias/míticas por flags separadas de F1) têm `home` e não perseguem fora do território; Brasilha/Zekrom (legado) continua pairando no pico e Lambari/Kyogre (legado) nadando; Pirrê (legado) mantém a reserva antiga. Detalhes de arquétipos, drops e combate em `docs/balanceamento.md`.
 
 ## Testes e medição
 
@@ -109,7 +110,8 @@ Os limites do teste são folgados para não oscilar com a carga da máquina: p50
 
 ## Limitações
 
-- O movimento especializado (`swim`/`hover`) e os drops/economia das 1013 novas espécies ficam para F3b/F4; por enquanto só os 12 legados têm drops de sobrevivência e o mundo Pokémon usa a IA genérica para as novas criaturas aquáticas/voadoras.
+- O movimento especializado (`swim`/`hover`), os drops/economia, montarias e o combate das 1013 novas estão em F3b (`docs/balanceamento.md`); os 12 legados continuam sendo a fonte de carne/ovo/leite/peixe/fibra etc. e os drops novos nunca incluem esses itens de sobrevivência.
 - A tabela só contempla a superfície; não há spawn natural Pokémon no Nether.
+- Lendárias/míticas novas nascem com `home` no chão da coluna (mesmo quando o posicionamento aéreo as coloca alguns blocos acima) para manter o território coerente com `atHome`; o Clássico não muda.
 - A medição de tick é de um mundo sintético com chunks sempre carregados, não inclui streaming/rede e não substitui E2E (não executado nesta etapa; `npm run check` cobre typecheck + Vitest).
 - O teto global é absoluto por mundo (96 no Normal); com muitos jogadores distantes o limite coletivo é compartilhado e pode reduzir a densidade por jogador antes do teto local.

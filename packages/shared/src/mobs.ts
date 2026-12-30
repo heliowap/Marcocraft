@@ -2,7 +2,7 @@
 
 import { ITEM } from './items.js';
 import { SPECIES, SPECIES_BY_KIND } from './species/catalog.js';
-import type { MobCategory, Species } from './species/types.js';
+import type { MobCategory, PokemonType, Species, SpeciesDrop } from './species/types.js';
 
 export type MobKind = number;
 export const MOB = {
@@ -64,9 +64,9 @@ export interface MobDef {
   climbs?: boolean;
   flying?: boolean;
   aquatic?: boolean;
-  /** Só a Esfera Mestra captura. A que voa mora no alto das montanhas e não se afasta de lá. */
+  /** Lendária (flag de F1): Esfera Mestra, territorial com `home`. Brasilha legado preserva a reserva antiga. */
   legendary?: boolean;
-  /** Mítica: também exige a Esfera Mestra, separada da lendária no catálogo. */
+  /** Mítica (flag de F1): separada da lendária; também exige Esfera Mestra e é territorial. */
   mythical?: boolean;
   /** Número da Pokédex Nacional (1–1025), ausente nos 3 mobs originais. */
   speciesNo?: number;
@@ -346,21 +346,110 @@ function hexTint(color: string): [number, number, number] {
   return [clampNum(r / 255, 0.15, 1), clampNum(g / 255, 0.15, 1), clampNum(b / 255, 0.15, 1)];
 }
 
+/** Material e chance-base por tipo primário para os drops derivados das 1013 espécies novas. */
+export const TYPE_MATERIAL_DROPS: Readonly<Record<PokemonType, { item: number; chance: number }>> = {
+  Normal: { item: ITEM.COURO, chance: 0.12 },
+  Fire: { item: ITEM.CARVAO, chance: 0.18 },
+  Water: { item: ITEM.ESCAMA, chance: 0.12 },
+  Electric: { item: ITEM.PO_TROVAO, chance: 0.1 },
+  Grass: { item: ITEM.SEMENTES, chance: 0.18 },
+  Ice: { item: ITEM.GELO_ETERNO, chance: 0.04 },
+  Fighting: { item: ITEM.OSSO, chance: 0.14 },
+  Poison: { item: ITEM.TINTA_VIOLETA, chance: 0.14 },
+  Ground: { item: ITEM.GRAVETO, chance: 0.2 },
+  Flying: { item: ITEM.PLUMA, chance: 0.14 },
+  Psychic: { item: ITEM.TINTA_SOL, chance: 0.1 },
+  Bug: { item: ITEM.FIO, chance: 0.14 },
+  Rock: { item: ITEM.COBRE_BRUTO, chance: 0.12 },
+  Ghost: { item: ITEM.TINTA_LUA, chance: 0.12 },
+  Dragon: { item: ITEM.ESCAMA, chance: 0.1 },
+  Dark: { item: ITEM.COURO, chance: 0.12 },
+  Steel: { item: ITEM.FERRO, chance: 0.06 },
+  Fairy: { item: ITEM.PO_LUME, chance: 0.12 },
+};
+
+/** Regras numéricas observáveis (documentadas em docs/balanceamento.md). */
+export const SPECIES_BALANCE = {
+  health: { formula: 'max(4, round(hp / 4))', min: 4, max: 64 },
+  speed: { formula: 'clamp(0.55 + spe / 180, 0.55, 2.2)', min: 0.55, max: 2.2 },
+  damageHostile: { formula: 'max(1, round(max(atk, spa) / 20))', min: 1, max: 10 },
+  damageNeutral: { formula: 'max(1, round(max(atk, spa) / 25))', min: 1, max: 8 },
+  xp: { formula: 'round((total - 200) / 90) + 2 + bônus raro (lendária +2, mítica +3)', min: 2, max: 11 },
+  mount: { minHeight: 1.6, minWidth: 1.1, seat: 'clamp(height * 0.55, 0.9, 1.5)' },
+  foodChance: { grassPassive: 0.12, grassRare: 0.25 },
+  rareMaterial: { legendary: 0.4, mythical: 0.3 },
+} as const;
+
+const FRUTA_DO_VALE = 1404;
+
+/**
+ * Drops padrão das espécies novas, derivados de tipo/arquétipo/raridade.
+ * `Species.drops` (quando o lote define, inclusive `[]`) substitui a derivação por completo.
+ * Nunca inclui carne/ovo/leite/peixe dos legados (1400, 1405, 1406, 1407): os 12 legados
+ * continuam sendo a fonte de sobrevivência, e comida nova só cai como fruta rara de Planta.
+ */
+export function deriveSpeciesDrops(s: Species): SpeciesDrop[] {
+  if (s.drops !== null) return s.drops.map(d => ({ ...d }));
+  const rare = s.rarity === 'legendary' || s.rarity === 'mythical';
+  const mult = s.archetype === 'hostile' ? 1.25 : s.archetype === 'neutral' ? 1.1 : 1;
+  const scale = (chance: number): number => Math.round(clampNum(chance * mult * (rare ? 2.5 : 1), 0, 0.6) * 100) / 100;
+  const out = new Map<number, SpeciesDrop>();
+  const add = (item: number, chance: number): void => {
+    if (!(chance > 0)) return;
+    const prev = out.get(item);
+    if (!prev || chance > prev.chance) out.set(item, { item, min: 0, max: 1, chance });
+  };
+  const [primary, secondary] = s.types;
+  if (primary) {
+    const m = TYPE_MATERIAL_DROPS[primary];
+    add(m.item, scale(m.chance));
+  }
+  if (secondary) {
+    const m = TYPE_MATERIAL_DROPS[secondary];
+    add(m.item, scale(m.chance * 0.6));
+  }
+  if (rare) add(ITEM.CRISTALITA, s.rarity === 'legendary' ? 0.4 : 0.3);
+  if (s.types.includes('Grass') && (s.archetype === 'passive' || s.archetype === 'ambient')) {
+    add(FRUTA_DO_VALE, rare ? 0.25 : 0.12);
+  }
+  return [...out.values()];
+}
+
+/** Montaria derivada para espécies novas grandes e não aquáticas/hostis; `Species.mount` tem prioridade. */
+export function deriveSpeciesMount(s: Species, aquatic: boolean, explodes: boolean): MobDef['mount'] | undefined {
+  if (s.mount) return { ...s.mount };
+  if (aquatic || explodes || s.archetype === 'hostile') return undefined;
+  if (s.size[1] < SPECIES_BALANCE.mount.minHeight || s.size[0] < SPECIES_BALANCE.mount.minWidth) return undefined;
+  const seat = Math.round(clampNum(s.size[1] * 0.55, 0.9, 1.5) * 100) / 100;
+  return { seat };
+}
+
 /**
  * MobDef derivado do catálogo para as 1013 espécies novas.
  * F1 fornece o mínimo válido (corpo/caixas de fallback e stats-base); F3b refina IA/drops/economia.
  * As caixas reais do modelo vêm do módulo lazy de F2a no cliente.
  */
-function buildSpeciesDef(s: Species): MobDef {
+export function buildSpeciesDef(s: Species): MobDef {
   const { width, height } = { width: s.size[0], height: s.size[1] };
   const category = s.category;
-  const active = category === 'hostile' || category === 'neutral';
+  // Quem revida (hostil, neutro ou provocado — inclusive lendárias aquáticas/voadoras) tem dano;
+  // passivos não provocados ficam em 0.
+  const active = category === 'hostile' || category === 'neutral' || s.flags.provokedOnly === true;
+  const waterType = s.types.includes('Water');
+  const flying = s.flags.flying === true;
+  // Voadores aquáticos (Gyarados, Wingull etc.) nadam E pairam sem virar lendários.
+  const aquatic = s.flags.aquatic === true || category === 'aquatic' || (waterType && flying);
+  const explodes = s.flags.explodes === true;
+  const legendary = s.flags.legendary === true;
+  const mythical = s.flags.mythical === true;
   const health = s.statsOverride?.health ?? Math.max(4, Math.round(s.stats.hp / 4));
   const speed = s.statsOverride?.speed ?? Math.round(clampNum(0.55 + s.stats.spe / 180, 0.55, 2.2) * 100) / 100;
+  const offense = Math.max(s.stats.atk, s.stats.spa);
   const damage = s.statsOverride?.damage ?? (active
-    ? Math.max(1, Math.round((category === 'hostile' ? Math.max(s.stats.atk, s.stats.spa) : s.stats.atk) / (category === 'hostile' ? 20 : 25)))
+    ? Math.max(1, Math.round(offense / (category === 'hostile' ? 20 : 25)))
     : 0);
-  const xpDrop = s.statsOverride?.xpDrop ?? clampNum(Math.round((s.stats.total - 200) / 90) + 2, 2, 40);
+  const rareBonus = s.rarity === 'legendary' ? 2 : s.rarity === 'mythical' ? 3 : 0;
+  const xpDrop = s.statsOverride?.xpDrop ?? clampNum(Math.round((s.stats.total - 200) / 90) + 2 + rareBonus, 2, 40);
   const main = hexTint(s.palette[0]);
   const box = q(0, Math.min(height / 2, 2), 0, width, height, width, 226, main);
   const def: MobDef = {
@@ -373,17 +462,18 @@ function buildSpeciesDef(s: Species): MobDef {
     width,
     height,
     xpDrop,
-    drops: s.drops ? s.drops.map(d => ({ ...d })) : [],
+    drops: deriveSpeciesDrops(s),
     burnsInSun: s.flags.burnsInSun === true,
     provokedOnly: s.flags.provokedOnly === true || category === 'neutral',
-    explodes: s.flags.explodes === true,
+    explodes,
     explodesRadius: s.flags.explodesRadius,
     shootsArrows: s.flags.shootsArrows === true,
     climbs: s.flags.climbs === true,
-    flying: s.flags.flying === true,
-    aquatic: s.flags.aquatic === true || category === 'aquatic',
-    legendary: s.flags.legendary === true || s.flags.mythical === true,
-    mythical: s.flags.mythical === true,
+    flying,
+    aquatic,
+    // F1 classifica raridade; F3b só consome as flags separadas (territorial = lendária ou mítica).
+    legendary,
+    mythical,
     speciesNo: s.no,
     foodItem: s.flags.foodItem,
     tameItem: s.flags.tameItem,
@@ -392,7 +482,7 @@ function buildSpeciesDef(s: Species): MobDef {
     babyScale: s.flags.babyScale,
     nightSpawn: s.flags.nightSpawn,
     rally: s.flags.rally,
-    mount: s.mount,
+    mount: deriveSpeciesMount(s, aquatic, explodes),
     head: [],
     limbs: [],
     bodyParts: [box],

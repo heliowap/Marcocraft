@@ -5,7 +5,7 @@ import {
   MOB, MOBS, MobDef, PhysicsBody, stepBody, WorldGetBlock,
   isCollidable, blockDef, isFluid,
   B, mkStack, itemDef, Stack, hasGround, hash2,
-  isItemEligible, isMobEligible, type WorldTheme,
+  isItemEligible, isMobEligible, type WorldTheme, isNewKind,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
   isDarkOutside, isNight, feetInFluid, maxStack, stepDrop, stepFree,
@@ -13,7 +13,7 @@ import {
 } from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
-import { atHome, hover, pickHabitat, swim } from './habitat.js';
+import { atHome, groundAt, hover, pickHabitat, swim } from './habitat.js';
 import {
   POKEMON_SPAWN_TABLE, SPAWN_ATTEMPT_INTERVAL, collectWildCounts, isWildMob,
   planPokemonSpawn, recordWildCount, spawnCaps, type SpawnDifficulty,
@@ -108,6 +108,11 @@ export function recoil(body: PhysicsBody, { dx, dz, sprint }: HitDirection, fres
   return { vx, vy, vz };
 }
 
+/** Territorial = lendária ou mítica (flags separadas de F1); mora em `home` e não persegue fora dela. */
+export function isTerritorialDef(def?: MobDef): boolean {
+  return !!def && (def.legendary === true || def.mythical === true);
+}
+
 let nextEntityId = 1;
 export function allocEntityId(): number { return nextEntityId++; }
 
@@ -122,7 +127,7 @@ export function makeEntity(kind: number, x: number, y: number, z: number): Entit
     width: w, height: h, flags: 0, anim: 0, dead: false,
     body: { x, y, z, vx: 0, vy: 0, vz: 0, width: w, height: h, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     def, aiState: 'idle',
-    home: def?.legendary ? [x, y, z] : undefined,
+    home: isTerritorialDef(def) ? [x, y, z] : undefined,
     growthTicks: 0,
   };
   return e;
@@ -521,7 +526,7 @@ export class EntityManager {
         if (!target) { e.aiState = 'wander'; break; }
         const dx = target.x - e.x, dz = target.z - e.z;
         const dd = Math.sqrt(dx * dx + dz * dz);
-        if (dd > FOLLOW_RANGE || (def.category === 'hostile' && target.y - e.y > 8) || (def.legendary && !atHome(this.world, e, target.x, target.z))) { e.aiState = 'wander'; e.targetId = undefined; break; }
+        if (dd > FOLLOW_RANGE || (def.category === 'hostile' && target.y - e.y > 8) || (isTerritorialDef(def) && !atHome(this.world, e, target.x, target.z))) { e.aiState = 'wander'; e.targetId = undefined; break; }
         // A* ocasional
         if (e.repathAt === undefined || t >= e.repathAt) {
           e.path = findPath(this.collide, e.x, e.y, e.z, target.x, target.y, target.z) ?? undefined;
@@ -581,16 +586,21 @@ export class EntityManager {
       default: e.aiState = 'wander';
     }
 
-    // aquatic / flying adjustments
-    const free = def.aquatic ? swim(e, this.getBlock, t, target) : def.legendary && def.flying;
-    b.flying = !!free;
-    if (def.aquatic && !free) {
+    // Aquatic / flying adjustments (F3b). Legado: Pirrê continua sem pairado (reserva antiga);
+    // Brasilha/Zekrom segue pairando; todos os novos com `flying` pairam; aquáticos+voadores
+    // (Gyarados, Wingull etc.) nadam na água e pairam fora dela.
+    const swims = def.aquatic ? swim(e, this.getBlock, t, target) : false;
+    const hovers = def.flying && (isNewKind(e.kind) || isTerritorialDef(def) || def.kind === MOB.BRASILHA);
+    let free = false;
+    if (swims) free = true;
+    else if (hovers) { hover(e, this.world, this.getBlock, t, target); free = true; }
+    b.flying = free;
+    if (def.aquatic && !def.flying && !free) {
       // Fora d'água: debate-se e seca. A que alguém soltou não morre por isso.
       if (b.onGround && (t + e.id) % 20 === 0) b.vy = 5;
       if (!e.kept && t % 40 === 0) this.server.damageEntity(e.id, 1, -1, 'seco');
     }
     if (free) {
-      if (!def.aquatic) hover(e, this.world, this.getBlock, t, target);
       if (e.push) { b.vx = e.push.vx; b.vz = e.push.vz; e.push = undefined; }
       e.anim = e.anim === 2 || e.anim === 7 ? e.anim : 1;
       Object.assign(e, gaze(e, this.lookTarget(e, target?.id), false));
@@ -622,7 +632,7 @@ export class EntityManager {
 
   /** Do olho da criatura ao de quem ela persegue ou, sem isso, ao do jogador mais próximo. Quem foge e os peixes olham em frente. */
   private lookTarget(e: Entity, targetId?: number): { dx: number; dy: number; dz: number } | null {
-    if (e.aiState === 'flee' || e.def!.aquatic) return null;
+    if (e.aiState === 'flee' || (e.def!.aquatic && !e.def!.flying)) return null;
     const prey = targetId === undefined ? undefined : this.entities.get(targetId);
     const p = prey ? null : this.server.playerMap.get(targetId ?? -1) ?? this.server.nearestPlayer(e.x, e.y, e.z, LOOK_RANGE, true);
     if (!prey && !p) return null;
@@ -636,6 +646,12 @@ export class EntityManager {
     const { def } = e;
     // A domesticada não reage ao dono.
     if (!def || def.category === 'hostile' || (e.tameOwner && this.server.playerMap.get(fromId)?.name === e.tameOwner)) return;
+    // Explosivos não hostis (Voltorb/Electrode novos): acendem o pavio ao serem atingidos.
+    if (def.explodes) {
+      e.aiState = 'exploding';
+      e.fuseTicks = 30;
+      return;
+    }
     if (!def.provokedOnly) {
       e.aiState = 'flee';
       e.fleeUntil = this.server.tick + FLEE_TICKS;
@@ -710,24 +726,32 @@ export class EntityManager {
       return null;
     }
     if (def.category !== 'hostile') return null;
+    // Noturnos novos só iniciam a caça à noite ou no escuro; os legados preservam o comportamento antigo.
+    if (isNewKind(e.kind) && def.nightSpawn && this.server.isDay()) {
+      const l = this.world.lightAt(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z));
+      if (l.sky > 7) return null;
+    }
     // hostis: jogador sobrevivência mais próximo, à noite ou no escuro
     const p = this.server.nearestSurvivalPlayer(e.x, e.y, e.z, 24);
     if (!p) return null;
-    const l = this.world.lightAt(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z));
-    if (this.server.isDay() && l.sky > 7 && !def.burnsInSun) {
-      // alguns hostis persistem no escuro de dia
-    }
     return { id: p.id, x: p.x, y: p.y, z: p.z };
   }
 
   private jumpIfNeeded(e: Entity, dirX: number, dirZ: number): void {
-    if (!e.body.onGround) return;
     const fx = Math.floor(e.x + dirX), fz = Math.floor(e.z + dirZ);
     const fy = Math.floor(e.y);
+    // Escaladores novos (insetos com `climbs`) sobem paredes também em movimento contínuo.
+    if (e.def?.climbs && isNewKind(e.kind) &&
+        (isCollidable(this.getBlock(fx, fy, fz)) || isCollidable(this.getBlock(fx, fy + 1, fz)))) {
+      e.body.vy = Math.max(e.body.vy, 6);
+      e.body.onGround = false;
+      return;
+    }
+    if (!e.body.onGround) return;
     if (isCollidable(this.getBlock(fx, fy, fz)) || isCollidable(this.getBlock(fx, fy + 1, fz))) {
       if (!isCollidable(this.getBlock(fx, fy + 2, fz))) e.body.vy = 8;
     }
-    // climbs: tecenho sobe paredes
+    // climbs legado: tecenho sobe paredes
     if (e.def?.climbs && isCollidable(this.getBlock(fx, fy, fz))) e.body.vy = 6;
   }
 
@@ -808,7 +832,7 @@ export class EntityManager {
       // contar mobs selvagens no raio
       let count = 0;
       for (const e of this.entities.values()) {
-        if (!isWildMob(e) || e.def?.aquatic || e.def?.legendary) continue; // têm conta própria
+        if (!isWildMob(e) || e.def?.aquatic || isTerritorialDef(e.def)) continue; // têm conta própria
         const d = Math.hypot(e.x - p.x, e.z - p.z);
         if (d < 128) count++;
       }
@@ -869,6 +893,12 @@ export class EntityManager {
       });
       if (!plan) continue;
       const e = this.spawnWild(plan.kind, plan.x, plan.y, plan.z);
+      // Territoriais novas (lendárias/míticas) usam o chão como referência de casa, mesmo
+      // quando o posicionamento aéreo as põe alguns blocos acima da superfície.
+      if (isNewKind(plan.kind) && isTerritorialDef(e.def)) {
+        const ground = groundAt(this.world, plan.x, plan.z);
+        if (ground !== undefined) e.home = [plan.x, ground + 1, plan.z];
+      }
       if (this.entities.has(e.id)) recordWildCount(counts, plan.group, plan.x, plan.z, players);
     }
   }

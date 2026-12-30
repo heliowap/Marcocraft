@@ -1,9 +1,10 @@
 // Spawn natural data-driven (F3a): tabela ponderada das 1025 espécies para o tema Pokémon,
 // índice por bioma/ambiente/hora com amostragem O(log n) e tetos observáveis.
 //
-// Fronteira com F3b: aqui ficam tabela, seleção, posicionamento inicial (via helpers de
-// habitat.ts: groundAt, roomy, swimmableVolume), tetos, dificuldade e dimensão. O movimento
-// (swim/hover), drops, economia e combate continuam em entities.ts/habitat.ts/Battle.
+// Fronteira F3a × F3b (docs/spawn.md): aqui ficam tabela, seleção, posicionamento inicial
+// (via helpers puros de habitat.ts: groundAt, roomy, swimmableVolume), tetos, dificuldade e
+// dimensão. Movimento (swim/hover), IA, drops/economia e combate ficam em
+// entities.ts/habitat.ts/mobs.ts/battle.ts (F3b).
 
 import {
   BIOMES, CHUNK_X, CHUNK_Y, CHUNK_Z, SEA_LEVEL, SPECIES, SPECIES_BY_KIND, MOBS,
@@ -236,7 +237,7 @@ export interface WildMobLike {
   kind: number;
   x: number;
   z: number;
-  def?: Pick<MobDef, 'aquatic' | 'flying' | 'legendary'>;
+  def?: Pick<MobDef, 'aquatic' | 'flying' | 'legendary' | 'mythical'>;
   dead?: boolean;
   kept?: boolean;
   tameOwner?: string;
@@ -247,10 +248,10 @@ export function isWildMob(e: Pick<WildMobLike, 'def' | 'dead' | 'kept' | 'tameOw
   return !!e.def && !e.dead && !e.kept && !e.tameOwner;
 }
 
-export function spawnGroupOf(kind: number, def?: Pick<MobDef, 'aquatic' | 'flying' | 'legendary'>): SpawnGroup {
+export function spawnGroupOf(kind: number, def?: Pick<MobDef, 'aquatic' | 'flying' | 'legendary' | 'mythical'>): SpawnGroup {
   const sp = SPECIES_BY_KIND.get(kind);
   if (sp && sp.done && sp.spawn.enabled) return sp.spawn.group;
-  if (def?.legendary) return 'rare';
+  if (def?.legendary || def?.mythical) return 'rare';
   if (def?.aquatic) return 'water';
   if (def?.flying) return 'air';
   return 'land';
