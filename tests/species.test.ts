@@ -233,9 +233,9 @@ describe('catálogo das 1025 espécies', () => {
   });
 });
 
-describe('protocolo v3 com kinds em u16', () => {
+describe('protocolo v4 com kinds em u16', () => {
   it('faz round-trip de kind > 255 e item > 3625 em ENTITY_SPAWN', () => {
-    expect(PROTOCOL_VERSION).toBe(3);
+    expect(PROTOCOL_VERSION).toBe(4);
     const w = new Writer();
     msgEntitySpawn(w, {
       id: 0x12345678, kind: 2025, x: 1.5, y: 70.25, z: -3.5, yaw: .5, pitch: -.25,

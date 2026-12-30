@@ -107,5 +107,11 @@ export const NETHER_LAVA_Y = 27;
 export const NETHER_CEIL = 118;
 export const isNetherX = (wx: number): boolean => wx >= NETHER_X;
 
-/** Versão do protocolo binário — cliente e servidor devem coincidir. */
-export const PROTOCOL_VERSION = 3;
+/**
+ * Versão do protocolo binário — cliente e servidor devem coincidir.
+ * v2: opcodes 0x09/0x11 aposentados. v3: `kind` em u16 e byte de tema no INIT
+ * (nunca publicada com versão própria — erro corrigido na v4).
+ * v4: primeira versão com `kind` u16 e byte de tema no INIT. Qualquer mudança
+ * de formato exige nova versão; tests/protocol.test.ts fixa os bytes exatos.
+ */
+export const PROTOCOL_VERSION = 4;

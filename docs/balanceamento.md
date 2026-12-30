@@ -31,7 +31,7 @@ Arquivos de F3b: `packages/shared/src/mobs.ts` (derive de `MobDef`, drops, flags
 | `climbs` | Sobe paredes continuamente enquanto avança contra bloco (novos e Tecenho legado) | 73 |
 | `explodes` / `explodesRadius` | Ao ser atingido (não hostil) ou ao alcançar o alvo (provocado), acende pavio de 30 ticks e explode no raio | Voltorb 100 e Electrode 101 (raio 3) |
 | `shootsArrows` | Atira flechas a até 16 blocos com recuo; flag preservada para lotes futuros (hoje Ossarco/Brasilha legados) | 0 |
-| `legendary` / `mythical` | Territoriais: `home` ao nascer/soltar; perseguem só dentro de `HOME_RANGE` (14) e, em terra/ar, sem descer mais de `HOME_DROP` (7) do chão de casa; aquáticas usam território horizontal. Exigem Esfera Mestra e duelam | 69 lendárias + 22 míticas |
+| `legendary` / `mythical` | Territoriais: `home` ao nascer/soltar; perseguem só dentro de `HOME_RANGE` (14) e, em terra/ar, sem descer mais de `HOME_DROP` (7) do chão de casa; aquáticas usam território horizontal. Exigem Esfera Mestra e duelam | 69 lendárias + 23 míticas |
 | `mount` | `Species.mount` do lote tem prioridade; senão derivação automática (abaixo) | 287 novas |
 | `foodItem`, `tameItem`, `canShear`, `shearDrops`, `rally`, `babyScale` | Copiados fielmente de `Species.flags` (sem novos valores nos lotes atuais) | — |
 
@@ -94,10 +94,10 @@ Por arquétipo (novas; `drops` vazio nos passivos com dano 0 exceto provocados):
 | Ghost | 1120 | Tinta-lua | 0,12 | 65 |
 | Steel | 1104 | Ferro | 0,06 | 65 |
 | Fairy | 1103 | Pó de Lume | 0,12 | 64 |
-| raras | 1102 | Cristalita | 0,4 lendária / 0,3 mítica | 91 |
+| raras | 1102 | Cristalita | 0,4 lendária / 0,3 mítica | 92 |
 | Planta passiva | 1404 | Fruta-do-vale | 0,12 (0,25 rara) | 89 |
 
-Resumo observável das 1013: 1709 entradas de drop (média 1,69 por espécie), 0 espécies sem drop, 0 com comida legada, 91 raras com Cristalita. Exemplos fixos: Gyarados (130) `Escama 0,12` + `Pluma 0,08`; Voltorb (100) `Pó de Trovão 0,10`; Mew (151) `Tinta-sol 0,28` + `Cristalita 0,30`.
+Resumo observável das 1013: 1711 entradas de drop (média 1,69 por espécie), 0 espécies sem drop, 0 com comida legada, 92 raras com Cristalita. Exemplos fixos: Gyarados (130) `Escama 0,12` + `Pluma 0,08`; Voltorb (100) `Pó de Trovão 0,10`; Mew (151) `Tinta-sol 0,28` + `Cristalita 0,30`.
 
 ### Criaturas soltas (`kept`) e recursos legados
 

@@ -369,7 +369,7 @@ it('aborta sem ganho ao trocar Slot, perder ou trocar a Esfera, afastar, perder 
 });
 
 it('BATTLE_ACTION no fio real exige duelId, turno e ação exatos; truncação e reenvio são ignorados', () => {
-  expect(PROTOCOL_VERSION).toBe(3);
+  expect(PROTOCOL_VERSION).toBe(4);
   const { server, spawn } = field();
   server.cfg = { seed: 1337, viewDistance: 2, maxPlayers: 4, motd: '', allowSelfModeChange: false, allowSelfTeleport: false } as typeof server.cfg;
   server.spawn = { x: 0.5, y: 60, z: 2.5 };

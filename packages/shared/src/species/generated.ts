@@ -498,7 +498,7 @@ export const BASE_ROWS: readonly BaseRow[] = [
   [491,"Darkrai","darkrai","Dark",70,90,90,135,90,125,"mythical",null],
   [492,"Shaymin","shaymin","Grass",100,100,100,100,100,100,"mythical","Land Forme"],
   [493,"Arceus","arceus","Normal",120,120,120,120,120,120,"mythical",null],
-  [494,"Victini","victini","Psychic|Fire",100,100,100,100,100,100,"",null],
+  [494,"Victini","victini","Psychic|Fire",100,100,100,100,100,100,"mythical",null],
   [495,"Snivy","snivy","Grass",45,45,55,45,55,63,"",null],
   [496,"Servine","servine","Grass",60,60,75,60,75,83,"",null],
   [497,"Serperior","serperior","Grass",75,75,95,75,95,113,"",null],
@@ -1032,4 +1032,4 @@ export const BASE_ROWS: readonly BaseRow[] = [
   [1025,"Pecharunt","pecharunt","Poison|Ghost",88,88,160,88,88,88,"mythical",null],
 ];
 
-export const SPECIAL_COUNTS = { legendary: 71, mythical: 22 } as const;
+export const SPECIAL_COUNTS = { legendary: 71, mythical: 23 } as const;

@@ -61,7 +61,7 @@ Para publicar atrás de um proxy HTTPS, use `npm run build:public` e defina `MAR
 
 Após o build, rode `node scripts/check-deploy.mjs https://marcocraft.intra.ia.br/` para comparar os arquivos publicados com os locais e verificar o upgrade WebSocket. A verificação não cria jogador e não identifica a revisão do backend.
 
-O servidor identifica jogadores pelo nome e dá poderes de operador ao primeiro jogador. Restrinja o acesso ao grupo autorizado tanto para HTTP quanto para WebSocket. Preserve o diretório do mundo e o arquivo de configuração ao atualizar o servidor. Cliente e servidor usam o protocolo 3 e devem ser publicados juntos; quem ficou com uma página antiga aberta precisa recarregar para entrar.
+O servidor identifica jogadores pelo nome e dá poderes de operador ao primeiro jogador. Restrinja o acesso ao grupo autorizado tanto para HTTP quanto para WebSocket. Preserve o diretório do mundo e o arquivo de configuração ao atualizar o servidor. Cliente e servidor usam o protocolo 4 e devem ser publicados juntos; quem ficou com uma página antiga aberta precisa recarregar para entrar.
 
 ### Validação local
 

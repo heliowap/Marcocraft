@@ -20,7 +20,7 @@ O catálogo do Marcocraft cobre as **1025 espécies canônicas** da Pokédex Nac
 | Entidades internas | 100–103 (`PLAYER`, `ITEM_DROP`, `XP_ORB`, `ARROW`) | — |
 | Formas alternativas futuras | 3001–5000 | 4601–6600 |
 
-`PROTOCOL_VERSION` é 3. `kind` de entidades, duelo e esferas trafega em `u16`; `kind` de container continua `u8`. A fórmula de kinds não muda depois.
+`PROTOCOL_VERSION` é 4. `kind` de entidades, duelo e esferas trafega em `u16`; `kind` de container continua `u8`. A fórmula de kinds não muda depois. (Este formato — `kind` u16 e byte de tema no `INIT` — foi introduzido sem bump de versão; a v4 é a primeira versão que o representa. Os bytes exatos estão fixados em `tests/protocol.test.ts`.)
 
 ## Espécies novas, legadas e Spawn
 

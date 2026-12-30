@@ -90,7 +90,7 @@ it('1013 novas: flags/categoria/dimensões derivadas do catálogo, lendária e m
     expect(d.burnsInSun && s.category === 'hostile', name).toBe(s.category === 'hostile' && s.flags.burnsInSun === true);
   }
   expect(legendary).toBe(69);
-  expect(mythical).toBe(22);
+  expect(mythical).toBe(23);
   expect(aquaticFlying).toBe(8);
   expect(NEW_SPECIES.find(s => s.name === 'Gyarados')!.kind).toBe(kindOf(130));
   const gyarados = MOBS[kindOf(130)];
@@ -204,7 +204,7 @@ it('drops das 1013: materiais por tipo com chance baixa, comida só fruta rara, 
   }
   expect(withDrops).toBe(NEW_SPECIES.length);
   expect(fruitSpecies).toBeGreaterThan(0);
-  expect(crystalSpecies).toBe(91);
+  expect(crystalSpecies).toBe(92);
   // Exemplos fixos da tabela por tipo (documentados em docs/balanceamento.md).
   expect(MOBS[kindOf(130)].drops).toEqual([
     { item: ITEM.ESCAMA, min: 0, max: 1, chance: 0.12 },
