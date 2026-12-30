@@ -43,9 +43,10 @@ export function swimmableVolume(get: WorldGetBlock, x: number, y: number, z: num
 }
 
 /** Altura do chão numa coluna carregada. */
-export function groundAt(world: ChunkManager, x: number, z: number): number | undefined {
+export function groundAt(world: { get(cx: number, cz: number): { heights: Uint8Array } | null | undefined }, x: number, z: number): number | undefined {
   const bx = Math.floor(x), bz = Math.floor(z), chunk = world.get(Math.floor(bx / CHUNK_X), Math.floor(bz / CHUNK_Z));
-  return chunk?.heights?.[(bz - Math.floor(bz / CHUNK_Z) * CHUNK_Z) * CHUNK_X + bx - Math.floor(bx / CHUNK_X) * CHUNK_X];
+  const lx = ((bx % CHUNK_X) + CHUNK_X) % CHUNK_X, lz = ((bz % CHUNK_Z) + CHUNK_Z) % CHUNK_Z;
+  return chunk?.heights?.[lz * CHUNK_X + lx];
 }
 
 /** O ponto serve para a lendária ir: perto de casa e sem descer a encosta. */
@@ -119,14 +120,14 @@ export function hover(e: Entity, world: ChunkManager, get: WorldGetBlock, t: num
 }
 
 /** Quem acabou de nascer e onde, ou null. Uma tentativa para um jogador. */
-export function pickHabitat(world: ChunkManager, get: WorldGetBlock, entities: Iterable<Entity>, p: { x: number; z: number }): { kind: number; x: number; y: number; z: number } | null {
+export function pickHabitat(world: ChunkManager, get: WorldGetBlock, entities: Iterable<Entity>, p: { x: number; z: number }, rng: () => number = Math.random): { kind: number; x: number; y: number; z: number } | null {
   let fliers = 0, swimmers = 0;
   for (const e of entities) {
-    if (e.dead || e.kept || Math.hypot(e.x - p.x, e.z - p.z) > NEAR) continue;
+    if (e.dead || e.kept || e.tameOwner || Math.hypot(e.x - p.x, e.z - p.z) > NEAR) continue;
     if (e.kind === MOB.BRASILHA) fliers++; else if (e.kind === MOB.LAMBARI) swimmers++;
   }
   for (let i = 0; i < 12; i++) {
-    const a = Math.random() * Math.PI * 2, r = 20 + Math.random() * 56;
+    const a = rng() * Math.PI * 2, r = 20 + rng() * 56;
     const wx = Math.floor(p.x + Math.cos(a) * r), wz = Math.floor(p.z + Math.sin(a) * r);
     if (isNetherX(wx)) continue;
     const ground = groundAt(world, wx, wz);
@@ -135,14 +136,15 @@ export function pickHabitat(world: ChunkManager, get: WorldGetBlock, entities: I
     if (ground >= PEAK_Y && fliers < MAX_FLIERS) {
       if (isCollidable(get(wx, ground, wz)) && roomy(get, x, ground + 1, z, MOBS[MOB.BRASILHA])) return { kind: MOB.BRASILHA, x, y: ground + 1, z };
     } else if (ground < SEA_LEVEL - 2 && swimmers < MAX_SWIMMERS) {
-      const { height } = MOBS[MOB.LAMBARI], y = ground + 1 + Math.random() * (SEA_LEVEL - ground - height - 1);
+      const { height } = MOBS[MOB.LAMBARI], y = ground + 1 + rng() * (SEA_LEVEL - ground - height - 1);
       if (swimmable(get, x, y, z, height)) return { kind: MOB.LAMBARI, x, y, z };
     }
   }
   return null;
 }
 
-function roomy(get: WorldGetBlock, x: number, y: number, z: number, { width, height }: { width: number; height: number }): boolean {
+/** Corpo inteiro e folga livre de colisão e fluido; usado no chão e no ar. */
+export function roomy(get: WorldGetBlock, x: number, y: number, z: number, { width, height }: { width: number; height: number }): boolean {
   for (const dx of [-width / 2, width / 2]) for (const dz of [-width / 2, width / 2]) for (let h = 0; h < height; h++) {
     const id = get(Math.floor(x + dx), Math.floor(y + h), Math.floor(z + dz));
     if (isCollidable(id) || isFluid(id)) return false;

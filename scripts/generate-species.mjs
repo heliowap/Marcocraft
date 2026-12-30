@@ -35,6 +35,24 @@ const LEGACY = new Map([
   [9, 'Gelurso'], [10, 'Tecenho'], [19, 'Luvar'], [25, 'Vuvu'], [382, 'Lambari'], [644, 'Brasilha'],
 ]);
 
+// Perfis dos 12 legados no mundo Pokémon (F3a): os mesmos mobs que sustentam a sobrevivência
+// (lã, leite, ovos, carne, couro, peixe) com peso 500/700 para manter densidade mínima de 5%.
+// No mundo Clássico estes campos são ignorados: o spawn legado original fica em entities.ts.
+const LEGACY_SPAWN = {
+  1: { enabled: true, water: false, air: false, biomes: [0, 1, 5], minLight: 8, maxLight: 15, time: 'day', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  3: { enabled: true, water: false, air: false, biomes: [0, 1, 5], minLight: 8, maxLight: 15, time: 'day', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  4: { enabled: true, water: false, air: false, biomes: [0, 1, 2], minLight: 8, maxLight: 15, time: 'day', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  5: { enabled: true, water: false, air: false, biomes: [1, 2, 4, 5], minLight: 0, maxLight: 15, time: 'any', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  6: { enabled: true, water: false, air: true, biomes: [0, 1, 2, 3, 4, 5, 6, 7], minLight: 0, maxLight: 15, time: 'any', minY: 70, maxY: 190, weight: 500, group: 'air' },
+  7: { enabled: true, water: false, air: false, biomes: [0, 1, 2, 3, 4, 5], minLight: 8, maxLight: 15, time: 'day', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  9: { enabled: true, water: false, air: false, biomes: [3, 4], minLight: 0, maxLight: 15, time: 'any', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  10: { enabled: true, water: false, air: false, biomes: [0, 1, 5], minLight: 0, maxLight: 7, time: 'night', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  19: { enabled: true, water: false, air: false, biomes: [0, 1, 2, 3, 4, 5], minLight: 0, maxLight: 15, time: 'any', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  25: { enabled: true, water: false, air: false, biomes: [0, 1, 4], minLight: 8, maxLight: 15, time: 'day', minY: 55, maxY: 200, weight: 500, group: 'land' },
+  382: { enabled: true, water: true, air: false, biomes: [5, 6, 7], minLight: 0, maxLight: 15, time: 'any', minY: 0, maxY: 61, weight: 700, group: 'rare' },
+  644: { enabled: true, water: false, air: true, biomes: [4], minLight: 0, maxLight: 15, time: 'any', minY: 100, maxY: 200, weight: 4, group: 'rare' },
+};
+
 const TYPE_COLOR = {
   Normal: '#9a9a78', Fire: '#e26b3a', Water: '#4f8fd6', Electric: '#e8c233', Grass: '#65b04a',
   Ice: '#78c7d8', Fighting: '#b54a3f', Poison: '#9b4f9e', Ground: '#c8a45d', Flying: '#7f97dc',
@@ -232,7 +250,7 @@ function renderBatch(index, first, last, gen, byNo, rarityByNo) {
   for (let no = first; no <= last; no++) {
     const s = byNo.get(no);
     if (LEGACY.has(no)) {
-      lines.push(`  { no: ${no}, done: true, legacy: true },`);
+      lines.push(`  { no: ${no}, done: true, legacy: true, spawn: ${JSON.stringify(LEGACY_SPAWN[no])} },`);
       continue;
     }
     const h = heuristics(s, rarityByNo.get(no) ?? '');

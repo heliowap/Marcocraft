@@ -44,6 +44,22 @@ it('Zekrom só nasce no alto, e Kyogre só dentro da água', () => {
   expect(fish).toBeGreaterThan(100);
 });
 
+it('pickHabitat não conta domesticados ou soltos no limite de nadadores e voadores', () => {
+  const sea = place(() => 40);
+  const swimmers = Array.from({ length: 6 }, (_, i) => ({
+    kind: MOB.LAMBARI, x: 40 + i * 0.2, y: 50, z: 40, dead: false, kept: false, tameOwner: 'Ana',
+  }));
+  let fish = 0;
+  for (let i = 0; i < 30; i++) {
+    if (pickHabitat(sea.server.world, sea.getBlock, swimmers as never, sea.p, () => 0.5)) fish++;
+  }
+  expect(fish).toBeGreaterThan(0);
+  const wildSwimmers = swimmers.map(e => ({ ...e, tameOwner: undefined }));
+  for (let i = 0; i < 30; i++) {
+    expect(pickHabitat(sea.server.world, sea.getBlock, wildSwimmers as never, sea.p, () => 0.5)).toBeNull();
+  }
+});
+
 it('Kyogre nada em três dimensões e nunca sai da água nem se machuca', () => {
   for (const { kind, height, health } of [MOBS[MOB.LAMBARI]]) {
     // Lago de 24 × 24 com margem.
