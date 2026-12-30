@@ -7,29 +7,60 @@ const limit = Float32Array.from({ length: 2049 }, (_, i) => .93 * Math.tanh((i -
 /** Largura e peso das três ressonâncias da voz. */
 const MOUTH_Q = [5, 9, 12], MOUTH_LEVEL = [1, .75, .4];
 
+export interface MixerOptions {
+  /** Fonte de aleatoriedade do ruído, do tom e do offset; semeada na exportação para WAV estável. */
+  random?: () => number;
+  /** Soma camadas em cadeias binárias para o render offline não variar por ordem de soma. */
+  deterministic?: boolean;
+}
+
+/** Soma entradas em pares encadeados (cada nó recebe no máximo dois sinais): float estável no Chromium. */
+function sumNodes(ctx: BaseAudioContext, inputs: AudioNode[], keep: AudioNode[]): AudioNode | undefined {
+  if (!inputs.length) return undefined;
+  let acc = inputs[0];
+  for (let i = 1; i < inputs.length; i++) {
+    const sum = ctx.createGain();
+    sum.gain.value = 1;
+    acc.connect(sum);
+    inputs[i].connect(sum);
+    keep.push(sum);
+    acc = sum;
+  }
+  return acc;
+}
+
 /** Mesmo grafo na partida e na exportação offline. Posições em blocos e ângulos em radianos. */
 export class Mixer {
   private buses = new Map<Bus | 'volumeMaster', GainNode>();
   private noise: AudioBuffer;
   private track: GainNode;
   private voices = 0;
-  constructor(private ctx: BaseAudioContext, settings: Settings) {
+  private random: () => number;
+  private deterministic: boolean;
+  private kept: AudioNode[] = [];
+  private trackInput?: AudioNode;
+  constructor(private ctx: BaseAudioContext, settings: Settings, options: MixerOptions = {}) {
+    this.random = options.random ?? Math.random;
+    this.deterministic = options.deterministic ?? !!options.random;
     const master = ctx.createGain();
     const limiter = ctx.createWaveShaper();
     limiter.curve = limit;
     master.connect(limiter).connect(ctx.destination);
     this.buses.set('volumeMaster', master);
+    const busGains: GainNode[] = [];
     for (const bus of channels) {
       const gain = ctx.createGain();
-      gain.connect(master);
+      busGains.push(gain);
       this.buses.set(bus, gain);
     }
+    if (this.deterministic) sumNodes(ctx, busGains, this.kept)?.connect(master);
+    else for (const gain of busGains) gain.connect(master);
     this.track = ctx.createGain();
     this.track.connect(this.buses.get('volumeMusic')!);
     this.volumes(settings, true);
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = this.noise.getChannelData(0);
-    for (let i=0; i<data.length; i++) data[i] = Math.random() * 2 - 1;
+    for (let i=0; i<data.length; i++) data[i] = this.random() * 2 - 1;
   }
   volumes(settings: Settings, initial = false) {
     for (const [key, node] of this.buses) {
@@ -64,11 +95,27 @@ export class Mixer {
     } else out.connect(dest);
     this.voices++;
     let left = s.layers.length;
-    const pitch = s.pitch * (.973 + Math.random() * .054);
+    const pitch = s.pitch * (.973 + this.random() * .054);
     const now = this.ctx.currentTime + .004;
-    for (const l of s.layers) this.layer(l, now, out, pitch, () => {
-      if (--left === 0) { this.voices--; out.disconnect(); pan?.disconnect(); }
-    });
+    let destinations: AudioNode[] = s.layers.map(() => out);
+    const sums: AudioNode[] = [];
+    if (this.deterministic && s.layers.length > 1) {
+      for (let i = 0; i < s.layers.length - 1; i++) {
+        const sum = this.ctx.createGain();
+        sum.gain.value = 1;
+        sums.push(sum);
+      }
+      for (let i = 0; i < sums.length; i++) sums[i].connect(i === sums.length - 1 ? out : sums[i + 1]);
+      destinations = s.layers.map((_, i) => sums[Math.max(0, i - 1)]);
+    }
+    s.layers.forEach((l, i) => this.layer(l, now, destinations[i], pitch, () => {
+      if (--left === 0) {
+        this.voices--;
+        for (const sum of sums) sum.disconnect();
+        out.disconnect();
+        pan?.disconnect();
+      }
+    }));
   }
   fade(start: number, duration: number) {
     const gain = this.track.gain;
@@ -88,7 +135,22 @@ export class Mixer {
     gain.linearRampToValueAtTime(0, start + duration);
   }
   note(layers: Layer[], at: number) {
-    for (const l of layers) this.layer(l, at, this.track, 1);
+    if (!this.deterministic) {
+      for (const l of layers) this.layer(l, at, this.track, 1);
+      return;
+    }
+    for (const l of layers) {
+      const next = this.ctx.createGain();
+      next.gain.value = 1;
+      if (this.trackInput) {
+        this.trackInput.connect(next);
+        next.connect(this.track);
+        this.trackInput.disconnect(this.track);
+      } else next.connect(this.track);
+      this.layer(l, at, next, 1);
+      this.trackInput = next;
+      this.kept.push(next);
+    }
   }
   private layer(l: Layer, at: number, dest: AudioNode, pitch: number, done?: () => void) {
     const ctx = this.ctx, gain = ctx.createGain();
@@ -111,14 +173,18 @@ export class Mixer {
       frequency = source.frequency;
       if (l.mouth) {
         const [from, to] = l.mouth;
+        const shares: GainNode[] = [];
         from.forEach((hz, i) => {
           const band = filter('bandpass', hz, MOUTH_Q[i]), share = ctx.createGain();
           band.frequency.setValueAtTime(hz, start);
           band.frequency.linearRampToValueAtTime(to[i], start + l.duration * .7);
           share.gain.value = MOUTH_LEVEL[i];
           extra.push(share);
-          source.connect(band).connect(share).connect(gain);
+          source.connect(band).connect(share);
+          shares.push(share);
         });
+        if (this.deterministic) sumNodes(ctx, shares, extra)?.connect(gain);
+        else for (const share of shares) share.connect(gain);
       } else if (l.cut) source.connect(filter('lowpass', l.cut, .6)).connect(gain);
       else source.connect(gain);
     }
@@ -134,7 +200,7 @@ export class Mixer {
       for (const node of [source, ...filters, ...extra, gain]) node.disconnect();
       done?.();
     };
-    if (source instanceof AudioBufferSourceNode) source.start(start, Math.random());
+    if (source instanceof AudioBufferSourceNode) source.start(start, this.random());
     else source.start(start);
     source.stop(end);
   }

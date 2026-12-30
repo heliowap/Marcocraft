@@ -42,7 +42,7 @@ export function createCaptions(root: HTMLElement, settings: SettingsStore): Capt
   return {
     hear(name, at) {
       if (!settings.values.captions) return;
-      const text = captionOf(name, kind => speciesName(kind, aurora));
+      const text = captionOf(name, kind => speciesName(kind, aurora), aurora);
       if (text) Object.assign(lines.get(text) ?? add(text), { at, since: performance.now() });
     },
     update(ear) {

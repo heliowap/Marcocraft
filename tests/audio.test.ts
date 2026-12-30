@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { BLOCKS, MOB } from '@marcocraft/shared';
 import { sound } from '../packages/client/src/audio/events.js';
 import { auroraEvents } from '../packages/client/src/audio/aurora-events.js';
+import { createRng } from '../packages/client/src/audio/random.js';
 import { auroraPieces, bars, chord, songs } from '../packages/client/src/audio/aurora-music.js';
 import { classicPieces, Music } from '../packages/client/src/audio/music.js';
 import { dex } from '../packages/client/src/aurora.js';
@@ -70,18 +71,46 @@ test('agenda uma vez por nota, com antecedência, silêncio entre peças e cance
   }
 });
 
-test('no Tema Pokémon cada Espécie do guia tem voz própria, e o resto usa os sons comuns', () => {
+test('nos dois Temas cada uma das 1025 Espécies tem idle/hurt/die com voz e camadas válidas', () => {
+  const valid = (soundName: string, result: ReturnType<typeof sound>) => {
+    expect(result, soundName).toBeDefined();
+    expect(result!.bus, soundName).toBe('volumeMobs');
+    expect(result!.layers.length, soundName).toBeGreaterThan(0);
+    for (const l of result!.layers) {
+      expect(Math.min(l.hz, l.end), soundName).toBeGreaterThan(20);
+      expect(l.duration, soundName).toBeGreaterThan(Math.max(l.attack, l.sustain ?? 0) + .003);
+    }
+  };
   for (const [kind, , name] of dex) for (const state of ['idle', 'hurt', 'die']) {
-    const own = sound(`mob_${state}_${kind}`, true);
-    expect(own?.layers.some(l => l.mouth), name).toBe(true);
-    expect(sound(`mob_${state}_${kind}`, false)?.layers.some(l => l.mouth), name).toBe(false);
+    const event = `mob_${state}_${kind}`;
+    const own = sound(event, true);
+    valid(event, own);
+    expect(own!.layers.some(l => l.mouth), name).toBe(true);
+    const classic = sound(event, false);
+    valid(event, classic);
+    expect(classic!.layers.some(l => l.mouth), name).toBe(false);
   }
   for (const name of auroraEvents.keys()) expect(sound(name, false), `${name} também existe no Tema clássico`).toBeDefined();
   expect(sound('break_stone', true)).toBe(sound('break_stone', false));
   for (const [name, versions] of auroraEvents) for (const l of versions.flatMap(v => v.layers)) {
     expect(Math.min(l.hz, l.end), name).toBeGreaterThan(20);
-    expect(l.duration, name).toBeGreaterThan(Math.max(l.attack, l.sustain ?? 0) + .003);
+    expect(l.duration, name).toBeGreaterThan(Math.max(l.attack, l.sustain ?? 0) + .004);
   }
+});
+
+test('o sorteio de versão do chamado aceita RNG semeado e é reproduzível', () => {
+  const event = `mob_idle_${MOB.BUVANA}`;
+  const versions = auroraEvents.get(event)!;
+  expect(versions.length).toBeGreaterThan(1);
+  expect(sound(event, true, () => 0)).toBe(versions[0]);
+  expect(sound(event, true, () => .999999)).toBe(versions[versions.length - 1]);
+  const sequence = (seed: number) => {
+    const rng = createRng(seed);
+    return Array.from({ length: 8 }, () => versions.indexOf(sound(event, true, rng)!));
+  };
+  expect(sequence(99)).toEqual(sequence(99));
+  expect(sequence(99)).toContain(0);
+  expect(sequence(99)).toContain(1);
 });
 
 test('as músicas do Tema Pokémon têm compassos completos e melodia dentro do acorde', () => {

@@ -1,42 +1,11 @@
 // Sons próprios do Tema Pokémon. As criaturas dizem o nome, como no desenho; o resto do conjunto vem de events.ts.
 // Tudo é sintetizado e composto para o Marcocraft: nenhuma gravação, melodia ou vinheta da série.
-import { MOB, SPECIES } from '@marcocraft/shared';
+import { MOB, SPECIES, SPECIES_BY_KIND } from '@marcocraft/shared';
+import { LazyMap } from './lazy.js';
 import { noise, reed, tone, type Bus, type Layer, type Sound } from './sound.js';
-
-type Formants = [number, number, number];
-/** Ressonâncias da boca de um adulto, em Hz. `size` de cada voz as desloca: boca menor, mais agudas. */
-const VOWELS = {
-  a: [800, 1250, 2550], e: [500, 1850, 2550], i: [310, 2250, 3000], o: [470, 880, 2450], u: [330, 780, 2300],
-  r: [470, 1330, 1720], // o «er» do inglês
-  m: [270, 1050, 2200],
-} satisfies Record<string, Formants>;
-type Vowel = keyof typeof VOWELS;
-/** Ruído da consoante: centro em Hz, duração e nível. As sonoras já começam com voz. */
-const CONSONANTS: Record<string, [number, number, number]> = {
-  p: [1100, .03, .5], t: [4300, .035, .5], k: [2300, .045, .55], b: [420, .025, .42], d: [2900, .02, .3],
-  c: [3500, .1, .5], s: [6200, .11, .4], z: [5200, .08, .24], v: [2700, .05, .14], '': [0, 0, 0],
-};
-/** Consoante, vogal inicial, vogal final, altura no começo e no fim (× a da voz) e duração em segundos. */
-type Syllable = [consonant: string, from: Vowel, to: Vowel, start: number, end: number, length: number];
-interface Voice { hz: number; size: number; rasp: number; /** Iguala o volume entre as vozes; padrão 0,7. */ level?: number; calls: Syllable[][]; hurt: Syllable[]; faint: Syllable[] }
-
-function say({ hz, size, rasp }: Voice, syllables: Syllable[]): Layer[] {
-  const layers: Layer[] = [];
-  let at = 0;
-  for (const [consonant, from, to, start, end, length] of syllables) {
-    const [band, burst, level] = CONSONANTS[consonant];
-    if (burst) {
-      layers.push(noise(Math.min(9000, band * Math.sqrt(size)), burst + .02, level, band * .85, at, .002));
-      at += burst * .8;
-    }
-    const mouth = (v: Vowel) => VOWELS[v].map(f => f * size) as Formants;
-    layers.push({ ...tone(hz * start, length, .34, hz * end, at, .014), wave: 'sawtooth', sustain: length * .62, mouth: [mouth(from), mouth(to)] },
-      { ...tone(hz * start, length, .045, hz * end, at, .014), sustain: length * .55 });
-    if (rasp) layers.push({ ...noise(VOWELS[from][0] * size, length, rasp, VOWELS[to][0] * size, at, .03), sustain: length * .5 });
-    at += length + .018;
-  }
-  return layers;
-}
+import {
+  proceduralAuroraLayers, say, voicePreset, VOICE_STATES, type Voice, type VoiceState,
+} from './voice.js';
 
 const voices: Record<number, Voice> = {
   [MOB.VUVU]: { hz: 640, size: 1.42, rasp: 0, // Pikachu
@@ -82,35 +51,60 @@ const voices: Record<number, Voice> = {
     hurt: [['z','a','a',1.6,1,.4]], faint: [['z','e','o',1.1,.7,.6], ['','o','m',.68,.36,1]] },
 };
 
-// Preset determinístico das 1013 espécies novas (voz própria nos dois Temas; F2b refina o gerador).
-for (const species of SPECIES) {
-  if (voices[species.kind]) continue;
-  const preset = species.voice;
-  const call = (start: number, end: number, length: number): Syllable[] =>
-    [['', 'o', 'a', start, end, length]];
-  voices[species.kind] = {
-    hz: preset.hz, size: preset.size, rasp: preset.rasp,
-    calls: [call(0.9, 1.15, .16 + preset.size * .06), call(1.02, preset.bend, .12 + preset.size * .05)],
-    hurt: call(1.25, 1.05, .14 + preset.size * .04),
-    faint: call(1, .55, .24 + preset.size * .08),
-  };
-}
-
-/** Cada nome guarda uma ou mais versões; o jogo sorteia uma a cada vez. */
-export const auroraEvents = new Map<string, Sound[]>();
-const add = (name: string, bus: Bus, versions: Layer[][], volume = 1) =>
-  auroraEvents.set(name, versions.map(layers => ({ bus, layers, volume, pitch: 1 })));
-
-for (const [kind, voice] of Object.entries(voices)) {
-  add(`mob_idle_${kind}`, 'volumeMobs', voice.calls.map(call => say(voice, call)), voice.level ?? .7);
-  add(`mob_hurt_${kind}`, 'volumeMobs', [say(voice, voice.hurt)], voice.level ?? .7);
-  add(`mob_die_${kind}`, 'volumeMobs', [say(voice, voice.faint)], voice.level ?? .7);
-}
-// Faíscas nas vozes elétricas.
+/** Faíscas nas vozes manuais elétricas e nos golpes especiais. */
 const sparks = (at: number, count: number) => Array.from({ length: count }, (_, i) =>
   noise(4200 + i % 3 * 1500, .035, .26, 2600, at + i * .043 + i % 2 * .017));
-auroraEvents.get(`mob_hurt_${MOB.VUVU}`)![0].layers.push(...sparks(.1, 4));
-for (const { layers } of auroraEvents.get(`mob_idle_${MOB.BRASILHA}`)!) layers.push(...sparks(.2, 9));
+
+const MOB_EVENT = /^mob_(idle|hurt|die)_(\d+)$/;
+
+function manualMob(kind: number, state: VoiceState): Sound[] | undefined {
+  const voice = voices[kind];
+  if (!voice) return undefined;
+  const make = (layers: Layer[]): Sound => ({ bus: 'volumeMobs', layers, volume: voice.level ?? .7, pitch: 1 });
+  if (state === 'idle') return voice.calls.map(call => {
+    const layers = say(voice, call);
+    if (kind === MOB.BRASILHA) layers.push(...sparks(.2, 9));
+    return make(layers);
+  });
+  if (state === 'hurt') {
+    const layers = say(voice, voice.hurt);
+    if (kind === MOB.VUVU) layers.push(...sparks(.1, 4));
+    return [make(layers)];
+  }
+  return [make(say(voice, voice.faint))];
+}
+
+function proceduralMob(kind: number, state: VoiceState): Sound[] | undefined {
+  const species = SPECIES_BY_KIND.get(kind);
+  if (!species) return undefined;
+  const preset = voicePreset(species);
+  const make = (layers: Layer[]): Sound => ({ bus: 'volumeMobs', layers, volume: .7, pitch: 1 });
+  if (state === 'idle') return preset.syllables.idle.map((_, variant) =>
+    make(proceduralAuroraLayers(preset, 'idle', variant)));
+  return [make(proceduralAuroraLayers(preset, state))];
+}
+
+function mobSound(kind: number, state: VoiceState): Sound[] | undefined {
+  return manualMob(kind, state) ?? proceduralMob(kind, state);
+}
+
+/** Cada nome guarda uma ou mais versões; o jogo sorteia uma a cada vez. Os chamados procedurais são construídos sob demanda. */
+export const auroraEvents = new LazyMap<Sound[]>({
+  names: function* () {
+    for (const species of SPECIES) for (const state of VOICE_STATES) yield `mob_${state}_${species.kind}`;
+  },
+  get(name) {
+    if (name.startsWith('mob_')) {
+      const match = MOB_EVENT.exec(name);
+      if (!match) return undefined;
+      return mobSound(Number(match[2]), match[1] as VoiceState);
+    }
+    return undefined;
+  },
+});
+
+const add = (name: string, bus: Bus, versions: Layer[][], volume = 1) =>
+  auroraEvents.set(name, versions.map(layers => ({ bus, layers, volume, pitch: 1 })));
 
 const pitch = (key: number) => 440 * 2 ** ((key - 69) / 12);
 /** Metal sintético, para fanfarras: [nota MIDI, início, duração]. */
