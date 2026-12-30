@@ -56,9 +56,11 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     });
     if (!releasedPointer) await page.keyboard.press('Escape');
     await expect(resume).toBeFocused();
-    // Ordem da Pausa: Voltar ao jogo, Modo de jogo, Opções.
+    // Ordem da Pausa: Voltar ao jogo, Modo de jogo, Teletransporte, Opções.
     await page.keyboard.press('Tab');
     await expect(pause.locator('#switchMode')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(pause.locator('#openTeleport')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(openOptions).toBeFocused();
     await page.keyboard.press('Enter');

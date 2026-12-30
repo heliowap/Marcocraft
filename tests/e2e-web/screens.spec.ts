@@ -120,7 +120,7 @@ test('pausa segue a ordem do Java e Esc volta ao jogo', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await join(page, { viewDistance: 3 });
   await pause(page);
-  await expect(page.locator('#pausescr button')).toHaveText([/Voltar ao jogo/, /Mudar para|Troca restrita/, 'Opções...', 'Tela cheia', 'Desconectar']);
+  await expect(page.locator('#pausescr button')).toHaveText([/Voltar ao jogo/, /Mudar para|Troca restrita/, 'Teletransporte...', 'Opções...', 'Tela cheia', 'Desconectar']);
   const first = (await button(page, 'Voltar ao jogo').boundingBox())!;
   expect([first.width / 4, first.height / 4]).toEqual([204, 20]);
   expect(first.y / 4).toBe(76);
