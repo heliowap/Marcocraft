@@ -10,3 +10,4 @@ server.pid
 
 world/
 server.config.json
+data/pokemon/icons/
