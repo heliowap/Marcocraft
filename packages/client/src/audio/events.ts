@@ -1,9 +1,28 @@
-import { MOB, SPECIES, type BlockDef } from '@marcocraft/shared';
+import { MOB, SPECIES, speciesByKind, type BlockDef } from '@marcocraft/shared';
 import { aurora } from '../aurora.js';
 import { auroraEvents } from './aurora-events.js';
+import { LazyMap } from './lazy.js';
 import { noise, reed, tone, type Bus, type Layer, type Sound } from './sound.js';
+import { classicLayers, proceduralClassicLayers, voicePreset, VOICE_STATES, type VoiceState } from './voice.js';
 
-const events = new Map<string, Sound>();
+const MOB_EVENT = /^mob_(idle|hurt|die)_(\d+)$/;
+const classicKinds = [...new Set<number>([
+  ...Object.values(MOB).filter(kind => kind < 100),
+  ...SPECIES.map(species => species.kind),
+])].sort((a, b) => a - b);
+
+export const classicEvents = new LazyMap<Sound>({
+  names: function* () {
+    for (const kind of classicKinds) for (const state of VOICE_STATES) yield `mob_${state}_${kind}`;
+  },
+  get(name) {
+    if (!name.startsWith('mob_')) return undefined;
+    const match = MOB_EVENT.exec(name);
+    if (!match) return undefined;
+    return classicMob(Number(match[2]), match[1] as VoiceState);
+  },
+});
+const events = classicEvents;
 function add(name: string, bus: Bus, layers: Layer[], volume = 1, pitch = 1) {
   events.set(name, { bus, layers, volume, pitch });
 }
@@ -48,25 +67,14 @@ const calls: Record<number, number[]> = {
   [MOB.CAPIVARA]: [526, 1.17, .22, 2, 1400],
 };
 // As 1013 espécies novas também têm chamados clássicos próprios, derivados do preset do catálogo.
-for (const species of SPECIES) {
-  if (calls[species.kind]) continue;
-  const v = species.voice;
-  calls[species.kind] = [v.hz, v.bend, .12 + v.size * .09, v.pulses, v.breath];
-}
-for (const [kind, [base, bend, length, pulses, breath]] of Object.entries(calls)) {
-  for (const state of ['idle', 'hurt', 'die']) {
-    const layers: Layer[] = [];
-    const dying = state === 'die', hurt = state === 'hurt';
-    const d = length * (dying ? 1.42 : hurt ? .65 : 1);
-    for (let i = 0; i < pulses; i++) {
-      const at = i * (d * .79 + .023);
-      const hz = base * (hurt ? 1.45 : dying ? 1 - .12 * i : i % 2 ? 1.16 : 1);
-      const end = hz * (dying ? .48 : bend);
-      layers.push(reed(hz, d, .12, end, at, hurt ? .002 : d * .13),
-        tone(hz * 2.015, d * .7, .044, end * 2, at), noise(breath, d, hurt ? .37 : .18, breath * .6, at));
-    }
-    add(`mob_${state}_${kind}`, 'volumeMobs', layers);
-  }
+// Construídos sob demanda: o boot não monta os 1025 × 3 sons.
+function classicMob(kind: number, state: VoiceState): Sound | undefined {
+  const manual = calls[kind];
+  if (manual) return { bus: 'volumeMobs', layers: classicLayers(manual, state), volume: 1, pitch: 1 };
+  const species = speciesByKind(kind);
+  if (!species) return undefined;
+  const preset = voicePreset(species);
+  return { bus: 'volumeMobs', layers: proceduralClassicLayers(preset, state), volume: 1, pitch: 1 };
 }
 
 const player = (name: string, ...layers: Layer[]) => add(name, 'volumePlayer', layers);
@@ -120,8 +128,12 @@ ui('discovery', ...bells(554,740,988,831));
 const aliases: Record<string,string> = { mob_die: 'mob_die_9', crit: 'attack_crit', critical: 'attack_crit', attack_critical: 'attack_crit', sweep: 'attack_sweep', weak: 'attack_weak', strong: 'attack_strong' };
 export const soundNames = [...events.keys()];
 /** Som do evento no Tema pedido. No Tema Pokémon, sorteia uma das versões próprias e recorre às comuns no resto. */
-export function sound(name: string, inAurora = aurora): Sound | undefined {
+export function sound(name: string, inAurora = aurora, random: () => number = Math.random): Sound | undefined {
   const key = Object.hasOwn(aliases, name) ? aliases[name] : name;
   const own = inAurora ? auroraEvents.get(key) : undefined;
-  return own ? own[Math.floor(Math.random() * own.length)] : events.get(key);
+  if (own?.length) {
+    const index = Math.min(own.length - 1, Math.max(0, Math.floor(random() * own.length)));
+    return own[index];
+  }
+  return events.get(key);
 }

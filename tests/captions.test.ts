@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { MOB } from '@marcocraft/shared';
+import { MOB, SPECIES } from '@marcocraft/shared';
 import { captionOf, sideOf } from '../packages/client/src/audio/captions.js';
 import { sound, soundNames } from '../packages/client/src/audio/events.js';
 import { speciesName } from '../packages/client/src/aurora.js';
@@ -19,8 +19,24 @@ test('todo efeito tem legenda própria, menos os da interface', () => {
 test('materiais e Espécies derivam do nome do evento, com o nome do Tema', () => {
   expect(captionOf('step_grass', classic)).toBe(captionOf('step_metal', classic));
   expect(captionOf('bubble_7', classic)).toBe('Bolhas estouram');
-  expect(captionOf(`mob_hurt_${MOB.VUVU}`, classic)).toBe('Vuvu se machuca');
-  expect(captionOf(`mob_idle_${MOB.VUVU}`, kind => speciesName(kind, true))).toBe('Pikachu chama');
+  expect(captionOf(`mob_hurt_${MOB.VUVU}`, classic, false)).toBe('Vuvu se machuca');
+  expect(captionOf(`mob_idle_${MOB.VUVU}`, kind => speciesName(kind, true), true)).toBe('Pikachu chama');
+  expect(captionOf(`mob_idle_${MOB.VUVU}`, kind => speciesName(kind, false), false)).toBe('Vuvu chama');
+});
+
+test('as 1025 Espécies têm legenda nos dois Temas, com o nome de cada Tema', () => {
+  const states = { idle: 'chama', hurt: 'se machuca', die: 'morre' };
+  for (const species of SPECIES) {
+    for (const state of ['idle', 'hurt', 'die'] as const) {
+      const event = `mob_${state}_${species.kind}`;
+      const auroraText = captionOf(event, kind => speciesName(kind, true), true);
+      const classicText = captionOf(event, kind => speciesName(kind, false), false);
+      expect(auroraText, event).toBe(`${species.name} ${states[state]}`);
+      expect(classicText, event).toBe(`${species.classicName ?? species.name} ${states[state]}`);
+      expect(auroraText).not.toMatch(/undefined/);
+      expect(classicText).not.toMatch(/undefined/);
+    }
+  }
 });
 
 test('a seta aponta o lado do som e some para o que está à vista, junto ou sem lugar', () => {

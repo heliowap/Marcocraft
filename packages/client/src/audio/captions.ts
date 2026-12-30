@@ -1,5 +1,6 @@
 // Texto e direção das legendas de som. Materiais e Espécies saem do nome do evento; só os avulsos têm texto próprio.
 
+import { aurora } from '../aurora.js';
 import { sound } from './events.js';
 
 /** Como no Java, o bloco não é dito (https://minecraft.wiki/w/Closed_captions#Usage). */
@@ -18,9 +19,9 @@ const SINGLE: Record<string, string> = {
   cave: 'Ruído sinistro', rain: 'Chuva cai', thunder: 'Trovão ressoa',
 };
 
-/** Legenda do evento. Interface, música e eventos desconhecidos não têm. `species` dá o nome da Espécie. */
-export function captionOf(name: string, species: (kind: number) => string): string | undefined {
-  const known = sound(name);
+/** Legenda do evento. Interface, música e eventos desconhecidos não têm. `species` dá o nome da Espécie no Tema. */
+export function captionOf(name: string, species: (kind: number) => string, inAurora = aurora): string | undefined {
+  const known = sound(name, inAurora);
   if (!known || known.bus === 'volumeUi') return undefined;
   const [action, state, kind] = name.split('_');
   if (action === 'mob') return `${species(Number(kind))} ${STATES[state]}`;
