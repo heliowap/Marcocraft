@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { B, ENTITY_RIDDEN, MOB, MOBS } from '@marcocraft/shared';
+import { B, ENTITY_RIDDEN, LEGACY_MOBS, LEGACY_SPECIES, MOB, MOBS } from '@marcocraft/shared';
 import { setAtlasCanvas } from '../packages/client/src/atlas.js';
 import { EntityView } from '../packages/client/src/entities.js';
 import { EntityManager, makeEntity } from '../packages/server/src/entities';
@@ -108,14 +108,29 @@ it('S-91: a cabeça desenhada aponta para o mesmo lado que o servidor manda', ()
   }
 });
 
-it('S-91: chifres, orelhas, focinho e bico vão com a cabeça', () => {
-  for (const def of Object.values(MOBS)) {
+it('S-91: chifres, orelhas, focinho e bico vão com a cabeça nos legados', () => {
+  // Os 12 legados + os 3 mobs clássicos preservados manualmente; as 1013 novas
+  // usam modelos lazys (fallback de 1 caixa até o lote carregar).
+  for (const def of Object.values(LEGACY_MOBS)) {
     const { head } = drawn(def.kind, { yaw: 0, headYaw: 0 });
     // Cada caixa tem 24 vértices.
     expect((head?.geometry.attributes.position.count ?? 0) / 24, def.name).toBe(def.head.length);
     const used = [...def.head, ...def.limbs, ...(def.tail === undefined ? [] : [def.tail])];
     expect(new Set(used).size, def.name).toBe(used.length);
     expect(used.every(i => def.bodyParts[i]), def.name).toBe(true);
+  }
+  const legacyKinds = new Set([...LEGACY_SPECIES.values()].map(info => info.kind));
+  expect(legacyKinds.size).toBe(12);
+  for (const kind of legacyKinds) {
+    const def = MOBS[kind]!;
+    expect(def.bodyParts.length, def.name).toBeGreaterThan(1);
+  }
+  for (const def of Object.values(MOBS)) {
+    if (LEGACY_MOBS[def.kind]) continue;
+    // Fallback compartilhado das novas: sem caixas estáticas, uma caixa mínima.
+    expect(def.bodyParts, def.name).toHaveLength(1);
+    expect(def.head, def.name).toEqual([]);
+    expect(def.limbs, def.name).toEqual([]);
   }
 });
 

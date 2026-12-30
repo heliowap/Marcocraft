@@ -4,6 +4,7 @@ import { createFont } from 'fonteditor-core';
 import ts from 'typescript';
 import { expect, test, vi } from 'vitest';
 import { spriteCanvas, spriteNames, spriteSize } from '../packages/client/src/ui/sprites';
+import { SPECIES, generateSpeciesModel, speciesModelMeta, validateSpeciesModel } from '@marcocraft/shared';
 
 test('dimensões e paletas dos sprites', () => {
   const colors = new Set<string>();
@@ -42,4 +43,21 @@ test('Marcocraft cobre os textos do cliente e os nomes compartilhados', () => {
     }
   }
   expect([...chars].filter(c => !codes.has(c.codePointAt(0)!))).toEqual([]);
+});
+
+test('modelos voxel gerados usam as paletas do catálogo e passam nas regras de arte', () => {
+  const used = new Set<string>();
+  for (const species of SPECIES) {
+    if (species.legacy) continue;
+    const spec = generateSpeciesModel(speciesModelMeta(species));
+    expect(validateSpeciesModel(spec), species.name).toEqual([]);
+    expect(spec.boxes.length, species.name).toBeGreaterThanOrEqual(10);
+    expect(spec.boxes.length, species.name).toBeLessThanOrEqual(30);
+    for (const box of spec.boxes) {
+      used.add(box.color.toLowerCase());
+    }
+  }
+  // As caixas vêm da paleta da espécie e não de cores soltas ou vazias.
+  expect(used.size).toBeGreaterThan(200);
+  expect([...used].every(c => /^#[0-9a-f]{6}$/i.test(c))).toBe(true);
 });
