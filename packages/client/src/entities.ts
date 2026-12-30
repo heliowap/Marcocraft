@@ -2,12 +2,15 @@
 // nametags, item drops, orbes de XP, interpolação de 100ms.
 
 import * as THREE from 'three';
-import { MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, type AABB } from '@marcocraft/shared';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { type BoxPart, MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, type AABB } from '@marcocraft/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
 import { aurora } from './aurora.js';
 import { Gait, crumbsDue } from './body-motion.js';
 import { DroppedItem } from './dropped-item.js';
+import { ATLAS_SIZE, TILE, atlasX, atlasY } from './atlas-layout.js';
+import { atlasMaterial } from './item-model.js';
 import { approach } from './view-effects.js';
 import type { Particles } from './particles.js';
 import { PlayerBody } from './player-body.js';
@@ -237,32 +240,42 @@ function makeAuroraMob(parts: AuroraCreature): MobModel {
   };
 }
 
-function makeMobModel(def: MobDef): MobModel {
+function makeMobModel(def: MobDef, atlas: THREE.Texture): MobModel {
   const alternate = aurora ? auroraCreatures[def.kind] : undefined;
   if (alternate) return makeAuroraMob(alternate);
-  const g = new THREE.Group();
-  const meshes = def.bodyParts.map(p => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), tileMaterial(p.tile, p.tint));
-    mesh.position.set(p.x, p.y, p.z);
-    g.add(mesh);
+  const group = new THREE.Group(), material = atlasMaterial(atlas);
+  /** Uma malha só para as caixas do grupo, relativas ao eixo. */
+  const piece = (indices: number[], x: number, y: number, z: number): THREE.Mesh => {
+    const boxes = indices.map(i => tileBox(def.bodyParts[i], x, y, z));
+    const mesh = new THREE.Mesh(mergeGeometries(boxes), material);
+    boxes.forEach(box => box.dispose());
+    mesh.position.set(x, y, z);
+    group.add(mesh);
     return mesh;
-  });
-  const legs = def.limbs.map(i => {
-    // O eixo fica no topo do membro.
-    const { h } = def.bodyParts[i], mesh = meshes[i];
-    mesh.geometry.translate(0, -h / 2 + 0.05, 0);
-    mesh.position.y += h / 2 - 0.05;
-    return mesh;
-  });
-  let head: THREE.Group | undefined;
-  if (def.head.length) {
-    head = new THREE.Group();
-    head.position.copy(meshes[def.head[0]].position);
-    for (const i of def.head) { meshes[i].position.sub(head.position); head.add(meshes[i]); }
-    g.add(head);
+  };
+  const moving = new Set([...def.head, ...def.limbs, ...(def.tail === undefined ? [] : [def.tail])]);
+  const still = def.bodyParts.flatMap((_, i) => moving.has(i) ? [] : [i]);
+  if (still.length) piece(still, 0, 0, 0);
+  const at = (i: number): [number, number, number] => { const { x, y, z } = def.bodyParts[i]; return [x, y, z]; };
+  return {
+    group,
+    head: def.head.length ? piece(def.head, ...at(def.head[0])) : undefined,
+    // O eixo do membro fica no topo dele.
+    legs: def.limbs.map(i => { const { x, y, z, h } = def.bodyParts[i]; return piece([i], x, y + h / 2 - 0.05, z); }),
+    tail: def.tail === undefined ? undefined : piece([def.tail], ...at(def.tail)),
+  };
+}
+
+/** Caixa com o tile do atlas em cada face e a cor da peça, relativa ao eixo. */
+function tileBox({ x, y, z, w, h, d, tile, tint = [1, 1, 1] }: BoxPart, px: number, py: number, pz: number): THREE.BufferGeometry {
+  const box = new THREE.BoxGeometry(w, h, d).translate(x - px, y - py, z - pz);
+  const { uv, position } = box.attributes, edge = 0.02;
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, (atlasX(tile) + edge + uv.getX(i) * (TILE - 2 * edge)) / ATLAS_SIZE,
+      1 - (atlasY(tile) + edge + (1 - uv.getY(i)) * (TILE - 2 * edge)) / ATLAS_SIZE);
   }
-  const tail = def.tail === undefined ? undefined : meshes[def.tail];
-  return { group: g, head, legs, tail };
+  box.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: position.count * 3 }, (_, i) => tint[i % 3]), 3));
+  return box;
 }
 
 function makeNameTag(name: string): THREE.Sprite {
@@ -334,7 +347,7 @@ export class EntityView {
     } else {
       const def = MOBS[snap.kind];
       if (def) {
-        this.model = makeMobModel(def);
+        this.model = makeMobModel(def, atlas);
         this.group.add(this.model.group);
         if (snap.name) {
           this.nameTag = makeNameTag(snap.name);

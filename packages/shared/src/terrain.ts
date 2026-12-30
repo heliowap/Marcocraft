@@ -365,16 +365,3 @@ export class TerrainGen {
     }
   }
 }
-
-/** Árvore plantada por muda (sapling) — cresce com o tempo. */
-export function growTree(gen: TerrainGen, get: (x: number, y: number, z: number) => number, set: (x: number, y: number, z: number, id: number) => void, x: number, y: number, z: number, species: number): boolean {
-  // verifica espaço mínimo
-  for (let i = 1; i <= 4; i++) if (get(x, y + i, z) !== B.AIR) return false;
-  const t = { lx: x, lz: z, species, h: y - 1 };
-  const setAdapter = (wx: number, wy: number, wz: number, id: number, rep = true) => {
-    if (rep && get(wx, wy, wz) !== B.AIR) return;
-    set(wx, wy, wz, id);
-  };
-  (gen as unknown as { plantTree(t: unknown, s: unknown): void }).plantTree(t, setAdapter);
-  return true;
-}

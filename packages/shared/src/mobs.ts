@@ -333,5 +333,3 @@ export const MOBS: Record<MobKind, MobDef> = {
     ],
   },
 };
-
-export function mobDef(kind: MobKind): MobDef | undefined { return MOBS[kind]; }

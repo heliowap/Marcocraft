@@ -94,8 +94,7 @@ function drawn(kind: number, state: { yaw: number; headYaw: number; pitch?: numb
   view.pushSnap(snap); view.pushSnap(snap);
   view.update(.05, { brightness: () => 1, getBlock: () => B.AIR } as never, 1, {} as never);
   view.group.updateMatrixWorld(true);
-  const model = view.group.children[0];
-  const head = model.children.find(c => c instanceof THREE.Group);
+  const { head } = (view as unknown as { model: { head?: THREE.Mesh } }).model;
   return { view, head };
 }
 const facing = (o: THREE.Object3D) => new THREE.Vector3(0, 0, -1).transformDirection(o.matrixWorld);
@@ -112,7 +111,8 @@ it('S-91: a cabeça desenhada aponta para o mesmo lado que o servidor manda', ()
 it('S-91: chifres, orelhas, focinho e bico vão com a cabeça', () => {
   for (const def of Object.values(MOBS)) {
     const { head } = drawn(def.kind, { yaw: 0, headYaw: 0 });
-    expect(head?.children.length ?? 0, def.name).toBe(def.head.length);
+    // Cada caixa tem 24 vértices.
+    expect((head?.geometry.attributes.position.count ?? 0) / 24, def.name).toBe(def.head.length);
     const used = [...def.head, ...def.limbs, ...(def.tail === undefined ? [] : [def.tail])];
     expect(new Set(used).size, def.name).toBe(used.length);
     expect(used.every(i => def.bodyParts[i]), def.name).toBe(true);

@@ -36,3 +36,23 @@ it('avisa uma única vez quando um jogador sai, um item expira ou é recolhido e
   expect([...removed].sort((a, b) => a - b)).toEqual([other.id, expired.id, taken.id, mob.id].sort((a, b) => a - b));
   expect(viewer.knownEntities.size).toBe(0);
 });
+
+it('cada jogador só recebe a posição do que vê', () => {
+  const server = new GameServer();
+  server.cfg = { viewDistance: 2 } as typeof server.cfg;
+  server.world = { request() {}, get: () => ({}), has: () => true, getBlock: () => B.AIR } as unknown as typeof server.world;
+  server.ents = new EntityManager(server.world, server);
+  const counts: number[] = [];
+  const p = newPlayer(1_000_001, { readyState: 1, OPEN: 1, send(d: Uint8Array) {
+    if (d[0] === S2C.ENTITY_DELTA) counts.push(new Reader(d.subarray(1)).u16());
+  } } as unknown as ServerPlayer['ws'], 'Ana');
+  server.playerMap.set(p.id, p);
+  const snapshot = () => { server.tick++; (server as unknown as { sendSnapshots(): void }).sendSnapshots(); };
+  const near = makeEntity(MOB.VUVU, p.x + 5, 64, p.z), far = makeEntity(MOB.VUVU, p.x + 500, 64, p.z);
+  server.ents.add(far);
+  snapshot();
+  expect(counts).toEqual([]);
+  server.ents.add(near);
+  snapshot();
+  expect(counts).toEqual([1]);
+});

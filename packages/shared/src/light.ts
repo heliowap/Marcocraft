@@ -124,11 +124,3 @@ export function computeChunkLight(access: LightAccess, cx: number, cz: number): 
   spread(qBlk, blk);
   return { sky, blk };
 }
-
-/**
- * Atualização local quando um bloco muda: recompute do chunk inteiro afetado
- * (o cliente chama isso para o chunk e para vizinhos na borda).
- */
-export function relightBlock(access: LightAccess, cx: number, cz: number): ChunkLight {
-  return computeChunkLight(access, cx, cz);
-}

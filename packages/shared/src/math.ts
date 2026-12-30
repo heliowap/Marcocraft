@@ -128,12 +128,6 @@ export function azimuthToCardinal(deg: number): string {
 
 export function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
 export function clamp(v: number, a: number, b: number): number { return v < a ? a : v > b ? b : v; }
-export function lerpAngle(a: number, b: number, t: number): number {
-  let d = b - a;
-  while (d > Math.PI) d -= Math.PI * 2;
-  while (d < -Math.PI) d += Math.PI * 2;
-  return a + d * t;
-}
 
 // Relógio do Java: 0 amanhecer, 6000 meio-dia, 12000 pôr do sol, 18000 meia-noite.
 // Horários e ângulo de https://minecraft.wiki/w/Daylight_cycle, com tempo limpo.

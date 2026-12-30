@@ -2162,7 +2162,10 @@ export class GameServer {
       }
       deltaList.push({ id: p.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, flags: (p.sprinting ? 1 : 0) | (p.sneaking ? 2 : 0) | (p.body.height <= PLAYER_SWIM_HEIGHT ? 4 : 0) | (p.eating ? 8 : 0), anim: p.swings, headYaw: p.yaw });
     }
-    if (deltaList.length > 0) this.broadcast(S2C.ENTITY_DELTA, (w) => msgEntityDelta(w, deltaList));
+    for (const p of this.playerMap.values()) {
+      const seen = deltaList.filter(d => p.knownEntities.has(d.id));
+      if (seen.length > 0) this.send(p, S2C.ENTITY_DELTA, (w) => msgEntityDelta(w, seen));
+    }
 
     // spawns de novas entidades para jogadores que ainda não as viram — simplificação:
     // broadcast spawn na criação (ver spawnEntity) e remove acima.

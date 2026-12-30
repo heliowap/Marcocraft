@@ -3,8 +3,6 @@
 export const CHUNK_X = 16;
 export const CHUNK_Z = 16;
 export const CHUNK_Y = 256;
-export const SECTION_H = 16;
-export const SECTIONS_PER_CHUNK = CHUNK_Y / SECTION_H; // 16
 export const CHUNK_VOLUME = CHUNK_X * CHUNK_Z * CHUNK_Y;
 
 export const SEA_LEVEL = 62;
@@ -16,17 +14,11 @@ export const TICK_MS = 1000 / TICK_RATE;
 
 /** Duração total do ciclo dia/noite: 20 minutos reais, em ticks. */
 export const DAY_LENGTH_TICKS = 24000;
-export const TICKS_PER_SECOND = 20;
-/** Fração do ciclo em que é de dia (0..1). Ajustada para ~10 min de dia. */
-export const DAY_FRACTION = 0.5;
 
 export const DEFAULT_VIEW_DISTANCE = 8;
 export const MAX_VIEW_DISTANCE = 12;
-export const MIN_VIEW_DISTANCE = 3;
 
 export const MAX_PLAYERS = 32;
-export const INTERPOLATION_DELAY_MS = 100;
-export const SNAPSHOT_RATE = 20; // Hz
 
 /** Maior Alcance de bloco. Para agir, use `reach`, que depende do Modo de jogo. */
 export const REACH_DISTANCE = 5;
@@ -85,21 +77,13 @@ export const INV_SIZE = 36; // 27 principais + 9 hotbar
 export const HOTBAR_SIZE = 9;
 export const ARMOR_SLOTS = 4;
 export const CRAFT2_SIZE = 4; // 2x2
-export const CRAFT3_SIZE = 9; // 3x3
-export const CHEST_SIZE = 27;
-export const FURNACE_SIZE = 3; // input, fuel, output
 
 export const MAX_HEALTH = 20;
 export const MAX_HUNGER = 20;
-export const MAX_SATURATION = 20;
 export const OXYGEN_MAX = 300; // ticks submerso (~15 s)
-export const OXYGEN_BAR_SECONDS = 15;
 
-export const MOB_CAP_PER_CHUNK = 4;
 export const MOB_DESPAWN_DIST = 128;
 export const MOB_SPAWN_MIN_LIGHT = 7;
-export const MOB_SPAWN_RADIUS_MIN = 24;
-export const MOB_SPAWN_RADIUS_MAX = 80;
 
 export const AUTOSAVE_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -113,12 +97,3 @@ export const isNetherX = (wx: number): boolean => wx >= NETHER_X;
 
 /** Versão do protocolo binário — cliente e servidor devem coincidir. */
 export const PROTOCOL_VERSION = 2;
-
-export const ATLAS_TILE = 16;
-export const ATLAS_COLS = 16;
-
-/** Convenção: -Z = Norte, +X = Leste. */
-export const NORTH_DEG = 0;
-export const EAST_DEG = 90;
-export const SOUTH_DEG = 180;
-export const WEST_DEG = 270;

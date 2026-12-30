@@ -13,11 +13,25 @@ export interface ClientChunk {
   blk: Uint8Array;
   meshDirty: boolean;
   lightDirty: boolean;
+  /** Acabou de chegar: os vizinhos ainda não o viram iluminado. */
+  fresh: boolean;
   /** Malhas que leram zero no preenchimento enquanto a luz estava pendente. */
   pendingLightMeshes?: Set<ClientChunk>;
 }
 
 export const chunkKey = (cx: number, cz: number): number => (cx + 32768) * 65536 + (cz + 32768);
+
+const SIDES = [[-1, 0], [1, 0], [0, -1], [0, 1]] as const;
+
+/** A luz de `from` entra em `to`, seu vizinho em (dx, dz), por alguma célula da divisa. */
+function brightens(from: ClientChunk, to: ClientChunk, dx: number, dz: number): boolean {
+  for (let y = 0; y < CHUNK_Y; y++) for (let i = 0; i < 16; i++) {
+    const a = blockIndex(dx ? (dx > 0 ? 15 : 0) : i, y, dz ? (dz > 0 ? 15 : 0) : i);
+    const b = blockIndex(dx ? (dx > 0 ? 0 : 15) : i, y, dz ? (dz > 0 ? 0 : 15) : i);
+    if ((from.sky[a] - 1 > to.sky[b] || from.blk[a] - 1 > to.blk[b]) && !isOpaque(to.blocks[b])) return true;
+  }
+  return false;
+}
 
 export class ClientWorld {
   chunks = new Map<number, ClientChunk>();
@@ -33,12 +47,10 @@ export class ClientWorld {
       cx, cz, blocks, biomes,
       sky: new Uint8Array(CHUNK_X * CHUNK_Y * CHUNK_Z),
       blk: new Uint8Array(CHUNK_X * CHUNK_Y * CHUNK_Z),
-      meshDirty: false, lightDirty: false,
+      meshDirty: false, lightDirty: false, fresh: true,
     };
     this.chunks.set(chunkKey(cx, cz), c);
     this.markRelight(cx, cz);
-    this.markRelight(cx - 1, cz); this.markRelight(cx + 1, cz);
-    this.markRelight(cx, cz - 1); this.markRelight(cx, cz + 1);
     return c;
   }
 
@@ -140,6 +152,15 @@ export class ClientWorld {
         if (this.get(sampledBy.cx, sampledBy.cz) === sampledBy) this.markRemesh(sampledBy.cx, sampledBy.cz);
       }
       c.pendingLightMeshes = undefined;
+      if (c.fresh) {
+        c.fresh = false;
+        for (const [dx, dz] of SIDES) {
+          const n = this.get(c.cx + dx, c.cz + dz);
+          if (!n || n.lightDirty) continue;
+          // A malha dele muda de qualquer modo: a parede da divisa deixa de aparecer.
+          if (brightens(c, n, dx, dz)) this.markRelight(n.cx, n.cz); else this.markRemesh(n.cx, n.cz);
+        }
+      }
       n++;
     }
   }
@@ -152,20 +173,23 @@ export class ClientWorld {
     const sky = new Uint8Array(18 * CHUNK_Y * 18);
     const blk = new Uint8Array(18 * CHUNK_Y * 18);
     const biomes = new Uint8Array(18 * 18);
-    for (let lz = -1; lz <= 16; lz++) {
-      for (let lx = -1; lx <= 16; lx++) {
-        const nc = this.get(cx + Math.floor(lx / 16), cz + Math.floor(lz / 16));
-        const lx16 = ((lx % 16) + 16) % 16, lz16 = ((lz % 16) + 16) % 16;
-        biomes[(lz + 1) * 18 + (lx + 1)] = nc ? nc.biomes[lz16 * 16 + lx16] : 0;
-        if (!nc) continue;
-        const lightDirty = nc.lightDirty;
-        if (lightDirty && nc !== c) (nc.pendingLightMeshes ??= new Set()).add(c);
-        for (let y = 0; y < CHUNK_Y; y++) {
-          const src = blockIndex(lx16, y, lz16);
-          const dst = ((y) * 18 + (lz + 1)) * 18 + (lx + 1);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const nc = this.get(cx + dx, cz + dz);
+      if (!nc) continue;
+      const { lightDirty } = nc;
+      if (lightDirty && nc !== c) (nc.pendingLightMeshes ??= new Set()).add(c);
+      // Do vizinho entra só a fileira encostada.
+      const x0 = dx < 0 ? 15 : 0, x1 = dx > 0 ? 0 : 15, z0 = dz < 0 ? 15 : 0, z1 = dz > 0 ? 0 : 15;
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+        biomes[(z + dz * 16 + 1) * 18 + x + dx * 16 + 1] = nc.biomes[z * 16 + x];
+      }
+      for (let y = 0; y < CHUNK_Y; y++) for (let z = z0; z <= z1; z++) {
+        let src = blockIndex(x0, y, z), dst = (y * 18 + z + dz * 16 + 1) * 18 + x0 + dx * 16 + 1;
+        for (let x = x0; x <= x1; x++, src++, dst++) {
           blocks[dst] = nc.blocks[src];
-          sky[dst] = lightDirty ? 0 : nc.sky[src];
-          blk[dst] = lightDirty ? 0 : nc.blk[src];
+          if (lightDirty) continue;
+          sky[dst] = nc.sky[src];
+          blk[dst] = nc.blk[src];
         }
       }
     }

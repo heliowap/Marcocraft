@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { ClientWorld, chunkKey } from './world.js';
 import { COLS, TILE } from './atlas-layout.js';
+import { POSITION_SCALE, type PackedGeometry } from './mesh-pack.js';
 import { CHUNK_X, CHUNK_Y, dayLightFactor, sunAngle, clamp, lerp, BIOMES } from '@marcocraft/shared';
 
 // O worker compartilha um lote translúcido entre água, lava, gelo e vidro.
@@ -14,9 +15,8 @@ bool isWater(vec2 uv) {
 }`;
 
 const VS = /* glsl */`
-attribute vec3 acol;
-attribute vec2 alight;
-attribute float aao;
+attribute vec4 aplace; // x, y, z em frações de bloco e oclusão
+attribute vec4 atint;  // cor e, em w, luz do céu × 16 + luz de bloco
 attribute vec2 auv;
 varying vec2 vUv;
 varying vec3 vCol;
@@ -29,18 +29,20 @@ uniform float uWave;    // ondulação de água (translúcido)
 uniform float uWind;    // vento em folhas/plantas (cutout/cross)
 ${WATER_UV}
 void main() {
-  vec3 p = position;
+  vec3 p = aplace.xyz / ${POSITION_SCALE}.0;
+  vec3 local = p;
   vec3 world = (modelMatrix * vec4(p, 1.0)).xyz;
   vSurface = world - cameraPosition;
   if (uWave > 0.5 && isWater(auv)) {
     p.y += sin(uTime * 1.6 + dot(world.xz, vec2(1.3, 0.8))) * 0.026;
   }
-  if (uWind > 0.5) p.x += sin(uTime * 1.4 + position.y * 0.8 + position.z * 1.7) * 0.04 * auv.y;
+  if (uWind > 0.5) p.x += sin(uTime * 1.4 + local.y * 0.8 + local.z * 1.7) * 0.04 * auv.y;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vUv = auv;
-  vCol = acol;
-  vLight = alight;
-  vAo = aao;
+  vCol = atint.rgb;
+  float light = floor(atint.w * 255.0 + 0.5);
+  vLight = vec2(floor(light / 16.0), mod(light, 16.0));
+  vAo = aplace.w;
   vFog = -mv.z;
   gl_Position = projectionMatrix * mv;
 }`;
@@ -306,18 +308,19 @@ export class Renderer {
     }
   }
 
-  applyMesh(cx: number, cz: number, parts: Record<'opaque' | 'cutout' | 'trans' | 'cross', { pos: Float32Array; uv: Float32Array; col: Float32Array; light: Float32Array; ao: Float32Array; idx: Uint32Array }>): void {
+  applyMesh(cx: number, cz: number, parts: Record<'opaque' | 'cutout' | 'trans' | 'cross', PackedGeometry>): void {
     const k = chunkKey(cx, cz);
     const old = this.meshes.get(k);
     if (old) for (const m of Object.values(old)) { if (!m) continue; this.scene.remove(m); m.geometry.dispose(); }
-    const mk = (g: { pos: Float32Array; uv: Float32Array; col: Float32Array; light: Float32Array; ao: Float32Array; idx: Uint32Array }, mat: THREE.Material): THREE.Mesh | null => {
-      if (g.pos.length === 0) return null; // parte vazia não vira draw call
+    const mk = (g: PackedGeometry, mat: THREE.Material): THREE.Mesh | null => {
+      if (g.idx.length === 0) return null; // parte vazia não vira draw call
       const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(g.pos, 3));
-      geo.setAttribute('auv', new THREE.BufferAttribute(g.uv, 2));
-      geo.setAttribute('acol', new THREE.BufferAttribute(g.col, 3));
-      geo.setAttribute('alight', new THREE.BufferAttribute(g.light, 2));
-      geo.setAttribute('aao', new THREE.BufferAttribute(g.ao, 1));
+      geo.setAttribute('aplace', new THREE.BufferAttribute(g.place, 4));
+      geo.setAttribute('auv', new THREE.BufferAttribute(g.uv, 2, true));
+      geo.setAttribute('atint', new THREE.BufferAttribute(g.tint, 4, true));
+      // Sem «position», o descarte fora da câmera precisa da esfera pronta. A folga cobre vento e ondas.
+      const half = (g.high - g.low) / 2;
+      geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(CHUNK_X / 2, g.low + half, CHUNK_X / 2), Math.hypot(CHUNK_X / 2, half, CHUNK_X / 2) + 0.2);
       geo.setIndex(new THREE.BufferAttribute(g.idx, 1));
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(cx * CHUNK_X, 0, cz * CHUNK_X);

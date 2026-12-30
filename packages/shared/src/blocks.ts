@@ -283,7 +283,6 @@ export const CATALOG_BLOCKS = createBlockCatalog(B);
 for (const block of CATALOG_BLOCKS) reg(block);
 
 export const BLOCKS: readonly (BlockDef | undefined)[] = defs;
-export const BLOCK_COUNT = defs.length;
 
 export function blockDef(id: number): BlockDef {
   const b = defs[id];
@@ -292,16 +291,13 @@ export function blockDef(id: number): BlockDef {
 }
 
 export function isOpaque(id: number): boolean { return (defs[id]?.opaque) ?? false; }
-export function isSolid(id: number): boolean { return (defs[id]?.solid) ?? false; }
 export function isCollidable(id: number): boolean {
   const b = defs[id];
   return !!b && b.solid && b.collide !== false;
 }
 export function lightEmission(id: number): number { return defs[id]?.light ?? 0; }
-export function isTransparent(id: number): boolean { return !isOpaque(id); }
 export function isFluid(id: number): 'water' | 'lava' | null { return defs[id]?.fluid ?? null; }
 export function fluidLevel(id: number): number { return defs[id]?.fluidLevel ?? 0; }
-export function fluidSource(fluid: 'water' | 'lava'): number { return fluid === 'water' ? B.WATER_0 : B.LAVA_0; }
 
 export function isDoor(id: number): boolean {
   return id === B.DOOR_C_B || id === B.DOOR_C_T || id === B.DOOR_O_B || id === B.DOOR_O_T;

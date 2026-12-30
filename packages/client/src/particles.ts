@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { B, BIOMES, TICK_RATE, blockDef, isCollidable, itemTile, type RayHit, type WorldGetBlock } from '@marcocraft/shared';
-import { COLS, TILE } from './atlas-layout.js';
+import { COLS, TILE, atlasX, atlasY } from './atlas-layout.js';
 import { targetBoxes, tintKind } from './block-look.js';
 import { EFFECT_TILE, SWEEP_FRAMES } from './effect-art.js';
 
@@ -53,8 +53,6 @@ interface Particle {
 
 const AROUND = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const between = (min: number, max: number) => min + Math.random() * (max - min);
-const atlasX = (tile: number) => (tile % COLS) * TILE;
-const atlasY = (tile: number) => Math.floor(tile / COLS) * TILE;
 
 const VERTEX = /* glsl */`
 attribute vec3 tint;

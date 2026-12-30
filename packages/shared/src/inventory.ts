@@ -60,15 +60,6 @@ export function craftResult(grid: Stack[]): Stack {
   return recipe ? mkStack(recipe.result, recipe.resultCount) : emptyStack();
 }
 
-/** Dano de durabilidade; retorna true se quebrou. */
-export function damageTool(s: Stack): boolean {
-  const def = itemDef(s.id);
-  if (!def?.durability || s.durability === undefined) return false;
-  s.durability -= 1;
-  if (s.durability <= 0) { s.id = 0; s.count = 0; s.durability = undefined; return true; }
-  return false;
-}
-
 /**
  * Botão do meio no mundo: leva o item do bloco à mão principal sem destruir nada.
  * Já na Barra rápida, só seleciona. Na Mochila, troca de lugar com um slot da Barra rápida.

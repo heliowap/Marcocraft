@@ -6,6 +6,7 @@ import { B, blockDef, isOpaque, type AABB } from '@marcocraft/shared';
 import { targetBoxes } from './block-look.js';
 
 import { ATLAS_SIZE, COLS } from './atlas-layout.js';
+import { packGeometry, type RawGeometry } from './mesh-pack.js';
 
 const PW = 18;
 const PH = 256;
@@ -24,10 +25,7 @@ export interface Job {
 const idx = (x: number, y: number, z: number) => (y * PW + z) * PW + x;
 const bidx = (x: number, z: number) => z * PW + x;
 
-interface Geom {
-  pos: number[]; uv: number[]; col: number[]; light: number[]; ao: number[]; idx: number[];
-  count: number;
-}
+type Geom = RawGeometry;
 const newGeom = (): Geom => ({ pos: [], uv: [], col: [], light: [], ao: [], idx: [], count: 0 });
 
 function quad(g: Geom, v: number[][], uvs: number[][], col: number[], light: [number, number][], ao: number[], reverse = false): void {
@@ -393,17 +391,13 @@ const isWorker = typeof self !== 'undefined' && typeof self.postMessage === 'fun
 if (isWorker) self.onmessage = (ev: MessageEvent<Job>) => {
   const j = ev.data;
   const r = runMesh(j);
-  const pack = (g: Geom) => ({
-    pos: new Float32Array(g.pos), uv: new Float32Array(g.uv), col: new Float32Array(g.col),
-    light: new Float32Array(g.light), ao: new Float32Array(g.ao), idx: new Uint32Array(g.idx),
-  });
   const out = {
     cx: j.cx, cz: j.cz, seq: j.seq,
-    opaque: pack(r.opaque), cutout: pack(r.cutout), trans: pack(r.trans), cross: pack(r.cross),
+    opaque: packGeometry(r.opaque), cutout: packGeometry(r.cutout), trans: packGeometry(r.trans), cross: packGeometry(r.cross),
   };
   const transfers: Transferable[] = [];
   for (const g of [out.opaque, out.cutout, out.trans, out.cross]) {
-    transfers.push(g.pos.buffer, g.uv.buffer, g.col.buffer, g.light.buffer, g.ao.buffer, g.idx.buffer);
+    transfers.push(g.place.buffer, g.uv.buffer, g.tint.buffer, g.idx.buffer);
   }
   (self as unknown as Worker).postMessage(out, transfers);
 };
