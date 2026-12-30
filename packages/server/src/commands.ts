@@ -7,7 +7,7 @@ import { PEAK_Y, nearestColumn } from './habitat.js';
 import { makeEntity, makeItemDrop } from './entities.js';
 import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, SEA_LEVEL, emptyStack, isEmpty } from '@marcocraft/shared';
 
-/** Ticks entre dois teletransportes: cada um pode gerar terreno novo. */
+/** Ticks entre dois teletransportes de quem não é Operador: cada um pode gerar terreno novo. */
 const TELEPORT_WAIT = 40;
 const USAGE = 'Uso: /gamemode /montar /desmontar /tp /time /weather /give /summon /kill /setspawn /seed /op /kick /ban /save';
 
@@ -58,7 +58,7 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
     }
     case 'tp': case 'teleport': {
       if (!sv.cfg.allowSelfTeleport && needOp(cmd)) return;
-      if (sv.tick < (p.teleportAt ?? 0)) { say('Espere um instante para se teletransportar de novo.'); return; }
+      if (!p.op && sv.tick < (p.teleportAt ?? 0)) { say('Espere um instante para se teletransportar de novo.'); return; }
       p.teleportAt = sv.tick + TELEPORT_WAIT;
       const from = { x: p.x, y: p.y, z: p.z };
       const go = (to: { x: number; y: number; z: number } | undefined, where: string) => {

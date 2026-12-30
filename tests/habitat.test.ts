@@ -142,4 +142,7 @@ it('/tp: vale para todos só com a permissão, tem espera e sabe voltar', () => 
   expect(moved.mock.lastCall![1]).toBeLessThan(-200);
   expect(moved.mock.lastCall![2]).toBe(SEA_LEVEL + 1);
   expect(nearestColumn(server.world, p, h => h > 250)).toBeUndefined();
+  p.op = true;
+  runCommand(server, p, '/tp montanha');
+  expect(moved).toHaveBeenCalledTimes(4);
 });
