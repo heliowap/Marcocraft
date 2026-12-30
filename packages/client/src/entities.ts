@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { type BoxPart, MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, type AABB } from '@marcocraft/shared';
+import { type BoxPart, MobDef, MOBS, MOB, TICK_RATE, PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_WIDTH, PLAYER_EYE, ENTITY_RIDDEN, blockDef, entityAABB, speciesByKind, speciesModelMeta, fallbackModelSpec, type AABB, type SpeciesModelSpec } from '@marcocraft/shared';
 import { ClientWorld } from './world.js';
 import { EntitySnap } from './net.js';
 import { aurora } from './aurora.js';
@@ -15,8 +15,11 @@ import { approach } from './view-effects.js';
 import type { Particles } from './particles.js';
 import { PlayerBody } from './player-body.js';
 import { LitMaterials, disposeModel, ivory, midnight, tileMaterial, voxel, voxelPart, type Voxel } from './voxels.js';
+import { buildSpeciesMobModel, type CreatureModel } from './species/render.js';
+import { loadSpeciesModel } from './species/loader.js';
+import { speciesPortrait } from './species/portrait.js';
 
-type MobModel = { wings?: THREE.Mesh[]; group: THREE.Group; head?: THREE.Object3D; legs: THREE.Mesh[]; tail?: THREE.Mesh };
+type MobModel = CreatureModel;
 type AuroraCreature = {
   body: Voxel[];
   wing?: Voxel[];
@@ -203,9 +206,7 @@ function placeholderPortrait(kind: number): HTMLCanvasElement {
 }
 
 // Retratos frontais dos mesmos voxels do mundo, sem contexto WebGL adicional.
-export function portrait(kind: number): HTMLCanvasElement {
-  const parts = auroraCreatures[kind];
-  if (!parts) return placeholderPortrait(kind);
+function paintLegacyPortrait(ctx: CanvasRenderingContext2D, parts: AuroraCreature): void {
   const boxes = [...parts.body, ...(parts.limbs ?? [])];
   for (const pivot of [parts.head, parts.tail]) {
     if (pivot) for (const b of pivot.boxes) boxes.push({ ...b, y: b.y + pivot.y, z: b.z + pivot.z });
@@ -215,9 +216,6 @@ export function portrait(kind: number): HTMLCanvasElement {
   }
   const f = parts.feet;
   if (f) boxes.push(...mirror(f.x, f.h / 2, -f.z, f.w, f.h, f.w, f.color));
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 96;
-  const ctx = canvas.getContext('2d')!;
   const left = Math.min(...boxes.map(b => b.x - b.w / 2));
   const right = Math.max(...boxes.map(b => b.x + b.w / 2));
   const top = Math.max(...boxes.map(b => b.y + b.h / 2));
@@ -232,7 +230,19 @@ export function portrait(kind: number): HTMLCanvasElement {
     ctx.fillStyle = '#14233724';
     ctx.fillRect(x, y + h - 1, w, 1);
   }
-  return canvas;
+}
+
+export function portrait(kind: number): HTMLCanvasElement {
+  const parts = auroraCreatures[kind];
+  if (parts) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    paintLegacyPortrait(canvas.getContext('2d')!, parts);
+    return canvas;
+  }
+  const species = speciesByKind(kind);
+  if (species && !species.legacy) return speciesPortrait(kind);
+  return placeholderPortrait(kind);
 }
 
 function makeAuroraMob(parts: AuroraCreature): MobModel {
@@ -344,7 +354,14 @@ export class EntityView {
   deathT = -1;
   /** Só em jogadores. */
   readonly player?: PlayerBody;
-  private readonly model?: MobModel;
+  private model?: MobModel;
+  private modelSpec?: SpeciesModelSpec;
+  private lazyModel = false;
+  private modelFallback = false;
+  private disposed = false;
+  private modelToken = 0;
+  private modelReady: Promise<void> = Promise.resolve();
+  private lastLight = 1;
   private readonly drop?: DroppedItem;
   private readonly gait = new Gait();
   private readonly lit = new LitMaterials();
@@ -358,7 +375,12 @@ export class EntityView {
   private lastX = NaN;
   private lastZ = NaN;
 
-  constructor(public snap: EntitySnap, skinSeed: number, atlas: THREE.Texture) {
+  constructor(
+    public snap: EntitySnap,
+    skinSeed: number,
+    atlas: THREE.Texture,
+    options: { loadModel?: typeof loadSpeciesModel } = {},
+  ) {
     this.kind = snap.kind;
     if (snap.kind === MOB.PLAYER) {
       this.player = new PlayerBody(skinSeed, atlas);
@@ -375,8 +397,21 @@ export class EntityView {
     } else {
       const def = MOBS[snap.kind];
       if (def) {
-        this.model = makeMobModel(def, atlas);
-        this.group.add(this.model.group);
+        const species = speciesByKind(snap.kind);
+        if (species && !species.legacy) {
+          this.lazyModel = true;
+          const fallback = fallbackModelSpec(speciesModelMeta(species));
+          this.modelSpec = fallback;
+          this.modelFallback = true;
+          this.model = buildSpeciesMobModel(fallback, {
+            kind: snap.kind, theme: aurora ? 'aurora' : 'classic', atlas,
+          });
+          this.group.add(this.model.group);
+          this.modelReady = this.loadLazyModel(snap.kind, atlas, options.loadModel ?? loadSpeciesModel);
+        } else {
+          this.model = makeMobModel(def, atlas);
+          this.group.add(this.model.group);
+        }
         if (snap.name) {
           this.nameTag = makeNameTag(snap.name);
           this.nameTag.position.y = def.height + 0.5;
@@ -388,6 +423,43 @@ export class EntityView {
     this.group.position.set(snap.x, snap.y, snap.z);
     this.snapA = { x: snap.x, y: snap.y, z: snap.z, yaw: snap.yaw, headYaw: snap.yaw, pitch: snap.pitch, t: performance.now() };
     this.snapB = { ...this.snapA };
+  }
+
+  /** true quando o modelo completo (lazy) substituiu o fallback inicial. */
+  get modelLoaded(): boolean { return !this.lazyModel || (!this.modelFallback && this.modelSpec !== undefined); }
+  /** true enquanto a criatura nova usa o modelo de espera de 1 caixa. */
+  get modelIsFallback(): boolean { return this.modelFallback; }
+  /** Resolve quando o lote lazy termina (ou falha mantendo o fallback). */
+  whenModelReady(): Promise<void> { return this.modelReady; }
+
+  private async loadLazyModel(
+    kind: number, atlas: THREE.Texture, loader: typeof loadSpeciesModel,
+  ): Promise<void> {
+    const token = ++this.modelToken;
+    let spec: SpeciesModelSpec | undefined;
+    try { spec = await loader(kind); } catch { return; }
+    if (!spec || this.disposed || token !== this.modelToken || this.kind !== kind) return;
+    if (this.modelSpec === spec) return;
+    const model = buildSpeciesMobModel(spec, {
+      kind, theme: aurora ? 'aurora' : 'classic', atlas,
+    });
+    if (this.disposed || token !== this.modelToken) {
+      disposeModel(model.group);
+      return;
+    }
+    const previous = this.model;
+    if (previous) {
+      this.lit.remove(previous.group);
+      this.group.remove(previous.group);
+      disposeModel(previous.group);
+    }
+    this.model = model;
+    this.modelSpec = spec;
+    this.modelFallback = false;
+    model.group.position.y = this.lift;
+    this.group.add(model.group);
+    this.lit.add(model.group);
+    this.lit.set(this.lastLight, this.hurtFlash > 0);
   }
 
   /** Pés e tamanho da Espécie ou do jogador, na posição desenhada. */
@@ -487,7 +559,8 @@ export class EntityView {
       if (m.tail) m.tail.rotation.y = Math.sin(performance.now() / 300) * 0.5;
     }
     const middle = y + (MOBS[this.kind]?.height ?? 1) / 2;
-    this.lit.set(world.brightness(x, middle, z, day), this.hurtFlash > 0);
+    this.lastLight = world.brightness(x, middle, z, day);
+    this.lit.set(this.lastLight, this.hurtFlash > 0);
   }
 
   /** Migalhas de quem come e poeira de quem corre. */
@@ -506,6 +579,9 @@ export class EntityView {
   }
 
   dispose(): void {
+    this.disposed = true;
+    this.modelToken++;
+    this.lit.clear();
     if (!this.drop) disposeModel(this.group);
     // Cada etiqueta tem textura própria; a geometria dos sprites é uma só para todos e fica.
     this.nameTag?.material.map?.dispose();
