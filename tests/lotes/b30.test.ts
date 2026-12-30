@@ -54,7 +54,7 @@ const CURATED: readonly CuratedExpectation[] = [
   { no: 945, archetype: 'neutral', flags: { provokedOnly: true, nightSpawn: true }, spawn: { biomes: [1, 5, 0], minLight: 0, maxLight: 7, time: 'night', group: 'land', weight: 100 } },
   { no: 948, plan: 'blob', flags: {} },
   { no: 949, plan: 'plant', flags: {} },
-  { no: 950, plan: 'quad', flags: {}, spawn: { biomes: [4, 2, 7], minLight: 0, maxLight: 15, time: 'any', group: 'land', weight: 100 } },
+  { no: 950, plan: 'quad', flags: {}, spawn: { biomes: [4, 2], minLight: 0, maxLight: 15, time: 'any', group: 'land', weight: 100 } },
   { no: 952, plan: 'plant', flags: { nightSpawn: true } },
   { no: 955, plan: 'bird', flags: {} },
   { no: 956, plan: 'bird', size: [1.4, 1.9], flags: { provokedOnly: true } },

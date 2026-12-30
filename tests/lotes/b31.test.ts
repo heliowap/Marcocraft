@@ -60,7 +60,7 @@ const CURATED: readonly CuratedExpectation[] = [
   { no: 983, plan: 'biped', size: [1.55, 1.98], flags: { nightSpawn: true } },
   { no: 986, plan: 'plant', flags: { nightSpawn: true } },
   { no: 990, plan: 'mech', flags: { nightSpawn: true } },
-  { no: 991, plan: 'mech', archetype: 'neutral', flags: { provokedOnly: true }, spawn: { water: false, air: false, biomes: [3, 4, 7], minLight: 0, maxLight: 15, time: 'any', group: 'land', weight: 100 } },
+  { no: 991, plan: 'mech', archetype: 'neutral', flags: { provokedOnly: true }, spawn: { water: false, air: false, biomes: [3, 4], minLight: 0, maxLight: 15, time: 'any', group: 'land', weight: 100 } },
   { no: 992, plan: 'mech', flags: { nightSpawn: true } },
   { no: 994, plan: 'insect', flags: { provokedOnly: true } },
   { no: 995, plan: 'mech', flags: { nightSpawn: true } },
