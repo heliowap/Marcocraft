@@ -87,6 +87,8 @@ const ui = new UI({
   onSwitchMode() {
     if (canSwitchMode()) net.sendChat('/gamemode ' + (player.gamemode === GM.CRIATIVO ? 'sobrevivencia' : 'criativo'));
   },
+  onTeleport: where => net.sendChat('/tp ' + where),
+  otherPlayers: (): string[] => ui.playerNames.filter((name: string) => name !== destination?.[1]),
   onRespawn: () => net.respawn(),
   onQuit: () => location.reload(),
 });
@@ -126,6 +128,7 @@ let score = 0;
 let slotKnown = false;
 let operator = false;
 let serverAllowsSwitch = false;
+let serverAllowsTeleport = false;
 let timeTicks = 0;
 let weather = 0;
 let fps = 60;
@@ -135,7 +138,7 @@ let stepDistance = 0;
 let lastFeet: { x: number; z: number; ground: boolean; wet: boolean; vy: number } | undefined;
 
 const canSwitchMode = () => operator || serverAllowsSwitch;
-const refreshMode = () => ui.screens.setMode({ gamemode: player.gamemode, canSwitch: canSwitchMode() });
+const refreshMode = () => ui.screens.setMode({ gamemode: player.gamemode, canSwitch: canSwitchMode(), canTeleport: operator || serverAllowsTeleport });
 
 function selectSlot(index: number): void {
   player.hotbarSlot = index;
@@ -175,6 +178,7 @@ function serverEvents(): NetEvents {
     onInit(init) {
       player.id = init.playerId;
       serverAllowsSwitch = init.allowSelfModeChange;
+      serverAllowsTeleport = init.allowSelfTeleport;
       Object.assign(player.body, { x: init.x, y: init.y, z: init.z });
       player.resetCameraSmoothing();
       player.yaw = init.yaw; player.pitch = init.pitch;

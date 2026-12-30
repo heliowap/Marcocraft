@@ -22,6 +22,10 @@ export interface ScreenDeps extends OptionsDeps {
   /** Som de clique ao soltar um controle deslizante. O dos botões é de audio.ts. */
   onSliderSound(): void;
   onSwitchMode(): void;
+  /** Destino como no comando /tp: «montanha», «x y z» ou o nome de um jogador. */
+  onTeleport(where: string): void;
+  /** Os outros jogadores no mundo. */
+  otherPlayers(): string[];
   onRespawn(): void;
   /** Sair do mundo e voltar ao início. */
   onQuit(): void;
@@ -49,7 +53,7 @@ export interface Screens {
   /** `onReconnect` ausente: só oferece voltar ao início. */
   showError(title: string, message: string, onReconnect?: () => void): void;
   /** Modo de jogo confirmado pelo servidor; atualiza a Pausa e as Opções abertas. */
-  setMode(mode: { gamemode: number; canSwitch: boolean }): void;
+  setMode(mode: { gamemode: number; canSwitch: boolean; canTeleport: boolean }): void;
   /** Fecha a tela atual e devolve a parte do menu no controle da partida. */
   close(): void;
 }
@@ -61,7 +65,7 @@ const MAX_NAME = 24;
 
 export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
   const { controls, settings } = deps;
-  let mode = { gamemode: 0, canSwitch: false };
+  let mode = { gamemode: 0, canSwitch: false, canTeleport: false };
   let leave: (() => void) | undefined;
   let loading: ((progress: TerrainProgress) => void) | null = null;
 
@@ -136,6 +140,32 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     }), { back });
   }
 
+  function showTeleport(back: () => void): void {
+    const go = (where: string) => { deps.onTeleport(where); close(); };
+    const place = (label: string, where: string) => w.button({ label, size: 'wide', onClick: () => go(where) });
+    const spot = w.textField({ label: 'Coordenadas: x y z', maxLength: 40, onInput: () => { problem.textContent = ''; } });
+    const problem = w.text('', { tone: 'error', id: 'teleportError' });
+    problem.setAttribute('role', 'alert');
+    spot.setAttribute('aria-describedby', 'teleportError');
+    const send = () => {
+      const numbers = spot.value.trim().split(/[\s;]+/).map(n => Number(n.replace(',', '.')));
+      if (numbers.length === 3 && spot.value.trim() && numbers.every(Number.isFinite)) go(numbers.join(' '));
+      else { problem.textContent = 'Escreva três números, como 120 80 -45.'; spot.focus(); }
+    };
+    spot.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+    const others = deps.otherPlayers();
+    show(w.screen({
+      id: 'teleportscr', title: 'Teletransporte',
+      body: [
+        w.grid(place('Montanha das lendárias', 'montanha'), place('Mar fundo', 'mar'), place('Início do mundo', 'inicio'),
+          place('Minha cama', 'cama'), place('Lugar anterior', 'voltar')),
+        ...(others.length ? [w.text('Ir até um jogador', { tone: 'muted' }), w.grid(...others.map(name => place(name, name)))] : []),
+        w.text('Coordenadas: x y z', { tone: 'muted' }), w.grid(spot, w.button({ label: 'Ir', size: 'wide', onClick: send })), problem,
+      ],
+      footer: [w.button({ label: 'Voltar', onClick: back })],
+    }), { back });
+  }
+
   function showPause(focusId = 'resume'): void {
     const again = (id: string) => () => showPause(id);
     const heading = w.title('Menu do jogo');
@@ -145,7 +175,9 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     const screen = w.menu({ id: 'pausescr', top: 8, body: [
       w.button({ id: 'resume', label: 'Voltar ao jogo', onClick: close }),
       ...(journal ? [w.button({ id: 'openPokedex', label: journal.label, onClick: () => showPokedex(again('openPokedex')) })] : []),
-      switchMode('full'), pair,
+      switchMode('full'),
+      ...(mode.canTeleport ? [w.button({ id: 'openTeleport', label: 'Teletransporte...', onClick: () => showTeleport(again('openTeleport')) })] : []),
+      pair,
       w.button({ label: 'Desconectar', onClick: deps.onQuit }),
     ] });
     screen.prepend(heading, currentMode());

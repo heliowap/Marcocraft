@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tileCanvas } from './atlas.js';
 
+export { ivory, midnight } from './creature-parts.js';
+
 const tileTexCache = new Map<number, THREE.Texture>();
 function tileTexture(tile: number): THREE.Texture {
   let t = tileTexCache.get(tile);
@@ -22,13 +24,12 @@ export function tileMaterial(tile: number, tint?: [number, number, number]): THR
   return m;
 }
 
+
 export type Voxel = { x: number; y: number; z: number; w: number; h: number; d: number; color: THREE.ColorRepresentation };
 export const voxel = (x: number, y: number, z: number, w: number, h: number, d: number, color: THREE.ColorRepresentation): Voxel =>
   ({ x, y, z, w, h, d, color });
 
 const faceLight = [0.85, 0.73, 1, 0.54, 0.7, 0.92];
-export const midnight = '#142337';
-export const ivory = '#fff2cd';
 
 /** Uma malha por pivô animado, com tons por face para destacar os volumes. */
 export function voxelPart(parent: THREE.Group, x: number, y: number, z: number, ...boxes: Voxel[]): THREE.Mesh {

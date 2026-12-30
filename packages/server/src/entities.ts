@@ -7,10 +7,11 @@ import {
   B, mkStack, itemDef, Stack, hasGround, hash2,
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
-  isDarkOutside, feetInFluid, maxStack, stepDrop,
+  isDarkOutside, feetInFluid, maxStack, stepDrop, stepFree,
 } from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
+import { atHome, hover, pickHabitat, swim } from './habitat.js';
 import type { ChunkManager } from './chunks.js';
 import type { GameServer } from './server.js';
 import { GM, type ServerPlayer } from './player.js';
@@ -71,6 +72,12 @@ export interface Entity {
   playerShot?: boolean;
   // seed de wander
   wanderX?: number; wanderZ?: number; wanderAt?: number;
+  /** Destino de quem nada ou paira. */
+  swimTo?: { x: number; y: number; z: number };
+  /** Lendária: onde nasceu ou foi solta. */
+  home?: [number, number, number];
+  /** Solta por um jogador: não some quando todos se afastam. */
+  kept?: boolean;
 }
 
 /** Direção horizontal de um golpe, sem precisar ser unitária. `sprint` soma o recuo de quem corre. */
@@ -98,6 +105,7 @@ export function makeEntity(kind: number, x: number, y: number, z: number): Entit
     width: w, height: h, flags: 0, anim: 0, dead: false,
     body: { x, y, z, vx: 0, vy: 0, vz: 0, width: w, height: h, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     def, aiState: 'idle',
+    home: def?.legendary ? [x, y, z] : undefined,
   };
   return e;
 }
@@ -141,7 +149,7 @@ export function entityRecord(e: Entity, tick: number): object | undefined {
   const { kind, x, y, z, yaw } = e;
   if (kind === MOB.ITEM_DROP) return { kind, x, y, z, itemId: e.itemId, itemCount: e.itemCount, itemDurability: e.itemDurability, pickupDelay: e.pickupDelay, left: timeLeft(e, tick) };
   if (kind === MOB.XP_ORB) return { kind, x, y, z, xpValue: e.xpValue, left: timeLeft(e, tick) };
-  return e.def && { kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby };
+  return e.def && { kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby, home: e.home, kept: e.kept };
 }
 
 const timeLeft = (e: Entity, tick: number) => (e.removeAt ?? tick + DROP_LIFETIME) - tick;
@@ -161,6 +169,7 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
   const e = makeEntity(kind, x, y, z);
   e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
   e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
+  e.home = d.home ?? e.home; e.kept = d.kept;
   return e;
 }
 
@@ -265,7 +274,8 @@ export class EntityManager {
 
   private applyPhysics(e: Entity, dt: number): void {
     const b = e.body;
-    if (e.def) stepBody(this.getBlock, b, dt, b.vx, b.vz);
+    if (b.flying) stepFree(this.getBlock, b, dt);
+    else if (e.def) stepBody(this.getBlock, b, dt, b.vx, b.vz);
     else stepDrop(this.getBlock, b);
     e.x = b.x; e.y = b.y; e.z = b.z;
     if (e.y < -20) e.dead = true;
@@ -399,6 +409,7 @@ export class EntityManager {
             const dist = 3 + hash2(e.id * 137 + t, 3, 17) * 6;
             e.wanderX = e.x + Math.cos(a) * dist;
             e.wanderZ = e.z + Math.sin(a) * dist;
+            if (!atHome(this.world, e, e.wanderX, e.wanderZ)) { e.wanderX = e.home![0]; e.wanderZ = e.home![2]; }
             e.aiState = 'wander';
           } else e.aiState = 'idle';
           e.wanderAt = t + 40 + Math.floor(hash2(e.id * 17 + t, 1, 2) * 100);
@@ -449,10 +460,11 @@ export class EntityManager {
         if (e.wanderAt === undefined || t >= e.wanderAt || Math.hypot(dx, dz) < 0.8) {
           const a = hash2(e.id * 131 + t, 7, 13) * Math.PI * 2;
           dx = Math.sin(a) * FLEE_LEG; dz = Math.cos(a) * FLEE_LEG;
+          if (e.home && !atHome(this.world, e, e.x + dx, e.z + dz)) { dx = e.home[0] - e.x; dz = e.home[2] - e.z; }
           e.wanderX = e.x + dx; e.wanderZ = e.z + dz;
           e.wanderAt = t + FLEE_LEG_TICKS;
         }
-        const d = Math.hypot(dx, dz);
+        const d = Math.hypot(dx, dz) || 1;
         wishX = dx / d * def.speed * FLEE_SPEED; wishZ = dz / d * def.speed * FLEE_SPEED; moving = true;
         e.yaw = Math.atan2(dx, dz);
         this.jumpIfNeeded(e, dx / d, dz / d);
@@ -462,7 +474,7 @@ export class EntityManager {
         if (!target) { e.aiState = 'wander'; break; }
         const dx = target.x - e.x, dz = target.z - e.z;
         const dd = Math.sqrt(dx * dx + dz * dz);
-        if (dd > FOLLOW_RANGE || (def.category === 'hostile' && target.y - e.y > 8)) { e.aiState = 'wander'; e.targetId = undefined; break; }
+        if (dd > FOLLOW_RANGE || (def.category === 'hostile' && target.y - e.y > 8) || (def.legendary && !atHome(this.world, e, target.x, target.z))) { e.aiState = 'wander'; e.targetId = undefined; break; }
         // A* ocasional
         if (e.repathAt === undefined || t >= e.repathAt) {
           e.path = findPath(this.collide, e.x, e.y, e.z, target.x, target.y, target.z) ?? undefined;
@@ -523,18 +535,19 @@ export class EntityManager {
     }
 
     // aquatic / flying adjustments
-    if (def.aquatic) {
-      const fluid = isFluid(this.getBlock(Math.floor(e.x), Math.floor(e.y + 0.2), Math.floor(e.z)));
-      if (fluid === 'water') {
-        b.vy += 0.15;
-        if (e.wanderX !== undefined && e.wanderX !== null) {
-          // move livremente na água
-        }
-      } else {
-        // fora d'água: debater e morrer
-        b.vy = 1.5;
-        if ((t % 40) === 0) this.server.damageEntity(e.id, 1, -1, 'seco');
-      }
+    const free = def.aquatic ? swim(e, this.getBlock, t, target) : def.legendary && def.flying;
+    b.flying = !!free;
+    if (def.aquatic && !free) {
+      // Fora d'água: debate-se e seca. A que alguém soltou não morre por isso.
+      if (b.onGround && (t + e.id) % 20 === 0) b.vy = 5;
+      if (!e.kept && t % 40 === 0) this.server.damageEntity(e.id, 1, -1, 'seco');
+    }
+    if (free) {
+      if (!def.aquatic) hover(e, this.world, this.getBlock, t, target);
+      if (e.push) { b.vx = e.push.vx; b.vz = e.push.vz; e.push = undefined; }
+      e.anim = e.anim === 2 || e.anim === 7 ? e.anim : 1;
+      Object.assign(e, gaze(e, this.lookTarget(e, target?.id), false));
+      return;
     }
     if (def.flying) {
       b.vy = Math.sin(t * 0.1 + e.id) * 0.8;
@@ -716,9 +729,12 @@ export class EntityManager {
     for (const p of this.server.players()) {
       const day = !isDarkOutside(this.server.worldTime);
       if ((t + p.id) % 80 !== 0) continue;
+      const native = pickHabitat(this.world, this.getBlock, this.entities.values(), p);
+      if (native) this.add(makeEntity(native.kind, native.x, native.y, native.z));
       // contar mobs no raio
       let count = 0;
       for (const e of this.entities.values()) {
+        if (e.def?.aquatic || e.def?.legendary) continue; // têm conta própria
         const d = Math.hypot(e.x - p.x, e.z - p.z);
         if (d < 128) count++;
       }
@@ -751,25 +767,19 @@ export class EntityManager {
         const m = Math.random();
         let kind = 0;
         if (biome === 3) kind = m < 0.3 ? MOB.GELURSO : MOB.LUVAR;
-        else if (biome === 6) kind = MOB.LAMBARI;
         else if (m < 0.25) kind = MOB.VUVU;
         else if (m < 0.5) kind = MOB.BUVANA;
         else if (m < 0.7) kind = MOB.PINPIM;
         else if (m < 0.9) kind = MOB.FOFAO;
         else if (m < 0.97) kind = MOB.CAPIVARA;
         else kind = MOB.PIRRE;
-        const e = makeEntity(kind, wx + 0.5, y, wz + 0.5);
-        if (kind === MOB.LAMBARI) {
-          // precisa de água
-          if (isFluid(this.getBlock(wx, Math.floor(y), wz)) !== 'water') continue;
-          e.y = y - 0.5;
-        }
-        this.add(e);
+        if (isFluid(this.getBlock(wx, y, wz))) continue; // no fundo d'água só nascem as que nadam
+        this.add(makeEntity(kind, wx + 0.5, y, wz + 0.5));
       }
     }
     // Longe de todos, as selvagens somem; quem tem dono espera por ele.
     for (const e of this.entities.values()) {
-      if (!e.def || e.dead || e.tameOwner) continue;
+      if (!e.def || e.dead || e.tameOwner || e.kept) continue;
       const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
       if (!p) { this.entities.delete(e.id); }
     }

@@ -9,7 +9,7 @@ import {
   msgContainerOpen, msgContainerUpdate, msgWorldState,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
-  ITEM, FINISH_RECIPE, MOB, capturable, capturedKind, raycast, applyWindowAction, readWindowAction,
+  ITEM, FINISH_RECIPE, MOB, ballFor, capturable, capturedKind, raycast, applyWindowAction, readWindowAction,
   pickItem, REGION, type WindowAction, type WindowOutcome, type WindowState, REACH_DISTANCE, MAX_HUNGER, reach, HIT_EFFECT,
   MAX_HEALTH, OXYGEN_MAX, moveRelative, isCollidable, isOpaque, feetInFluid, aabbOverlap, playerAABB,
   blockAABB, isDoor, removeItems, type RangedWeapon, oxygenForHud, stepBreathing, playerTerrainRadius,
@@ -22,6 +22,7 @@ import {
 import { isNight, type AABB } from '@marcocraft/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
+import { swimmable } from './habitat.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
@@ -448,7 +449,7 @@ export class GameServer {
     this.returnItems(p, retained);
 
     this.send(p, S2C.INIT, (w) => msgInit(w, {
-      playerId: p.id, seed: this.cfg.seed, allowSelfModeChange: this.cfg.allowSelfModeChange === true,
+      playerId: p.id, seed: this.cfg.seed, allowSelfModeChange: this.cfg.allowSelfModeChange === true, allowSelfTeleport: this.cfg.allowSelfTeleport === true,
       spawnX: this.spawn.x, spawnY: this.spawn.y, spawnZ: this.spawn.z,
       gamemode: p.gamemode, time: this.worldTime, difficulty: this.difficulty, motd: this.cfg.motd,
       health: p.health, hunger: p.hunger, saturation: p.saturation, xp: p.xp, level: p.level,
@@ -816,7 +817,7 @@ export class GameServer {
     }
   }
 
-  private respawnPosition(p: ServerPlayer): Position {
+  respawnPosition(p: ServerPlayer): Position {
     if (p.bedX !== undefined && p.bedY !== undefined && p.bedZ !== undefined &&
         validPosition(p.bedX, p.bedY, p.bedZ)) {
       this.loadTerrain(p.bedX + 0.5, p.bedZ + 0.5, p.body.width / 2);
@@ -1446,7 +1447,12 @@ export class GameServer {
               this.notify(p, 'Escolha um lugar com mais espaço.');
               return;
             }
-      p.inventory[27 + p.hotbarSlot] = mkStack(ITEM.POKEBOLA, 1);
+      if (mob.def!.aquatic && !swimmable(this.world.getBlock.bind(this.world), x, y, z, Math.min(mob.height, .9))) {
+        this.notify(p, 'Esta criatura vive na água. Solte-a no fundo de um rio ou do mar.');
+        return;
+      }
+      mob.kept = true;
+      p.inventory[27 + p.hotbarSlot] = mkStack(ballFor(species), 1);
       this.ents.add(mob);
       this.sendInventory(p);
       this.sendSoundAt(x, y, z, 'release', .8);
@@ -1597,11 +1603,15 @@ export class GameServer {
     if (!e?.def || e.dead || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const held = heldItem(p);
     const def = e.def;
-    if (held.id === ITEM.POKEBOLA) {
+    if (held.id === ITEM.POKEBOLA || held.id === ITEM.ESFERA_MESTRA) {
       // A captura é própria do jogo e conserva o Alcance dela.
       if (held.count < 1 || Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
           !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
         this.notify(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
+        return;
+      }
+      if (held.id !== ballFor(e.kind)) {
+        this.notify(p, def.legendary ? 'Criatura lendária: só a Esfera Mestra a captura.' : 'Guarde a Esfera Mestra para uma lendária. Esta cabe na esfera comum.');
         return;
       }
       // A captura não gera drops. Valide o espaço antes de remover a entidade.
@@ -1609,7 +1619,7 @@ export class GameServer {
       if (held.count > 1) {
         const free = p.inventory.findIndex(isEmpty);
         if (free < 0) { this.notify(p, 'Libere um espaço no inventário.'); return; }
-        p.inventory[free] = mkStack(ITEM.POKEBOLA, held.count - 1);
+        p.inventory[free] = mkStack(held.id, held.count - 1);
       }
       const ball = mkStack(ITEM.POKEBOLA + e.kind, 1);
       p.inventory[slot] = ball;

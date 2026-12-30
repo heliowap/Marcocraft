@@ -1,6 +1,7 @@
 // Espécies de criaturas ORIGINAIS do Marcocraft + modelo de caixas hierárquico.
 
 import { ITEM } from './items.js';
+import { SPECIES } from './species.js';
 
 export type MobKind = number;
 export const MOB = {
@@ -64,6 +65,8 @@ export interface MobDef {
   climbs?: boolean;
   flying?: boolean;
   aquatic?: boolean;
+  /** Mora no alto das montanhas (ou no mar fundo) e não se afasta de lá. */
+  legendary?: boolean;
   canShear?: boolean;
   shearDrops?: number[];
   babyScale?: number;
@@ -331,5 +334,18 @@ export const MOBS: Record<MobKind, MobDef> = {
     ],
   },
 };
+
+for (const s of SPECIES.values()) {
+  const swims = s.move === 'swim';
+  MOBS[s.kind] = {
+    kind: s.kind, name: s.name, category: s.damage ? 'neutral' : swims ? 'aquatic' : 'passive',
+    health: s.health, speed: swims ? 1.6 : s.move === 'fly' ? 2.4 : 1.4, damage: s.damage, width: s.width, height: s.height,
+    xpDrop: s.legendary ? 30 : 3,
+    drops: swims ? [{ item: 1407, min: 0, max: 2, chance: .8 }, { item: ITEM.ESCAMA, min: 0, max: 1, chance: .3 }] : [],
+    burnsInSun: false, provokedOnly: s.damage > 0, aquatic: swims, flying: s.move === 'fly', legendary: s.legendary, nightSpawn: false,
+    // O desenho é o mesmo nos dois Temas e fica no cliente (creatures/).
+    bodyParts: [], head: [], limbs: [],
+  };
+}
 
 export function mobDef(kind: MobKind): MobDef | undefined { return MOBS[kind]; }

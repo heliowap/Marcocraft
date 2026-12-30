@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { MOB } from '@marcocraft/shared';
+import { MOB, SPECIES } from '@marcocraft/shared';
 import { FieldGuide } from '../packages/client/src/aurora';
 
 function memory(value = '[]') {
@@ -16,7 +16,7 @@ it('registra uma vez por espécie e restaura o diário', () => {
   expect(guide.record(MOB.VUVU)).toBe('Pikachu');
   guide.record(MOB.PLAYER);
   guide.record(MOB.ITEM_DROP);
-  expect(new FieldGuide(storage).progress).toBe('1/12');
+  expect(new FieldGuide(storage).progress).toBe(`1/${12 + SPECIES.size}`);
 });
 
 it('ignora dados inválidos e mantém descobertas se faltar espaço', () => {
@@ -25,5 +25,5 @@ it('ignora dados inválidos e mantém descobertas se faltar espaço', () => {
   const guide = new FieldGuide(storage);
   expect(guide.record(MOB.LAMBARI)).toContain('sessão');
   expect(guide.has(MOB.LAMBARI)).toBe(true);
-  expect(new FieldGuide(memory('[100,1,1,null]')).progress).toBe('1/12');
+  expect(new FieldGuide(memory('[100,1,1,null]')).progress).toBe(`1/${12 + SPECIES.size}`);
 });

@@ -124,3 +124,23 @@ test.describe('Opções por toque', () => {
     await expect(options.getByRole('button', { name: 'Concluído', exact: true })).toBeFocused();
   });
 });
+
+test('a pausa leva à montanha das lendárias e de volta', async ({ page }) => {
+  await join(page, 'E2ETester');
+  const place = () => page.evaluate(() => { const { x, y, z } = (window as unknown as { __marcocraft: { player: { body: { x: number; y: number; z: number } } } }).__marcocraft.player.body; return { x, y, z }; });
+  const travel = async (where: string) => {
+    await expect(async () => {
+      if (!await page.locator('#pausescr').isVisible()) await page.keyboard.press('Escape');
+      await expect(page.locator('#pausescr')).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await page.getByRole('button', { name: 'Teletransporte...' }).click();
+    await page.locator('#teleportscr').getByRole('button', { name: where, exact: true }).click();
+    await expect(page.locator('#teleportscr')).toHaveCount(0);
+  };
+  const before = await place();
+  await travel('Montanha das lendárias');
+  await expect.poll(async () => (await place()).y).toBeGreaterThan(100);
+  await page.waitForTimeout(2500);
+  await travel('Lugar anterior');
+  await expect.poll(async () => { const now = await place(); return Math.hypot(now.x - before.x, now.z - before.z); }).toBeLessThan(4);
+});

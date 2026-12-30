@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { B, ENTITY_RIDDEN, MOB, MOBS } from '@marcocraft/shared';
+import { B, ENTITY_RIDDEN, MOB, MOBS, SPECIES } from '@marcocraft/shared';
 import { setAtlasCanvas } from '../packages/client/src/atlas.js';
 import { EntityView } from '../packages/client/src/entities.js';
 import { EntityManager, makeEntity } from '../packages/server/src/entities';
@@ -111,6 +111,7 @@ it('S-91: a cabeça desenhada aponta para o mesmo lado que o servidor manda', ()
 
 it('S-91: chifres, orelhas, focinho e bico vão com a cabeça', () => {
   for (const def of Object.values(MOBS)) {
+    if (!def.bodyParts.length) continue; // as próprias têm outro formato
     const { head } = drawn(def.kind, { yaw: 0, headYaw: 0 });
     expect(head?.children.length ?? 0, def.name).toBe(def.head.length);
     const used = [...def.head, ...def.limbs, ...(def.tail === undefined ? [] : [def.tail])];
@@ -142,4 +143,13 @@ it('S-92: no Tema Aurora as asas não mudam a frente da criatura', async () => {
   view.update(.05, { brightness: () => 1, getBlock: () => B.AIR } as never, 1, {} as never);
   view.group.updateMatrixWorld(true);
   expect(facing(view.group).z).toBeCloseTo(1);
+});
+
+it('toda criatura própria tem modelo, com pés no chão e na altura da Espécie', () => {
+  for (const { kind, name, height, move } of SPECIES.values()) {
+    const { view } = drawn(kind, { yaw: 0, headYaw: 0 });
+    const box = new THREE.Box3().setFromObject(view.group);
+    expect(box.max.y - 64, name).toBeCloseTo(height, 1);
+    if (move !== 'swim') expect(Math.abs(box.min.y - 64), name).toBeLessThan(height * .2);
+  }
 });

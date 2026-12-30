@@ -16,6 +16,7 @@ export interface EntitySnap {
 
 export interface InitInfo {
   allowSelfModeChange: boolean;
+  allowSelfTeleport: boolean;
   playerId: number; seed: number;
   spawnX: number; spawnY: number; spawnZ: number;
   gamemode: number; time: number; difficulty: number; motd: string;
@@ -201,6 +202,7 @@ export class NetClient {
           health: r.u8(), hunger: r.u8(), saturation: r.u8(), xp: r.u16(), level: r.u16(),
           x: r.f32(), y: r.f32(), z: r.f32(), yaw: r.f32(), pitch: r.f32(),
           allowSelfModeChange: r.remaining > 0 && r.bool(),
+          allowSelfTeleport: r.remaining > 0 && r.bool(),
         });
         break;
       }

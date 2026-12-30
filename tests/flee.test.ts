@@ -27,7 +27,7 @@ function meadow(kind: number) {
   return { server, p, mob, run };
 }
 
-const passive = Object.values(MOBS).filter(d => d.category === 'passive').map(d => d.kind);
+const passive = Object.values(MOBS).filter(d => d.category === 'passive' && !d.legendary).map(d => d.kind);
 
 it.each(passive)('S-93: a passiva %i ferida por um jogador foge 25% mais rápida e para depois de 5 s', kind => {
   const { server, p, mob, run } = meadow(kind);

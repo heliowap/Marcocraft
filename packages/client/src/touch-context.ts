@@ -1,6 +1,6 @@
 // Que ação o botão contextual do toque oferece para a criatura na mira.
 
-import { ITEM, MOB, MOBS, capturable } from '@marcocraft/shared';
+import { ITEM, MOB, MOBS, ballFor, capturable } from '@marcocraft/shared';
 
 /**
  * Rótulo do botão para a espécie `target` com o item `held` na mão, ou null quando não há o que fazer.
@@ -8,7 +8,7 @@ import { ITEM, MOB, MOBS, capturable } from '@marcocraft/shared';
  */
 export function creatureAction(target: number | null, held: number): string | null {
   if (target === null) return null;
-  if (held === ITEM.POKEBOLA) return capturable(target) ? 'Capturar' : null;
+  if (held === ITEM.POKEBOLA || held === ITEM.ESFERA_MESTRA) return capturable(target) && held === ballFor(target) ? 'Capturar' : null;
   const def = MOBS[target as keyof typeof MOBS];
   if (!def) return null;
   if (def.canShear && held === ITEM.TESOURA) return 'Tosquiar';

@@ -131,6 +131,8 @@ shapeless([ITEM.FIO, ITEM.FIO, ITEM.FIO, ITEM.FIO], ITEM.FIBRA, 1, 'Fibra de Fio
 
 // Esfera de captura, disponível já na grade pessoal.
 shapeless([B.SAND, B.COBBLE, ITEM.GRAVETO], ITEM.POKEBOLA, 2, 'Esfera de Captura');
+// A que prende lendários pede cristalita e as tintas raras.
+shaped(3, 3, [CRI, ITEM.TINTA_VIOLETA, CRI, ITEM.TINTA_LUA, ITEM.POKEBOLA, ITEM.TINTA_SOL, CRI, ITEM.OURO, CRI], ITEM.ESFERA_MESTRA, 1, 'Esfera Mestra');
 
 // Oficina de equipamentos
 shaped(3, 3, [COB, COPPER, COB, 0, ST, 0, 0, ITEM.FIO, 0], ITEM.PIC_VEIO, 1, 'Picareta de Veio');

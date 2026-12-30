@@ -1,6 +1,7 @@
 // Registro de itens do Marcocraft.
 // ids < 1000 = itens-bloco (mesmo id do bloco). 1100+ = itens puros.
 
+import { SPECIES, isLegendary } from './species.js';
 import { B, BLOCKS, blockDef, ToolType, Tier } from './blocks.js';
 import { MAX_STACK } from './constants.js';
 
@@ -214,6 +215,7 @@ export const ITEM = {
   PROPULSOR_CENTELHAS: 1226, CAPSULA_CENTELHA: 1227,
   BUSSOLA: 1500, MAPA: 1501, BALDE: 1502, BALDE_AGUA: 1503, BALDE_LAVA: 1504, LACO: 1505,
   ISQUEIRO: 1506,
+  ESFERA_MESTRA: 1599,
   POKEBOLA: 1600,
 } as const;
 
@@ -235,24 +237,29 @@ it({ id: ITEM.PROPULSOR_CENTELHAS, name: 'propulsor_de_centelhas', kind: 'tool',
 mat(ITEM.CAPSULA_CENTELHA, 'capsula_de_centelha', 1106, 'Cápsula de Centelha', 48);
 
 it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile: 216, desc: 'Esfera de Captura' });
+it({ id: ITEM.ESFERA_MESTRA, name: 'esfera_mestra', kind: 'special', stack: 16, tile: 218, desc: 'Esfera Mestra' });
 
 // Os IDs são de MOB e devem corresponder ao guia Aurora. MOB depende deste registro.
 const captureSpecies = new Map<number, string>([
   [1, 'Vuvu'], [2, 'Buvana'], [3, 'Pinpim'], [4, 'Fofão'],
   [5, 'Lambari'], [6, 'Pirrê'], [7, 'Luvar'], [8, 'Gelurso'],
   [12, 'Tecenho'], [13, 'Porção'], [14, 'Brasilha'], [15, 'Capivara'],
+  ...[...SPECIES.values()].map((s): [number, string] => [s.kind, s.name]),
 ]);
 
 for (const [kind, species] of captureSpecies) {
   it({
     id: ITEM.POKEBOLA + kind, name: `esfera_ocupada_${kind}`, kind: 'special',
-    stack: 1, tile: 217, desc: `Esfera com ${species}`,
+    stack: 1, tile: isLegendary(kind) ? 219 : 217, desc: `Esfera com ${species}`,
   });
 }
 
 export function capturable(kind: number): boolean {
   return captureSpecies.has(kind);
 }
+
+/** Esfera que captura a Espécie e volta para a mão quando ela é solta. */
+export const ballFor = (kind: number): number => isLegendary(kind) ? ITEM.ESFERA_MESTRA : ITEM.POKEBOLA;
 
 export function capturedKind(itemId: number): number | undefined {
   const kind = itemId - ITEM.POKEBOLA;

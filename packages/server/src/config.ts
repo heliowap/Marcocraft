@@ -12,6 +12,8 @@ export interface ServerConfig {
   worldDir: string;
   pvp: boolean;
   allowSelfModeChange: boolean;
+  /** Qualquer jogador pode se teletransportar; sem isto, só operadores. */
+  allowSelfTeleport: boolean;
 }
 
 export const MAX_VIEW_DISTANCE = 12;
@@ -26,6 +28,7 @@ const DEFAULT_CONFIG: ServerConfig = {
   worldDir: './world',
   pvp: true,
   allowSelfModeChange: true,
+  allowSelfTeleport: true,
 };
 
 export function loadConfig(dir: string): ServerConfig {
@@ -36,12 +39,12 @@ export function loadConfig(dir: string): ServerConfig {
   }
   try {
     const raw = JSON.parse(readFileSync(path, 'utf-8'));
-    const cfg: ServerConfig = { ...DEFAULT_CONFIG, allowSelfModeChange: false, ...raw };
+    const cfg: ServerConfig = { ...DEFAULT_CONFIG, allowSelfModeChange: false, allowSelfTeleport: false, ...raw };
     const chunks = Math.floor(Number(cfg.viewDistance));
     cfg.viewDistance = Number.isNaN(chunks) ? DEFAULT_CONFIG.viewDistance : Math.max(1, Math.min(MAX_VIEW_DISTANCE, chunks));
     return cfg;
   } catch (e) {
     console.error('server.config.json inválido, usando padrões restritos:', e);
-    return { ...DEFAULT_CONFIG, allowSelfModeChange: false };
+    return { ...DEFAULT_CONFIG, allowSelfModeChange: false, allowSelfTeleport: false };
   }
 }

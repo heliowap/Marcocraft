@@ -1,4 +1,4 @@
-import { MOB, type BlockDef } from '@marcocraft/shared';
+import { MOB, SPECIES, type BlockDef } from '@marcocraft/shared';
 import { aurora } from '../aurora.js';
 import { auroraEvents } from './aurora-events.js';
 import { noise, reed, tone, type Bus, type Layer, type Sound } from './sound.js';
@@ -47,6 +47,11 @@ const calls: Record<number, number[]> = {
   [MOB.PORCAO]: [196, 1.23, .26, 3, 628], [MOB.BRASILHA]: [117, 2.3, .47, 2, 2180],
   [MOB.CAPIVARA]: [526, 1.17, .22, 2, 1400],
 };
+// As próprias: quanto maior, mais grave e longo; o ID varia a inflexão e o número de chamados.
+for (const { kind, height, move, legendary } of SPECIES.values()) {
+  const base = 520 / (height + .15) ** 1.25, turn = kind * 7 % 11 / 10;
+  calls[kind] = [base * (.9 + turn * .25), move === 'fly' ? 1.5 + turn : .6 + turn * .9, .1 + height * (legendary ? .24 : .16), 1 + kind % 3, base * 4 + 300];
+}
 for (const [kind, [base, bend, length, pulses, breath]] of Object.entries(calls)) {
   for (const state of ['idle', 'hurt', 'die']) {
     const layers: Layer[] = [];

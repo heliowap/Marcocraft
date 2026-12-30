@@ -341,6 +341,13 @@ export function stepBody(get: WorldGetBlock, b: PhysicsBody, dt: number, wishX: 
   moveWithCollisions(get, b, dt, false, STEP_HEIGHT);
 }
 
+/** Um tick de quem nada ou paira: só a velocidade pedida e as colisões. */
+export function stepFree(get: WorldGetBlock, b: PhysicsBody, dt: number): void {
+  b.inWater = b.wasInWater = feetInFluid(get, b) === 'water';
+  b.onLadder = false;
+  moveWithCollisions(get, b, dt, false, STEP_HEIGHT);
+}
+
 /**
  * Um tick de item ou esfera de XP: acelera, move e freia, com gravidade 0,04 e arrasto 0,98 por tick
  * (minecraft.wiki/w/Entity#Motion). No chão freia também pelo escorregar do bloco. Na água quase para e sobe devagar (sem fonte).

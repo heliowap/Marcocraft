@@ -44,6 +44,9 @@ export interface ServerPlayer {
   flightBeforeMount?: boolean;
   respawnAt?: number;
   lastAttackerId?: number;
+  /** Onde estava antes do último teletransporte, e o tick em que pode pedir outro. */
+  cameFrom?: { x: number; y: number; z: number };
+  teleportAt?: number;
   body: PhysicsBody;
   inventory: Stack[];          // 36
   armor: Stack[];              // 4: head,chest,legs,feet

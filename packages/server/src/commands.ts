@@ -3,9 +3,12 @@
 import type { GameServer } from './server.js';
 import type { ServerPlayer } from './player.js';
 import { GM } from './player.js';
+import { PEAK_Y, nearestColumn } from './habitat.js';
 import { makeEntity, makeItemDrop } from './entities.js';
-import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, emptyStack, isEmpty } from '@marcocraft/shared';
+import { ITEM, itemDef, mkStack, B, ITEMS, MOB, MOBS, DAY_LENGTH_TICKS, NAMED_TIMES, SEA_LEVEL, emptyStack, isEmpty } from '@marcocraft/shared';
 
+/** Ticks entre dois teletransportes: cada um pode gerar terreno novo. */
+const TELEPORT_WAIT = 40;
 const USAGE = 'Uso: /gamemode /montar /desmontar /tp /time /weather /give /summon /kill /setspawn /seed /op /kick /ban /save';
 
 export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void {
@@ -54,17 +57,28 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
       break;
     }
     case 'tp': case 'teleport': {
-      if (needOp(cmd)) return;
-      if (parts.length >= 3) {
-        const x = parseFloat(parts[0]), y = parseFloat(parts[1]), z = parseFloat(parts[2]);
-        if (!sv.teleportPlayer(p, x, y, z)) { say('Destino inválido ou sem espaço seguro.'); return; }
-        say(`Teleportado para ${p.x} ${p.y} ${p.z}`);
-      } else if (parts.length === 1) {
+      if (!sv.cfg.allowSelfTeleport && needOp(cmd)) return;
+      if (sv.tick < (p.teleportAt ?? 0)) { say('Espere um instante para se teletransportar de novo.'); return; }
+      p.teleportAt = sv.tick + TELEPORT_WAIT;
+      const from = { x: p.x, y: p.y, z: p.z };
+      const go = (to: { x: number; y: number; z: number } | undefined, where: string) => {
+        if (!to || !sv.teleportPlayer(p, to.x, to.y, to.z)) { say('Destino inválido ou sem espaço seguro.'); return; }
+        p.cameFrom = from;
+        say(`Teleportado para ${where}`);
+      };
+      const place = (parts[0] ?? '').toLowerCase();
+      if (parts.length >= 3) go({ x: parseFloat(parts[0]), y: parseFloat(parts[1]), z: parseFloat(parts[2]) }, parts.slice(0, 3).join(' '));
+      else if (parts.length !== 1) say('Uso: /tp <x> <y> <z> | /tp <jogador> | /tp inicio, cama, voltar, montanha ou mar');
+      else if (place === 'inicio' || place === 'início') go(sv.spawn, 'o início');
+      else if (place === 'cama') { if (p.bedX === undefined) say('Durma numa cama primeiro.'); else go(sv.respawnPosition(p), 'a sua cama'); }
+      else if (place === 'voltar') { if (p.cameFrom) go(p.cameFrom, 'o lugar anterior'); else say('Ainda não há um lugar anterior.'); }
+      else if (place === 'montanha') go(nearestColumn(sv.world, p, h => h >= PEAK_Y + 6), 'a montanha');
+      else if (place === 'mar') go(nearestColumn(sv.world, p, h => h <= SEA_LEVEL - 14), 'o mar');
+      else {
         const t = findPlayer(parts[0]);
         if (!t) { say('Jogador não encontrado.'); return; }
-        if (!sv.teleportPlayer(p, t.x, t.y, t.z)) { say('Destino inválido ou sem espaço seguro.'); return; }
-        say(`Teleportado para ${t.name}`);
-      } else say('Uso: /tp <x> <y> <z> | /tp <jogador>');
+        go(t, t.name);
+      }
       break;
     }
     case 'time': {
@@ -101,7 +115,7 @@ export function runCommand(sv: GameServer, p: ServerPlayer, text: string): void 
     }
     case 'summon': {
       if (needOp(cmd)) return;
-      const name = (parts[0] ?? '').toLowerCase();
+      const name = parts.join(' ').toLowerCase();
       const kind = resolveMob(name);
       if (kind === null) { say(`Mob desconhecido: ${name}`); return; }
       const dx = -Math.sin(p.yaw), dz = -Math.cos(p.yaw);
@@ -196,9 +210,10 @@ function resolveMob(name: string): number | null {
   if (name === 'pikachu') return MOB.VUVU;
   if (name === 'charizard') return MOB.PIRRE;
   if (name === 'zekrom' || name === 'zekrum') return MOB.BRASILHA;
-  const n = name.toLowerCase();
+  const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const n = plain(name);
   for (const m of Object.values(MOBS)) {
-    if (m.name.toLowerCase() === n) return m.kind;
+    if (plain(m.name) === n) return m.kind;
   }
   return null;
 }

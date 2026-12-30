@@ -294,6 +294,9 @@ bbbbb####bbbdd
 const CAPSULES: [number, Drawing][] = [
   [216, drawing({ '#': '#242635', b: '#86502f', d: '#643a26', t: '#46c6bf', u: '#2f979d', h: '#cafff0', y: '#f4d878' }, CAPSULE)],
   [217, drawing({ '#': '#242635', b: '#754081', d: '#562f66', t: '#f59a4e', u: '#cf733f', h: '#ffedb6', y: '#faf9ff' }, CAPSULE)],
+  // Esfera Mestra: ardósia e folha de ouro sobre verde-musgo.
+  [218, drawing({ '#': '#1d2a2b', b: '#d9a93c', d: '#a87a24', t: '#3f7f5a', u: '#2b5c42', h: '#bfe6b4', y: '#f6f0d2' }, CAPSULE)],
+  [219, drawing({ '#': '#1d2a2b', b: '#d9a93c', d: '#a87a24', t: '#2f4f78', u: '#203757', h: '#a9d4ee', y: '#ffd977' }, CAPSULE)],
 ];
 
 // ---- um por tile ---------------------------------------------------------------
