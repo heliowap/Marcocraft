@@ -77,6 +77,7 @@ test('troca pelas Opções com teclado e devolve o foco à Pausa ao pressionar E
     await expect(pause.locator('#currentMode')).toHaveText(`Modo atual · ${modes[target]}`);
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
     await expect(resume).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(pause).toHaveCount(0);
