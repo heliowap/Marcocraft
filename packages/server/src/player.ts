@@ -4,7 +4,7 @@ import {
   Stack, emptyStack, isEmpty, INV_SIZE, HOTBAR_SIZE, ARMOR_SLOTS,
   MAX_HEALTH, MAX_HUNGER, OXYGEN_MAX, PhysicsBody,
   PLAYER_HEIGHT, PLAYER_WIDTH, addToSlots, craftResult,
-  itemDef, CRAFT2_SIZE,
+  itemDef, CRAFT2_SIZE, type DuelState,
 } from '@marcocraft/shared';
 import type { WebSocket } from 'ws';
 import type { Furnace } from './containers.js';
@@ -19,6 +19,20 @@ export interface OpenContainer {
   /** Listas vivas de slots, na ordem da Janela. Altere-as no lugar: outros jogadores podem vê-las. */
   parts: Stack[][];
   furnace?: Furnace;
+}
+
+/** Duelo ativo de um jogador; não é gravado no banco (sai do mundo zerado num reinício). */
+export interface BattleSession {
+  duelId: number;
+  duel: DuelState;
+  enemyId: number;
+  /** Slot da Barra rápida que guarda a Esfera do aliado. */
+  allySlot: number;
+  allyKind: number;
+  /** Identidade da pilha original: substituir por outra Esfera idêntica não vale como posse. */
+  allyStack: Stack;
+  lastActionTick: number;
+  feedback: string;
 }
 
 export interface ServerPlayer {
@@ -83,6 +97,7 @@ export interface ServerPlayer {
   sleeping: boolean;
   knownEntities: Set<number>;
   portalT: number;             // ticks parado dentro de um portal
+  duel?: BattleSession;
 }
 
 export { PLAYER_KEYS as KEY } from '@marcocraft/shared';

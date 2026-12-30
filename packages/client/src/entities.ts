@@ -109,7 +109,7 @@ function dragon(zekrom: boolean): AuroraCreature {
   return {
     body: [voxel(0,.73,0,.88,.78,1.42,scales), voxel(0,.56,-.15,.72,.64,1.28,belly),
       voxel(0,1.04,-.53,.6,.63,.58,scales), voxel(0,1.31,-.73,.47,.5,.47,ridge),
-      voxel(0,1.13,-.9,.33,.44,.18,belly), ...mirror(.46,.62,.31,.38,.52,.53,scales),
+      voxel(0,1.13,-.9,.33,.44,.18,belly), ...mirror(.46,.615,.31,.38,.51,.53,scales),
       ...mirror(.54,.87,-.45,.27,.31,.38,ridge), ...mirror(.63,.66,-.68,.23,.39,.27,scales),
       ...mirror(.64,.47,-.79,.18,.14,.25,ivory), voxel(0,1.105,.07,.59,.09,.61,'#593629')],
     wing,
@@ -218,8 +218,11 @@ function makeAuroraMob(parts: AuroraCreature): MobModel {
   if (feet) {
     for (const z of feet.z ? [-feet.z, feet.z] : [0]) {
       for (const x of [-feet.x, feet.x]) {
+        // A perna termina 2 cm acima do chão, dentro da ponta: o nível do chão continua na ponta,
+        // sem faces coplanares entre as duas caixas.
+        const legHeight = feet.h - 0.02;
         legs.push(voxelPart(group, x, feet.h, z,
-          voxel(0, -feet.h / 2, 0, feet.w, feet.h, feet.w, feet.color),
+          voxel(0, -legHeight / 2, 0, feet.w, legHeight, feet.w, feet.color),
           voxel(0, -feet.h + 0.04, -0.025, feet.w * 1.14, 0.08, feet.w + 0.07, feet.tip)));
       }
     }

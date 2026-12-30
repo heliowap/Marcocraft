@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import {
-  B, EAT_TICKS, ITEM, MAX_HUNGER, MOB, TICK_MS, TICK_RATE, USE_REPEAT_TICKS, blockDef, isEmpty, itemDef, mining, rayAABB, type RayHit,
+  B, EAT_TICKS, ITEM, MAX_HUNGER, MOB, TICK_MS, TICK_RATE, USE_REPEAT_TICKS, blockDef, capturedKind, isCollidable, isEmpty, itemDef, mining, rayAABB, raycast, type RayHit,
 } from '@marcocraft/shared';
 import type { Audio } from './audio.js';
 import { guide } from './aurora.js';
@@ -116,9 +116,47 @@ export function createInteraction({ player, items, world, entities, overlay, par
     return entityWithin(player.reach(held()?.id).entity, limit, ray);
   }
 
+  const isBall = (id: number | undefined) =>
+    id !== undefined && (id === ITEM.POKEBOLA || id === ITEM.ESFERA_MESTRA || capturedKind(id) !== undefined);
+
+  /** Blocos que bloqueiam a linha de visão no servidor: sólidos; plantas e substituíveis não contam. */
+  const blocksSight = (x: number, y: number, z: number) => {
+    const id = world.getBlock(x, y, z);
+    if (!isCollidable(id)) return false;
+    return blockDef(id).shape?.boxes ?? true;
+  };
+
   /** Criatura na mira ao alcance do uso do item, que na Pokébola é maior que o do golpe. */
   function usableEntity(limit: number, ray?: Ray): number | null {
-    return entityWithin(player.reach(held()?.id).use, limit, ray);
+    const id = held()?.id;
+    if (isBall(id)) return ballEntityWithin(player.reach(id).use, ray);
+    return entityWithin(player.reach(id).use, limit, ray);
+  }
+
+  /**
+   * Esfera: procura a criatura pela mesma linha de visão e alcance do servidor, ignorando grama/plantas
+   * substituíveis não sólidas que interrompem o raio do bloco mas não bloqueiam o servidor.
+   */
+  function ballEntityWithin(reach: number, ray?: Ray): number | null {
+    const eye = [player.visualX, player.visualEyeY, player.visualZ];
+    const { origin: [ex, ey, ez], dir: [dx, dy, dz] } = ray ?? { origin: eye, dir: player.lookDir() };
+    const behind = Math.hypot(ex - eye[0], ey - eye[1], ez - eye[2]);
+    let best: number | null = null;
+    let nearest = reach + behind;
+    for (const v of entities.values()) {
+      if (v.snap.id === mountId() || v.kind === MOB.ITEM_DROP || v.kind === MOB.XP_ORB || v.kind === MOB.ARROW) continue;
+      const dist = rayAABB(ex, ey, ez, dx, dy, dz, v.box, nearest);
+      if (!(dist < nearest)) continue;
+      const { minX, maxX, minY, maxY, minZ, maxZ } = v.box;
+      const tx = (minX + maxX) / 2, ty = (minY + maxY) / 2, tz = (minZ + maxZ) / 2;
+      const lx = tx - eye[0], ly = ty - eye[1], lz = tz - eye[2];
+      const length = Math.hypot(lx, ly, lz);
+      if (length > 1e-6 &&
+          raycast(eye[0], eye[1], eye[2], lx / length, ly / length, lz / length, length, blocksSight)) continue;
+      nearest = dist;
+      best = v.snap.id;
+    }
+    return best;
   }
 
   /** Criatura ou jogador mais próximo na mira, ou em `ray`, antes de `limit` blocos e a até `reach` dos olhos. */
@@ -211,12 +249,17 @@ export function createInteraction({ player, items, world, entities, overlay, par
   const useInAir = () => net.useItem(
     Math.floor(player.body.x), Math.floor(player.body.y), Math.floor(player.body.z), NO_FACE);
 
-  /** Toque curto: ataca a criatura sob o dedo; sem criatura, usa ou coloca. Comida só com o dedo segurado. */
+  /** Toque curto: com Esfera, captura ou desafia a criatura sob o dedo; sem ela, ataca. */
   function tap(hit: RayHit | null, ray: Ray | undefined): void {
     const stack = held(), def = stack && itemDef(stack.id);
-    const entity = def?.ranged ? null : entityInSight(hit?.dist ?? Infinity, ray);
-    if (entity !== null) attack(entity);
-    else if (!def?.food || (hit && blockDef(world.getBlock(hit.x, hit.y, hit.z)).interact)) useOrPlace(hit, ray);
+    const ball = isBall(stack?.id);
+    const entity = def?.ranged ? null : ball
+      ? usableEntity(hit?.dist ?? Infinity, ray)
+      : entityInSight(hit?.dist ?? Infinity, ray);
+    if (entity !== null) {
+      if (ball) { net.interactEntity(entity); swing(); }
+      else attack(entity);
+    } else if (!def?.food || (hit && blockDef(world.getBlock(hit.x, hit.y, hit.z)).interact)) useOrPlace(hit, ray);
   }
 
   /** Toque longo: interage com a criatura, come ou dispara; no resto, minera. Verdadeiro no quadro em que um uso começa. */

@@ -31,6 +31,21 @@ export interface PlayerStateInfo {
   gamemode: number; seqAck: number; flying?: boolean; mountId: number;
 }
 
+export interface BattleStateInfo {
+  duelId: number;
+  allyKind: number; allyHp: number; allyMax: number;
+  enemyId: number; enemyKind: number; enemyHp: number; enemyMax: number;
+  specialLeft: number; turn: number; message: string;
+}
+
+export interface BattleEndInfo {
+  duelId: number; result: number; allyKind: number; allyEvolved: boolean;
+  enemyKind: number; enemyEvolved: boolean;
+  damage: number;
+  allyHp: number; allyMax: number; enemyHp: number; enemyMax: number;
+  message: string;
+}
+
 export interface NetEvents {
   onInit(init: InitInfo): void;
   onChunk(cx: number, cz: number, blocks: Uint16Array, biomes: Uint8Array): void;
@@ -67,6 +82,8 @@ export interface NetEvents {
   onHeldItem(entityId: number, itemId: number, offhandId: number): void;
   onFurnace(burnTicks: number, cookTicks: number, burnTotal: number): void;
   onXp(xp: number, level: number): void;
+  onBattleState(state: BattleStateInfo): void;
+  onBattleEnd(end: BattleEndInfo): void;
   onConnectFail(msg: string): void;
 }
 
@@ -190,6 +207,9 @@ export class NetClient {
   setSettings(viewDist: number, touch: boolean): void { const w = new Writer(); w.u8(C2S.SET_SETTINGS).u8(viewDist).u8(touch ? 1 : 0); this.send(w.out()); }
   pickBlock(id: number): void { const w = new Writer(); w.u8(C2S.PICK_BLOCK).u16(id); this.send(w.out()); }
   flightToggle(): void { const w = new Writer(); w.u8(C2S.FLIGHT_TOGGLE); this.send(w.out()); }
+  battleAction(action: number, duelId: number, turn: number): void {
+    const w = new Writer(); w.u8(C2S.BATTLE_ACTION).u32(duelId).u16(turn).u8(action); this.send(w.out());
+  }
 
   private handle(r: Reader, op: number): void {
     switch (op) {
@@ -322,6 +342,24 @@ export class NetClient {
       case S2C.SLEEP: r.u8(); break;
       case S2C.SET_GAMEMODE: r.u8(); break;
       case S2C.HELD_SLOT: this.ev.onHeldSlot(r.u8()); break;
+      case S2C.BATTLE_STATE: {
+        this.ev.onBattleState({
+          duelId: r.u32(),
+          allyKind: r.u8(), allyHp: r.u16(), allyMax: r.u16(),
+          enemyId: r.u32(), enemyKind: r.u8(), enemyHp: r.u16(), enemyMax: r.u16(),
+          specialLeft: r.u8(), turn: r.u16(), message: r.str(),
+        });
+        break;
+      }
+      case S2C.BATTLE_END: {
+        this.ev.onBattleEnd({
+          duelId: r.u32(), result: r.u8(), allyKind: r.u8(), allyEvolved: r.bool(),
+          enemyKind: r.u8(), enemyEvolved: r.bool(),
+          damage: r.u16(), allyHp: r.u16(), allyMax: r.u16(), enemyHp: r.u16(), enemyMax: r.u16(),
+          message: r.str(),
+        });
+        break;
+      }
     }
   }
 }

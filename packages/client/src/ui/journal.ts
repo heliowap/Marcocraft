@@ -37,8 +37,8 @@ export function createJournal(): Journal | null {
       }
       return [
         grid,
-        element('p', 'g-text journal-desktop', `Mire na criatura e pressione ${keyFor('register')} para registrar. Com a Pokébola na mão, pressione ${keyFor('use')} mirando a criatura para capturar ou o chão para soltar. Zekrom vive no alto das montanhas e Kyogre, na água: os dois pedem a Esfera Mestra. Use ${keyFor('mount')} para montar ou desmontar.`),
-        element('p', 'g-text journal-touch', 'Arraste a tela para mirar e toque em Registrar. Selecione a Pokébola na barra rápida e toque em Usar mirando na criatura para capturá-la, ou no chão para soltá-la. Zekrom vive no alto das montanhas e Kyogre, na água: os dois pedem a Esfera Mestra. Perto de uma montaria, toque em Montar. Use Subir e Descer para voar e Sair para desmontar.'),
+        element('p', 'g-text journal-desktop', `Mire na criatura e pressione ${keyFor('register')} para registrar. Com a Pokébola na mão, pressione ${keyFor('use')} mirando a criatura para capturar ou o chão para soltar. Com uma Pokébola ocupada, use na criatura selvagem para duelar: Atacar [1], Defender [2], Especial [3] e Fugir [4]. Uma vitória evolui a forma na mesma Esfera. Zekrom vive no alto das montanhas e Kyogre, na água: os dois pedem a Esfera Mestra. Use ${keyFor('mount')} para montar ou desmontar.`),
+        element('p', 'g-text journal-touch', 'Arraste a tela para mirar e toque em Registrar. Selecione a Pokébola na barra rápida e toque em Usar mirando na criatura para capturá-la, ou no chão para soltá-la. Com uma Pokébola ocupada, toque em Desafiar na criatura selvagem para duelar: toque em Atacar, Defender, Especial ou Fugir. Uma vitória evolui a forma na mesma Esfera. Zekrom vive no alto das montanhas e Kyogre, na água: os dois pedem a Esfera Mestra. Perto de uma montaria, toque em Montar. Use Subir e Descer para voar e Sair para desmontar.'),
       ];
     },
   };

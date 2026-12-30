@@ -3,7 +3,7 @@
 import type { Input } from './input.js';
 
 /** Quem pode tirar o controle da partida. `fora` vale antes de entrar e depois de perder a conexão. */
-export type ControlHolder = 'fora' | 'morte' | 'menu' | 'janela' | 'chat';
+export type ControlHolder = 'fora' | 'morte' | 'menu' | 'janela' | 'chat' | 'battle';
 
 export interface PlayControls {
   /** Verdadeiro só quando ninguém segura o controle. */

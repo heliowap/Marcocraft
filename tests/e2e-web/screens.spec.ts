@@ -423,16 +423,21 @@ test('legendas mostram o som, o lado de onde vem e somem', async ({ page }) => {
 });
 
 test('brilho clareia o terreno', async ({ page }) => {
-  await join(page, { viewDistance: 3 });
+  // Nome novo evita herdar posição e itens do jogador salvo por testes anteriores.
+  await join(page, { name: 'Brilho', viewDistance: 3 });
   await meshesSettled(page);
   const light = await page.evaluate(() => {
-    const { renderer } = (window as any).__marcocraft;
+    const { renderer, player } = (window as any).__marcocraft;
     // Lido direto da placa: uma cópia do canvas pode trazer um quadro anterior.
     const gl: WebGL2RenderingContext = renderer.renderer.getContext();
     const { drawingBufferWidth: width, drawingBufferHeight: height } = gl;
     const pixels = new Uint8Array(width * height * 4);
-    // Para baixo, para a imagem ser só terreno.
-    renderer.camera.rotation.set(-1.2, 0, 0);
+    // Cena própria, com luz intermediária de fim de tarde e a câmera olhando o terreno sob os pés.
+    const camera = renderer.camera;
+    camera.position.set(player.body.x, player.eyeY, player.body.z);
+    camera.rotation.set(-1.2, 0, 0);
+    camera.updateMatrixWorld();
+    renderer.updateSky(12500, camera.position, 0);
     return [0, 0.5, 1].map(value => {
       renderer.setBrightness(value);
       renderer.render();

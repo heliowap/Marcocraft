@@ -9,7 +9,7 @@ for (let i = 0; i < 5; i++) {
   const timer = setTimeout(() => ws.terminate(), 15000);
   const chunks = new Set();
   const name = Buffer.from('Bench' + i);
-  ws.on('open', () => ws.send(Buffer.concat([Buffer.from([1, 1, name.length, 0]), name])));
+  ws.on('open', () => ws.send(Buffer.concat([Buffer.from([1, 3, name.length, 0]), name])));
   ws.on('message', data => {
     if (data[0] !== 2 || chunks.size >= 12) return;
     chunks.add(data.subarray(1, 9).toString('hex'));

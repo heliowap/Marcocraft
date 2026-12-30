@@ -48,6 +48,13 @@ export function cameraDistance(getBlock: WorldGetBlock, [x, y, z]: readonly numb
   return Math.max(0, free - (free < THIRD_PERSON_DISTANCE ? WALL_GAP : 0));
 }
 
+/** Aplica a pose da câmera a partir do ponto visual comum, sem efeitos de balanço ou dano. */
+export function placeCamera(camera: THREE.PerspectiveCamera, player: ClientPlayer): void {
+  const [x, y, z, yaw, pitch] = player.cameraPos();
+  camera.position.set(x, y, z);
+  camera.rotation.set(pitch, yaw, 0);
+}
+
 export function createCameraRig({ camera, player, settings }: {
   camera: THREE.PerspectiveCamera;
   player: ClientPlayer;
@@ -77,7 +84,8 @@ export function createCameraRig({ camera, player, settings }: {
       const [x, y, z, yaw, pitch] = player.cameraPos();
       const height = playerEye(player.body);
       eye = mounted ? height : eye + (height - eye) * approach(0.5, dt);
-      if (!mounted) camera.position.set(x, y + eye - height, z);
+      // Montado ou não, a câmera sai do mesmo ponto visual do corpo, da mira e dos raios.
+      camera.position.set(x, y + eye - height, z);
       camera.rotation.set(pitch, yaw, 0);
 
       const tilt = effects.tilt(settings.damageTilt);

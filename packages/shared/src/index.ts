@@ -18,3 +18,4 @@ export * from './mining.js';
 export * from './finishes.js';
 export * from './window.js';
 export * from './furnace.js';
+export * from './battle.js';

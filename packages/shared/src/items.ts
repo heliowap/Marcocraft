@@ -37,6 +37,8 @@ export interface ItemDef {
   saturation?: number;
   tile: number;              // ícone no atlas (blocos usam tile do lado)
   desc?: string;
+  /** Dica curta mostrada na descrição do item. */
+  hint?: string;
 }
 
 const defs: (ItemDef | undefined)[] = [];
@@ -235,8 +237,10 @@ it({ id: ITEM.PROPULSOR_CENTELHAS, name: 'propulsor_de_centelhas', kind: 'tool',
   ranged: { ammo: ITEM.CAPSULA_CENTELHA, damage: 5, cooldownTicks: 12, speed: 23 } });
 mat(ITEM.CAPSULA_CENTELHA, 'capsula_de_centelha', 1106, 'Cápsula de Centelha', 48);
 
-it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile: 216, desc: 'Esfera de Captura' });
-it({ id: ITEM.ESFERA_MESTRA, name: 'esfera_mestra', kind: 'special', stack: 16, tile: 218, desc: 'Esfera Mestra' });
+it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile: 216, desc: 'Esfera de Captura',
+  hint: 'Use em uma criatura para capturar; no topo de um bloco, solta.' });
+it({ id: ITEM.ESFERA_MESTRA, name: 'esfera_mestra', kind: 'special', stack: 16, tile: 218, desc: 'Esfera Mestra',
+  hint: 'Captura lendárias; no topo de um bloco, solta a criatura.' });
 
 // Os IDs são de MOB e devem corresponder ao guia Aurora. MOB depende deste registro.
 /** Lambari (Kyogre) e Brasilha (Zekrom): só a Esfera Mestra os captura. */
@@ -252,6 +256,7 @@ for (const [kind, species] of captureSpecies) {
   it({
     id: ITEM.POKEBOLA + kind, name: `esfera_ocupada_${kind}`, kind: 'special',
     stack: 1, tile: isLegendary(kind) ? 219 : 217, desc: `Esfera com ${species}`,
+    hint: 'Use em uma criatura selvagem para duelar; no topo de um bloco, solta.',
   });
 }
 
@@ -265,4 +270,9 @@ export const ballFor = (kind: number): number => isLegendary(kind) ? ITEM.ESFERA
 export function capturedKind(itemId: number): number | undefined {
   const kind = itemId - ITEM.POKEBOLA;
   return capturable(kind) ? kind : undefined;
+}
+
+/** Esfera vazia que captura a Espécie (comum ou Mestra). */
+export function emptyBallFor(kind: number): number {
+  return ballFor(kind);
 }

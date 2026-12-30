@@ -24,6 +24,12 @@ const STEP_CORRECTION_HOLD = 0.05;
 const REST_SPEED = 0.05;
 /** Parte do desvio corrigida a cada estado do servidor (20 por segundo) com o jogador parado. */
 const REST_CORRECTION = 0.3;
+/** Duração linear entre duas confirmações do servidor (20 Hz = 50 ms). */
+const MOUNT_VISUAL_DURATION = 1 / TICK_RATE;
+/** Defasagem máxima do ponto visual em relação ao último estado recebido, em blocos. */
+const MOUNT_VISUAL_LAG = 1.5;
+/** Acima disto é teletransporte ou troca de entidade: o ponto visual salta. */
+const MOUNT_VISUAL_SNAP = 4;
 
 /** Raio em coordenadas do Mundo; `dir` é unitária. */
 export interface Ray { origin: number[]; dir: number[] }
@@ -73,6 +79,14 @@ export class ClientPlayer {
   private dx = 0;
   private dz = 0;
   private sprintSpent = false;
+  /** Ponto visual único do cavaleiro, da Montaria, do olho, da mira e dos raios. */
+  private mountVisualActive = false;
+  private mountVisual = {
+    x: 0, y: 0, z: 0,
+    fromX: 0, fromY: 0, fromZ: 0,
+    toX: 0, toY: 0, toZ: 0,
+    elapsed: 0, ready: false,
+  };
 
   constructor(private world: ClientWorld, private net: NetClient, private input: Input) {}
 
@@ -269,6 +283,63 @@ export class ClientPlayer {
     this.cameraHold = 0;
   }
 
+  /** Entra ou sai do conjunto montado: descarta a transição e começa no estado confirmado. */
+  setMountVisual(active: boolean): void {
+    this.mountVisualActive = active;
+    this.resetMountVisual();
+    this.resetCameraSmoothing();
+  }
+
+  /** Volta o ponto visual ao estado confirmado: montar, desmontar, morrer, teletransportar ou trocar de dimensão. */
+  resetMountVisual(): void {
+    const { x, y, z } = this.body;
+    const finite = Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z);
+    this.mountVisual = {
+      x: finite ? x : 0, y: finite ? y : 0, z: finite ? z : 0,
+      fromX: x, fromY: y, fromZ: z, toX: x, toY: y, toZ: z,
+      elapsed: MOUNT_VISUAL_DURATION, ready: finite,
+    };
+  }
+
+  /**
+   * Amostra o conjunto montado uma vez por quadro: interpolação linear de 50 ms entre confirmações
+   * regulares do servidor, sem extrapolar, com defasagem limitada e transição descartada em teleporte.
+   * O servidor continua autoritativo: `body` é o estado confirmado.
+   */
+  advanceMountVisual(dt: number): void {
+    if (!this.mountVisualActive) return;
+    const target = this.body, visual = this.mountVisual;
+    if (!visual.ready || ![target.x, target.y, target.z].every(Number.isFinite)) {
+      this.resetMountVisual();
+      return;
+    }
+    if (target.x !== visual.toX || target.y !== visual.toY || target.z !== visual.toZ) {
+      const dx = target.x - visual.x, dy = target.y - visual.y, dz = target.z - visual.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > MOUNT_VISUAL_SNAP) {
+        this.resetMountVisual();
+        return;
+      }
+      if (dist > MOUNT_VISUAL_LAG) {
+        // Defasagem limitada a poucos ticks: o ponto visual parte do limite atrás do alvo.
+        const keep = MOUNT_VISUAL_LAG / dist;
+        visual.x = target.x - dx * keep;
+        visual.y = target.y - dy * keep;
+        visual.z = target.z - dz * keep;
+      }
+      visual.fromX = visual.x; visual.fromY = visual.y; visual.fromZ = visual.z;
+      visual.toX = target.x; visual.toY = target.y; visual.toZ = target.z;
+      visual.elapsed = 0;
+    }
+    if (visual.elapsed < MOUNT_VISUAL_DURATION && dt > 0) {
+      visual.elapsed = Math.min(MOUNT_VISUAL_DURATION, visual.elapsed + dt);
+      const t = visual.elapsed / MOUNT_VISUAL_DURATION;
+      visual.x = visual.fromX + (visual.toX - visual.fromX) * t;
+      visual.y = visual.fromY + (visual.toY - visual.fromY) * t;
+      visual.z = visual.fromZ + (visual.toZ - visual.fromZ) * t;
+    }
+  }
+
   /** Sem `ray`, segue o olhar. Com ele, o alcance continua contado a partir dos olhos. */
   rayHit(maxDist = this.reach().block, includeSources = false, ray?: Ray): RayHit | null {
     const eye = [this.visualX, this.visualEyeY, this.visualZ];
@@ -288,11 +359,14 @@ export class ClientPlayer {
   /** Velocidade horizontal percebida, em blocos/s: a do último deslocamento, porque `vx` e `vz` já trazem o atrito. */
   get speed(): number { return Math.hypot(this.dx, this.dz) * TICK_RATE; }
 
-  /** A mira e a câmera acompanham o mesmo ponto durante a subida. */
-  get visualX(): number { return this.body.x - this.dx * (1 - this.fraction); }
-  get visualZ(): number { return this.body.z - this.dz * (1 - this.fraction); }
+  /** A mira e a câmera acompanham o mesmo ponto durante a subida. Montado, o ponto visual é o do conjunto suavizado. */
+  get visualX(): number { return this.mountVisualActive ? this.mountVisual.x : this.body.x - this.dx * (1 - this.fraction); }
+  get visualZ(): number { return this.mountVisualActive ? this.mountVisual.z : this.body.z - this.dz * (1 - this.fraction); }
+  /** Pés visuais do jogador; no conjunto montado é o ponto confirmado amortecido. */
+  get visualY(): number { return this.mountVisualActive ? this.mountVisual.y : this.body.y; }
   get visualEyeY(): number {
     const b = this.body;
+    if (this.mountVisualActive) return this.mountVisual.y + playerEye(b);
     const ex = this.visualX, ez = this.visualZ;
     const eye = this.eyeY;
     let ey = Math.max(b.y + 0.1, eye + this.cameraOffsetY);

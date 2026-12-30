@@ -2,7 +2,8 @@
 
 import {
   GRAVITY, TERMINAL_VELOCITY, STEP_HEIGHT, AUTO_STEP_HEIGHT, TICK_RATE,
-  FLY_SPEED, FLY_SPRINT_SPEED, FLY_LIFT, MOVE_SPEED, SPRINT_BOOST, SNEAK_FACTOR, USE_FACTOR, AIR_ACCEL, FLUID_ACCEL,
+  FLY_SPEED, FLY_SPRINT_SPEED, FLY_LIFT, MOUNT_SPEED, MOUNT_ACCEL, MOUNT_DRAG, MOUNT_LIFT_SPEED, MOUNT_LIFT_ACCEL,
+  MOVE_SPEED, SPRINT_BOOST, SNEAK_FACTOR, USE_FACTOR, AIR_ACCEL, FLUID_ACCEL,
   PLAYER_GRAVITY, JUMP_STRENGTH, SPRINT_JUMP_PUSH, JUMP_DELAY_TICKS, CLIMB_LIMIT, CLIMB_RISE, FLUID_LIFT, FLUID_JUMP_DEPTH,
   AIR_FRICTION, GROUND_SLIP, SPRINT_HUNGER, MINOR_COLLISION_ANGLE,
   PLAYER_HEIGHT, PLAYER_SNEAK_HEIGHT, PLAYER_SWIM_HEIGHT, PLAYER_EYE, PLAYER_SNEAK_EYE, PLAYER_SWIM_EYE,
@@ -68,6 +69,8 @@ export function stepPlayer(state: PhysicsBody, input: {
   const jump = !!(keys & k.JUMP);
   const down = !!(keys & k.SNEAK);
   const free = b.flying || b.noClip;
+  /** Montaria: aceleração, arrasto e limites próprios, separados do voo do Criativo. */
+  const mountFlight = mounted && b.flying && !b.noClip;
 
   const water = free ? 0 : fluidDepth(get, b, 'water');
   const lava = free ? 0 : fluidDepth(get, b, 'lava');
@@ -97,40 +100,74 @@ export function stepPlayer(state: PhysicsBody, input: {
   if (grounded && vy === 0) vy = liquid ? -PLAYER_GRAVITY / 16 : -PLAYER_GRAVITY * 0.98;
 
   let delay = Math.max(0, (b.jumpDelay ?? 0) - 1), jumped = false;
-  if (free) vy += (Number(jump) - Number(down)) * FLY_LIFT;
-  else if (!jump) delay = 0;
-  else if (liquid && !(grounded && (water || lava) <= FLUID_JUMP_DEPTH)) vy += FLUID_LIFT;
-  else if (grounded && delay === 0) {
-    vy = JUMP_STRENGTH;
-    delay = JUMP_DELAY_TICKS;
-    jumped = true;
-    if (sprinting) {
-      const [px, pz] = moveRelative(yaw, 0, -1, SPRINT_JUMP_PUSH);
-      vx += px; vz += pz;
-    }
-  }
-  b.jumpDelay = delay;
-  if (water > 0 && down) vy -= FLUID_LIFT;
-  if (swimming) {
-    const look = Math.sin(input.pitch ?? 0);
-    // Sem água acima da cabeça, olhar para cima não tira o corpo da superfície.
-    if (look <= 0 || jump || isFluid(get(Math.floor(b.x), Math.floor(b.y + 0.9), Math.floor(b.z)))) {
-      vy += (look - vy) * (look < -0.2 ? 0.085 : 0.06);
-    }
-  }
-
+  let ax = 0, az = 0;
   const slip = blockDef(get(Math.floor(b.x), Math.floor(b.y - 0.5), Math.floor(b.z))).slipperiness ?? GROUND_SLIP;
-  const boost = sprinting ? SPRINT_BOOST : 1;
-  const accel = free ? (sprinting ? FLY_SPRINT_SPEED : FLY_SPEED) / TICK_RATE * (1 - AIR_FRICTION) / INPUT_SCALE
-    : liquid ? FLUID_ACCEL
-    : grounded ? MOVE_SPEED * boost * (GROUND_SLIP / slip) ** 3 : AIR_ACCEL * boost;
-  const slowed = ((sneaking || crawling) && !free ? SNEAK_FACTOR : 1) * (using ? USE_FACTOR : 1);
-  const [ax, az] = moveRelative(yaw, x, z, Math.min(1, Math.hypot(x, z) * INPUT_SCALE * slowed) * accel);
-  vx += ax; vz += az;
-  if (ladder && !liquid) {
-    vx = Math.max(-CLIMB_LIMIT, Math.min(CLIMB_LIMIT, vx));
-    vz = Math.max(-CLIMB_LIMIT, Math.min(CLIMB_LIMIT, vz));
-    vy = Math.max(down ? 0 : -CLIMB_LIMIT, vy);
+  if (mountFlight) {
+    const dt = 1 / TICK_RATE;
+    const wishLength = Math.hypot(x, z);
+    const cruise = MOUNT_SPEED / TICK_RATE;
+    const maxStep = MOUNT_ACCEL / (TICK_RATE * TICK_RATE);
+    if (wishLength > 0) {
+      // Sem bônus diagonal: a direção é normalizada e vale a mesma velocidade em qualquer ângulo.
+      const [dx, dz] = moveRelative(yaw, x, z, 1);
+      const targetX = dx * cruise, targetZ = dz * cruise;
+      const ddx = targetX - vx, ddz = targetZ - vz;
+      const gap = Math.hypot(ddx, ddz);
+      if (gap <= maxStep) { vx = targetX; vz = targetZ; }
+      else { vx += ddx / gap * maxStep; vz += ddz / gap * maxStep; }
+    } else {
+      // Soltar freia até o repouso; inverter exige dissipar a velocidade anterior.
+      const drag = Math.exp(-MOUNT_DRAG * dt);
+      vx *= drag; vz *= drag;
+      if (Math.hypot(vx, vz) < 0.003) vx = vz = 0;
+    }
+    const verticalWish = Number(jump) - Number(down);
+    const liftTarget = verticalWish * MOUNT_LIFT_SPEED / TICK_RATE;
+    const liftStep = MOUNT_LIFT_ACCEL / (TICK_RATE * TICK_RATE);
+    if (verticalWish === 0) {
+      if (Math.abs(vy) <= liftStep) vy = 0;
+      else vy -= Math.sign(vy) * liftStep;
+    } else {
+      const gap = liftTarget - vy;
+      if (Math.abs(gap) <= liftStep) vy = liftTarget;
+      else vy += Math.sign(gap) * liftStep;
+    }
+    b.jumpDelay = 0;
+  } else {
+    if (free) vy += (Number(jump) - Number(down)) * FLY_LIFT;
+    else if (!jump) delay = 0;
+    else if (liquid && !(grounded && (water || lava) <= FLUID_JUMP_DEPTH)) vy += FLUID_LIFT;
+    else if (grounded && delay === 0) {
+      vy = JUMP_STRENGTH;
+      delay = JUMP_DELAY_TICKS;
+      jumped = true;
+      if (sprinting) {
+        const [px, pz] = moveRelative(yaw, 0, -1, SPRINT_JUMP_PUSH);
+        vx += px; vz += pz;
+      }
+    }
+    b.jumpDelay = delay;
+    if (water > 0 && down) vy -= FLUID_LIFT;
+    if (swimming) {
+      const look = Math.sin(input.pitch ?? 0);
+      // Sem água acima da cabeça, olhar para cima não tira o corpo da superfície.
+      if (look <= 0 || jump || isFluid(get(Math.floor(b.x), Math.floor(b.y + 0.9), Math.floor(b.z)))) {
+        vy += (look - vy) * (look < -0.2 ? 0.085 : 0.06);
+      }
+    }
+
+    const boost = sprinting ? SPRINT_BOOST : 1;
+    const accel = free ? (sprinting ? FLY_SPRINT_SPEED : FLY_SPEED) / TICK_RATE * (1 - AIR_FRICTION) / INPUT_SCALE
+      : liquid ? FLUID_ACCEL
+      : grounded ? MOVE_SPEED * boost * (GROUND_SLIP / slip) ** 3 : AIR_ACCEL * boost;
+    const slowed = ((sneaking || crawling) && !free ? SNEAK_FACTOR : 1) * (using ? USE_FACTOR : 1);
+    [ax, az] = moveRelative(yaw, x, z, Math.min(1, Math.hypot(x, z) * INPUT_SCALE * slowed) * accel);
+    vx += ax; vz += az;
+    if (ladder && !liquid) {
+      vx = Math.max(-CLIMB_LIMIT, Math.min(CLIMB_LIMIT, vx));
+      vz = Math.max(-CLIMB_LIMIT, Math.min(CLIMB_LIMIT, vz));
+      vy = Math.max(down ? 0 : -CLIMB_LIMIT, vy);
+    }
   }
 
   b.vx = vx * TICK_RATE; b.vy = vy * TICK_RATE; b.vz = vz * TICK_RATE;
@@ -154,11 +191,17 @@ export function stepPlayer(state: PhysicsBody, input: {
     } else if (b.onGround) b.flying = false;
   }
   const dx = b.x - state.x, dz = b.z - state.z, distance = Math.hypot(dx, dz);
+  const landed = b.onGround;
+  if (mountFlight) {
+    b.blocked = false;
+    // O eixo bloqueado já sai com velocidade zero de `moveWithCollisions`; a Montaria não tem gravidade.
+    if (landed && b.vy < 0) b.vy = 0;
+    return { body: b, sprinting: false, sneaking, swimming, distance, exhaustion: 0 };
+  }
   const alignment = (ax * dx + az * dz) / (Math.hypot(ax, az) * distance);
   b.blocked = hit && !(alignment > Math.cos(MINOR_COLLISION_ANGLE));
 
   // Atrito e gravidade preparam a velocidade do próximo passo.
-  const landed = b.onGround;
   vx = b.vx / TICK_RATE; vy = b.vy / TICK_RATE; vz = b.vz / TICK_RATE;
   if (!free) {
     const factor = blockDef(get(Math.floor(b.x), Math.floor(b.y), Math.floor(b.z))).slowFactor ??

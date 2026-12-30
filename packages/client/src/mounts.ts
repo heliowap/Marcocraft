@@ -1,8 +1,8 @@
 // Montaria: procura, câmera e ajuda na tela. O servidor decide quem monta.
 
-import * as THREE from 'three';
 import { MOB, MOBS } from '@marcocraft/shared';
 import { aurora } from './aurora.js';
+import { placeCamera } from './camera.js';
 import type { EntityView } from './entities.js';
 import type { ClientPlayer } from './player.js';
 import type { Renderer } from './renderer.js';
@@ -23,8 +23,10 @@ export interface Mounts {
   confirm(id: number): void;
   /** Pede ao servidor para montar na mais próxima, com preferência pela que está à frente, ou desmontar. */
   toggle(): void;
-  /** Uma vez por quadro, depois das entidades. Montado, também move a câmera. */
-  update(now: number, dt: number, showHelp: boolean): void;
+  /** Avança o ponto visual do conjunto uma única vez por quadro, antes da mira e da interação. */
+  advance(dt: number): void;
+  /** Uma vez por quadro, depois das entidades. `placeCamera: false` reaproveita a câmera já calculada pelo jogador. */
+  update(now: number, dt: number, showHelp: boolean, placeCamera?: boolean): void;
 }
 
 export function createMounts({ player, entities, renderer, helpRoot, isTouch, mountKey, sendCommand }: {
@@ -41,7 +43,9 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
   let nearby = 0;
   let nextSearch = 0;
   let cameraBefore = 0;
-  const cameraTarget = new THREE.Vector3();
+  let advanced = false;
+  /** Malha local da Montaria escondida quando a câmera de terceira pessoa entra nela. */
+  let mountHidden = false;
 
   const help = document.createElement('div');
   help.id = 'mount-help';
@@ -87,12 +91,44 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
   }
 
   function poseMount(): void {
-    const { x, y, z } = player.body;
     const mount = entities.get(id);
     if (mount) {
-      mount.group.position.set(x, y - MOBS[mount.kind]!.mount!.seat, z);
+      // O mesmo ponto visual do cavaleiro e da câmera move a Montaria inteira, preservando os pivôs.
+      mount.group.position.set(player.visualX, player.visualY - MOBS[mount.kind]!.mount!.seat, player.visualZ);
       mount.group.rotation.y = player.yaw;
     }
+  }
+
+  /** Restaura a malha local da Montaria (saída, desmontagem ou troca de entidade). */
+  function restoreMount(): void {
+    const current = entities.get(id);
+    if (current) current.group.visible = true;
+    mountHidden = false;
+  }
+
+  /** Oculta só a malha local quando a câmera de terceira pessoa fica dentro dela, com histerese. */
+  function updateMountVisibility(mount: EntityView): void {
+    if (player.camMode === 0 || player.dead) {
+      mountHidden = false;
+      mount.group.visible = true;
+      return;
+    }
+    const def = MOBS[mount.kind];
+    const seat = def?.mount?.seat ?? 1.1;
+    const cam = renderer.camera.position;
+    const dx = cam.x - player.visualX, dy = cam.y - player.visualEyeY, dz = cam.z - player.visualZ;
+    const eyeDist = Math.hypot(dx, dy, dz);
+    const halfWidth = Math.max(0.75, (def?.width ?? 0.6) / 2 + 0.5);
+    const depth = Math.max(1.15, (def?.height ?? 1) / 2 + 1);
+    const relativeY = cam.y - (player.visualY - seat);
+    const insideBox = (margin: number) =>
+      Math.abs(dx) <= halfWidth + margin && Math.abs(dz) <= depth + margin &&
+      relativeY >= -0.1 - margin && relativeY <= 2.15 + margin;
+    const inside = mountHidden
+      ? eyeDist < 1.35 || insideBox(0.25)
+      : eyeDist < 1.05 || insideBox(0);
+    mountHidden = inside;
+    mount.group.visible = !mountHidden;
   }
 
   return {
@@ -100,25 +136,42 @@ export function createMounts({ player, entities, renderer, helpRoot, isTouch, mo
     get near() { return findNearest() !== 0; },
     confirm(next) {
       if (next === id) return;
-      player.resetCameraSmoothing();
-      if (!id) {
+      restoreMount();
+      if (!id && next) {
         cameraBefore = player.camMode;
         player.camMode = 1;
-        renderer.camera.position.set(player.body.x, player.eyeY, player.body.z);
-      } else if (!next) player.camMode = cameraBefore;
+      } else if (id && !next) player.camMode = cameraBefore;
       id = next;
       nextSearch = 0;
+      advanced = false;
+      player.setMountVisual(next !== 0);
+      if (next) {
+        const mount = entities.get(next);
+        if (mount) mount.group.visible = true;
+        placeCamera(renderer.camera, player);
+      }
     },
     toggle() {
       if (id) { sendCommand('/desmontar'); return; }
       const target = findNearest();
       if (target) sendCommand('/montar ' + target);
     },
-    update(now, dt, showHelp) {
+    advance(dt) {
+      if (!id) { advanced = false; return; }
+      player.advanceMountVisual(dt);
+      advanced = true;
+    },
+    update(now, dt, showHelp, place = true) {
       if (id) {
+        if (!advanced) player.advanceMountVisual(dt);
+        advanced = false;
         poseMount();
-        const [x, y, z] = player.cameraPos();
-        renderer.camera.position.lerp(cameraTarget.set(x, y, z), 1 - Math.exp(-18 * dt));
+        // Testes e chamadas isoladas ainda recebem a câmera; no laço principal o jogador já a calculou uma vez.
+        if (place) placeCamera(renderer.camera, player);
+        const mount = entities.get(id);
+        if (mount) updateMountVisibility(mount);
+      } else {
+        advanced = false;
       }
       updateHelp(now, showHelp);
     },

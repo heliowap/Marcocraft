@@ -45,6 +45,8 @@ export class Input {
       // A tecla do Inventário fecha a Janela mesmo com o foco num botão dela, como o do livro de receitas.
       const closes = e.code === this.binds.inventory && !['Enter', 'Space'].includes(e.code) &&
         e.target instanceof HTMLElement && e.target.closest('.invscreen button');
+      // No painel do duelo, Tab/Enter/Setas pertencem ao foco e aos botões, não à partida.
+      if (e.code !== 'Escape' && e.target instanceof HTMLElement && e.target.closest('.battle-panel')) return;
       if (e.code !== 'Escape' && !closes && e.target instanceof HTMLElement &&
           !e.target.closest('#touch-controls') && e.target.closest('input,select,textarea,button,summary')) return;
       this.press(e.code, e.timeStamp);

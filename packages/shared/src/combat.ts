@@ -1,4 +1,4 @@
-import { ITEM, itemDef } from './items.js';
+import { ITEM, capturedKind, itemDef } from './items.js';
 import { REACH_DISTANCE, TICK_RATE } from './constants.js';
 
 /** Ticks até a carga cheia: 20 ÷ velocidade de ataque; a mão leva 5 (minecraft.wiki/w/Melee_attack#Attack_cooldown). */
@@ -16,7 +16,8 @@ function chargeTicks(itemId: number): number {
 export function reach(creative: boolean, itemId = 0, touch = false): { block: number; entity: number; use: number } {
   const block = touch ? (creative ? 12 : 6) : creative ? 5 : 4.5;
   const entity = creative && itemId !== 0 ? 5 : 3;
-  return { block, entity, use: itemId === ITEM.POKEBOLA ? REACH_DISTANCE : entity };
+  const ball = itemId === ITEM.POKEBOLA || itemId === ITEM.ESFERA_MESTRA || capturedKind(itemId) !== undefined;
+  return { block, entity, use: ball ? REACH_DISTANCE : entity };
 }
 
 /** Fração da Carga de ataque, de 0 a 1, para o indicador. O dano usa meio tick a mais. */

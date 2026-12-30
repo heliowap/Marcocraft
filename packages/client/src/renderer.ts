@@ -134,28 +134,95 @@ uniform vec3 uZenith;
 uniform vec3 uSunColor;
 uniform float uSunVisibility;
 uniform float uTime;
+uniform float uStorm;     // 0 limpo, 1 chuva/neve
 varying vec3 vDir;
+
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+// Cratera pequena e estável, no disco unitário da Lua: fundo escuro e borda iluminada.
+float crater(vec2 q, vec2 c, float r) {
+  float d = length(q - c) / r;
+  float bowl = 1.0 - smoothstep(0.55, 1.0, d);
+  float rim = smoothstep(0.72, 1.0, d) * (1.0 - smoothstep(1.0, 1.28, d));
+  return -0.22 * bowl + 0.14 * rim;
+}
+
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
   float sunDot = dot(d, uSunDir);
+  float moonDot = dot(d, -uSunDir);
   vec3 col = mix(uHorizon, uZenith, pow(max(h, 0.0), 0.55));
-  float halo = pow(max(sunDot, 0.0), 10.0) * uSunVisibility;
-  col += uSunColor * halo * (0.14 + 0.20 * (1.0 - max(h, 0.0)));
-  float disk = smoothstep(0.9993, 0.9997, sunDot);
-  col = mix(col, vec3(1.0, 0.96, 0.82), disk * uSunVisibility);
-  float moon = smoothstep(0.999, 0.99935, dot(d, -uSunDir));
-  col = mix(col, vec3(0.74, 0.82, 0.94), moon * (1.0 - uDay) * smoothstep(-0.02, 0.03, h));
-  // estrelas (visíveis à noite)
-  if (uDay < 0.35 && h > 0.0) {
+
+  // Discos geométricos, independentes da opacidade do crepúsculo.
+  float SUN_COS = 0.99925;
+  float MOON_COS = 0.9990;
+  float sunEdge = max(fwidth(sunDot) * 1.25, 1e-5);
+  float moonEdge = max(fwidth(moonDot) * 1.25, 1e-5);
+  float sunGeom = smoothstep(SUN_COS - sunEdge, SUN_COS + sunEdge, sunDot);
+  float moonGeom = smoothstep(MOON_COS - moonEdge, MOON_COS + moonEdge, moonDot);
+  float celestialMask = (1.0 - sunGeom) * (1.0 - moonGeom);
+
+  // Estrelas primeiro: ficam atrás dos discos geométricos (inclusive com a Lua parcial no crepúsculo),
+  // tênues perto do horizonte e sob chuva/neve.
+  float night = 1.0 - smoothstep(0.0, 0.35, uDay);
+  if (night > 0.001 && h > 0.0 && celestialMask > 0.001) {
     vec2 sp = d.xz / (d.y + 0.5) * 220.0;
     float star = hash(floor(sp));
     if (star > 0.995) {
       float tw = 0.6 + 0.4 * sin(uTime * 2.0 + star * 40.0);
-      col += vec3(0.9, 0.9, 1.0) * tw * (0.35 - uDay) / 0.35;
+      float horizonFade = smoothstep(0.0, 0.28, h);
+      col += vec3(0.9, 0.9, 1.0) * tw * night * horizonFade * (1.0 - uStorm) * celestialMask * 0.9;
     }
   }
+
+  // Sol: núcleo mais luminoso, halo gradual e contido, tons quentes perto do horizonte.
+  float sunUp = max(sunDot, 0.0);
+  float horizonWarm = 1.0 - smoothstep(0.0, 0.55, abs(uSunDir.y));
+  if (uSunVisibility > 0.001 && sunUp > 0.0) {
+    float wide = pow(sunUp, 6.0);
+    float midHalo = pow(sunUp, 36.0);
+    float nearHalo = pow(sunUp, 300.0);
+    vec3 warm = mix(vec3(1.0, 0.92, 0.78), uSunColor, 0.45 + 0.35 * horizonWarm);
+    col += warm * uSunVisibility * (0.035 * wide + 0.085 * midHalo + 0.18 * nearHalo) * (1.0 + 0.25 * horizonWarm);
+  }
+  float sunDisc = sunGeom * uSunVisibility;
+  if (sunDisc > 0.0) {
+    float radial = clamp((sunDot - SUN_COS) / (1.0 - SUN_COS), 0.0, 1.0);
+    vec3 sunEdgeColor = mix(vec3(1.0, 0.78, 0.38), uSunColor, 0.4);
+    vec3 sunCoreColor = vec3(1.0, 0.99, 0.94);
+    vec3 sunColor = mix(sunEdgeColor, sunCoreColor, smoothstep(0.10, 0.72, radial));
+    col = mix(col, sunColor, sunDisc);
+  }
+
+  // Lua: disco antisserrilhado, volume esférico, manchas e crateras estáveis, sem textura externa.
+  float moonVisible = (1.0 - smoothstep(0.01, 0.25, uDay)) * (1.0 - 0.65 * uStorm) * smoothstep(-0.02, 0.04, h);
+  if (moonVisible > 0.001 && moonDot > 0.99) {
+    // Referencial contínuo: o Sol e a Lua correm no plano XY, então o eixo Z é sempre perpendicular
+    // e o quadro não degenera nem gira ao atravessar o zênite ou o horizonte.
+    vec3 moonDir = -uSunDir;
+    vec3 right = normalize(cross(vec3(0.0, 0.0, 1.0), moonDir));
+    vec3 up = cross(moonDir, right);
+    float disc = moonGeom * moonVisible;
+    if (disc > 0.0) {
+      float sinR = sqrt(max(1.0 - MOON_COS * MOON_COS, 1e-6));
+      vec2 q = vec2(dot(d, right), dot(d, up)) / sinR;
+      float r2 = dot(q, q);
+      vec3 n = vec3(q, sqrt(max(0.0, 1.0 - r2)));
+      float maria = sin(q.x * 3.4 + q.y * 1.7) * 0.5 + 0.5;
+      maria = smoothstep(0.35, 0.85, maria + 0.25 * sin(q.x * 6.0 - q.y * 4.0));
+      vec3 albedo = mix(vec3(0.78, 0.84, 0.94), vec3(0.52, 0.58, 0.72), maria * 0.55);
+      float marks = crater(q, vec2(-0.32, 0.28), 0.16) + crater(q, vec2(0.28, 0.18), 0.12)
+        + crater(q, vec2(0.05, -0.36), 0.10) + crater(q, vec2(-0.12, -0.08), 0.065);
+      vec3 lightDir = normalize(vec3(-0.45, 0.55, 0.72));
+      float ndl = clamp(dot(n, lightDir) * 0.5 + 0.5, 0.0, 1.0);
+      float limb = 0.55 + 0.45 * n.z;
+      float shade = clamp((0.50 + 0.55 * ndl) * limb + marks * (0.55 + 0.45 * n.z), 0.08, 1.30);
+      vec3 moonColor = albedo * shade * 0.68;
+      col = mix(col, moonColor, disc);
+    }
+  }
+
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -260,7 +327,7 @@ export class Renderer {
       new THREE.ShaderMaterial({
         vertexShader: SKY_VS, fragmentShader: SKY_FS,
         uniforms: {
-          uDay: { value: 1 }, uTime: { value: 0 }, uSunVisibility: { value: 1 },
+          uDay: { value: 1 }, uTime: { value: 0 }, uSunVisibility: { value: 1 }, uStorm: { value: 0 },
           uSunDir: { value: this._sunDir }, uHorizon: { value: this.fogColor },
           uZenith: { value: this.zenithColor }, uSunColor: { value: this.sunColor },
         },
@@ -359,26 +426,32 @@ export class Renderer {
     // sol nasce no Leste (+X), se põe no Oeste (-X): direção do sol
     const sunDir = this._sunDir.set(Math.cos(sa), Math.sin(sa), 0).normalize();
     const skyMat = this.skyDome.material as THREE.ShaderMaterial;
+    const smooth = (value: number) => {
+      const t = clamp(value, 0, 1);
+      return t * t * (3 - 2 * t);
+    };
     const overcast = weather > 0 ? 0.65 : 0;
-    const daylight = clamp((sunDir.y + 0.17) / 0.55, 0, 1);
-    const twilight = (1 - clamp(Math.abs(sunDir.y) / 0.32, 0, 1)) * (1 - overcast);
-    const sunStrength = clamp((sunDir.y + 0.02) / 0.28, 0, 1) * (1 - overcast);
+    const storm = weather > 0 ? 1 : 0;
+    const daylight = smooth((sunDir.y + 0.17) / 0.55);
+    const twilight = (1 - smooth(Math.abs(sunDir.y) / 0.55)) * (1 - overcast);
+    const sunStrength = smooth((sunDir.y + 0.02) / 0.28) * (1 - overcast);
     const nowS = performance.now() / 1000;
 
     this.fogColor.setRGB(
-      lerp(0.043, 0.68 - overcast * 0.21, daylight) + twilight * 0.19,
-      lerp(0.058, 0.79 - overcast * 0.28, daylight) + twilight * 0.045,
-      lerp(0.099, 0.87 - overcast * 0.30, daylight) - twilight * 0.035,
+      lerp(0.043, 0.68 - overcast * 0.21, daylight) + twilight * 0.28,
+      lerp(0.058, 0.79 - overcast * 0.28, daylight) + twilight * 0.075,
+      Math.max(0.02, lerp(0.099, 0.87 - overcast * 0.30, daylight) - twilight * 0.16),
     );
     this.zenithColor.setRGB(
       lerp(0.018, 0.23 + overcast * 0.13, daylight),
       lerp(0.026, 0.46 - overcast * 0.14, daylight),
       lerp(0.065, 0.73 - overcast * 0.40, daylight),
     );
-    this.sunColor.setRGB(1, lerp(0.97, 0.64, twilight), lerp(0.89, 0.40, twilight));
+    this.sunColor.setRGB(1, lerp(0.96, 0.52, twilight), lerp(0.88, 0.26, twilight));
     skyMat.uniforms.uDay.value = daylight;
-    skyMat.uniforms.uSunVisibility.value = (1 - overcast) * clamp((sunDir.y + 0.055) / 0.07, 0, 1);
+    skyMat.uniforms.uSunVisibility.value = (1 - overcast) * smooth((sunDir.y + 0.055) / 0.07);
     skyMat.uniforms.uTime.value = nowS;
+    skyMat.uniforms.uStorm.value = storm;
     this.skyDome.position.copy(camPos);
 
     for (const m of [this.matOpaque, this.matCutout, this.matTrans, this.matCross]) {

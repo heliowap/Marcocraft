@@ -6,7 +6,9 @@ import { serveGame } from './web.js';
 import {
   C2S, S2C, Writer, Reader, PROTOCOL_VERSION, meleeAttack, receiveHit, SWEEP_DAMAGE, type HitWindow,
   msgInit, msgChunk, msgBlockUpdate, msgEntitySpawn, msgEntityDelta,
-  msgContainerOpen, msgContainerUpdate, msgWorldState,
+  msgContainerOpen, msgContainerUpdate, msgWorldState, msgBattleState, msgBattleEnd,
+  BATTLE, BATTLE_RESULT, BATTLE_DISTANCE, BATTLE_IDLE_TICKS, BATTLE_TARGET_COOLDOWN_TICKS,
+  MATURITY_TICKS, EVOLVE_RETRY_TICKS, nextForm, evolvedHealth, createDuel, duelAction, battleStats,
   CHUNK_X, CHUNK_Y, CHUNK_Z, TICK_MS, DAY_LENGTH_TICKS, CRAFT2_SIZE,
   B, blockDef, isFluid, Stack, mkStack, emptyStack, isEmpty, itemDef,
   ITEM, FINISH_RECIPE, MOB, ballFor, capturable, capturedKind, raycast, applyWindowAction, readWindowAction,
@@ -24,7 +26,7 @@ import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { groundAt, swimmable } from './habitat.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
-import { ServerPlayer, OpenContainer, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
+import { ServerPlayer, OpenContainer, BattleSession, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
 import { WorldDb } from './db.js';
@@ -180,6 +182,7 @@ export class GameServer {
   private readonly weaponReadyAt = new WeakMap<ServerPlayer, number>();
   private readonly attackStart = new WeakMap<ServerPlayer, { id: number; tick: number }>();
   private readonly hitWindows = new WeakMap<ServerPlayer, HitWindow>();
+  private nextDuelId = 1;
 
   async start(): Promise<void> {
     this.cfg = loadConfig(process.cwd());
@@ -463,6 +466,7 @@ export class GameServer {
 
   private onLeave(p: ServerPlayer): void {
     if (this.playerMap.get(p.id) !== p) return;
+    if (p.duel) this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
     this.dismountPlayer(p);
     this.departed.set(p.name.toLowerCase(), playerRecord(p));
     this.playerMap.delete(p.id);
@@ -506,6 +510,7 @@ export class GameServer {
     }
 
     for (const p of this.playerMap.values()) this.tickPlayer(p);
+    this.tickBattles();
     this.ents.tick(this.tick);
     this.ents.trySpawn(this.tick);
     this.closeStaleWindows();
@@ -533,10 +538,12 @@ export class GameServer {
       return 'Você não pode montar agora.';
     }
     if (p.mountId !== undefined) return 'Você já está montado.';
+    if (p.duel) return 'Termine o duelo primeiro.';
     const mount = this.ents.byId(id);
     if (!mount || !isMountable(mount) || !isNearMount(p, mount)) {
       return 'Aproxime-se a até 5 blocos de uma criatura voadora que possa ser montada.';
     }
+    if (mount.duelPlayerId !== undefined) return 'Essa criatura está em um duelo.';
     if (mount.riderId !== undefined) return 'Essa criatura já está montada.';
     if (!this.clearSight(p, mount.x, mount.y + mount.height / 2, mount.z)) return 'Há um bloco entre você e a criatura.';
 
@@ -744,6 +751,7 @@ export class GameServer {
       p.health = 0;
       p.dead = true;
       p.eating = undefined;
+      if (p.duel) this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
       this.dismountPlayer(p);
       this.dropInventory(p);
       this.broadcastChat(`${p.name} morreu (${cause})`);
@@ -844,6 +852,7 @@ export class GameServer {
   }
 
   private relocatePlayer(p: ServerPlayer, { x, y, z }: Position, portalCooldown = 0): void {
+    if (p.duel) this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
     this.dismountPlayer(p);
     this.loadTerrain(x, z, p.body.width / 2);
     const b = p.body;
@@ -868,6 +877,9 @@ export class GameServer {
         const keys = r.u8(), yaw = r.f32(), pitch = r.f32();
         const hotbarSlot = r.u8() % 9;
         if (!(Math.abs(yaw) <= MAX_YAW) || !Number.isFinite(pitch)) break;
+        if (p.duel && hotbarSlot !== p.duel.allySlot) {
+          this.endBattle(p, BATTLE_RESULT.ABORTED, 'Você trocou de Slot; duelo interrompido.', { cooldownTarget: false });
+        }
         p.keys = keys;
         p.yaw = yaw; p.pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
         p.seqAck = seq;
@@ -914,6 +926,13 @@ export class GameServer {
       case C2S.SWING:
         if (!p.dead && p.gamemode !== GM.ESPECTADOR) p.swings = (p.swings + 1) & 255;
         break;
+      case C2S.BATTLE_ACTION: {
+        // Exatamente u32 duelId + u16 turno + u8 ação; truncado ou com sobra é ignorado.
+        if (r.remaining !== 7) break;
+        const duelId = r.u32(), turn = r.u16(), action = r.u8();
+        this.handleBattleAction(p, action, duelId, turn);
+        break;
+      }
       case C2S.USE_ITEM: {
         this.useItem(p, r.i32(), r.i16(), r.i32(), r.u8());
         break;
@@ -924,6 +943,7 @@ export class GameServer {
         break;
       }
       case C2S.INV_CLOSE: {
+        if (p.duel) this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
         this.returnItems(p, this.takeTemporaryItems(p));
         this.sendInventory(p);
         break;
@@ -931,11 +951,19 @@ export class GameServer {
       case C2S.WINDOW_ACTION: {
         const request = readWindowAction(r);
         if (!request) break;
+        if (p.duel) {
+          // Nenhuma mutação de Slot durante o duelo: aborta sem ganho e devolve o estado confirmado.
+          this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
+          this.send(p, S2C.WINDOW_ACK, (w) => w.u16(request.seq));
+          this.sendInventory(p);
+          break;
+        }
         this.applyWindow(p, request.action);
         this.send(p, S2C.WINDOW_ACK, (w) => w.u16(request.seq));
         break;
       }
       case C2S.SWAP_HANDS: {
+        if (p.duel) { this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false }); break; }
         if (p.dead || p.gamemode === GM.ESPECTADOR) break;
         const slot = 27 + p.hotbarSlot;
         [p.inventory[slot], p.offhand] = [p.offhand, p.inventory[slot]];
@@ -943,6 +971,7 @@ export class GameServer {
         break;
       }
       case C2S.DROP_ITEM: {
+        if (p.duel) { this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false }); break; }
         const s = heldItem(p);
         if (!p.dead && p.gamemode !== GM.ESPECTADOR && !isEmpty(s)) {
           const count = Math.min(r.u8() || 1, s.count);
@@ -977,6 +1006,7 @@ export class GameServer {
         break;
       }
       case C2S.PICK_BLOCK: {
+        if (p.duel) { this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false }); break; }
         if (p.dead || p.gamemode === GM.ESPECTADOR) break;
         if (!this.canDrop(p, 0)) break;
         const picked = pickItem(p.inventory, p.hotbarSlot, r.u16(), p.gamemode === GM.CRIATIVO);
@@ -1418,6 +1448,11 @@ export class GameServer {
   }
 
   private useItem(p: ServerPlayer, tx: number, ty: number, tz: number, face: number): void {
+    if (p.duel) {
+      // Soltar a Esfera ou qualquer outro uso durante o duelo perde a posse: interrompe sem ganho.
+      this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
+      return;
+    }
     if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const held = heldItem(p);
     if (isEmpty(held)) return;
@@ -1606,9 +1641,17 @@ export class GameServer {
     if (!e?.def || e.dead || p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR) return;
     const held = heldItem(p);
     const def = e.def;
+    // Alvo reservado para duelo não pode ser capturado, domesticado, montado ou alvo de outro gesto.
+    if (e.duelPlayerId !== undefined) return;
+    const allyKind = capturedKind(held.id);
+    if (allyKind !== undefined) {
+      this.startBattle(p, e, allyKind);
+      return;
+    }
     if (held.id === ITEM.POKEBOLA || held.id === ITEM.ESFERA_MESTRA) {
       // A captura é própria do jogo e conserva o Alcance dela.
       if (held.count < 1 || Math.hypot(e.x - p.x, e.y - p.y, e.z - p.z) > REACH_DISTANCE || !capturable(e.kind) || e.riderId !== undefined || e.tameOwner ||
+          e.duelPlayerId !== undefined ||
           !this.clearSight(p, e.x, e.y + e.height / 2, e.z)) {
         this.notify(p, 'Não foi possível capturar. Mire em uma criatura livre e próxima.');
         return;
@@ -1690,6 +1733,280 @@ export class GameServer {
       }
       this.sendInventory(p);
     }
+  }
+
+  // ---- duelos e evolução -------------------------------------------------------
+
+  /** Servidor autoritativo do duelo: valida a entrada, reserva o alvo e pausa a IA incompatível. */
+  startBattle(p: ServerPlayer, enemy: Entity, allyKind: number): boolean {
+    if (p.dead || p.sleeping || p.mountId !== undefined || p.gamemode === GM.ESPECTADOR) {
+      this.notify(p, 'Você não pode duelar agora.');
+      return false;
+    }
+    if (p.duel) {
+      this.notify(p, 'Você já está em um duelo.');
+      return false;
+    }
+    const held = heldItem(p);
+    if (held.count !== 1 || capturedKind(held.id) !== allyKind) {
+      this.notify(p, 'Use uma Esfera ocupada de quantidade 1 no Slot ativo.');
+      return false;
+    }
+    if (!enemy.def || enemy.dead || !capturable(enemy.kind) || !battleStats(enemy.kind) ||
+        enemy.riderId !== undefined || enemy.tameOwner || enemy.kept || enemy.duelPlayerId !== undefined) {
+      this.notify(p, 'Escolha uma criatura selvagem livre e próxima.');
+      return false;
+    }
+    if (this.tick < (enemy.battleReadyAt ?? 0)) {
+      this.notify(p, 'Essa criatura ainda está se recuperando do último duelo.');
+      return false;
+    }
+    if (isNetherX(Math.floor(p.x)) !== isNetherX(Math.floor(enemy.x))) {
+      this.notify(p, 'A criatura está em outra Dimensão.');
+      return false;
+    }
+    const y = enemy.y + enemy.height / 2;
+    if (Math.hypot(enemy.x - p.x, y - eyeY(p), enemy.z - p.z) > BATTLE_DISTANCE ||
+        !this.clearSight(p, enemy.x, y, enemy.z)) {
+      this.notify(p, 'Aproxime-se a até 5 blocos da criatura, com linha de visão.');
+      return false;
+    }
+    const duel = createDuel(allyKind, enemy.kind, enemy.id);
+    if (!duel) {
+      this.notify(p, 'Esta criatura não pode duelar.');
+      return false;
+    }
+    enemy.duelPlayerId = p.id;
+    enemy.aiState = 'idle';
+    enemy.targetId = undefined;
+    enemy.path = undefined;
+    enemy.swimTo = undefined;
+    enemy.intentX = enemy.intentZ = 0;
+    enemy.vx = enemy.vy = enemy.vz = 0;
+    enemy.body.vx = enemy.body.vy = enemy.body.vz = 0;
+    enemy.anim = 0;
+    const session: BattleSession = {
+      duelId: this.nextDuelId++, duel, enemyId: enemy.id, allySlot: p.hotbarSlot, allyKind, allyStack: held,
+      lastActionTick: this.tick, feedback: 'Escolha uma ação.',
+    };
+    p.duel = session;
+    this.sendBattleState(p);
+    return true;
+  }
+
+  private sendBattleState(p: ServerPlayer): void {
+    const session = p.duel;
+    if (!session) return;
+    const d = session.duel;
+    this.send(p, S2C.BATTLE_STATE, (w) => msgBattleState(w, {
+      duelId: session.duelId,
+      allyKind: d.allyKind, allyHp: d.allyHp, allyMax: d.allyMax,
+      enemyId: session.enemyId, enemyKind: d.enemyKind, enemyHp: d.enemyHp, enemyMax: d.enemyMax,
+      specialLeft: d.specialLeft, turn: d.turn, message: session.feedback,
+    }));
+  }
+
+  /** Confere todas as condições de permanência no duelo, inclusive antes do turno final. */
+  private battleValid(p: ServerPlayer, session: BattleSession): boolean {
+    if (this.playerMap.get(p.id) !== p) return false;
+    if (p.dead || p.sleeping || p.gamemode === GM.ESPECTADOR || p.mountId !== undefined) return false;
+    if (p.hotbarSlot !== session.allySlot) return false;
+    const held = heldItem(p);
+    if (held !== session.allyStack || held.count !== 1 || capturedKind(held.id) !== session.allyKind) return false;
+    const e = this.ents.byId(session.enemyId);
+    if (!e?.def || e.dead || !capturable(e.kind) || e.kind !== session.duel.enemyKind ||
+        e.riderId !== undefined || e.tameOwner || e.kept || e.duelPlayerId !== p.id) return false;
+    if (isNetherX(Math.floor(p.x)) !== isNetherX(Math.floor(e.x))) return false;
+    if (Math.hypot(e.x - p.x, e.y + e.height / 2 - eyeY(p), e.z - p.z) > BATTLE_DISTANCE) return false;
+    return this.clearSight(p, e.x, e.y + e.height / 2, e.z);
+  }
+
+  /** Ação pedida pelo cliente; cálculo, resposta do oponente, progresso e resultado ficam aqui. */
+  handleBattleAction(p: ServerPlayer, action: number, duelId?: number, turn?: number): void {
+    const session = p.duel;
+    if (!session) return;
+    if (duelId !== undefined && duelId !== session.duelId) return;
+    if (turn !== undefined && turn !== session.duel.turn) {
+      // Ação de outro turno (reenvio ou pacote velho): não gasta turno nem move o duelo.
+      this.sendBattleState(p);
+      return;
+    }
+    if (this.tick - session.lastActionTick >= BATTLE_IDLE_TICKS) {
+      this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo abandonado por inatividade.', { cooldownTarget: false });
+      return;
+    }
+    if (!this.battleValid(p, session)) {
+      this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
+      return;
+    }
+    const before = session.duel;
+    const step = duelAction(session.duel, action);
+    if (!step.ok) {
+      session.feedback = step.feedback;
+      this.sendBattleState(p);
+      return;
+    }
+    session.duel = step.state;
+    session.feedback = step.feedback;
+    session.lastActionTick = this.tick;
+    if (step.state.result === BATTLE_RESULT.ACTIVE) {
+      this.sendBattleState(p);
+      return;
+    }
+    const enemy = this.ents.byId(session.enemyId);
+    const finalDamage = step.state.result === BATTLE_RESULT.WIN
+      ? Math.max(0, before.enemyHp - step.state.enemyHp)
+      : step.state.result === BATTLE_RESULT.LOSS
+        ? Math.max(0, before.allyHp - step.state.allyHp)
+        : 0;
+    if (step.state.result === BATTLE_RESULT.WIN) {
+      const from = session.allyKind;
+      const next = nextForm(from);
+      let allyKind = from, allyEvolved = false;
+      const slot = 27 + session.allySlot;
+      const stack = p.inventory[slot];
+      // Recompensa só na mesma Esfera ocupada (mesma pilha), quantidade 1, sem tocar em outro Slot.
+      if (next !== undefined && stack === session.allyStack && stack.count === 1 && capturedKind(stack.id) === from) {
+        p.inventory[slot] = mkStack(ITEM.POKEBOLA + next, 1);
+        allyKind = next;
+        allyEvolved = true;
+        this.sendInventory(p);
+      }
+      this.endBattle(p, BATTLE_RESULT.WIN, 'Vitória no duelo!', { allyKind, allyEvolved, damage: finalDamage, cooldownTarget: true });
+    } else if (step.state.result === BATTLE_RESULT.LOSS) {
+      // Uma selvagem também evolui quando vence, com a mesma regra de espaço e de vida.
+      let enemyKind = enemy?.kind ?? session.duel.enemyKind, enemyEvolved = false;
+      if (enemy) {
+        const next = nextForm(enemy.kind);
+        if (next !== undefined) {
+          enemyEvolved = this.evolveEntity(enemy, next);
+          enemyKind = enemy.kind;
+        }
+      }
+      this.endBattle(p, BATTLE_RESULT.LOSS, 'Derrota no duelo.', {
+        allyKind: session.allyKind, enemyKind, enemyEvolved, damage: finalDamage, cooldownTarget: true,
+      });
+    } else {
+      this.endBattle(p, BATTLE_RESULT.FLED, 'Você fugiu do duelo.', {
+        allyKind: session.allyKind, enemyKind: enemy?.kind ?? session.duel.enemyKind, cooldownTarget: true,
+      });
+    }
+  }
+
+  /** Libera as duas reservas e avisa o cliente em todas as saídas. */
+  private endBattle(p: ServerPlayer, result: number, message: string, info: {
+    allyKind?: number; allyEvolved?: boolean; enemyKind?: number; enemyEvolved?: boolean;
+    damage?: number; cooldownTarget?: boolean;
+  } = {}): void {
+    const session = p.duel;
+    if (!session) return;
+    const enemy = this.ents.byId(session.enemyId);
+    if (enemy && enemy.duelPlayerId === p.id) enemy.duelPlayerId = undefined;
+    if (enemy && info.cooldownTarget !== false) enemy.battleReadyAt = this.tick + BATTLE_TARGET_COOLDOWN_TICKS;
+    p.duel = undefined;
+    const allyKind = info.allyKind ?? session.allyKind;
+    const enemyKind = info.enemyKind ?? enemy?.kind ?? session.duel.enemyKind;
+    const d = session.duel;
+    this.send(p, S2C.BATTLE_END, (w) => msgBattleEnd(w, {
+      duelId: session.duelId, result, allyKind, allyEvolved: !!info.allyEvolved,
+      enemyKind, enemyEvolved: !!info.enemyEvolved,
+      damage: Math.max(0, Math.round(info.damage ?? 0)),
+      allyHp: Math.max(0, Math.min(d.allyMax, d.allyHp)), allyMax: d.allyMax,
+      enemyHp: Math.max(0, Math.min(d.enemyMax, d.enemyHp)), enemyMax: d.enemyMax,
+      message,
+    }));
+  }
+
+  private tickBattles(): void {
+    for (const p of [...this.playerMap.values()]) {
+      const session = p.duel;
+      if (!session) continue;
+      if (this.tick - session.lastActionTick >= BATTLE_IDLE_TICKS) {
+        this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo abandonado por inatividade.', { cooldownTarget: false });
+      } else if (!this.battleValid(p, session)) {
+        this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
+      }
+    }
+  }
+
+  private fitsEvolution(e: Entity, width: number, height: number): boolean {
+    if (e.y < 0 || e.y + height > CHUNK_Y) return false;
+    const half = width / 2;
+    const box = { minX: e.x - half, minY: e.y, minZ: e.z - half, maxX: e.x + half, maxY: e.y + height, maxZ: e.z + half };
+    if (box.maxX <= box.minX || box.maxZ <= box.minZ) return false;
+    const world = this.world as typeof this.world & { has?: (cx: number, cz: number) => boolean };
+    if (typeof world.has === 'function') {
+      for (const z of [box.minZ, box.maxZ - 1e-6]) {
+        for (const x of [box.minX, box.maxX - 1e-6]) {
+          if (!world.has(Math.floor(x / CHUNK_X), Math.floor(z / CHUNK_Z))) return false;
+        }
+      }
+    }
+    for (let y = Math.floor(box.minY); y <= Math.floor(box.maxY - 1e-6); y++) {
+      for (let z = Math.floor(box.minZ); z <= Math.floor(box.maxZ - 1e-6); z++) {
+        for (let x = Math.floor(box.minX); x <= Math.floor(box.maxX - 1e-6); x++) {
+          const id = this.world.getBlock(x, y, z);
+          if (!isCollidable(id)) continue;
+          const parts = blockDef(id).shape?.boxes ?? [{ minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 1, maxZ: 1 }];
+          for (const part of parts) {
+            if (box.maxX > x + part.minX && box.minX < x + part.maxX &&
+                box.maxY > y + part.minY && box.minY < y + part.maxY &&
+                box.maxZ > z + part.minZ && box.minZ < z + part.maxZ) return false;
+          }
+        }
+      }
+    }
+    return true;
+  }
+
+  /** Troca a definição, dimensões, comportamento e visual no mesmo indivíduo; adia se faltar espaço. */
+  evolveEntity(e: Entity, nextKind?: number): boolean {
+    if (!e.def || e.dead) return false;
+    const from = e.kind;
+    const to = nextKind ?? nextForm(from);
+    if (to === undefined || nextForm(from) !== to) return false;
+    const nextDef = MOBS[to];
+    if (!nextDef || !battleStats(to)) return false;
+    const postpone = (): false => {
+      e.growthTicks = Math.max(e.growthTicks ?? 0, MATURITY_TICKS);
+      e.evolveRetryAt = this.tick + EVOLVE_RETRY_TICKS;
+      return false;
+    };
+    if (!this.fitsEvolution(e, nextDef.width, nextDef.height)) return postpone();
+    if (nextDef.aquatic && !swimmable(this.world.getBlock.bind(this.world), e.x, e.y, e.z, Math.min(nextDef.height, 0.9))) {
+      return postpone();
+    }
+    // Evita dois indivíduos no mesmo ponto: outra criatura ou jogador na caixa nova adia a mudança.
+    const box = entityAABB({ x: e.x, y: e.y, z: e.z, width: nextDef.width, height: nextDef.height });
+    for (const other of this.ents.entities.values()) {
+      if (other === e || other.dead) continue;
+      if (other.def && aabbOverlap(box, entityAABB(other))) return postpone();
+    }
+    for (const p of this.playerMap.values()) {
+      if (!p.dead && aabbOverlap(box, playerAABB(p.x, p.y, p.z, p.body.height))) return postpone();
+    }
+    const oldDef = e.def;
+    e.kind = to;
+    e.def = nextDef;
+    e.width = nextDef.width;
+    e.height = nextDef.height;
+    e.health = evolvedHealth(e.health, oldDef.health, nextDef.health);
+    e.vx = e.vy = e.vz = 0;
+    Object.assign(e.body, {
+      width: nextDef.width, height: nextDef.height, vx: 0, vy: 0, vz: 0,
+      flying: false, onGround: false, inWater: false, wasInWater: false, onLadder: false,
+    });
+    Object.assign(e, {
+      aiState: 'idle', path: undefined, pathIdx: undefined, repathAt: undefined, targetId: undefined,
+      angryUntil: undefined, alarmAt: undefined, fleeUntil: undefined, wanderAt: undefined,
+      wanderX: undefined, wanderZ: undefined, swimTo: undefined, push: undefined, hitWindow: undefined,
+      attackCd: undefined, shootCd: undefined, fuseTicks: undefined, breedCd: undefined,
+      anim: 0, intentX: 0, intentZ: 0, growthTicks: 0, evolveRetryAt: undefined,
+    });
+    if (!e.kept && nextDef.legendary && !e.home) e.home = [e.x, e.y, e.z];
+    // Quem já vê a criatura recebe a nova forma, malha e caixa.
+    this.resendEntity(e);
+    return true;
   }
 
   private takeTemporaryItems(p: ServerPlayer): Stack[] {
@@ -1784,6 +2101,11 @@ export class GameServer {
       kind: container?.kind ?? 'inventory', inventory: p.inventory, armor: p.armor, offhand: p.offhand,
       grid: p.craftGrid, storage: shared.flat(), cursor: p.cursorItem,
     };
+    if (p.duel) {
+      this.endBattle(p, BATTLE_RESULT.ABORTED, 'Duelo interrompido.', { cooldownTarget: false });
+      this.sendInventory(p);
+      return { state: before, dropped: [], smelted: 0 };
+    }
     if (p.dead || p.gamemode === GM.ESPECTADOR) return { state: before, dropped: [], smelted: 0 };
     const outcome = applyWindowAction(before, action, p.gamemode === GM.CRIATIVO);
     const dropped = outcome.dropped.filter(s => !isEmpty(s));

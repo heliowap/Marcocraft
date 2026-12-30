@@ -45,6 +45,8 @@ export function createSelfView({ player, items, world, renderer, particles, sett
   let hurtTicks = 0;
   let eaten = 0;
   let clock = 0;
+  /** Câmera dentro do próprio corpo: esconder com histerese, sem piscar no limite. */
+  let insideBody = false;
 
   function dust(dt: number, mounted: boolean): void {
     const { x, y, z, width, height, onGround, inWater } = player.body;
@@ -77,7 +79,7 @@ export function createSelfView({ player, items, world, renderer, particles, sett
       const itemId = stack && stack.count > 0 ? stack.id : 0;
       const offhandId = items.offhand.count > 0 ? items.offhand.id : 0;
       const present = !player.dead && player.gamemode !== GM.ESPECTADOR;
-      const { visualX: x, visualZ: z, visualEyeY: eyeY, yaw, pitch } = player;
+      const { visualX: x, visualZ: z, visualEyeY: eyeY, visualY, yaw, pitch } = player;
       const light = world.brightness(x, eyeY, z, renderer.day);
       const using = player.using ? player.useTicks : null;
       const crumbs = using === null ? 0 : crumbsDue(eaten, using);
@@ -85,14 +87,19 @@ export function createSelfView({ player, items, world, renderer, particles, sett
       if (crumbs) particles.crumbs({ x, y: eyeY, z }, yaw, pitch, itemId, crumbs);
 
       body.hold(itemId, offhandId);
-      // O corpo acompanha a suavização da câmera nos degraus.
-      const feet = player.body.y + eyeY - player.eyeY;
+      // O corpo acompanha a suavização da câmera nos degraus e o ponto visual único quando montado.
+      const feet = visualY + eyeY - player.eyeY;
       body.update(dt, {
-        x, y: mounted ? player.body.y - SEAT_DROP : feet, z, yaw, pitch,
+        x, y: mounted ? visualY - SEAT_DROP : feet, z, yaw, pitch,
         sneaking: !mounted && player.body.height === PLAYER_SNEAK_HEIGHT, prone: !mounted && player.body.height <= PLAYER_SWIM_HEIGHT,
         inWater: player.body.inWater, riding: mounted, light, hurt: hurtTicks > 0,
       });
-      body.group.visible = present && player.camMode !== 0;
+      // A câmera de terceira pessoa pode encostar no corpo; esconder só o corpo local, com histerese.
+      const cam = renderer.camera.position;
+      const near = Math.hypot(cam.x - x, cam.y - eyeY, cam.z - z);
+      if (insideBody) insideBody = near < 0.6;
+      else insideBody = near < 0.35;
+      body.group.visible = present && player.camMode !== 0 && !insideBody;
       hand.update(dt, renderer.camera.aspect, {
         visible: present && player.camMode === 0 && !hudHidden,
         itemId, offhandId, charge: player.charge(itemId), swing: body.arm.progress, using, yaw, pitch, light, shake: rig.shake,

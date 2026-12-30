@@ -8,6 +8,7 @@ import {
   MOB_SPAWN_MIN_LIGHT, MOB_DESPAWN_DIST, isNetherX, raycast, playerAABB,
   CHUNK_X, CHUNK_Z, rayAABB, entityAABB, playerEye, receiveHit, knockback, SPRINT_KNOCKBACK, AIR_FRICTION, type HitWindow,
   isDarkOutside, feetInFluid, maxStack, stepDrop, stepFree,
+  nextForm, MATURITY_TICKS, EVOLVE_RETRY_TICKS,
 } from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
@@ -78,6 +79,17 @@ export interface Entity {
   home?: [number, number, number];
   /** Solta por um jogador: não some quando todos se afastam. */
   kept?: boolean;
+  /** Ticks de simulação ativa acumulados para a próxima forma; negativo é o prazo inicial distribuído. */
+  growthTicks?: number;
+  /** Próximo tick em que vale tentar de novo a evolução em campo adiada por falta de espaço. */
+  evolveRetryAt?: number;
+  /** Próximo tick em que a criatura pode ser desafiada de novo. */
+  battleReadyAt?: number;
+  /** Jogador que reservou esta criatura num duelo. */
+  duelPlayerId?: number;
+  /** Intenção horizontal da IA, separada da velocidade atual para a inércia do passo. */
+  intentX?: number;
+  intentZ?: number;
 }
 
 /** Direção horizontal de um golpe, sem precisar ser unitária. `sprint` soma o recuo de quem corre. */
@@ -106,6 +118,7 @@ export function makeEntity(kind: number, x: number, y: number, z: number): Entit
     body: { x, y, z, vx: 0, vy: 0, vz: 0, width: w, height: h, onGround: false, flying: false, inWater: false, onLadder: false, noClip: false, wasInWater: false },
     def, aiState: 'idle',
     home: def?.legendary ? [x, y, z] : undefined,
+    growthTicks: 0,
   };
   return e;
 }
@@ -149,7 +162,10 @@ export function entityRecord(e: Entity, tick: number): object | undefined {
   const { kind, x, y, z, yaw } = e;
   if (kind === MOB.ITEM_DROP) return { kind, x, y, z, itemId: e.itemId, itemCount: e.itemCount, itemDurability: e.itemDurability, pickupDelay: e.pickupDelay, left: timeLeft(e, tick) };
   if (kind === MOB.XP_ORB) return { kind, x, y, z, xpValue: e.xpValue, left: timeLeft(e, tick) };
-  return e.def && { kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby, home: e.home, kept: e.kept };
+  return e.def && {
+    kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby,
+    home: e.home, kept: e.kept, growthTicks: e.growthTicks,
+  };
 }
 
 const timeLeft = (e: Entity, tick: number) => (e.removeAt ?? tick + DROP_LIFETIME) - tick;
@@ -170,6 +186,12 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
   e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
   e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
   e.home = d.home ?? e.home; e.kept = d.kept;
+  // Valor explícito (inclusive zero e evolução pendente) é preservado. Save antigo sem progresso
+  // distribui o primeiro prazo dos selvagens elegíveis como no nascimento natural.
+  if (Number.isFinite(d.growthTicks)) e.growthTicks = d.growthTicks;
+  else if (!e.kept && !e.tameOwner && !e.isBaby && nextForm(kind) !== undefined) {
+    e.growthTicks = -Math.floor(Math.random() * MATURITY_TICKS);
+  } else e.growthTicks = 0;
   return e;
 }
 
@@ -257,12 +279,15 @@ export class EntityManager {
       }
       if (e.removeAt !== undefined && t >= e.removeAt) { this.entities.delete(e.id); continue; }
       if (e.kind === MOB.ARROW) { this.tickArrow(e); continue; }
+      // Reservada para um duelo: IA, física e crescimento ficam pausados até liberar.
+      if (e.duelPlayerId !== undefined) continue;
       if (e.riderId !== undefined) {
         if (this.server.playerMap.get(e.riderId)?.mountId === e.id) {
           continue;
         }
         e.riderId = undefined;
       }
+      if (e.def) this.grow(e, t);
       if (e.kind === MOB.ITEM_DROP) this.tickItemDrop(e, t);
       else if (e.kind === MOB.XP_ORB) this.tickXpOrb(e, t);
       else if (e.def) this.tickMob(e, t);
@@ -272,10 +297,21 @@ export class EntityManager {
     }
   }
 
+  /** Maturação autônoma por tempo de simulação ativa; suspendida em bebê, domesticada, montada, morta ou em duelo. */
+  private grow(e: Entity, t: number): void {
+    if (nextForm(e.kind) === undefined || e.isBaby || e.tameOwner || e.riderId !== undefined || e.dead) return;
+    if ((e.growthTicks ?? 0) < MATURITY_TICKS) {
+      e.growthTicks = (e.growthTicks ?? 0) + 1;
+      if (e.growthTicks < MATURITY_TICKS) return;
+    }
+    if (e.evolveRetryAt !== undefined && t < e.evolveRetryAt) return;
+    if (!this.server.evolveEntity(e)) e.evolveRetryAt = t + EVOLVE_RETRY_TICKS;
+  }
+
   private applyPhysics(e: Entity, dt: number): void {
     const b = e.body;
     if (b.flying) stepFree(this.getBlock, b, dt);
-    else if (e.def) stepBody(this.getBlock, b, dt, b.vx, b.vz);
+    else if (e.def) stepBody(this.getBlock, b, dt, e.intentX ?? 0, e.intentZ ?? 0);
     else stepDrop(this.getBlock, b);
     e.x = b.x; e.y = b.y; e.z = b.z;
     if (e.y < -20) e.dead = true;
@@ -556,9 +592,15 @@ export class EntityManager {
       }
     }
 
-    b.vx = wishX; b.vz = wishZ;
+    // A intenção vai separada da velocidade atual: `stepBody` acelera e freia com inércia.
+    e.intentX = wishX; e.intentZ = wishZ;
+    if (e.aiState === 'flee') {
+      // A fuga mantém a velocidade imediata da IA, como antes.
+      b.vx = wishX; b.vz = wishZ;
+    }
     if (e.push && !b.onGround) {
       b.vx = e.push.vx; b.vz = e.push.vz;
+      e.intentX = b.vx; e.intentZ = b.vz;
       e.push.vx *= AIR_FRICTION; e.push.vz *= AIR_FRICTION;
     } else e.push = undefined;
     if (moving) e.anim = e.aiState === 'flee' ? 1 : 1;
@@ -680,7 +722,7 @@ export class EntityManager {
 
   /** `view`: direção do golpe corpo a corpo; sem ela o recuo afasta de quem causou o dano. */
   damage(e: Entity, amount: number, fromId: number, view?: HitDirection): boolean {
-    if (e.dead) return false;
+    if (e.dead || e.duelPlayerId !== undefined) return false;
     const hit = receiveHit(e.hitWindow, this.server.tick, amount);
     if (!hit.damage) return false;
     e.hitWindow = hit.window;
@@ -722,6 +764,14 @@ export class EntityManager {
     this.dropXp(e.x, e.y + 0.5, e.z, def.xpDrop);
   }
 
+  /** Selvagem nascida no mundo: começa uma forma inicial com prazo distribuído, sem converter todas juntas. */
+  private spawnWild(kind: number, x: number, y: number, z: number): Entity {
+    const e = makeEntity(kind, x, y, z);
+    if (nextForm(kind) !== undefined) e.growthTicks = -Math.floor(Math.random() * MATURITY_TICKS);
+    this.add(e);
+    return e;
+  }
+
   /** Spawn natural perto de jogadores. */
   trySpawn(t: number): void {
     const difficulty = this.server.difficulty;
@@ -730,7 +780,7 @@ export class EntityManager {
       const day = !isDarkOutside(this.server.worldTime);
       if ((t + p.id) % 80 !== 0) continue;
       const native = pickHabitat(this.world, this.getBlock, this.entities.values(), p);
-      if (native) this.add(makeEntity(native.kind, native.x, native.y, native.z));
+      if (native) this.spawnWild(native.kind, native.x, native.y, native.z);
       // contar mobs no raio
       let count = 0;
       for (const e of this.entities.values()) {
@@ -754,13 +804,13 @@ export class EntityManager {
 
       if (isNetherX(wx)) {
         // nether: só o porção neutro, sem regra de luz
-        this.add(makeEntity(MOB.PORCAO, wx + 0.5, y, wz + 0.5));
+        this.spawnWild(MOB.PORCAO, wx + 0.5, y, wz + 0.5);
       } else if (!day || light.sky <= 7) {
         // hostis à noite ou no escuro
         if (light.blk + light.sky > MOB_SPAWN_MIN_LIGHT && light.sky > MOB_SPAWN_MIN_LIGHT) continue;
         const pick = Math.random();
         const kind = pick < 0.4 ? MOB.ESQUALIDO : pick < 0.65 ? MOB.OSSARCO : pick < 0.85 ? MOB.TECENHO : MOB.SURRAO;
-        this.add(makeEntity(kind, wx + 0.5, y, wz + 0.5));
+        this.spawnWild(kind, wx + 0.5, y, wz + 0.5);
       } else {
         // passivos de dia por bioma
         const m = Math.random();
@@ -773,12 +823,12 @@ export class EntityManager {
         else if (m < 0.97) kind = MOB.CAPIVARA;
         else kind = MOB.PIRRE;
         if (isFluid(this.getBlock(wx, y, wz))) continue; // no fundo d'água só nascem as que nadam
-        this.add(makeEntity(kind, wx + 0.5, y, wz + 0.5));
+        this.spawnWild(kind, wx + 0.5, y, wz + 0.5);
       }
     }
     // Longe de todos, as selvagens somem; quem tem dono espera por ele.
     for (const e of this.entities.values()) {
-      if (!e.def || e.dead || e.tameOwner || e.kept) continue;
+      if (!e.def || e.dead || e.tameOwner || e.kept || e.duelPlayerId !== undefined) continue;
       const p = this.server.nearestPlayer(e.x, e.y, e.z, MOB_DESPAWN_DIST + 16);
       if (!p) { this.entities.delete(e.id); }
     }

@@ -61,6 +61,18 @@ export const FLY_SPEED = 10.92;
 export const FLY_SPRINT_SPEED = 21.6;
 /** Impulso vertical do voo, em blocos/tick. Sem fonte. */
 export const FLY_LIFT = 0.15;
+
+// Voo da Montaria: aceleração e arrasto próprios, separados do jogador no Criativo. Sem fonte.
+/** Velocidade de cruzeiro, em blocos/s. */
+export const MOUNT_SPEED = 12.5;
+/** Aceleração horizontal e vertical, em blocos/s². */
+export const MOUNT_ACCEL = 18;
+/** Arrasto horizontal ao soltar as teclas, em 1/s. */
+export const MOUNT_DRAG = 6;
+/** Limite de subida e descida, em blocos/s. */
+export const MOUNT_LIFT_SPEED = 7.5;
+/** Aceleração vertical até o limite, em blocos/s². */
+export const MOUNT_LIFT_ACCEL = 24;
 export const SPRINT_HUNGER = 7;
 /** 8 graus: /Sprinting#Usage. */
 export const MINOR_COLLISION_ANGLE = 8 * Math.PI / 180;
@@ -96,4 +108,4 @@ export const NETHER_CEIL = 118;
 export const isNetherX = (wx: number): boolean => wx >= NETHER_X;
 
 /** Versão do protocolo binário — cliente e servidor devem coincidir. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;

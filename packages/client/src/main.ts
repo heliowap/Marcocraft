@@ -5,14 +5,14 @@ import './legacy-storage.js';
 // touch.ts carrega touch.css, que precisa vir antes do CSS da interface.
 import { touchControls } from './touch.js';
 import { aurora, guide } from './aurora.js';
-import { B, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@marcocraft/shared';
+import { B, BATTLE_RESULT, BIOME, blockDef, capturedKind, HIT_EFFECT, itemDef } from '@marcocraft/shared';
 import { paintCircuit } from './circuit-art.js';
 import { paintEffects } from './effect-art.js';
 import { buildAtlas, setAtlasCanvas } from './atlas.js';
 import { ClientWorld, chunkKey } from './world.js';
 import { Renderer } from './renderer.js';
 import { Input } from './input.js';
-import { NetClient, resolveServerUrl, type NetEvents } from './net.js';
+import { NetClient, resolveServerUrl, type NetEvents, type BattleStateInfo } from './net.js';
 import { ClientPlayer, GM, MODE_NAMES } from './player.js';
 import { Audio } from './audio.js';
 import { local, session } from './storage.js';
@@ -32,6 +32,7 @@ import { skinSeed } from './player-body.js';
 import { createSelfView } from './self-view.js';
 import { createTargetOverlay } from './target-overlay.js';
 import { UI } from './ui/index.js';
+import { createBattleUi } from './ui/battle.js';
 import { createDebug } from './ui/debug.js';
 import { createMap } from './ui/map.js';
 import { deathMessage, deathScore } from './ui/death-message.js';
@@ -66,7 +67,7 @@ const entities = new Map<number, EntityView>();
 const pickups = createPickups();
 /** Meio do corpo de um jogador à vista, ou null. */
 function middleOf(id: number): { x: number; y: number; z: number } | null {
-  if (id === player.id) return { x: player.visualX, y: (player.body.y + player.visualEyeY) / 2, z: player.visualZ };
+  if (id === player.id) return { x: player.visualX, y: (player.visualY + player.visualEyeY) / 2, z: player.visualZ };
   const other = entities.get(id)?.group.position;
   return other ? { x: other.x, y: other.y + 0.8, z: other.z } : null;
 }
@@ -92,6 +93,16 @@ const ui = new UI({
   onRespawn: () => net.respawn(),
   onQuit: () => location.reload(),
 });
+const battleUi = createBattleUi({ root: ui.root, onAction: (action, duelId, turn) => net.battleAction(action, duelId, turn) });
+let battleHeld = false;
+/** Libera o controle da partida e a interface do duelo em qualquer saída. */
+function closeBattle(): void {
+  battleUi.clear();
+  if (battleHeld) {
+    battleHeld = false;
+    controls.release('battle');
+  }
+}
 audio.onHear = ui.captions.hear;
 const perf = {
   frames: 0, frameMsSum: 0, frameMsMax: 0,
@@ -180,7 +191,7 @@ function serverEvents(): NetEvents {
       serverAllowsSwitch = init.allowSelfModeChange;
       serverAllowsTeleport = init.allowSelfTeleport;
       Object.assign(player.body, { x: init.x, y: init.y, z: init.z });
-      player.resetCameraSmoothing();
+      player.setMountVisual(false);
       player.yaw = init.yaw; player.pitch = init.pitch;
       player.gamemode = init.gamemode;
       player.body.flying = init.gamemode === GM.CRIATIVO;
@@ -223,7 +234,16 @@ function serverEvents(): NetEvents {
     onEntitySpawn(e) {
       if (e.id === player.id) return;
       const known = entities.get(e.id);
-      if (known) { known.restack(e.itemCount); return; }
+      if (known) {
+        if (known.kind === e.kind) { known.restack(e.itemCount); return; }
+        // Evolução em campo ou em duelo: troca a malha, a definição e a caixa para todos que já veem.
+        renderer.entityGroup.remove(known.group);
+        known.dispose();
+        const view = new EntityView(e, skinSeed(e.name), renderer.atlasTex);
+        entities.set(e.id, view);
+        renderer.entityGroup.add(view.group);
+        return;
+      }
       const view = new EntityView(e, skinSeed(e.name), renderer.atlasTex);
       entities.set(e.id, view);
       renderer.entityGroup.add(view.group);
@@ -251,12 +271,13 @@ function serverEvents(): NetEvents {
       for (let n = Math.ceil(player.oxygen / 2); n > Math.ceil(s.oxygen / 2); n--) audio.play(`bubble_${10 - n}`);
       player.oxygen = s.oxygen; player.gamemode = s.gamemode;
       const wasMounted = mounts.id !== 0;
-      mounts.confirm(s.mountId);
-      if (wasMounted || mounts.id) {
+      if (wasMounted || s.mountId) {
         // A montaria é simulada pelo servidor com uma caixa de colisão diferente.
         player.pending.length = 0;
         Object.assign(player.body, { x: s.x, y: s.y, z: s.z, vx: s.vx, vy: s.vy, vz: s.vz });
-      } else {
+      }
+      mounts.confirm(s.mountId);
+      if (!wasMounted && !s.mountId) {
         player.reconcile(s.x, s.y, s.z, s.vx, s.vy, s.vz, s.seqAck);
       }
       if (modeChanged) {
@@ -307,7 +328,10 @@ function serverEvents(): NetEvents {
       player.pending.length = 0;
       player.body.onGround = player.body.inWater = player.body.onLadder = false;
       Object.assign(player.body, { x, y, z, vx: 0, vy: 0, vz: 0 });
+      mounts.confirm(0);
       player.resetCameraSmoothing();
+      player.resetMountVisual();
+      closeBattle();
       deadOnArrival = null;
       if (player.dead) {
         player.dead = false;
@@ -340,6 +364,27 @@ function serverEvents(): NetEvents {
       if (level > player.level) audio.play('levelup');
       player.xp = xp; player.level = level;
     },
+    onBattleState(state: BattleStateInfo) {
+      if (!battleHeld) {
+        battleHeld = true;
+        controls.hold('battle');
+        battleUi.open(state);
+      } else battleUi.update(state);
+    },
+    onBattleEnd(end) {
+      battleUi.close(end);
+      if (battleHeld) {
+        battleHeld = false;
+        controls.release('battle');
+      }
+      if (end.result === BATTLE_RESULT.WIN && guide) {
+        // O guia do Tema Aurora registra a nova forma, mesmo que ela não estivesse vista antes.
+        const fresh = !guide.has(end.allyKind);
+        guide.record(end.allyKind);
+        if (fresh) audio.play('discovery');
+      }
+      audio.play(end.result === BATTLE_RESULT.WIN ? 'levelup' : end.result === BATTLE_RESULT.LOSS ? 'hurt' : 'click');
+    },
     onConnectFail(message) { disconnect(message, true); },
   };
 }
@@ -354,6 +399,7 @@ function closeOverlays(): void {
 function die(cause: string): void {
   player.dead = true;
   controls.hold('morte');
+  closeBattle();
   mounts.confirm(0);
   closeOverlays();
   ui.screens.showDeath(deathMessage(destination?.[1] ?? '', cause), score);
@@ -402,6 +448,7 @@ function disconnect(message: string, retry: boolean): void {
   stage = 'menu';
   document.body.classList.remove('in-game');
   controls.hold('fora');
+  closeBattle();
   mounts.confirm(0);
   mounts.update(0, 0, false);
   closeOverlays();
@@ -513,14 +560,17 @@ function frame(t: number): void {
     player.tick(dt);
     player.advanceCamera(elapsed / 1000);
   }
+  // O ponto visual do conjunto é avançado uma única vez, antes da mira/interação e da câmera.
+  mounts.advance(dt);
   interaction.update(dt);
   meshes.update();
 
   for (const view of entities.values()) view.update(dt, world, renderer.day, particles);
   pickups.update(dt);
   const showPlayers = input.down('playerList');
+  // A câmera é calculada uma única vez no rig; depois a Montaria recebe a pose e a visibilidade local.
   self.update(dt, { mounted: !!mounts.id, hudHidden: ui.hud.hidden });
-  mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers);
+  mounts.update(t, dt, controls.active && !ui.hud.hidden && !map.isOpen && !showPlayers, false);
   touch.update({
     mounted: !!mounts.id, flying: player.body.flying, swimming: player.body.inWater, mountNear: mounts.near,
     held, target: interaction.sighted, dig: player.digProgress,
@@ -607,7 +657,7 @@ input.onUnlock = () => { if (!touch.active && controls.active) ui.screens.showPa
 
 // Sonda dos testes e das medições; não afeta a partida.
 Object.assign(window, { __marcocraft: {
-  world, renderer, entities, particles, settings: settings.values, perf, input, net, player, ui,
+  world, renderer, entities, particles, settings: settings.values, perf, input, net, player, ui, battle: battleUi,
   get meshIdle() { return meshes.idle; },
   get mountId() { return mounts.id; },
   get playing() { return stage === 'partida'; }, get fps() { return fps; },

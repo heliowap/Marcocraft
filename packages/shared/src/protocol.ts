@@ -29,6 +29,7 @@ export const C2S = {
   SWAP_HANDS: 0x15,       // F no jogo: mão principal ↔ secundária
   USE_STOP: 0x16,         // sem carga: cancela o uso contínuo iniciado por USE_ITEM
   SWING: 0x17,            // sem carga: o braço golpeou; os outros veem pelo contador `anim`
+  BATTLE_ACTION: 0x18,    // u32 duelId, u16 turno, u8 ação do duelo (BATTLE.*); exatamente 7 bytes
 } as const;
 
 export const S2C = {
@@ -63,6 +64,8 @@ export const S2C = {
   WINDOW_ACK: 0x1d,       // u16 com o seq da última WINDOW_ACTION processada
   HELD_ITEM: 0x1e,        // u32 jogador, u16 item na mão principal, u16 na secundária; só quando um deles muda
   DIG_ABORT: 0x1f,        // i32 x, i16 y, i32 z: o servidor desistiu desta mineração; só para quem minerava
+  BATTLE_STATE: 0x20,     // estado do duelo e feedback do último golpe
+  BATTLE_END: 0x21,       // resultado, formas, evolução, dano final e PV finais do duelo
 } as const;
 
 /** Bit de `ENTITY_DELTA.flags` de uma criatura que leva um cavaleiro. */
@@ -234,6 +237,34 @@ export function msgContainerUpdate(w: Writer, index: number, s: Stack | null): v
 
 export function msgWorldState(w: Writer, time: number, weather: number, spawnX: number, spawnY: number, spawnZ: number, sleeping: boolean): void {
   w.u32(time).u8(weather).f32(spawnX).f32(spawnY).f32(spawnZ).bool(sleeping);
+}
+
+export interface BattleStateMsg {
+  duelId: number;
+  allyKind: number; allyHp: number; allyMax: number;
+  enemyId: number; enemyKind: number; enemyHp: number; enemyMax: number;
+  specialLeft: number; turn: number; message: string;
+}
+
+export function msgBattleState(w: Writer, s: BattleStateMsg): void {
+  w.u32(s.duelId).u8(s.allyKind).u16(s.allyHp).u16(s.allyMax)
+    .u32(s.enemyId).u8(s.enemyKind).u16(s.enemyHp).u16(s.enemyMax)
+    .u8(s.specialLeft).u16(s.turn).str(s.message);
+}
+
+export interface BattleEndMsg {
+  duelId: number; result: number; allyKind: number; allyEvolved: boolean;
+  enemyKind: number; enemyEvolved: boolean;
+  /** Dano do golpe final (0 em fuga/interrupção). */
+  damage: number;
+  /** PV finais do duelo, já limitados a [0, máximo]. */
+  allyHp: number; allyMax: number; enemyHp: number; enemyMax: number;
+  message: string;
+}
+
+export function msgBattleEnd(w: Writer, e: BattleEndMsg): void {
+  w.u32(e.duelId).u8(e.result).u8(e.allyKind).bool(e.allyEvolved).u8(e.enemyKind).bool(e.enemyEvolved)
+    .u16(e.damage).u16(e.allyHp).u16(e.allyMax).u16(e.enemyHp).u16(e.enemyMax).str(e.message);
 }
 
 /** Mais que os 90 slots do baú duplo com o inventário. */

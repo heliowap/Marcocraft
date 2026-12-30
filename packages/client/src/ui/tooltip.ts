@@ -17,6 +17,7 @@ export function describeStack(stack: Stack | undefined, notes: string[] = []): T
   const def = stack && !isEmpty(stack) ? itemDef(stack.id) : undefined;
   if (!stack || !def) return [];
   const lines: TooltipLine[] = [{ text: displayItem(stack.id) }, ...notes.map(text => ({ text, color: BLUE }))];
+  if (def.hint) lines.push({ text: def.hint, color: GRAY });
   if (def.ranged) {
     lines.push({ text: `Usar para disparar · ${displayItem(def.ranged.ammo)}`, color: GRAY }, { text: `Dano do disparo: ${def.ranged.damage}`, color: GRAY });
   }
