@@ -63,7 +63,8 @@ test('joystick para frente segue leste, norte e oeste após girar por toque', as
   await expect(joystick).toBeVisible();
   await expect.poll(() => serverMovement()).toBeDefined();
 
-  const originalPosition = serverMovement()!;
+  // Chão seco da seed 1337: o ponto de partida pode estar alagado por outro teste, e o /tp recusa água.
+  const ground = { x: 11.5, y: 73, z: -52.5 };
   const readMode = () => page.evaluate(() => {
     const { player } = (window as GameWindow).__marcocraft;
     return { mode: player.gamemode, flying: player.body.flying };
@@ -121,10 +122,10 @@ test('joystick para frente segue leste, norte e oeste após girar por toque', as
     }
   } finally {
     try {
-      await command(teleport(originalPosition));
+      await command(teleport(ground));
       await command(`/gamemode ${modes[originalMode]}`);
       await expect.poll(async () => (await readMode()).mode).toBe(originalMode);
-      await expect.poll(() => distance(serverMovement(), originalPosition)).toBeLessThan(1);
+      await expect.poll(() => distance(serverMovement(), ground)).toBeLessThan(1);
       await page.evaluate(yaw => { (window as GameWindow).__marcocraft.player.yaw = yaw; }, originalYaw);
     } finally {
       await cdp.detach();
