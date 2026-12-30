@@ -125,7 +125,7 @@ test.describe('Opções por toque', () => {
   });
 });
 
-test('a pausa leva à montanha das lendárias e de volta', async ({ page }) => {
+test('a pausa leva ao alto da montanha e de volta', async ({ page }) => {
   await join(page, 'E2ETester');
   const place = () => page.evaluate(() => { const { x, y, z } = (window as unknown as { __marcocraft: { player: { body: { x: number; y: number; z: number } } } }).__marcocraft.player.body; return { x, y, z }; });
   const travel = async (where: string) => {
@@ -138,7 +138,7 @@ test('a pausa leva à montanha das lendárias e de volta', async ({ page }) => {
     await expect(page.locator('#teleportscr')).toHaveCount(0);
   };
   const before = await place();
-  await travel('Montanha das lendárias');
+  await travel('Alto da montanha');
   await expect.poll(async () => (await place()).y).toBeGreaterThan(100);
   await page.waitForTimeout(2500);
   await travel('Lugar anterior');

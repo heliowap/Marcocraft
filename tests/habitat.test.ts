@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { B, CHUNK_X, CHUNK_Z, ITEM, LEGENDARY_SPECIES, MOBS, SEA_LEVEL, SPECIES, WATER_SPECIES, ballFor, capturable, isCollidable, mkStack } from '@marcocraft/shared';
+import { B, CHUNK_X, CHUNK_Z, ITEM, MOB, MOBS, SEA_LEVEL, ballFor, capturable, isCollidable, mkStack } from '@marcocraft/shared';
 import { EntityManager, entityRecord, makeEntity, restoreEntity } from '../packages/server/src/entities';
 import { HOME_DROP, HOME_RANGE, PEAK_Y, nearestColumn, pickHabitat } from '../packages/server/src/habitat';
 import { runCommand } from '../packages/server/src/commands';
@@ -20,37 +20,30 @@ function place(height: (x: number, z: number) => number) {
   server.playerMap.set(1, p);
   return { server, p, getBlock };
 }
-const legend = (name: string) => LEGENDARY_SPECIES.find(s => s.name === name)!.kind;
-const swimmer = (name: string) => WATER_SPECIES.find(s => s.name === name)!.kind;
 
-it('IDs e esferas: nada colide, e só a Esfera Mestra serve para lendárias', () => {
-  expect(SPECIES.size).toBe(WATER_SPECIES.length + LEGENDARY_SPECIES.length);
-  expect(new Set([...SPECIES.values()].map(s => s.name)).size).toBe(SPECIES.size);
-  for (const { kind, legendary } of SPECIES.values()) {
-    expect(kind).toBeLessThan(256);
-    expect([100, 101, 102, 103]).not.toContain(kind);
-    expect(capturable(kind)).toBe(true);
-    expect(ballFor(kind)).toBe(legendary ? ITEM.ESFERA_MESTRA : ITEM.POKEBOLA);
+it('só a Esfera Mestra serve para Zekrom e Kyogre', () => {
+  for (const { kind } of Object.values(MOBS)) {
+    if (capturable(kind)) expect(ballFor(kind)).toBe(kind === MOB.BRASILHA || kind === MOB.LAMBARI ? ITEM.ESFERA_MESTRA : ITEM.POKEBOLA);
   }
 });
 
-it('lendárias só nascem no alto, e aquáticas só dentro da água', () => {
+it('Zekrom só nasce no alto, e Kyogre só dentro da água', () => {
   const peak = place((x, z) => Math.max(70, 130 - Math.hypot(x - 40, z - 40) / 2));
   const sea = place(() => 40), plain = place(() => 70);
   let legends = 0, fish = 0;
   for (let i = 0; i < 300; i++) {
     const a = pickHabitat(peak.server.world, peak.getBlock, [], peak.p);
-    if (a) { legends++; expect(MOBS[a.kind].legendary).toBe(true); expect(a.y).toBeGreaterThan(PEAK_Y); }
+    if (a) { legends++; expect(a.kind).toBe(MOB.BRASILHA); expect(a.y).toBeGreaterThan(PEAK_Y); }
     const b = pickHabitat(sea.server.world, sea.getBlock, [], sea.p);
-    if (b) { fish++; expect(MOBS[b.kind].aquatic).toBe(true); expect(b.y + MOBS[b.kind].height).toBeLessThan(SEA_LEVEL + 1); }
+    if (b) { fish++; expect(b.kind).toBe(MOB.LAMBARI); expect(b.y + MOBS[b.kind].height).toBeLessThan(SEA_LEVEL + 1); }
     expect(pickHabitat(plain.server.world, plain.getBlock, [], plain.p)).toBeNull();
   }
   expect(legends).toBeGreaterThan(100);
   expect(fish).toBeGreaterThan(100);
 });
 
-it('toda aquática nada: anda em três dimensões e nunca sai da água nem se machuca', () => {
-  for (const { kind, height, health } of WATER_SPECIES) {
+it('Kyogre nada em três dimensões e nunca sai da água nem se machuca', () => {
+  for (const { kind, height, health } of [MOBS[MOB.LAMBARI]]) {
     // Lago de 24 × 24 com margem.
     const { server } = place((x, z) => Math.abs(x - 40) < 12 && Math.abs(z - 40) < 12 ? 50 : 66);
     const e = makeEntity(kind, 40.5, 55, 40.5);
@@ -69,8 +62,8 @@ it('toda aquática nada: anda em três dimensões e nunca sai da água nem se ma
   }
 });
 
-it('toda lendária fica no pico, andando ou voando', () => {
-  for (const { kind, move } of LEGENDARY_SPECIES) {
+it('Zekrom voa baixo e fica no pico', () => {
+  for (const kind of [MOB.BRASILHA]) {
     const { server, getBlock } = place((x, z) => Math.hypot(x - 40, z - 40) < 9 ? 120 : 80);
     const e = makeEntity(kind, 40.5, 121, 40.5);
     server.ents.add(e);
@@ -79,28 +72,29 @@ it('toda lendária fica no pico, andando ou voando', () => {
     expect(path, e.def!.name).toBeGreaterThan(2);
     expect(e.y, e.def!.name).toBeGreaterThan(120 - HOME_DROP);
     expect(Math.hypot(e.x - 40.5, e.z - 40.5), e.def!.name).toBeLessThan(HOME_RANGE + 2);
-    if (move === 'fly') expect(e.y).toBeLessThan(126);
+    expect(e.y).toBeLessThan(126);
     expect(isCollidable(getBlock(Math.floor(e.x), Math.floor(e.y + .1), Math.floor(e.z)))).toBe(false);
   }
 });
 
-it('lendária ferida que não luta foge sem descer do pico', () => {
-  const { server, p } = place((x, z) => Math.hypot(x - 40, z - 40) < 9 ? 120 : 80);
-  for (const name of ['Preguiça-anciã', 'Colibri-prisma']) {
-    const e = makeEntity(legend(name), 40.5, 121, 40.5);
-    server.ents.add(e);
-    server.ents.damage(e, 1, p.id);
-    expect(e.aiState).toBe('flee');
-    for (let t = 1; t <= 200; t++) server.ents.tick(++server.tick);
-    expect(e.y, name).toBeGreaterThan(120 - HOME_DROP);
-  }
+it('Zekrom deixado longe do pico passa a morar ali e desce até perto do chão', () => {
+  const { server, p } = place(() => 70);
+  const e = makeEntity(MOB.BRASILHA, 0, 121, 0);
+  server.ents.add(e);
+  e.riderId = p.id; p.mountId = e.id;
+  Object.assign(e, { x: 40.5, y: 90, z: 40.5 }); Object.assign(e.body, { x: 40.5, y: 90, z: 40.5 });
+  server.dismountPlayer(p);
+  expect(e.home).toEqual([40.5, 70, 40.5]);
+  for (let t = 1; t <= 600; t++) server.ents.tick(t);
+  expect(e.y).toBeLessThan(76);
+  expect(Math.hypot(e.x - 40.5, e.z - 40.5)).toBeLessThan(HOME_RANGE + 2);
 });
 
 it('captura: a esfera comum não prende lendária, a Mestra prende e volta ao soltar', () => {
   const { server, p } = place(() => 120);
   Object.assign(p, { x: .5, y: 121, z: .5, gamemode: 0 }); Object.assign(p.body, { x: .5, y: 121, z: .5 });
   const told = vi.spyOn(server, 'notify');
-  const e = makeEntity(legend('Boitatá'), .5, 121, 3);
+  const e = makeEntity(MOB.BRASILHA, .5, 121, 3);
   server.ents.add(e);
   p.inventory[27] = mkStack(ITEM.POKEBOLA, 1);
   server.interactEntity(p, e.id);
@@ -121,7 +115,7 @@ it('captura: a esfera comum não prende lendária, a Mestra prende e volta ao so
 it('aquática capturada não é solta no seco, e a esfera continua na mão', () => {
   const { server, p } = place(() => 120);
   Object.assign(p, { x: .5, y: 121, z: .5 }); Object.assign(p.body, { x: .5, y: 121, z: .5 });
-  const ball = mkStack(ITEM.POKEBOLA + swimmer('Lontrinha'), 1);
+  const ball = mkStack(ITEM.POKEBOLA + MOB.LAMBARI, 1);
   p.inventory[27] = ball;
   (server as unknown as { useItem(p: ServerPlayer, x: number, y: number, z: number, face: number): void }).useItem(p, 0, 120, 3, 1);
   expect(p.inventory[27]).toEqual(ball);

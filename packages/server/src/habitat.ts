@@ -1,6 +1,6 @@
-// Onde moram e como se movem as que nadam e as lendárias: água de verdade em volta, ou o alto da montanha.
+// Onde moram e como se movem Lambari e Brasilha (Kyogre e Zekrom no Tema Pokémon): dentro da água e no alto da montanha.
 
-import { CHUNK_X, CHUNK_Z, SEA_LEVEL, LEGENDARY_SPECIES, WATER_SPECIES, MOB, MOBS, isCollidable, isFluid, isNetherX, type Species, type WorldGetBlock } from '@marcocraft/shared';
+import { CHUNK_X, CHUNK_Z, SEA_LEVEL, MOB, MOBS, isCollidable, isFluid, isNetherX, type WorldGetBlock } from '@marcocraft/shared';
 import type { ChunkManager } from './chunks.js';
 import type { Entity } from './entities.js';
 
@@ -9,7 +9,7 @@ export const PEAK_Y = 100;
 /** Quanto a lendária se afasta de casa na horizontal, e quanto o chão pode descer. */
 export const HOME_RANGE = 14, HOME_DROP = 7;
 /** Quantas podem estar em volta de um jogador, em 96 blocos. */
-const MAX_LEGENDS = 3, MAX_SWIMMERS = 12, NEAR = 96;
+const MAX_FLIERS = 1, MAX_SWIMMERS = 6, NEAR = 96;
 /** Nado e voo: parte da diferença de velocidade vencida por tick. */
 const TURN = .12;
 
@@ -23,7 +23,7 @@ export function swimmable(get: WorldGetBlock, x: number, y: number, z: number, h
 /** Altura do chão numa coluna carregada. */
 export function groundAt(world: ChunkManager, x: number, z: number): number | undefined {
   const bx = Math.floor(x), bz = Math.floor(z), chunk = world.get(Math.floor(bx / CHUNK_X), Math.floor(bz / CHUNK_Z));
-  return chunk?.heights[(bz - Math.floor(bz / CHUNK_Z) * CHUNK_Z) * CHUNK_X + bx - Math.floor(bx / CHUNK_X) * CHUNK_X];
+  return chunk?.heights?.[(bz - Math.floor(bz / CHUNK_Z) * CHUNK_Z) * CHUNK_X + bx - Math.floor(bx / CHUNK_X) * CHUNK_X];
 }
 
 /** O ponto serve para a lendária ir: perto de casa e sem descer a encosta. */
@@ -98,11 +98,10 @@ export function hover(e: Entity, world: ChunkManager, get: WorldGetBlock, t: num
 
 /** Quem acabou de nascer e onde, ou null. Uma tentativa para um jogador. */
 export function pickHabitat(world: ChunkManager, get: WorldGetBlock, entities: Iterable<Entity>, p: { x: number; z: number }): { kind: number; x: number; y: number; z: number } | null {
-  let legends = 0, swimmers = 0;
-  const present = new Set<number>();
+  let fliers = 0, swimmers = 0;
   for (const e of entities) {
-    if (!e.def || e.dead || e.kept || Math.hypot(e.x - p.x, e.z - p.z) > NEAR) continue;
-    if (e.def.legendary) { legends++; present.add(e.kind); } else if (e.def.aquatic) swimmers++;
+    if (e.dead || e.kept || Math.hypot(e.x - p.x, e.z - p.z) > NEAR) continue;
+    if (e.kind === MOB.BRASILHA) fliers++; else if (e.kind === MOB.LAMBARI) swimmers++;
   }
   for (let i = 0; i < 12; i++) {
     const a = Math.random() * Math.PI * 2, r = 20 + Math.random() * 56;
@@ -111,23 +110,17 @@ export function pickHabitat(world: ChunkManager, get: WorldGetBlock, entities: I
     const ground = groundAt(world, wx, wz);
     if (ground === undefined) continue;
     const x = wx + .5, z = wz + .5;
-    if (ground >= PEAK_Y && legends < MAX_LEGENDS) {
-      const free = LEGENDARY_SPECIES.filter(s => !present.has(s.kind));
-      const s = free[Math.floor(Math.random() * free.length)];
-      if (s && isCollidable(get(wx, ground, wz)) && roomy(get, x, ground + 1, z, s)) return { kind: s.kind, x, y: ground + 1, z };
-    } else if (ground < SEA_LEVEL - 1 && swimmers < MAX_SWIMMERS) {
-      const depth = SEA_LEVEL - ground, inland = depth < 9;
-      const fits: number[] = WATER_SPECIES.filter(s => s.height + 1.2 < depth && (s.element === 'Mar') !== inland).map(s => s.kind);
-      fits.push(MOB.LAMBARI);
-      const kind = fits[Math.floor(Math.random() * fits.length)], { height } = MOBS[kind];
-      const y = ground + 1 + Math.random() * Math.max(0, depth - height - 1);
-      if (swimmable(get, x, y, z, height)) return { kind, x, y, z };
+    if (ground >= PEAK_Y && fliers < MAX_FLIERS) {
+      if (isCollidable(get(wx, ground, wz)) && roomy(get, x, ground + 1, z, MOBS[MOB.BRASILHA])) return { kind: MOB.BRASILHA, x, y: ground + 1, z };
+    } else if (ground < SEA_LEVEL - 2 && swimmers < MAX_SWIMMERS) {
+      const { height } = MOBS[MOB.LAMBARI], y = ground + 1 + Math.random() * (SEA_LEVEL - ground - height - 1);
+      if (swimmable(get, x, y, z, height)) return { kind: MOB.LAMBARI, x, y, z };
     }
   }
   return null;
 }
 
-function roomy(get: WorldGetBlock, x: number, y: number, z: number, { width, height }: Species): boolean {
+function roomy(get: WorldGetBlock, x: number, y: number, z: number, { width, height }: { width: number; height: number }): boolean {
   for (const dx of [-width / 2, width / 2]) for (const dz of [-width / 2, width / 2]) for (let h = 0; h < height; h++) {
     const id = get(Math.floor(x + dx), Math.floor(y + h), Math.floor(z + dz));
     if (isCollidable(id) || isFluid(id)) return false;

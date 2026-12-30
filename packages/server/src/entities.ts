@@ -753,9 +753,8 @@ export class EntityManager {
       const biome = chunk.biomes[lz * 16 + lx];
 
       if (isNetherX(wx)) {
-        // nether: porção neutro e brasilha hostil, sem regra de luz
-        const kind = Math.random() < 0.7 ? MOB.PORCAO : MOB.BRASILHA;
-        this.add(makeEntity(kind, wx + 0.5, y, wz + 0.5));
+        // nether: só o porção neutro, sem regra de luz
+        this.add(makeEntity(MOB.PORCAO, wx + 0.5, y, wz + 0.5));
       } else if (!day || light.sky <= 7) {
         // hostis à noite ou no escuro
         if (light.blk + light.sky > MOB_SPAWN_MIN_LIGHT && light.sky > MOB_SPAWN_MIN_LIGHT) continue;

@@ -22,7 +22,7 @@ import {
 import { isNight, type AABB } from '@marcocraft/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
-import { swimmable } from './habitat.js';
+import { groundAt, swimmable } from './habitat.js';
 import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
@@ -585,6 +585,9 @@ export class GameServer {
       mount.targetId = undefined;
       mount.path = undefined;
       mount.anim = 0;
+      // Passa a morar onde foi deixada, com a altura do chão dali.
+      mount.swimTo = undefined;
+      if (mount.home) mount.home = [mount.x, groundAt(this.world, mount.x, mount.z) ?? mount.y, mount.z];
     }
     p.mountId = undefined;
     p.body.flying = p.gamemode === GM.CRIATIVO && p.flightBeforeMount === true;

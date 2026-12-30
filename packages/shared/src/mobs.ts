@@ -1,7 +1,6 @@
 // Espécies de criaturas ORIGINAIS do Marcocraft + modelo de caixas hierárquico.
 
 import { ITEM } from './items.js';
-import { SPECIES } from './species.js';
 
 export type MobKind = number;
 export const MOB = {
@@ -65,7 +64,7 @@ export interface MobDef {
   climbs?: boolean;
   flying?: boolean;
   aquatic?: boolean;
-  /** Mora no alto das montanhas (ou no mar fundo) e não se afasta de lá. */
+  /** Só a Esfera Mestra captura. A que voa mora no alto das montanhas e não se afasta de lá. */
   legendary?: boolean;
   canShear?: boolean;
   shearDrops?: number[];
@@ -156,7 +155,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     kind: MOB.LAMBARI, name: 'Lambari', category: 'aquatic',
     health: 3, speed: 1.2, damage: 0, width: 0.5, height: 0.3, xpDrop: 1,
     drops: [{ item: 1407, min: 1, max: 1, chance: 1 }, { item: ITEM.ESCAMA, min: 0, max: 1, chance: 0.3 }],
-    burnsInSun: false, aquatic: true, babyScale: 0.6, nightSpawn: false,
+    burnsInSun: false, aquatic: true, legendary: true, babyScale: 0.6, nightSpawn: false,
     head: [], limbs: [], tail: 1,
     bodyParts: [
       q(0, 0.15, 0, 0.4, 0.25, 0.7, 242),
@@ -299,7 +298,7 @@ export const MOBS: Record<MobKind, MobDef> = {
     ],
   },
   [MOB.BRASILHA]: {
-    kind: MOB.BRASILHA, name: 'Brasilha', category: 'hostile',
+    kind: MOB.BRASILHA, name: 'Brasilha', category: 'neutral', provokedOnly: true, legendary: true,
     health: 14, speed: 0.9, damage: 4, width: 0.6, height: 1.6, xpDrop: 8,
     mount: { seat: 1.1 },
     drops: [{ item: ITEM.PO_TROVAO, min: 0, max: 2, chance: 0.8 }, { item: ITEM.GELO_ETERNO, min: 0, max: 1, chance: 0.2 }],
@@ -334,18 +333,5 @@ export const MOBS: Record<MobKind, MobDef> = {
     ],
   },
 };
-
-for (const s of SPECIES.values()) {
-  const swims = s.move === 'swim';
-  MOBS[s.kind] = {
-    kind: s.kind, name: s.name, category: s.damage ? 'neutral' : swims ? 'aquatic' : 'passive',
-    health: s.health, speed: swims ? 1.6 : s.move === 'fly' ? 2.4 : 1.4, damage: s.damage, width: s.width, height: s.height,
-    xpDrop: s.legendary ? 30 : 3,
-    drops: swims ? [{ item: 1407, min: 0, max: 2, chance: .8 }, { item: ITEM.ESCAMA, min: 0, max: 1, chance: .3 }] : [],
-    burnsInSun: false, provokedOnly: s.damage > 0, aquatic: swims, flying: s.move === 'fly', legendary: s.legendary, nightSpawn: false,
-    // O desenho é o mesmo nos dois Temas e fica no cliente (creatures/).
-    bodyParts: [], head: [], limbs: [],
-  };
-}
 
 export function mobDef(kind: MobKind): MobDef | undefined { return MOBS[kind]; }

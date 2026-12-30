@@ -1,5 +1,5 @@
 import { local, type SafeStorage } from './storage.js';
-import { MOB, MOBS, ITEM, SPECIES, itemName, capturedKind, isLegendary } from '@marcocraft/shared';
+import { MOB, MOBS, ITEM, itemName, capturedKind, isLegendary } from '@marcocraft/shared';
 
 const themeKey = 'marcocraft.theme';
 const THEME_PARAM = 'tema';
@@ -29,7 +29,7 @@ export const dex = [
   [MOB.LAMBARI, 382, 'Kyogre', 'Água', '#27528a'],
   [MOB.BRASILHA, 644, 'Zekrom', 'Dragão · Elétrico', '#433e70'],
 ] as const;
-const species = new Map<number, string>([...dex.map(([id, , name]): [number, string] => [id, name]), ...[...SPECIES.values()].map((s): [number, string] => [s.kind, s.name])]);
+const species = new Map<number, string>(dex.map(([id, , name]) => [id, name]));
 /** Nome da Espécie no Tema pedido. */
 export const speciesName = (kind: number, inAurora: boolean) => (inAurora && species.get(kind)) || (MOBS[kind]?.name ?? 'Criatura');
 
@@ -45,7 +45,7 @@ export class FieldGuide {
 
   record(kind: number): string {
     const name = species.get(kind);
-    if (!name) return 'Aproxime-se e mire em uma criatura';
+    if (!name) return 'Aproxime-se e mire em um Pokémon';
     if (this.seen.has(kind)) return name;
     this.seen.add(kind);
     if (!this.storage.setItem('marcocraft.guide', JSON.stringify([...this.seen]))) return name + ' · só nesta sessão';

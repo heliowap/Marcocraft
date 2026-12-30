@@ -1,7 +1,6 @@
 // Registro de itens do Marcocraft.
 // ids < 1000 = itens-bloco (mesmo id do bloco). 1100+ = itens puros.
 
-import { SPECIES, isLegendary } from './species.js';
 import { B, BLOCKS, blockDef, ToolType, Tier } from './blocks.js';
 import { MAX_STACK } from './constants.js';
 
@@ -240,11 +239,13 @@ it({ id: ITEM.POKEBOLA, name: 'esfera_captura', kind: 'special', stack: 16, tile
 it({ id: ITEM.ESFERA_MESTRA, name: 'esfera_mestra', kind: 'special', stack: 16, tile: 218, desc: 'Esfera Mestra' });
 
 // Os IDs são de MOB e devem corresponder ao guia Aurora. MOB depende deste registro.
+/** Lambari (Kyogre) e Brasilha (Zekrom): só a Esfera Mestra os captura. */
+const LEGENDARY: ReadonlySet<number> = new Set([5, 14]);
+export const isLegendary = (kind: number): boolean => LEGENDARY.has(kind);
 const captureSpecies = new Map<number, string>([
   [1, 'Vuvu'], [2, 'Buvana'], [3, 'Pinpim'], [4, 'Fofão'],
   [5, 'Lambari'], [6, 'Pirrê'], [7, 'Luvar'], [8, 'Gelurso'],
   [12, 'Tecenho'], [13, 'Porção'], [14, 'Brasilha'], [15, 'Capivara'],
-  ...[...SPECIES.values()].map((s): [number, string] => [s.kind, s.name]),
 ]);
 
 for (const [kind, species] of captureSpecies) {

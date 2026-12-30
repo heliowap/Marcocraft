@@ -157,7 +157,7 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     show(w.screen({
       id: 'teleportscr', title: 'Teletransporte',
       body: [
-        w.grid(place('Montanha das lendárias', 'montanha'), place('Mar fundo', 'mar'), place('Início do mundo', 'inicio'),
+        w.grid(place('Alto da montanha', 'montanha'), place('Mar fundo', 'mar'), place('Início do mundo', 'inicio'),
           place('Minha cama', 'cama'), place('Lugar anterior', 'voltar')),
         ...(others.length ? [w.text('Ir até um jogador', { tone: 'muted' }), w.grid(...others.map(name => place(name, name)))] : []),
         w.text('Coordenadas: x y z', { tone: 'muted' }), w.grid(spot, w.button({ label: 'Ir', size: 'wide', onClick: send })), problem,
