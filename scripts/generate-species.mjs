@@ -231,11 +231,17 @@ function renderBatch(index, first, last, gen, byNo, rarityByNo) {
   ];
   for (let no = first; no <= last; no++) {
     const s = byNo.get(no);
+    const h = heuristics(s, rarityByNo.get(no) ?? '');
     if (LEGACY.has(no)) {
-      lines.push(`  { no: ${no}, done: true, legacy: true },`);
+      // Os 12 legados preservam MobDef/modelo/voz manuais, mas também têm perfil de spawn/voz de catálogo.
+      lines.push(
+        `  { no: ${no}, done: true, legacy: true, archetype: '${h.archetype}', plan: '${h.plan}', ` +
+        `palette: [${h.palette.map(c => `'${c}'`).join(', ')}], size: [${h.size[0]}, ${h.size[1]}], seed: ${h.seed}, ` +
+        `voice: { hz: ${h.voice.hz}, size: ${h.voice.size}, rasp: ${h.voice.rasp}, bend: ${h.voice.bend}, pulses: ${h.voice.pulses}, breath: ${h.voice.breath} }, ` +
+        `spawn: ${JSON.stringify(h.spawn)} },`,
+      );
       continue;
     }
-    const h = heuristics(s, rarityByNo.get(no) ?? '');
     const flags = Object.keys(h.flags).length ? `, flags: ${JSON.stringify(h.flags)}` : '';
     const v = h.voice;
     lines.push(
