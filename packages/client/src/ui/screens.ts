@@ -119,6 +119,10 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     const button = root.querySelector<HTMLButtonElement>('#switchMode');
     const current = root.querySelector('#currentMode');
     if (!button || !current) return;
+    // A permissão pode chegar do servidor com a Pausa já aberta.
+    const teleport = root.querySelector('#openTeleport');
+    if (!mode.canTeleport) teleport?.remove();
+    else if (!teleport && root.querySelector('#pausescr')) button.after(openTeleport());
     const next = MODE_NAMES[mode.gamemode === GM.CRIATIVO ? GM.SOBREVIVENCIA : GM.CRIATIVO];
     const action = mode.canSwitch ? 'Mudar para ' + next : 'Troca restrita pelo servidor';
     const status = 'Modo atual · ' + MODE_NAMES[mode.gamemode];
@@ -140,6 +144,7 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
     }), { back });
   }
 
+  const openTeleport = () => w.button({ id: 'openTeleport', label: 'Teletransporte...', onClick: () => showTeleport(() => showPause('openTeleport')) });
   function showTeleport(back: () => void): void {
     const go = (where: string) => { deps.onTeleport(where); close(); };
     const place = (label: string, where: string) => w.button({ label, size: 'wide', onClick: () => go(where) });
@@ -176,7 +181,7 @@ export function createScreens(root: HTMLElement, deps: ScreenDeps): Screens {
       w.button({ id: 'resume', label: 'Voltar ao jogo', onClick: close }),
       ...(journal ? [w.button({ id: 'openPokedex', label: journal.label, onClick: () => showPokedex(again('openPokedex')) })] : []),
       switchMode('full'),
-      ...(mode.canTeleport ? [w.button({ id: 'openTeleport', label: 'Teletransporte...', onClick: () => showTeleport(again('openTeleport')) })] : []),
+      ...(mode.canTeleport ? [openTeleport()] : []),
       pair,
       w.button({ label: 'Desconectar', onClick: deps.onQuit }),
     ] });

@@ -121,6 +121,12 @@ test('pausa segue a ordem do Java e Esc volta ao jogo', async ({ page }) => {
   await join(page, { viewDistance: 3 });
   await pause(page);
   await expect(page.locator('#pausescr button')).toHaveText([/Voltar ao jogo/, /Mudar para|Troca restrita/, 'Teletransporte...', 'Opções...', 'Tela cheia', 'Desconectar']);
+  // A permissão que muda com a Pausa aberta mostra e esconde o botão, sem perder o foco.
+  for (const [canTeleport, count] of [[false, 0], [true, 1]] as const) {
+    await page.evaluate(canTeleport => { const { ui, player } = (window as any).__marcocraft; ui.screens.setMode({ gamemode: player.gamemode, canSwitch: true, canTeleport }); }, canTeleport);
+    await expect(page.locator('#switchMode + #openTeleport')).toHaveCount(count);
+    await expect(button(page, 'Voltar ao jogo')).toBeFocused();
+  }
   const first = (await button(page, 'Voltar ao jogo').boundingBox())!;
   expect([first.width / 4, first.height / 4]).toEqual([204, 20]);
   expect(first.y / 4).toBe(76);
