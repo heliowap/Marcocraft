@@ -292,8 +292,8 @@ describe('B16 — integridade, modelo, voz, captura e spawn', () => {
     expect(victini.plan).toBe('biped');
     expect(victini.archetype).toBe('neutral');
     expect(victini.category).toBe('neutral');
-    expect(victini.palette).toEqual(['#f3d58a', '#e86a2e', '#f7efd9', '#1b1a24']);
-    expect(victini.size).toEqual([1.05, 1.35]);
+    expect(victini.palette).toEqual(['#f2e6bc', '#e05528', '#cdb98f', '#1e82d8']);
+    expect(victini.size).toEqual([0.75, 1.5]);
     expect(victini.spawn.time).toBe('any');
     expect(victini.spawn.minLight).toBe(0);
     expect(victini.spawn.maxLight).toBe(15);

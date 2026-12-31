@@ -16,9 +16,28 @@ node scripts/contact-sheet.mjs --kinds 1008,1009,1010 --out /tmp/opencode/escolh
 
 # PNG (usa Chromium/Playwright já instalado; sem servidor)
 node scripts/contact-sheet.mjs --batch 1 --out /tmp/opencode/folha-b01.png
+
+# Com a referência visual ao lado das 3 vistas (revisão de arte autoral)
+node scripts/contact-sheet.mjs --kinds 1132 --refs --out /tmp/opencode/prancha-ditto.png
 ```
 
 Opções: `--batch 1..32` (ou `--from/--to` em números 1..1025, ou `--kinds`), `--views front,side,back` (padrão fixo: as três), `--columns 6`, `--aprovador "Nome"`, `--out caminho` (`.svg` por padrão; `.png` quando a extensão pedir). O script imprime um JSON com `species`, `views`, `pxPerBlock`, `legacy`, `floatingExceptions` e `invalid`, e sai com código 1 se houver modelo inválido ou caixa solta sem justificativa.
+
+## Referência visual (`--refs`)
+
+Com `--refs`, cada célula ganha um painel extra à direita das vistas com a imagem de referência da espécie:
+
+1. `/tmp/opencode/refs/<slug>.jpg` (arte oficial baixada pela ficha de referência), se existir;
+2. senão o ícone do catálogo em `data/pokemon/icons/` (campo `image_file` de `pokemondb.json`, equivalente a `icons/<slug>.png`);
+3. se nenhum existir, o painel marca `sem ref` e a folha segue normal.
+
+`--refsize N` ajusta o lado do painel (padrão 86 px, o mesmo das vistas). A imagem é incorporada como **data URI base64 transitório** no SVG — e funciona também no PNG rasterizado via Playwright. **Imagens nunca são versionadas**: só atravessam o arquivo de saída. Sem `--refs` o comportamento é o de sempre: nenhum arquivo de imagem é lido.
+
+Espécies com arte autoral (`data/art/bNN.ts`) renderizam o modelo autoral compilado — não o procedural — e a célula mostra a marca `arte autoral`; a validação respeita a exceção documentada `allowFewerBoxes` do descritor.
+
+## Folha cega (`--blind`)
+
+Com `--blind` a folha serve ao teste cego de reconhecimento (o aceite exige "reconhecível sem o nome"): as células escondem `#nnnn Nome`, kind, plano e porte, e ganham rótulos neutros (`amostra A`, `amostra B`…) embaralhados deterministicamente por seed derivada dos kinds — o revisor não infere pela ordem da Pokédex e a mesma seleção reproduz os mesmos rótulos. `--blind` vence `--refs` (a referência entregaria a resposta) e o rodapé marca "Folha cega para teste de reconhecimento".
 
 O script carrega os módulos TypeScript via `tsx/esm/api` (já na árvore de dependências) e funciona sem build do cliente. A escrita em `packages/shared`/`packages/client` não é necessária para revisar.
 

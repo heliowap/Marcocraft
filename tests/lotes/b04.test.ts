@@ -55,10 +55,10 @@ const CURATED: Record<number, {
     "minLight": 0,
     "maxLight": 7,
     "palette": [
-      "#5b3f7a",
-      "#3a2652",
-      "#b59bc4",
-      "#d94848"
+      "#584890",
+      "#3c3060",
+      "#f0f0f0",
+      "#e85038"
     ],
     "flagsOn": [
       "nightSpawn"

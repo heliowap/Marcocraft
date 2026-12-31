@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   FALLBACK_PALETTE, LEGACY_MOBS, LEGACY_SPECIES, MOB, MOBS, SPECIES, SPECIES_BY_NO,
   fallbackModelSpec, findNearDuplicateSilhouettes, floatingExceptions, generateSpeciesModel,
-  modelBounds, speciesModelMeta, validateModelCollection, validateSpeciesModel, validateSpeciesPalette,
-  type SpeciesModelSpec,
+  modelBounds, speciesArtFromEntry, speciesModelMeta, validateModelCollection, validateSpeciesModel,
+  validateSpeciesPalette,
+  type CompactArtEntry, type SpeciesModelSpec,
 } from '@marcocraft/shared';
 import { buildSpeciesMobModel, CLASSIC_TILE } from '../packages/client/src/species/render.js';
 import {
@@ -73,8 +74,28 @@ describe('catálogo de modelos voxel das 1025 espécies', () => {
     clearSpeciesRegistry();
     clearPortraitCache();
     clearSharedGeometryCache(true);
+    // Arte autoral por lote (chunks lazy gerados + exceções documentadas na
+    // fonte data/art): descoberta automática para não editar o teste por lote.
+    const artwork = new Map<number, CompactArtEntry>();
+    for (const file of readdirSync('packages/client/src/species/models')) {
+      if (!/^art-b\d{2}\.ts$/.test(file)) continue;
+      const module = await import(`../packages/client/src/species/models/${file.replace(/\.ts$/, '.js')}`);
+      const chunk = module.default ?? Object.values(module)[0];
+      for (const [no, entry] of Object.entries(chunk as Record<string, CompactArtEntry>)) {
+        artwork.set(Number(no), entry);
+      }
+    }
+    const fewerBoxesExceptions = new Set<number>();
+    for (const file of readdirSync('data/art')) {
+      if (!/^b\d{2}\.ts$/.test(file)) continue;
+      const module = await import(`../data/art/${file.replace(/\.ts$/, '.js')}`);
+      const table = module[`ART_B${file.slice(1, 3)}`] ?? module.default;
+      for (const [no, art] of Object.entries(table as Record<string, { allowFewerBoxes?: string }>)) {
+        if (art.allowFewerBoxes) fewerBoxesExceptions.add(Number(no));
+      }
+    }
     const specs = new Map<number, SpeciesModelSpec>();
-    const entries: { kind: number; spec: SpeciesModelSpec; complete: boolean }[] = [];
+    const entries: { kind: number; spec: SpeciesModelSpec; complete: boolean; minBoxes?: number }[] = [];
     for (const species of SPECIES) {
       expect(validateSpeciesPalette(species.palette), species.name).toEqual([]);
       expect(species.palette.length, species.name).toBe(4);
@@ -85,21 +106,32 @@ describe('catálogo de modelos voxel das 1025 espécies', () => {
         expect(MOBS[species.kind]!.bodyParts.length, species.name).toBeGreaterThan(1);
         continue;
       }
+      const authored = artwork.get(species.no);
+      const art = authored ? speciesArtFromEntry(authored) : undefined;
       const spec = await loadSpeciesModel(species.kind);
       expect(spec, species.name).toBeDefined();
       expect(spec!.plan, species.name).toBe(species.plan);
       expect(spec!.palette, species.name).toEqual(species.palette);
-      expect(spec!.boxes.length, species.name).toBeGreaterThanOrEqual(10);
+      // Espécies com arte autoral podem ter menos de 10 caixas SOMENTE com
+      // exceção documentada na fonte (allowFewerBoxes); as demais seguem no
+      // piso do gerador procedural.
+      const exception = fewerBoxesExceptions.has(species.no);
+      if (!art || !exception) expect(spec!.boxes.length, species.name).toBeGreaterThanOrEqual(10);
       expect(spec!.boxes.length, species.name).toBeLessThanOrEqual(30);
-      expect(validateSpeciesModel(spec!, { complete: true }), species.name).toEqual([]);
-      expect(spec!, species.name).toEqual(generateSpeciesModel(meta));
+      const minBoxes = art && exception ? 1 : undefined;
+      expect(validateSpeciesModel(spec!, { complete: true, minBoxes }), species.name).toEqual([]);
+      expect(spec!, species.name).toEqual(generateSpeciesModel(meta, art));
       expect(floatingExceptions(spec!.boxes), species.name).toEqual([]);
       expect(spec!.boxes.some(b => b.part === 'body'), species.name).toBe(true);
       expect(spec!.boxes.some(b => b.part === 'head'), species.name).toBe(true);
-      expect(spec!.boxes.filter(b => b.part === 'limb').length + spec!.boxes.filter(b => b.part === 'tail').length, species.name)
-        .toBeGreaterThan(0);
+      // Membros/cauda: heurística do plano procedural — não se aplica à arte
+      // autoral (Ditto não tem membro nenhum, por desenho da espécie).
+      if (!art) {
+        expect(spec!.boxes.filter(b => b.part === 'limb').length + spec!.boxes.filter(b => b.part === 'tail').length, species.name)
+          .toBeGreaterThan(0);
+      }
       specs.set(species.kind, spec!);
-      entries.push({ kind: species.kind, spec: spec!, complete: true });
+      entries.push({ kind: species.kind, spec: spec!, complete: true, minBoxes });
       // Fallback válido não reprova a fundação e fica fora das regras de silhueta.
       const fallback = fallbackModelSpec(meta);
       expect(validateSpeciesModel(fallback, { complete: false }), species.name).toEqual([]);
@@ -429,15 +461,21 @@ describe('catálogo de modelos voxel das 1025 espécies', () => {
     expect(sharedGeometryStats().activeRefs).toBe(0);
     clearSharedGeometryCache(true);
   });
-  it('folha de contato fixa vistas, escala comum, aprovador e não depende de ícones locais', () => {
+  it('folha de contato fixa vistas, escala comum, aprovador e só lê imagens com --refs', () => {
     const src = readFileSync('scripts/contact-sheet.mjs', 'utf8');
-    expect(src).not.toContain('pokemon/icons');
     expect(src).toContain("args.get('views') ?? 'front,side,back'");
     expect(src).toContain('--aprovador');
     expect(src).toContain('pxPerBlock');
     expect(src).toContain('floatingExceptions');
     expect(src).toContain('Aprovação responsável');
-    expect(src).not.toMatch(/readFileSync\([^)]*icons/);
+    // Sem --refs a folha não lê nenhuma imagem: a leitura de refs/ícones fica
+    // condicionada à opção dentro de refDataUri, e a saída carrega apenas o
+    // data URI transitório (imagens nunca versionadas).
+    expect(src).toContain("args.has('refs')");
+    expect(src).toContain('if (!useRefs || blind) return null');
+    expect(src).toContain('/tmp/opencode/refs');
+    expect(src).toContain('base64');
+    expect(src).not.toContain('writeFileSync(outPath, svg,');
   });
 
 });

@@ -8,7 +8,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data/pokemon');
@@ -18,17 +18,10 @@ const args = new Set(process.argv.slice(2));
 const check = args.has('--check');
 const forceBatches = args.has('--force-batches');
 
-export const BATCHES = [
-  [1, 31, 'Gen 1'], [32, 61, 'Gen 1'], [62, 91, 'Gen 1'], [92, 121, 'Gen 1'], [122, 151, 'Gen 1'],
-  [152, 185, 'Gen 2'], [186, 218, 'Gen 2'], [219, 251, 'Gen 2'],
-  [252, 285, 'Gen 3'], [286, 319, 'Gen 3'], [320, 353, 'Gen 3'], [354, 386, 'Gen 3'],
-  [387, 422, 'Gen 4'], [423, 458, 'Gen 4'], [459, 493, 'Gen 4'],
-  [494, 525, 'Gen 5'], [526, 556, 'Gen 5'], [557, 587, 'Gen 5'], [588, 618, 'Gen 5'], [619, 649, 'Gen 5'],
-  [650, 685, 'Gen 6'], [686, 721, 'Gen 6'],
-  [722, 751, 'Gen 7'], [752, 780, 'Gen 7'], [781, 809, 'Gen 7'],
-  [810, 841, 'Gen 8'], [842, 873, 'Gen 8'], [874, 905, 'Gen 8'],
-  [906, 935, 'Gen 9'], [936, 965, 'Gen 9'], [966, 995, 'Gen 9'], [996, 1025, 'Gen 9'],
-];
+// A divisão dos lotes mora em species-batches.mjs para que outros scripts
+// (ex.: build-species-art.mjs) a importem sem executar este fluxo.
+export { BATCHES } from './species-batches.mjs';
+import { BATCHES } from './species-batches.mjs';
 
 const LEGACY = new Map([
   [1, 'Buvana'], [3, 'Capivara'], [4, 'Pinpim'], [5, 'Porção'], [6, 'Pirrê'], [7, 'Fofão'],
@@ -298,7 +291,7 @@ function validateTsv(data) {
   }
 }
 
-function main() {
+async function main() {
   const data = readJson(join(DATA, 'pokemondb.json'));
   validateTsv(data);
   const built = buildBase();
@@ -327,7 +320,16 @@ function main() {
       }
     }
     if (counts.size !== 1025) throw new Error(`lotes cobrem ${counts.size} espécies`);
-    console.log(`ok: ${built.rows.length} espécies, ${built.special.legendary.length} lendárias, ${built.special.mythical.length} míticas`);
+    // Arte autoral: confere compilação, validação e sincronia fonte↔chunks lazy
+    // (tsx, sem nx nem build — scripts/build-species-art.mjs é autocontido).
+    const { checkSpeciesArtChunks } = await import('./build-species-art.mjs');
+    const artwork = await checkSpeciesArtChunks({ write: false });
+    if (!artwork.ok) {
+      for (const error of artwork.errors) console.error(`arte: ${error}`);
+      process.exit(1);
+    }
+    console.log(`ok: ${built.rows.length} espécies, ${built.special.legendary.length} lendárias, ${built.special.mythical.length} míticas` +
+      (artwork.stats.species ? ` · arte autoral: ${artwork.stats.species} espécie(s), ${artwork.stats.boxes} caixas` : ''));
     return;
   }
   mkdirSync(OUT, { recursive: true });
@@ -343,4 +345,7 @@ function main() {
   console.log(`gerado: ${built.rows.length} espécies`);
 }
 
-main();
+// Só executa como script: scripts/build-species-art.mjs importa BATCHES daqui.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

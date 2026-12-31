@@ -6,6 +6,10 @@
 import type {
   BodyPlan, ModelBox, ModelPart, SpeciesModelMeta, SpeciesModelSpec, SpeciesPalette,
 } from './types.js';
+import { normalizeBoxes, round } from './normalize.js';
+import { compileSpeciesArt, type SpeciesArt } from './art.js';
+
+export { normalizeBoxes } from './normalize.js';
 
 export const MODEL_BOX_MIN = 10;
 export const MODEL_BOX_MAX = 30;
@@ -20,7 +24,6 @@ const PARTS: readonly ModelPart[] = ['body', 'head', 'limb', 'tail', 'wing'];
 const DEFAULT_COLORS: SpeciesPalette = ['#8d8d8d', '#5e5e5e', '#ded8c8', '#1b1a24'];
 const HEX = /^#[0-9a-f]{6}$/i;
 
-const round = (v: number): number => Math.round(v * 10000) / 10000;
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
@@ -541,35 +544,17 @@ const builders: Record<BodyPlan, Builder> = {
   },
 };
 
-function normalizeBoxes(boxes: ModelBox[], width: number, height: number): ModelBox[] {
-  if (!boxes.length) return boxes;
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const b of boxes) {
-    minX = Math.min(minX, b.x - b.w / 2); maxX = Math.max(maxX, b.x + b.w / 2);
-    minY = Math.min(minY, b.y - b.h / 2); maxY = Math.max(maxY, b.y + b.h / 2);
-    minZ = Math.min(minZ, b.z - b.d / 2); maxZ = Math.max(maxZ, b.z + b.d / 2);
-  }
-  const bw = Math.max(1e-4, maxX - minX), bh = Math.max(1e-4, maxY - minY), bd = Math.max(1e-4, maxZ - minZ);
-  const sx = width / bw, sy = height / bh, sz = (sx + sy) / 2;
-  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
-  return boxes.map(b => ({
-    x: round((b.x - cx) * sx),
-    y: round((b.y - minY) * sy),
-    z: round((b.z - cz) * sz),
-    w: Math.max(0.005, round(b.w * sx)),
-    h: Math.max(0.005, round(b.h * sy)),
-    d: Math.max(0.005, round(b.d * sz)),
-    color: b.color,
-    part: b.part,
-    ...(b.floating ? { floating: true } : {}),
-  }));
-}
-
-/** Modelo completo determinístico: 10–30 caixas derivadas do plano/paleta/porte/semente. */
-export function generateSpeciesModel(meta: SpeciesModelMeta): SpeciesModelSpec {
-  const plan = PLANS.includes(meta.plan) ? meta.plan : 'blob';
+/**
+ * Modelo completo determinístico: 10–30 caixas derivadas do plano/paleta/porte/semente.
+ * Com `art` presente, compila as caixas autorais do descritor (mesma normalizeBoxes)
+ * em vez do plano procedural — o procedural permanece como fallback das espécies
+ * sem arte autoral.
+ */
+export function generateSpeciesModel(meta: SpeciesModelMeta, art?: SpeciesArt): SpeciesModelSpec {
   const height = finite(meta.height) && meta.height > 0 ? clamp(meta.height, 0.2, 6) : 1;
   const width = finite(meta.width) && meta.width > 0 ? clamp(meta.width, 0.15, 4) : 0.8;
+  if (art) return { ...meta, boxes: compileSpeciesArt(art, meta) };
+  const plan = PLANS.includes(meta.plan) ? meta.plan : 'blob';
   const pal = paletteOf(meta.palette);
   const r = rng((finite(meta.seed) ? Math.trunc(meta.seed) : 1) * 2246822519 + plan.length * 374761393);
   const boxes: ModelBox[] = [];
@@ -664,19 +649,24 @@ export function floatingExceptions(boxes: readonly ModelBox[]): number[] {
 /**
  * Valida um modelo. `complete: true` (padrão) aplica as regras de modelos
  * concluídos (10–30 caixas, peças ligadas, porte coerente). Fallbacks usam
- * `complete: false` e só precisam ser um modelo válido mínimo.
+ * `complete: false` e só precisam ser um modelo válido mínimo. `minBoxes`
+ * abaixa o piso SOMENTE para exceções documentadas: no fluxo de arte autoral
+ * quem concede a exceção é `art.allowFewerBoxes` no descritor — veja
+ * scripts/build-species-art.mjs.
  */
 export function validateSpeciesModel(
   spec: SpeciesModelSpec,
-  options: { complete?: boolean; palette?: readonly string[] } = {},
+  options: { complete?: boolean; palette?: readonly string[]; minBoxes?: number } = {},
 ): string[] {
   const complete = options.complete ?? true;
   const errors: string[] = [];
   if (!spec || !Array.isArray(spec.boxes)) return ['modelo sem caixas'];
   const boxes = spec.boxes;
   if (complete) {
-    if (boxes.length < MODEL_BOX_MIN || boxes.length > MODEL_BOX_MAX) {
-      errors.push(`quantidade de caixas fora de ${MODEL_BOX_MIN}-${MODEL_BOX_MAX}: ${boxes.length}`);
+    const minBoxes = Number.isInteger(options.minBoxes) && (options.minBoxes as number) >= 1
+      ? Math.min(options.minBoxes as number, MODEL_BOX_MIN) : MODEL_BOX_MIN;
+    if (boxes.length < minBoxes || boxes.length > MODEL_BOX_MAX) {
+      errors.push(`quantidade de caixas fora de ${minBoxes}-${MODEL_BOX_MAX}: ${boxes.length}`);
     }
     const paletteErrors = validateSpeciesPalette(options.palette ?? spec.palette);
     errors.push(...paletteErrors);
@@ -826,6 +816,8 @@ export interface ModelCollectionEntry {
   spec: SpeciesModelSpec;
   /** Falso para fallbacks: não entram nas regras de silhueta nem de modelo concluído. */
   complete?: boolean;
+  /** Piso de caixas abaixado por exceção documentada (arte autoral, ex.: Ditto). */
+  minBoxes?: number;
 }
 
 /** Valida um conjunto: modelos concluídos passam regras completas e silhueta; fallbacks ficam de fora. */
@@ -838,7 +830,7 @@ export function validateModelCollection(
   const complete: { kind: number; spec: Pick<SpeciesModelSpec, 'boxes'> }[] = [];
   for (const entry of entries) {
     const isComplete = entry.complete ?? defaultComplete;
-    const list = validateSpeciesModel(entry.spec, { complete: isComplete });
+    const list = validateSpeciesModel(entry.spec, { complete: isComplete, minBoxes: entry.minBoxes });
     if (list.length) errors.push([entry.kind, list]);
     if (isComplete) complete.push(entry);
   }

@@ -1,0 +1,13 @@
+// GERADO por scripts/build-species-art.mjs a partir de data/art/b03.ts.
+// Não edite à mão: rode node scripts/build-species-art.mjs --write.
+// Caixas quantizadas ×100: [x,y,z,w,h,d,parte,cor,(nota?)] — parte 0..4 =
+// body/head/limb/tail/wing; +5 marca floating: true (com a justificativa no
+// 9º elemento); cor é o índice na tabela `c` da espécie.
+import type { SpeciesArtChunk } from '@marcocraft/shared';
+
+export const ART_B03: SpeciesArtChunk = {
+  69: { c: ['#98805c', '#7c7850', '#589048', '#78b060', '#407038', '#e8d83a', '#f4e878', '#d8a8a0', '#382828', '#202020'], b: [[14,2,-2,24,3,4,0,0],[-14,2,-2,24,3,4,0,0],[3,2,10,4,3,19,0,1],[-3,2,10,4,3,19,0,1],[0,6,0,10,10,9,0,1],[0,16,0,6,20,6,0,0],[-4,33,3,6,20,6,0,0],[3,55,6,6,24,5,0,0],[3,71,12,5,10,5,0,0],[12,30,7,24,5,15,2,2],[26,39,7,17,5,13,2,3],[40,39,7,12,4,10,2,3],[-12,30,7,24,5,15,2,2],[-26,39,7,17,5,13,2,3],[-40,39,7,12,4,10,2,3],[20,36,7,22,1,3,2,4],[-20,36,7,22,1,3,2,4],[0,86,-1,34,27,31,1,5],[0,95,4,28,15,26,1,5],[0,103,5,18,5,17,1,6],[0,67,-6,24,13,24,1,5],[0,64,-22,16,15,15,1,7],[0,64,-30,11,10,5,1,8],[8,85,-16,4,5,2,1,9],[-7,85,-16,4,5,2,1,9]] },
+  81: { c: ['#b4cbd6', '#e8f0f4', '#8fa8b8', '#f4f8fa', '#1a1a1e', '#98a8bc', '#5a6a80', '#9aa8b4', '#3e78c8', '#d04850'], b: [[0,40,0,40,40,42,0,0],[0,62,0,26,9,28,0,1],[0,16,0,26,9,28,0,2],[0,40,-20,26,26,3,1,3],[0,40,-22,4,4,1,1,4],[12,25,-20,6,6,4,0,5],[-12,25,-20,6,6,4,0,5],[0,71,10,10,10,10,0,5],[0,78,10,25,6,22,0,5],[0,81,10,13,1,4,0,6],[23,42,0,9,36,14,5,7,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[40,56,0,26,8,14,5,7,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[56,56,0,13,9,14,5,8,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[40,28,0,26,8,14,5,7,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[56,28,0,13,9,14,5,9,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[-23,42,0,9,36,14,5,7,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[-40,56,0,26,8,14,5,7,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[-56,56,0,13,9,14,5,9,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[-40,28,0,26,8,14,5,7,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"],[-56,28,0,13,9,14,5,8,"ímã em ferradura solto: levita ao lado do corpo por magnetismo, como na arte oficial"]] },
+};
+
+export default ART_B03;

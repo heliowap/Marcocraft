@@ -58,10 +58,10 @@ const CURATED: Record<number, {
   "12": {
     "plan": "insect",
     "palette": [
-      "#7f6db5",
+      "#5a4a8f",
+      "#e8eef8",
       "#d7e4ee",
-      "#f1ede0",
-      "#1b1a24"
+      "#d84838"
     ],
     "flagsOn": [
       "flying"
@@ -103,10 +103,10 @@ const CURATED: Record<number, {
   "23": {
     "plan": "serpent",
     "palette": [
-      "#9c48a2",
-      "#d5b13c",
-      "#e0c7d6",
-      "#1b1a24"
+      "#9b5fa8",
+      "#e8d878",
+      "#b080b8",
+      "#f0e8a0"
     ]
   },
   "24": {

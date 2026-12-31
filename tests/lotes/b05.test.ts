@@ -365,7 +365,7 @@ function arena(ground = 70) {
 }
 
 const PILOT_LINES: Record<number, string> = {
-  "130": "  { no: 130, done: true, archetype: 'aquatic', plan: 'serpent', palette: ['#3b79c9', '#e8d9a6', '#d5e1ee', '#1b1a24'], size: [1.6, 1.95], seed: 130, voice: { hz: 150, size: 1.1, rasp: 0.25, bend: 0.72, pulses: 3, breath: 1800 }, spawn: {\"enabled\":true,\"water\":true,\"air\":false,\"biomes\":[6,7,5],\"minLight\":0,\"maxLight\":15,\"time\":\"any\",\"minY\":0,\"maxY\":61,\"weight\":100,\"group\":\"water\"}, flags: {\"aquatic\":true,\"flying\":true} },",
+  "130": "  { no: 130, done: true, archetype: 'aquatic', plan: 'serpent', palette: ['#3d8fd1', '#2e8faa', '#d8c098', '#1b1a24'], size: [1.6, 1.95], seed: 130, voice: { hz: 150, size: 1.1, rasp: 0.25, bend: 0.72, pulses: 3, breath: 1800 }, spawn: {\"enabled\":true,\"water\":true,\"air\":false,\"biomes\":[6,7,5],\"minLight\":0,\"maxLight\":15,\"time\":\"any\",\"minY\":0,\"maxY\":61,\"weight\":100,\"group\":\"water\"}, flags: {\"aquatic\":true,\"flying\":true} },",
   "131": "  { no: 131, done: true, archetype: 'aquatic', plan: 'fish', palette: ['#4f8fc9', '#d9cfa8', '#d7e5ec', '#1b1a24'], size: [1.14, 1.86], seed: 131, voice: { hz: 205, size: 1.14, rasp: 0.06, bend: 1.22, pulses: 2, breath: 1900 }, spawn: {\"enabled\":true,\"water\":true,\"air\":false,\"biomes\":[6,7,5],\"minLight\":0,\"maxLight\":15,\"time\":\"any\",\"minY\":0,\"maxY\":61,\"weight\":100,\"group\":\"water\"}, flags: {\"aquatic\":true} },",
   "143": "  { no: 143, done: true, archetype: 'neutral', plan: 'blob', palette: ['#3d5a6b', '#263c49', '#efe5c9', '#1b1a24'], size: [1.72, 2.2], seed: 143, voice: { hz: 118, size: 1.3, rasp: 0.16, bend: 0.82, pulses: 2, breath: 2100 }, spawn: {\"enabled\":true,\"water\":false,\"air\":false,\"biomes\":[0,1],\"minLight\":0,\"maxLight\":15,\"time\":\"any\",\"minY\":55,\"maxY\":200,\"weight\":100,\"group\":\"land\"}, flags: {\"provokedOnly\":true} },",
   "151": "  { no: 151, done: true, archetype: 'neutral', plan: 'float', palette: ['#e87fa8', '#f6b8cf', '#f9e3ec', '#231a2e'], size: [0.95, 1.25], seed: 151, voice: { hz: 760, size: 1.72, rasp: 0.02, bend: 1.28, pulses: 3, breath: 2150 }, spawn: {\"enabled\":true,\"water\":false,\"air\":false,\"biomes\":[0,1,4,5],\"minLight\":0,\"maxLight\":15,\"time\":\"any\",\"minY\":55,\"maxY\":200,\"weight\":2,\"group\":\"rare\"}, flags: {\"provokedOnly\":true,\"flying\":true} },"
@@ -451,7 +451,7 @@ describe('B05 — pilotos F4 preservados e flags especiais', () => {
     "hz": 240
   },
   "129": {
-    "paletteMain": "#e8693a",
+    "paletteMain": "#e84828",
     "hz": 430
   },
   "132": {
