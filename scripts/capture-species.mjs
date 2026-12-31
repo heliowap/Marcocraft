@@ -289,7 +289,8 @@ async function installPhotoCamera(page) {
     const { renderer, world, entities } = window.__marcocraft;
     const render = renderer.render.bind(renderer);
     const { camera } = renderer;
-    const photo = window.__speciesPhoto = { id: null, angle: 0.68, ready: false };
+    const canvas = document.querySelector('#game');
+    const photo = window.__speciesPhoto = { id: null, angle: 0.68, png: null };
     const clear = (x, y, z) => {
       const bid = world.getBlock(Math.floor(x), Math.floor(y), Math.floor(z));
       return bid === 0 || (bid >= 36 && bid <= 43) || (bid >= 52 && bid <= 55);
@@ -304,8 +305,7 @@ async function installPhotoCamera(page) {
     };
     renderer.render = hand => {
       const view = entities.get(photo.id);
-      photo.ready = false;
-      if (!view) return render(hand);
+      if (!view || photo.png) return render(hand);
       const { width, height } = view.volume;
       const { x, y, z } = view.group.position;
       const mid = y + height * 0.5;
@@ -321,7 +321,10 @@ async function installPhotoCamera(page) {
         camera.position.set(x + dx, mid + dy, z + dz);
         camera.lookAt(x, mid, z);
         render();
-        photo.ready = true;
+        // Lê o canvas no próprio quadro renderizado, antes que o navegador
+        // descarte o buffer WebGL. Não inclui o HUD nem precisa aguardar
+        // um novo quadro do compositor para tirar um screenshot da página.
+        photo.png = canvas.toDataURL('image/png').split(',')[1];
         return;
       }
       return render(hand);
@@ -352,11 +355,11 @@ async function summonAndShoot(page, species, themeName) {
   console.log(`  ${species.slug}: invocada (id ${entityId}), modelo carregado`);
 
   await page.evaluate(([id, side]) => {
-    Object.assign(window.__speciesPhoto, { id, ready: false, angle: side ? 1.15 : 0.68 });
+    Object.assign(window.__speciesPhoto, { id, png: null, angle: side ? 1.15 : 0.68 });
   }, [entityId, species.flags.aquatic || species.no === 503]);
   try {
-    await page.waitForFunction(() => window.__speciesPhoto.ready, null, { timeout: 25_000, polling: 200 });
-    await page.screenshot({ path: join(OUT, file) });
+    const shot = await page.waitForFunction(() => window.__speciesPhoto.png, null, { timeout: 25_000, polling: 200 });
+    writeFileSync(join(OUT, file), Buffer.from(await shot.jsonValue(), 'base64'));
   } finally {
     await page.evaluate(() => { window.__speciesPhoto.id = null; });
   }
