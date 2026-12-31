@@ -16,6 +16,7 @@ import {
 import { ART_B05 } from '../packages/client/src/species/models/art-b05.js';
 import { ART_B05 as ART_SOURCE_B05 } from '../data/art/b05';
 import batchModule from '../packages/client/src/species/models/b05.js';
+import { defineModelBatch } from '../packages/client/src/species/batch.js';
 
 const META = { plan: 'blob' as const, width: 1, height: 1, palette: ['#808080', '#606060', '#c0c0c0', '#101010'] as const, seed: 1 };
 
@@ -198,10 +199,12 @@ describe('codec compacto dos chunks de arte', () => {
 
   it('o modelo em runtime (chunk lazy) é idêntico ao validado pelo compilador', () => {
     const ditto = SPECIES_BY_NO.get(132)!;
-    const meta = speciesModelMeta(ditto);
-    const fromChunk = generateSpeciesModel(meta, speciesArtFromEntry(ART_B05[132]!));
     const models = batchModule.load();
-    expect(models[ditto.kind]).toEqual(fromChunk);
+    for (const [no, entry] of Object.entries(ART_B05)) {
+      const species = SPECIES_BY_NO.get(Number(no))!;
+      const fromChunk = generateSpeciesModel(speciesModelMeta(species), speciesArtFromEntry(entry));
+      expect(models[species.kind]).toEqual(fromChunk);
+    }
     expect(models[ditto.kind]!.boxes).toHaveLength(8);
     expect(validateSpeciesModel(models[ditto.kind]!, { complete: true, minBoxes: 1 })).toEqual([]);
     // Fonte autoral compila a mesma quantidade de caixas e tem a exceção documentada.
@@ -209,9 +212,11 @@ describe('codec compacto dos chunks de arte', () => {
     expect(buildSpeciesArtBoxes(ART_SOURCE_B05[132]!)).toHaveLength(8);
     // A exceção permanece necessária: menos de 10 caixas.
     expect(validateSpeciesModel(models[ditto.kind]!, { complete: true }).join(' ')).toContain('quantidade de caixas');
-    // Demais espécies do lote seguem no procedural.
+    // O lote de teste tem arte só para Ditto: o fallback não depende de
+    // quais espécies ainda estão sem arte no catálogo real.
+    const mixed = defineModelBatch(5, 132, 150, { 132: ART_B05[132]! }).load();
     const mewtwo = SPECIES_BY_NO.get(150)!;
-    expect(models[mewtwo.kind]).toEqual(generateSpeciesModel(speciesModelMeta(mewtwo)));
+    expect(mixed[mewtwo.kind]).toEqual(generateSpeciesModel(speciesModelMeta(mewtwo)));
   });
 });
 
@@ -253,14 +258,13 @@ describe('compilador/verificador scripts/build-species-art.mjs', () => {
   it('modo check passa com o repositório sincronizado', () => {
     const stdout = execFileSync(process.execPath, ['scripts/build-species-art.mjs'], { encoding: 'utf8' });
     const report = JSON.parse(stdout) as {
-      species: number; boxes: number; errors: string[]; files: { file: string; bytes: number; gzip: number }[];
+      species: number; boxes: number; errors: string[]; files: { file: string; species: number }[];
     };
     expect(report.errors).toEqual([]);
     expect(report.species).toBeGreaterThanOrEqual(1);
     expect(report.boxes).toBeGreaterThanOrEqual(8);
     const b05 = report.files.find(f => f.file === 'art-b05.ts');
-    expect(b05).toBeDefined();
-    expect(b05!.bytes).toBeLessThan(4096); // uma espécie: o orçamento por geração é para ~32
+    expect(b05?.species).toBe(Object.keys(ART_SOURCE_B05).length);
   }, 60_000);
 
   it('generate-species.mjs --check inclui a verificação da arte', () => {

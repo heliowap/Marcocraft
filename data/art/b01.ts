@@ -10,6 +10,90 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #2 Ivysaur — ficha /tmp/opencode/refs/ivysaur.json.
+const IVYSAUR: SpeciesArt = {
+  build(h) {
+    const pele = '#64aeb8';
+    const mancha = '#246077';
+    const marfim = '#eef3ef';
+    const iris = '#a83850';
+    const folha = '#4c8f67';
+    const pontaFolha = '#65a778';
+    const rosa = '#c85e7c';
+    const petala = '#e38da0';
+
+    // Tronco baixo e comprido, sustentado por dois pares de patas robustas.
+    h.box(0, 0.34, 0.08, 0.49, 0.36, 0.62, pele, 'body', { name: 'tronco' });
+    h.pair(0.19, 0.16, -0.21, 0.22, 0.32, 0.24, pele, 'limb');
+    h.pair(0.185, 0.14, 0.30, 0.19, 0.28, 0.23, pele, 'limb');
+    h.pair(0.192, 0.036, -0.329, 0.11, 0.055, 0.048, marfim, 'limb');
+    h.pair(0.249, 0.363, 0.189, 0.035, 0.121, 0.134, mancha, 'body');
+
+    // Cabeça projetada, com focinho baixo, orelhas de gato e presas.
+    h.box(0, 0.445, -0.285, 0.508, 0.294, 0.355, pele, 'head');
+    h.box(0, 0.373, -0.443, 0.469, 0.205, 0.185, pele, 'head');
+    h.box(0, 0.409, -0.496, 0.37, 0.091, 0.132, pele, 'head');
+    h.pair(0.215, 0.616, -0.28, 0.105, 0.127, 0.138, pele, 'head');
+    h.pair(0.218, 0.499, -0.463, 0.105, 0.096, 0.092, marfim, 'head');
+    h.pair(0.219, 0.486, -0.505, 0.074, 0.078, 0.043, iris, 'head');
+    h.pair(0.157, 0.358, -0.548, 0.043, 0.061, 0.04, marfim, 'head');
+    h.box(0.03, 0.532, -0.457, 0.074, 0.053, 0.038, mancha, 'head');
+
+    // Os dois pares de folhas abrem em raios, com pontas em alturas
+    // diferentes para que a copa leia também de perfil.
+    h.pair(0.143, 0.536, 0.109, 0.28, 0.101, 0.378, folha, 'body');
+    h.pair(0.298, 0.568, 0.038, 0.207, 0.084, 0.24, pontaFolha, 'body');
+    h.pair(0.252, 0.625, 0.292, 0.197, 0.16, 0.234, folha, 'body');
+    h.box(...h.at('tronco.top', 0, 0.194, 0.098), 0.306, 0.322, 0.279, rosa, 'body', { name: 'botao' });
+    h.box(...h.at('botao', 0.043, 0.195, 0.033), 0.169, 0.254, 0.162, rosa, 'body');
+    h.box(...h.at('botao', -0.087, 0.101, -0.062), 0.109, 0.246, 0.171, petala, 'body');
+  },
+};
+
+// #8 Wartortle — ficha /tmp/opencode/refs/wartortle.json.
+const WARTORTLE: SpeciesArt = {
+  build(h) {
+    const pele = '#7582cd';
+    const pluma = '#a9dfdf';
+    const luzPluma = '#c7edef';
+    const casco = '#80715d';
+    const borda = '#d6e0ef';
+    const plastron = '#f4e3ad';
+    const sombraPlastron = '#cbaf79';
+    const olho = '#513442';
+    const branco = '#f6f7ef';
+
+    // Casco abaulado para trás, com borda branca e plastrão saliente.
+    h.box(0, 0.423, 0.022, 0.505, 0.468, 0.311, borda, 'body');
+    h.box(0, 0.432, 0.155, 0.452, 0.426, 0.267, casco, 'body');
+    h.box(0, 0.44, 0.268, 0.335, 0.32, 0.113, casco, 'body');
+    h.box(0, 0.399, -0.152, 0.329, 0.365, 0.125, sombraPlastron, 'body');
+    h.box(0, 0.454, -0.187, 0.434, 0.31, 0.073, plastron, 'body');
+
+    h.pair(0.189, 0.147, -0.013, 0.204, 0.27, 0.207, pele, 'limb');
+    h.pair(0.216, 0.05, -0.075, 0.199, 0.1, 0.251, pele, 'limb');
+    h.pair(0.275, 0.49, -0.116, 0.2, 0.142, 0.207, pele, 'limb');
+
+    // Crânio redondo com focinho curto e pequenos dentes à mostra.
+    h.box(0, 0.765, -0.104, 0.42, 0.267, 0.349, pele, 'head');
+    h.box(0, 0.686, -0.16, 0.481, 0.185, 0.355, pele, 'head');
+    h.pair(0.143, 0.741, -0.334, 0.104, 0.117, 0.048, branco, 'head');
+    h.pair(0.126, 0.726, -0.359, 0.061, 0.089, 0.029, olho, 'head');
+    h.pair(0.154, 0.613, -0.333, 0.037, 0.042, 0.042, branco, 'head');
+
+    h.pair(0.205, 0.843, -0.046, 0.125, 0.179, 0.144, pluma, 'head');
+    h.pair(0.269, 0.949, -0.007, 0.115, 0.17, 0.125, pluma, 'head');
+    h.pair(0.315, 1.033, 0.012, 0.069, 0.101, 0.09, luzPluma, 'head');
+
+    // A pluma sai baixa do casco e se curva para dentro na ponta.
+    h.box(0.157, 0.242, 0.278, 0.207, 0.131, 0.221, pluma, 'tail');
+    h.box(0.277, 0.296, 0.399, 0.24, 0.188, 0.244, pluma, 'tail');
+    h.box(0.382, 0.446, 0.513, 0.154, 0.23, 0.166, pluma, 'tail');
+    h.box(0.333, 0.579, 0.459, 0.188, 0.131, 0.204, luzPluma, 'tail');
+    h.box(0.25, 0.556, 0.365, 0.102, 0.099, 0.091, luzPluma, 'tail');
+  },
+};
+
 // #12 Butterfree — ficha /tmp/opencode/refs/butterfree.json.
 // Inseto em voo: quatro lóbulos brancos com contorno escuro, olhos grandes e
 // vermelhos sobre cabeça roxa, duas antenas e pés azul-turquesa. O corpo
@@ -210,9 +294,56 @@ const EKANS: SpeciesArt = {
   },
 };
 
+// #26 Raichu (Kanto) — ficha /tmp/opencode/refs/raichu.json.
+const RAICHU: SpeciesArt = {
+  build(h) {
+    const laranja = '#edaa49';
+    const marfim = '#fbf0d7';
+    const marrom = '#775024';
+    const concha = '#f5d365';
+    const bochecha = '#f4d45d';
+    const grafite = '#444049';
+    const raio = '#f6d54b';
+    const olho = '#29232a';
+
+    // Tronco em pera, cabeça sem pescoço e barriga marfim em dois degraus.
+    h.box(0, 0.356, 0.032, 0.494, 0.406, 0.345, laranja, 'body');
+    h.box(0, 0.338, -0.137, 0.351, 0.282, 0.064, marfim, 'body');
+    h.box(0, 0.464, -0.128, 0.262, 0.103, 0.059, marfim, 'body');
+    h.box(0, 0.634, -0.012, 0.44, 0.259, 0.334, laranja, 'head');
+    h.box(0, 0.751, 0.005, 0.346, 0.095, 0.267, laranja, 'head');
+
+    h.pair(0.118, 0.134, 0.017, 0.177, 0.224, 0.195, laranja, 'limb');
+    h.pair(0.126, 0.049, -0.079, 0.172, 0.098, 0.246, marrom, 'limb');
+    h.pair(0.294, 0.442, -0.026, 0.17, 0.12, 0.159, laranja, 'limb');
+    h.pair(0.345, 0.427, -0.057, 0.093, 0.097, 0.119, marrom, 'limb');
+
+    h.pair(0.101, 0.679, -0.183, 0.061, 0.071, 0.036, olho, 'head');
+    h.pair(0.168, 0.577, -0.177, 0.091, 0.103, 0.045, bochecha, 'head');
+
+    // Pavilhão largo bicolor e pontas dobradas para fora.
+    h.pair(0.208, 0.815, 0.01, 0.143, 0.19, 0.144, marrom, 'head');
+    h.pair(0.312, 0.926, 0.05, 0.156, 0.142, 0.105, marrom, 'head');
+    h.pair(0.265, 0.826, -0.044, 0.151, 0.097, 0.062, concha, 'head');
+
+    // Fio fino que descreve uma curva atrás do corpo, com raio achatado
+    // e recortado em degraus na extremidade.
+    h.box(0.134, 0.185, 0.246, 0.103, 0.04, 0.148, grafite, 'tail');
+    h.box(0.26, 0.155, 0.323, 0.173, 0.057, 0.089, grafite, 'tail');
+    h.box(0.36, 0.237, 0.379, 0.066, 0.176, 0.079, grafite, 'tail');
+    h.box(0.448, 0.367, 0.43, 0.122, 0.155, 0.064, grafite, 'tail');
+    h.box(0.549, 0.496, 0.465, 0.108, 0.151, 0.097, raio, 'tail');
+    h.box(0.601, 0.595, 0.526, 0.28, 0.108, 0.158, raio, 'tail');
+    h.box(0.461, 0.698, 0.486, 0.139, 0.162, 0.111, raio, 'tail');
+  },
+};
+
 export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
+  2: IVYSAUR,
+  8: WARTORTLE,
   12: BUTTERFREE,
   16: PIDGEY,
   21: SPEAROW,
   23: EKANS,
+  26: RAICHU,
 };

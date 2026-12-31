@@ -225,8 +225,270 @@ const GYARADOS: SpeciesArt = {
   },
 };
 
+// #133 Eevee — ficha /tmp/opencode/refs/eevee.json.
+// Raposa compacta: cabeça grande, orelhas de folha, gola creme e pincel bicolor.
+const EEVEE: SpeciesArt = {
+  build(h) {
+    const pelo = '#ba8759';
+    const focinho = '#cc9a68';
+    const ouvido = '#56351f';
+    const gola = '#ead6aa';
+    const peito = '#f4e3bf';
+    const cauda = '#9e704d';
+    const ponta = '#e9cfa1';
+    const olho = '#291d19';
+
+    h.box(0, 0.39, 0.13, 0.41, 0.31, 0.54, pelo, 'body', { name: 'tronco' });
+    h.box(0, 0.45, 0.02, 0.44, 0.28, 0.39, pelo, 'body');
+    h.pair(0.13, 0.16, -0.15, 0.14, 0.32, 0.17, pelo, 'limb');
+    h.pair(0.14, 0.29, 0.31, 0.19, 0.22, 0.23, pelo, 'limb');
+    h.pair(0.14, 0.12, 0.32, 0.15, 0.24, 0.19, pelo, 'limb');
+
+    // A gola envolve o pescoço e desce em um lobo claro no centro do peito.
+    h.box(0, 0.54, -0.12, 0.52, 0.25, 0.34, gola, 'body');
+    h.box(0, 0.45, -0.26, 0.31, 0.24, 0.14, peito, 'body');
+    h.box(0, 0.76, -0.22, 0.46, 0.34, 0.37, pelo, 'head');
+    h.box(0, 0.68, -0.37, 0.34, 0.16, 0.15, focinho, 'head');
+    h.pair(0.133, 0.775, -0.407, 0.09, 0.125, 0.038, olho, 'head');
+    h.pair(0.12, 0.81, -0.43, 0.031, 0.035, 0.021, '#f4e3bf', 'head');
+    h.box(0, 0.692, -0.45, 0.049, 0.028, 0.027, olho, 'head');
+
+    // Cada orelha alarga no meio e afina para fora, com miolo escuro na frente.
+    h.pair(0.198, 0.94, -0.18, 0.15, 0.18, 0.18, pelo, 'head');
+    h.pair(0.275, 1.055, -0.155, 0.17, 0.17, 0.15, pelo, 'head');
+    h.pair(0.343, 1.16, -0.13, 0.101, 0.13, 0.116, pelo, 'head');
+    h.pair(0.268, 1.039, -0.231, 0.099, 0.151, 0.035, ouvido, 'head');
+
+    // A mancha creme aparece apenas no fim da cauda, acima da massa castanha.
+    h.box(...h.at('tronco.back', 0.035, 0.06, 0.015), 0.18, 0.19, 0.23, cauda, 'tail');
+    h.box(0.115, 0.585, 0.563, 0.345, 0.32, 0.365, cauda, 'tail');
+    h.box(0.165, 0.727, 0.661, 0.339, 0.25, 0.331, cauda, 'tail');
+    h.box(0.208, 0.879, 0.756, 0.221, 0.193, 0.197, ponta, 'tail');
+  },
+};
+
+// #134 Vaporeon — ficha /tmp/opencode/refs/vaporeon.json.
+// Nadadeiras de cabeça abertas, gola radial fria, dorso escuro e cauda bífida.
+const VAPOREON: SpeciesArt = {
+  build(h) {
+    const pele = '#73c7d7';
+    const crista = '#31748b';
+    const membrana = '#e9e3b6';
+    const gola = '#e0e7f2';
+    const bordaGola = '#c6d3e2';
+    const olho = '#242036';
+
+    h.box(0, 0.42, 0.17, 0.36, 0.29, 0.66, pele, 'body');
+    h.box(0, 0.51, -0.16, 0.35, 0.39, 0.26, pele, 'body');
+    h.pair(0.113, 0.19, -0.22, 0.105, 0.38, 0.14, pele, 'limb');
+    h.pair(0.139, 0.18, 0.39, 0.143, 0.36, 0.155, pele, 'limb');
+
+    // A gola tem profundidade de disco, com abas frias em volta do pescoço.
+    h.box(0, 0.64, -0.225, 0.37, 0.34, 0.17, gola, 'body');
+    h.pair(0.20, 0.655, -0.21, 0.14, 0.23, 0.125, bordaGola, 'body');
+    h.box(0, 0.465, -0.265, 0.19, 0.095, 0.12, gola, 'body');
+
+    h.box(0, 0.81, -0.31, 0.38, 0.305, 0.28, pele, 'head');
+    h.box(0, 0.742, -0.45, 0.265, 0.12, 0.12, pele, 'head');
+    h.pair(0.111, 0.824, -0.452, 0.083, 0.082, 0.041, olho, 'head');
+    h.box(0, 0.758, -0.513, 0.03, 0.025, 0.025, olho, 'head');
+
+    // As abas laterais crescem para fora, não para cima como orelhas de pelo.
+    h.pair(0.25, 0.875, -0.282, 0.235, 0.228, 0.084, crista, 'head');
+    h.pair(0.327, 0.858, -0.296, 0.223, 0.192, 0.086, membrana, 'head');
+    h.pair(0.455, 0.938, -0.264, 0.122, 0.165, 0.065, membrana, 'head');
+    h.box(0, 0.996, -0.258, 0.103, 0.145, 0.205, crista, 'head');
+    h.box(0, 1.105, -0.22, 0.052, 0.115, 0.105, crista, 'head');
+
+    // Dois degraus escuros marcam a linha dorsal, antes da cauda de peixe.
+    h.box(0, 0.574, 0.08, 0.108, 0.098, 0.29, crista, 'body');
+    h.box(0, 0.573, 0.345, 0.088, 0.086, 0.28, crista, 'body');
+    h.box(0.025, 0.4, 0.583, 0.205, 0.185, 0.33, pele, 'tail');
+    h.box(0.095, 0.325, 0.858, 0.16, 0.122, 0.32, pele, 'tail');
+    h.box(0.145, 0.366, 1.10, 0.153, 0.135, 0.23, pele, 'tail');
+    // O recuo desigual entre os lobos deixa a forquilha legível de perfil.
+    h.box(0.02, 0.497, 1.263, 0.23, 0.167, 0.285, pele, 'tail');
+    h.box(0.284, 0.273, 1.341, 0.23, 0.146, 0.307, pele, 'tail');
+  },
+};
+
+// #135 Jolteon — ficha /tmp/opencode/refs/jolteon.json.
+// Orelhas varridas para trás, gola em lanças brancas e garupa em raios amarelos.
+const JOLTEON: SpeciesArt = {
+  build(h) {
+    const pelo = '#f4cc54';
+    const espinho = '#ffda64';
+    const ouvido = '#32213f';
+    const gola = '#e9f1f5';
+    const luzGola = '#f7fafb';
+    const olho = '#292030';
+
+    h.box(0, 0.559, 0.12, 0.35, 0.245, 0.58, pelo, 'body');
+    h.box(0, 0.557, 0.365, 0.405, 0.295, 0.255, pelo, 'body');
+    h.pair(0.126, 0.25, -0.185, 0.114, 0.50, 0.135, pelo, 'limb');
+    h.pair(0.151, 0.404, 0.39, 0.157, 0.278, 0.19, pelo, 'limb');
+    h.pair(0.151, 0.15, 0.443, 0.107, 0.30, 0.153, pelo, 'limb');
+
+    // Gola radial com recortes: pontas superiores recuam, as inferiores avançam.
+    h.box(0, 0.626, -0.144, 0.352, 0.272, 0.295, gola, 'body');
+    h.pair(0.245, 0.726, -0.032, 0.227, 0.103, 0.317, gola, 'body');
+    h.pair(0.177, 0.536, -0.295, 0.131, 0.208, 0.132, luzGola, 'body');
+    h.box(0, 0.461, -0.295, 0.125, 0.239, 0.128, luzGola, 'body');
+
+    h.box(0, 0.81, -0.234, 0.353, 0.248, 0.289, pelo, 'head');
+    h.box(0, 0.752, -0.378, 0.219, 0.121, 0.184, pelo, 'head');
+    h.pair(0.115, 0.839, -0.383, 0.083, 0.065, 0.05, olho, 'head');
+    h.box(0, 0.766, -0.472, 0.039, 0.026, 0.028, olho, 'head');
+
+    h.pair(0.145, 0.978, -0.173, 0.141, 0.194, 0.167, pelo, 'head');
+    h.pair(0.20, 1.126, -0.079, 0.112, 0.178, 0.161, espinho, 'head');
+    h.pair(0.172, 1.025, -0.251, 0.073, 0.171, 0.065, ouvido, 'head');
+
+    // Pelagem rígida contínua com a garupa, sem apêndice para animar como cauda.
+    h.pair(0.167, 0.705, 0.437, 0.189, 0.183, 0.188, espinho, 'body');
+    h.pair(0.244, 0.611, 0.543, 0.205, 0.088, 0.205, pelo, 'body');
+    h.box(0, 0.797, 0.456, 0.106, 0.202, 0.138, espinho, 'body');
+  },
+};
+
+// #136 Flareon — ficha /tmp/opencode/refs/flareon.json.
+// Corpo laranja baixo entre três massas douradas: topete, juba e cauda.
+const FLAREON: SpeciesArt = {
+  build(h) {
+    const pelo = '#ed8044';
+    const focinho = '#f28a50';
+    const ouvido = '#203b49';
+    const juba = '#f2db8a';
+    const cauda = '#e8ce7e';
+    const ponta = '#f8e394';
+    const olho = '#1b2b35';
+
+    h.box(0, 0.392, 0.16, 0.49, 0.32, 0.65, pelo, 'body', { name: 'tronco' });
+    h.box(0, 0.464, 0.322, 0.448, 0.314, 0.369, pelo, 'body');
+    h.pair(0.161, 0.17, -0.213, 0.168, 0.34, 0.232, pelo, 'limb');
+    h.pair(0.165, 0.29, 0.401, 0.229, 0.264, 0.253, pelo, 'limb');
+    h.pair(0.175, 0.12, 0.396, 0.164, 0.24, 0.222, pelo, 'limb');
+
+    h.box(0, 0.514, -0.18, 0.61, 0.369, 0.352, juba, 'body');
+    h.box(0, 0.36, -0.254, 0.408, 0.241, 0.264, juba, 'body');
+    h.box(0, 0.284, -0.292, 0.209, 0.149, 0.171, ponta, 'body');
+
+    h.box(0, 0.705, -0.262, 0.438, 0.321, 0.37, pelo, 'head');
+    h.box(0, 0.643, -0.43, 0.325, 0.151, 0.16, focinho, 'head');
+    h.pair(0.139, 0.721, -0.453, 0.086, 0.08, 0.044, olho, 'head');
+    h.box(0, 0.658, -0.509, 0.048, 0.027, 0.03, olho, 'head');
+
+    h.pair(0.193, 0.903, -0.216, 0.157, 0.237, 0.141, pelo, 'head');
+    h.pair(0.262, 1.064, -0.155, 0.118, 0.234, 0.123, pelo, 'head');
+    h.pair(0.218, 0.944, -0.287, 0.081, 0.208, 0.048, ouvido, 'head');
+    h.box(0, 0.875, -0.421, 0.253, 0.181, 0.192, juba, 'head');
+    h.box(0.047, 0.984, -0.377, 0.147, 0.168, 0.162, ponta, 'head');
+
+    // Uma pluma inteira dourada, que abre junto à raiz e se recolhe na ponta.
+    h.box(...h.at('tronco.back', 0.016, 0.049, 0.017), 0.242, 0.224, 0.27, cauda, 'tail');
+    h.box(0.055, 0.588, 0.651, 0.459, 0.412, 0.38, cauda, 'tail');
+    h.box(0.079, 0.777, 0.774, 0.488, 0.371, 0.414, juba, 'tail');
+    h.box(-0.122, 0.897, 0.685, 0.228, 0.264, 0.254, cauda, 'tail');
+    h.box(0.149, 0.962, 0.889, 0.351, 0.263, 0.312, juba, 'tail');
+    h.box(0.20, 1.107, 0.989, 0.154, 0.233, 0.16, ponta, 'tail');
+  },
+};
+
+// #149 Dragonite — ficha /tmp/opencode/refs/dragonite.json.
+// Dragão periforme, com antenas curvadas, barriga em placas e asas curtas de morcego.
+const DRAGONITE: SpeciesArt = {
+  build(h) {
+    const pele = '#edac50';
+    const focinho = '#f2b85f';
+    const ventre = '#f2e5b8';
+    const junta = '#d9c796';
+    const membrana = '#2b9c9b';
+    const antena = '#f4d28d';
+    const olho = '#392d22';
+
+    h.box(0, 0.744, 0.045, 0.68, 0.825, 0.635, pele, 'body', { name: 'corpo' });
+    // Placas com um degrau na projeção de cada junta: mais largas na barriga.
+    h.box(0, 0.603, -0.238, 0.447, 0.321, 0.195, ventre, 'body');
+    h.box(0, 0.834, -0.267, 0.488, 0.15, 0.169, junta, 'body');
+    h.box(0, 1.091, -0.203, 0.347, 0.365, 0.248, ventre, 'body');
+    h.pair(0.261, 0.402, 0.087, 0.321, 0.434, 0.358, pele, 'limb');
+    h.pair(0.262, 0.101, -0.02, 0.287, 0.202, 0.367, focinho, 'limb');
+    h.pair(0.371, 0.922, -0.125, 0.251, 0.315, 0.322, pele, 'limb');
+
+    h.box(0, 1.408, -0.096, 0.402, 0.465, 0.378, pele, 'head');
+    h.box(0, 1.358, -0.3, 0.333, 0.206, 0.306, focinho, 'head');
+    h.pair(0.106, 1.499, -0.279, 0.065, 0.102, 0.042, olho, 'head');
+    h.box(0, 1.66, -0.075, 0.089, 0.121, 0.098, pele, 'head');
+
+    // Antenas arqueadas: haste na testa, extensão lateral e ponta voltada ao alto.
+    h.pair(0.167, 1.65, -0.062, 0.108, 0.112, 0.049, antena, 'head');
+    h.pair(0.276, 1.706, -0.054, 0.175, 0.047, 0.047, antena, 'head');
+    h.pair(0.35, 1.754, -0.045, 0.047, 0.114, 0.05, antena, 'head');
+
+    // O painel interno é raso; a extremidade abre e desce numa borda laranja.
+    h.pair(0.403, 1.158, 0.271, 0.349, 0.183, 0.143, membrana, 'wing');
+    h.pair(0.594, 1.211, 0.303, 0.244, 0.321, 0.127, membrana, 'wing');
+    h.pair(0.701, 1.233, 0.284, 0.074, 0.394, 0.111, pele, 'wing');
+
+    h.box(...h.at('corpo.back', 0.027, -0.292, 0.075), 0.415, 0.315, 0.395, pele, 'tail');
+    h.box(0.14, 0.44, 0.735, 0.321, 0.215, 0.391, pele, 'tail');
+    h.box(0.248, 0.555, 0.958, 0.171, 0.168, 0.206, focinho, 'tail');
+  },
+};
+
+// #150 Mewtwo — ficha /tmp/opencode/refs/mewtwo.json.
+// Humanoide felino claro de cintura fina, tubo na nuca e cauda em arco roxo.
+const MEWTWO: SpeciesArt = {
+  build(h) {
+    const pele = '#d9d4e4';
+    const peito = '#ebe6f0';
+    const tubo = '#bdb3cb';
+    const cauda = '#a575ad';
+    const olho = '#543456';
+
+    h.box(0, 0.958, 0.012, 0.258, 0.418, 0.258, pele, 'body');
+    h.box(0, 1.206, -0.035, 0.467, 0.286, 0.401, peito, 'body');
+    h.box(0, 0.707, 0.053, 0.323, 0.334, 0.329, cauda, 'body', { name: 'pelve' });
+    h.box(0, 1.348, -0.049, 0.135, 0.225, 0.169, pele, 'body');
+
+    // Tubo no exterior da nuca: mantém um vão entre ele e o pescoço dianteiro.
+    h.box(0, 1.326, 0.218, 0.079, 0.246, 0.123, tubo, 'body');
+    h.box(0, 1.452, 0.152, 0.077, 0.083, 0.224, tubo, 'body');
+    h.box(0, 1.591, -0.061, 0.433, 0.29, 0.316, pele, 'head');
+    h.box(0, 1.496, -0.202, 0.287, 0.154, 0.181, pele, 'head');
+    h.pair(0.153, 1.765, -0.008, 0.111, 0.199, 0.146, pele, 'head');
+    h.pair(0.124, 1.613, -0.221, 0.093, 0.054, 0.043, olho, 'head');
+
+    h.pair(0.201, 0.667, 0.041, 0.265, 0.417, 0.304, pele, 'limb');
+    h.pair(0.254, 0.3, 0.083, 0.107, 0.39, 0.11, pele, 'limb');
+    h.pair(0.27, 0.08, -0.033, 0.207, 0.16, 0.286, pele, 'limb');
+
+    // Uma mão avança e abre os três dedos de pontas rombudas.
+    h.box(-0.366, 1.222, -0.104, 0.30, 0.121, 0.21, pele, 'limb');
+    h.box(-0.534, 1.218, -0.241, 0.155, 0.153, 0.192, pele, 'limb');
+    h.box(-0.561, 1.318, -0.336, 0.069, 0.107, 0.108, peito, 'limb');
+    h.box(-0.632, 1.203, -0.359, 0.091, 0.074, 0.113, peito, 'limb');
+    h.box(-0.491, 1.164, -0.357, 0.08, 0.075, 0.137, peito, 'limb');
+    h.box(0.327, 1.088, 0.005, 0.232, 0.269, 0.109, pele, 'limb');
+    h.box(0.43, 0.952, -0.013, 0.132, 0.141, 0.136, peito, 'limb');
+
+    // A raiz grossa sai da pelve. O arco fica mais fino até a ponta rombuda.
+    h.box(...h.at('pelve.back', 0.09, -0.137, 0.106), 0.384, 0.295, 0.432, cauda, 'tail');
+    h.box(0.339, 0.698, 0.515, 0.308, 0.386, 0.33, cauda, 'tail');
+    h.box(0.49, 0.964, 0.565, 0.221, 0.351, 0.259, cauda, 'tail');
+    h.box(0.64, 1.185, 0.547, 0.286, 0.163, 0.219, cauda, 'tail');
+    h.box(0.746, 1.062, 0.462, 0.163, 0.257, 0.217, cauda, 'tail');
+  },
+};
+
 export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   129: MAGIKARP,
   130: GYARADOS,
   132: DITTO,
+  133: EEVEE,
+  134: VAPOREON,
+  135: JOLTEON,
+  136: FLAREON,
+  149: DRAGONITE,
+  150: MEWTWO,
 };

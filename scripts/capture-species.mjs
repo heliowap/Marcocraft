@@ -290,7 +290,7 @@ async function installPhotoCamera(page) {
     const render = renderer.render.bind(renderer);
     const { camera } = renderer;
     const canvas = document.querySelector('#game');
-    const photo = window.__speciesPhoto = { id: null, angle: 0.68, png: null };
+    const photo = window.__speciesPhoto = { id: null, angle: 0.86, png: null };
     const clear = (x, y, z) => {
       const bid = world.getBlock(Math.floor(x), Math.floor(y), Math.floor(z));
       return bid === 0 || (bid >= 36 && bid <= 43) || (bid >= 52 && bid <= 55);
@@ -309,7 +309,8 @@ async function installPhotoCamera(page) {
       const { width, height } = view.volume;
       const { x, y, z } = view.group.position;
       const mid = y + height * 0.5;
-      const distance = Math.max(1.1, height * 1.2, width * 1.4);
+      // Deixa margem para focinhos, caudas e patas à frente da caixa física.
+      const distance = Math.max(1.25, height * 1.45, width * 1.65);
       // O grupo olha para -Z local. Prioriza o rosto em ¾ e gira em torno
       // da criatura se houver blocos entre a câmera e o modelo.
       for (const lift of [0.26, 0.5, 0.85]) for (const offset of [photo.angle, -photo.angle, 0, 1.57, -1.57]) {
@@ -318,6 +319,8 @@ async function installPhotoCamera(page) {
         const dz = -Math.cos(yaw) * distance;
         const dy = distance * lift;
         if (!visible(x, mid, z, dx, dy, dz)) continue;
+        const lower = y + height * 0.16;
+        if (!visible(x, lower, z, dx, mid + dy - lower, dz)) continue;
         camera.position.set(x + dx, mid + dy, z + dz);
         camera.lookAt(x, mid, z);
         render();
@@ -355,7 +358,7 @@ async function summonAndShoot(page, species, themeName) {
   console.log(`  ${species.slug}: invocada (id ${entityId}), modelo carregado`);
 
   await page.evaluate(([id, side]) => {
-    Object.assign(window.__speciesPhoto, { id, png: null, angle: side ? 1.15 : 0.68 });
+    Object.assign(window.__speciesPhoto, { id, png: null, angle: side ? 1.15 : 0.86 });
   }, [entityId, species.flags.aquatic || species.no === 503]);
   try {
     const shot = await page.waitForFunction(() => window.__speciesPhoto.png, null, { timeout: 25_000, polling: 200 });
