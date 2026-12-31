@@ -76,6 +76,148 @@ const UMBREON: SpeciesArt = {
   },
 };
 
+// #198 Murkrow — aba de chapéu pontudo, bico em gancho e cauda de vassoura.
+const MURKROW: SpeciesArt = {
+  build(h) {
+    const plumagem = '#233d54';
+    const aba = '#172d43';
+    const asas = '#33536e';
+    const amarelo = '#e9c879';
+    const gancho = '#d8af64';
+    const vermelho = '#bc5143';
+    const esclera = '#f0e2c7';
+
+    h.box(0, 0.43, 0.08, 0.47, 0.42, 0.47, plumagem, 'body');
+    h.box(0, 0.57, 0.015, 0.385, 0.28, 0.39, plumagem, 'body');
+    h.box(0, 0.743, -0.105, 0.18, 0.28, 0.24, aba, 'body');
+    h.box(0, 0.743, -0.15, 0.295, 0.115, 0.19, plumagem, 'body');
+    h.pair(0.213, 0.448, 0.075, 0.185, 0.31, 0.34, asas, 'wing');
+    h.pair(0.225, 0.367, 0.217, 0.141, 0.173, 0.27, plumagem, 'wing');
+    h.pair(0.13, 0.18, 0.013, 0.092, 0.25, 0.106, amarelo, 'limb');
+    h.pair(0.144, 0.045, -0.042, 0.17, 0.09, 0.213, amarelo, 'limb');
+
+    h.box(0, 0.955, -0.185, 0.435, 0.33, 0.34, plumagem, 'head');
+    h.pair(0.135, 1.009, -0.362, 0.11, 0.116, 0.047, esclera, 'head');
+    h.pair(0.13, 1.007, -0.386, 0.058, 0.083, 0.027, vermelho, 'head');
+    h.box(0, 0.908, -0.389, 0.302, 0.127, 0.177, amarelo, 'head');
+    h.box(0, 0.964, -0.367, 0.177, 0.12, 0.125, amarelo, 'head');
+    h.box(0, 0.866, -0.474, 0.152, 0.106, 0.131, gancho, 'head');
+
+    // Aba baixa sobre os olhos, com copa mais alta no centro e pontas laterais.
+    h.box(0, 1.095, -0.20, 0.88, 0.086, 0.59, aba, 'head');
+    h.box(0, 1.212, -0.139, 0.46, 0.24, 0.335, plumagem, 'head');
+    h.box(0.032, 1.358, -0.109, 0.255, 0.182, 0.232, plumagem, 'head');
+    h.box(0.08, 1.473, -0.072, 0.128, 0.13, 0.153, plumagem, 'head');
+    h.pair(0.236, 1.308, -0.113, 0.116, 0.166, 0.198, plumagem, 'head');
+
+    // Atadura vermelha e leque ascendente atrás do tronco.
+    h.box(0, 0.424, 0.345, 0.163, 0.135, 0.17, vermelho, 'tail');
+    h.box(0, 0.455, 0.467, 0.247, 0.214, 0.22, plumagem, 'tail');
+    h.box(0.016, 0.531, 0.605, 0.453, 0.335, 0.27, asas, 'tail');
+    h.box(0.05, 0.574, 0.747, 0.51, 0.373, 0.236, plumagem, 'tail');
+  },
+};
+
+// #199 Slowking — concha-coroa com gema, gola alternada e focinho largo.
+const SLOWKING: SpeciesArt = {
+  build(h) {
+    const pele = '#d88b89';
+    const cauda = '#c97f81';
+    const creme = '#eee0a1';
+    const concha = '#d5dad6';
+    const borda = '#b2bec1';
+    const gema = '#d76e4d';
+    const gola = '#c75d4b';
+    const golaClara = '#f1e8e7';
+    const olho = '#f4ece4';
+    const pupila = '#422f39';
+
+    h.box(0, 0.44, 0.11, 0.59, 0.60, 0.54, pele, 'body');
+    h.box(0, 0.76, 0, 0.51, 0.52, 0.45, pele, 'body');
+    h.box(0, 0.50, -0.213, 0.366, 0.43, 0.147, creme, 'body');
+    h.pair(0.226, 0.28, 0.03, 0.24, 0.43, 0.28, pele, 'limb');
+    h.pair(0.25, 0.09, -0.065, 0.22, 0.18, 0.31, pele, 'limb');
+    h.pair(0.334, 0.724, -0.155, 0.202, 0.319, 0.31, pele, 'limb');
+
+    // A gola se abre para os lados e mantém setores claros na frente.
+    h.box(0, 0.92, -0.085, 0.766, 0.152, 0.51, gola, 'body');
+    h.pair(0.194, 0.892, -0.237, 0.185, 0.143, 0.271, golaClara, 'body');
+    h.box(0, 0.852, -0.321, 0.185, 0.115, 0.128, gola, 'body');
+
+    h.box(0, 1.134, -0.11, 0.466, 0.398, 0.404, pele, 'head');
+    h.box(0, 1.012, -0.332, 0.407, 0.168, 0.216, creme, 'head');
+    h.box(0, 0.992, -0.438, 0.291, 0.029, 0.031, '#a78e64', 'head');
+    h.pair(0.116, 1.158, -0.313, 0.105, 0.139, 0.055, olho, 'head');
+    h.pair(0.115, 1.158, -0.344, 0.029, 0.051, 0.018, pupila, 'head');
+
+    // A concha tem borda larga, cúpula clara e pontas laterais.
+    h.box(0, 1.352, -0.035, 0.62, 0.21, 0.46, borda, 'head');
+    h.box(0, 1.499, 0.027, 0.431, 0.247, 0.367, concha, 'head');
+    h.box(0.042, 1.66, 0.075, 0.176, 0.177, 0.194, concha, 'head');
+    h.pair(0.326, 1.368, 0.004, 0.257, 0.153, 0.266, concha, 'head');
+    h.pair(0.445, 1.46, 0.064, 0.132, 0.186, 0.168, concha, 'head');
+    h.box(0, 1.517, -0.165, 0.149, 0.135, 0.067, gema, 'head');
+
+    h.box(0.047, 0.38, 0.379, 0.382, 0.323, 0.437, cauda, 'tail');
+    h.box(0.134, 0.478, 0.615, 0.263, 0.213, 0.263, pele, 'tail');
+  },
+};
+
+// #200 Misdreavus — mechas rosadas, colar de contas e manto espectral sem patas.
+const MISDREAVUS: SpeciesArt = {
+  build(h) {
+    const manto = '#407185';
+    const cabelo = '#2c506a';
+    const sombra = '#36536c';
+    const fundoColar = '#233c54';
+    const pontas = '#b87889';
+    const esclera = '#ebc66e';
+    const iris = '#d06476';
+    const pupila = '#302434';
+    const contasExternas = '#b94759';
+    const contasInternas = '#cb5466';
+    const contaCentral = '#de6877';
+
+    // O manto termina em uma bainha alargada com dobras baixas e assimétricas.
+    h.box(0, 0.225, 0.064, 0.60, 0.34, 0.445, manto, 'body');
+    h.box(-0.267, 0.151, 0.035, 0.389, 0.184, 0.31, manto, 'body');
+    h.box(-0.052, 0.083, 0.045, 0.41, 0.166, 0.335, manto, 'body');
+    h.box(0.24, 0.192, 0.131, 0.41, 0.209, 0.36, manto, 'body');
+    h.box(0.005, 0.344, -0.133, 0.65, 0.205, 0.345, fundoColar, 'body');
+
+    // A cabeça é larga nas têmporas e se recolhe em dois degraus sob as bochechas.
+    h.box(0.006, 0.755, 0.015, 0.83, 0.409, 0.51, manto, 'head');
+    h.box(0.02, 0.655, -0.151, 0.716, 0.346, 0.317, manto, 'head');
+    h.box(0.018, 0.504, -0.169, 0.512, 0.208, 0.322, manto, 'head');
+    for (const [x, y] of [[-0.19, 0.765], [0.20, 0.712]] as const) {
+      h.box(x, y, -0.319, 0.206, 0.156, 0.065, esclera, 'head');
+      h.box(x + 0.024, y + 0.007, -0.356, 0.107, 0.131, 0.045, iris, 'head');
+      h.box(x + 0.037, y + 0.026, -0.381, 0.04, 0.078, 0.028, pupila, 'head');
+    }
+
+    // A franja atravessa a testa em dois degraus largos, mais baixa à direita.
+    h.box(-0.10, 1.04, 0.015, 0.59, 0.22, 0.52, cabelo, 'head');
+    h.box(-0.167, 0.932, -0.155, 0.59, 0.235, 0.355, cabelo, 'head');
+    h.box(0.197, 0.871, -0.159, 0.499, 0.222, 0.367, cabelo, 'head');
+    h.box(-0.027, 0.701, 0.237, 0.77, 0.49, 0.419, cabelo, 'head');
+    // As pontas rosadas são o fim das ondas que abrem, descem e recuam.
+    h.box(-0.39, 0.742, 0.118, 0.387, 0.282, 0.409, cabelo, 'head');
+    h.box(-0.49, 0.606, 0.199, 0.301, 0.224, 0.42, sombra, 'head');
+    h.box(-0.526, 0.493, 0.308, 0.259, 0.148, 0.29, pontas, 'head');
+    h.box(0.413, 0.714, 0.111, 0.306, 0.321, 0.46, cabelo, 'head');
+    h.box(0.464, 0.508, 0.26, 0.282, 0.242, 0.425, sombra, 'head');
+    h.box(0.493, 0.40, 0.366, 0.239, 0.149, 0.275, pontas, 'head');
+
+    // Cada conta encosta só no manto por trás; a sombra aparece entre elas.
+    h.box(-0.29, 0.351, -0.32, 0.08, 0.08, 0.10, contasExternas, 'body');
+    h.box(-0.16, 0.304, -0.332, 0.08, 0.095, 0.112, contasInternas, 'body');
+    h.box(0.01, 0.237, -0.352, 0.15, 0.15, 0.142, contaCentral, 'body');
+    h.box(0.18, 0.29, -0.332, 0.08, 0.094, 0.112, contasInternas, 'body');
+    h.box(0.31, 0.348, -0.32, 0.07, 0.076, 0.101, contasExternas, 'body');
+    h.box(-0.022, 0.261, -0.425, 0.036, 0.037, 0.028, '#f8d9d7', 'body');
+  },
+};
+
 // #212 Scizor — pinças com falsos olhos, elmo de três pontas e asas claras.
 const SCIZOR: SpeciesArt = {
   build(h) {
@@ -157,6 +299,9 @@ const HERACROSS: SpeciesArt = {
 export const ART_B07: Record<number, SpeciesArt> = {
   196: ESPEON,
   197: UMBREON,
+  198: MURKROW,
+  199: SLOWKING,
+  200: MISDREAVUS,
   212: SCIZOR,
   214: HERACROSS,
 };

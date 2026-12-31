@@ -40,6 +40,204 @@ export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
     },
   },
 
+  // Houndour: focinho rombo ferrugem, testa óssea e duas faixas no dorso.
+  228: {
+    build(h) {
+      const pelo = '#4d4947';
+      const pata = '#423f3e';
+      const ferrugem = '#d5844e';
+      const osso = '#d6d2d2';
+      const ouvido = '#353130';
+      const olho = '#eee8de';
+      const nariz = '#262324';
+
+      h.box(0, 0.74, 0.12, 0.67, 0.50, 1.14, pelo, 'body');
+      h.box(0, 0.55, 0.07, 0.51, 0.24, 0.85, ferrugem, 'body');
+      h.box(0, 0.93, -0.39, 0.57, 0.73, 0.50, pelo, 'body');
+
+      h.box(0, 1.22, -0.49, 0.62, 0.44, 0.51, pelo, 'head');
+      h.box(0, 1.08, -0.76, 0.51, 0.26, 0.45, ferrugem, 'head');
+      h.box(0, 1.14, -0.97, 0.20, 0.10, 0.10, nariz, 'head');
+      h.pair(0.242, 1.244, -0.728, 0.17, 0.085, 0.11, olho, 'head');
+      h.box(0, 1.38, -0.676, 0.49, 0.20, 0.22, osso, 'head');
+      h.box(0, 1.406, -0.783, 0.22, 0.096, 0.045, ouvido, 'head');
+      h.pair(0.27, 1.39, -0.30, 0.25, 0.21, 0.29, pelo, 'head');
+      h.pair(0.35, 1.54, -0.19, 0.12, 0.21, 0.19, ouvido, 'head');
+
+      h.box(0, 0.91, 0.02, 0.74, 0.26, 0.16, osso, 'body');
+      h.box(0, 0.90, 0.32, 0.73, 0.26, 0.15, osso, 'body');
+
+      // Cada faixa e pata gira no mesmo pivô da perna, por lado e fila.
+      h.pair(0.24, 0.33, -0.37, 0.24, 0.57, 0.28, pelo, 'limb');
+      h.pair(0.27, 0.34, 0.49, 0.25, 0.58, 0.34, pelo, 'limb');
+      h.pair(0.24, 0.16, -0.37, 0.29, 0.13, 0.29, osso, 'limb');
+      h.pair(0.27, 0.16, 0.49, 0.30, 0.13, 0.30, osso, 'limb');
+      h.pair(0.24, 0.065, -0.43, 0.28, 0.13, 0.35, pata, 'limb');
+      h.pair(0.27, 0.065, 0.43, 0.29, 0.13, 0.34, pata, 'limb');
+      h.box(0, 0.81, 0.74, 0.24, 0.23, 0.32, pelo, 'tail');
+      h.box(0, 0.93, 0.93, 0.16, 0.16, 0.20, pata, 'tail');
+    },
+  },
+
+  // Houndoom: chifres recurvados, três costelas e cauda fina em seta.
+  229: {
+    build(h) {
+      const pelo = '#4d4748';
+      const ferrugem = '#d47f50';
+      const osso = '#c9c4bd';
+      const ossoClaro = '#dfd6cd';
+      const olho = '#e4a397';
+      const ponta = '#30292d';
+
+      h.box(0, 0.97, 0.13, 0.79, 0.60, 1.27, pelo, 'body');
+      h.box(0, 0.71, 0.08, 0.66, 0.23, 0.91, ferrugem, 'body');
+      h.box(0, 1.22, -0.45, 0.63, 0.88, 0.60, pelo, 'body');
+
+      h.box(0, 1.61, -0.55, 0.58, 0.49, 0.56, pelo, 'head');
+      h.box(0, 1.47, -0.90, 0.31, 0.22, 0.40, ferrugem, 'head');
+      h.pair(0.215, 1.61, -0.814, 0.16, 0.084, 0.105, olho, 'head');
+
+      h.pair(0.31, 1.76, -0.41, 0.26, 0.19, 0.30, osso, 'head');
+      h.pair(0.45, 1.86, -0.31, 0.26, 0.19, 0.28, ossoClaro, 'head');
+      h.pair(0.55, 1.70, -0.20, 0.14, 0.32, 0.17, osso, 'head');
+
+      h.box(0, 1.12, -0.54, 0.70, 0.23, 0.52, osso, 'body');
+      h.box(0, 1.01, -0.78, 0.18, 0.24, 0.16, ossoClaro, 'body');
+      h.box(0, 1.16, -0.04, 0.84, 0.30, 0.125, osso, 'body');
+      h.box(0, 1.16, 0.20, 0.85, 0.30, 0.125, osso, 'body');
+      h.box(0, 1.14, 0.44, 0.84, 0.29, 0.125, osso, 'body');
+
+      h.pair(0.29, 0.46, -0.45, 0.25, 0.92, 0.35, pelo, 'limb');
+      h.pair(0.32, 0.47, 0.54, 0.27, 0.94, 0.39, pelo, 'limb');
+      h.pair(0.29, 0.21, -0.45, 0.32, 0.17, 0.40, osso, 'limb');
+      h.pair(0.32, 0.21, 0.54, 0.32, 0.17, 0.44, osso, 'limb');
+
+      // A ponta volta para a frente acima da base, deixando vão na silhueta.
+      h.box(0, 1.07, 0.98, 0.11, 0.10, 0.52, ponta, 'tail');
+      h.box(0, 1.28, 1.21, 0.10, 0.46, 0.11, ponta, 'tail');
+      h.box(0, 1.48, 0.97, 0.09, 0.09, 0.51, ponta, 'tail');
+      h.box(0, 1.43, 0.71, 0.22, 0.19, 0.22, ponta, 'tail');
+    },
+  },
+
+  // Raikou: felino listrado, presas de sabre e cauda azul em raio.
+  243: {
+    build(h) {
+      const ouro = '#e9bd50';
+      const juba = '#dedce6';
+      const marfim = '#f2e9ca';
+      const listra = '#343136';
+      const iris = '#c74f53';
+      const azul = '#8ed0e0';
+      const nuvem = '#a77e9a';
+      const nuvemClara = '#bd92ad';
+
+      h.box(0, 1.03, 0.13, 0.88, 0.71, 1.53, ouro, 'body');
+      h.box(0, 1.05, -0.56, 0.62, 0.76, 0.55, juba, 'body');
+
+      // A crista de tempestade cresce para trás, deixando a face livre.
+      h.box(0, 1.45, 0.14, 0.91, 0.27, 1.44, nuvem, 'body');
+      h.box(0, 1.68, 0.52, 0.82, 0.36, 0.74, nuvem, 'body');
+      h.box(0.06, 1.94, 0.60, 0.49, 0.36, 0.45, nuvemClara, 'body');
+
+      h.box(0, 1.53, -0.63, 0.90, 0.50, 0.61, juba, 'head');
+      h.box(0, 1.78, -0.71, 0.79, 0.24, 0.48, listra, 'head');
+      h.pair(0.31, 1.634, -0.929, 0.145, 0.106, 0.129, iris, 'head');
+      h.box(0, 1.47, -0.91, 1.13, 0.17, 0.25, azul, 'head');
+      h.box(0, 1.40, -1.015, 0.47, 0.21, 0.27, azul, 'head');
+      h.pair(0.224, 1.19, -1.039, 0.126, 0.43, 0.153, marfim, 'head');
+
+      // Mancha e garra seguem juntas com cada perna durante a passada.
+      h.pair(0.31, 0.58, -0.46, 0.36, 1.16, 0.38, ouro, 'limb');
+      h.pair(0.33, 0.59, 0.59, 0.38, 1.18, 0.43, ouro, 'limb');
+      h.pair(0.31, 0.08, -0.62, 0.32, 0.16, 0.30, marfim, 'limb');
+      h.pair(0.33, 0.08, 0.43, 0.34, 0.16, 0.30, marfim, 'limb');
+      h.pair(0.46, 0.77, -0.48, 0.15, 0.45, 0.16, listra, 'limb');
+      h.pair(0.48, 0.76, 0.62, 0.15, 0.31, 0.32, listra, 'limb');
+
+      h.box(0, 1.03, 0.99, 0.17, 0.14, 0.34, azul, 'tail');
+      h.box(0.09, 0.91, 1.18, 0.17, 0.28, 0.27, azul, 'tail');
+      h.box(0.18, 1.40, 1.30, 0.15, 1.13, 0.14, azul, 'tail');
+      h.box(0.26, 1.92, 1.46, 0.16, 0.13, 0.42, azul, 'tail');
+      h.box(0.33, 1.72, 1.64, 0.22, 0.47, 0.17, azul, 'tail');
+    },
+  },
+
+  // Larvitar: filhote compacto, um chifre alto e losango vermelho no peito.
+  246: {
+    build(h) {
+      const verde = '#9da879';
+      const testa = '#acb78a';
+      const musgo = '#828e65';
+      const peito = '#a93e35';
+      const sombraVermelha = '#91342f';
+      const escuro = '#393735';
+      const marfim = '#e9ebe2';
+      const iris = '#a84138';
+
+      h.box(0, 0.36, 0.05, 0.68, 0.53, 0.56, verde, 'body');
+      h.box(0, 0.59, 0.01, 0.58, 0.43, 0.53, verde, 'body');
+      h.box(0, 0.84, -0.07, 0.59, 0.43, 0.55, verde, 'head');
+      h.box(0, 0.81, -0.32, 0.46, 0.23, 0.24, testa, 'head');
+      h.box(0, 1.035, -0.04, 0.29, 0.28, 0.33, testa, 'head');
+      h.box(0, 1.21, -0.01, 0.20, 0.28, 0.23, verde, 'head');
+      h.box(0, 1.39, 0.01, 0.11, 0.18, 0.13, testa, 'head');
+
+      h.pair(0.24, 0.83, -0.31, 0.20, 0.115, 0.13, escuro, 'head');
+      h.pair(0.246, 0.843, -0.363, 0.155, 0.082, 0.068, marfim, 'head');
+      h.pair(0.248, 0.85, -0.39, 0.068, 0.077, 0.034, iris, 'head');
+      h.pair(0.248, 0.749, -0.347, 0.075, 0.12, 0.077, escuro, 'head');
+
+      h.box(0, 0.51, -0.276, 0.14, 0.17, 0.11, peito, 'body');
+      h.box(0, 0.40, -0.249, 0.27, 0.14, 0.17, peito, 'body');
+      h.box(0, 0.28, -0.236, 0.15, 0.15, 0.15, sombraVermelha, 'body');
+      h.pair(0.27, 0.37, -0.216, 0.14, 0.13, 0.095, escuro, 'body');
+
+      h.pair(0.34, 0.655, -0.105, 0.28, 0.15, 0.23, verde, 'limb');
+      h.pair(0.26, 0.205, 0.02, 0.30, 0.41, 0.38, musgo, 'limb');
+      h.pair(0.26, 0.057, -0.173, 0.21, 0.114, 0.17, marfim, 'limb');
+      h.box(0, 0.32, 0.31, 0.35, 0.27, 0.35, musgo, 'tail');
+      h.box(0, 0.30, 0.51, 0.27, 0.14, 0.23, verde, 'tail');
+      h.box(0, 0.43, 0.42, 0.23, 0.14, 0.23, verde, 'tail');
+      h.box(0, 0.20, 0.42, 0.20, 0.13, 0.19, musgo, 'tail');
+    },
+  },
+
+  // Pupitar: crisálida azul-cinza segmentada, sem membros e com coroa de espinhos.
+  247: {
+    build(h) {
+      const casco = '#9aa5c0';
+      const aresta = '#b4c0d8';
+      const sombra = '#78839f';
+      const junta = '#69758f';
+      const cavidade = '#242531';
+      const branco = '#f2eee5';
+      const iris = '#ad4053';
+
+      h.box(0, 0.135, 0.16, 0.29, 0.27, 0.37, sombra, 'body');
+      h.box(0, 0.30, 0.11, 0.46, 0.25, 0.45, casco, 'body');
+      h.box(0, 0.40, 0.07, 0.53, 0.10, 0.54, junta, 'body');
+      h.box(0, 0.55, 0.05, 0.64, 0.26, 0.61, casco, 'body');
+      h.box(0, 0.67, 0.01, 0.71, 0.12, 0.65, sombra, 'body');
+      h.box(0, 0.90, -0.01, 0.83, 0.42, 0.67, casco, 'head');
+      h.box(0, 1.10, 0.02, 0.69, 0.28, 0.64, aresta, 'head');
+      h.box(0, 0.92, -0.33, 0.25, 0.39, 0.15, casco, 'head');
+      h.box(0, 1.20, -0.025, 0.19, 0.29, 0.29, aresta, 'head');
+
+      h.pair(0.255, 1.20, 0.015, 0.25, 0.29, 0.44, casco, 'head');
+      h.pair(0.303, 1.36, 0.035, 0.18, 0.27, 0.30, aresta, 'head');
+      h.pair(0.335, 1.52, 0.05, 0.10, 0.17, 0.17, aresta, 'head');
+      h.pair(0.415, 1.055, 0.05, 0.23, 0.19, 0.34, casco, 'head');
+      h.pair(0.495, 1.12, 0.08, 0.15, 0.10, 0.22, aresta, 'head');
+      h.pair(0.395, 0.775, -0.045, 0.22, 0.18, 0.39, aresta, 'head');
+
+      h.pair(0.257, 0.906, -0.322, 0.26, 0.25, 0.15, cavidade, 'head');
+      h.pair(0.238, 0.902, -0.385, 0.153, 0.145, 0.065, branco, 'head');
+      h.pair(0.215, 0.92, -0.414, 0.055, 0.096, 0.040, iris, 'head');
+      h.pair(0.182, 1.137, -0.307, 0.112, 0.109, 0.108, cavidade, 'head');
+    },
+  },
+
   // Tyranitar: bípede maciço, couraça serrilhada e ventre em losango.
   248: {
     build(h) {

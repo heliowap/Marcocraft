@@ -10,6 +10,54 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #123 Scyther — ficha /tmp/opencode/refs/scyther.json.
+// Louva-a-deus verde com cintura fina, foices claras e asas creme em dois lóbulos.
+const SCYTHER: SpeciesArt = {
+  build(h) {
+    const casco = '#8fba72';
+    const segmentos = '#729b62';
+    const canelas = '#80a66a';
+    const juntas = '#d9cfa2';
+    const foices = '#e0e8e8';
+    const asaSuperior = '#eee5c7';
+    const asaInferior = '#dcd3b3';
+    const olho = '#283637';
+
+    h.box(0, 1.16, -0.045, 0.45, 0.32, 0.37, casco, 'body');
+    h.box(0, 1.115, -0.228, 0.25, 0.22, 0.10, juntas, 'body');
+    h.box(0, 0.925, 0.015, 0.17, 0.25, 0.20, juntas, 'body');
+    h.box(0, 0.75, 0.16, 0.39, 0.27, 0.42, casco, 'body');
+    h.box(0, 0.575, 0.23, 0.31, 0.18, 0.39, segmentos, 'body');
+
+    // O focinho avança sob os olhos; três pontas curtas recortam a coroa.
+    h.box(0, 1.405, -0.155, 0.36, 0.31, 0.28, casco, 'head');
+    h.box(0, 1.315, -0.295, 0.22, 0.14, 0.19, casco, 'head');
+    h.box(0, 1.575, -0.13, 0.115, 0.21, 0.16, casco, 'head');
+    h.pair(0.16, 1.53, -0.105, 0.14, 0.18, 0.135, casco, 'head');
+    h.pair(0.113, 1.418, -0.305, 0.085, 0.055, 0.05, olho, 'head');
+
+    // Coxa, canela e garra ficam na mesma fila de animação em cada perna.
+    h.pair(0.22, 0.56, 0.17, 0.22, 0.32, 0.26, casco, 'limb');
+    h.pair(0.33, 0.23, 0.16, 0.19, 0.46, 0.25, canelas, 'limb');
+    h.pair(0.35, 0.05, 0.04, 0.12, 0.10, 0.20, foices, 'limb');
+
+    // Os degraus sobem à esquerda e descem à direita: a ponta afina em
+    // relação à lâmina, sem o recorte de duas mandíbulas de Scizor.
+    h.box(-0.31, 1.225, -0.235, 0.28, 0.18, 0.23, casco, 'limb');
+    h.box(-0.46, 1.305, -0.29, 0.20, 0.21, 0.145, foices, 'limb');
+    h.box(-0.555, 1.455, -0.32, 0.205, 0.23, 0.125, foices, 'limb');
+    h.box(-0.665, 1.575, -0.355, 0.20, 0.115, 0.075, foices, 'limb');
+    h.box(0.32, 1.12, -0.235, 0.29, 0.18, 0.23, casco, 'limb');
+    h.box(0.482, 1.125, -0.32, 0.23, 0.185, 0.155, foices, 'limb');
+    h.box(0.614, 1.01, -0.375, 0.20, 0.185, 0.13, foices, 'limb');
+    h.box(0.665, 0.865, -0.415, 0.115, 0.21, 0.084, foices, 'limb');
+
+    // O lóbulo superior se abre e recua; o inferior fica junto ao tórax.
+    h.pair(0.27, 1.11, 0.26, 0.30, 0.26, 0.26, asaInferior, 'wing');
+    h.pair(0.46, 1.32, 0.38, 0.37, 0.20, 0.23, asaSuperior, 'wing');
+  },
+};
+
 // #132 Ditto — ficha /tmp/opencode/refs/ditto.json.
 // Silhueta: massa gelatinosa amorfa rosa-lilás, mais larga na base (poça),
 // contorno irregular e ondulado com lobos laterais e protuberância à direita;
@@ -482,6 +530,7 @@ const MEWTWO: SpeciesArt = {
 };
 
 export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
+  123: SCYTHER,
   129: MAGIKARP,
   130: GYARADOS,
   132: DITTO,

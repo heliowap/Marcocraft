@@ -366,6 +366,127 @@ const FERALIGATR: SpeciesArt = {
   },
 };
 
+// #179 Mareep — tosão baixo de ovelha, focinho azul e esfera laranja no alto.
+const MAREEP: SpeciesArt = {
+  build(h) {
+    const la = '#f4e8bf';
+    const laSombra = '#d9c99e';
+    const azul = '#537da7';
+    const pata = '#405f82';
+    const carvao = '#363539';
+    const amarelo = '#f3ca52';
+
+    // O miolo do tosão sustenta as quatro patas; os flancos fazem o contorno de nuvem.
+    h.box(0, 0.428, 0.035, 0.65, 0.385, 0.71, la, 'body');
+    h.box(0, 0.586, 0.050, 0.53, 0.242, 0.54, la, 'body');
+    h.box(0, 0.302, 0.053, 0.56, 0.222, 0.588, laSombra, 'body');
+    h.pair(0.282, 0.447, 0.065, 0.253, 0.253, 0.47, la, 'body');
+    h.pair(0.217, 0.184, -0.212, 0.160, 0.368, 0.182, pata, 'limb');
+    h.pair(0.223, 0.174, 0.249, 0.155, 0.348, 0.174, pata, 'limb');
+
+    // A franja única cai sobre a testa, entre duas orelhas de pontas escuras.
+    h.box(0, 0.630, -0.281, 0.394, 0.284, 0.321, azul, 'head');
+    h.box(0, 0.544, -0.417, 0.284, 0.166, 0.203, azul, 'head');
+    h.box(0, 0.829, -0.247, 0.338, 0.206, 0.250, la, 'head');
+    h.box(-0.023, 0.913, -0.243, 0.219, 0.099, 0.185, la, 'head');
+    h.box(-0.037, 0.784, -0.376, 0.179, 0.127, 0.147, la, 'head');
+    h.pair(0.222, 0.697, -0.260, 0.165, 0.174, 0.205, carvao, 'head');
+    h.pair(0.329, 0.696, -0.256, 0.110, 0.145, 0.162, amarelo, 'head');
+    h.pair(0.401, 0.682, -0.247, 0.110, 0.106, 0.118, carvao, 'head');
+    h.pair(0.151, 0.664, -0.433, 0.103, 0.114, 0.074, '#251f27', 'head');
+    h.pair(0.144, 0.694, -0.475, 0.040, 0.041, 0.032, '#fff7eb', 'head');
+
+    h.box(0.087, 0.406, 0.397, 0.133, 0.143, 0.216, carvao, 'tail');
+    h.box(0.139, 0.481, 0.508, 0.121, 0.146, 0.123, amarelo, 'tail');
+    h.box(0.184, 0.581, 0.560, 0.107, 0.120, 0.114, carvao, 'tail');
+    h.box(0.219, 0.671, 0.580, 0.090, 0.105, 0.092, amarelo, 'tail');
+    h.box(0.242, 0.749, 0.573, 0.072, 0.098, 0.077, carvao, 'tail');
+    h.box(0.262, 0.851, 0.565, 0.165, 0.165, 0.162, '#eea14d', 'tail');
+  },
+};
+
+// #180 Flaaffy — bípede rosa com duas mechas claras, gola de lã e esfera azul.
+const FLAAFFY: SpeciesArt = {
+  build(h) {
+    const rosa = '#ec9db7';
+    const rosaSombra = '#ca7f9b';
+    const la = '#e9eeeb';
+    const laSombra = '#cbd8db';
+    const marfim = '#fff5ee';
+    const carvao = '#393439';
+
+    h.box(0, 0.348, 0.052, 0.560, 0.350, 0.440, rosa, 'body');
+    h.box(0, 0.558, -0.001, 0.418, 0.375, 0.355, rosa, 'body');
+    // Cada pé tem a ponta clara dentro do mesmo grupo de passada da perna.
+    h.pair(0.209, 0.196, 0.020, 0.194, 0.352, 0.250, rosaSombra, 'limb');
+    h.pair(0.221, 0.065, -0.097, 0.164, 0.130, 0.204, marfim, 'limb');
+    h.pair(0.311, 0.631, -0.025, 0.273, 0.133, 0.199, rosa, 'limb');
+
+    // O anel de lã encobre os ombros e a nuca, deixando a barriga rosa à mostra.
+    h.box(0, 0.768, 0.030, 0.510, 0.264, 0.422, laSombra, 'body');
+    h.pair(0.144, 0.716, -0.100, 0.274, 0.232, 0.307, la, 'body');
+
+    h.box(0, 0.982, -0.090, 0.400, 0.304, 0.340, rosa, 'head');
+    h.box(0, 0.902, -0.237, 0.294, 0.166, 0.226, rosa, 'head');
+    // Duas mechas escalonadas se encontram atrás, com um pequeno entalhe na frente.
+    h.box(-0.108, 1.158, -0.134, 0.233, 0.162, 0.305, la, 'head');
+    h.box(0.109, 1.171, -0.139, 0.237, 0.172, 0.318, la, 'head');
+    h.box(-0.118, 1.238, -0.200, 0.160, 0.136, 0.193, la, 'head');
+    h.box(0.104, 1.256, -0.186, 0.181, 0.133, 0.212, la, 'head');
+    h.pair(0.219, 1.022, -0.050, 0.142, 0.159, 0.176, carvao, 'head');
+    h.pair(0.310, 1.017, -0.035, 0.092, 0.132, 0.146, rosa, 'head');
+    h.pair(0.380, 1.009, -0.031, 0.102, 0.098, 0.105, carvao, 'head');
+    h.pair(0.123, 1.006, -0.256, 0.085, 0.098, 0.067, '#233540', 'head');
+
+    h.box(0.095, 0.348, 0.291, 0.227, 0.174, 0.244, carvao, 'tail');
+    h.box(0.170, 0.359, 0.448, 0.175, 0.149, 0.162, rosaSombra, 'tail');
+    h.box(0.220, 0.408, 0.550, 0.128, 0.115, 0.127, carvao, 'tail');
+    h.box(0.265, 0.472, 0.627, 0.087, 0.103, 0.103, rosa, 'tail');
+    h.box(0.296, 0.573, 0.675, 0.162, 0.166, 0.157, '#67c1e1', 'tail');
+  },
+};
+
+// #181 Ampharos — pescoço longo anelado, ventre marfim e duas esferas rubras.
+const AMPHAROS: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f4cf55';
+    const amareloSombra = '#d7aa41';
+    const marfim = '#fff5e7';
+    const carvao = '#363439';
+    const rubi = '#da5069';
+
+    // A barriga larga se afunila até o peito, deixando livre o pescoço comprido.
+    h.box(0, 0.438, 0.041, 0.589, 0.478, 0.431, amarelo, 'body');
+    h.box(0, 0.690, 0.015, 0.400, 0.345, 0.320, amarelo, 'body');
+    h.box(0, 0.449, -0.195, 0.402, 0.388, 0.093, marfim, 'body');
+    h.box(0, 0.675, -0.170, 0.256, 0.255, 0.127, marfim, 'body');
+    h.box(0, 1.057, -0.012, 0.168, 0.526, 0.194, amarelo, 'body');
+    h.box(0, 0.953, -0.014, 0.194, 0.062, 0.214, carvao, 'body');
+    h.box(0, 1.055, -0.014, 0.191, 0.056, 0.214, carvao, 'body');
+    h.box(0, 1.149, -0.014, 0.188, 0.052, 0.208, carvao, 'body');
+
+    h.pair(0.235, 0.258, 0.036, 0.259, 0.377, 0.330, amareloSombra, 'limb');
+    h.pair(0.273, 0.083, -0.108, 0.212, 0.166, 0.317, amarelo, 'limb');
+    h.pair(0.322, 0.724, -0.021, 0.396, 0.108, 0.218, amarelo, 'limb');
+
+    // O focinho avança sob a joia; as orelhas sobem em degraus para os lados.
+    h.box(0, 1.357, -0.083, 0.363, 0.321, 0.316, amarelo, 'head');
+    h.box(0, 1.297, -0.232, 0.285, 0.173, 0.244, amarelo, 'head');
+    h.pair(0.171, 1.511, -0.013, 0.181, 0.176, 0.178, carvao, 'head');
+    h.pair(0.228, 1.592, -0.004, 0.143, 0.113, 0.147, amarelo, 'head');
+    h.pair(0.258, 1.661, 0.009, 0.117, 0.101, 0.114, carvao, 'head');
+    h.pair(0.158, 1.391, -0.238, 0.087, 0.095, 0.065, '#242228', 'head');
+    h.box(0, 1.463, -0.252, 0.139, 0.130, 0.096, rubi, 'head');
+
+    // A cauda começa grossa, sobe e afina sob a segunda esfera.
+    h.box(0.112, 0.381, 0.318, 0.278, 0.218, 0.283, amareloSombra, 'tail');
+    h.box(0.226, 0.402, 0.496, 0.188, 0.164, 0.162, carvao, 'tail');
+    h.box(0.292, 0.484, 0.590, 0.135, 0.145, 0.145, amarelo, 'tail');
+    h.box(0.341, 0.594, 0.649, 0.088, 0.138, 0.101, carvao, 'tail');
+    h.box(0.363, 0.733, 0.681, 0.170, 0.170, 0.161, rubi, 'tail');
+  },
+};
+
 export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   152: CHIKORITA,
   153: BAYLEEF,
@@ -376,4 +497,7 @@ export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   158: TOTODILE,
   159: CROCONAW,
   160: FERALIGATR,
+  179: MAREEP,
+  180: FLAAFFY,
+  181: AMPHAROS,
 };
