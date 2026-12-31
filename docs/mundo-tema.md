@@ -17,7 +17,7 @@ O **Tema** visual do menu é escolha local do cliente (Clássico ou Expedição 
 | 1013 espécies novas | bloqueado | sim |
 | 1025 esferas ocupadas | só as 12 legadas | todas |
 | Pokébolas/Mestra e itens/receitas existentes | sim | sim |
-| Pokédex (Tema visual Aurora) | indisponível | disponível (F1b) |
+| Pokédex (Tema visual Aurora) | disponível — o caderno é do jogador; o progresso vem de mundos Pokémon, onde as espécies novas existem | disponível (F1b) |
 | Spawn natural | 15 mobs originais (legado) | tabela das 1025 + legados (F3a) |
 
 O helper único é `packages/shared/src/species/eligibility.ts`:

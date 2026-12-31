@@ -1,24 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import { kindOfNo } from '@marcocraft/shared';
-import { S2C } from '../../packages/shared/src/protocol.js';
-import { GAME_SERVER, openMenu } from './helpers.js';
+import { openMenu } from './helpers.js';
 
-/** Entra no servidor de teste (mundo Clássico) fingindo INIT de mundo Pokémon e Tema Aurora. */
-async function openPokemonWorld(page: Page, seen = [1, 2, 6]): Promise<void> {
+/**
+ * Entra no servidor compartilhado da suíte com Tema visual Aurora e descobertas na
+ * chave marcocraft.guide. A Pokédex existe no Aurora independente do tema do mundo
+ * (o progresso é do jogador), então o INIT chega sem adulteração.
+ */
+async function openAuroraDex(page: Page, seen = [1, 2, 6]): Promise<void> {
   await page.addInitScript(ids => {
     localStorage.setItem('marcocraft.theme', 'aurora');
     localStorage.setItem('marcocraft.guide', JSON.stringify(ids));
   }, seen);
-  await page.routeWebSocket((url: URL) => url.host === GAME_SERVER, ws => {
-    const server = ws.connectToServer();
-    server.onMessage(message => {
-      if (typeof message !== 'string' && message[0] === S2C.INIT) {
-        const bytes = Buffer.from(message);
-        bytes[bytes.length - 1] = 1; // worldTheme = pokemon no último byte do INIT
-        ws.send(bytes);
-      } else ws.send(message);
-    });
-  });
   await openMenu(page, { viewDistance: 3 });
   await page.getByRole('button', { name: 'Entrar no jogo' }).click();
   await page.waitForFunction(() => (window as any).__marcocraft.playing === true, null, { timeout: 30_000 });
@@ -32,8 +25,16 @@ async function openPokedex(page: Page): Promise<void> {
   await expect(page.locator('#pokedexscr')).toBeVisible();
 }
 
+test('Pokédex existe no Tema Aurora do mundo Clássico compartilhado (sem adulterar o INIT)', async ({ page }) => {
+  // Regressão do handoff: o gating por tema de mundo escondia a Pokédex até no Aurora.
+  // O servidor compartilhado da suíte é Clássico de verdade; o caderno tem de abrir nele.
+  await openAuroraDex(page, [25]);
+  await openPokedex(page);
+  await expect(page.getByRole('heading', { name: 'Pokédex · 1/1025' })).toBeVisible();
+});
+
 test('abre a Pokédex virtualizada no Tema Aurora em mundo Pokémon e não revela não vistas', async ({ page }) => {
-  await openPokemonWorld(page);
+  await openAuroraDex(page);
   await openPokedex(page);
   await expect(page.getByRole('heading', { name: 'Pokédex · 3/1025' })).toBeVisible();
 
@@ -93,7 +94,7 @@ test('abre a Pokédex virtualizada no Tema Aurora em mundo Pokémon e não revel
 });
 
 test('teclado, foco ao reciclar/filtrar/reabrir e retorno ao botão da pausa', async ({ page }) => {
-  await openPokemonWorld(page);
+  await openAuroraDex(page);
   await openPokedex(page);
   const grid = page.locator('#dex-grid');
   const cards = grid.locator('.dex-card');
@@ -151,7 +152,7 @@ test.describe('toque', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test('Pokédex cabe, busca/filtra por toque e os alvos têm 44 px', async ({ page }) => {
-    await openPokemonWorld(page, [1]);
+    await openAuroraDex(page, [1]);
     await page.locator('[data-code="Escape"]').tap();
     await expect(page.locator('#pausescr')).toBeVisible();
     await page.locator('#openPokedex').tap();

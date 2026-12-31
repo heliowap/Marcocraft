@@ -1,5 +1,4 @@
 import { aurora, guide } from '../aurora.js';
-import { isPokemonWorld } from '../world-theme.js';
 import { createPokedexView } from './pokedex-view.js';
 
 export interface Journal {
@@ -12,12 +11,14 @@ export interface Journal {
 }
 
 /**
- * Pokédex do jogador. Só existe no Tema visual Aurora E em mundo de tema Pokémon.
- * Em mundo Clássico não há Pokédex, mesmo no visual Aurora, e o visual Clássico nunca a mostra.
- * O progresso local (`marcocraft.guide`) é compartilhado entre mundos Pokémon.
+ * Pokédex do jogador. Existe no Tema visual Aurora, em qualquer tema de mundo:
+ * o tema do mundo decide quais espécies APARECEM nele, não a existência do caderno.
+ * Em mundo Clássico as espécies novas não nascem, mas as descobertas já feitas em
+ * mundos Pokémon seguem visíveis — o progresso local (`marcocraft.guide`) é do jogador.
+ * O visual Clássico nunca a mostra.
  */
 export function createJournal(): Journal | null {
-  if (!aurora || !guide || !isPokemonWorld()) return null;
+  if (!aurora || !guide) return null;
   const seen = guide;
   let view: ReturnType<typeof createPokedexView> | null = null;
   return {

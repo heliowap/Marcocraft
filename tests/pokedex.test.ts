@@ -93,14 +93,16 @@ describe('disponibilidade por Tema visual e tema do mundo', () => {
   it.each([
     ['classic', 'classic'],
     ['classic', 'pokemon'],
-    ['aurora', 'classic'],
   ] as const)('sem Pokédex no Tema visual %s com mundo %s', async (theme, world) => {
     const env = await load({ theme, world, seen: [pikachu] });
     expect(env.createJournal()).toBeNull();
   });
 
-  it('existe no Tema visual Aurora em mundo Pokémon, com contador n/1025', async () => {
-    const env = await load({ world: 'pokemon', seen: [pikachu, bulbasaur, charizard] });
+  it.each([
+    ['pokemon'],
+    ['classic'],
+  ] as const)('existe no Tema visual Aurora em mundo %s, com contador n/1025', async (world) => {
+    const env = await load({ world, seen: [pikachu, bulbasaur, charizard] });
     const journal = env.createJournal();
     expect(journal).not.toBeNull();
     expect(journal!.label).toBe('Pokédex · 3/1025');
@@ -120,7 +122,8 @@ describe('disponibilidade por Tema visual e tema do mundo', () => {
 
     const classic = await load({ world: 'classic', store });
     expect(classic.guide!.has(pikachu)).toBe(true);
-    expect(classic.createJournal()).toBeNull();
+    // Mundo clássico não esconde o caderno: o progresso é do jogador e atravessa mundos.
+    expect(classic.createJournal()!.label).toBe('Pokédex · 1/1025');
   });
 });
 
