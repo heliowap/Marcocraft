@@ -366,6 +366,204 @@ const FERALIGATR: SpeciesArt = {
   },
 };
 
+// #163 Hoothoot — corpo redondo, olhos de relógio e apoio em uma só pata.
+const HOOTHOOT: SpeciesArt = {
+  build(h) {
+    const pena = '#aa8c65';
+    const asa = '#b99b6f';
+    const creme = '#e8d5b9';
+    const carvao = '#443934';
+    const coral = '#f08560';
+    const rosa = '#d5b6b9';
+    const unha = '#e2d4d0';
+
+    h.box(0, 0.481, 0.034, 0.672, 0.368, 0.462, pena, 'body');
+    h.box(0, 0.291, 0.041, 0.493, 0.245, 0.381, pena, 'body');
+    h.box(0, 0.673, -0.003, 0.492, 0.236, 0.401, asa, 'body');
+    h.box(0, 0.359, -0.170, 0.414, 0.215, 0.138, creme, 'body');
+    h.box(0, 0.260, -0.123, 0.276, 0.134, 0.215, creme, 'body');
+
+    // Os dois mostradores têm cílios pretos e ponteiros largos nas pontas.
+    h.pair(0.137, 0.625, -0.185, 0.239, 0.251, 0.119, carvao, 'head');
+    h.pair(0.134, 0.636, -0.240, 0.177, 0.189, 0.063, coral, 'head');
+    h.pair(0.125, 0.640, -0.271, 0.047, 0.057, 0.034, carvao, 'head');
+    h.pair(0.237, 0.515, -0.201, 0.119, 0.037, 0.072, carvao, 'head');
+    h.pair(0.155, 0.495, -0.200, 0.049, 0.092, 0.074, carvao, 'head');
+    h.pair(0.119, 0.749, -0.155, 0.153, 0.117, 0.083, carvao, 'head');
+    h.pair(0.208, 0.830, -0.129, 0.093, 0.141, 0.097, carvao, 'head');
+    h.pair(0.283, 0.918, -0.119, 0.159, 0.125, 0.119, carvao, 'head');
+    h.box(0, 0.565, -0.257, 0.081, 0.087, 0.111, rosa, 'head');
+
+    h.pair(0.305, 0.390, 0.037, 0.249, 0.088, 0.224, asa, 'wing');
+    h.pair(0.447, 0.361, 0.064, 0.123, 0.059, 0.155, asa, 'wing');
+
+    // A segunda pata fica recolhida; o tarso central e os dedos giram juntos.
+    h.box(0, 0.145, 0.018, 0.100, 0.160, 0.108, rosa, 'limb');
+    h.box(0, 0.049, -0.028, 0.241, 0.090, 0.157, rosa, 'limb');
+    h.pair(0.076, 0.028, -0.103, 0.057, 0.056, 0.092, unha, 'limb');
+  },
+};
+
+// #164 Noctowl — coruja alta, com sobrancelhas de marfim e asas longas escuras.
+const NOCTOWL: SpeciesArt = {
+  build(h) {
+    const pena = '#a87d66';
+    const dorso = '#755142';
+    const asa = '#67463c';
+    const marfim = '#e1c994';
+    const bico = '#d3ab9f';
+    const carvao = '#49382f';
+    const branco = '#f7ede3';
+    const rubi = '#963539';
+
+    h.box(0, 0.520, 0.009, 0.490, 0.475, 0.558, pena, 'body');
+    h.box(0, 0.774, -0.043, 0.538, 0.475, 0.461, pena, 'body');
+    h.box(0, 0.309, 0.365, 0.353, 0.153, 0.360, dorso, 'tail');
+
+    // Duas marcas afuniladas apontam para baixo, entre as asas recolhidas.
+    h.pair(0.124, 0.594, -0.268, 0.161, 0.090, 0.054, carvao, 'body');
+    h.pair(0.113, 0.530, -0.267, 0.094, 0.079, 0.048, carvao, 'body');
+    h.pair(0.294, 0.633, 0.080, 0.197, 0.496, 0.420, dorso, 'wing');
+    h.pair(0.266, 0.423, 0.203, 0.162, 0.316, 0.289, asa, 'wing');
+    h.pair(0.147, 0.204, -0.025, 0.106, 0.222, 0.141, marfim, 'limb');
+    h.pair(0.161, 0.051, -0.071, 0.200, 0.102, 0.268, marfim, 'limb');
+
+    h.box(0, 1.069, -0.097, 0.553, 0.381, 0.406, pena, 'head');
+    h.pair(0.135, 1.069, -0.280, 0.217, 0.200, 0.097, carvao, 'head');
+    h.pair(0.136, 1.075, -0.323, 0.152, 0.137, 0.061, branco, 'head');
+    h.pair(0.117, 1.087, -0.355, 0.070, 0.076, 0.033, rubi, 'head');
+    h.box(0, 1.034, -0.340, 0.077, 0.119, 0.120, bico, 'head');
+
+    // A sobrancelha desce até o bico e varre para cima em cada ponta.
+    h.box(0, 1.149, -0.316, 0.118, 0.092, 0.112, marfim, 'head');
+    h.pair(0.114, 1.191, -0.300, 0.156, 0.098, 0.121, marfim, 'head');
+    h.pair(0.218, 1.326, -0.247, 0.151, 0.295, 0.162, marfim, 'head');
+    h.pair(0.251, 1.491, -0.230, 0.074, 0.159, 0.104, marfim, 'head');
+  },
+};
+
+// #175 Togepi — cabeça amarela em estrela saindo da casca com marcas coloridas.
+const TOGEPI: SpeciesArt = {
+  build(h) {
+    const casca = '#f8f5e9';
+    const sombra = '#e0dcce';
+    const pele = '#fae8a7';
+    const azul = '#60b4d2';
+    const coral = '#e67b55';
+    const olho = '#3a2e28';
+
+    // A casca cobre o peito e se estreita em degraus sob a barriga.
+    h.box(0, 0.325, 0.018, 0.636, 0.253, 0.520, casca, 'body');
+    h.box(0, 0.196, 0.023, 0.544, 0.155, 0.460, sombra, 'body');
+    h.box(0, 0.113, 0.029, 0.366, 0.095, 0.345, sombra, 'body');
+    h.box(0, 0.454, 0.018, 0.547, 0.157, 0.481, casca, 'body');
+    h.box(-0.175, 0.511, -0.128, 0.129, 0.113, 0.223, casca, 'body');
+    h.box(0.164, 0.535, -0.135, 0.123, 0.110, 0.226, casca, 'body');
+
+    h.box(0, 0.591, -0.011, 0.440, 0.295, 0.396, pele, 'head');
+    h.box(0, 0.772, 0.019, 0.166, 0.186, 0.282, pele, 'head');
+    h.box(0, 0.863, 0.025, 0.090, 0.077, 0.181, pele, 'head');
+    h.pair(0.203, 0.725, 0.019, 0.175, 0.109, 0.254, pele, 'head');
+    h.pair(0.271, 0.795, 0.044, 0.116, 0.093, 0.186, pele, 'head');
+    h.pair(0.095, 0.640, -0.210, 0.045, 0.071, 0.033, olho, 'head');
+    h.pair(0.088, 0.661, -0.226, 0.024, 0.024, 0.031, '#fff9e8', 'head');
+    h.box(0, 0.581, -0.211, 0.086, 0.077, 0.050, '#764958', 'head');
+
+    h.pair(0.302, 0.473, -0.078, 0.162, 0.154, 0.180, pele, 'limb');
+    h.pair(0.179, 0.055, -0.066, 0.186, 0.110, 0.242, pele, 'limb');
+
+    // As manchas fazem degraus de triângulo; o branco reabre o centro.
+    h.box(-0.109, 0.376, -0.251, 0.174, 0.090, 0.049, azul, 'body');
+    h.box(-0.114, 0.325, -0.251, 0.096, 0.070, 0.049, azul, 'body');
+    h.box(-0.114, 0.370, -0.265, 0.063, 0.038, 0.044, casca, 'body');
+    h.box(0.146, 0.284, -0.241, 0.143, 0.135, 0.057, coral, 'body');
+    h.box(0.146, 0.289, -0.256, 0.063, 0.059, 0.047, casca, 'body');
+    h.box(-0.281, 0.257, 0.023, 0.088, 0.133, 0.151, coral, 'body');
+    h.box(0.285, 0.355, 0.073, 0.086, 0.135, 0.160, azul, 'body');
+    h.box(-0.116, 0.361, 0.277, 0.128, 0.129, 0.044, azul, 'body');
+  },
+};
+
+// #176 Togetic — pescoço fino, coroa clara e asas estreitas voltadas para trás.
+const TOGETIC: SpeciesArt = {
+  build(h) {
+    const marfim = '#edf2e4';
+    const sombra = '#d6e0d4';
+    const azul = '#549db8';
+    const coral = '#dd655f';
+    const olho = '#332b2e';
+
+    h.box(0, 0.367, 0.067, 0.499, 0.308, 0.402, marfim, 'body');
+    h.box(0, 0.244, 0.087, 0.384, 0.209, 0.397, sombra, 'body');
+    h.box(0, 0.533, -0.010, 0.346, 0.246, 0.320, marfim, 'body');
+    h.box(0, 0.739, -0.107, 0.184, 0.322, 0.176, marfim, 'body');
+
+    h.box(0, 0.959, -0.166, 0.393, 0.251, 0.340, marfim, 'head');
+    h.box(0, 1.152, -0.128, 0.115, 0.270, 0.189, marfim, 'head');
+    h.pair(0.153, 1.091, -0.129, 0.151, 0.159, 0.220, marfim, 'head');
+    h.pair(0.193, 1.181, -0.098, 0.095, 0.097, 0.139, marfim, 'head');
+    h.pair(0.104, 0.983, -0.336, 0.044, 0.067, 0.039, olho, 'head');
+    h.box(0, 0.908, -0.332, 0.104, 0.055, 0.049, '#a35f61', 'head');
+
+    h.pair(0.206, 0.539, -0.090, 0.174, 0.118, 0.135, marfim, 'limb');
+    h.pair(0.169, 0.172, -0.027, 0.143, 0.250, 0.159, marfim, 'limb');
+    h.pair(0.183, 0.068, -0.093, 0.173, 0.136, 0.201, marfim, 'limb');
+
+    // Cada asa nasce alta no dorso e sobe para trás, sem virar um planador.
+    h.pair(0.124, 0.676, 0.105, 0.175, 0.266, 0.231, sombra, 'wing');
+    h.pair(0.217, 0.775, 0.255, 0.164, 0.209, 0.209, marfim, 'wing');
+    h.pair(0.313, 0.895, 0.384, 0.132, 0.148, 0.149, marfim, 'wing');
+
+    h.box(-0.066, 0.443, -0.132, 0.139, 0.089, 0.104, coral, 'body');
+    h.box(-0.058, 0.400, -0.146, 0.073, 0.078, 0.077, coral, 'body');
+    h.box(-0.061, 0.452, -0.174, 0.059, 0.034, 0.047, marfim, 'body');
+    h.box(0.148, 0.312, -0.139, 0.133, 0.108, 0.070, azul, 'body');
+    h.box(0.244, 0.361, 0.146, 0.068, 0.114, 0.147, coral, 'body');
+  },
+};
+
+// #185 Sudowoodo — tronco comprido com forquilha nua e três pedras verdes por mão.
+const SUDOWOODO: SpeciesArt = {
+  build(h) {
+    const tronco = '#ac7d60';
+    const casca = '#946a50';
+    const verde = '#77a956';
+    const folhaClara = '#8bb96a';
+    const amarelo = '#edc35c';
+
+    h.box(-0.082, 0.328, 0.041, 0.307, 0.323, 0.314, casca, 'body');
+    h.box(-0.058, 0.541, 0.011, 0.266, 0.324, 0.251, tronco, 'body');
+    h.box(-0.010, 0.767, -0.007, 0.277, 0.293, 0.244, tronco, 'body');
+    h.box(0.021, 0.996, -0.017, 0.298, 0.359, 0.269, tronco, 'head');
+
+    // A forquilha sem folhagem continua acima da cabeça.
+    h.box(0.027, 1.223, 0.012, 0.103, 0.201, 0.144, casca, 'head');
+    h.box(0.024, 1.316, 0.011, 0.284, 0.100, 0.129, tronco, 'head');
+    h.box(-0.134, 1.363, -0.006, 0.115, 0.100, 0.144, tronco, 'head');
+    h.box(0.170, 1.391, 0.022, 0.125, 0.139, 0.147, tronco, 'head');
+    h.pair(0.053, 1.020, -0.150, 0.034, 0.049, 0.041, '#332c26', 'head');
+    h.box(0.019, 0.946, -0.154, 0.146, 0.027, 0.038, '#e99e90', 'head');
+    h.box(0.087, 0.960, -0.154, 0.036, 0.023, 0.038, '#e99e90', 'head');
+
+    // Os ramos mantêm a pose aberta enquanto as duas pernas dão a passada.
+    h.pair(0.239, 0.768, 0.017, 0.302, 0.107, 0.128, tronco, 'body');
+    h.pair(0.411, 0.845, 0.031, 0.212, 0.184, 0.127, tronco, 'body');
+    h.pair(0.462, 0.969, 0.031, 0.125, 0.125, 0.137, folhaClara, 'body');
+    h.pair(0.351, 0.870, -0.036, 0.109, 0.113, 0.129, verde, 'body');
+    h.pair(0.551, 0.828, 0.071, 0.116, 0.114, 0.129, '#6d9950', 'body');
+
+    h.box(0.049, 0.751, -0.130, 0.043, 0.092, 0.036, amarelo, 'body');
+    h.box(-0.121, 0.607, -0.115, 0.046, 0.100, 0.044, amarelo, 'body');
+    h.box(-0.004, 0.534, -0.114, 0.033, 0.067, 0.040, amarelo, 'body');
+    h.box(-0.088, 0.408, -0.117, 0.041, 0.097, 0.037, amarelo, 'body');
+
+    h.box(-0.221, 0.170, 0.022, 0.179, 0.250, 0.213, tronco, 'limb');
+    h.box(0.108, 0.178, 0.052, 0.177, 0.255, 0.218, tronco, 'limb');
+    h.box(-0.292, 0.051, -0.034, 0.227, 0.102, 0.260, tronco, 'limb');
+    h.box(0.164, 0.051, -0.006, 0.224, 0.102, 0.258, tronco, 'limb');
+  },
+};
+
 // #179 Mareep — tosão baixo de ovelha, focinho azul e esfera laranja no alto.
 const MAREEP: SpeciesArt = {
   build(h) {
@@ -497,7 +695,12 @@ export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   158: TOTODILE,
   159: CROCONAW,
   160: FERALIGATR,
+  163: HOOTHOOT,
+  164: NOCTOWL,
+  175: TOGEPI,
+  176: TOGETIC,
   179: MAREEP,
   180: FLAAFFY,
   181: AMPHAROS,
+  185: SUDOWOODO,
 };

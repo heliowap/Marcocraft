@@ -91,6 +91,52 @@ const MAGNEZONE: SpeciesArt = {
   },
 };
 
+// #468 Togekiss — casco branco contínuo e asas largas varridas para trás.
+const TOGEKISS: SpeciesArt = {
+  build(h) {
+    const plumagem = '#eef2e7';
+    const ventre = '#d7e1d9';
+    const pena = '#e5ece4';
+    const pe = '#c9d7d0';
+    const vermelho = '#d45046';
+    const azul = '#439bc5';
+    const olho = '#2c3336';
+    const boca = '#a65964';
+
+    h.box(0, 0.480, -0.039, 1.11, 0.47, 1.33, plumagem, 'body');
+    h.box(0, 0.449, 0.561, 0.77, 0.33, 0.67, pena, 'body');
+    h.box(0, 0.223, -0.229, 0.69, 0.32, 0.93, ventre, 'body');
+    h.box(0, 0.577, -0.618, 0.82, 0.34, 0.84, plumagem, 'head');
+    h.box(0, 0.394, -0.650, 0.66, 0.316, 0.83, plumagem, 'head');
+
+    // As três penas da crista deitam sobre o dorso, com pouca altura exposta.
+    h.box(0, 0.741, -0.614, 0.236, 0.166, 0.43, plumagem, 'head');
+    h.box(0, 0.805, -0.379, 0.155, 0.162, 0.42, plumagem, 'head');
+    h.pair(0.246, 0.721, -0.585, 0.177, 0.144, 0.34, pena, 'head');
+    h.box(-0.255, 0.777, -0.355, 0.164, 0.112, 0.38, vermelho, 'head');
+    h.box(0.255, 0.777, -0.355, 0.164, 0.112, 0.38, azul, 'head');
+
+    h.pair(0.218, 0.563, -1.042, 0.072, 0.067, 0.038, olho, 'head');
+    h.box(0, 0.467, -1.064, 0.107, 0.052, 0.042, boca, 'head');
+
+    // As pequenas manchas do peito ficam abaixo do rosto, na proa arredondada.
+    h.box(-0.199, 0.351, -1.064, 0.082, 0.056, 0.040, azul, 'head');
+    h.box(0.039, 0.327, -1.066, 0.080, 0.073, 0.040, vermelho, 'head');
+    h.box(0.206, 0.299, -1.065, 0.078, 0.053, 0.040, azul, 'head');
+
+    // Raiz larga junto ao dorso; os degraus afinam para fora e para trás.
+    h.pair(0.412, 0.558, 0.143, 0.55, 0.190, 1.29, ventre, 'wing');
+    h.pair(0.679, 0.591, 0.329, 0.54, 0.155, 1.19, plumagem, 'wing');
+    h.pair(0.919, 0.615, 0.565, 0.48, 0.110, 0.99, plumagem, 'wing');
+    h.pair(1.136, 0.633, 0.972, 0.30, 0.075, 0.56, plumagem, 'wing');
+
+    h.box(0, 0.383, 0.889, 0.186, 0.126, 0.43, pena, 'tail');
+    h.pair(0.148, 0.432, 0.841, 0.16, 0.110, 0.38, pena, 'tail');
+    // Pés recolhidos mantêm a pose de voo junto ao ventre.
+    h.pair(0.116, 0.064, 0.171, 0.123, 0.128, 0.192, pe, 'body');
+  },
+};
+
 // #470 Leafeon — raposa creme com orelhas de folha e cauda folhosa erguida.
 const LEAFEON: SpeciesArt = {
   build(h) {
@@ -475,6 +521,7 @@ const ARCEUS: SpeciesArt = {
 export const ART_B15: Readonly<Record<number, SpeciesArt>> = {
   461: WEAVILE,
   462: MAGNEZONE,
+  468: TOGEKISS,
   470: LEAFEON,
   471: GLACEON,
   473: MAMOSWINE,

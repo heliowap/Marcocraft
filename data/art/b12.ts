@@ -45,6 +45,53 @@ const ABSOL: SpeciesArt = {
   },
 };
 
+// #360 Wynaut — cabeça larga e baixa, gota na testa e abas longas quase até o chão.
+const WYNAUT: SpeciesArt = {
+  build(h) {
+    const pele = '#74c8d0';
+    const aba = '#61b5c3';
+    const ponta = '#90d5db';
+    const tufo = '#86d2d8';
+    const olho = '#26363b';
+    const boca = '#923e47';
+    const lingua = '#ed9597';
+    const cauda = '#3a4045';
+    const mancha = '#f9f8ee';
+
+    h.box(0, 0.302, 0.026, 0.43, 0.34, 0.39, pele, 'body');
+    h.box(0, 0.192, 0.006, 0.56, 0.17, 0.46, pele, 'body');
+    h.box(0, 0.120, -0.125, 0.235, 0.105, 0.27, aba, 'body');
+    h.pair(0.135, 0.078, -0.042, 0.23, 0.156, 0.32, aba, 'limb');
+
+    // As abas descem da cabeça e viram com ela; só os pés fazem a passada.
+    h.pair(0.376, 0.494, -0.029, 0.181, 0.609, 0.25, aba, 'head');
+    h.pair(0.467, 0.144, -0.045, 0.235, 0.186, 0.207, ponta, 'head');
+
+    h.box(0, 0.636, -0.068, 0.78, 0.395, 0.55, pele, 'head');
+    h.box(0, 0.800, -0.044, 0.64, 0.182, 0.49, pele, 'head');
+    h.box(0, 0.459, -0.079, 0.62, 0.239, 0.52, pele, 'head');
+    h.box(-0.015, 0.859, -0.227, 0.247, 0.153, 0.30, tufo, 'head');
+    h.box(-0.079, 0.950, -0.342, 0.289, 0.197, 0.34, tufo, 'head');
+    h.box(-0.139, 1.035, -0.427, 0.214, 0.148, 0.236, tufo, 'head');
+
+    // Os olhos em acento e a risada são desenhos rasos no rosto, sem focinho.
+    h.pair(0.119, 0.709, -0.342, 0.053, 0.050, 0.032, olho, 'head');
+    h.pair(0.159, 0.743, -0.342, 0.054, 0.049, 0.032, olho, 'head');
+    h.pair(0.198, 0.710, -0.342, 0.053, 0.050, 0.032, olho, 'head');
+    h.box(0, 0.627, -0.341, 0.54, 0.069, 0.035, boca, 'head');
+    h.box(0, 0.574, -0.341, 0.461, 0.085, 0.036, boca, 'head');
+    h.box(0, 0.506, -0.341, 0.338, 0.088, 0.036, boca, 'head');
+    h.box(0, 0.502, -0.358, 0.272, 0.061, 0.017, lingua, 'head');
+
+    // A curva lateral põe o olho da cauda à vista mesmo de três quartos.
+    h.box(-0.080, 0.155, 0.236, 0.225, 0.140, 0.33, cauda, 'tail');
+    h.box(-0.230, 0.139, 0.401, 0.30, 0.156, 0.295, cauda, 'tail');
+    h.box(-0.441, 0.133, 0.511, 0.328, 0.171, 0.285, cauda, 'tail');
+    h.box(-0.505, 0.201, 0.509, 0.220, 0.091, 0.18, mancha, 'tail');
+    h.box(-0.533, 0.247, 0.498, 0.048, 0.027, 0.049, olho, 'tail');
+  },
+};
+
 // #373 Salamence — dragão azul quadrúpede com duas meias-luas rubras no dorso.
 const SALAMENCE: SpeciesArt = {
   build(h) {
@@ -272,6 +319,7 @@ const RAYQUAZA: SpeciesArt = {
 
 export const ART_B12: Readonly<Record<number, SpeciesArt>> = {
   359: ABSOL,
+  360: WYNAUT,
   373: SALAMENCE,
   376: METAGROSS,
   380: LATIAS,

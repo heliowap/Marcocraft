@@ -79,6 +79,56 @@ const LOPUNNY: SpeciesArt = {
   },
 };
 
+// #438 Bonsly — tronco cônico num vaso bípede, com três esferas verdes na copa.
+const BONSLY: SpeciesArt = {
+  build(h) {
+    const tronco = '#b09364';
+    const borda = '#cca878';
+    const vaso = '#806452';
+    const folha = '#4ba878';
+    const topo = '#78bf87';
+    const sombra = '#3a765b';
+    const amarelo = '#f3db77';
+    const pupila = '#211e1d';
+    const boca = '#98626a';
+
+    h.box(0, 0.202, 0.025, 0.39, 0.21, 0.37, vaso, 'body');
+    h.box(0, 0.282, 0.025, 0.55, 0.22, 0.48, vaso, 'body');
+    h.box(0, 0.385, 0.016, 0.65, 0.17, 0.58, borda, 'body');
+    h.box(0, 0.448, 0.016, 0.59, 0.10, 0.53, borda, 'body');
+
+    h.pair(0.193, 0.168, 0.008, 0.175, 0.19, 0.23, vaso, 'limb');
+    h.pair(0.218, 0.06, -0.038, 0.195, 0.12, 0.265, tronco, 'limb');
+
+    h.box(0, 0.539, -0.016, 0.52, 0.28, 0.47, tronco, 'head');
+    h.box(0.022, 0.685, 0.016, 0.43, 0.19, 0.38, tronco, 'head');
+    h.box(0.051, 0.806, 0.041, 0.29, 0.19, 0.29, tronco, 'head');
+    h.box(0.070, 0.934, 0.057, 0.17, 0.23, 0.21, tronco, 'head');
+
+    h.pair(0.145, 0.587, -0.246, 0.113, 0.139, 0.049, amarelo, 'head');
+    h.pair(0.144, 0.591, -0.275, 0.047, 0.075, 0.031, pupila, 'head');
+    h.box(0.020, 0.728, -0.177, 0.096, 0.125, 0.044, amarelo, 'head');
+    h.box(0, 0.523, -0.266, 0.137, 0.043, 0.044, boca, 'head');
+
+    // Três galhos curtos, cada um afundado no núcleo da própria esfera.
+    h.box(0.069, 1.094, 0.069, 0.106, 0.27, 0.108, tronco, 'head');
+    h.box(-0.106, 0.992, 0.083, 0.34, 0.095, 0.109, tronco, 'head');
+    h.box(0.229, 0.957, 0.016, 0.33, 0.10, 0.111, tronco, 'head');
+
+    h.box(0.067, 1.251, 0.070, 0.29, 0.225, 0.28, folha, 'head');
+    h.box(0.067, 1.143, 0.070, 0.209, 0.119, 0.214, sombra, 'head');
+    h.box(0.067, 1.353, 0.059, 0.208, 0.116, 0.21, topo, 'head');
+
+    h.box(-0.269, 1.018, 0.137, 0.29, 0.222, 0.28, folha, 'head');
+    h.box(-0.269, 0.911, 0.137, 0.212, 0.124, 0.211, sombra, 'head');
+    h.box(-0.269, 1.118, 0.124, 0.213, 0.112, 0.215, topo, 'head');
+
+    h.box(0.350, 0.986, -0.053, 0.31, 0.225, 0.28, folha, 'head');
+    h.box(0.350, 0.876, -0.053, 0.226, 0.117, 0.215, sombra, 'head');
+    h.box(0.350, 1.085, -0.06, 0.227, 0.115, 0.215, topo, 'head');
+  },
+};
+
 // #443 Gible — boca quase do tamanho do corpo, com nadadeira única na cabeça.
 const GIBLE: SpeciesArt = {
   build(h) {
@@ -274,6 +324,7 @@ const LUCARIO: SpeciesArt = {
 export const ART_B14: Readonly<Record<number, SpeciesArt>> = {
   427: BUNEARY,
   428: LOPUNNY,
+  438: BONSLY,
   443: GIBLE,
   444: GABITE,
   445: GARCHOMP,

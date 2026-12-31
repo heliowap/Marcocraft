@@ -218,6 +218,130 @@ const MISDREAVUS: SpeciesArt = {
   },
 };
 
+// #201 Unown A — glifo fino com pino superior, olho circular e vão na travessa.
+const UNOWN: SpeciesArt = {
+  build(h) {
+    const contorno = '#343d43';
+    const borda = '#424b50';
+    const olho = '#eef1f2';
+    const pupila = '#152126';
+
+    // O disco se fecha em degraus sob o olho. A travessa une só os dois
+    // traços oblíquos, preservando o vão e as pontas livres do glifo.
+    h.box(0, 0.742, 0.022, 0.093, 0.174, 0.108, contorno, 'body');
+    h.box(0, 0.648, 0.017, 0.269, 0.089, 0.141, borda, 'body');
+    h.box(0, 0.592, 0.017, 0.405, 0.108, 0.172, contorno, 'body');
+    h.box(0, 0.498, 0.014, 0.470, 0.145, 0.201, contorno, 'body');
+    h.box(0, 0.408, 0.019, 0.397, 0.114, 0.174, contorno, 'body');
+    h.box(0, 0.345, 0.024, 0.310, 0.090, 0.139, contorno, 'body');
+    h.pair(0.105, 0.299, 0.023, 0.137, 0.106, 0.122, contorno, 'body');
+    h.pair(0.135, 0.223, 0.025, 0.106, 0.120, 0.110, contorno, 'body');
+    h.pair(0.169, 0.136, 0.027, 0.106, 0.115, 0.101, contorno, 'body');
+    h.pair(0.200, 0.053, 0.029, 0.087, 0.106, 0.086, contorno, 'body');
+    h.box(0, 0.150, 0.022, 0.346, 0.050, 0.108, borda, 'body');
+
+    // As camadas recuam na borda; a frente branca não fica plana de lado.
+    h.box(0, 0.502, -0.075, 0.311, 0.149, 0.115, olho, 'head');
+    h.box(0, 0.502, -0.083, 0.276, 0.237, 0.110, olho, 'head');
+    h.box(0, 0.502, -0.067, 0.193, 0.303, 0.111, '#e3e8ec', 'head');
+    h.box(0, 0.503, -0.140, 0.082, 0.063, 0.044, pupila, 'head');
+    h.box(0, 0.503, -0.146, 0.057, 0.085, 0.037, pupila, 'head');
+    h.box(0.007, 0.486, -0.164, 0.037, 0.028, 0.025, '#406373', 'head');
+    h.box(-0.016, 0.521, -0.164, 0.022, 0.025, 0.024, '#fafbfa', 'head');
+  },
+};
+
+// #202 Wobbuffet — flancos azuis arredondados, olhos cerrados e cauda com dois ocelos.
+const WOBBUFFET: SpeciesArt = {
+  build(h) {
+    const azul = '#59abc7';
+    const ciano = '#72b9d1';
+    const baseAzul = '#488aa5';
+    const cauda = '#2c2b30';
+    const olhos = '#203039';
+    const boca = '#7b494f';
+
+    // Os quatro lóbulos formam o apoio do corpo. As nadadeiras ficam ligadas
+    // aos flancos e mantêm a pose erguida, acima da linha dos olhos.
+    h.box(0, 0.271, 0.035, 0.327, 0.423, 0.341, baseAzul, 'body');
+    h.box(0, 0.520, 0.045, 0.505, 0.432, 0.416, azul, 'body');
+    h.pair(0.193, 0.083, -0.116, 0.241, 0.166, 0.245, azul, 'body');
+    h.pair(0.168, 0.083, 0.146, 0.247, 0.166, 0.232, baseAzul, 'body');
+    h.box(-0.273, 0.772, -0.009, 0.182, 0.392, 0.182, azul, 'body');
+    h.box(-0.369, 1.034, 0.023, 0.139, 0.275, 0.176, azul, 'body');
+    h.box(-0.274, 1.176, 0.005, 0.247, 0.107, 0.161, ciano, 'body');
+    h.box(0.291, 0.739, -0.112, 0.189, 0.364, 0.190, azul, 'body');
+    h.box(0.405, 0.991, -0.086, 0.153, 0.352, 0.179, azul, 'body');
+
+    h.box(0, 0.776, 0.009, 0.590, 0.408, 0.464, azul, 'head');
+    h.box(0, 0.972, 0.020, 0.514, 0.173, 0.414, azul, 'head');
+    h.box(0, 1.060, 0.035, 0.361, 0.100, 0.318, ciano, 'head');
+    h.pair(0.114, 0.931, -0.229, 0.059, 0.072, 0.040, olhos, 'head');
+    h.pair(0.166, 0.955, -0.226, 0.106, 0.032, 0.038, olhos, 'head');
+    h.pair(0.158, 0.907, -0.228, 0.086, 0.030, 0.039, olhos, 'head');
+    h.box(0, 0.765, -0.229, 0.336, 0.227, 0.052, boca, 'head');
+    h.box(0, 0.665, -0.252, 0.214, 0.079, 0.031, '#d78788', 'head');
+    h.box(-0.045, 0.879, -0.249, 0.079, 0.041, 0.041, azul, 'head');
+
+    // Os ocelos olham para trás; ambos viajam junto da ponta da cauda.
+    h.box(0.079, 0.161, 0.225, 0.197, 0.126, 0.203, cauda, 'tail');
+    h.box(0.203, 0.228, 0.365, 0.224, 0.148, 0.207, cauda, 'tail');
+    h.box(0.336, 0.338, 0.458, 0.260, 0.239, 0.222, cauda, 'tail');
+    h.box(0.300, 0.346, 0.566, 0.075, 0.081, 0.041, '#e4e6e5', 'tail');
+    h.box(0.409, 0.366, 0.567, 0.075, 0.081, 0.041, '#e4e6e5', 'tail');
+    h.box(0.306, 0.353, 0.589, 0.024, 0.028, 0.020, olhos, 'tail');
+    h.box(0.414, 0.373, 0.589, 0.024, 0.028, 0.020, olhos, 'tail');
+  },
+};
+
+// #208 Steelix — placas de aço, aletas transversais e maxilar inferior saliente.
+const STEELIX: SpeciesArt = {
+  build(h) {
+    const aco = '#8591a8';
+    const placa = '#a4b0c5';
+    const junta = '#626b82';
+    const aresta = '#aeb8c9';
+    const boca = '#393c4d';
+
+    // O corpo desce por placas largas com ombros planos e juntas estreitas.
+    // As duas duplas de aletas pertencem às placas e não sustentam o corpo.
+    h.box(-0.096, 1.460, -0.155, 0.395, 0.420, 0.418, junta, 'body');
+    h.box(0.069, 1.210, 0.125, 0.405, 0.403, 0.453, aco, 'body');
+    h.box(0.084, 1.318, 0.165, 0.309, 0.224, 0.384, placa, 'body');
+    h.box(0.168, 0.928, 0.365, 0.355, 0.363, 0.413, junta, 'body');
+    h.box(0.174, 0.977, 0.390, 0.363, 0.264, 0.373, placa, 'body');
+    h.box(0.183, 0.655, 0.531, 0.328, 0.327, 0.368, aco, 'body');
+    h.box(0.166, 0.433, 0.629, 0.249, 0.261, 0.317, junta, 'body');
+    h.box(0.107, 0.237, 0.691, 0.213, 0.239, 0.287, aco, 'body');
+    h.box(0.309, 1.275, 0.170, 0.286, 0.171, 0.175, aco, 'body');
+    h.box(0.502, 1.390, 0.307, 0.237, 0.099, 0.171, aresta, 'body');
+    h.box(-0.150, 1.108, 0.156, 0.226, 0.144, 0.167, aco, 'body');
+    h.box(-0.314, 1.035, 0.050, 0.212, 0.090, 0.148, aresta, 'body');
+    h.box(0.375, 0.739, 0.635, 0.273, 0.120, 0.173, aresta, 'body');
+    h.box(-0.014, 0.594, 0.467, 0.186, 0.109, 0.137, placa, 'body');
+
+    h.box(0.056, 0.095, 0.779, 0.192, 0.190, 0.238, junta, 'tail');
+    h.box(-0.045, 0.051, 0.907, 0.136, 0.102, 0.193, aco, 'tail');
+    h.box(-0.117, 0.044, 1.002, 0.086, 0.068, 0.140, junta, 'tail');
+
+    // A mandíbula é mais larga que a testa. A fenda clara dos dentes e os
+    // olhos vermelhos ficam recuados sob o plano inclinado da face.
+    h.box(-0.128, 1.667, -0.348, 0.603, 0.424, 0.486, aco, 'head');
+    h.box(-0.069, 1.870, -0.272, 0.337, 0.221, 0.299, placa, 'head');
+    h.box(-0.122, 1.704, -0.539, 0.642, 0.226, 0.263, placa, 'head');
+    h.box(-0.124, 1.609, -0.666, 0.484, 0.138, 0.170, aresta, 'head');
+    h.box(-0.133, 1.388, -0.521, 0.778, 0.229, 0.549, aco, 'head');
+    h.box(-0.122, 1.280, -0.547, 0.550, 0.111, 0.426, junta, 'head');
+    h.box(-0.133, 1.489, -0.655, 0.656, 0.127, 0.201, boca, 'head');
+    h.box(-0.125, 1.522, -0.747, 0.424, 0.062, 0.047, '#e8e9e9', 'head');
+    h.box(-0.124, 1.528, -0.772, 0.024, 0.055, 0.022, junta, 'head');
+    for (const lado of [-1, 1]) {
+      h.box(-0.126 + lado * 0.242, 1.699, -0.665, 0.157, 0.067, 0.065, boca, 'head');
+      h.box(-0.126 + lado * 0.217, 1.699, -0.704, 0.050, 0.052, 0.027, '#bc4e4c', 'head');
+    }
+  },
+};
+
 // #212 Scizor — pinças com falsos olhos, elmo de três pontas e asas claras.
 const SCIZOR: SpeciesArt = {
   build(h) {
@@ -343,6 +467,9 @@ export const ART_B07: Record<number, SpeciesArt> = {
   198: MURKROW,
   199: SLOWKING,
   200: MISDREAVUS,
+  201: UNOWN,
+  202: WOBBUFFET,
+  208: STEELIX,
   212: SCIZOR,
   214: HERACROSS,
   215: SNEASEL,

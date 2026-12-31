@@ -150,6 +150,51 @@ const GENGAR: SpeciesArt = {
   },
 };
 
+// #95 Onix — arco de pedras irregulares, espigão frontal e cauda rente ao chão.
+const ONIX: SpeciesArt = {
+  build(h) {
+    const pedra = '#968d83';
+    const faceClara = '#b3aaa4';
+    const faceEscura = '#79716f';
+    const fenda = '#393337';
+
+    // O colar sobe atrás da cabeça. Os centros deslocados, os tamanhos e as
+    // faces alternadas fazem cada rocha se distinguir na descida do arco.
+    h.box(-0.233, 1.398, -0.245, 0.414, 0.378, 0.406, pedra, 'body');
+    h.box(-0.263, 1.545, -0.258, 0.304, 0.174, 0.303, faceClara, 'body');
+    h.box(-0.036, 1.501, 0.050, 0.444, 0.391, 0.403, '#87817d', 'body');
+    h.box(-0.067, 1.665, 0.025, 0.299, 0.178, 0.278, '#a49a95', 'body');
+    h.box(0.191, 1.408, 0.337, 0.422, 0.432, 0.440, faceEscura, 'body');
+    h.box(0.249, 1.490, 0.365, 0.314, 0.342, 0.389, pedra, 'body');
+    h.box(0.323, 1.162, 0.462, 0.366, 0.367, 0.397, '#837a77', 'body');
+    h.box(0.352, 1.239, 0.498, 0.303, 0.225, 0.381, '#a19890', 'body');
+    h.box(0.341, 0.883, 0.514, 0.345, 0.353, 0.354, faceEscura, 'body');
+    h.box(0.281, 0.622, 0.47, 0.302, 0.312, 0.315, pedra, 'body');
+    h.box(0.302, 0.658, 0.514, 0.257, 0.214, 0.291, '#a49a95', 'body');
+    h.box(0.192, 0.365, 0.38, 0.272, 0.301, 0.280, '#89807d', 'body');
+    h.box(0.079, 0.141, 0.286, 0.282, 0.282, 0.281, faceEscura, 'body');
+
+    h.box(-0.056, 0.101, 0.302, 0.226, 0.199, 0.252, pedra, 'tail');
+    h.box(-0.191, 0.069, 0.345, 0.194, 0.138, 0.204, '#8a807d', 'tail');
+    h.box(-0.300, 0.089, 0.416, 0.136, 0.119, 0.156, '#9d918b', 'tail');
+
+    // As arcadas brancas ficam entre o nariz em cunha e as têmporas.
+    h.box(-0.266, 1.298, -0.510, 0.531, 0.330, 0.409, pedra, 'head');
+    h.box(-0.276, 1.392, -0.582, 0.474, 0.198, 0.336, '#a29a94', 'head');
+    h.box(-0.263, 1.234, -0.741, 0.167, 0.209, 0.202, faceClara, 'head');
+    h.box(-0.270, 1.103, -0.618, 0.360, 0.157, 0.367, faceEscura, 'head');
+    h.box(-0.268, 1.121, -0.743, 0.327, 0.059, 0.149, fenda, 'head');
+    h.box(-0.257, 1.559, -0.631, 0.122, 0.288, 0.158, faceClara, 'head');
+    h.box(-0.250, 1.736, -0.604, 0.074, 0.176, 0.102, '#aaa098', 'head');
+    h.box(-0.245, 1.866, -0.584, 0.043, 0.136, 0.062, faceClara, 'head');
+    for (const lado of [-1, 1]) {
+      h.box(-0.266 + lado * 0.160, 1.327, -0.730, 0.110, 0.063, 0.079, '#eeece7', 'head');
+      h.box(-0.266 + lado * 0.110, 1.296, -0.745, 0.088, 0.045, 0.069, '#eeece7', 'head');
+      h.box(-0.266 + lado * 0.121, 1.299, -0.783, 0.026, 0.044, 0.036, fenda, 'head');
+    }
+  },
+};
+
 // Camadas de seção escalonada com os polos estreitos e a emenda bicolor lisa.
 // As camadas centrais têm três degraus nos cantos em X/Z. Os polos só
 // precisam de uma caixa cada.
@@ -471,6 +516,7 @@ export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   92: GASTLY,
   93: HAUNTER,
   94: GENGAR,
+  95: ONIX,
   100: VOLTORB,
   101: ELECTRODE,
   103: EXEGGUTOR,
