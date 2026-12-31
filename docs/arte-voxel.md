@@ -115,9 +115,8 @@ três lugares.
   incluindo os cabeçalhos dos seis arquivos). O navegador carrega os chunks
   de produção, com tamanhos diferentes após minificação e compressão; ver
   as medições e projeções em [desempenho-modelos.md](desempenho-modelos.md).
-  O teto de **2 KiB brutos por geração** permanece em vigor. Qualquer ajuste
-  do teto ou mudança no formato (por exemplo, codificar pares espelhados
-  em vez de repetir as caixas) depende da decisão do dono no piloto.
+  Após o piloto, o dono aprovou **24 KiB brutos por geração** no benchmark.
+  Os limites do carregamento inicial continuam os mesmos.
 
 ## Processo (Etapa 1 — piloto) e aceite
 

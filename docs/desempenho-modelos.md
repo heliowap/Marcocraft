@@ -34,7 +34,7 @@ Medido no build de produção (`npm run build -w @marcocraft/client`, Vite 5.4.2
 | Geração (bNN + batch), bruto | — | 338 B máx. | — |
 | Geração (bNN + batch), gzip/brotli | — | 323 B / 294 B máx. | — |
 
-**Teto explícito** (`scripts/bench-models.mjs`): inicial total bruto ≤ **1.450 KiB** (1.484.800 B), gzip ≤ **400 KiB** (409.600 B), por geração bruto ≤ **2 KiB** (2.048 B). Medido: 1.385.876 B / 356.934 B / 338 B — todos dentro do teto. O acréscimo inicial é o gerador/loader/registro/retrato (~27,7 KB brutos), não as caixas; as caixas são calculadas sob demanda e nenhuma das 1013 specs vai para o bundle inicial. `docs/desempenho.md` registra a base histórica de ~848 KB do JS principal antes do catálogo F1; a base F1 acima foi reconstruída e medida para isolar o delta de F2a.
+**Tetos na medição F2a**: inicial total bruto ≤ **1.450 KiB** (1.484.800 B), gzip ≤ **400 KiB** (409.600 B), por geração bruto ≤ **2 KiB** (2.048 B). Medido: 1.385.876 B / 356.934 B / 338 B — todos dentro do teto. O acréscimo inicial é o gerador/loader/registro/retrato (~27,7 KB brutos), não as caixas; as caixas são calculadas sob demanda e nenhuma das 1013 specs vai para o bundle inicial. `docs/desempenho.md` registra a base histórica de ~848 KB do JS principal antes do catálogo F1; a base F1 acima foi reconstruída e medida para isolar o delta de F2a.
 
 ### Medição do piloto de arte autoral (handoff, dez/2026)
 
@@ -43,23 +43,24 @@ fundiu por serem módulos pequenos de importação única), build de produção:
 
 | Chunk de lote | Bruto | gzip -9 | Espécies com arte |
 |---|---:|---:|---|
-| b01 (gen 1a) | 2.784 B | 1.021 B | 4 (Butterfree, Pidgey, Spearow, Ekans) |
-| b03 | 2.219 B | 666 B | 2 (Bellsprout, Magnemite) |
-| b04 | 763 B | 355 B | 1 (Gengar) |
-| b05 | 1.888 B | 789 B | 3 (Magikarp, Gyarados, Ditto) |
-| b16 | 1.988 B | 816 B | 3 (Victini, Samurott, Roggenrola) |
-| b21 | 863 B | 375 B | 1 (Bunnelby) |
+| b01 (gen 1a) | 2.825 B | 1.039 B | 4 (Butterfree, Pidgey, Spearow, Ekans) |
+| b03 | 2.219 B | 668 B | 2 (Bellsprout, Magnemite) |
+| b04 | 763 B | 356 B | 1 (Gengar) |
+| b05 | 1.888 B | 793 B | 3 (Magikarp, Gyarados, Ditto) |
+| b16 | 1.988 B | 819 B | 3 (Victini, Samurott, Roggenrola) |
+| b21 | 863 B | 379 B | 1 (Bunnelby) |
 
-Os seis chunks somam 10.505 B brutos / 4.022 B gzip, incluindo os stubs.
+Os seis chunks somam 10.546 B brutos / 4.054 B gzip, incluindo os stubs.
 Descontando o stub por lote, a média do piloto é de aproximadamente
 **700 B brutos / 230 B gzip por espécie**. Uma extrapolação linear para
 32 espécies dá **~22 KiB brutos / ~7 KiB gzip**, antes de medir o efeito
 da compressão em um lote cheio. O pior carregamento medido (b01 + batch)
-foi de **3.124 B brutos / 1.289 B gzip**, acima do teto bruto de 2 KiB;
-por isso o benchmark sai com erro no orçamento por geração. O total inicial
-(JS + CSS + fonte) mediu **1.413.281 B brutos / 368.139 B gzip**, dentro
-dos dois limites. **Decisão de reajuste do teto por geração pendente do
-dono no gate do piloto** — ver [arte-voxel.md](arte-voxel.md).
+foi de **3.165 B brutos / 1.308 B gzip**, acima do teto histórico de 2 KiB.
+O total inicial (JS + CSS + fonte) mediu **1.413.392 B brutos / 368.238 B gzip**, dentro
+dos dois limites. **O teto bruto por geração aprovado para a escala é
+24 KiB (24.576 B)**, medido pelo `scripts/bench-models.mjs` e incluindo o
+chunk compartilhado. Os limites de carregamento inicial permanecem em
+1.450 KiB brutos e 400 KiB gzip.
 
 ## Carga sintética equivalente ao catálogo final
 

@@ -72,7 +72,7 @@ function argNumber(name, fallback) {
 const budget = {
   initialRaw: argNumber('--max-initial-kb', 1450) * 1024,
   initialGzip: argNumber('--max-initial-gzip-kb', 400) * 1024,
-  generationRaw: argNumber('--max-generation-kb', 2) * 1024,
+  generationRaw: argNumber('--max-generation-kb', 24) * 1024,
 };
 
 const bundle = {

@@ -145,5 +145,6 @@ refeitas e conferidas após o último redesenho.
 ## Aprovação do dono
 
 **Piloto visual aprovado pelo dono em 31/12/2026.** A aprovação cobre
-as 14 espécies e as 42 capturas apresentadas. O teto de tamanho por lote
-continua pendente de definição; a aprovação visual não altera o benchmark.
+as 14 espécies e as 42 capturas apresentadas. Para a escala, o dono
+aprovou o teto de **24 KiB brutos por geração**, sem alterar os limites
+de carregamento inicial.
