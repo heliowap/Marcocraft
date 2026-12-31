@@ -207,6 +207,57 @@ const GOLEM: SpeciesArt = {
   },
 };
 
+// #78 Rapidash — ficha /tmp/opencode/refs/rapidash.json.
+const RAPIDASH: SpeciesArt = {
+  build(h) {
+    const pelagem = '#f1e9c8';
+    const sombra = '#d9d0ad';
+    const orelhas = '#c2957b';
+    const chifreBase = '#c9ae80';
+    const chifrePonta = '#fff3d4';
+    const chama = '#e16442';
+    const chamaMedia = '#f18b34';
+    const chamaPonta = '#ffd34a';
+    const cascos = '#374d77';
+    const olhos = '#5b3e3a';
+
+    // Barril comprido e peito alto; a nuca envolve o pivô da cabeça.
+    h.box(0, 0.86, 0.075, 0.28, 0.22, 0.59, pelagem, 'body');
+    h.box(0, 0.95, -0.165, 0.23, 0.42, 0.25, sombra, 'body');
+    h.box(0, 1.15, -0.235, 0.16, 0.45, 0.18, pelagem, 'body');
+
+    h.box(0, 1.30, -0.32, 0.16, 0.18, 0.25, pelagem, 'head');
+    h.box(0, 1.21, -0.46, 0.11, 0.12, 0.18, sombra, 'head');
+    h.pair(0.079, 1.40, -0.23, 0.042, 0.125, 0.072, orelhas, 'head');
+    // A testa livre de fogo sustenta um único chifre de marfim, mais alto
+    // que as orelhas e a crina, com a base em sombra e a ponta clara.
+    h.box(0, 1.429, -0.426, 0.057, 0.15, 0.095, chifreBase, 'head');
+    h.box(0, 1.555, -0.454, 0.039, 0.14, 0.075, pelagem, 'head');
+    h.box(0, 1.685, -0.482, 0.030, 0.14, 0.052, chifrePonta, 'head');
+    // A cabeça encobre o centro da caixa, deixando só um olho de cada lado.
+    h.box(0, 1.33, -0.372, 0.18, 0.025, 0.055, olhos, 'head');
+
+    // As dianteiras entram no peito; os jarretes, mais abertos e recuados,
+    // entram na garupa. Cascos e chamas compartilham o pivô da respectiva perna.
+    h.pair(0.097, 0.440, -0.22, 0.075, 0.82, 0.093, pelagem, 'limb');
+    h.pair(0.097, 0.038, -0.235, 0.093, 0.075, 0.126, cascos, 'limb');
+    h.pair(0.125, 0.586, 0.277, 0.097, 0.51, 0.177, sombra, 'limb');
+    h.pair(0.146, 0.220, 0.311, 0.08, 0.37, 0.093, pelagem, 'limb');
+    h.pair(0.146, 0.038, 0.294, 0.105, 0.075, 0.122, cascos, 'limb');
+    h.pair(0.177, 0.245, 0.356, 0.077, 0.19, 0.103, chamaMedia, 'limb');
+
+    // A crina nasce na nuca e cresce para trás, com amarelo nas pontas.
+    h.box(0, 0.99, -0.043, 0.18, 0.37, 0.21, chama, 'body');
+    h.box(0.015, 1.20, -0.084, 0.19, 0.34, 0.16, chamaMedia, 'body');
+    h.box(-0.022, 1.36, -0.064, 0.145, 0.20, 0.15, chamaMedia, 'body');
+    h.box(-0.058, 1.455, 0.020, 0.092, 0.127, 0.16, chamaPonta, 'body');
+    // A raiz entra na garupa para manter a cauda presa durante o balanço.
+    h.box(0, 0.87, 0.346, 0.15, 0.16, 0.18, chama, 'tail');
+    h.box(0.033, 0.94, 0.488, 0.145, 0.19, 0.23, chamaMedia, 'tail');
+    h.box(0.062, 1.035, 0.637, 0.095, 0.145, 0.21, chamaPonta, 'tail');
+  },
+};
+
 // #81 Magnemite — ficha /tmp/opencode/refs/magnemite.json.
 // Silhueta: esfera metálica clara de UM olho, flutuante; dois ímãs em
 // ferradura laterais (peças soltas → floating+note), pontas vermelha/azul;
@@ -322,6 +373,7 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   68: MACHAMP,
   69: BELLSPROUT,
   76: GOLEM,
+  78: RAPIDASH,
   81: MAGNEMITE,
   91: CLOYSTER,
 };

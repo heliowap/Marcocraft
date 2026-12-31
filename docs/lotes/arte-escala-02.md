@@ -2,7 +2,8 @@
 
 Foram modeladas dez espécies de Kanto e dois iniciais de Johto. Cubone e
 Marowak ficaram juntos para conferir se crânio, proporção e pose os
-distinguem sem os nomes. **Onze avançaram; Rapidash ficou pendente.**
+distinguem sem os nomes. **Onze avançaram na entrega original; Rapidash
+foi aceito após uma revisão separada.**
 
 | # | Espécie | Problema observado no modelo procedural |
 |---|---|---|
@@ -21,7 +22,7 @@ distinguem sem os nomes. **Onze avançaram; Rapidash ficou pendente.**
 
 O aceite segue os [critérios de arte voxel](../arte-voxel.md): comparação
 com referência, revisão independente sem nomes, conferência nos dois Temas
-e na Pokédex, e benchmark do bundle. A revisão deste lote está em andamento.
+e na Pokédex, e benchmark do bundle.
 
 Na primeira prancha cega, os dois revisores identificaram as sete
 espécies com confiança alta. Os traços que sustentaram os palpites:
@@ -51,8 +52,8 @@ ajuste: nessa escala, um dos revisores o confundiu com Ponyta.
 
 Na leitura após o alongamento do chifre, um novo revisor reconheceu
 Rapidash com confiança alta; outro ainda respondeu Ponyta. As duas
-leituras cegas em jogo também responderam Ponyta, uma em cada Tema. O
-protótipo fica para outra iteração e Rapidash continua procedural.
+leituras cegas em jogo também responderam Ponyta, uma em cada Tema. Por isso,
+Rapidash ficou procedural na entrega original.
 
 Os dois revisores reconheceram Cyndaquil após a ponta da labareda ficar
 amarela para contrastar com o fundo laranja da Pokédex.
@@ -66,3 +67,19 @@ A checagem do catálogo, 39 testes direcionados e a checagem de tipos
 passaram. O build das espécies aceitas mediu **1.413.386 B brutos /
 368.232 B gzip** na entrada e **7.031 B brutos / 2.598 B gzip** no maior
 chunk de geração, já contando o módulo compartilhado.
+
+## Revisão de Rapidash
+
+A versão final elevou o chifre acima das orelhas e da crina, alongou as
+patas e destacou o peito erguido, a pelagem creme e os cascos escuros.
+Dois revisores reconheceram Rapidash com confiança alta na prancha
+sem nomes e em ambas as capturas de jogo, em Expedição Aurora e no
+Clássico. O retrato da Pokédex também foi aberto e conferido.
+
+O modelo tem 30 caixas conectadas após a quantização e quatro apoios.
+As peças de cada perna mantêm a união na passada. A revisão acrescenta
+somente Rapidash ao chunk B03.
+
+Passaram 16 testes de arte, a checagem do catálogo e o build do cliente.
+B03 passou a medir **6.588 B brutos / 2.325 B gzip** com o módulo
+compartilhado; o maior chunk continua em **9.066 B brutos**.
