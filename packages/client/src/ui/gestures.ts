@@ -294,9 +294,10 @@ export function attachGestures(root: HTMLElement, host: GestureHost, binds: Read
       host.point(at, e.clientX, e.clientY, true);
       return;
     }
-    const now = performance.now(), key = keyOf(ref);
-    const twice = joins(ref) && tapped.key === key && now - tapped.at < DOUBLE_TAP_MS;
-    tapped = twice ? { key: '', at: -Infinity } : { key, at: now };
+    // O intervalo entre os toques não inclui o atraso para executar seus handlers.
+    const at = e.timeStamp, key = keyOf(ref);
+    const twice = joins(ref) && tapped.key === key && at - tapped.at < DOUBLE_TAP_MS;
+    tapped = twice ? { key: '', at: -Infinity } : { key, at };
     host.point(el, e.clientX, e.clientY, true);
     if (!el) { act('pickup', outside); return; }
     if (isChoice(ref.region)) host.choose(el, { all: false, alternatives: false });

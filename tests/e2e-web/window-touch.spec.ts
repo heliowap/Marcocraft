@@ -46,8 +46,15 @@ for (const [name, width, height] of [['deitado', 844, 390], ['em pé', 390, 844]
     await touch(cdp, 'touchEnd');
     expect(await carried(page)).toEqual([[9, PEDRA, 3], [10, PEDRA, 3], [11, PEDRA, 3]]);
     const at = await middle(own(page, 10));
-    await page.touchscreen.tap(at.x, at.y);
-    await page.touchscreen.tap(at.x, at.y);
+    const tap = (timestamp: number) => Promise.all([
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at], timestamp }),
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: timestamp + 0.04 }),
+    ]);
+    // Os dois toques ocorreram com 100 ms de intervalo, mas a entrega do segundo atrasou.
+    const start = Date.now() / 1000 - 0.15;
+    await tap(start);
+    await page.waitForTimeout(350);
+    await tap(start + 0.1);
     expect(await cursor(page)).toEqual([PEDRA, 9]);
     await own(page, 28).tap();
     await expect(cell(page, 1, 1)).toHaveClass(/\bsel\b/);
