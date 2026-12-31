@@ -125,8 +125,107 @@ const MUDKIP: SpeciesArt = {
   },
 };
 
+// #281 Kirlia — bailarina de aletas rosadas nas têmporas, tutu e pernas verdes.
+const KIRLIA: SpeciesArt = {
+  build(h) {
+    const cabelo = '#a7cd91';
+    const mecha = '#80a66e';
+    const aleta = '#ba7375';
+    const branco = '#f8f6fa';
+    const prega = '#dfdbe8';
+    const perna = '#85b779';
+    const iris = '#bc5f65';
+    const pupila = '#321b23';
+
+    h.box(0, 0.82, -0.03, 0.29, 0.17, 0.27, branco, 'head');
+    h.box(0, 0.95, 0.02, 0.49, 0.20, 0.36, cabelo, 'head');
+    h.box(0, 1.05, 0.03, 0.37, 0.09, 0.30, cabelo, 'head');
+    h.box(0, 0.86, 0.13, 0.42, 0.22, 0.20, mecha, 'head');
+
+    // A franja atravessa o rosto e deixa um olho entre a ponta e a mecha lateral.
+    h.box(-0.07, 0.93, -0.17, 0.30, 0.18, 0.13, cabelo, 'head');
+    h.box(-0.08, 0.84, -0.18, 0.16, 0.12, 0.12, cabelo, 'head');
+    h.pair(0.22, 0.86, 0, 0.12, 0.22, 0.21, cabelo, 'head');
+    h.pair(0.25, 0.75, 0, 0.15, 0.15, 0.22, cabelo, 'head');
+    h.box(0.10, 0.83, -0.17, 0.09, 0.10, 0.07, iris, 'head');
+    h.box(0.10, 0.83, -0.21, 0.03, 0.07, 0.03, pupila, 'head');
+
+    // As aletas sobem para fora do eixo das têmporas.
+    h.pair(0.21, 1.03, -0.07, 0.12, 0.20, 0.12, aleta, 'head');
+    h.pair(0.26, 1.13, -0.07, 0.09, 0.12, 0.09, aleta, 'head');
+
+    h.box(0, 0.64, 0, 0.15, 0.25, 0.15, branco, 'body');
+    h.pair(0.12, 0.68, -0.02, 0.12, 0.06, 0.07, branco, 'limb');
+    h.pair(0.19, 0.63, -0.06, 0.15, 0.07, 0.10, branco, 'limb');
+
+    // Tutu curto, com as pregas externas em leque e a barra acima dos joelhos.
+    h.box(0, 0.53, -0.02, 0.36, 0.13, 0.27, branco, 'body');
+    h.box(0, 0.47, 0.09, 0.57, 0.11, 0.18, prega, 'body');
+    h.pair(0.23, 0.44, -0.09, 0.22, 0.15, 0.22, branco, 'body');
+
+    h.box(0, 0.44, 0.01, 0.20, 0.14, 0.15, perna, 'body');
+    h.box(-0.08, 0.30, 0.04, 0.08, 0.26, 0.08, perna, 'limb');
+    h.box(-0.06, 0.14, 0.02, 0.06, 0.21, 0.07, perna, 'limb');
+    h.box(0.08, 0.29, -0.04, 0.08, 0.27, 0.08, perna, 'limb');
+    h.box(0.06, 0.11, -0.07, 0.06, 0.22, 0.07, perna, 'limb');
+  },
+};
+
+// #282 Gardevoir — aleta no peito, braços verdes e vestido longo com cauda.
+const GARDEVOIR: SpeciesArt = {
+  build(h) {
+    const cabelo = '#a1c99a';
+    const mecha = '#79a579';
+    const verde = '#91c18a';
+    const branco = '#f8f7fa';
+    const prega = '#e6e2eb';
+    const forro = '#80b282';
+    const peito = '#d47780';
+    const costas = '#b9616c';
+    const iris = '#bb5b6b';
+    const pupila = '#301c26';
+
+    h.box(0, 0.92, -0.04, 0.25, 0.17, 0.25, branco, 'head');
+    h.box(0, 1.01, 0.02, 0.36, 0.15, 0.31, cabelo, 'head');
+    h.box(0, 1.09, 0.03, 0.28, 0.10, 0.24, cabelo, 'head');
+
+    // Uma ponta curva para dentro junto ao queixo; a outra nasce na nuca.
+    h.box(-0.13, 0.97, -0.13, 0.16, 0.17, 0.17, cabelo, 'head');
+    h.box(-0.16, 0.88, -0.01, 0.12, 0.16, 0.24, mecha, 'head');
+    h.box(0.05, 0.90, 0.10, 0.32, 0.16, 0.24, cabelo, 'head');
+    h.box(0.06, 0.94, -0.17, 0.07, 0.08, 0.04, iris, 'head');
+    h.box(0.06, 0.94, -0.19, 0.02, 0.05, 0.03, pupila, 'head');
+
+    h.box(0, 0.76, 0.02, 0.22, 0.23, 0.18, verde, 'body');
+    h.box(0, 0.80, -0.06, 0.13, 0.22, 0.13, branco, 'body');
+
+    // Duas aletas torácicas, com a dianteira mais alta e larga no topo.
+    h.box(0, 0.75, -0.15, 0.17, 0.10, 0.17, peito, 'body');
+    h.box(0, 0.69, -0.12, 0.09, 0.10, 0.13, peito, 'body');
+    h.box(0, 0.72, 0.13, 0.11, 0.13, 0.13, costas, 'body');
+
+    h.pair(0.13, 0.78, 0, 0.11, 0.08, 0.08, verde, 'limb');
+    h.pair(0.19, 0.70, -0.01, 0.10, 0.13, 0.07, verde, 'limb');
+    h.pair(0.25, 0.60, -0.04, 0.11, 0.14, 0.08, verde, 'limb');
+
+    // Da cintura fina saem dois painéis brancos; o forro aparece entre eles.
+    h.box(0, 0.58, 0.02, 0.15, 0.20, 0.19, branco, 'body');
+    h.pair(0.06, 0.45, 0.01, 0.21, 0.20, 0.24, branco, 'body');
+    h.pair(0.14, 0.31, -0.02, 0.30, 0.27, 0.28, branco, 'body');
+    h.pair(0.25, 0.15, -0.05, 0.38, 0.29, 0.32, branco, 'body');
+    h.box(0, 0.27, 0.12, 0.43, 0.25, 0.26, forro, 'body');
+    h.box(0, 0.11, 0.13, 0.60, 0.20, 0.27, forro, 'body');
+
+    // A cauda do vestido cobre as costas e se prolonga atrás de um lado da barra.
+    h.box(0, 0.22, 0.23, 0.58, 0.24, 0.24, prega, 'body');
+    h.box(0.12, 0.06, 0.35, 0.57, 0.12, 0.28, prega, 'body');
+  },
+};
+
 export const ART_B09: Readonly<Record<number, SpeciesArt>> = {
   252: TREECKO,
   255: TORCHIC,
   258: MUDKIP,
+  281: KIRLIA,
+  282: GARDEVOIR,
 };

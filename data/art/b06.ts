@@ -48,6 +48,82 @@ const CHIKORITA: SpeciesArt = {
   },
 };
 
+// #153 Bayleef — pescoço erguido, folhas em leque e lâmina entalhada.
+const BAYLEEF: SpeciesArt = {
+  build(h) {
+    const pele = '#f5dd91';
+    const sombra = '#dac282';
+    const folha = '#b3c67d';
+    const colar = '#8ca65f';
+    const nervura = '#799352';
+    const branco = '#fff9e6';
+    const iris = '#9b343b';
+
+    h.box(0, 0.39, 0.10, 0.50, 0.32, 0.55, pele, 'body');
+    h.box(0, 0.51, -0.15, 0.36, 0.38, 0.35, pele, 'body');
+    h.box(0, 0.72, -0.24, 0.25, 0.47, 0.25, pele, 'body');
+    h.pair(0.17, 0.17, -0.15, 0.19, 0.34, 0.20, pele, 'limb');
+    h.pair(0.17, 0.16, 0.25, 0.19, 0.32, 0.20, sombra, 'limb');
+    h.box(0, 0.46, 0.40, 0.20, 0.15, 0.19, sombra, 'tail');
+    h.box(0, 0.54, 0.49, 0.13, 0.11, 0.14, pele, 'tail');
+
+    h.box(0, 0.91, -0.29, 0.35, 0.24, 0.32, pele, 'head');
+    h.box(0, 0.86, -0.43, 0.27, 0.13, 0.20, pele, 'head');
+    h.pair(0.14, 0.92, -0.415, 0.13, 0.145, 0.10, branco, 'head');
+    h.pair(0.151, 0.919, -0.449, 0.079, 0.102, 0.055, iris, 'head');
+
+    // O colar abre para os lados e termina abaixo do peito em duas folhas.
+    h.pair(0.20, 0.63, -0.16, 0.23, 0.10, 0.16, colar, 'body');
+    h.pair(0.30, 0.68, -0.095, 0.14, 0.09, 0.16, folha, 'body');
+    h.pair(0.112, 0.56, -0.32, 0.14, 0.18, 0.12, colar, 'body');
+    h.pair(0.164, 0.46, -0.365, 0.12, 0.13, 0.10, colar, 'body');
+
+    // O ressalto atrás da lâmina deixa o recorte aberto na vista lateral.
+    h.box(-0.02, 0.99, -0.445, 0.08, 0.10, 0.18, nervura, 'head');
+    h.box(-0.04, 1.07, -0.485, 0.11, 0.12, 0.13, nervura, 'head');
+    h.box(-0.015, 1.175, -0.38, 0.18, 0.17, 0.23, folha, 'head');
+    h.box(0.025, 1.243, -0.195, 0.22, 0.09, 0.225, folha, 'head');
+    h.box(0.035, 1.331, -0.301, 0.25, 0.20, 0.20, folha, 'head');
+    h.box(0.075, 1.464, -0.14, 0.18, 0.135, 0.26, folha, 'head');
+    h.box(0.105, 1.54, 0.02, 0.09, 0.095, 0.17, nervura, 'head');
+  },
+};
+
+// #154 Meganium — pescoço alto atravessando a corola rosa, sob duas antenas.
+const MEGANIUM: SpeciesArt = {
+  build(h) {
+    const pele = '#b7ce83';
+    const sombra = '#92a867';
+    const rosa = '#e96989';
+    const orla = '#fff1e8';
+    const amarelo = '#e7b63f';
+
+    h.box(0, 0.42, 0.11, 0.65, 0.46, 0.69, pele, 'body');
+    h.box(0, 0.59, 0.09, 0.52, 0.22, 0.58, pele, 'body');
+    h.box(0, 0.52, 0.48, 0.22, 0.16, 0.19, sombra, 'tail');
+    h.pair(0.225, 0.185, -0.18, 0.23, 0.37, 0.25, pele, 'limb');
+    h.pair(0.215, 0.17, 0.29, 0.21, 0.34, 0.24, sombra, 'limb');
+    h.box(0, 0.79, -0.24, 0.34, 0.59, 0.32, pele, 'body');
+    h.box(0, 1.15, -0.29, 0.28, 0.39, 0.29, pele, 'body');
+
+    // A borda pastel sobressai em torno de cinco pétalas em dois planos.
+    h.pair(0.258, 0.755, -0.171, 0.27, 0.22, 0.44, orla, 'body');
+    h.pair(0.274, 0.76, -0.165, 0.20, 0.15, 0.471, rosa, 'body');
+    h.pair(0.276, 0.555, -0.335, 0.32, 0.23, 0.275, orla, 'body');
+    h.pair(0.278, 0.56, -0.34, 0.245, 0.16, 0.31, rosa, 'body');
+    h.box(0, 0.48, -0.365, 0.33, 0.24, 0.27, orla, 'body');
+    h.box(0, 0.49, -0.37, 0.245, 0.16, 0.31, rosa, 'body');
+    h.box(0, 0.645, -0.409, 0.17, 0.088, 0.127, amarelo, 'body');
+
+    h.box(0, 1.33, -0.38, 0.36, 0.23, 0.32, pele, 'head');
+    h.box(0, 1.275, -0.505, 0.275, 0.14, 0.18, pele, 'head');
+    h.pair(0.148, 1.348, -0.505, 0.107, 0.126, 0.098, '#fff7e5', 'head');
+    h.pair(0.166, 1.345, -0.54, 0.071, 0.098, 0.055, '#ba801f', 'head');
+    h.pair(0.089, 1.495, -0.49, 0.028, 0.26, 0.036, amarelo, 'head');
+    h.pair(0.109, 1.645, -0.471, 0.072, 0.103, 0.077, amarelo, 'head');
+  },
+};
+
 // #155 Cyndaquil — pose da arte oficial, com uma só labareda dorsal acesa.
 const CYNDAQUIL: SpeciesArt = {
   build(h) {
@@ -94,7 +170,210 @@ const CYNDAQUIL: SpeciesArt = {
   },
 };
 
+// #156 Quilava — quadrúpede comprido, com fogos separados na testa e na garupa.
+const QUILAVA: SpeciesArt = {
+  build(h) {
+    const creme = '#f6de9c';
+    const sombra = '#d7bd81';
+    const petroleo = '#305d69';
+    const laranja = '#ee711b';
+    const amarelo = '#ffc932';
+    const iris = '#a5273d';
+
+    h.box(0, 0.34, 0.11, 0.48, 0.27, 0.66, creme, 'body');
+    h.box(0, 0.47, 0.12, 0.51, 0.25, 0.70, petroleo, 'body');
+    h.box(0, 0.54, 0.27, 0.39, 0.18, 0.39, petroleo, 'body');
+    h.box(0, 0.45, -0.23, 0.32, 0.26, 0.24, creme, 'body');
+    h.pair(0.145, 0.155, -0.19, 0.13, 0.31, 0.18, creme, 'limb');
+    h.pair(0.18, 0.14, 0.31, 0.17, 0.28, 0.22, sombra, 'limb');
+
+    h.box(0, 0.543, -0.335, 0.37, 0.25, 0.32, petroleo, 'head');
+    h.box(0, 0.455, -0.422, 0.295, 0.141, 0.25, creme, 'head');
+    h.box(0, 0.511, -0.494, 0.214, 0.108, 0.17, petroleo, 'head');
+    h.pair(0.145, 0.648, -0.245, 0.104, 0.15, 0.105, petroleo, 'head');
+    h.pair(0.153, 0.671, -0.292, 0.065, 0.083, 0.034, '#a74748', 'head');
+    h.pair(0.159, 0.54, -0.413, 0.105, 0.09, 0.109, '#fff6e9', 'head');
+    h.pair(0.179, 0.532, -0.453, 0.073, 0.068, 0.058, iris, 'head');
+
+    // Mecha sobre a testa: os degraus sobem atrás das orelhas.
+    h.box(0, 0.715, -0.339, 0.22, 0.16, 0.17, laranja, 'head');
+    h.box(0.02, 0.815, -0.332, 0.17, 0.19, 0.125, laranja, 'head');
+    h.box(0.072, 0.955, -0.305, 0.08, 0.12, 0.085, laranja, 'head');
+    h.box(-0.01, 0.745, -0.421, 0.143, 0.155, 0.064, amarelo, 'head');
+
+    // O dorso escuro fica livre entre a mecha e o leque da garupa.
+    h.box(0, 0.665, 0.342, 0.37, 0.25, 0.24, laranja, 'body');
+    h.box(-0.072, 0.824, 0.389, 0.225, 0.244, 0.19, laranja, 'body');
+    h.box(-0.12, 0.967, 0.424, 0.114, 0.132, 0.11, laranja, 'body');
+    h.box(0.151, 0.824, 0.427, 0.17, 0.156, 0.15, laranja, 'body');
+    h.box(0.18, 0.911, 0.482, 0.075, 0.093, 0.081, laranja, 'body');
+    h.box(0, 0.672, 0.411, 0.384, 0.188, 0.144, amarelo, 'body');
+    h.box(-0.038, 0.79, 0.443, 0.15, 0.116, 0.092, amarelo, 'body');
+  },
+};
+
+// #157 Typhlosion — bípede ereto, com a boca aberta e o fogo irradiando da nuca.
+const TYPHLOSION: SpeciesArt = {
+  build(h) {
+    const creme = '#f3de9d';
+    const sombra = '#d2b97f';
+    const ardosia = '#344459';
+    const laranja = '#ed6d21';
+    const amarelo = '#ffc932';
+    const boca = '#673528';
+    const branco = '#fff5dd';
+
+    h.box(0, 0.37, 0.055, 0.63, 0.52, 0.48, creme, 'body');
+    h.box(0, 0.72, 0.015, 0.48, 0.45, 0.39, creme, 'body');
+    h.box(0, 0.56, 0.206, 0.48, 0.76, 0.21, ardosia, 'body');
+    h.box(0, 0.97, -0.07, 0.33, 0.34, 0.36, creme, 'body');
+    h.pair(0.247, 0.145, 0.075, 0.23, 0.29, 0.36, sombra, 'limb');
+    h.pair(0.29, 0.72, -0.004, 0.224, 0.18, 0.21, creme, 'limb');
+    h.pair(0.414, 0.63, -0.042, 0.16, 0.13, 0.16, creme, 'limb');
+
+    h.box(0, 1.125, -0.082, 0.35, 0.29, 0.31, ardosia, 'head');
+    h.box(0, 1.215, -0.259, 0.326, 0.122, 0.296, creme, 'head');
+    h.box(0, 1.072, -0.231, 0.292, 0.164, 0.18, boca, 'head');
+    h.box(0, 1.034, -0.32, 0.177, 0.089, 0.073, '#b66d75', 'head');
+    h.box(0, 0.999, -0.26, 0.30, 0.084, 0.23, creme, 'head');
+    h.pair(0.102, 1.136, -0.353, 0.051, 0.074, 0.058, branco, 'head');
+    h.pair(0.141, 1.2, -0.244, 0.111, 0.066, 0.108, branco, 'head');
+    h.pair(0.16, 1.197, -0.293, 0.052, 0.039, 0.034, '#a43e37', 'head');
+
+    // Gola única em leque: o centro nasce na nuca, com pontas nos ombros.
+    h.box(0, 0.99, 0.15, 0.54, 0.27, 0.29, laranja, 'body');
+    h.box(0, 1.192, 0.19, 0.58, 0.25, 0.20, laranja, 'body');
+    h.pair(0.333, 1.119, 0.153, 0.365, 0.157, 0.21, laranja, 'body');
+    h.pair(0.264, 1.301, 0.19, 0.12, 0.181, 0.14, laranja, 'body');
+    h.box(0.035, 1.36, 0.21, 0.115, 0.20, 0.116, laranja, 'body');
+    h.pair(0.292, 1.111, 0.118, 0.259, 0.091, 0.296, amarelo, 'body');
+  },
+};
+
+// #158 Totodile — mandíbula aberta, braços erguidos e babador curto em V.
+const TOTODILE: SpeciesArt = {
+  build(h) {
+    const azul = '#63b5c4';
+    const sombra = '#46828f';
+    const amarelo = '#ead28b';
+    const vermelho = '#ad4558';
+    const boca = '#74454e';
+    const branco = '#fff7e9';
+
+    h.box(0, 0.325, 0.09, 0.49, 0.33, 0.40, azul, 'body');
+    h.box(0, 0.49, 0.035, 0.39, 0.26, 0.30, azul, 'body');
+    h.box(0, 0.515, -0.144, 0.34, 0.108, 0.12, amarelo, 'body');
+    h.box(0, 0.447, -0.153, 0.155, 0.064, 0.077, amarelo, 'body');
+    h.box(-0.15, 0.10, 0.03, 0.17, 0.20, 0.26, sombra, 'limb');
+    h.box(0.156, 0.235, -0.037, 0.196, 0.145, 0.32, azul, 'limb');
+    h.pair(0.21, 0.538, 0.008, 0.22, 0.13, 0.15, azul, 'limb');
+    h.pair(0.308, 0.61, -0.043, 0.132, 0.132, 0.133, azul, 'limb');
+
+    h.box(0, 0.28, 0.305, 0.29, 0.19, 0.24, sombra, 'tail');
+    h.box(0, 0.249, 0.46, 0.17, 0.12, 0.194, sombra, 'tail');
+    h.box(0, 0.355, 0.485, 0.077, 0.161, 0.08, vermelho, 'tail');
+    h.box(0, 0.504, 0.222, 0.105, 0.131, 0.122, vermelho, 'body');
+    h.box(0, 0.629, 0.154, 0.105, 0.139, 0.139, vermelho, 'body');
+
+    // O céu da boca fica recuado entre duas mandíbulas azuis.
+    h.box(0, 0.748, -0.052, 0.405, 0.321, 0.294, azul, 'head');
+    h.box(0, 0.71, -0.212, 0.28, 0.255, 0.104, boca, 'head');
+    h.box(0, 0.853, -0.247, 0.333, 0.141, 0.24, azul, 'head');
+    h.box(0, 0.897, -0.403, 0.28, 0.122, 0.166, azul, 'head');
+    h.box(0, 0.612, -0.296, 0.322, 0.098, 0.269, azul, 'head');
+    h.box(0, 0.66, -0.322, 0.25, 0.052, 0.166, '#d98c90', 'head');
+    h.pair(0.112, 0.799, -0.356, 0.046, 0.085, 0.056, branco, 'head');
+    h.pair(0.113, 0.676, -0.398, 0.05, 0.077, 0.054, branco, 'head');
+    h.pair(0.178, 0.811, -0.148, 0.108, 0.164, 0.111, branco, 'head');
+    h.pair(0.194, 0.813, -0.196, 0.067, 0.108, 0.071, '#a92d38', 'head');
+  },
+};
+
+// #159 Croconaw — crista em três pontas, queixo amarelo e ventre manchado.
+const CROCONAW: SpeciesArt = {
+  build(h) {
+    const azul = '#7dbbc6';
+    const sombra = '#528997';
+    const amarelo = '#f1d988';
+    const coral = '#d64f68';
+    const vermelho = '#a84458';
+    const branco = '#fff5e7';
+
+    h.box(0, 0.415, 0.092, 0.56, 0.49, 0.48, azul, 'body');
+    h.box(0, 0.605, 0.014, 0.435, 0.30, 0.365, azul, 'body');
+    h.box(0, 0.402, -0.108, 0.45, 0.40, 0.16, amarelo, 'body');
+    h.box(-0.123, 0.445, -0.192, 0.092, 0.165, 0.034, azul, 'body');
+    h.box(0.148, 0.523, -0.187, 0.11, 0.128, 0.041, azul, 'body');
+    h.box(0.041, 0.29, -0.189, 0.078, 0.10, 0.032, azul, 'body');
+    h.pair(0.245, 0.205, 0.05, 0.208, 0.32, 0.29, sombra, 'limb');
+    h.pair(0.253, 0.066, -0.075, 0.205, 0.132, 0.26, azul, 'limb');
+    h.pair(0.28, 0.627, 0.008, 0.27, 0.14, 0.175, azul, 'limb');
+    h.box(0, 0.275, 0.345, 0.34, 0.20, 0.25, sombra, 'tail');
+    h.box(0, 0.282, 0.526, 0.19, 0.129, 0.22, azul, 'tail');
+    h.box(0, 0.401, 0.59, 0.069, 0.194, 0.106, vermelho, 'tail');
+    h.box(0, 0.673, 0.178, 0.155, 0.175, 0.176, vermelho, 'body');
+
+    h.box(0, 0.813, -0.104, 0.448, 0.287, 0.331, azul, 'head');
+    h.box(0, 0.744, -0.298, 0.324, 0.14, 0.223, azul, 'head');
+    h.box(0, 0.667, -0.285, 0.43, 0.157, 0.29, amarelo, 'head');
+    h.pair(0.169, 0.746, -0.31, 0.058, 0.105, 0.081, branco, 'head');
+    h.pair(0.18, 0.85, -0.231, 0.115, 0.103, 0.093, branco, 'head');
+    h.pair(0.181, 0.848, -0.277, 0.067, 0.079, 0.035, '#b75635', 'head');
+
+    // A crista sagital tem ponta central alta entre duas pontas mais baixas.
+    h.box(0, 0.976, -0.107, 0.136, 0.093, 0.30, coral, 'head');
+    h.box(-0.031, 1.053, -0.216, 0.104, 0.125, 0.103, coral, 'head');
+    h.box(0, 1.103, -0.099, 0.13, 0.23, 0.114, coral, 'head');
+    h.box(0, 1.178, -0.082, 0.08, 0.137, 0.066, coral, 'head');
+    h.box(0.039, 1.055, 0.019, 0.111, 0.145, 0.115, vermelho, 'head');
+  },
+};
+
+// #160 Feraligatr — passada baixa, placas nos braços e cristas corais altas.
+const FERALIGATR: SpeciesArt = {
+  build(h) {
+    const azul = '#64b9d2';
+    const sombra = '#448ca0';
+    const placa = '#8ecdd8';
+    const creme = '#e8d298';
+    const coral = '#df6462';
+    const branco = '#fff6e9';
+
+    h.box(0, 0.50, 0.095, 0.65, 0.48, 0.55, azul, 'body');
+    h.box(0, 0.808, -0.026, 0.63, 0.37, 0.47, azul, 'body');
+    h.box(0, 0.441, -0.172, 0.432, 0.102, 0.155, creme, 'body');
+    h.box(0, 0.371, -0.179, 0.271, 0.085, 0.143, creme, 'body');
+    h.pair(0.269, 0.237, 0.08, 0.298, 0.33, 0.326, azul, 'limb');
+    h.pair(0.31, 0.083, -0.019, 0.21, 0.166, 0.31, sombra, 'limb');
+    h.pair(0.375, 0.813, -0.025, 0.31, 0.182, 0.24, azul, 'limb');
+    h.pair(0.523, 0.67, -0.092, 0.184, 0.263, 0.213, azul, 'limb');
+    h.pair(0.537, 0.725, -0.184, 0.166, 0.131, 0.07, placa, 'limb');
+    h.pair(0.537, 0.531, -0.143, 0.145, 0.083, 0.102, branco, 'limb');
+
+    h.box(0, 0.404, 0.383, 0.38, 0.256, 0.34, sombra, 'tail');
+    h.box(0, 0.475, 0.602, 0.224, 0.194, 0.257, azul, 'tail');
+    h.box(0, 0.621, 0.649, 0.113, 0.192, 0.126, coral, 'tail');
+    h.box(0.105, 1.12, 0.141, 0.22, 0.443, 0.22, coral, 'body');
+
+    h.box(0, 1.019, -0.196, 0.519, 0.305, 0.335, azul, 'head');
+    h.box(0, 0.963, -0.416, 0.504, 0.137, 0.372, azul, 'head');
+    h.box(0, 0.833, -0.348, 0.422, 0.20, 0.153, '#804a52', 'head');
+    h.box(0, 0.757, -0.405, 0.462, 0.107, 0.264, creme, 'head');
+    h.pair(0.175, 0.877, -0.474, 0.064, 0.087, 0.084, branco, 'head');
+    h.pair(0.202, 1.046, -0.351, 0.116, 0.119, 0.103, '#ffe6ad', 'head');
+    h.box(-0.055, 1.194, -0.22, 0.20, 0.18, 0.155, coral, 'head');
+    h.box(-0.083, 1.327, -0.203, 0.11, 0.17, 0.11, coral, 'head');
+  },
+};
+
 export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   152: CHIKORITA,
+  153: BAYLEEF,
+  154: MEGANIUM,
   155: CYNDAQUIL,
+  156: QUILAVA,
+  157: TYPHLOSION,
+  158: TOTODILE,
+  159: CROCONAW,
+  160: FERALIGATR,
 };
