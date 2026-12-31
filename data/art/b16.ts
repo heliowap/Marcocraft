@@ -20,53 +20,50 @@ import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 const VICTINI: SpeciesArt = {
   build(h) {
     const creme = '#f2e6bc';      // corpo e cabeça (creme amarelo-pálido)
-    const laranja = '#e05528';    // face externa das lâminas do V
+    const laranja = '#e05528';    // lâminas do V, mãos e pés
     const preto = '#26221e';      // interior das lâminas
-    const pontaCreme = '#e8dcb4'; // pontas das lâminas e face interna
     const asaTan = '#cdb98f';     // asinhas-capuz das costas
     const azul = '#1e82d8';       // olhos
+    const azulEscuro = '#1560a8'; // sombra dos olhos
     const boca = '#7a3b52';       // boca aberta
     const branco = '#ffffff';
 
     // Pezinhos pontudos alaranjados, lado a lado (sem pernas: saem do corpo).
     h.pair(0.09, 0.04, -0.03, 0.09, 0.08, 0.13, laranja, 'limb', { name: 'pes' });
-    // Corpinha compacta, levemente à frente — minúscula perto da cabeça.
+    // Corpinha compacta — minúscula perto da cabeça.
     h.box(0, 0.23, -0.02, 0.32, 0.3, 0.26, creme, 'body', { name: 'corpo' });
     // Asinhas/manto cor creme-queimado nas costas, finas e caídas para baixo.
     h.pair(0.16, 0.3, 0.14, 0.08, 0.26, 0.15, asaTan, 'wing', { name: 'asas' });
-    // Bracinhos curtos abertos lateralmente.
-    h.pair(0.23, 0.38, -0.02, 0.13, 0.07, 0.08, creme, 'limb', { name: 'bracos' });
-    // Mãozinhas de 3 dedos pontiagudos (lidas como um bloco laranja).
-    h.pair(0.32, 0.4, -0.02, 0.07, 0.09, 0.09, laranja, 'limb', { name: 'maos' });
+    // Bracinhos curtos COLADOS no corpo, já nascendo com a mãozinha laranja
+    // na ponta (bloco único sobreposto: nada flutua).
+    h.pair(0.2, 0.36, -0.02, 0.14, 0.08, 0.08, creme, 'limb', { name: 'bracos' });
+    h.pair(0.28, 0.37, -0.02, 0.08, 0.1, 0.09, laranja, 'limb', { name: 'maos' });
 
-    // Cabeça enorme e redonda: metade da altura entre os pés e a base da crista.
-    h.box(0, 0.6, 0, 0.42, 0.48, 0.42, creme, 'head', { name: 'cabeca' });
-    // Boca grande aberta (roxa) na metade inferior do rosto + um dentinho central.
-    h.box(0, 0.47, -0.215, 0.2, 0.09, 0.02, boca, 'head', { name: 'boca' });
-    h.box(0, 0.5, -0.215, 0.03, 0.03, 0.015, branco, 'head');
-    // Olhos azuis gigantes lado a lado na face frontal.
-    h.pair(0.12, 0.71, -0.215, 0.12, 0.19, 0.02, azul, 'head', { name: 'olhos' });
+    // Cabeça enorme e redonda: na arte ela é metade da criatura e carrega o
+    // rosto inteiro — olhos azuis GIGANTES lado a lado quase se tocando.
+    h.box(0, 0.6, 0, 0.44, 0.48, 0.42, creme, 'head', { name: 'cabeca' });
+    h.pair(0.115, 0.68, -0.215, 0.14, 0.22, 0.02, azul, 'head', { name: 'olhos' });
+    h.pair(0.115, 0.62, -0.212, 0.14, 0.07, 0.018, azulEscuro, 'head', { name: 'sombraOlhos' });
+    h.pair(0.1, 0.74, -0.216, 0.05, 0.07, 0.022, branco, 'head', { name: 'brilho' });
+    // Boca grande aberta em meia-lua na parte baixa do rosto + dentinho.
+    h.box(0, 0.45, -0.215, 0.2, 0.09, 0.02, boca, 'head', { name: 'boca' });
+    h.box(0, 0.48, -0.218, 0.03, 0.03, 0.015, branco, 'head');
 
-    // Crista/orelhas em V ASSIMÉTRICO, como na arte oficial: a lâmina da
-    // esquerda (-X) é curta e sobe quase vertical; a da direita (+X) é LONGA
-    // e abre quase horizontal — é o desenho inteiro da cabeça. Cada lâmina
-    // é sanduíche laranja(face externa)/preto(miolo interior)/creme(pontas),
-    // com as faixas empilhadas em X para o bicolor aparecer de frente.
-    // Lâmina curta esquerda: dois degraus grossos subindo e abrindo pouco.
-    h.chain(-0.1, 0.85, 0, -0.05, 0.14, 0, 2,
-      [[0.16, 0.15, 0.08], [0.13, 0.15, 0.08]], laranja, 'head', { name: 'orelha' });
-    // Interior preto da lâmina curta.
-    h.chain(-0.05, 0.85, 0, -0.05, 0.14, 0, 2,
-      [[0.09, 0.15, 0.085], [0.07, 0.15, 0.085]], preto, 'head');
-    // Lâmina longa direita: três degraus grossos abrindo na horizontal.
-    h.chain(0.12, 0.9, 0, 0.15, 0.05, 0, 3,
-      [[0.17, 0.13, 0.08], [0.16, 0.12, 0.08], [0.14, 0.11, 0.08]], laranja, 'head');
-    // Interior preto da lâmina longa, acompanhando o vão.
-    h.chain(0.12, 0.84, 0, 0.15, 0.05, 0, 2,
-      [[0.12, 0.08, 0.085], [0.1, 0.08, 0.085]], preto, 'head');
-    // Pontas creme claro nos terminais das duas lâminas.
-    h.box(-0.2, 1.12, 0, 0.1, 0.13, 0.07, pontaCreme, 'head');
-    h.box(0.48, 1.0, 0, 0.1, 0.09, 0.07, pontaCreme, 'head');
+    // Crista em V: DUAS lâminas laranja simples e grandes nascendo juntas no
+    // topo da cabeça e abrindo para os lados — leitura frontal imediata de V.
+    // (A arte oficial tem miolo preto e assimetria; em voxel a silhueta do V
+    // é o que carrega o reconhecimento, então as lâminas são maciças.)
+    // Lâmina esquerda em dois degraus subindo e abrindo, colados entre si.
+    h.box(-0.11, 0.92, 0, 0.18, 0.22, 0.09, laranja, 'head', { name: 'orelhaEsq' });
+    h.box(-0.2, 1.1, 0, 0.14, 0.2, 0.08, laranja, 'head');
+    // Miolo preto da lâmina esquerda (face interna voltada ao centro do V).
+    h.box(-0.055, 0.95, 0, 0.06, 0.18, 0.095, preto, 'head', { name: 'mioloEsq' });
+    // Lâmina direita: mais longa e mais aberta (a assimetria da arte oficial).
+    h.box(0.12, 0.92, 0, 0.18, 0.2, 0.09, laranja, 'head', { name: 'orelhaDir' });
+    h.box(0.27, 1.04, 0, 0.17, 0.16, 0.08, laranja, 'head');
+    h.box(0.4, 1.12, 0, 0.13, 0.12, 0.07, laranja, 'head');
+    // Miolo preto da lâmina direita.
+    h.box(0.065, 0.94, 0, 0.05, 0.16, 0.095, preto, 'head', { name: 'mioloDir' });
   },
 };
 
@@ -156,27 +153,33 @@ const ROGGENROLA: SpeciesArt = {
     const laranja = '#d09828';    // sombra da abertura
     const nucleo = '#181820';     // núcleo negro
 
-    // Dois pezinhos de pedra marrom, chatos e afastados — só dois, sempre —
-    // meio embutidos na base da rocha: só a sola aparece sob a massa (ereto).
-    h.pair(0.15, 0.15, 0.03, 0.14, 0.3, 0.18, pe, 'limb', { name: 'pes' });
+    // Dois pezinhos de pedra marrom quase inteiramente EMBUTIDOS na base da
+    // rocha: na arte eles mal aparecem sob a massa — se leem como pernas, o
+    // conjunto vira humanóide (erro da leitura cega: Croagunk/Makuhita).
+    h.pair(0.15, 0.12, 0.03, 0.15, 0.24, 0.19, pe, 'limb', { name: 'pes' });
 
-    // Massa rochosa principal (corpo-cabeça único) e facetas irregulares.
-    h.box(0, 0.53, 0, 0.52, 0.6, 0.5, rocha, 'body', { name: 'rocha' });
-    h.pair(0.21, 0.62, 0.03, 0.12, 0.34, 0.36, facetaEscura, 'body', { name: 'laterais' });
-    h.box(0.03, 0.8, 0.02, 0.36, 0.14, 0.36, facetaClara, 'body', { name: 'faceTopo' });
+    // Massa rochosa principal (corpo-cabeça único) e facetas irregulares —
+    // embutidas na massa e assimétricas em altura: salientes demais, leem
+    // como bracinhos e reforçam a leitura errada de humanóide.
+    h.box(0, 0.51, 0, 0.54, 0.62, 0.5, rocha, 'body', { name: 'rocha' });
+    h.box(-0.22, 0.64, 0.04, 0.1, 0.3, 0.32, facetaEscura, 'body', { name: 'facetaEsq' });
+    h.box(0.23, 0.4, 0.02, 0.09, 0.22, 0.3, facetaEscura, 'body', { name: 'facetaDir' });
+    h.box(0.03, 0.78, 0.02, 0.36, 0.14, 0.36, facetaClara, 'body', { name: 'faceTopo' });
 
-    // Fragmento hexagonal marrom vertical no topo, com face facetada clara.
-    h.box(-0.02, 0.96, 0.03, 0.16, 0.26, 0.16, marrom, 'head', { name: 'crista' });
-    h.box(-0.02, 1.04, -0.03, 0.1, 0.1, 0.14, marromClaro, 'head', { name: 'cristaLuz' });
+    // Fragmento hexagonal marrom no topo — na arte é GRANDE (quase metade da
+    // altura da rocha) e torto para trás; miúdo demais, lia-se como cabeça de
+    // boneco e o conjunto virava humanóide na leitura cega.
+    h.box(-0.02, 1.0, 0.04, 0.2, 0.34, 0.18, marrom, 'head', { name: 'crista' });
+    h.box(-0.02, 1.12, -0.02, 0.12, 0.12, 0.15, marromClaro, 'head', { name: 'cristaLuz' });
 
     // Abertura frontal: hexágono amarelo sugerido por placa central + ombreiras
     // laterais, com sombra alaranjada na base e o núcleo preto ao centro,
     // embutido na placa amarela como decalque (sobreposição parcial, sem
     // exceção flutuante: a peça toca a placa de verdade).
-    h.box(0, 0.5, -0.252, 0.24, 0.28, 0.02, amarelo, 'body', { name: 'abertura' });
-    h.pair(0.15, 0.5, -0.245, 0.06, 0.18, 0.02, amarelo, 'body', { name: 'ombreiras' });
-    h.box(0, 0.355, -0.252, 0.16, 0.05, 0.02, laranja, 'body', { name: 'sombraAbertura' });
-    h.box(0, 0.5, -0.24, 0.16, 0.17, 0.03, nucleo, 'body', { name: 'nucleo' });
+    h.box(-0.06, 0.5, -0.252, 0.3, 0.34, 0.02, amarelo, 'body', { name: 'abertura' });
+    h.pair(0.15, 0.5, -0.245, 0.06, 0.22, 0.02, amarelo, 'body', { name: 'ombreiras' });
+    h.box(-0.06, 0.32, -0.252, 0.2, 0.06, 0.02, laranja, 'body', { name: 'sombraAbertura' });
+    h.box(-0.06, 0.5, -0.24, 0.18, 0.2, 0.03, nucleo, 'body', { name: 'nucleo' });
   },
 };
 

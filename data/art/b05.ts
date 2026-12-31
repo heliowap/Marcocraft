@@ -26,7 +26,7 @@ const DITTO: SpeciesArt = {
     const luz = '#e8c8e8';     // luz do topo
     const sombra = '#b088c0';  // sombra da base
     const olho = '#181818';
-    const boca = '#e09080';
+    const boca = '#482840';   // linha de sorriso escura (na arte é traço fino escuro)
 
     // Poça baixa e espalhada: a ficha pede uma massa que derrete no chão,
     // mais larga que alta. Como a normalização estica o conjunto ao porte

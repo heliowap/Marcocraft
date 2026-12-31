@@ -36,6 +36,28 @@ Medido no build de produção (`npm run build -w @marcocraft/client`, Vite 5.4.2
 
 **Teto explícito** (`scripts/bench-models.mjs`): inicial total bruto ≤ **1.450 KiB** (1.484.800 B), gzip ≤ **400 KiB** (409.600 B), por geração bruto ≤ **2 KiB** (2.048 B). Medido: 1.385.876 B / 356.934 B / 338 B — todos dentro do teto. O acréscimo inicial é o gerador/loader/registro/retrato (~27,7 KB brutos), não as caixas; as caixas são calculadas sob demanda e nenhuma das 1013 specs vai para o bundle inicial. `docs/desempenho.md` registra a base histórica de ~848 KB do JS principal antes do catálogo F1; a base F1 acima foi reconstruída e medida para isolar o delta de F2a.
 
+### Medição do piloto de arte autoral (handoff, dez/2026)
+
+Com a arte autoral compilada embutida nos próprios chunks de lote (o Vite os
+fundiu por serem módulos pequenos de importação única), build de produção:
+
+| Chunk de lote | Bruto | gzip -9 | Espécies com arte |
+|---|---:|---:|---|
+| b01 (gen 1a) | 2.679 B | 1.026 B | 4 (Butterfree, Pidgey, Spearow, Ekans) |
+| b03 | 2.219 B | 687 B | 2 (Bellsprout, Magnemite) |
+| b05 | 1.888 B | 817 B | 3 (Magikarp, Gyarados, Ditto) |
+| b16 | 1.988 B | 836 B | 3 (Victini, Samurott, Roggenrola) |
+| b21 | 863 B | ~350 B | 1 (Bunnelby) |
+
+Custo marginal por espécie com arte: **~450–650 B brutos / ~170–250 B gzip**.
+Projeção de geração cheia (~32 espécies autorais): **~15–20 KiB brutos /
+~5–8 KiB gzip** por chunk de geração — acima do teto histórico de 2 KiB
+brutos, que foi calibrado para stubs de 113 B antes da existência da arte.
+O JS de entrada mediu 1.325.969 B brutos / 348.103 B gzip (ainda dentro dos
+tetos de entrada). **Decisão de reajuste do teto por geração pendente do
+dono no gate do piloto** — ver `docs/arte-voxel.md` (compressão de pares
+espelhados reduziria ~25–35% se adotada em v1).
+
 ## Carga sintética equivalente ao catálogo final
 
 `packages/client/src/species/bench.ts` + `scripts/bench-models.mjs` carregam as 1013 espécies pelos 32 lotes e renderizam criaturas em Chromium headless com SwiftShader (`--enable-precise-memory-info`), sem servidor. Cada rodada aquece 8 quadros e mede 36 quadros com `gl.finish()`, reportando p50/p95 do tempo de render.
