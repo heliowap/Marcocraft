@@ -143,53 +143,53 @@ async function encounter(
       player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
     }, 30);
   }, targetId);
+  const flee = page.getByRole('button', { name: /Fugir/ });
+  let attempted = false;
+  const approach = async () => {
+    const target = await page.evaluate(id => {
+      const { player, entities } = (window as any).__marcocraft;
+      const view = entities.get(id);
+      if (!view) return null;
+      const { x, y, z } = view.snapB;
+      const { height } = view.volume;
+      const dx = x - player.body.x, dz = z - player.body.z;
+      return {
+        x: x - 1.5 * (Math.sign(dx) || 1), y, z,
+        distance: Math.hypot(dx, y + height / 2 - player.eyeY, dz),
+      };
+    }, targetId);
+    if (!target) throw new Error('Criatura invocada não está visível no cliente');
+    // O servidor mede o alcance até o centro. Reaproxime se o alvo andou.
+    if (attempted || target.distance > 4.25) {
+      await chat(page, `/tp ${target.x} ${target.y} ${target.z}`);
+    }
+    attempted = true;
+  };
   try {
-    if (touch) {
-      const context = page.locator('[data-code="Context"]');
-      const flee = page.getByRole('button', { name: /Fugir/ });
-      let attempted = false;
-      await expect(async () => {
-        if (await flee.isVisible()) return;
-        const target = await page.evaluate(id => {
-          const { player, entities } = (window as any).__marcocraft;
-          const view = entities.get(id);
-          if (!view) return null;
-          const { x, y, z } = view.snapB;
-          const { height } = view.volume;
-          const dx = x - player.body.x, dz = z - player.body.z;
-          return {
-            x: x - 1.5 * (Math.sign(dx) || 1), y, z,
-            distance: Math.hypot(dx, y + height / 2 - player.eyeY, dz),
-          };
-        }, targetId);
-        if (!target) throw new Error('Criatura invocada não está visível no cliente');
-        // A dica usa a superfície da caixa; o servidor mede até o centro.
-        // Uma segunda tentativa aproxima de verdade se a criatura andou.
-        if (attempted || target.distance > 4.25) {
-          await chat(page, `/tp ${target.x} ${target.y} ${target.z}`);
-        }
-        attempted = true;
+    await expect(async () => {
+      if (await flee.isVisible()) return;
+      await approach();
+      if (touch) {
+        const context = page.locator('[data-code="Context"]');
         await expect(context).toHaveText('Desafiar', { timeout: 4_000 });
         await context.tap({ timeout: 4_000 });
-        await expect(flee).toBeVisible({ timeout: 8_000 });
-      }).toPass({ timeout: 60_000 });
-    } else {
-      await expect.poll(async () => page.evaluate(({ handle, id }) => {
-        const { player, entities, input } = (window as any).__marcocraft;
-        const target = entities.get(id);
-        if (!target) return false;
-        const { x, y, z, height } = target.volume;
-        const dx = x - player.visualX, dy = y + height / 2 - player.visualEyeY, dz = z - player.visualZ;
-        if (Math.hypot(dx, dy, dz) > 4.5) return false;
-        clearInterval(handle);
-        // Mire e acione no mesmo quadro: o alvo se move entre quadros lentos.
-        player.yaw = Math.atan2(-dx, -dz);
-        player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
-        input.pressed.add('Mouse2');
-        return true;
-      }, { handle: follow, id: targetId })).toBe(true);
-    }
-    await expect(page.getByRole('button', { name: /Fugir/ })).toBeVisible();
+      } else {
+        await expect.poll(() => page.evaluate(id => {
+          const { player, entities, input } = (window as any).__marcocraft;
+          const target = entities.get(id);
+          if (!target) return false;
+          const { x, y, z, height } = target.volume;
+          const dx = x - player.visualX, dy = y + height / 2 - player.visualEyeY, dz = z - player.visualZ;
+          if (Math.hypot(dx, dy, dz) > 4.5) return false;
+          // Mire e acione no mesmo quadro: o alvo se move entre quadros lentos.
+          player.yaw = Math.atan2(-dx, -dz);
+          player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+          input.pressed.add('Mouse2');
+          return true;
+        }, targetId), { timeout: 4_000 }).toBe(true);
+      }
+      await expect(flee).toBeVisible({ timeout: 8_000 });
+    }).toPass({ timeout: 60_000 });
   } finally {
     await page.evaluate(handle => clearInterval(handle), follow);
   }
