@@ -117,9 +117,9 @@ Samurott e Ditto.
 | 0524 | Roggenrola | Massa de rocha azul; dois pés e crista marrons; abertura amarela com núcleo preto | 2 acertos (alta) |
 | 0659 | Bunnelby | Orelhas altas de pontas marrons; pelagem cinza; nariz e pés marrons | 1 acerto (média); confundido com Pinsir |
 
-O parecer cego é de revisores que não fizeram a modelagem. O aceite de
-todas as espécies permanece pendente da decisão do dono sobre a
-fidelidade visual e o orçamento.
+O parecer cego é de revisores que não fizeram a modelagem. O dono
+aprovou a fidelidade visual do piloto; o orçamento por lote continua
+registrado separadamente.
 
 ## Verificação no jogo e retrato
 
@@ -144,4 +144,6 @@ refeitas e conferidas após o último redesenho.
 
 ## Aprovação do dono
 
-**PENDENTE — parada obrigatória antes da escala.**
+**Piloto visual aprovado pelo dono em 31/12/2026.** A aprovação cobre
+as 14 espécies e as 42 capturas apresentadas. O teto de tamanho por lote
+continua pendente de definição; a aprovação visual não altera o benchmark.
