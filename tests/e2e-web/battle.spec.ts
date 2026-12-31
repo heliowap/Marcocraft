@@ -42,15 +42,18 @@ async function summonYaw(page: Page, enemyKind: number): Promise<number> {
         if (world.getBlock(Math.floor(sx), Math.floor(sy + oy), Math.floor(sz)) !== 0) { free = false; break; }
       }
       if (!free) continue;
-      let support = false;
+      let floor: number | undefined;
       for (let by = Math.floor(sy); by >= Math.floor(sy) - 4; by--) {
-        if (world.getBlock(Math.floor(sx), by, Math.floor(sz)) !== 0) { support = true; break; }
+        if (world.getBlock(Math.floor(sx), by, Math.floor(sz)) !== 0) { floor = by; break; }
       }
-      if (!support) continue;
-      const cx = sx, cy = sy + height / 2, cz = sz;
+      if (floor === undefined || Math.abs(floor + 1 - player.body.y) > 1) continue;
+      // /summon nasce um bloco acima do jogador. Confira a mira no centro
+      // da criatura depois da queda, quando o servidor vai validar o desafio.
+      const feet = floor + 1;
+      const cx = sx, cy = feet + height / 2, cz = sz;
       const dx = cx - ex, dy = cy - ey, dz = cz - ez;
       const distance = Math.hypot(dx, dy, dz);
-      if (!(distance > 0)) continue;
+      if (!(distance > 0 && distance < 4.5)) continue;
       const ux = dx / distance, uy = dy / distance, uz = dz / distance;
       player.yaw = yaw;
       player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
@@ -58,7 +61,7 @@ async function summonYaw(page: Page, enemyKind: number): Promise<number> {
       if (hit && hit.dist <= distance - .05) continue;
       const targetBox = {
         minX: sx - width / 2, maxX: sx + width / 2,
-        minY: sy, maxY: sy + height,
+        minY: feet, maxY: feet + height,
         minZ: sz - width / 2, maxZ: sz + width / 2,
       };
       const targetEntry = rayBox(ex, ey, ez, ux, uy, uz, targetBox, distance);
@@ -118,36 +121,62 @@ async function encounter(
     return ui.inv[27 + player.hotbarSlot]?.id === id;
   }, ball);
   await look(page, await summonYaw(page, enemyKind));
+  const present = await page.evaluate(() => Array.from<number>((window as any).__marcocraft.entities.keys()));
   await chat(page, '/summon ' + enemyCommand);
+  const summoned = await page.waitForFunction(({ kind, present }) => {
+    const { entities } = (window as any).__marcocraft;
+    for (const [id, view] of entities) {
+      if (view.kind === kind && !present.includes(id)) return id as number;
+    }
+    return null;
+  }, { kind: enemyKind, present });
+  const targetId = (await summoned.jsonValue())!;
   // A criatura anda: a mira a acompanha até o gesto de uso abrir o duelo.
-  const follow = await page.evaluate(kind => {
+  const follow = await page.evaluate(id => {
     const { player, entities } = (window as any).__marcocraft;
     return window.setInterval(() => {
-      const target = Array.from<any>(entities.values())
-        .filter(v => v.kind === kind && v.group.position.distanceTo(player.body) < 5)
-        .sort((a, b) => b.snap.id - a.snap.id)[0];
+      const target = entities.get(id);
       if (!target) return;
       const { x, y, z, height } = target.volume;
       const dx = x - player.visualX, dy = y + height / 2 - player.visualEyeY, dz = z - player.visualZ;
       player.yaw = Math.atan2(-dx, -dz);
       player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
     }, 30);
-  }, enemyKind);
+  }, targetId);
   try {
     if (touch) {
       const context = page.locator('[data-code="Context"]');
-      await expect(context).toHaveText('Desafiar');
-      await expect(context).toBeVisible();
+      const flee = page.getByRole('button', { name: /Fugir/ });
+      let attempted = false;
       await expect(async () => {
-        await context.tap();
-        await expect(page.getByRole('button', { name: /Fugir/ })).toBeVisible({ timeout: 10_000 });
+        if (await flee.isVisible()) return;
+        const target = await page.evaluate(id => {
+          const { player, entities } = (window as any).__marcocraft;
+          const view = entities.get(id);
+          if (!view) return null;
+          const { x, y, z } = view.snapB;
+          const { height } = view.volume;
+          const dx = x - player.body.x, dz = z - player.body.z;
+          return {
+            x: x - 1.5 * (Math.sign(dx) || 1), y, z,
+            distance: Math.hypot(dx, y + height / 2 - player.eyeY, dz),
+          };
+        }, targetId);
+        if (!target) throw new Error('Criatura invocada não está visível no cliente');
+        // A dica usa a superfície da caixa; o servidor mede até o centro.
+        // Uma segunda tentativa aproxima de verdade se a criatura andou.
+        if (attempted || target.distance > 4.25) {
+          await chat(page, `/tp ${target.x} ${target.y} ${target.z}`);
+        }
+        attempted = true;
+        await expect(context).toHaveText('Desafiar', { timeout: 4_000 });
+        await context.tap({ timeout: 4_000 });
+        await expect(flee).toBeVisible({ timeout: 8_000 });
       }).toPass({ timeout: 60_000 });
     } else {
-      await expect.poll(async () => page.evaluate(({ handle, kind }) => {
+      await expect.poll(async () => page.evaluate(({ handle, id }) => {
         const { player, entities, input } = (window as any).__marcocraft;
-        const target = Array.from<any>(entities.values())
-          .filter(v => v.kind === kind && v.group.position.distanceTo(player.body) < 4.5)
-          .sort((a, b) => b.snap.id - a.snap.id)[0];
+        const target = entities.get(id);
         if (!target) return false;
         const { x, y, z, height } = target.volume;
         const dx = x - player.visualX, dy = y + height / 2 - player.visualEyeY, dz = z - player.visualZ;
@@ -158,7 +187,7 @@ async function encounter(
         player.pitch = Math.atan2(dy, Math.hypot(dx, dz));
         input.pressed.add('Mouse2');
         return true;
-      }, { handle: follow, kind: enemyKind })).toBe(true);
+      }, { handle: follow, id: targetId })).toBe(true);
     }
     await expect(page.getByRole('button', { name: /Fugir/ })).toBeVisible();
   } finally {
