@@ -10,6 +10,82 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #65 Alakazam — ficha /tmp/opencode/refs/alakazam.json.
+const ALAKAZAM: SpeciesArt = {
+  build(h) {
+    const pele = '#ddbb46';
+    const peleSombra = '#b18f37';
+    const bigode = '#ecd45d';
+    const torax = '#4c3f43';
+    const articulacoes = '#655752';
+    const olhos = '#f0eee3';
+    const colheres = '#d2d5cb';
+
+    // Cintura estreita, ombreiras marrons e joelhos abertos sobre pés grandes.
+    h.box(0, 0.39, 0.04, 0.24, 0.16, 0.19, peleSombra, 'body');
+    h.box(0, 0.56, 0.03, 0.25, 0.23, 0.22, torax, 'body');
+    h.pair(0.17, 0.62, 0.03, 0.16, 0.15, 0.2, articulacoes, 'body');
+    h.pair(0.151, 0.261, 0.03, 0.14, 0.245, 0.13, peleSombra, 'limb');
+    h.pair(0.21, 0.075, -0.035, 0.17, 0.15, 0.25, pele, 'limb');
+
+    // A mão corta o cabo; as duas colheres acompanham os braços.
+    h.pair(0.27, 0.55, -0.055, 0.19, 0.08, 0.16, pele, 'limb');
+    h.pair(0.36, 0.52, -0.15, 0.115, 0.115, 0.13, pele, 'limb');
+    h.pair(0.36, 0.475, -0.20, 0.033, 0.19, 0.035, colheres, 'limb');
+    h.pair(0.36, 0.59, -0.20, 0.115, 0.10, 0.051, colheres, 'limb');
+
+    // Cabeça afunilada num focinho longo; orelhas e bigode abrem em V.
+    h.box(0, 0.805, 0.02, 0.28, 0.23, 0.23, pele, 'head');
+    h.box(0, 0.745, -0.105, 0.12, 0.13, 0.16, pele, 'head');
+    h.pair(0.15, 0.925, 0.03, 0.11, 0.18, 0.11, pele, 'head');
+    h.pair(0.22, 1.025, 0.055, 0.065, 0.15, 0.065, pele, 'head');
+    h.pair(0.09, 0.785, -0.10, 0.062, 0.035, 0.024, olhos, 'head');
+    h.pair(0.14, 0.725, -0.14, 0.175, 0.033, 0.06, bigode, 'head');
+    h.pair(0.26, 0.763, -0.12, 0.134, 0.06, 0.065, bigode, 'head');
+    h.pair(0.36, 0.81, -0.10, 0.134, 0.074, 0.061, bigode, 'head');
+  },
+};
+
+// #68 Machamp — ficha /tmp/opencode/refs/machamp.json.
+const MACHAMP: SpeciesArt = {
+  build(h) {
+    const pele = '#91afc8';
+    const sombra = '#71839f';
+    const cristas = '#a89a89';
+    const labios = '#ead87b';
+    const boca = '#a36199';
+    const olhos = '#bc5965';
+    const traje = '#29232c';
+    const cinto = '#716137';
+    const fivela = '#e9c54f';
+
+    h.box(0, 0.53, 0.025, 0.36, 0.32, 0.27, sombra, 'body');
+    h.pair(0.088, 0.61, -0.10, 0.17, 0.16, 0.105, pele, 'body');
+    h.box(0, 0.34, 0.015, 0.25, 0.15, 0.21, traje, 'body');
+    h.box(0, 0.41, 0.015, 0.27, 0.055, 0.23, cinto, 'body');
+    h.box(0, 0.41, -0.115, 0.105, 0.09, 0.042, fivela, 'body');
+
+    h.pair(0.145, 0.31, -0.02, 0.17, 0.20, 0.175, pele, 'limb');
+    h.pair(0.21, 0.16, 0.008, 0.115, 0.18, 0.12, sombra, 'limb');
+    h.pair(0.22, 0.055, -0.02, 0.15, 0.11, 0.185, pele, 'limb');
+
+    // O par dorsal abre os cotovelos e ergue os punhos; o par da frente
+    // desce a partir dos ombros. A separação em Z mantém as duas fileiras.
+    h.pair(0.231, 0.706, 0.135, 0.228, 0.141, 0.14, sombra, 'limb');
+    h.pair(0.332, 0.817, 0.14, 0.105, 0.20, 0.13, pele, 'limb');
+    h.pair(0.313, 0.945, 0.119, 0.159, 0.126, 0.165, pele, 'limb');
+    h.pair(0.229, 0.586, -0.065, 0.183, 0.139, 0.16, pele, 'limb');
+    h.pair(0.35, 0.487, -0.14, 0.152, 0.151, 0.194, sombra, 'limb');
+
+    h.box(0, 0.739, -0.02, 0.205, 0.17, 0.205, pele, 'head');
+    h.box(0, 0.838, -0.015, 0.045, 0.12, 0.14, cristas, 'head');
+    h.pair(0.058, 0.815, -0.02, 0.04, 0.105, 0.13, cristas, 'head');
+    h.pair(0.057, 0.765, -0.138, 0.052, 0.038, 0.039, olhos, 'head');
+    h.box(0, 0.702, -0.127, 0.175, 0.075, 0.067, labios, 'head');
+    h.box(0, 0.697, -0.163, 0.125, 0.036, 0.02, boca, 'head');
+  },
+};
+
 // #69 Bellsprout — ficha /tmp/opencode/refs/bellsprout.json.
 // Silhueta: planta enraizada. Caule marrom fino em curva de S sobre raízes
 // finas espalhadas pelo chão (NUNCA pernas/tronco grosso); duas folhas-lâmina
@@ -81,6 +157,56 @@ const BELLSPROUT: SpeciesArt = {
   },
 };
 
+// #76 Golem — ficha /tmp/opencode/refs/golem.json.
+const GOLEM: SpeciesArt = {
+  build(h) {
+    const juntas = '#39363c';
+    const placaSombra = '#726e72';
+    const placa = '#85897b';
+    const placaTopo = '#a6a898';
+    const pele = '#7b6e80';
+    const pes = '#63586f';
+    const focinho = '#96857c';
+    const boca = '#6e4161';
+    const olhos = '#efdbc6';
+    const garras = '#e7e1dc';
+
+    // O pedregulho desce quase até os pés: as três faixas se alargam no
+    // meio, inclusive em profundidade. Placas grandes interrompem o contorno.
+    h.box(0, 0.495, 0.095, 0.831, 0.43, 0.725, juntas, 'body');
+    h.box(0, 0.718, 0.10, 0.653, 0.304, 0.594, juntas, 'body');
+    h.box(0, 0.269, 0.078, 0.629, 0.302, 0.547, juntas, 'body');
+    h.box(0.022, 0.852, 0.087, 0.437, 0.141, 0.398, placaTopo, 'body');
+    h.box(-0.17, 0.648, -0.194, 0.292, 0.304, 0.189, placa, 'body');
+    h.box(0.182, 0.482, -0.222, 0.271, 0.284, 0.174, placaTopo, 'body');
+    h.box(-0.372, 0.502, 0.072, 0.188, 0.305, 0.395, placaSombra, 'body');
+    h.box(0.371, 0.552, 0.088, 0.176, 0.335, 0.402, placa, 'body');
+    h.box(0.058, 0.49, 0.381, 0.454, 0.338, 0.198, placaSombra, 'body');
+
+    // Pernas curtas sob o casco. Um braço contorna o flanco e o outro
+    // cruza a placa dianteira, com a mão bem abaixo do topo do pedregulho.
+    h.pair(0.249, 0.135, 0.028, 0.218, 0.208, 0.221, pele, 'limb');
+    h.pair(0.27, 0.061, -0.071, 0.236, 0.122, 0.223, pes, 'limb');
+    h.pair(0.287, 0.027, -0.174, 0.152, 0.054, 0.062, garras, 'limb');
+    h.box(-0.322, 0.39, -0.198, 0.204, 0.165, 0.227, pele, 'limb');
+    h.box(-0.401, 0.462, -0.237, 0.145, 0.144, 0.151, pele, 'limb');
+    h.box(-0.468, 0.482, -0.277, 0.081, 0.055, 0.072, garras, 'limb');
+    h.box(-0.42, 0.535, -0.274, 0.042, 0.079, 0.068, garras, 'limb');
+    h.box(0.381, 0.371, -0.208, 0.159, 0.185, 0.194, pele, 'limb');
+    h.box(0.356, 0.426, -0.281, 0.149, 0.141, 0.145, pele, 'limb');
+    h.box(0.307, 0.482, -0.312, 0.044, 0.08, 0.072, garras, 'limb');
+    h.box(0.382, 0.492, -0.316, 0.045, 0.069, 0.071, garras, 'limb');
+
+    // Cabeça reptiliana na face de baixo, projetada para além do casco.
+    h.box(0, 0.285, -0.243, 0.319, 0.228, 0.219, pele, 'head');
+    h.box(0, 0.293, -0.354, 0.181, 0.085, 0.213, focinho, 'head');
+    h.box(0, 0.189, -0.355, 0.214, 0.082, 0.163, pes, 'head');
+    h.box(0, 0.239, -0.365, 0.201, 0.071, 0.067, boca, 'head');
+    h.box(0.054, 0.217, -0.41, 0.044, 0.045, 0.05, garras, 'head');
+    h.pair(0.106, 0.336, -0.354, 0.082, 0.043, 0.059, olhos, 'head');
+  },
+};
+
 // #81 Magnemite — ficha /tmp/opencode/refs/magnemite.json.
 // Silhueta: esfera metálica clara de UM olho, flutuante; dois ímãs em
 // ferradura laterais (peças soltas → floating+note), pontas vermelha/azul;
@@ -142,7 +268,60 @@ const MAGNEMITE: SpeciesArt = {
   },
 };
 
+// #91 Cloyster — ficha /tmp/opencode/refs/cloyster.json.
+const CLOYSTER: SpeciesArt = {
+  build(h) {
+    const exterior = '#837596';
+    const espinhos = '#9b8cb1';
+    const pontas = '#b8a8ca';
+    const borda = '#bdb0cb';
+    const interior = '#63536d';
+    const espinhoFrontal = '#acbfcb';
+    const perola = '#312941';
+    const perolaSombra = '#211b30';
+    const olhosDentes = '#d8d5df';
+
+    // Abertura ovalada em dois degraus: larga no meio e fechada acima e
+    // abaixo da pérola. Os lóbulos de cada valva se projetam em Z.
+    h.box(0, 0.462, 0.107, 0.695, 0.506, 0.407, exterior, 'body');
+    h.box(0, 0.707, 0.096, 0.527, 0.283, 0.349, exterior, 'body');
+    h.box(0, 0.145, 0.081, 0.335, 0.29, 0.299, exterior, 'body');
+    h.box(0, 0.451, -0.098, 0.555, 0.388, 0.161, interior, 'body');
+    h.box(0, 0.473, -0.091, 0.408, 0.606, 0.152, interior, 'body');
+    h.box(-0.319, 0.469, -0.113, 0.115, 0.31, 0.305, borda, 'body');
+    h.box(0.317, 0.469, -0.042, 0.113, 0.311, 0.296, espinhos, 'body');
+    h.box(-0.251, 0.672, -0.058, 0.154, 0.167, 0.245, borda, 'body');
+    h.box(0.25, 0.676, -0.107, 0.154, 0.172, 0.218, borda, 'body');
+    h.box(-0.24, 0.272, -0.039, 0.163, 0.184, 0.246, borda, 'body');
+    h.box(0.231, 0.266, -0.116, 0.16, 0.188, 0.23, borda, 'body');
+    h.box(0, 0.775, -0.064, 0.427, 0.092, 0.219, borda, 'body');
+    h.box(0, 0.175, -0.089, 0.383, 0.109, 0.187, borda, 'body');
+
+    // Espinhos radiais escalonados; no meio, a ponta azul-cinza avança
+    // bem à frente do plano das duas valvas.
+    h.pair(0.304, 0.735, 0.048, 0.201, 0.162, 0.194, espinhos, 'body');
+    h.box(-0.433, 0.81, 0.012, 0.151, 0.115, 0.107, pontas, 'body');
+    h.box(0.436, 0.843, 0.043, 0.143, 0.122, 0.105, pontas, 'body');
+    h.pair(0.387, 0.449, 0.128, 0.177, 0.146, 0.214, espinhos, 'body');
+    h.pair(0.491, 0.452, 0.106, 0.147, 0.082, 0.126, pontas, 'body');
+    h.pair(0.331, 0.238, 0.072, 0.173, 0.093, 0.128, pontas, 'body');
+    h.box(0, 0.681, -0.185, 0.134, 0.153, 0.248, espinhoFrontal, 'body');
+    h.box(-0.023, 0.764, -0.329, 0.064, 0.113, 0.184, espinhoFrontal, 'body');
+
+    // Pérola quase preta, menor que a abertura. Olhos em fenda e um
+    // sorriso fino deixam a moldura e os espinhos dominarem a silhueta.
+    h.box(0, 0.456, -0.135, 0.379, 0.211, 0.144, perolaSombra, 'head');
+    h.box(0, 0.461, -0.139, 0.294, 0.276, 0.181, perola, 'head');
+    h.pair(0.089, 0.48, -0.231, 0.073, 0.027, 0.026, olhosDentes, 'head');
+    h.box(0, 0.412, -0.23, 0.132, 0.029, 0.026, olhosDentes, 'head');
+  },
+};
+
 export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
+  65: ALAKAZAM,
+  68: MACHAMP,
   69: BELLSPROUT,
+  76: GOLEM,
   81: MAGNEMITE,
+  91: CLOYSTER,
 };

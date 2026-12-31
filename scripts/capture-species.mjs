@@ -39,7 +39,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SEED = 1337;
 // Centro de invocação na clareira e no lago desta seed. O comando invoca a
 // criatura três blocos ao norte do espectador e um bloco acima dos pés.
-const DRY_STAGE = { x: -11.5, y: 71, z: -30.5 };
+const DRY_STAGE = { x: -23.5, y: 71, z: -29.5 };
 const WATER_STAGE = { x: 12.5, y: 60, z: 17.5 };
 
 // ---- argumentos -------------------------------------------------------------
@@ -66,6 +66,8 @@ if (themeFilter && !outputThemes.includes(themeFilter)) throw new Error(`tema de
 
 const catalog = await tsImport('../packages/shared/src/species/index.ts', import.meta.url);
 const { WorldDb } = await tsImport('../packages/server/src/db.ts', import.meta.url);
+const { TerrainGen, blockIndex, compressChunk, B, CHUNK_X, CHUNK_Z } =
+  await tsImport('../packages/shared/src/index.ts', import.meta.url);
 
 // Chaves de data/art/bNN.ts: números de Pokédex das espécies com arte autoral.
 const artNos = new Set();
@@ -152,6 +154,32 @@ async function cleanup() {
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => cleanup().then(() => process.exit(130)));
 
 let gamePort, baseURL;
+
+/** Abre uma clareira plana no mundo descartável, para a vegetação não tapar as patas. */
+function prepareDryGround(db) {
+  const terrain = new TerrainGen(SEED);
+  const radius = 8;
+  const centerX = Math.floor(DRY_STAGE.x);
+  const centerZ = Math.floor(DRY_STAGE.z);
+  const floor = DRY_STAGE.y - 1;
+  const chunks = new Map();
+  for (let x = centerX - radius; x <= centerX + radius; x++) {
+    for (let z = centerZ - radius; z <= centerZ + radius; z++) {
+      const cx = Math.floor(x / CHUNK_X);
+      const cz = Math.floor(z / CHUNK_Z);
+      const key = `${cx},${cz}`;
+      if (!chunks.has(key)) chunks.set(key, { cx, cz, blocks: terrain.generate(cx, cz).blocks });
+      const { blocks } = chunks.get(key);
+      const lx = x - cx * CHUNK_X;
+      const lz = z - cz * CHUNK_Z;
+      for (let y = floor - 2; y < floor; y++) blocks[blockIndex(lx, y, lz)] = B.DIRT;
+      blocks[blockIndex(lx, floor, lz)] = B.GRASS;
+      for (let y = floor + 1; y <= floor + 12; y++) blocks[blockIndex(lx, y, lz)] = B.AIR;
+    }
+  }
+  for (const { cx, cz, blocks } of chunks.values()) db.saveChunk(cx, cz, compressChunk(blocks));
+}
+
 async function start() {
   gamePort = await freePort();
   writeFileSync(join(work, 'server.config.json'), JSON.stringify({
@@ -162,6 +190,7 @@ async function start() {
   // Num mundo novo o primeiro a entrar vira Operador; gravar o papel antes garante /summon e /tp.
   const db = new WorldDb();
   await db.open(join(work, 'world'));
+  if (themeFilter !== 'pokedex') prepareDryGround(db);
   db.setMeta('ops', JSON.stringify([NICK.toLowerCase()]));
   db.close();
   mkdirSync(OUT, { recursive: true });
@@ -196,8 +225,7 @@ async function start() {
 
 const VIEWPORT = { width: 800, height: 450 };
 // O servidor descarta SILENCIOSAMENTE tudo além de 4 mensagens por janela de 4 s
-// (CHAT_RATE_LIMIT/WINDOW). Espaçar por relógio fixo estoura a janela nas sequências
-// densas (summon+tp+kill+tp): aqui o balde espelha a regra com margem (3 por 4 s).
+// (CHAT_RATE_LIMIT/WINDOW). Aqui o balde espelha a regra com margem (3 por 4 s).
 const chatTimes = [];
 async function command(page, text) {
   for (;;) {
@@ -303,9 +331,11 @@ async function installPhotoCamera(page) {
       }
       return true;
     };
-    renderer.render = hand => {
+    // O jogo continua atualizando rede, terreno e animações. Em software,
+    // desenhar só o quadro pedido evita competir com a própria captura.
+    renderer.render = () => {
       const view = entities.get(photo.id);
-      if (!view || photo.png) return render(hand);
+      if (!view || photo.png) return;
       const { width, height } = view.volume;
       const { x, y, z } = view.group.position;
       const mid = y + height * 0.5;
@@ -323,14 +353,17 @@ async function installPhotoCamera(page) {
         if (!visible(x, lower, z, dx, mid + dy - lower, dz)) continue;
         camera.position.set(x + dx, mid + dy, z + dz);
         camera.lookAt(x, mid, z);
-        render();
-        // Lê o canvas no próprio quadro renderizado, antes que o navegador
-        // descarte o buffer WebGL. Não inclui o HUD nem precisa aguardar
-        // um novo quadro do compositor para tirar um screenshot da página.
-        photo.png = canvas.toDataURL('image/png').split(',')[1];
+        const nearby = [...entities.values()].filter(other => other !== view && other.group.visible);
+        for (const other of nearby) other.group.visible = false;
+        try {
+          render();
+          // Lê o quadro antes que o navegador descarte o buffer WebGL.
+          photo.png = canvas.toDataURL('image/png').split(',')[1];
+        } finally {
+          for (const other of nearby) other.group.visible = true;
+        }
         return;
       }
-      return render(hand);
     };
   });
 }
@@ -366,17 +399,19 @@ async function summonAndShoot(page, species, themeName) {
   } finally {
     await page.evaluate(() => { window.__speciesPhoto.id = null; });
   }
-  // Limpa a cena: mata criaturas num raio de 64 blocos (nome de jogador inexistente = alvo nas criaturas).
-  await command(page, '/kill zzz-limpeza');
+  // A próxima captura procura um ID novo. Matar a fauna em volta encheria
+  // o palco de itens e orbes de experiência à medida que a fauna reaparece.
   return file;
 }
 
 async function session(themeName, files, failures) {
   const page = await newPage(themeName === 'aurora' ? 'aurora' : 'classic');
+  const shootWorld = !themeFilter || themeFilter === themeName;
   try {
     await enter(page);
+    if (shootWorld) await installPhotoCamera(page);
     await settled(page);
-    if (!themeFilter || themeFilter === themeName) {
+    if (shootWorld) {
       await command(page, '/gamemode espectador');
       await command(page, '/weather limpar');
       await command(page, '/time set 5000');
@@ -384,7 +419,6 @@ async function session(themeName, files, failures) {
         const { hud } = window.__marcocraft.ui;
         if (!hud.hidden) hud.toggle();
       });
-      await installPhotoCamera(page);
       for (const species of targets) {
         try {
           // Mantém o dia claro entre espécies (o relógio avança durante a sessão).
