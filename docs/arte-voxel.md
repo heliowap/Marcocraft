@@ -110,24 +110,14 @@ três lugares.
 - 10–30 caixas por espécie (teto do renderizador; média alvo ~18–22 com
   espelhamento contando como 2). Espécies simples demais para 10 caixas
   serão exceção documentada e revisada (ex.: Ditto), não regra nova.
-- Tamanho dos chunks, medido no piloto (14 espécies em 6 lotes, ainda sem
-  compressão de pares espelhados): **310–450 B gzip por espécie**,
-  ~650–1300 B brutos. Projeção de geração cheia (~32 espécies autorais):
-  **~10–14 KiB brutos / 3,5–5 KiB gzip** por geração, carregados sob demanda
-  (nunca no bundle inicial). O teto histórico de 2 KiB brutos/geração em
-  `bench-models.mjs` foi calibrado para stubs de 113 B e precisará de
-  reajuste consciente do dono; com compressão de pares espelhados (v1)
-  os números caem mais ~25–35%. **Decisão pendente do dono no gate do
-  piloto.**
-  **Medição da infraestrutura (Ditto #132, única espécie):** 748 B brutos /
-  527 B gzip o arquivo `art-b05.ts` inteiro, com ~21,4 chars por caixa
-  (quantização ×100, cores deduplicadas por espécie). Projeção honesta para
-  32 espécies/geração com média de ~20 caixas: **~15–18 KiB brutos / ~4–6 KiB
-  gzip** — acima da faixa-alvo bruta de 4–10 KiB. Os dígitos dominam (8
-  números por caixa); uma compressão de pares espelhados (caixas de `pair`
-  reemitidas como marcador) reduziria ~25–35% no piloto típico, mas foi
-  adiada para manter o formato legível na v1 — decidir com o dono junto do
-  reajuste do teto de `bench-models.mjs` quando a cobertura escalar.
+- O compilador gerou **12.979 B brutos / 5.735 B gzip** de tabelas
+  TypeScript para 14 espécies em seis lotes (~410 B gzip/espécie,
+  incluindo os cabeçalhos dos seis arquivos). O navegador carrega os chunks
+  de produção, com tamanhos diferentes após minificação e compressão; ver
+  as medições e projeções em [desempenho-modelos.md](desempenho-modelos.md).
+  O teto de **2 KiB brutos por geração** permanece em vigor. Qualquer ajuste
+  do teto ou mudança no formato (por exemplo, codificar pares espelhados
+  em vez de repetir as caixas) depende da decisão do dono no piloto.
 
 ## Processo (Etapa 1 — piloto) e aceite
 

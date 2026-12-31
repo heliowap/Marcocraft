@@ -391,7 +391,8 @@ describe('foco, teclado e acessibilidade', () => {
     expect(seenCard.getAttribute('aria-label')).toContain('Pikachu');
     expect(seenCard.getAttribute('aria-label')).toContain('Elétrico');
     expect(seenCard.getAttribute('aria-label')).toContain('#025');
-    expect(firstOpen.root.querySelector('.journal-desktop')!.textContent).toContain('mundo de tema Pokémon');
+    expect(firstOpen.root.querySelector('.journal-desktop')!.textContent).toContain('Tema Aurora em qualquer mundo');
+    expect(firstOpen.root.querySelector('.journal-touch')!.textContent).toContain('Tema Aurora em qualquer mundo');
     expect(firstOpen.root.querySelector('.journal-desktop')!.textContent).not.toMatch(/\b12\b|Doze/);
     expect(firstOpen.root.querySelector('.journal-touch')!.textContent).not.toMatch(/\b12\b|Doze/);
 
@@ -410,8 +411,8 @@ describe('textos sem contagem fixa de 12', () => {
     for (const phrase of phrases) expect(phrase).not.toMatch(/\bdoze\b|\b12\b/i);
     const readme = readFileSync('README.md', 'utf8');
     expect(readme).not.toMatch(/12 espécies|12 mobs|Doze para registrar/i);
-    expect(readme).toMatch(/Tema visual.*Aurora.*mundo de tema Pokémon/i);
+    expect(readme).toMatch(/Tema visual.*Aurora.*em qualquer mundo/i);
     const glossary = readFileSync('GLOSSARY.md', 'utf8');
-    expect(glossary).toContain('mundo de tema Pokémon');
+    expect(glossary).toMatch(/Tema.*Aurora em qualquer.*Mundo/);
   });
 });

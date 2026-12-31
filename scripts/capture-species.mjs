@@ -20,7 +20,7 @@
 // Uso:
 //   node scripts/capture-species.mjs --kinds 1132,1494 --out /tmp/opencode/em-jogo
 //   node scripts/capture-species.mjs --auto --out pasta   # todas com arte em data/art/*.ts
-//   opções: --nick Artista  --help
+//   opções: --theme aurora|classico|pokedex  --nick Artista  --help
 //
 // O script sobe um servidor próprio (worldTheme pokemon, seed 1337, tmpdir) e um
 // vite dev do cliente, tudo derrubado ao sair. SwiftShader é lento nesta máquina:
@@ -53,11 +53,14 @@ for (let i = 2; i < process.argv.length; i++) {
   else { args.set(key.slice(2), next); i++; }
 }
 if (args.has('help')) {
-  console.log('Uso: node scripts/capture-species.mjs (--kinds 1132,1494 | --auto) --out pasta [--nick Artista]');
+  console.log('Uso: node scripts/capture-species.mjs (--kinds 1132,1494 | --auto) --out pasta [--theme aurora|classico|pokedex] [--nick Artista]');
   process.exit(0);
 }
 const OUT = resolve(args.get('out') ?? '/tmp/opencode/em-jogo');
 const NICK = args.get('nick') ?? 'Artista';
+const themeFilter = args.get('theme');
+const outputThemes = ['aurora', 'classico', 'pokedex'];
+if (themeFilter && !outputThemes.includes(themeFilter)) throw new Error(`tema de captura inválido: ${themeFilter}`);
 
 // ---- catálogo compartilhado + arte autoral ----------------------------------
 
@@ -204,7 +207,11 @@ async function command(page, text) {
     await sleep(chatTimes[0] + 4100 - now);
   }
   chatTimes.push(Date.now());
-  await page.evaluate(t => window.__marcocraft.net.sendChat(t), text);
+  await page.evaluate(t => {
+    const { net } = window.__marcocraft;
+    if (!net.connected) throw new Error('servidor desconectado');
+    net.sendChat(t);
+  }, text);
   await sleep(250);
 }
 
@@ -331,6 +338,7 @@ async function summonAndShoot(page, species, themeName) {
   await command(page, `/summon ${species.slug}`);
   const handle = await page.waitForFunction(([kind, beforeIds]) => {
     const g = window.__marcocraft;
+    if (!g.net.connected) throw new Error('servidor desconectado após /summon');
     for (const view of g.entities.values()) {
       if (view.kind !== kind || beforeIds.includes(view.snap.id)) continue;
       if (!view.modelLoaded || view.modelIsFallback) return false;
@@ -361,33 +369,41 @@ async function session(themeName, files, failures) {
   const page = await newPage(themeName === 'aurora' ? 'aurora' : 'classic');
   try {
     await enter(page);
-    await command(page, '/gamemode espectador');
-    await command(page, '/weather limpar');
-    await command(page, '/time set 5000');
-    await page.evaluate(() => {
-      const { hud } = window.__marcocraft.ui;
-      if (!hud.hidden) hud.toggle();
-    });
-    await installPhotoCamera(page);
-    for (const species of targets) {
-      try {
-        // Mantém o dia claro entre espécies (o relógio avança durante a sessão).
-        if (await page.evaluate(() => window.__marcocraft.timeTicks % 24000 > 9000)) await command(page, '/time set 5000');
-        files.push(await summonAndShoot(page, species, themeName));
-        console.log('ok', files.at(-1));
-      } catch (error) {
-        reportFailure(failures, `${themeName}/${species.slug}`, error);
+    await settled(page);
+    if (!themeFilter || themeFilter === themeName) {
+      await command(page, '/gamemode espectador');
+      await command(page, '/weather limpar');
+      await command(page, '/time set 5000');
+      await page.evaluate(() => {
+        const { hud } = window.__marcocraft.ui;
+        if (!hud.hidden) hud.toggle();
+      });
+      await installPhotoCamera(page);
+      for (const species of targets) {
+        try {
+          // Mantém o dia claro entre espécies (o relógio avança durante a sessão).
+          if (await page.evaluate(() => window.__marcocraft.timeTicks % 24000 > 9000)) await command(page, '/time set 5000');
+          files.push(await summonAndShoot(page, species, themeName));
+          console.log('ok', files.at(-1));
+        } catch (error) {
+          if (!await page.evaluate(() => window.__marcocraft.net.connected)) throw error;
+          reportFailure(failures, `${themeName}/${species.slug}`, error);
+        }
       }
     }
 
-    if (themeName === 'aurora') {
+    if (themeName === 'aurora' && (!themeFilter || themeFilter === 'pokedex')) {
       // Pokédex aberta em jogo pelo menu de pausa; o diário foi semeado com as
       // espécies invocadas e o cartão real da grade é fotografado por espécie.
       await page.evaluate(() => document.exitPointerLock());
       await sleep(600);
       if (!await page.locator('#pausescr').isVisible()) await page.keyboard.press('Escape');
       await page.locator('#pausescr').waitFor({ timeout: 30_000 });
-      await page.locator('#openPokedex').click();
+      const openPokedex = page.locator('#pausescr #openPokedex');
+      await openPokedex.waitFor({ timeout: 15_000 });
+      // Dispara o botão da pausa diretamente: a captura do ponteiro do
+      // Chromium headless pode interceptar a sequência de mouse.
+      await openPokedex.evaluate(button => button.click());
       await page.locator('#pokedexscr').waitFor({ timeout: 30_000 });
       await page.locator('#dex-grid .dex-card').first().waitFor({ timeout: 60_000 });
       const search = page.getByLabel('Buscar na Pokédex');
@@ -437,7 +453,8 @@ try {
   await start();
   console.log(`servidor :${gamePort} (${work}) — ${targets.length} espécie(s): ${targets.map(s => s.slug).join(', ')}`);
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'] });
-  for (const theme of ['aurora', 'classico']) {
+  const sessions = themeFilter ? [themeFilter === 'pokedex' ? 'aurora' : themeFilter] : ['aurora', 'classico'];
+  for (const theme of sessions) {
     try {
       await session(theme, files, failures);
     } catch (error) {
@@ -449,7 +466,7 @@ try {
 }
 
 const missing = targets.flatMap(s =>
-  ['aurora', 'classico', 'pokedex'].map(t => `${s.no}-${s.slug}-${t}.png`).filter(f => !files.includes(f)));
+  (themeFilter ? [themeFilter] : outputThemes).map(t => `${s.no}-${s.slug}-${t}.png`).filter(f => !files.includes(f)));
 const result = { out: OUT, files, missing, failures };
 console.log(JSON.stringify(result, null, 1));
 if (failures.length || missing.length) process.exitCode = 1;

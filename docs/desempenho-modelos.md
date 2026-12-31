@@ -43,20 +43,23 @@ fundiu por serem módulos pequenos de importação única), build de produção:
 
 | Chunk de lote | Bruto | gzip -9 | Espécies com arte |
 |---|---:|---:|---|
-| b01 (gen 1a) | 2.679 B | 1.026 B | 4 (Butterfree, Pidgey, Spearow, Ekans) |
-| b03 | 2.219 B | 687 B | 2 (Bellsprout, Magnemite) |
-| b05 | 1.888 B | 817 B | 3 (Magikarp, Gyarados, Ditto) |
-| b16 | 1.988 B | 836 B | 3 (Victini, Samurott, Roggenrola) |
-| b21 | 863 B | ~350 B | 1 (Bunnelby) |
+| b01 (gen 1a) | 2.784 B | 1.021 B | 4 (Butterfree, Pidgey, Spearow, Ekans) |
+| b03 | 2.219 B | 666 B | 2 (Bellsprout, Magnemite) |
+| b04 | 763 B | 355 B | 1 (Gengar) |
+| b05 | 1.888 B | 789 B | 3 (Magikarp, Gyarados, Ditto) |
+| b16 | 1.988 B | 816 B | 3 (Victini, Samurott, Roggenrola) |
+| b21 | 863 B | 375 B | 1 (Bunnelby) |
 
-Custo marginal por espécie com arte: **~450–650 B brutos / ~170–250 B gzip**.
-Projeção de geração cheia (~32 espécies autorais): **~15–20 KiB brutos /
-~5–8 KiB gzip** por chunk de geração — acima do teto histórico de 2 KiB
-brutos, que foi calibrado para stubs de 113 B antes da existência da arte.
-O JS de entrada mediu 1.325.969 B brutos / 348.103 B gzip (ainda dentro dos
-tetos de entrada). **Decisão de reajuste do teto por geração pendente do
-dono no gate do piloto** — ver `docs/arte-voxel.md` (compressão de pares
-espelhados reduziria ~25–35% se adotada em v1).
+Os seis chunks somam 10.505 B brutos / 4.022 B gzip, incluindo os stubs.
+Descontando o stub por lote, a média do piloto é de aproximadamente
+**700 B brutos / 230 B gzip por espécie**. Uma extrapolação linear para
+32 espécies dá **~22 KiB brutos / ~7 KiB gzip**, antes de medir o efeito
+da compressão em um lote cheio. O pior carregamento medido (b01 + batch)
+foi de **3.124 B brutos / 1.289 B gzip**, acima do teto bruto de 2 KiB;
+por isso o benchmark sai com erro no orçamento por geração. O total inicial
+(JS + CSS + fonte) mediu **1.413.281 B brutos / 368.139 B gzip**, dentro
+dos dois limites. **Decisão de reajuste do teto por geração pendente do
+dono no gate do piloto** — ver [arte-voxel.md](arte-voxel.md).
 
 ## Carga sintética equivalente ao catálogo final
 
