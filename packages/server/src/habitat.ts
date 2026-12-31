@@ -115,14 +115,16 @@ function steer(e: Entity, goal: Goal | null, speed: number): void {
 /**
  * Nada pelo volume da água respeitando largura e altura inteiras do corpo.
  * Falso quando está fora dela: aí valem a gravidade, o chão ou o voo (voadores aquáticos).
+ * `follow` é o vínculo com o dono: o ponto dele, ou `null` quando ela deve apenas esperar — com o dono
+ * presente ela não passeia. A caça (`chase`) sempre vem antes; na borda da água `forwardWet` a detém.
  */
-export function swim(e: Entity, get: WorldGetBlock, t: number, chase: Goal | null): boolean {
+export function swim(e: Entity, get: WorldGetBlock, t: number, chase: Goal | null, follow?: Goal | null): boolean {
   const b = e.body, { x, y, z, width, height } = e;
   if (!wet(get, x, y + Math.min(.3, height / 2), z)) return false;
   const speed = e.def!.speed * (e.aiState === 'flee' ? 1.8 : chase ? 1.5 : 1);
   const hunting = !!chase && wetBody(get, chase.x, chase.y, chase.z, width, height);
-  let goal: Goal | null = hunting ? chase : e.swimTo ?? null;
-  if (!hunting && (!goal || t >= (e.wanderAt ?? 0) || Math.hypot(goal.x - x, goal.y - y, goal.z - z) < .7)) {
+  let goal: Goal | null = hunting ? chase : follow !== undefined ? follow : (e.swimTo ?? null);
+  if (follow === undefined && !hunting && (!goal || t >= (e.wanderAt ?? 0) || Math.hypot(goal.x - x, goal.y - y, goal.z - z) < .7)) {
     goal = null;
     for (let i = 0; i < 10 && !goal; i++) {
       const a = Math.random() * Math.PI * 2, far = 3 + Math.random() * 8;
@@ -162,12 +164,15 @@ export function swim(e: Entity, get: WorldGetBlock, t: number, chase: Goal | nul
  * Paira sobre o chão/água. Territoriais (com `home`: lendárias/míticas e Zekrom legado)
  * ficam perto de casa e caçam quem entra no território; os demais voadores passeiam
  * num raio de `FLY_RANGE` e perseguem o alvo dentro do alcance normal.
+ * `follow` é o vínculo com o dono, como em `swim`: ponto dele um pouco acima dos pés, ou `null` para esperar.
  */
-export function hover(e: Entity, world: ChunkManager, get: WorldGetBlock, t: number, chase: Goal | null): void {
+export function hover(e: Entity, world: ChunkManager, get: WorldGetBlock, t: number, chase: Goal | null, follow?: Goal | null): void {
   const territorial = !!e.home;
   const hunting = !!chase && (!territorial || atHome(world, e, chase.x, chase.z));
-  let goal: Goal | null = hunting ? { ...chase!, y: chase!.y + .4 } : e.swimTo ?? null;
-  if (!hunting && (!goal || t >= (e.wanderAt ?? 0) || Math.hypot(goal.x - e.x, goal.z - e.z) < .8)) {
+  let goal: Goal | null = hunting ? { ...chase!, y: chase!.y + .4 }
+    : follow !== undefined ? (follow ? { ...follow, y: follow.y + .6 } : null)
+    : (e.swimTo ?? null);
+  if (follow === undefined && !hunting && (!goal || t >= (e.wanderAt ?? 0) || Math.hypot(goal.x - e.x, goal.z - e.z) < .8)) {
     goal = null;
     const anchorX = e.home ? e.home[0] : e.x, anchorZ = e.home ? e.home[2] : e.z;
     const range = e.home ? HOME_RANGE : FLY_RANGE;

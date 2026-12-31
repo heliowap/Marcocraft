@@ -27,7 +27,7 @@ import { isNight, type AABB } from '@marcocraft/shared';
 import { circuitBlock, refreshCircuit } from './circuit.js';
 import { ChunkManager } from './chunks.js';
 import { groundAt, swimmableVolume } from './habitat.js';
-import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, type HitDirection } from './entities.js';
+import { EntityManager, Entity, makeArrow, makeEntity, entityRecord, restoreEntity, makeItemDrop, makeXpOrb, recoil, isTerritorialDef, type HitDirection } from './entities.js';
 import { ServerPlayer, OpenContainer, BattleSession, newPlayer, GM, heldItem, updateCraftResult, giveItem, applyArmor } from './player.js';
 import { Containers, Furnace } from './containers.js';
 import { loadConfig, ServerConfig } from './config.js';
@@ -1529,11 +1529,12 @@ export class GameServer {
         return;
       }
       mob.kept = true;
+      mob.owner = p.name;
       p.inventory[27 + p.hotbarSlot] = mkStack(ballFor(species), 1);
       this.ents.add(mob);
       this.sendInventory(p);
       this.sendSoundAt(x, y, z, 'release', .8);
-      this.notify(p, 'Criatura liberada.');
+      this.notify(p, isTerritorialDef(mob.def) ? 'Criatura liberada.' : 'Criatura liberada. Ela vai acompanhar você.');
       return;
     }
     if (held.id === ITEM.BALDE) {
@@ -1759,6 +1760,12 @@ export class GameServer {
     // sentar/levantar luvar domesticado
     if (e.tameOwner === p.name && e.kind === MOB.LUVAR) {
       e.aiState = e.aiState === 'sit' ? 'wander' : 'sit';
+      return;
+    }
+    // agachado + interagir na própria criatura solta: alterna seguir/esperar (territoriais sempre guardam o território)
+    if (p.sneaking && e.owner === p.name && held.id !== def.foodItem && !isTerritorialDef(e.def) && !e.home) {
+      e.followOff = !e.followOff;
+      this.notify(p, e.followOff ? `${def.name} vai esperar aqui.` : `${def.name} vai acompanhar você.`);
       return;
     }
     // reproduzir com comida — precisa de parceiro da mesma espécie por perto

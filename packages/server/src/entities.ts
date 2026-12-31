@@ -13,7 +13,7 @@ import {
 } from '@marcocraft/shared';
 import { findPath } from './ai.js';
 import { gaze } from './gaze.js';
-import { atHome, groundAt, hover, pickHabitat, swim } from './habitat.js';
+import { atHome, groundAt, hover, pickHabitat, roomy, swim } from './habitat.js';
 import {
   POKEMON_SPAWN_TABLE, SPAWN_ATTEMPT_INTERVAL, collectWildCounts, isWildMob,
   planPokemonSpawn, recordWildCount, spawnCaps, type SpawnDifficulty,
@@ -84,6 +84,10 @@ export interface Entity {
   home?: [number, number, number];
   /** Solta por um jogador: não some quando todos se afastam. */
   kept?: boolean;
+  /** Jogador que a soltou da Esfera: ela o segue por padrão enquanto ele estiver no Mundo e na mesma Dimensão. */
+  owner?: string;
+  /** Seguir o dono desligado pelo gesto de agachar + interagir; o vínculo (`owner`) permanece. */
+  followOff?: boolean;
   /** Ticks de simulação ativa acumulados para a próxima forma; negativo é o prazo inicial distribuído. */
   growthTicks?: number;
   /** Próximo tick em que vale tentar de novo a evolução em campo adiada por falta de espaço. */
@@ -174,7 +178,7 @@ export function entityRecord(e: Entity, tick: number): object | undefined {
   if (kind === MOB.XP_ORB) return { kind, x, y, z, xpValue: e.xpValue, left: timeLeft(e, tick) };
   return e.def && {
     kind, x, y, z, yaw, health: e.health, tameOwner: e.tameOwner, sheared: e.sheared, isBaby: e.isBaby,
-    home: e.home, kept: e.kept, growthTicks: e.growthTicks,
+    home: e.home, kept: e.kept, growthTicks: e.growthTicks, owner: e.owner, followOff: e.followOff,
   };
 }
 
@@ -199,6 +203,7 @@ export function restoreEntity(d: Partial<Entity> & { left?: number }, tick: numb
   e.yaw = e.headYaw = d.yaw ?? 0; e.health = d.health ?? e.health;
   e.tameOwner = d.tameOwner; e.sheared = d.sheared; e.isBaby = d.isBaby;
   e.home = d.home ?? e.home; e.kept = d.kept;
+  e.owner = d.owner; e.followOff = d.followOff;
   // Valor explícito (inclusive zero e evolução pendente) é preservado. Save antigo sem progresso
   // distribui o primeiro prazo dos selvagens elegíveis como no nascimento natural.
   if (Number.isFinite(d.growthTicks)) e.growthTicks = d.growthTicks;
@@ -217,6 +222,15 @@ const ORB_SIZES = [2477, 1237, 617, 307, 149, 73, 37, 17, 7, 3, 1];
 
 /** Distância em que uma criatura olha para um jogador, em blocos, e altura do olho dela, em parte da altura. Sem fonte. */
 const LOOK_RANGE = 8, MOB_EYE = 0.85;
+
+/**
+ * Seguir o dono: dentro de `OWNER_NEAR` ela para e espera perto dele; além de `OWNER_TELEPORT` na
+ * horizontal ela aparece ao lado, como os animais domesticados da Referência (sem fonte aqui).
+ * Aquáticas puras não teleportam: fora da água morreriam ou se debateriam no seco.
+ */
+const OWNER_NEAR = 3.5, OWNER_TELEPORT = 30;
+
+type Goal = { x: number; y: number; z: number };
 
 /**
  * Passiva ferida: corre em direções aleatórias (minecraft.wiki/w/Mob#Behavior), 25% mais rápida e por alguns segundos
@@ -426,6 +440,23 @@ export class EntityManager {
 
   // ---- IA dos mobs --------------------------------------------------------
 
+  /**
+   * Vínculo com o dono no instante: o ponto dele se estiver longe o bastante para seguir; `null` quando
+   * a criatura espera (perto dele, ou ele fora do Mundo/em outra Dimensão/espectador); `undefined` quando
+   * não há vínculo ativo (sem `owner`, seguir desligado, territorial, provocada, fugindo, montada ou em duelo).
+   * Com o resultado em mãos: `undefined` volta a IA de sempre; `null` ou ponto suprime o passeio.
+   */
+  private followBond(e: Entity): Goal | null | undefined {
+    if (!e.owner || e.followOff || !e.def || isTerritorialDef(e.def) || e.home || e.tameOwner) return undefined;
+    if (e.targetId !== undefined || e.aiState === 'flee' || e.aiState === 'exploding') return undefined;
+    if (e.riderId !== undefined) return undefined; // em duelo o loop nem chama tickMob
+    const owner = this.server.playerByName(e.owner);
+    if (!owner || owner.dead || owner.gamemode === GM.ESPECTADOR) return null;
+    if (isNetherX(Math.floor(owner.x)) !== isNetherX(Math.floor(e.x))) return null;
+    const dx = owner.x - e.x, dz = owner.z - e.z;
+    return Math.hypot(dx, dz) > OWNER_NEAR ? { x: owner.x, y: owner.y, z: owner.z } : null;
+  }
+
   private tickMob(e: Entity, t: number): void {
     const def = e.def!;
     if (e.attackCd !== undefined && e.attackCd > 0) e.attackCd--;
@@ -447,12 +478,47 @@ export class EntityManager {
     }
 
     const target = this.pickTarget(e, t);
+    const bond = this.followBond(e);
     const b = e.body;
     let wishX = 0, wishZ = 0, moving = false;
 
     switch (e.aiState) {
       case 'idle': case 'wander': {
         if (target) { e.aiState = 'chase'; break; }
+        // Vínculo ativo: longe ela segue (ou aparece ao lado dele), perto ou à espera ela fica parada.
+        if (bond !== undefined) {
+          if (bond && Math.hypot(bond.x - e.x, bond.z - e.z) > OWNER_TELEPORT &&
+              !(def.aquatic && !def.flying)) {
+            // Chega materializando ao lado dele — mas nunca dentro de bloco, no ar
+            // profundo ou em fluido: procura uma vaga livre no anel próximo do dono.
+            // Sem vaga (dono voando alto, sobre lava/oceanos), ela não teleporta
+            // neste tick e continua tentando — melhor que morrer materializada.
+            let spot: { x: number; y: number; z: number } | undefined;
+            for (const [ox, oz] of [[1, 1], [-1, 1], [1, -1], [-1, -1], [2, 0], [0, 2], [-2, 0], [0, -2]] as const) {
+              const tx = bond.x + ox, tz = bond.z + oz;
+              for (let oy = 0; oy >= -3; oy--) {
+                const ty = bond.y + oy;
+                if (!roomy(this.getBlock, tx, ty, tz, { width: def.width, height: def.height })) continue;
+                // Chão embaixo ou voo/nado: quem não paira nem nada precisa de apoio.
+                const below = this.getBlock(Math.floor(tx), Math.floor(ty) - 1, Math.floor(tz));
+                const supported = below !== 0 || def.flying || def.aquatic;
+                if (supported) { spot = { x: tx, y: ty, z: tz }; break; }
+              }
+              if (spot) break;
+            }
+            if (spot) {
+              e.x = spot.x; e.y = spot.y; e.z = spot.z;
+              b.x = e.x; b.y = e.y; b.z = e.z; b.vx = b.vy = b.vz = 0;
+            }
+          } else if (bond) {
+            const dx = bond.x - e.x, dz = bond.z - e.z;
+            const d = Math.hypot(dx, dz) || 1;
+            wishX = dx / d * def.speed; wishZ = dz / d * def.speed; moving = true;
+            e.yaw = Math.atan2(dx, dz);
+            this.jumpIfNeeded(e, dx / d, dz / d);
+          }
+          break;
+        }
         if (e.wanderAt === undefined || t >= e.wanderAt) {
           // escolhe novo destino
           const r = hash2(e.id * 31 + t, 0, 0);
@@ -589,11 +655,13 @@ export class EntityManager {
     // Aquatic / flying adjustments (F3b). Legado: Pirrê continua sem pairado (reserva antiga);
     // Brasilha/Zekrom segue pairando; todos os novos com `flying` pairam; aquáticos+voadores
     // (Gyarados, Wingull etc.) nadam na água e pairam fora dela.
-    const swims = def.aquatic ? swim(e, this.getBlock, t, target) : false;
+    // O vínculo passa o ponto do dono ao nado/pairado; quem caça segue priorizando a presa (`target`).
+    const follow = bond === undefined ? undefined : bond;
+    const swims = def.aquatic ? swim(e, this.getBlock, t, target, follow) : false;
     const hovers = def.flying && (isNewKind(e.kind) || isTerritorialDef(def) || def.kind === MOB.BRASILHA);
     let free = false;
     if (swims) free = true;
-    else if (hovers) { hover(e, this.world, this.getBlock, t, target); free = true; }
+    else if (hovers) { hover(e, this.world, this.getBlock, t, target, follow); free = true; }
     b.flying = free;
     if (def.aquatic && !def.flying && !free) {
       // Fora d'água: debate-se e seca. A que alguém soltou não morre por isso.

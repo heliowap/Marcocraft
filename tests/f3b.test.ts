@@ -3,7 +3,7 @@ import {
   B, CHUNK_X, CHUNK_Z, ITEM, MOB, MOBS, SEA_LEVEL, SPECIES, SPECIES_BY_KIND,
   BATTLE_SPECIES, battleStats, buildSpeciesDef, BATTLE,
   ballFor, ballItemId, capturable, capturedKind, deriveSpeciesDrops, itemDef,
-  isNewKind, mkStack, nextForm, isMobEligible, type WorldTheme,
+  isNewKind, mkStack, emptyStack, nextForm, isMobEligible, type WorldTheme,
 } from '@marcocraft/shared';
 import { EntityManager, entityRecord, isTerritorialDef, makeEntity, restoreEntity } from '../packages/server/src/entities';
 import { HOME_DROP, HOME_RANGE, roomy, swimmable, swimmableVolume } from '../packages/server/src/habitat';
@@ -724,4 +724,168 @@ it('playtest/simulação: mistura de novas e legadas roda sem NaN, morte acident
   const sorted = [...times].sort((a, b) => a - b);
   const p95 = sorted[Math.floor(sorted.length * 0.95)];
   expect(p95).toBeLessThan(50);
+});
+
+// ---------------------------------------------------------------------------
+// Solta da esfera: a criatura segue o dono por padrão (pedido do dono do repo)
+// ---------------------------------------------------------------------------
+
+/** Soltura de esfera ocupada via useItem, com a criatura presa dentro. */
+function captureAndRelease(kind: number): { server: GameServer; p: ServerPlayer; free: ReturnType<typeof makeEntity> } {
+  const { server } = place(() => 70);
+  const p = addPlayer(server, 1, .5, 71, .5);
+  const ball = ballItemId(kind);
+  p.inventory[27] = mkStack(ball, 1);
+  useItem(server, p, 1, 70, 1);
+  const free = [...server.ents.entities.values()].find(e => e.kind === kind)!;
+  return { server, p, free };
+}
+
+it('solta da esfera, a criatura segue o dono e para perto dele; o vínculo persiste no save', () => {
+  const kind = kindOf(59); // Arcanine: terrestre, neutra
+  const { server, p, free } = captureAndRelease(kind);
+  expect(free.kept).toBe(true);
+  expect(free.owner).toBe(p.name);
+  expect(free.followOff).toBeUndefined();
+
+  // O dono se afasta: a criatura fecha a distância e para junto dele.
+  Object.assign(p, { x: 20.5, z: 20.5 }); Object.assign(p.body, { x: 20.5, z: 20.5 });
+  const before = Math.hypot(p.x - free.x, p.z - free.z);
+  expect(before).toBeGreaterThan(3.5);
+  for (let t = 1; t <= 600; t++) server.ents.tick(t);
+  const near = Math.hypot(p.x - free.x, p.z - free.z);
+  expect(near).toBeLessThan(before - 6);
+  // Parada junto ao dono, não em cima dele: depois de chegar não continua andando.
+  const idleX = free.x, idleZ = free.z;
+  for (let t = 601; t <= 640; t++) server.ents.tick(t);
+  expect(Math.hypot(free.x - idleX, free.z - idleZ)).toBeLessThan(1.5);
+
+  // Save/restart preserva o vínculo; criatura sem dono nunca segue.
+  const saved = restoreEntity(JSON.parse(JSON.stringify(entityRecord(free, server.tick))), 0)!;
+  expect(saved).toMatchObject({ kind, kept: true, owner: p.name });
+  const wild = makeEntity(kind, 8.5, 71, 20.5);
+  server.ents.add(wild);
+  const wildAt = { x: wild.x, z: wild.z };
+  wild.wanderAt = Infinity; // sem passeio: se se mover, é pelo vínculo — e não há vínculo
+  for (let t = 641; t <= 700; t++) server.ents.tick(t);
+  expect(Math.hypot(wild.x - wildAt.x, wild.z - wildAt.z)).toBeLessThan(0.5);
+});
+
+it('dono muito longe: a criatura terrestre aparece ao lado dele; agachar+interagir alterna seguir/esperar', () => {
+  const kind = kindOf(59);
+  const { server, p, free } = captureAndRelease(kind);
+  Object.assign(p, { x: 60.5, z: 60.5 }); Object.assign(p.body, { x: 60.5, z: 60.5 });
+  server.ents.tick(1);
+  expect(Math.hypot(p.x - free.x, p.z - free.z)).toBeLessThan(4);
+
+  // Agachado + interagir na própria criatura: ela passa a esperar, e o gesto inverte de novo.
+  Object.assign(p, { sneaking: true });
+  p.inventory[27] = emptyStack();
+  const told = vi.spyOn(server, 'notify');
+  server.interactEntity(p, free.id);
+  expect(free.followOff).toBe(true);
+  expect(told.mock.lastCall![1]).toContain('esperar');
+  const atX = free.x, atZ = free.z;
+  Object.assign(p, { x: 75.5, z: 60.5 }); Object.assign(p.body, { x: 75.5, z: 60.5 });
+  for (let t = 2; t <= 120; t++) server.ents.tick(t);
+  expect(Math.hypot(free.x - atX, free.z - atZ)).toBeLessThan(1.5);
+  Object.assign(p, { x: free.x + 1, z: free.z + 1 }); Object.assign(p.body, { x: p.x, z: p.z });
+  server.interactEntity(p, free.id);
+  expect(free.followOff).toBe(false);
+  expect(told.mock.lastCall![1]).toContain('acompanhar');
+  // Round-trip do gesto no save.
+  const saved = restoreEntity(JSON.parse(JSON.stringify(entityRecord(free, server.tick))), 0)!;
+  expect(saved).toMatchObject({ owner: p.name, followOff: false });
+});
+
+it('montar suspende o seguir; criatura territorial solta guarda o território e não segue', () => {
+  const kind = kindOf(59);
+  const { server, p, free } = captureAndRelease(kind);
+  Object.assign(p, { x: 20.5, z: 20.5 }); Object.assign(p.body, { x: 20.5, z: 20.5 });
+  free.riderId = p.id; p.mountId = free.id; // montada de verdade: quem guia é o jogador, não o vínculo
+  free.wanderAt = Infinity;
+  const atX = free.x, atZ = free.z;
+  for (let t = 1; t <= 60; t++) server.ents.tick(t);
+  expect(Math.hypot(free.x - atX, free.z - atZ)).toBeLessThan(0.5);
+
+  // Territorial (lendária): home preservado na soltura, vínculo não se forma.
+  const mewtwo = kindOf(150);
+  const arena2 = place(() => 70);
+  const p2 = addPlayer(arena2.server, 1, .5, 71, .5);
+  p2.inventory[27] = mkStack(ballItemId(mewtwo), 1);
+  useItem(arena2.server, p2, 1, 70, 1);
+  const legendary = [...arena2.server.ents.entities.values()].find(e => e.kind === mewtwo)!;
+  expect(legendary.home).toBeDefined();
+  Object.assign(p2, { x: 20.5, z: 20.5 }); Object.assign(p2.body, { x: 20.5, z: 20.5 });
+  legendary.wanderAt = Infinity;
+  const hx = legendary.x, hz = legendary.z;
+  for (let t = 1; t <= 60; t++) arena2.server.ents.tick(t);
+  expect(Math.hypot(legendary.x - hx, legendary.z - hz)).toBeLessThan(0.5);
+});
+
+it('dono ausente (deslogado) ou em outra dimensão: a criatura espera, sem teleporte', () => {
+  const kind = kindOf(59);
+  const { server, p, free } = captureAndRelease(kind);
+  Object.assign(p, { x: 20.5, z: 20.5 }); Object.assign(p.body, { x: 20.5, z: 20.5 });
+  server.playerMap.delete(p.id); // deslogou
+  free.wanderAt = Infinity;
+  const atX = free.x, atZ = free.z;
+  for (let t = 1; t <= 60; t++) server.ents.tick(t);
+  expect(Math.hypot(free.x - atX, free.z - atZ)).toBeLessThan(0.5);
+});
+
+it('aquática solta segue o dono pelo volume da água; voadora paira atrás dele', () => {
+  // Lapras: aquática pura. O dono para na margem e ela fecha a distância nadando.
+  const lakeHeight = (x: number, z: number) => Math.abs(x - 40) < 12 && Math.abs(z - 40) < 12 ? 50 : 70;
+  const lapras = kindOf(131);
+  {
+    const { server } = place(lakeHeight);
+    const p = addPlayer(server, 1, 28.5, 71, 40.5); // margem leste do lago
+    const free = makeEntity(lapras, 48.5, 56, 40.5); // longe, no meio do lago
+    free.kept = true; free.owner = p.name; free.wanderAt = Infinity;
+    server.ents.add(free);
+    const before = Math.hypot(p.x - free.x, p.z - free.z);
+    expect(before).toBeGreaterThan(10);
+    for (let t = 1; t <= 600; t++) server.ents.tick(t);
+    const after = Math.hypot(p.x - free.x, p.z - free.z);
+    expect(after).toBeLessThan(before - 6);
+    // Nunca sai da água nem teleporta pelo seco: continua no volume do lago.
+    expect(free.y).toBeLessThanOrEqual(SEA_LEVEL);
+    expect(free.dead).toBe(false);
+    expect(Math.hypot(free.x - 40, free.z - 40)).toBeLessThan(13);
+  }
+  // Pidgey: voadora. Paira atrás do dono e para perto dele.
+  {
+    const pidgey = kindOf(16);
+    const { server } = place(() => 70);
+    const p = addPlayer(server, 1, .5, 71, .5);
+    const free = makeEntity(pidgey, 2.5, 72, 2.5);
+    free.kept = true; free.owner = p.name; free.wanderAt = Infinity;
+    server.ents.add(free);
+    Object.assign(p, { x: 24.5, z: 24.5 }); Object.assign(p.body, { x: 24.5, z: 24.5 });
+    for (let t = 1; t <= 600; t++) server.ents.tick(t);
+    expect(Math.hypot(p.x - free.x, p.z - free.z)).toBeLessThan(14);
+    expect(free.dead).toBe(false);
+  }
+});
+
+it('teleporte do vínculo não materializa dentro de bloco nem no ar profundo', () => {
+  const kind = kindOf(59);
+  const { server } = place(() => 70);
+  const p = addPlayer(server, 1, .5, 71, .5);
+  const ball = ballItemId(kind);
+  p.inventory[27] = mkStack(ball, 1);
+  useItem(server, p, 1, 70, 1);
+  const free = [...server.ents.entities.values()].find(e => e.kind === kind)!;
+  // Dono "voando" a 20 blocos de altitude, longe na horizontal: sem vaga livre com chão,
+  // a criatura terrestre NÃO teleporta para o ar — fica onde está e segue tentando.
+  Object.assign(p, { x: 60.5, y: 91, z: 60.5 }); Object.assign(p.body, { x: 60.5, y: 91, z: 60.5 });
+  const atX = free.x, atY = free.y, atZ = free.z;
+  server.ents.tick(1);
+  expect(free.y).toBeLessThan(75); // não subiu atrás do dono voador
+  expect(Math.abs(free.x - atX) + Math.abs(free.z - atZ)).toBeLessThan(6);
+  // Dono de pé no chão mais adiante: aí a vaga existe e o teleporte acontece.
+  Object.assign(p, { x: 60.5, y: 71, z: 60.5 }); Object.assign(p.body, { x: 60.5, y: 71, z: 60.5 });
+  server.ents.tick(2);
+  expect(Math.hypot(p.x - free.x, p.z - free.z)).toBeLessThan(4);
 });
