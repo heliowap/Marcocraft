@@ -9,12 +9,20 @@ const ART = join(dirname(fileURLToPath(import.meta.url)), '.artifacts');
 // mede depois de malha estabilizar: fps, frame ms, draw calls, tris, mesh ms
 test('perf snapshot', async ({ page }) => {
   test.setTimeout(120_000);
-  await joinGame(page, { name: 'PerfProbe' });
-  // Confirma a fila de iluminação, a fila de malhas e os workers antes da medição.
-  await page.waitForFunction(() => {
+  const viewDistance = 3;
+  await joinGame(page, { name: 'PerfProbe', viewDistance });
+  // Entre lotes de rede as filas podem estar vazias enquanto ainda faltam
+  // chunks. Verifica todo o raio fixo antes de medir o mundo já carregado.
+  await page.waitForFunction(radius => {
     const b = (window as any).__marcocraft;
-    return b.world.chunks.size > 10 && b.meshIdle && b.renderer.meshes.size > 5;
-  }, null, { timeout: 60_000, polling: 250 });
+    const cx = Math.floor(b.player.body.x / 16), cz = Math.floor(b.player.body.z / 16);
+    for (let dx = -radius; dx <= radius; dx++) {
+      for (let dz = -radius; dz <= radius; dz++) {
+        if (Math.hypot(dx, dz) <= radius && !b.world.get(cx + dx, cz + dz)) return false;
+      }
+    }
+    return b.meshIdle && b.renderer.meshes.size > 5;
+  }, viewDistance, { timeout: 60_000, polling: 250 });
 
   const before = await page.evaluate(() => {
     const b = (window as any).__marcocraft;
