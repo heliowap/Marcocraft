@@ -339,6 +339,9 @@ async function installPhotoCamera(page) {
       const { width, height } = view.volume;
       const { x, y, z } = view.group.position;
       const mid = y + height * 0.5;
+      // O primeiro quadro pode chegar antes da luz do chunk ou enquanto a
+      // criatura ainda está na sombra. Espera cores legíveis na luz do mundo.
+      if (world.brightness(x, mid, z, renderer.day) < 0.45) return;
       // Deixa margem para focinhos, caudas e patas à frente da caixa física.
       const distance = Math.max(1.25, height * 1.45, width * 1.65);
       // O grupo olha para -Z local. Prioriza o rosto em ¾ e gira em torno
