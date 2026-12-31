@@ -110,7 +110,7 @@ três lugares.
 - 10–30 caixas por espécie (teto do renderizador; média alvo ~18–22 com
   espelhamento contando como 2). Espécies simples demais para 10 caixas
   serão exceção documentada e revisada (ex.: Ditto), não regra nova.
-- O compilador gerou **12.979 B brutos / 5.735 B gzip** de tabelas
+- O compilador gerou **13.020 B brutos / 5.750 B gzip** de tabelas
   TypeScript para 14 espécies em seis lotes (~410 B gzip/espécie,
   incluindo os cabeçalhos dos seis arquivos). O navegador carrega os chunks
   de produção, com tamanhos diferentes após minificação e compressão; ver

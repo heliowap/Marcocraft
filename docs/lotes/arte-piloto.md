@@ -69,28 +69,46 @@ asas do Butterfree, encurtamos e curvamos o bico do Spearow, ajustamos chifre,
 olhos e armadura do Samurott e tornamos visível o núcleo escuro da abertura
 do Roggenrola. Esses ajustes exigem nova leitura cega.
 
+Rodada 5 (2 revisores Sol 6.2 medium): 12 e 10 primeiros palpites
+corretos. Ambos acertaram Samurott e Spearow; Roggenrola e Pidgey foram
+identificados por um revisor. Nenhum acertou Butterfree ou Bunnelby.
+
+Rodada 6 (2 revisores Sol 6.2 medium): 11 e 13 primeiros palpites
+corretos. Ambos acertaram Samurott, Spearow e Roggenrola. Pidgey e Bunnelby
+foram acertados por um revisor (o outro viu Raticate e Pinsir). Só
+Butterfree não foi identificado por nenhum; as asas pareciam formas
+brancas planas e o corpo tinha pouca presença. Na iteração seguinte,
+engrossamos o corpo, ampliamos e separamos os olhos, simplificamos o
+contorno dos quatro lóbulos das asas e deixamos as antenas e os pés
+turquesa mais visíveis.
+
+Rodada 7 (2 revisores Sol 6.2 medium): 13 e 12 primeiros palpites
+corretos. Bunnelby foi identificado pelos dois; Pidgey, por um. Butterfree
+continuou sem reconhecimento na prancha ortográfica (Froslass ou
+indefinido), mesmo após a última iteração.
+
 ## Registro final
 
-| # | Espécie | Traços conferidos na prancha com a referência | Parecer cego R4 |
+| # | Espécie | Traços conferidos na prancha com a referência | Parecer cego R6 |
 |---|---|---|---|
-| 0012 | Butterfree | Asas claras com borda e manchas pretas; corpo roxo; olhos vermelhos | Confundido com Kartana, antes do último ajuste |
-| 0016 | Pidgey | Bico e pés rosa; peito creme; crista e cauda marrons | Acerto, confiança média |
-| 0021 | Spearow | Asas salmão com pontas claras; juba marrom; pernas mais longas que as de Pidgey | Ho-Oh/Fearow, antes do ajuste do bico |
-| 0023 | Ekans | Corpo roxo enrolado; anel amarelo; ponta da cauda amarela | Acerto, confiança média |
-| 0069 | Bellsprout | Cabeça amarela; boca rosa; folhas verdes e caule marrom | Acerto, confiança alta |
-| 0081 | Magnemite | Olho central; parafuso no topo; ímãs vermelhos e azuis | Acerto, confiança alta |
-| 0094 | Gengar | Corpo roxo com espinhos; olhos vermelhos; sorriso branco | Acerto, confiança alta |
-| 0129 | Magikarp | Corpo vermelho; coroa e barbilhões amarelos; barbatanas claras | Acerto, confiança alta |
-| 0130 | Gyarados | Serpente azul; ventre segmentado claro; crista, barbatanas e boca aberta | Acerto, confiança alta |
-| 0132 | Ditto | Massa amorfa lavanda; olhos pontuais; sorriso escuro. Exceção `allowFewerBoxes`. | Acerto com alternativa, confiança média |
-| 0494 | Victini | Orelhas laranja em V; olhos azuis; corpo creme com mãos/pés laranja | Acerto, confiança alta |
-| 0503 | Samurott | Capacete claro com chifre; armadura nas patas; bigodes brancos e cauda laminada | Confundido com Blastoise, antes do ajuste do chifre |
-| 0524 | Roggenrola | Massa de rocha azul; dois pés e crista marrons; abertura amarela com núcleo preto | Indefinido, antes da correção do núcleo |
-| 0659 | Bunnelby | Orelhas altas de pontas marrons; pelagem cinza; nariz e pés marrons | Acerto com alternativa, confiança média |
+| 0012 | Butterfree | Asas claras com borda e manchas pretas; corpo roxo; olhos vermelhos | Froslass ou indefinido; nova iteração |
+| 0016 | Pidgey | Bico e pés rosa; peito creme; crista e cauda marrons | 1 acerto (média); confundido com Raticate |
+| 0021 | Spearow | Asas salmão com pontas claras; juba marrom; pernas mais longas que as de Pidgey | 2 acertos (média) |
+| 0023 | Ekans | Corpo roxo enrolado; anel amarelo; ponta da cauda amarela | 2 acertos (alta) |
+| 0069 | Bellsprout | Cabeça amarela; boca rosa; folhas verdes e caule marrom | 2 acertos (alta) |
+| 0081 | Magnemite | Olho central; parafuso no topo; ímãs vermelhos e azuis | 2 acertos (alta) |
+| 0094 | Gengar | Corpo roxo com espinhos; olhos vermelhos; sorriso branco | 2 acertos (alta) |
+| 0129 | Magikarp | Corpo vermelho; coroa e barbilhões amarelos; barbatanas claras | 2 acertos (alta) |
+| 0130 | Gyarados | Serpente azul; ventre segmentado claro; crista, barbatanas e boca aberta | 2 acertos (alta) |
+| 0132 | Ditto | Massa amorfa lavanda; olhos pontuais; sorriso escuro. Exceção `allowFewerBoxes`. | 2 acertos (alta) |
+| 0494 | Victini | Orelhas laranja em V; olhos azuis; corpo creme com mãos/pés laranja | 2 acertos (alta) |
+| 0503 | Samurott | Capacete claro com chifre; armadura nas patas; bigodes brancos e cauda laminada | 2 acertos (alta e média) |
+| 0524 | Roggenrola | Massa de rocha azul; dois pés e crista marrons; abertura amarela com núcleo preto | 2 acertos (alta) |
+| 0659 | Bunnelby | Orelhas altas de pontas marrons; pelagem cinza; nariz e pés marrons | 1 acerto (média); confundido com Pinsir |
 
 O parecer cego é de revisores que não fizeram a modelagem. O aceite de
-todas as espécies permanece pendente da revisão da versão atual, da
-conferência das capturas e da decisão sobre o orçamento.
+todas as espécies permanece pendente da revisão da versão atual e da
+decisão sobre o orçamento.
 
 ## Verificação no jogo e retrato
 
@@ -106,7 +124,11 @@ Clássico. A captura expôs uma falha da animação do Gyarados: as duas
 barbatanas ficam na mesma malha e o código tentava animar uma segunda.
 Após a correção, o Gyarados foi conferido nos dois Temas. Na primeira
 rodada de retratos, vários cartões abriram com a imagem de espera; essa
-rodada não conta como validação do retrato.
+rodada não conta como validação do retrato. A Pokédex passou a pedir a
+arte ao abrir cada cartão, inclusive quando a espécie ainda não apareceu
+em 3D naquela sessão. Repetimos a captura e conferimos o modelo nos 14
+cartões, completando **42 imagens** nos três conjuntos. As imagens e as
+referências ficam fora do Git.
 
 ## Aprovação do dono
 
