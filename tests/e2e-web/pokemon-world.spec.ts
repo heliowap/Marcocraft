@@ -134,10 +134,10 @@ test('mundo Pokémon invoca, renderiza e captura uma espécie nova', async ({ pa
     return g.player.gamemode === 1 && Math.abs(g.player.body.y - 70) < .1 && g.world.getBlock(-31, 69, -28) !== 0;
   });
   await toHotbar(page, 0, 0);
-  await page.waitForFunction(() => {
+  await page.waitForFunction((pokebola) => {
     const g = (window as any).__marcocraft;
-    return g.ui.inv[27 + g.player.hotbarSlot]?.id === ITEM.POKEBOLA;
-  });
+    return g.ui.inv[27 + g.player.hotbarSlot]?.id === pokebola;
+  }, ITEM.POKEBOLA);
 
   const yaw = await clearYaw(page, MOBS[KIND]!.height);
   await look(page, yaw);
