@@ -3,6 +3,269 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #461 Weavile — bípede agachado, com coroa e gola de penas vermelhas.
+const WEAVILE: SpeciesArt = {
+  build(h) {
+    const pelo = '#4d4b68';
+    const rosto = '#777390';
+    const garra = '#eee9e2';
+    const pena = '#aa2c53';
+    const crista = '#cf4d64';
+    const luzCrista = '#dc6269';
+    const gema = '#efcc58';
+    const esclera = '#fff1e7';
+    const iris = '#a8283d';
+
+    h.box(0, 0.64, 0.05, 0.44, 0.32, 0.33, pelo, 'body');
+    h.box(0, 0.885, 0.015, 0.33, 0.31, 0.29, pelo, 'body');
+    h.box(0, 1.044, -0.035, 0.42, 0.21, 0.36, crista, 'body');
+
+    // As garras acompanham o braço ou a perna da mesma faixa de altura.
+    h.pair(0.261, 0.30, 0.018, 0.246, 0.49, 0.26, pelo, 'limb');
+    h.pair(0.351, 0.066, -0.101, 0.146, 0.132, 0.287, garra, 'limb');
+    h.pair(0.389, 0.941, -0.05, 0.49, 0.148, 0.18, pelo, 'limb');
+    h.pair(0.632, 0.861, -0.133, 0.245, 0.159, 0.23, garra, 'limb');
+    h.pair(0.711, 0.794, -0.20, 0.096, 0.145, 0.15, garra, 'limb');
+
+    h.box(0, 1.361, -0.032, 0.65, 0.405, 0.46, rosto, 'head');
+    h.box(0, 1.207, -0.102, 0.46, 0.216, 0.41, pelo, 'head');
+    h.pair(0.183, 1.319, -0.267, 0.185, 0.102, 0.064, esclera, 'head');
+    h.pair(0.166, 1.309, -0.305, 0.060, 0.090, 0.036, iris, 'head');
+    h.box(0, 1.392, -0.279, 0.105, 0.154, 0.059, gema, 'head');
+
+    // Leque oval com centro alto e abas laterais mais baixas.
+    h.box(0, 1.726, 0.11, 0.675, 0.39, 0.31, crista, 'head');
+    h.box(0, 1.941, 0.103, 0.379, 0.133, 0.25, luzCrista, 'head');
+    h.pair(0.359, 1.717, 0.126, 0.327, 0.242, 0.28, crista, 'head');
+    h.box(0, 1.583, 0.13, 1.09, 0.171, 0.32, pena, 'head');
+    h.pair(0.413, 1.273, 0.027, 0.309, 0.12, 0.194, pena, 'head');
+
+    h.box(0, 0.622, 0.235, 0.21, 0.16, 0.27, pena, 'tail');
+    h.box(0.095, 0.613, 0.48, 0.34, 0.194, 0.33, pena, 'tail');
+    h.box(-0.102, 0.76, 0.45, 0.19, 0.137, 0.39, crista, 'tail');
+  },
+};
+
+// #462 Magnezone — disco metálico único com três olhos e ímãs em ferradura.
+const MAGNEZONE: SpeciesArt = {
+  build(h) {
+    const aco = '#a8c3d5';
+    const tampa = '#c9c9bf';
+    const aro = '#8daabd';
+    const base = '#586f85';
+    const parafuso = '#8c9197';
+    const ima = '#40454e';
+    const branco = '#f9f6ec';
+    const pupila = '#2c323b';
+    const iris = '#df5c53';
+    const centroIris = '#a73b37';
+    const azul = '#45b9e8';
+    const vermelho = '#ee6861';
+    const amarelo = '#edce43';
+
+    h.box(0, 0.996, 0.02, 1.04, 0.182, 0.77, tampa, 'body');
+    h.box(0, 0.827, -0.022, 1.25, 0.24, 0.99, aco, 'body');
+    h.box(0, 0.698, 0.011, 1.85, 0.095, 1.21, aro, 'body');
+    h.box(0, 0.589, 0.025, 1.35, 0.16, 1.07, base, 'body');
+    h.box(0, 0.453, 0.043, 0.96, 0.17, 0.77, base, 'body');
+    h.pair(0.674, 0.805, -0.21, 0.36, 0.216, 0.46, aco, 'body');
+
+    h.box(0, 0.835, -0.507, 0.45, 0.233, 0.06, branco, 'body');
+    h.box(0, 0.829, -0.545, 0.216, 0.172, 0.036, iris, 'body');
+    h.box(0, 0.826, -0.566, 0.088, 0.079, 0.025, centroIris, 'body');
+    h.pair(0.688, 0.817, -0.441, 0.177, 0.155, 0.057, branco, 'body');
+    h.pair(0.688, 0.819, -0.474, 0.027, 0.034, 0.024, pupila, 'body');
+
+    // A antena é o pivô de cabeça; a haste fica embutida na cúpula.
+    h.box(0, 1.168, 0.063, 0.092, 0.24, 0.093, amarelo, 'head');
+    h.box(0, 1.304, 0.063, 0.198, 0.137, 0.195, amarelo, 'head');
+    h.pair(0.644, 0.971, 0.021, 0.121, 0.27, 0.136, parafuso, 'body');
+    h.pair(0.686, 1.106, 0.031, 0.266, 0.106, 0.23, tampa, 'body');
+
+    // As ferraduras são rígidas, encaixadas sob as cápsulas, com vão entre polos.
+    h.pair(0.676, 0.366, -0.009, 0.22, 0.515, 0.234, ima, 'body');
+    h.pair(0.685, 0.458, -0.193, 0.211, 0.168, 0.322, ima, 'body');
+    h.pair(0.678, 0.458, -0.377, 0.198, 0.17, 0.095, azul, 'body');
+    h.pair(0.747, 0.196, -0.186, 0.213, 0.147, 0.30, ima, 'body');
+    h.pair(0.796, 0.163, -0.352, 0.203, 0.151, 0.095, vermelho, 'body');
+  },
+};
+
+// #470 Leafeon — raposa creme com orelhas de folha e cauda folhosa erguida.
+const LEAFEON: SpeciesArt = {
+  build(h) {
+    const creme = '#f0d99c';
+    const focinho = '#f8e6ae';
+    const folha = '#74b692';
+    const folhaLuz = '#9bceaa';
+    const folhaSombra = '#508766';
+    const interior = '#996235';
+    const pata = '#aa743e';
+    const olho = '#704522';
+    const brilho = '#fff5db';
+
+    h.box(0, 0.695, 0.12, 0.55, 0.42, 0.99, creme, 'body');
+    h.box(0, 0.937, -0.29, 0.382, 0.56, 0.37, creme, 'body');
+    h.box(0, 0.85, -0.467, 0.27, 0.23, 0.163, folha, 'body');
+
+    h.pair(0.178, 0.375, -0.303, 0.153, 0.64, 0.193, creme, 'limb');
+    h.pair(0.185, 0.087, -0.36, 0.159, 0.174, 0.252, pata, 'limb');
+    h.pair(0.196, 0.393, 0.489, 0.22, 0.665, 0.296, creme, 'limb');
+    h.pair(0.211, 0.087, 0.523, 0.165, 0.174, 0.231, pata, 'limb');
+
+    h.box(0, 1.211, -0.425, 0.56, 0.372, 0.45, creme, 'head');
+    h.box(0, 1.105, -0.585, 0.36, 0.182, 0.28, focinho, 'head');
+    h.pair(0.183, 1.209, -0.655, 0.109, 0.156, 0.060, olho, 'head');
+    h.pair(0.185, 1.247, -0.687, 0.037, 0.057, 0.021, brilho, 'head');
+    h.box(0, 1.099, -0.728, 0.065, 0.046, 0.029, interior, 'head');
+
+    h.pair(0.284, 1.52, -0.353, 0.216, 0.39, 0.222, folha, 'head');
+    h.pair(0.401, 1.772, -0.278, 0.104, 0.378, 0.123, folhaLuz, 'head');
+    h.pair(0.294, 1.507, -0.466, 0.106, 0.247, 0.048, interior, 'head');
+    h.box(0.005, 1.452, -0.626, 0.114, 0.263, 0.146, folhaSombra, 'head');
+    h.box(0.087, 1.598, -0.582, 0.177, 0.132, 0.209, folha, 'head');
+
+    // A nervura sobe da garupa até o limbo largo e a ponta fina.
+    h.box(0.01, 0.895, 0.647, 0.18, 0.245, 0.28, folhaSombra, 'tail');
+    h.box(0.065, 1.122, 0.799, 0.282, 0.295, 0.37, folhaSombra, 'tail');
+    h.box(0.141, 1.427, 0.907, 0.34, 0.394, 0.379, folha, 'tail');
+    h.box(0.246, 1.701, 0.998, 0.148, 0.259, 0.193, folhaLuz, 'tail');
+  },
+};
+
+// #471 Glaceon — quadrúpede glacial com franja azul e duas fitas pendentes.
+const GLACEON: SpeciesArt = {
+  build(h) {
+    const gelo = '#b3dfe2';
+    const focinho = '#cae9e7';
+    const franja = '#479fbd';
+    const fita = '#4a9eb2';
+    const petroleo = '#316d7b';
+    const olho = '#183d49';
+
+    h.box(0, 0.668, 0.12, 0.505, 0.385, 0.94, gelo, 'body');
+    h.box(0, 0.894, -0.287, 0.36, 0.581, 0.37, gelo, 'body');
+    h.box(0, 0.852, 0.169, 0.285, 0.075, 0.316, petroleo, 'body');
+
+    h.pair(0.173, 0.375, -0.315, 0.157, 0.635, 0.19, gelo, 'limb');
+    h.pair(0.185, 0.107, -0.342, 0.164, 0.214, 0.237, petroleo, 'limb');
+    h.pair(0.185, 0.368, 0.457, 0.181, 0.642, 0.264, gelo, 'limb');
+    h.pair(0.198, 0.107, 0.491, 0.161, 0.214, 0.227, petroleo, 'limb');
+
+    h.box(0, 1.237, -0.414, 0.529, 0.374, 0.441, gelo, 'head');
+    h.box(0, 1.112, -0.574, 0.317, 0.156, 0.222, focinho, 'head');
+    h.pair(0.184, 1.222, -0.647, 0.116, 0.128, 0.069, olho, 'head');
+    h.box(0, 1.369, -0.62, 0.438, 0.171, 0.114, franja, 'head');
+
+    h.pair(0.321, 1.46, -0.332, 0.274, 0.175, 0.24, gelo, 'head');
+    h.pair(0.478, 1.549, -0.237, 0.198, 0.19, 0.164, gelo, 'head');
+    h.pair(0.388, 1.475, -0.454, 0.152, 0.102, 0.054, petroleo, 'head');
+
+    // As fitas são extensões da franja, com ponteiras em cunha.
+    h.pair(0.256, 1.131, -0.646, 0.104, 0.348, 0.121, fita, 'head');
+    h.pair(0.314, 0.917, -0.714, 0.168, 0.195, 0.14, petroleo, 'head');
+
+    h.box(0, 0.787, 0.664, 0.127, 0.112, 0.298, gelo, 'tail');
+    h.box(-0.018, 0.854, 0.902, 0.124, 0.134, 0.261, gelo, 'tail');
+    h.box(-0.048, 0.969, 1.076, 0.213, 0.191, 0.266, petroleo, 'tail');
+    h.box(-0.078, 1.122, 1.209, 0.13, 0.177, 0.202, petroleo, 'tail');
+  },
+};
+
+// #473 Mamoswine — mamute baixo e largo, de presas erguidas e máscara azul.
+const MAMOSWINE: SpeciesArt = {
+  build(h) {
+    const pelo = '#8d653c';
+    const dorso = '#a67a4d';
+    const sombra = '#694930';
+    const peloRosto = '#d8bd8b';
+    const bordaMascara = '#f0e5d4';
+    const mascara = '#79b5ca';
+    const olho = '#191d21';
+    const focinho = '#b58887';
+    const narina = '#754e56';
+    const marfim = '#f5ecdb';
+    const basePresa = '#e0cfba';
+    const casco = '#b3a293';
+
+    h.box(0, 0.832, 0.119, 1.147, 0.727, 1.135, pelo, 'body');
+    h.box(0, 1.154, 0.121, 1.007, 0.346, 1.092, pelo, 'body');
+    h.box(0, 1.35, 0.095, 0.716, 0.239, 0.828, dorso, 'body');
+    h.box(0, 0.675, 0.466, 0.932, 0.569, 0.815, sombra, 'body');
+
+    h.pair(0.359, 0.348, -0.39, 0.359, 0.601, 0.436, pelo, 'limb');
+    h.pair(0.365, 0.08, -0.473, 0.309, 0.16, 0.339, casco, 'limb');
+    h.pair(0.357, 0.338, 0.61, 0.34, 0.584, 0.414, sombra, 'limb');
+    h.pair(0.364, 0.08, 0.663, 0.278, 0.16, 0.329, casco, 'limb');
+
+    h.box(0, 1.17, -0.456, 0.829, 0.435, 0.365, bordaMascara, 'head');
+    h.box(0, 1.209, -0.643, 0.563, 0.14, 0.062, mascara, 'head');
+    h.pair(0.231, 1.216, -0.653, 0.293, 0.259, 0.089, mascara, 'head');
+    h.pair(0.232, 1.236, -0.704, 0.143, 0.138, 0.037, olho, 'head');
+    h.box(0, 0.945, -0.626, 0.632, 0.33, 0.25, peloRosto, 'head');
+    h.box(0, 0.992, -0.801, 0.294, 0.213, 0.173, focinho, 'head');
+    h.pair(0.077, 0.987, -0.889, 0.04, 0.084, 0.035, narina, 'head');
+
+    // Presas nascem junto ao focinho, descem e voltam a subir longe da face.
+    h.pair(0.352, 0.655, -0.692, 0.242, 0.34, 0.277, basePresa, 'head');
+    h.pair(0.493, 0.457, -0.861, 0.29, 0.218, 0.324, marfim, 'head');
+    h.pair(0.637, 0.563, -1.022, 0.172, 0.254, 0.224, marfim, 'head');
+    h.pair(0.663, 0.744, -1.101, 0.076, 0.174, 0.116, marfim, 'head');
+  },
+};
+
+// #474 Porygon-Z — cabeça sem pescoço e corpo suspenso entre aletas azuis.
+const PORYGON_Z: SpeciesArt = {
+  build(h) {
+    const rosa = '#c54b69';
+    const rosaLuz = '#de657f';
+    const rosaSombra = '#a33c5f';
+    const azul = '#429bbb';
+    const azulLuz = '#69b8cf';
+    const azulSombra = '#317d9d';
+    const amarelo = '#f6d174';
+    const anel = '#8c6637';
+    const pupila = '#31353b';
+
+    h.box(0, 0.812, 0.09, 0.503, 0.567, 0.437, rosaSombra, 'body');
+    h.box(0, 0.827, -0.052, 0.473, 0.45, 0.356, azul, 'body');
+    h.box(0, 0.945, -0.239, 0.274, 0.241, 0.075, rosaLuz, 'body');
+    h.box(0, 0.825, -0.241, 0.186, 0.09, 0.081, rosaLuz, 'body');
+    h.box(0, 0.674, 0.012, 0.371, 0.31, 0.409, azulSombra, 'body');
+
+    // Aletas em pose de voo: pontas afiladas, todas presas ao tronco.
+    h.box(-0.326, 0.947, 0.036, 0.278, 0.15, 0.17, azulSombra, 'body');
+    h.box(-0.522, 1.015, 0.004, 0.345, 0.198, 0.21, azul, 'body');
+    h.box(-0.698, 1.086, -0.02, 0.212, 0.147, 0.172, azulLuz, 'body');
+    h.box(0.316, 0.981, 0.063, 0.235, 0.197, 0.191, azulSombra, 'body');
+    h.box(0.472, 1.12, 0.068, 0.278, 0.259, 0.213, azul, 'body');
+    h.box(0.603, 1.28, 0.075, 0.227, 0.243, 0.19, azulLuz, 'body');
+    h.box(0.688, 1.417, 0.081, 0.131, 0.123, 0.13, azulLuz, 'body');
+
+    h.box(0, 0.465, 0.212, 0.104, 0.267, 0.142, azulSombra, 'tail');
+    h.box(-0.032, 0.256, 0.286, 0.152, 0.245, 0.201, azul, 'tail');
+    h.box(-0.062, 0.111, 0.312, 0.202, 0.222, 0.196, azulLuz, 'tail');
+
+    // Só a cabeça se separa: a antiga ligação de pescoço do Porygon2 desaparece.
+    h.box(0, 1.48, -0.015, 0.565, 0.404, 0.501, rosa, 'head', {
+      floating: true,
+      note: 'Cabeça suspensa, com vão anatômico entre cabeça e tronco na arte oficial.',
+    });
+    h.box(0, 1.66, 0.011, 0.44, 0.203, 0.398, rosaLuz, 'head');
+    h.box(0, 1.318, -0.039, 0.437, 0.137, 0.385, rosaSombra, 'head');
+    h.box(0, 1.786, 0.134, 0.136, 0.203, 0.163, rosa, 'head');
+    h.box(0, 1.917, 0.196, 0.087, 0.138, 0.098, rosaLuz, 'head');
+    h.box(0, 1.449, -0.389, 0.332, 0.17, 0.333, azul, 'head');
+    h.box(0, 1.425, -0.546, 0.223, 0.104, 0.176, azulLuz, 'head');
+
+    // Os dois olhos-alvo ficam na curva lateral da cabeça, à raiz do bico.
+    h.pair(0.259, 1.467, -0.164, 0.125, 0.267, 0.193, amarelo, 'head');
+    h.pair(0.318, 1.465, -0.176, 0.044, 0.193, 0.138, anel, 'head');
+    h.pair(0.342, 1.465, -0.18, 0.031, 0.147, 0.109, amarelo, 'head');
+    h.pair(0.358, 1.466, -0.187, 0.028, 0.087, 0.064, pupila, 'head');
+  },
+};
+
 // #479 Rotom (base) — gota de plasma suspensa entre dois raios.
 const ROTOM: SpeciesArt = {
   build(h) {
@@ -125,6 +388,12 @@ const PALKIA: SpeciesArt = {
 };
 
 export const ART_B15: Readonly<Record<number, SpeciesArt>> = {
+  461: WEAVILE,
+  462: MAGNEZONE,
+  470: LEAFEON,
+  471: GLACEON,
+  473: MAMOSWINE,
+  474: PORYGON_Z,
   479: ROTOM,
   483: DIALGA,
   484: PALKIA,

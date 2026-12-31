@@ -296,6 +296,47 @@ const HERACROSS: SpeciesArt = {
   },
 };
 
+// #215 Sneasel de Johto — orelha assimétrica, duas gemas e leque caudal.
+const SNEASEL: SpeciesArt = {
+  build(h) {
+    const pelo = '#28516a';
+    const cabeca = '#356579';
+    const pluma = '#d96777';
+    const raiz = '#a44960';
+    const gema = '#f4ca64';
+    const marfim = '#e6e9f1';
+    const iris = '#b94454';
+
+    h.box(0, 0.47, 0.045, 0.40, 0.30, 0.32, pelo, 'body');
+    h.box(0, 0.745, -0.035, 0.31, 0.49, 0.31, pelo, 'body');
+    h.box(0, 0.81, -0.20, 0.095, 0.17, 0.048, gema, 'body');
+
+    h.box(0, 1.14, -0.078, 0.57, 0.37, 0.40, cabeca, 'head');
+    h.box(0, 1.02, -0.15, 0.41, 0.22, 0.33, cabeca, 'head');
+    h.pair(0.167, 1.115, -0.288, 0.156, 0.082, 0.054, marfim, 'head');
+    h.pair(0.135, 1.111, -0.316, 0.046, 0.072, 0.029, iris, 'head');
+    h.box(0, 1.236, -0.281, 0.092, 0.146, 0.051, gema, 'head');
+
+    h.box(-0.177, 1.375, -0.012, 0.137, 0.20, 0.15, pelo, 'head');
+    h.box(0.181, 1.381, 0.005, 0.17, 0.205, 0.149, raiz, 'head');
+    h.box(0.245, 1.524, 0.025, 0.18, 0.25, 0.124, pluma, 'head');
+    h.box(0.317, 1.681, 0.06, 0.117, 0.16, 0.096, pluma, 'head');
+
+    // Os dois dentes de cada garra acompanham o braço no mesmo pivô.
+    h.pair(0.28, 0.824, -0.056, 0.305, 0.207, 0.143, pelo, 'limb');
+    h.pair(0.407, 0.728, -0.13, 0.125, 0.156, 0.15, marfim, 'limb');
+    h.pair(0.463, 0.754, -0.051, 0.09, 0.136, 0.138, marfim, 'limb');
+    h.pair(0.159, 0.263, 0.018, 0.161, 0.493, 0.237, pelo, 'limb');
+    h.pair(0.122, 0.063, -0.093, 0.081, 0.126, 0.21, marfim, 'limb');
+    h.pair(0.212, 0.066, -0.083, 0.086, 0.132, 0.19, marfim, 'limb');
+
+    h.box(0, 0.51, 0.22, 0.24, 0.21, 0.23, raiz, 'tail');
+    h.box(-0.20, 0.61, 0.336, 0.287, 0.10, 0.21, pluma, 'tail');
+    h.box(0.009, 0.485, 0.431, 0.131, 0.12, 0.342, pluma, 'tail');
+    h.box(0.19, 0.338, 0.362, 0.252, 0.165, 0.228, pluma, 'tail');
+  },
+};
+
 export const ART_B07: Record<number, SpeciesArt> = {
   196: ESPEON,
   197: UMBREON,
@@ -304,4 +345,5 @@ export const ART_B07: Record<number, SpeciesArt> = {
   200: MISDREAVUS,
   212: SCIZOR,
   214: HERACROSS,
+  215: SNEASEL,
 };

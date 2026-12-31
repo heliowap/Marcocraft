@@ -464,6 +464,45 @@ const MAGNEMITE: SpeciesArt = {
   },
 };
 
+// #82 Magneton de Kanto — ficha /tmp/opencode/refs/magneton.json.
+const MAGNETON: SpeciesArt = {
+  build(h) {
+    const aco = '#b4cbd6';
+    const acoLuz = '#c5dbe4';
+    const ima = '#82929d';
+    const vermelho = '#d45d65';
+    const azul = '#4788cf';
+    const branco = '#f4f8fa';
+    const pupila = '#242932';
+    const parafuso = '#9aabbf';
+
+    // O núcleo superior une os outros dois sem fechar o vão inferior.
+    // Cada olho permanece rígido com a sua cápsula metálica.
+    h.box(0, 0.88, 0.04, 0.48, 0.45, 0.43, acoLuz, 'body');
+    h.box(0, 1.055, 0.042, 0.34, 0.15, 0.33, aco, 'body');
+    h.pair(0.33, 0.53, -0.02, 0.43, 0.41, 0.42, aco, 'body');
+    h.box(0, 0.879, -0.181, 0.235, 0.237, 0.038, branco, 'body');
+    h.box(0, 0.875, -0.204, 0.036, 0.044, 0.02, pupila, 'body');
+    h.pair(0.365, 0.514, -0.237, 0.205, 0.218, 0.04, branco, 'body');
+    h.pair(0.389, 0.511, -0.261, 0.034, 0.039, 0.02, pupila, 'body');
+    // O parafuso é a única peça móvel, com a haste embutida na coroa.
+    h.box(0, 1.147, 0.045, 0.11, 0.132, 0.106, ima, 'head');
+    h.box(0, 1.224, 0.045, 0.224, 0.053, 0.187, parafuso, 'head');
+
+    // Seis ferraduras em três pares: as superiores abrem para cima, as
+    // médias para fora e as inferiores para baixo, separadas em profundidade.
+    h.pair(0.307, 0.968, 0.06, 0.26, 0.14, 0.152, ima, 'body');
+    h.pair(0.255, 1.124, 0.06, 0.082, 0.22, 0.152, vermelho, 'body');
+    h.pair(0.412, 1.097, 0.06, 0.082, 0.175, 0.152, azul, 'body');
+    h.pair(0.52, 0.631, 0.02, 0.12, 0.265, 0.16, ima, 'body');
+    h.pair(0.636, 0.721, 0.02, 0.162, 0.086, 0.16, azul, 'body');
+    h.pair(0.655, 0.543, 0.02, 0.19, 0.089, 0.16, vermelho, 'body');
+    h.pair(0.238, 0.325, -0.04, 0.153, 0.203, 0.346, ima, 'body');
+    h.pair(0.267, 0.209, -0.166, 0.109, 0.15, 0.086, azul, 'body');
+    h.pair(0.21, 0.156, 0.093, 0.115, 0.226, 0.085, vermelho, 'body');
+  },
+};
+
 // #91 Cloyster — ficha /tmp/opencode/refs/cloyster.json.
 const CLOYSTER: SpeciesArt = {
   build(h) {
@@ -523,5 +562,6 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   79: SLOWPOKE,
   80: SLOWBRO,
   81: MAGNEMITE,
+  82: MAGNETON,
   91: CLOYSTER,
 };

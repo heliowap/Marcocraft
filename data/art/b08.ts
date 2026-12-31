@@ -3,6 +3,82 @@
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
 export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
+  // Swinub: cúpula baixa rajada e focinho rente ao chão.
+  220: {
+    build(h) {
+      const pelo = '#ad866b';
+      const dorso = '#bd997e';
+      const barra = '#987157';
+      const listra = '#674332';
+      const focinho = '#d4858e';
+      const traco = '#503139';
+
+      h.box(0, 0.267, 0.035, 0.86, 0.35, 1.15, pelo, 'body');
+      h.box(0, 0.438, 0.023, 0.82, 0.351, 1.06, pelo, 'body');
+      h.box(0, 0.592, 0.06, 0.69, 0.26, 0.81, dorso, 'body');
+      h.box(0, 0.71, 0.105, 0.49, 0.15, 0.63, dorso, 'body');
+      h.box(0, 0.164, 0.133, 0.70, 0.17, 1.22, barra, 'body');
+
+      // Três listras atravessam o dorso e descem em degraus pelos flancos.
+      for (const z of [-0.145, 0.055, 0.265]) {
+        h.box(0, 0.78, z, 0.50, 0.034, 0.088, listra, 'body');
+        h.pair(0.281, 0.722, z + 0.029, 0.135, 0.114, 0.112, listra, 'body');
+        h.pair(0.377, 0.593, z + 0.071, 0.115, 0.18, 0.127, listra, 'body');
+      }
+
+      h.box(0, 0.31, -0.50, 0.62, 0.352, 0.262, pelo, 'head');
+      h.box(0, 0.223, -0.639, 0.32, 0.172, 0.146, focinho, 'head');
+      h.pair(0.079, 0.236, -0.715, 0.027, 0.059, 0.025, traco, 'head');
+      h.pair(0.177, 0.383, -0.629, 0.147, 0.035, 0.038, traco, 'head');
+
+      h.pair(0.246, 0.095, -0.424, 0.183, 0.19, 0.237, barra, 'limb');
+      h.pair(0.245, 0.095, 0.388, 0.19, 0.19, 0.258, barra, 'limb');
+    },
+  },
+
+  // Piloswine: capuz inclinado, franja irregular e presas curtas sob o pelo.
+  221: {
+    build(h) {
+      const pelo = '#a88268';
+      const dorso = '#b08a70';
+      const franja = '#a27a61';
+      const barra = '#916c55';
+      const focinho = '#d88c8d';
+      const narina = '#683d41';
+      const marfim = '#e9e1d4';
+      const casco = '#6e5141';
+
+      h.box(0, 0.794, 0.215, 1.046, 1.19, 1.12, pelo, 'body');
+      h.box(0, 1.284, 0.184, 0.97, 0.69, 1.02, pelo, 'body');
+      h.box(0, 1.578, 0.196, 0.79, 0.42, 0.808, dorso, 'body');
+      h.box(0, 1.75, 0.219, 0.534, 0.197, 0.571, dorso, 'body');
+      h.box(0, 0.285, 0.14, 1.015, 0.321, 1.35, barra, 'body');
+      h.box(-0.15, 0.194, 0.65, 0.64, 0.171, 0.511, barra, 'body');
+
+      // Cada faixa avança em -Z ao descer do alto do capuz.
+      h.box(0, 1.351, -0.293, 0.74, 0.439, 0.636, pelo, 'head');
+      h.box(0, 1.044, -0.378, 0.932, 0.583, 0.639, pelo, 'head');
+      h.box(0, 0.681, -0.435, 1.099, 0.438, 0.697, franja, 'head');
+      h.box(-0.454, 0.389, -0.522, 0.254, 0.486, 0.555, franja, 'head');
+      h.box(-0.235, 0.489, -0.703, 0.19, 0.271, 0.259, franja, 'head');
+      h.box(0.032, 0.536, -0.744, 0.236, 0.276, 0.255, franja, 'head');
+      h.box(0.421, 0.418, -0.564, 0.261, 0.441, 0.481, franja, 'head');
+
+      // O focinho fica atrás da aba. As presas fazem um U curto junto ao chão.
+      h.box(0, 0.267, -0.65, 0.341, 0.183, 0.217, focinho, 'head');
+      h.pair(0.078, 0.268, -0.755, 0.033, 0.052, 0.027, narina, 'head');
+      h.pair(0.272, 0.262, -0.621, 0.17, 0.203, 0.18, marfim, 'head');
+      h.pair(0.291, 0.151, -0.716, 0.171, 0.156, 0.223, marfim, 'head');
+      h.pair(0.317, 0.217, -0.813, 0.081, 0.184, 0.097, marfim, 'head');
+
+      // As pontas dos cascos mal saem da bainha; cada casco segue sua perna.
+      h.pair(0.299, 0.189, -0.363, 0.23, 0.325, 0.294, barra, 'limb');
+      h.pair(0.299, 0.041, -0.398, 0.207, 0.082, 0.24, casco, 'limb');
+      h.pair(0.318, 0.189, 0.535, 0.238, 0.325, 0.283, barra, 'limb');
+      h.pair(0.318, 0.041, 0.507, 0.214, 0.082, 0.223, casco, 'limb');
+    },
+  },
+
   // Skarmory: bico de lança e primárias carmesim sob as lâminas de aço.
   227: {
     build(h) {
@@ -117,6 +193,47 @@ export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
       h.box(0, 1.28, 1.21, 0.10, 0.46, 0.11, ponta, 'tail');
       h.box(0, 1.48, 0.97, 0.09, 0.09, 0.51, ponta, 'tail');
       h.box(0, 1.43, 0.71, 0.22, 0.19, 0.22, ponta, 'tail');
+    },
+  },
+
+  // Porygon2: volumes arredondados em degraus, pescoço curvo e pés ovais.
+  233: {
+    build(h) {
+      const coral = '#d65f75';
+      const pescoco = '#c8546d';
+      const azul = '#6eb4cf';
+      const azulEscuro = '#5598b7';
+      const branco = '#f3eee9';
+      const pupila = '#29232c';
+
+      h.box(0, 0.463, 0.176, 0.846, 0.408, 0.924, coral, 'body');
+      h.box(0, 0.608, 0.142, 0.702, 0.351, 0.818, coral, 'body');
+      h.box(0, 0.766, 0.095, 0.534, 0.163, 0.628, coral, 'body');
+      h.box(0, 0.333, -0.157, 0.68, 0.234, 0.352, azulEscuro, 'body');
+      h.box(0, 0.246, 0.025, 0.564, 0.181, 0.648, azulEscuro, 'body');
+      h.box(0, 0.857, -0.123, 0.338, 0.298, 0.414, coral, 'body');
+      h.box(0, 1.01, -0.229, 0.256, 0.332, 0.337, pescoco, 'body');
+
+      h.box(0, 1.301, -0.343, 0.663, 0.432, 0.592, coral, 'head');
+      h.box(0, 1.5, -0.342, 0.575, 0.227, 0.514, coral, 'head');
+      h.box(0, 1.595, -0.331, 0.43, 0.124, 0.403, coral, 'head');
+      h.box(0, 1.142, -0.361, 0.491, 0.218, 0.491, coral, 'head');
+      h.pair(0.272, 1.373, -0.558, 0.133, 0.241, 0.208, branco, 'head');
+      h.pair(0.274, 1.373, -0.573, 0.151, 0.183, 0.2, branco, 'head');
+      h.pair(0.291, 1.365, -0.644, 0.073, 0.132, 0.079, pupila, 'head');
+
+      h.box(0, 1.225, -0.648, 0.454, 0.193, 0.257, azul, 'head');
+      h.box(0, 1.189, -0.791, 0.485, 0.139, 0.231, azul, 'head');
+      h.box(0, 1.159, -0.921, 0.355, 0.102, 0.101, azul, 'head');
+
+      h.pair(0.432, 0.233, 0.174, 0.31, 0.339, 0.456, azul, 'limb');
+      h.pair(0.426, 0.12, 0.174, 0.235, 0.24, 0.332, azul, 'limb');
+
+      h.box(0, 0.695, 0.496, 0.17, 0.272, 0.228, azulEscuro, 'tail');
+      h.box(0, 0.868, 0.583, 0.207, 0.212, 0.203, azulEscuro, 'tail');
+      h.box(0, 1.048, 0.665, 0.28, 0.305, 0.259, azul, 'tail');
+      h.box(0, 1.235, 0.727, 0.272, 0.257, 0.236, azul, 'tail');
+      h.box(0, 1.392, 0.77, 0.151, 0.13, 0.128, azul, 'tail');
     },
   },
 
