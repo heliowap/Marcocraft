@@ -87,6 +87,17 @@ corretos. Bunnelby foi identificado pelos dois; Pidgey, por um. Butterfree
 continuou sem reconhecimento na prancha ortográfica (Froslass ou
 indefinido), mesmo após a última iteração.
 
+Rodada 8 (2 revisores Sol 6.2 medium): 12 e 13 primeiros palpites corretos
+em capturas do Tema Aurora sem nomes, com ordem embaralhada. Ambos
+identificaram **Butterfree com confiança alta**, pelas asas brancas com
+bordas escuras, pelos olhos vermelhos e pelo corpo roxo. Samurott foi
+reconhecido por um; o outro sugeriu Vikavolt. Ditto não foi identificado
+na captura (um revisor viu Goodra; o outro ficou sem palpite), mas ambos
+o reconheceram com confiança alta na prancha ortográfica da mesma arte.
+Somadas as duas vistas da versão atual, as 14 espécies foram identificadas
+por pelo menos um revisor; o ângulo ainda afeta a leitura de Butterfree,
+Samurott e Ditto.
+
 ## Registro final
 
 | # | Espécie | Traços conferidos na prancha com a referência | Parecer cego R6 |
@@ -107,8 +118,8 @@ indefinido), mesmo após a última iteração.
 | 0659 | Bunnelby | Orelhas altas de pontas marrons; pelagem cinza; nariz e pés marrons | 1 acerto (média); confundido com Pinsir |
 
 O parecer cego é de revisores que não fizeram a modelagem. O aceite de
-todas as espécies permanece pendente da revisão da versão atual e da
-decisão sobre o orçamento.
+todas as espécies permanece pendente da decisão do dono sobre a
+fidelidade visual e o orçamento.
 
 ## Verificação no jogo e retrato
 
@@ -128,7 +139,8 @@ rodada não conta como validação do retrato. A Pokédex passou a pedir a
 arte ao abrir cada cartão, inclusive quando a espécie ainda não apareceu
 em 3D naquela sessão. Repetimos a captura e conferimos o modelo nos 14
 cartões, completando **42 imagens** nos três conjuntos. As imagens e as
-referências ficam fora do Git.
+referências ficam fora do Git. As três capturas do Butterfree foram
+refeitas e conferidas após o último redesenho.
 
 ## Aprovação do dono
 
