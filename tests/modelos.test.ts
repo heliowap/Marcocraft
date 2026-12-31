@@ -23,6 +23,8 @@ import {
   clearSharedGeometryCache, disposeModel, sharedGeometryStats,
 } from '../packages/client/src/voxels.js';
 import { EntityView, portrait } from '../packages/client/src/entities.js';
+import { createParticles } from '../packages/client/src/particles.js';
+import { ClientWorld } from '../packages/client/src/world.js';
 
 interface FakeCanvas {
   width: number; height: number; ops: unknown[][];
@@ -346,6 +348,25 @@ describe('catálogo de modelos voxel das 1025 espécies', () => {
     b.dispose();
     expect(sharedGeometryStats().activeRefs).toBe(0);
     clearSharedGeometryCache(true);
+  });
+
+  it('atualiza o Gyarados mesmo com as duas barbatanas no mesmo lado do eixo do modelo', async () => {
+    const species = SPECIES_BY_NO.get(130)!;
+    const atlas = new THREE.Texture();
+    const scene = new THREE.Scene();
+    const world = new ClientWorld();
+    const particles = createParticles({ scene, atlas, getBlock: () => 0, brightness: () => 1 });
+    const view = new EntityView(snap(species.kind), 1, atlas);
+    try {
+      await view.whenModelReady();
+      expect(view.modelIsFallback).toBe(false);
+      expect(sceneStats(view.group).meshes.filter(mesh => mesh.userData.part === 'wing')).toHaveLength(1);
+      expect(() => view.update(0.05, world, 1, particles)).not.toThrow();
+    } finally {
+      view.dispose();
+      disposeModel(scene);
+      atlas.dispose();
+    }
   });
 
   it('remove entidade durante o carregamento e mantém fallback em falha', async () => {

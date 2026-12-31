@@ -546,7 +546,8 @@ export class EntityView {
       this.lift += (this.riddenLift - this.lift) * approach(0.5, dt);
       m.group.position.y = this.lift;
       this.gait.advance(dt, moved);
-      if (m.wings) {
+      // A arte autoral pode reunir as barbatanas em uma única malha.
+      if (m.wings && m.wings.length >= 2) {
         const flap = Math.sin(now * .005 + this.snap.id) * .36;
         m.wings[0].rotation.z = -flap;
         m.wings[1].rotation.z = flap;
