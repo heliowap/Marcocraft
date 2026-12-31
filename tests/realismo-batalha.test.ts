@@ -589,7 +589,7 @@ it('evolução adiada por espaço não tenta de novo a cada tick', () => {
   expect(mob.evolveRetryAt).toBeUndefined();
 });
 
-it('mira com Esfera atravessa grama substituível até a criatura, sem soltar; parede sólida bloqueia e o solo solta', () => {
+it('mira com Esfera respeita a linha de visão e agachar de mão vazia permite interagir', () => {
   const events = new EventTarget();
   vi.stubGlobal('window', events);
   vi.stubGlobal('document', events);
@@ -601,10 +601,10 @@ it('mira com Esfera atravessa grama substituível até a criatura, sem soltar; p
     }, get: () => ({}) };
     const inv = Array.from({ length: 36 }, () => mkStack(0, 0));
     inv[27] = mkStack(BALL(MOB.PINPIM), 1);
-    let click = true;
+    let click = true, sneaking = false;
     const input = {
       aim: null, aimHeld: false, aimTapped: false, pointAim: false,
-      down: () => false, hit: (a: string) => click && a === 'use', codeHit: () => false, endSprint() {},
+      down: (a: string) => sneaking && a === 'sneak', hit: (a: string) => click && a === 'use', codeHit: () => false, endSprint() {},
     };
     const net = {
       ping: 0, interactEntity: vi.fn(), useItem: vi.fn(), useBlock: vi.fn(), attack: vi.fn(),
@@ -654,6 +654,22 @@ it('mira com Esfera atravessa grama substituível até a criatura, sem soltar; p
     interaction.update(1 / 60);
     expect(net.interactEntity).not.toHaveBeenCalled();
     expect(net.useItem).toHaveBeenCalledWith(0, 59, 2, 1);
+
+    // Desktop: agachar e usar de mão vazia alcança o comando seguir/esperar.
+    block = B.AIR;
+    inv[27] = mkStack(0, 0);
+    sneaking = true;
+    player.pitch = Math.atan2(60.65 - 61.62, 2);
+    net.interactEntity.mockClear(); net.useItem.mockClear();
+    interaction.update(1 / 60);
+    expect(net.interactEntity).toHaveBeenCalledWith(5);
+    expect(net.useItem).not.toHaveBeenCalled();
+
+    // A mão ocupada conserva o uso direto do item ao agachar.
+    inv[27] = mkStack(BALL(MOB.PINPIM), 1);
+    net.interactEntity.mockClear();
+    interaction.update(1 / 60);
+    expect(net.interactEntity).not.toHaveBeenCalled();
   } finally {
     vi.unstubAllGlobals();
   }

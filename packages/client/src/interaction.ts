@@ -282,7 +282,9 @@ export function createInteraction({ player, items, world, entities, overlay, par
     let hit = stack?.id === ITEM.BALDE ? player.rayHit(undefined, true, ray) : aimed;
     const sneaking = input.down('sneak');
     const entity = usableEntity(hit?.dist ?? Infinity, ray);
-    if (entity && !sneaking) {
+    // De mão vazia, agachar ainda permite interagir com a criatura. Com
+    // um item na mão, agachar continua priorizando o uso direto do item.
+    if (entity !== null && (!sneaking || !stack)) {
       net.interactEntity(entity);
       swing();
       return false;
