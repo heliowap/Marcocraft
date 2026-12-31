@@ -207,6 +207,51 @@ const GOLEM: SpeciesArt = {
   },
 };
 
+// #77 Ponyta — ficha /tmp/opencode/refs/ponyta.json.
+const PONYTA: SpeciesArt = {
+  build(h) {
+    const pelagem = '#f8efc9';
+    const sombra = '#e1d5ac';
+    const orelhas = '#b27262';
+    const olhos = '#443027';
+    const cascos = '#274668';
+    const chama = '#e86937';
+    const chamaMedia = '#f58b25';
+    const chamaPonta = '#ffcd16';
+
+    // Barril compacto, peito cheio e pescoço grosso de potro.
+    h.box(0, 0.60, 0.045, 0.37, 0.28, 0.58, pelagem, 'body');
+    h.box(0, 0.67, -0.164, 0.33, 0.34, 0.27, pelagem, 'body');
+    h.box(0, 0.84, -0.22, 0.225, 0.32, 0.22, pelagem, 'body');
+
+    h.box(0, 1.014, -0.296, 0.266, 0.22, 0.28, pelagem, 'head');
+    h.box(0, 0.944, -0.449, 0.191, 0.128, 0.176, sombra, 'head');
+    h.pair(0.132, 1.073, -0.193, 0.08, 0.135, 0.101, orelhas, 'head');
+    h.pair(0.125, 1.033, -0.409, 0.052, 0.072, 0.078, olhos, 'head');
+
+    // O topete cobre a testa sem chifre e se curva para trás acima das orelhas.
+    h.box(0, 1.151, -0.347, 0.24, 0.176, 0.225, chamaMedia, 'head');
+    h.box(-0.02, 1.229, -0.292, 0.207, 0.144, 0.27, chamaPonta, 'head');
+    h.box(-0.038, 1.291, -0.152, 0.122, 0.155, 0.131, chama, 'head');
+    h.box(0, 0.921, -0.083, 0.13, 0.242, 0.138, chama, 'body');
+    h.box(0.014, 0.776, -0.01, 0.14, 0.138, 0.187, chamaMedia, 'body');
+
+    // Cada casco e labareda compartilha o pivô da perna correspondente.
+    h.pair(0.124, 0.326, -0.207, 0.123, 0.593, 0.136, pelagem, 'limb');
+    h.pair(0.124, 0.045, -0.228, 0.139, 0.09, 0.159, cascos, 'limb');
+    h.pair(0.157, 0.349, 0.233, 0.141, 0.621, 0.155, sombra, 'limb');
+    h.pair(0.157, 0.045, 0.218, 0.155, 0.09, 0.167, cascos, 'limb');
+    h.pair(0.174, 0.396, -0.156, 0.106, 0.221, 0.14, chamaMedia, 'limb');
+    h.pair(0.195, 0.407, 0.281, 0.102, 0.222, 0.153, chama, 'limb');
+
+    // Pluma larga e erguida, em contraste com a cauda alongada de Rapidash.
+    h.box(0, 0.644, 0.342, 0.162, 0.173, 0.203, chama, 'tail');
+    h.box(0, 0.762, 0.444, 0.267, 0.203, 0.252, chama, 'tail');
+    h.box(-0.023, 0.87, 0.493, 0.305, 0.186, 0.267, chamaMedia, 'tail');
+    h.box(0.045, 0.999, 0.568, 0.189, 0.167, 0.197, chamaPonta, 'tail');
+  },
+};
+
 // #78 Rapidash — ficha /tmp/opencode/refs/rapidash.json.
 const RAPIDASH: SpeciesArt = {
   build(h) {
@@ -255,6 +300,106 @@ const RAPIDASH: SpeciesArt = {
     h.box(0, 0.87, 0.346, 0.15, 0.16, 0.18, chama, 'tail');
     h.box(0.033, 0.94, 0.488, 0.145, 0.19, 0.23, chamaMedia, 'tail');
     h.box(0.062, 1.035, 0.637, 0.095, 0.145, 0.21, chamaPonta, 'tail');
+  },
+};
+
+// #79 Slowpoke — ficha /tmp/opencode/refs/slowpoke.json.
+const SLOWPOKE: SpeciesArt = {
+  build(h) {
+    const pele = '#eaa4b1';
+    const sombra = '#d18a99';
+    const peleLuz = '#edafbd';
+    const orelhas = '#d996a7';
+    const focinho = '#f1dfba';
+    const labio = '#d7c299';
+    const boca = '#78505c';
+    const lingua = '#db9fab';
+    const branco = '#fbf7f6';
+    const pupila = '#38272e';
+    const pontaCauda = '#f6d5de';
+
+    // O ventre comprido quase roça o chão; o dorso e a testa se unem sem pescoço.
+    h.box(0, 0.124, -0.02, 0.58, 0.18, 0.94, sombra, 'body');
+    h.box(0, 0.262, 0.015, 0.65, 0.25, 0.982, pele, 'body');
+    h.box(0, 0.361, 0.057, 0.536, 0.188, 0.728, pele, 'body');
+    h.box(0, 0.302, -0.378, 0.655, 0.342, 0.439, pele, 'head');
+    h.box(0, 0.434, -0.391, 0.52, 0.142, 0.321, peleLuz, 'head');
+    h.pair(0.292, 0.466, -0.404, 0.146, 0.103, 0.152, orelhas, 'head');
+    h.pair(0.289, 0.512, -0.401, 0.099, 0.077, 0.107, pele, 'head');
+    h.pair(0.205, 0.405, -0.59, 0.139, 0.129, 0.051, branco, 'head');
+    h.pair(0.209, 0.425, -0.623, 0.026, 0.029, 0.034, pupila, 'head');
+
+    // Focinho creme largo e rombo, com o sorriso aberto logo abaixo.
+    h.box(0, 0.161, -0.553, 0.481, 0.167, 0.175, labio, 'head');
+    h.box(0, 0.183, -0.641, 0.411, 0.105, 0.043, boca, 'head');
+    h.box(0, 0.151, -0.658, 0.294, 0.059, 0.04, lingua, 'head');
+    h.box(0, 0.273, -0.593, 0.612, 0.099, 0.167, focinho, 'head');
+    h.box(0, 0.337, -0.592, 0.452, 0.097, 0.144, focinho, 'head');
+
+    // Patas curtas e baixas; as unhas dianteiras acompanham as patas na passada.
+    h.pair(0.256, 0.07, -0.462, 0.211, 0.14, 0.302, pele, 'limb');
+    h.pair(0.267, 0.06, 0.373, 0.223, 0.12, 0.329, pele, 'limb');
+    h.pair(0.279, 0.03, -0.613, 0.082, 0.06, 0.077, branco, 'limb');
+
+    // A base grossa sai da garupa; o arco se alonga sobre o dorso e afina até a ponta clara.
+    h.box(0, 0.381, 0.443, 0.308, 0.338, 0.294, sombra, 'tail');
+    h.box(0.013, 0.529, 0.561, 0.276, 0.315, 0.285, pele, 'tail');
+    h.box(0.008, 0.695, 0.568, 0.232, 0.256, 0.245, pele, 'tail');
+    h.box(-0.01, 0.827, 0.493, 0.192, 0.213, 0.244, pele, 'tail');
+    h.box(-0.035, 0.885, 0.351, 0.153, 0.137, 0.263, peleLuz, 'tail');
+    h.box(-0.055, 0.871, 0.189, 0.105, 0.095, 0.231, pontaCauda, 'tail');
+  },
+};
+
+// #80 Slowbro — ficha /tmp/opencode/refs/slowbro.json.
+const SLOWBRO: SpeciesArt = {
+  build(h) {
+    const pele = '#e58da9';
+    const sombra = '#cb7895';
+    const peleLuz = '#efa4b9';
+    const focinho = '#f3edc8';
+    const labio = '#d7c6a0';
+    const boca = '#72485f';
+    const lingua = '#e88eae';
+    const branco = '#faf7f4';
+    const pupila = '#392738';
+    const ventreFaixa = '#e8dcb1';
+    const ventreBase = '#d4c197';
+    const concha = '#9ba8bf';
+    const conchaLuz = '#b4c4d6';
+    const conchaSombra = '#6d7897';
+    const bocaConcha = '#4b3b58';
+
+    // Tronco em pera com três faixas de ventre, recuando na direção dos pés.
+    h.box(0, 0.49, 0.027, 0.736, 0.626, 0.602, sombra, 'body');
+    h.box(0, 0.889, 0.005, 0.617, 0.49, 0.491, pele, 'body');
+    h.box(0, 0.302, -0.238, 0.455, 0.167, 0.239, ventreBase, 'body');
+    h.box(0, 0.417, -0.267, 0.564, 0.143, 0.243, ventreFaixa, 'body');
+    h.box(0, 0.539, -0.266, 0.541, 0.133, 0.219, focinho, 'body');
+
+    h.box(0, 1.247, -0.092, 0.572, 0.485, 0.447, pele, 'head');
+    h.pair(0.268, 1.480, -0.047, 0.191, 0.171, 0.174, peleLuz, 'head');
+    h.pair(0.162, 1.339, -0.319, 0.124, 0.173, 0.044, branco, 'head');
+    h.pair(0.159, 1.352, -0.346, 0.027, 0.04, 0.027, pupila, 'head');
+    h.box(0, 1.109, -0.29, 0.462, 0.225, 0.198, labio, 'head');
+    h.box(0, 1.125, -0.391, 0.365, 0.151, 0.053, boca, 'head');
+    h.box(0, 1.079, -0.42, 0.23, 0.061, 0.026, lingua, 'head');
+    h.box(0, 1.232, -0.324, 0.505, 0.122, 0.222, focinho, 'head');
+
+    h.pair(0.321, 0.718, -0.191, 0.226, 0.418, 0.267, peleLuz, 'limb');
+    h.pair(0.323, 0.224, -0.069, 0.243, 0.448, 0.355, pele, 'limb');
+    h.pair(0.328, 0.048, -0.256, 0.171, 0.096, 0.102, branco, 'limb');
+
+    // Shellder morde a cauda rosa: abertura escura na base e anéis
+    // cinza-azulados que se estreitam para trás, com espinhos em degraus.
+    h.box(-0.071, 0.262, 0.337, 0.301, 0.239, 0.349, pele, 'tail');
+    h.box(-0.193, 0.455, 0.499, 0.583, 0.51, 0.431, concha, 'tail');
+    h.box(-0.219, 0.623, 0.691, 0.524, 0.482, 0.372, conchaLuz, 'tail');
+    h.box(-0.243, 0.791, 0.835, 0.361, 0.337, 0.273, concha, 'tail');
+    h.box(-0.265, 0.964, 0.922, 0.158, 0.184, 0.144, conchaSombra, 'tail');
+    h.box(-0.462, 0.719, 0.681, 0.151, 0.146, 0.151, conchaLuz, 'tail');
+    h.box(-0.478, 0.348, 0.366, 0.059, 0.177, 0.179, bocaConcha, 'tail');
+    h.box(-0.484, 0.516, 0.403, 0.043, 0.064, 0.136, branco, 'tail');
   },
 };
 
@@ -373,7 +518,10 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   68: MACHAMP,
   69: BELLSPROUT,
   76: GOLEM,
+  77: PONYTA,
   78: RAPIDASH,
+  79: SLOWPOKE,
+  80: SLOWBRO,
   81: MAGNEMITE,
   91: CLOYSTER,
 };

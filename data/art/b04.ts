@@ -8,7 +8,95 @@
 // o que importa aqui é a PROPORÇÃO entre as peças). Cores por região vêm da
 // ficha, não da paleta de tipo.
 
-import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
+import type { ArtHelpers, SpeciesArt } from '../../packages/shared/src/species/art.js';
+
+// #92 Gastly — esfera escura dentro de uma névoa roxa irregular, sem membros.
+const GASTLY: SpeciesArt = {
+  build(h) {
+    const gas = '#806094';
+    const gasSombra = '#644776';
+    const gasLuz = '#9b7bab';
+    const esfera = '#282631';
+    const olhos = '#f1edf3';
+    const presas = '#ede2ef';
+
+    // O centro da névoa fica atrás do rosto; franjas de alturas alternadas
+    // aparecem além da esfera nos três eixos.
+    h.box(0.01, 0.53, 0.141, 0.70, 0.54, 0.43, gas, 'body', { name: 'nuvem' });
+    h.box(-0.15, 0.816, 0.18, 0.36, 0.24, 0.42, gasLuz, 'body', { name: 'franjaSuperior' });
+    h.box(0.207, 0.867, 0.08, 0.25, 0.20, 0.31, gas, 'body', { name: 'franjaAltaDireita' });
+    h.box(-0.377, 0.695, 0.07, 0.23, 0.22, 0.34, gas, 'body', { name: 'franjaAltaEsquerda' });
+    h.box(0.404, 0.624, 0.22, 0.23, 0.25, 0.33, gasLuz, 'body', { name: 'franjaDireita' });
+    h.box(-0.383, 0.38, 0.201, 0.25, 0.20, 0.41, gasSombra, 'body', { name: 'franjaEsquerda' });
+    h.box(-0.178, 0.23, 0.187, 0.34, 0.21, 0.44, gas, 'body', { name: 'franjaInferior' });
+    h.box(0.203, 0.216, 0.17, 0.26, 0.22, 0.37, gasSombra, 'body', { name: 'franjaBaixaDireita' });
+    h.box(0.358, 0.338, 0.24, 0.25, 0.20, 0.32, gas, 'body', { name: 'franjaBaixaLateral' });
+    const notaGas = 'Arte oficial e ícone mostram partículas separadas na borda da nuvem de gás.';
+    h.box(-0.414, 0.886, 0.16, 0.066, 0.066, 0.076, gasLuz, 'body',
+      { name: 'particulaAlta', floating: true, note: notaGas });
+    h.box(0.318, 0.043, 0.07, 0.068, 0.068, 0.08, gas, 'body',
+      { name: 'particulaBaixa', floating: true, note: notaGas });
+
+    h.box(0, 0.245, -0.15, 0.33, 0.10, 0.30, '#35313e', 'head', { name: 'poloInferior' });
+    h.box(0, 0.337, -0.164, 0.49, 0.13, 0.45, esfera, 'head', { name: 'baseEsfera' });
+    h.box(0, 0.504, -0.176, 0.64, 0.27, 0.56, esfera, 'head', { name: 'equador' });
+    h.box(0, 0.674, -0.164, 0.53, 0.17, 0.47, '#37323f', 'head', { name: 'testa' });
+    h.box(0, 0.772, -0.117, 0.35, 0.10, 0.34, '#47404d', 'head', { name: 'poloSuperior' });
+
+    // Brancos grandes com canto externo alto, pupilas finas, sorriso rosa
+    // sob o equador e duas presas que descem pelas laterais.
+    h.pair(0.224, 0.558, -0.449, 0.102, 0.176, 0.078, olhos, 'head', { name: 'olhosExternos' });
+    h.pair(0.160, 0.514, -0.454, 0.117, 0.147, 0.079, olhos, 'head', { name: 'olhosCentrais' });
+    h.pair(0.097, 0.482, -0.452, 0.122, 0.097, 0.08, olhos, 'head', { name: 'olhosInternos' });
+    h.pair(0.148, 0.496, -0.497, 0.024, 0.056, 0.026, '#24202a', 'head', { name: 'pupilas' });
+    h.box(0, 0.331, -0.365, 0.32, 0.087, 0.083, '#1c1824', 'head', { name: 'contornoBoca' });
+    h.box(0, 0.328, -0.41, 0.255, 0.049, 0.031, '#b5799e', 'head', { name: 'boca' });
+    h.pair(0.147, 0.355, -0.421, 0.05, 0.058, 0.042, presas, 'head', { name: 'basesPresas' });
+    h.pair(0.135, 0.321, -0.427, 0.032, 0.030, 0.031, presas, 'head', { name: 'pontasPresas' });
+  },
+};
+
+// #93 Haunter — cabeça em cunha com espinhos, cauda espectral e mãos soltas.
+const HAUNTER: SpeciesArt = {
+  build(h) {
+    const pele = '#685781';
+    const sombra = '#534464';
+    const luz = '#7b6994';
+    const olho = '#eee9f4';
+
+    h.box(0, 0.504, 0.142, 0.47, 0.35, 0.42, sombra, 'body', { name: 'dorso' });
+    h.steps(0.04, 0.385, 0.192, 0.097, -0.101, 0.134, 2, [0.33, 0.16], [0.204, 0.135], [0.30, 0.20],
+      sombra, 'body', { name: 'caudaEspectral' });
+    h.box(0, 0.583, -0.075, 0.70, 0.24, 0.41, pele, 'head', { name: 'cabecaLarga' });
+    h.box(0, 0.668, 0.014, 0.597, 0.202, 0.39, luz, 'head', { name: 'testa' });
+    h.box(0, 0.457, -0.109, 0.48, 0.184, 0.33, pele, 'head', { name: 'queixo' });
+    h.pair(0.326, 0.735, 0.067, 0.254, 0.191, 0.24, pele, 'head', { name: 'basesChifres' });
+    h.pair(0.451, 0.818, 0.121, 0.129, 0.143, 0.161, luz, 'head', { name: 'pontasChifres' });
+    h.pair(0.382, 0.617, 0.155, 0.199, 0.092, 0.22, pele, 'head', { name: 'espinhosLaterais' });
+
+    h.pair(0.219, 0.552, -0.285, 0.159, 0.100, 0.087, olho, 'head', { name: 'olhosExternos' });
+    h.pair(0.115, 0.516, -0.289, 0.145, 0.068, 0.083, olho, 'head', { name: 'olhosInternos' });
+    h.pair(0.137, 0.519, -0.335, 0.024, 0.042, 0.026, '#362c43', 'head', { name: 'pupilas' });
+    h.box(0, 0.414, -0.268, 0.426, 0.127, 0.121, '#392842', 'head', { name: 'aberturaBoca' });
+    h.box(0, 0.429, -0.328, 0.383, 0.07, 0.048, '#ad678d', 'head', { name: 'interiorRosa' });
+    h.box(0, 0.387, -0.335, 0.271, 0.055, 0.039, '#c88ba7', 'head', { name: 'bocaInferior' });
+    h.box(0, 0.459, -0.349, 0.048, 0.056, 0.059, pele, 'head', { name: 'serrilhaCentral' });
+
+    // Cada palma é a raiz de uma mão; os dedos se sobrepõem à própria
+    // palma, sem preencher o vão que a referência deixa até o corpo.
+    const notaMao = 'Haunter tem duas mãos espectrais separadas da cabeça, sem braços.';
+    h.box(0.494, 0.326, -0.243, 0.209, 0.105, 0.172, pele, 'limb',
+      { name: 'palmaDireita', floating: true, note: notaMao });
+    h.box(0.412, 0.275, -0.31, 0.064, 0.097, 0.142, luz, 'limb', { name: 'dedoInternoDireito' });
+    h.box(0.489, 0.254, -0.326, 0.058, 0.134, 0.143, pele, 'limb', { name: 'dedoCentralDireito' });
+    h.box(0.565, 0.288, -0.291, 0.063, 0.112, 0.145, sombra, 'limb', { name: 'dedoExternoDireito' });
+    h.box(-0.542, 0.415, -0.177, 0.228, 0.099, 0.163, pele, 'limb',
+      { name: 'palmaEsquerda', floating: true, note: notaMao });
+    h.box(-0.46, 0.383, -0.24, 0.062, 0.074, 0.147, luz, 'limb', { name: 'dedoInternoEsquerdo' });
+    h.box(-0.537, 0.356, -0.262, 0.06, 0.125, 0.144, pele, 'limb', { name: 'dedoCentralEsquerdo' });
+    h.box(-0.614, 0.374, -0.209, 0.06, 0.104, 0.141, sombra, 'limb', { name: 'dedoExternoEsquerdo' });
+  },
+};
 
 // #94 Gengar — ficha /tmp/opencode/refs/gengar.json.
 // Silhueta: fantasma corpulento roxo-escuro, quase tão largo quanto alto;
@@ -59,6 +147,72 @@ const GENGAR: SpeciesArt = {
     // Separações entre os dentes: fendas finas roxas sobre a faixa branca.
     h.pair(0.085, 0.37, -0.251, 0.02, 0.11, 0.008, corpoSombra, 'head', { name: 'fendasDentes' });
     h.box(0, 0.37, -0.251, 0.02, 0.11, 0.008, corpoSombra, 'head', { name: 'fendaCentral' });
+  },
+};
+
+// Camadas de seção escalonada com os polos estreitos e a emenda bicolor lisa.
+// As camadas centrais têm três degraus nos cantos em X/Z. Os polos só
+// precisam de uma caixa cada.
+function esferaBicolor(h: ArtHelpers, corte: number, topo: string, base: string): void {
+  const camadas = [
+    { de: 0, ate: 0.09, largura: 0.35, cor: base },
+    { de: 0.07, ate: 0.21, largura: 0.62, cor: base },
+    { de: 0.19, ate: 0.34, largura: 0.83, cor: base },
+    { de: 0.32, ate: corte + 0.02, largura: 0.98, cor: base },
+    { de: corte, ate: 0.67, largura: 1, cor: topo },
+    { de: 0.65, ate: 0.83, largura: 0.86, cor: topo },
+    { de: 0.81, ate: 0.94, largura: 0.64, cor: topo },
+    { de: 0.92, ate: 1, largura: 0.36, cor: topo },
+  ];
+  for (const { de, ate, largura, cor } of camadas) {
+    const y = (de + ate) / 2;
+    const altura = ate - de;
+    if (largura <= 0.36) {
+      h.box(0, y, 0, largura, altura, largura * 0.84, cor, 'body');
+    } else if (largura >= 0.98) {
+      h.box(0, y, 0, largura, altura, largura * 0.54, cor, 'body');
+      h.box(0, y, 0, largura * 0.85, altura, largura * 0.75, cor, 'body');
+      h.box(0, y, 0, largura * 0.64, altura, largura * 0.88, cor, 'body');
+    } else {
+      h.box(0, y, 0, largura, altura, largura * 0.65, cor, 'body');
+      h.box(0, y, 0, largura * 0.74, altura, largura * 0.88, cor, 'body');
+    }
+  }
+}
+
+// #100 Voltorb de Kanto — cúpula vermelha, casco claro e expressão zangada.
+const VOLTORB: SpeciesArt = {
+  build(h) {
+    esferaBicolor(h, 0.45, '#db555b', '#e4e9ef');
+    const esclera = '#f6f7fa';
+    const vinco = '#8f333c';
+
+    // Os dois olhos se estreitam para dentro, sob o vinco do casco vermelho.
+    h.pair(0.289, 0.558, -0.420, 0.125, 0.117, 0.115, esclera, 'head', { name: 'olhosExternos' });
+    h.pair(0.217, 0.534, -0.433, 0.111, 0.092, 0.106, esclera, 'head', { name: 'olhosCentrais' });
+    h.pair(0.146, 0.506, -0.442, 0.112, 0.058, 0.09, esclera, 'head', { name: 'olhosInternos' });
+    h.pair(0.298, 0.614, -0.429, 0.126, 0.03, 0.116, vinco, 'head', { name: 'vincosExternos' });
+    h.pair(0.219, 0.576, -0.453, 0.103, 0.028, 0.073, vinco, 'head', { name: 'vincosInternos' });
+    h.pair(0.194, 0.536, -0.489, 0.029, 0.048, 0.026, '#2e2632', 'head', { name: 'pupilas' });
+  },
+};
+
+// #101 Electrode de Kanto — ordem das cores invertida e sorriso com dentes.
+const ELECTRODE: SpeciesArt = {
+  build(h) {
+    esferaBicolor(h, 0.38, '#ebeff2', '#c74956');
+    const rosto = '#493036';
+    const dentes = '#e2e8ee';
+
+    h.pair(0.203, 0.708, -0.374, 0.085, 0.036, 0.063, rosto, 'head', { name: 'arcosAltos' });
+    h.pair(0.148, 0.663, -0.408, 0.067, 0.068, 0.067, rosto, 'head', { name: 'arcosInternos' });
+    h.pair(0.263, 0.683, -0.386, 0.061, 0.041, 0.067, rosto, 'head', { name: 'arcosExternos' });
+    h.pair(0.13, 0.542, -0.434, 0.031, 0.056, 0.042, rosto, 'head', { name: 'olhos' });
+    h.box(0, 0.324, -0.408, 0.579, 0.051, 0.118, rosto, 'head', { name: 'cantosSorriso' });
+    h.box(0, 0.278, -0.393, 0.397, 0.113, 0.107, rosto, 'head', { name: 'contornoSorriso' });
+    h.box(0, 0.306, -0.464, 0.465, 0.052, 0.039, dentes, 'head', { name: 'faixaDentes' });
+    h.box(0, 0.259, -0.448, 0.299, 0.058, 0.049, dentes, 'head', { name: 'baseDentes' });
+    h.pair(0.064, 0.247, -0.476, 0.02, 0.034, 0.027, '#9098ad', 'head', { name: 'fendasDentes' });
   },
 };
 
@@ -243,11 +397,87 @@ const KANGASKHAN: SpeciesArt = {
   },
 };
 
+// #120 Staryu — cinco raios ocres, arnês dourado e gema rubi pequena e redonda.
+const STARYU: SpeciesArt = {
+  build(h) {
+    const ocre = '#a47a41';
+    const ocreLuz = '#b88e4e';
+    const ocreSombra = '#8b653b';
+    const ouro = '#dac156';
+    const ouroLuz = '#fae078';
+
+    h.box(0, 0.475, 0, 0.41, 0.37, 0.27, ocre, 'body', { name: 'discoCentral' });
+    h.steps(0, 0.686, 0.008, 0, 0.106, 0.006, 3,
+      [0.29, 0.189, 0.091], [0.231, 0.154, 0.110], [0.21, 0.155, 0.096],
+      [ocre, ocreLuz, ocreLuz], 'body', { name: 'raioSuperior' });
+    h.pair(0.247, 0.563, 0.014, 0.29, 0.236, 0.212, ocre, 'body', { name: 'raizesLaterais' });
+    h.pair(0.376, 0.614, 0.021, 0.205, 0.161, 0.167, ocreLuz, 'body', { name: 'meiosLaterais' });
+    h.pair(0.477, 0.659, 0.029, 0.116, 0.087, 0.097, ocreLuz, 'body', { name: 'pontasLaterais' });
+    h.pair(0.164, 0.355, 0.025, 0.29, 0.25, 0.225, ocreSombra, 'body', { name: 'raizesInferiores' });
+    h.pair(0.270, 0.208, 0.036, 0.207, 0.197, 0.169, ocre, 'body', { name: 'meiosInferiores' });
+    h.pair(0.364, 0.073, 0.055, 0.117, 0.146, 0.103, ocre, 'body', { name: 'pontasDeApoio' });
+
+    h.box(0, 0.498, -0.136, 0.42, 0.30, 0.11, ouro, 'body', { name: 'arnes' });
+    h.box(0, 0.503, -0.165, 0.541, 0.069, 0.083, ouroLuz, 'body', { name: 'bracosDoArnes' });
+    h.pair(0.158, 0.631, -0.161, 0.102, 0.155, 0.101, ouroLuz, 'body', { name: 'tirantesAltos' });
+    h.pair(0.171, 0.379, -0.151, 0.10, 0.146, 0.109, ouro, 'body', { name: 'tirantesBaixos' });
+    h.box(0, 0.315, -0.119, 0.112, 0.122, 0.088, ouro, 'body', { name: 'fechoBaixo' });
+
+    h.box(0, 0.507, -0.206, 0.289, 0.172, 0.073, '#ffe6a1', 'head', { name: 'aroGema' });
+    h.box(0, 0.507, -0.242, 0.183, 0.151, 0.069, '#bc455b', 'head', { name: 'gemaVertical' });
+    h.box(0, 0.507, -0.25, 0.229, 0.107, 0.054, '#b23e55', 'head', { name: 'gemaHorizontal' });
+    h.box(-0.041, 0.541, -0.279, 0.075, 0.042, 0.026, '#ffd9dd', 'head', { name: 'brilhoGema' });
+  },
+};
+
+// #121 Starmie — duas estrelas roxas desencontradas e rubi maior, facetado.
+const STARMIE: SpeciesArt = {
+  build(h) {
+    const roxo = '#967cc1';
+    const roxoLuz = '#ad97d2';
+    const verso = '#645281';
+    const versoLuz = '#7d68a1';
+    const ouro = '#e5c862';
+
+    // A estrela traseira emerge entre os cinco raios frontais, com
+    // duas pontas acima, duas nas laterais baixas e uma voltada para baixo.
+    h.box(0, 0.494, -0.009, 0.49, 0.39, 0.381, roxo, 'body', { name: 'uniaoDasEstrelas' });
+    h.pair(0.226, 0.674, 0.096, 0.298, 0.269, 0.18, verso, 'body', { name: 'raizesAltasTraseiras' });
+    h.pair(0.362, 0.802, 0.105, 0.182, 0.175, 0.121, versoLuz, 'body', { name: 'pontasAltasTraseiras' });
+    h.pair(0.263, 0.38, 0.111, 0.261, 0.201, 0.175, verso, 'body', { name: 'raizesBaixasTraseiras' });
+    h.pair(0.413, 0.284, 0.119, 0.168, 0.126, 0.110, versoLuz, 'body', { name: 'pontasBaixasTraseiras' });
+    h.steps(0, 0.273, 0.105, 0, -0.135, 0.017, 2, [0.22, 0.105], [0.25, 0.153], [0.17, 0.098],
+      verso, 'body', { name: 'raioBaixoTraseiro' });
+
+    h.steps(0, 0.733, -0.09, 0, 0.157, 0.006, 2, [0.261, 0.116], [0.254, 0.188], [0.177, 0.104],
+      [roxo, roxoLuz], 'body', { name: 'raioSuperior' });
+    h.pair(0.266, 0.528, -0.087, 0.271, 0.193, 0.184, roxo, 'body', { name: 'raizesLaterais' });
+    h.pair(0.419, 0.476, -0.079, 0.202, 0.107, 0.117, roxoLuz, 'body', { name: 'pontasLaterais' });
+    h.pair(0.156, 0.329, -0.08, 0.279, 0.257, 0.185, roxo, 'body', { name: 'raizesInferiores' });
+    h.pair(0.251, 0.188, -0.076, 0.199, 0.203, 0.143, roxo, 'body', { name: 'meiosInferiores' });
+    h.pair(0.329, 0.062, -0.069, 0.103, 0.124, 0.115, roxoLuz, 'body', { name: 'pontasDeApoio' });
+
+    h.box(0, 0.49, -0.205, 0.432, 0.35, 0.093, ouro, 'body', { name: 'engaste' });
+    h.box(0, 0.494, -0.226, 0.565, 0.081, 0.075, '#f1d373', 'body', { name: 'raiosOuroHorizontais' });
+    h.box(0, 0.493, -0.226, 0.086, 0.564, 0.075, '#f1d373', 'body', { name: 'raiosOuroVerticais' });
+    h.box(0, 0.497, -0.258, 0.392, 0.209, 0.082, '#892e54', 'head', { name: 'rubiLargo' });
+    h.box(0, 0.497, -0.263, 0.302, 0.286, 0.087, '#a7365c', 'head', { name: 'rubiAlto' });
+    h.box(0.004, 0.511, -0.302, 0.267, 0.174, 0.061, '#c94b71', 'head', { name: 'facetaCentral' });
+    h.box(-0.053, 0.540, -0.336, 0.124, 0.064, 0.030, '#f69eb9', 'head', { name: 'facetaClara' });
+  },
+};
+
 export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
+  92: GASTLY,
+  93: HAUNTER,
   94: GENGAR,
+  100: VOLTORB,
+  101: ELECTRODE,
   103: EXEGGUTOR,
   104: CUBONE,
   105: MAROWAK,
   113: CHANSEY,
   115: KANGASKHAN,
+  120: STARYU,
+  121: STARMIE,
 };

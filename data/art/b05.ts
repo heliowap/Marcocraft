@@ -273,6 +273,50 @@ const GYARADOS: SpeciesArt = {
   },
 };
 
+// #131 Lapras — ficha /tmp/opencode/refs/lapras.json.
+// Pescoço alto à frente do casco cinza; quatro remos baixos e ventre creme.
+const LAPRAS: SpeciesArt = {
+  build(h) {
+    const pele = '#58a8cf';
+    const creme = '#ead9aa';
+    const casco = '#aaa8b1';
+    const aro = '#9595a3';
+    const espinho = '#c9c7ce';
+    const orelha = '#4598c0';
+    const olho = '#382d2a';
+
+    h.box(0, 0.263, 0.19, 0.74, 0.32, 0.91, pele, 'body');
+    h.box(0, 0.158, 0.137, 0.62, 0.22, 0.85, creme, 'body');
+    h.box(0, 0.432, 0.258, 0.815, 0.27, 0.86, aro, 'body');
+    h.box(0, 0.597, 0.266, 0.66, 0.29, 0.69, casco, 'body');
+    h.box(0, 0.801, 0.195, 0.156, 0.193, 0.164, espinho, 'body');
+    h.box(0.298, 0.66, 0.146, 0.151, 0.161, 0.184, espinho, 'body');
+    h.box(-0.233, 0.721, 0.497, 0.16, 0.174, 0.185, espinho, 'body');
+
+    // O peito cheio avança e o pescoço afina e recua antes da cabeça.
+    h.box(0, 0.487, -0.263, 0.434, 0.666, 0.369, pele, 'body');
+    h.box(0, 1.001, -0.215, 0.291, 0.751, 0.284, pele, 'body');
+    h.box(0, 0.468, -0.438, 0.314, 0.692, 0.139, creme, 'body');
+    h.box(0, 1.009, -0.358, 0.209, 0.54, 0.145, creme, 'body');
+
+    h.box(0, 1.372, -0.293, 0.389, 0.332, 0.355, pele, 'head');
+    h.box(0, 1.306, -0.488, 0.325, 0.148, 0.283, pele, 'head');
+    h.box(0, 1.247, -0.453, 0.274, 0.109, 0.299, creme, 'head');
+    h.pair(0.21, 1.491, -0.232, 0.173, 0.191, 0.176, orelha, 'head');
+    h.box(0, 1.527, -0.452, 0.093, 0.187, 0.117, pele, 'head');
+    h.pair(0.157, 1.364, -0.468, 0.109, 0.059, 0.066, olho, 'head');
+
+    // O motor bate cada par lateral em torno de um eixo comum. As duas
+    // raízes de cada lado entram fundo no tronco; só as pontas tocam a base.
+    h.pair(0.363, 0.163, -0.157, 0.373, 0.176, 0.35, pele, 'wing');
+    h.pair(0.571, 0.099, -0.273, 0.30, 0.151, 0.294, pele, 'wing');
+    h.pair(0.72, 0.05, -0.371, 0.199, 0.10, 0.224, pele, 'wing');
+    h.pair(0.332, 0.161, 0.469, 0.311, 0.176, 0.279, pele, 'wing');
+    h.pair(0.493, 0.059, 0.626, 0.275, 0.118, 0.288, pele, 'wing');
+    h.box(0, 0.18, 0.722, 0.19, 0.162, 0.341, pele, 'tail');
+  },
+};
+
 // #133 Eevee — ficha /tmp/opencode/refs/eevee.json.
 // Raposa compacta: cabeça grande, orelhas de folha, gola creme e pincel bicolor.
 const EEVEE: SpeciesArt = {
@@ -442,6 +486,87 @@ const FLAREON: SpeciesArt = {
   },
 };
 
+// #137 Porygon — ficha /tmp/opencode/refs/porygon.json.
+// Ave digital de planos rosa-coral e ciano, com bico em cunha e cauda erguida.
+const PORYGON: SpeciesArt = {
+  build(h) {
+    const rosa = '#dc6275';
+    const topo = '#f2a0ac';
+    const flanco = '#ae4a61';
+    const ciano = '#63b5c3';
+    const aresta = '#a4d5dc';
+    const sombra = '#3795a6';
+    const branco = '#f3f0e9';
+    const pupila = '#211b22';
+
+    h.box(0, 0.353, 0.148, 0.5, 0.411, 0.579, flanco, 'body');
+    h.box(0, 0.538, 0.126, 0.576, 0.251, 0.527, rosa, 'body');
+    h.box(0, 0.673, 0.186, 0.395, 0.113, 0.322, topo, 'body');
+    h.box(0, 0.378, -0.182, 0.397, 0.308, 0.267, ciano, 'body');
+    h.box(0, 0.404, -0.303, 0.295, 0.205, 0.083, aresta, 'body');
+    h.box(0, 0.635, -0.13, 0.344, 0.384, 0.321, rosa, 'body');
+
+    // Lajes curtas mudam de largura e altura nas quebras de plano do bico.
+    h.box(0, 0.855, -0.229, 0.457, 0.395, 0.397, rosa, 'head');
+    h.box(0, 1.014, -0.286, 0.331, 0.159, 0.334, topo, 'head');
+    h.box(0, 0.824, -0.442, 0.354, 0.237, 0.274, rosa, 'head');
+    h.box(0, 0.738, -0.564, 0.294, 0.191, 0.236, ciano, 'head');
+    h.box(0, 0.688, -0.683, 0.206, 0.127, 0.12, aresta, 'head');
+    h.pair(0.192, 0.884, -0.417, 0.108, 0.151, 0.149, branco, 'head');
+    h.pair(0.215, 0.886, -0.469, 0.084, 0.058, 0.061, pupila, 'head');
+
+    // As duas faces de cada pé compartilham pivô com a raiz do bloco.
+    h.pair(0.309, 0.207, 0.031, 0.276, 0.394, 0.489, sombra, 'limb');
+    h.pair(0.354, 0.127, -0.026, 0.249, 0.254, 0.392, ciano, 'limb');
+    h.pair(0.353, 0.118, -0.207, 0.177, 0.191, 0.108, aresta, 'limb');
+
+    // Cauda em cunha: a ponta recua a cada degrau, em vez de virar uma haste.
+    h.box(0, 0.501, 0.439, 0.244, 0.219, 0.244, sombra, 'tail');
+    h.box(0, 0.657, 0.529, 0.195, 0.236, 0.208, ciano, 'tail');
+    h.box(0, 0.825, 0.597, 0.134, 0.208, 0.152, ciano, 'tail');
+    h.box(0, 0.993, 0.64, 0.075, 0.175, 0.103, aresta, 'tail');
+  },
+};
+
+// #143 Snorlax — ficha /tmp/opencode/refs/snorlax.json.
+// Massa periforme azul-petróleo, barriga creme e rosto sonolento com presas.
+const SNORLAX: SpeciesArt = {
+  build(h) {
+    const pelo = '#326d83';
+    const creme = '#e9dfcd';
+    const pes = '#d9ccba';
+    const almofada = '#9b8973';
+    const unha = '#f0eff0';
+    const rosto = '#322c2c';
+
+    h.box(0, 0.613, 0.086, 1.233, 0.699, 0.946, pelo, 'body');
+    h.box(0, 1.019, 0.015, 1.01, 0.579, 0.837, pelo, 'body');
+    h.box(0, 0.304, 0.061, 1.042, 0.433, 0.828, pelo, 'body');
+    // Três larguras dão a volta do ventre; a barriga projeta-se em perfil.
+    h.box(0, 0.65, -0.352, 1.055, 0.445, 0.341, creme, 'body');
+    h.box(0, 0.936, -0.322, 0.805, 0.342, 0.302, creme, 'body');
+    h.box(0, 0.372, -0.337, 0.813, 0.296, 0.326, creme, 'body');
+
+    h.box(0, 1.325, -0.153, 0.772, 0.441, 0.599, pelo, 'head');
+    h.box(0, 1.541, -0.111, 0.656, 0.139, 0.449, pelo, 'head');
+    h.pair(0.32, 1.587, -0.154, 0.135, 0.209, 0.204, pelo, 'head');
+    // Duas abas creme sobem nos cantos da testa e deixam o V azul no meio.
+    h.box(0, 1.286, -0.401, 0.569, 0.261, 0.166, creme, 'head');
+    h.pair(0.181, 1.383, -0.401, 0.217, 0.173, 0.151, creme, 'head');
+    h.pair(0.145, 1.322, -0.481, 0.121, 0.022, 0.024, rosto, 'head');
+    h.box(0, 1.219, -0.485, 0.196, 0.026, 0.044, rosto, 'head');
+    h.pair(0.091, 1.243, -0.496, 0.04, 0.067, 0.039, unha, 'head');
+
+    h.pair(0.511, 1.023, 0.144, 0.408, 0.355, 0.441, pelo, 'limb');
+    h.pair(0.697, 0.86, 0.081, 0.315, 0.299, 0.459, pelo, 'limb');
+    // Pés plantados, segundo o ícone, com sola visível sem adotar a pose sentada.
+    h.pair(0.401, 0.155, -0.277, 0.374, 0.31, 0.488, pes, 'limb');
+    h.pair(0.4, 0.105, -0.518, 0.204, 0.147, 0.077, almofada, 'limb');
+    h.pair(0.322, 0.284, -0.494, 0.082, 0.101, 0.113, unha, 'limb');
+    h.pair(0.468, 0.255, -0.49, 0.073, 0.097, 0.114, unha, 'limb');
+  },
+};
+
 // #149 Dragonite — ficha /tmp/opencode/refs/dragonite.json.
 // Dragão periforme, com antenas curvadas, barriga em placas e asas curtas de morcego.
 const DRAGONITE: SpeciesArt = {
@@ -533,11 +658,14 @@ export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   123: SCYTHER,
   129: MAGIKARP,
   130: GYARADOS,
+  131: LAPRAS,
   132: DITTO,
   133: EEVEE,
   134: VAPOREON,
   135: JOLTEON,
   136: FLAREON,
+  137: PORYGON,
+  143: SNORLAX,
   149: DRAGONITE,
   150: MEWTWO,
 };
