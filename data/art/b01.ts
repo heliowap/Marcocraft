@@ -46,18 +46,18 @@ const BUTTERFREE: SpeciesArt = {
     // Asas superiores: membrana CONTÍNUA em 3 colunas sobrepostas por lado,
     // triângulo de leque — borda inferior alta no centro descendo para fora,
     // topo subindo para a ponta. Contorno preto na capa da ponta e mancha.
-    h.pair(0.2, 0.58, 0.02, 0.32, 0.4, 0.03, asa, 'wing', { name: 'asaSup' });
-    h.pair(0.58, 0.76, 0.02, 0.28, 0.62, 0.03, asa, 'wing');
+    h.pair(0.22, 0.58, 0.02, 0.4, 0.4, 0.03, asa, 'wing', { name: 'asaSup' });
+    h.pair(0.5, 0.74, 0.02, 0.32, 0.6, 0.03, asa, 'wing');
     // Capa preta da ponta externa curvada (borda negra característica).
-    h.pair(0.76, 1.0, 0.02, 0.14, 0.2, 0.035, preto, 'wing', { name: 'capa' });
+    h.pair(0.68, 0.97, 0.02, 0.14, 0.22, 0.035, preto, 'wing', { name: 'capa' });
     // Fundo preto um pouco maior ATRÁS de cada coluna branca: é o contorno
     // negro que desenha a asa de borboleta na arte oficial — sem ele os
     // painéis brancos leem como papel/morcego na leitura cega. Também dá
     // espessura lateral ao conjunto (a vista de lado era uma linha).
-    h.pair(0.2, 0.58, 0.045, 0.36, 0.44, 0.03, preto, 'wing', { name: 'fundoAsa' });
-    h.pair(0.58, 0.76, 0.045, 0.32, 0.66, 0.03, preto, 'wing');
+    h.pair(0.22, 0.58, 0.045, 0.44, 0.44, 0.03, preto, 'wing', { name: 'fundoAsa' });
+    h.pair(0.5, 0.74, 0.045, 0.36, 0.64, 0.03, preto, 'wing');
     // Mancha oval preta em cada asa superior (decalque na face frontal).
-    h.pair(0.4, 0.66, 0, 0.1, 0.13, 0.028, preto, 'wing', { name: 'mancha' });
+    h.pair(0.42, 0.68, 0, 0.1, 0.13, 0.028, preto, 'wing', { name: 'mancha' });
 
     // Asas inferiores: menores, em 2 colunas por lado sob o corpinho,
     // com a borda inferior preta (o serrilhado escuro da arte).
@@ -100,9 +100,9 @@ const PIDGEY: SpeciesArt = {
     h.box(0, 0.71, -0.06, 0.28, 0.26, 0.28, marrom, 'head', { name: 'cabeca' });
     h.box(0, 0.81, -0.02, 0.22, 0.1, 0.22, marrom, 'head', { name: 'coroa' });
     // Máscara escura em torno dos olhos + olho negro + faixa creme sobre o olho.
-    h.pair(0.12, 0.73, -0.16, 0.035, 0.1, 0.1, mascC, 'head', { name: 'mascara' });
-    h.pair(0.125, 0.73, -0.175, 0.025, 0.06, 0.05, olhoC, 'head', { name: 'olhos' });
-    h.pair(0.07, 0.73, -0.205, 0.05, 0.07, 0.02, olhoC, 'head', { name: 'olhosFrontais' });
+    h.pair(0.125, 0.73, -0.17, 0.03, 0.08, 0.07, mascC, 'head', { name: 'mascara' });
+    h.pair(0.07, 0.73, -0.21, 0.075, 0.09, 0.015, '#f0ead0', 'head', { name: 'olhosBase' });
+    h.pair(0.07, 0.73, -0.225, 0.045, 0.06, 0.015, olhoC, 'head', { name: 'olhosFrontais' });
 
     // Bico rosado curto e grosso, projetado à frente do rosto — bloco único
     // grande o bastante para ler de frente (antes ficava escondido atrás do peito).

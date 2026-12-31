@@ -451,6 +451,46 @@ async function session(themeName) {
     for (const species of targets) {
       // Mantém o dia claro entre espécies (o relógio avança durante a sessão).
       if (await page.evaluate(() => window.__marcocraft.timeTicks % 24000 > 9000)) await command(page, '/time set 5000');
+      // Aquáticas: leva o jogador à margem — a invocação (3 blocos à frente do
+      // olhar) precisa cair na água; em terra seca o peixe nasce asfixiando e
+      // se debate para longe, inenquadrável. Espectador noclip: qualquer /tp cola.
+      if (species.flags?.aquatic && !species.flags?.flying) {
+        const shore = await page.evaluate(() => {
+          const b = window.__marcocraft, w = b.world;
+          const x0 = Math.floor(b.player.body.x), z0 = Math.floor(b.player.body.z);
+          const isWater = bid => bid >= 36 && bid <= 43;
+          // Procura coluna de água com ao menos 2 de profundidade e margem seca ao lado.
+          for (let r = 4; r <= 90; r++) for (let x = x0 - r; x <= x0 + r; x++) for (let z = z0 - r; z <= z0 + r; z++) {
+            if (Math.max(Math.abs(x - x0), Math.abs(z - z0)) !== r) continue;
+            for (let y = 70; y > 50; y--) {
+              if (!isWater(w.getBlock(x, y, z))) continue;
+              if (!isWater(w.getBlock(x, y - 1, z)) || !isWater(w.getBlock(x, y - 2, z))) continue;
+              // Margem seca adjacente para posicionar o olhar.
+              for (const [ox, oz] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) {
+                const gx = x + ox, gz = z + oz;
+                let gy = 80;
+                while (gy > 1 && !w.getBlock(gx, gy, gz)) gy--;
+                if (w.getBlock(gx, gy, gz) && !isWater(w.getBlock(gx, gy, gz))) {
+                  return { x: gx + 0.5, y: gy + 1, z: gz + 0.5, wx: x + 0.5, wz: z + 0.5 };
+                }
+              }
+              break;
+            }
+          }
+          return null;
+        });
+        if (shore) {
+          await command(page, `/tp ${shore.x} ${shore.y} ${shore.z}`);
+          await sleep(700);
+          await page.evaluate(w => {
+            const p = window.__marcocraft.player;
+            const dx = w.wx - p.body.x, dz = w.wz - p.body.z;
+            p.yaw = Math.atan2(-dx, -dz);
+            p.pitch = 0.2;
+          }, shore);
+          await sleep(500);
+        }
+      }
       files.push(await summonAndShoot(page, species, themeName));
       console.log('ok', files.at(-1));
     }

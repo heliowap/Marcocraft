@@ -124,7 +124,9 @@ const SAMUROTT: SpeciesArt = {
     // bochechas, cobre o peito e varre para trás e para os lados — na arte
     // é quase tão marcante quanto o capacete. Duas asas largas e planas
     // nascendo na mandíbula e projetando-se sobre os ombros.
-    h.pair(0.5, 0.8, -0.55, 0.55, 0.2, 0.3, branco, 'head', { name: 'bigodes' });
+    h.pair(0.3, 0.72, -0.6, 0.22, 0.3, 0.2, branco, 'head', { name: 'bigodes' });
+    // Mechas exteriores caem e varrem para trás junto às bochechas, sem cobrir
+    // os ombros — na leitura cega, bigode largo demais virava "asas brancas".
     // Cortina central descendo pelo peito.
     h.box(0, 0.62, -0.62, 0.3, 0.34, 0.16, branco, 'head', { name: 'barba' });
 
@@ -169,17 +171,18 @@ const ROGGENROLA: SpeciesArt = {
     // Fragmento hexagonal marrom no topo — na arte é GRANDE (quase metade da
     // altura da rocha) e torto para trás; miúdo demais, lia-se como cabeça de
     // boneco e o conjunto virava humanóide na leitura cega.
-    h.box(-0.02, 1.0, 0.04, 0.2, 0.34, 0.18, marrom, 'head', { name: 'crista' });
-    h.box(-0.02, 1.12, -0.02, 0.12, 0.12, 0.15, marromClaro, 'head', { name: 'cristaLuz' });
+    h.box(-0.06, 1.0, 0.09, 0.19, 0.3, 0.16, marrom, 'head', { name: 'crista' });
+    h.box(-0.09, 1.14, 0.12, 0.12, 0.12, 0.12, marromClaro, 'head', { name: 'cristaLuz' });
 
     // Abertura frontal: hexágono amarelo sugerido por placa central + ombreiras
     // laterais, com sombra alaranjada na base e o núcleo preto ao centro,
     // embutido na placa amarela como decalque (sobreposição parcial, sem
     // exceção flutuante: a peça toca a placa de verdade).
-    h.box(-0.06, 0.5, -0.252, 0.3, 0.34, 0.02, amarelo, 'body', { name: 'abertura' });
-    h.pair(0.15, 0.5, -0.245, 0.06, 0.22, 0.02, amarelo, 'body', { name: 'ombreiras' });
-    h.box(-0.06, 0.32, -0.252, 0.2, 0.06, 0.02, laranja, 'body', { name: 'sombraAbertura' });
-    h.box(-0.06, 0.5, -0.24, 0.18, 0.2, 0.03, nucleo, 'body', { name: 'nucleo' });
+    h.box(-0.14, 0.48, -0.245, 0.26, 0.32, 0.035, amarelo, 'body', { name: 'abertura' });
+    h.box(-0.14, 0.31, -0.245, 0.18, 0.05, 0.035, laranja, 'body', { name: 'sombraAbertura' });
+    h.box(-0.14, 0.48, -0.235, 0.15, 0.19, 0.03, nucleo, 'body', { name: 'nucleo' });
+    // Ombreira hexagonal do lado direito da abertura (o recorte irregular da arte).
+    h.box(0.03, 0.48, -0.242, 0.07, 0.2, 0.03, amarelo, 'body', { name: 'ombreira' });
   },
 };
 
