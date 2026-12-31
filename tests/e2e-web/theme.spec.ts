@@ -5,8 +5,9 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   await openMenu(page, { viewDistance: 5 });
   await expect(page.locator('#theme')).toHaveText('Tema: Clássico');
   await setTheme(page, 'aurora');
-  // O mundo de teste é Clássico; a Pokédex não aparece no menu nem na pausa.
-  await expect(page.locator('#start #openPokedex')).toHaveCount(0);
+  // O mundo de teste é Clássico, mas o caderno é do jogador: a Pokédex aparece
+  // no menu e na pausa mesmo assim (o tema do mundo não a esconde mais).
+  await expect(page.locator('#start #openPokedex')).toBeVisible();
   await expect(page.locator('.title-foot')).toContainText(`E2ETester · ${GAME_SERVER}`);
   await page.locator("#start").screenshot({ path: test.info().outputPath("pokemon.png") });
   await page.getByText('Entrar no jogo').click();
@@ -79,14 +80,15 @@ test('Pokémon · Expedição Aurora conserva os dados, registra uma espécie e 
   await page.evaluate(() => document.exitPointerLock());
   if (!await page.locator('#pausescr').isVisible()) await page.keyboard.press('Escape');
   await expect(page.locator('#pausescr')).toBeVisible();
-  await expect(page.locator('#pausescr #openPokedex')).toHaveCount(0);
+  await expect(page.locator('#pausescr #openPokedex')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('#pausescr')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('#start')).toBeVisible();
-  await expect(page.locator('#start #openPokedex')).toHaveCount(0);
+  await expect(page.locator('#start #openPokedex')).toBeVisible();
   const savedGuide = await page.evaluate(() => JSON.parse(localStorage.getItem('marcocraft.guide') ?? '[]'));
   expect(savedGuide).toContain(1);
   await setTheme(page, 'classic');
   await expect(page.locator('#start h2')).toHaveText('sandbox voxel multiplayer');
+  await expect(page.locator('#start #openPokedex')).toHaveCount(0);
 });

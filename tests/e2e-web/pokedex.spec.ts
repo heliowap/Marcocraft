@@ -28,7 +28,8 @@ async function openPokedex(page: Page): Promise<void> {
 test('Pokédex existe no Tema Aurora do mundo Clássico compartilhado (sem adulterar o INIT)', async ({ page }) => {
   // Regressão do handoff: o gating por tema de mundo escondia a Pokédex até no Aurora.
   // O servidor compartilhado da suíte é Clássico de verdade; o caderno tem de abrir nele.
-  await openAuroraDex(page, [25]);
+  // O diário guarda KINDS, não números: o Pikachu legado é o kind 1.
+  await openAuroraDex(page, [1]);
   await openPokedex(page);
   await expect(page.getByRole('heading', { name: 'Pokédex · 1/1025' })).toBeVisible();
 });
