@@ -45,12 +45,13 @@ Só as linhas das 9 espécies piloto em `packages/shared/src/species/b02.ts`, `b
 
 ## Folha de contato e aprovação
 
-Responsável/aprovador da folha: **Orquestrador F4 (DeepSeek V4.1 Flash)**. A folha versionada está em `docs/piloto-f4/folha.svg` (SVG, 9 espécies, vistas fixas frente/lado/costas, escala comum de 24,3409 px/bloco).
+Responsável/aprovador da folha: **Orquestrador F4 (DeepSeek V4.1 Flash)**. A folha versionada está em `docs/piloto-f4/folha.svg` (SVG, 9 espécies, vistas fixas frente/lado/costas, escala comum de 25,6835 px/bloco).
 
-Comando executado (reexecutado nesta retomada e comparado byte a byte com a folha versionada — idêntico):
+Para reproduzir a folha versionada, selecione arte autoral somente para
+Gyarados. Os outros modelos usam o gerador procedural, como na folha:
 
 ```bash
-node scripts/contact-sheet.mjs --kinds 1059,1130,1131,1143,1151,1448,1658,1772,1984 \
+node scripts/contact-sheet.mjs --kinds 1059,1130,1131,1143,1151,1448,1658,1772,1984 --art-kinds 1130 \
   --aprovador "Orquestrador F4 (DeepSeek V4.1 Flash)" --out /tmp/opencode/folha-check.svg
 ```
 
@@ -61,7 +62,7 @@ Saída registrada:
   "out": "/tmp/opencode/folha-check.svg",
   "species": 9,
   "views": ["front", "side", "back"],
-  "pxPerBlock": 24.3409,
+  "pxPerBlock": 25.6835,
   "approver": "Orquestrador F4 (DeepSeek V4.1 Flash)",
   "legacy": 0,
   "floatingExceptions": 0,

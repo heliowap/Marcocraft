@@ -369,6 +369,7 @@ describe('piloto F4 — modelos, retratos e folha de contato', () => {
       const stdout = execFileSync(process.execPath, [
         'scripts/contact-sheet.mjs',
         '--kinds', PILOT_KINDS.join(','),
+        '--art-kinds', '1130',
         '--aprovador', APPROVER,
         '--out', out,
       ], { encoding: 'utf8' });
@@ -390,7 +391,8 @@ describe('piloto F4 — modelos, retratos e folha de contato', () => {
         expect(generated, pilot.name).toContain(`#${String(pilot.no).padStart(4, '0')} ${pilot.name}`);
         expect(generated, pilot.name).toContain(`kind ${pilot.kind}`);
       }
-      // A folha versionada tem de estar atualizada com o catálogo vigente.
+      // Na folha versionada, só Gyarados tem arte autoral. As artes
+      // posteriores têm pranchas de aceite próprias.
       const committed = readFileSync('docs/piloto-f4/folha.svg', 'utf8');
       expect(committed).toBe(generated);
     } finally {

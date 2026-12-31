@@ -8,6 +8,7 @@
 //   node scripts/contact-sheet.mjs --from 25 --to 31 --out folha.svg
 //   node scripts/contact-sheet.mjs --batch 1 --out folha.png        (usa Chromium/Playwright)
 //   node scripts/contact-sheet.mjs --kinds 1132 --refs --out folha.png  (arte oficial/ícone ao lado das vistas)
+//   --art-kinds 1130 usa arte autoral só nos kinds indicados; aceita lista vazia.
 //
 // Sem --refs não lê imagens locais: os dados vêm do catálogo compartilhado
 // (JSON/TSV já compilados em packages/shared/src/species). Com --refs a célula
@@ -61,6 +62,7 @@ if (args.has('batch')) {
 }
 
 const explicitKinds = parseList(args.get('kinds')).map(Number).filter(Number.isFinite);
+const artKinds = args.has('art-kinds') ? new Set(parseList(args.get('art-kinds')).map(Number)) : null;
 const columns = Math.max(2, Math.min(10, Number(args.get('columns') ?? 6)));
 const approver = args.get('aprovador') ?? 'revisão de arte do lote (informar --aprovador)';
 const outPath = resolve(args.get('out') ?? `folha-contato-${batchLabel.replace(/[^\w-]+/g, '')}.svg`);
@@ -107,7 +109,7 @@ if (!speciesList.length) throw new Error('nenhuma espécie na seleção');
 const entries = speciesList.map(species => {
   const legacy = species.legacy;
   const meta = catalog.speciesModelMeta(species);
-  const authored = artTables.get(species.no);
+  const authored = !artKinds || artKinds.has(species.kind) ? artTables.get(species.no) : undefined;
   const spec = legacy ? null : model.generateSpeciesModel(meta, authored);
   const minBoxes = authored?.allowFewerBoxes ? 1 : undefined;
   const errors = spec ? model.validateSpeciesModel(spec, { complete: true, minBoxes }) : [];
