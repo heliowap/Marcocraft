@@ -334,6 +334,190 @@ const EMPOLEON: SpeciesArt = {
   },
 };
 
+// #403 Shinx — filhote cabeçudo, orelhas de estrela e um anel em cada pata dianteira.
+const SHINX: SpeciesArt = {
+  build(h) {
+    const azul = '#8cb9cd';
+    const azulSombra = '#6393b1';
+    const carvao = '#353339';
+    const amarelo = '#efc842';
+    const branco = '#f7eed4';
+    const pupila = '#2c2930';
+
+    h.box(0, 0.35, 0.035, 0.39, 0.31, 0.44, azul, 'body');
+    h.box(0, 0.32, 0.34, 0.39, 0.29, 0.43, carvao, 'body');
+    h.box(0, 0.49, -0.13, 0.31, 0.18, 0.27, carvao, 'body');
+
+    h.pair(0.137, 0.195, -0.108, 0.16, 0.39, 0.23, azul, 'limb');
+    h.pair(0.137, 0.106, -0.123, 0.176, 0.062, 0.242, amarelo, 'limb');
+    h.pair(0.141, 0.175, 0.369, 0.175, 0.35, 0.24, carvao, 'limb');
+
+    h.box(0, 0.664, -0.238, 0.54, 0.33, 0.40, azul, 'head');
+    h.box(0, 0.599, -0.318, 0.42, 0.164, 0.272, azul, 'head');
+    h.box(0.035, 0.89, -0.14, 0.20, 0.15, 0.18, azul, 'head');
+    h.box(0.076, 0.99, -0.116, 0.102, 0.11, 0.12, azul, 'head');
+    h.pair(0.304, 0.784, -0.189, 0.22, 0.288, 0.14, azulSombra, 'head');
+    h.pair(0.313, 0.801, -0.263, 0.064, 0.185, 0.044, amarelo, 'head');
+    h.pair(0.313, 0.775, -0.269, 0.134, 0.061, 0.042, amarelo, 'head');
+    h.pair(0.151, 0.685, -0.432, 0.123, 0.141, 0.057, branco, 'head');
+    h.pair(0.147, 0.677, -0.465, 0.084, 0.117, 0.045, amarelo, 'head');
+    h.pair(0.143, 0.675, -0.49, 0.032, 0.064, 0.023, pupila, 'head');
+    h.box(0, 0.599, -0.468, 0.069, 0.031, 0.046, '#b55c57', 'head');
+
+    h.box(0.083, 0.448, 0.54, 0.080, 0.12, 0.21, carvao, 'tail');
+    h.box(0.206, 0.543, 0.745, 0.20, 0.118, 0.29, carvao, 'tail');
+    h.box(0.315, 0.642, 0.915, 0.093, 0.24, 0.11, amarelo, 'tail');
+    h.box(0.315, 0.642, 0.915, 0.202, 0.085, 0.21, amarelo, 'tail');
+  },
+};
+
+// #404 Luxio — juba curta de pontas laterais, testa escura e dois anéis nas patas.
+const LUXIO: SpeciesArt = {
+  build(h) {
+    const azul = '#78adc5';
+    const carvao = '#39373b';
+    const juba = '#2e2c32';
+    const amarelo = '#ecc243';
+    const iris = '#f9d977';
+
+    h.box(0, 0.474, 0.022, 0.47, 0.375, 0.55, azul, 'body');
+    h.box(0, 0.468, 0.42, 0.44, 0.35, 0.52, carvao, 'body');
+    h.box(0, 0.654, -0.158, 0.47, 0.39, 0.33, juba, 'body');
+
+    h.pair(0.175, 0.25, -0.167, 0.173, 0.50, 0.223, azul, 'limb');
+    h.pair(0.175, 0.116, -0.172, 0.185, 0.055, 0.237, amarelo, 'limb');
+    h.pair(0.175, 0.211, -0.169, 0.182, 0.062, 0.234, amarelo, 'limb');
+    h.pair(0.174, 0.262, 0.44, 0.203, 0.42, 0.27, carvao, 'limb');
+    h.pair(0.184, 0.068, 0.41, 0.206, 0.14, 0.26, azul, 'limb');
+
+    h.box(0, 0.864, -0.278, 0.54, 0.452, 0.426, juba, 'head');
+    h.box(0, 0.808, -0.466, 0.436, 0.253, 0.181, azul, 'head');
+    h.pair(0.30, 0.73, -0.168, 0.255, 0.126, 0.37, juba, 'head');
+    h.box(-0.08, 1.124, -0.241, 0.191, 0.31, 0.25, juba, 'head');
+    h.pair(0.306, 1.011, -0.292, 0.222, 0.332, 0.143, azul, 'head');
+    h.pair(0.325, 1.015, -0.369, 0.116, 0.193, 0.054, amarelo, 'head');
+    h.pair(0.16, 0.867, -0.556, 0.126, 0.116, 0.044, iris, 'head');
+    h.box(0, 0.807, -0.57, 0.082, 0.033, 0.052, '#c35a52', 'head');
+
+    h.box(0.088, 0.611, 0.684, 0.09, 0.187, 0.236, carvao, 'tail');
+    h.box(0.192, 0.736, 0.931, 0.176, 0.109, 0.31, carvao, 'tail');
+    h.box(0.318, 0.702, 1.074, 0.113, 0.22, 0.098, carvao, 'tail');
+    h.box(0.334, 0.556, 1.088, 0.093, 0.236, 0.112, amarelo, 'tail');
+    h.box(0.334, 0.557, 1.088, 0.237, 0.095, 0.208, amarelo, 'tail');
+  },
+};
+
+// #405 Luxray — juba alta de lanças, olhos âmbar e patas dianteiras escuras.
+const LUXRAY: SpeciesArt = {
+  build(h) {
+    const carvao = '#393739';
+    const juba = '#302e32';
+    const azul = '#699db7';
+    const amarelo = '#e6b638';
+    const iris = '#ec9a3e';
+
+    h.box(0, 0.807, 0.18, 0.57, 0.395, 0.92, azul, 'body');
+    h.box(0, 0.914, 0.265, 0.64, 0.35, 0.94, carvao, 'body');
+    h.box(0, 0.874, -0.184, 0.641, 0.626, 0.554, juba, 'body');
+    h.box(0, 1.073, 0.53, 0.269, 0.291, 0.29, carvao, 'body');
+
+    h.pair(0.239, 0.39, -0.301, 0.217, 0.78, 0.352, juba, 'limb');
+    h.pair(0.159, 0.301, -0.252, 0.113, 0.142, 0.275, amarelo, 'limb');
+    h.pair(0.235, 0.255, 0.489, 0.238, 0.52, 0.338, azul, 'limb');
+    h.pair(0.232, 0.502, 0.576, 0.275, 0.46, 0.38, carvao, 'limb');
+
+    h.box(0, 1.208, -0.377, 0.545, 0.466, 0.432, juba, 'head');
+    h.box(0, 1.034, -0.602, 0.321, 0.164, 0.27, azul, 'head');
+    h.box(0, 1.209, -0.634, 0.168, 0.398, 0.219, juba, 'head');
+    h.box(-0.043, 1.525, -0.34, 0.225, 0.43, 0.31, juba, 'head');
+    h.box(-0.077, 1.781, -0.315, 0.098, 0.147, 0.158, juba, 'head');
+    h.pair(0.238, 1.467, -0.215, 0.179, 0.34, 0.33, juba, 'head');
+    h.pair(0.266, 1.238, -0.466, 0.178, 0.223, 0.202, azul, 'head');
+    h.pair(0.284, 1.238, -0.568, 0.096, 0.133, 0.056, amarelo, 'head');
+    h.pair(0.132, 1.111, -0.688, 0.114, 0.10, 0.056, iris, 'head');
+
+    h.box(0.126, 1.015, 0.743, 0.132, 0.20, 0.263, carvao, 'tail');
+    h.box(0.225, 1.16, 0.922, 0.132, 0.157, 0.262, carvao, 'tail');
+    h.box(0.298, 1.05, 1.033, 0.12, 0.308, 0.114, carvao, 'tail');
+    h.box(0.315, 0.844, 1.048, 0.104, 0.258, 0.108, amarelo, 'tail');
+    h.box(0.315, 0.84, 1.048, 0.239, 0.102, 0.233, amarelo, 'tail');
+  },
+};
+
+// #418 Buizel — lontra baixa e bípede, boia no pescoço e duas caudas com ponta creme.
+const BUIZEL: SpeciesArt = {
+  build(h) {
+    const laranja = '#d78346';
+    const creme = '#f6e8ac';
+    const boia = '#efcd48';
+    const nadadeira = '#528daa';
+    const branco = '#fff5e3';
+    const escuro = '#292a2a';
+
+    h.box(0, 0.422, 0.026, 0.396, 0.465, 0.352, laranja, 'body');
+    h.box(0, 0.405, -0.146, 0.268, 0.32, 0.087, creme, 'body');
+    h.box(0, 0.639, -0.013, 0.463, 0.154, 0.407, boia, 'body');
+
+    h.pair(0.134, 0.153, 0.04, 0.153, 0.235, 0.212, laranja, 'limb');
+    h.pair(0.153, 0.055, -0.014, 0.18, 0.11, 0.257, laranja, 'limb');
+    h.pair(0.264, 0.516, 0.007, 0.20, 0.204, 0.197, laranja, 'limb');
+    h.pair(0.302, 0.60, 0.069, 0.136, 0.17, 0.174, nadadeira, 'limb');
+
+    h.box(0, 0.833, -0.056, 0.405, 0.326, 0.331, laranja, 'head');
+    h.box(0, 0.78, -0.272, 0.279, 0.134, 0.258, creme, 'head');
+    h.box(0, 0.827, -0.392, 0.089, 0.048, 0.064, escuro, 'head');
+    h.pair(0.108, 1.003, 0.05, 0.102, 0.211, 0.185, laranja, 'head');
+    h.pair(0.114, 0.869, -0.225, 0.108, 0.124, 0.079, branco, 'head');
+    h.pair(0.105, 0.864, -0.269, 0.050, 0.086, 0.035, escuro, 'head');
+    h.pair(0.126, 0.957, -0.222, 0.055, 0.04, 0.04, creme, 'head');
+    h.pair(0.148, 0.779, -0.291, 0.038, 0.032, 0.117, escuro, 'head');
+
+    h.pair(0.09, 0.36, 0.266, 0.18, 0.18, 0.252, laranja, 'tail');
+    h.box(-0.188, 0.435, 0.475, 0.16, 0.143, 0.255, laranja, 'tail');
+    h.box(0.202, 0.477, 0.435, 0.186, 0.229, 0.178, laranja, 'tail');
+    h.box(-0.253, 0.491, 0.637, 0.113, 0.107, 0.172, creme, 'tail');
+    h.box(0.267, 0.604, 0.508, 0.121, 0.151, 0.113, creme, 'tail');
+  },
+};
+
+// #419 Floatzel — flutuador dos ombros ao quadril, antebraços com lâminas e ventre comprido.
+const FLOATZEL: SpeciesArt = {
+  build(h) {
+    const laranja = '#dc8a4c';
+    const creme = '#f5e4ad';
+    const boia = '#edc849';
+    const nadadeira = '#529fbc';
+    const escuro = '#2c292b';
+
+    h.box(0, 0.606, 0.054, 0.519, 0.773, 0.409, laranja, 'body');
+    h.box(0, 0.327, 0.066, 0.655, 0.355, 0.455, laranja, 'body');
+    h.box(0, 0.654, -0.16, 0.317, 0.675, 0.129, creme, 'body');
+    h.box(0, 0.465, -0.185, 0.089, 0.152, 0.098, laranja, 'body');
+    h.box(0, 0.981, 0.176, 0.53, 0.175, 0.23, boia, 'body');
+    h.pair(0.227, 0.728, 0.013, 0.183, 0.585, 0.418, boia, 'body');
+    h.pair(0.29, 0.387, 0.118, 0.166, 0.237, 0.342, boia, 'body');
+
+    h.pair(0.233, 0.132, 0.002, 0.173, 0.264, 0.269, laranja, 'limb');
+    h.pair(0.31, 0.78, -0.164, 0.214, 0.143, 0.263, creme, 'limb');
+    h.pair(0.373, 0.618, -0.114, 0.133, 0.285, 0.157, nadadeira, 'limb');
+
+    h.box(0, 1.108, -0.109, 0.362, 0.332, 0.319, laranja, 'head');
+    h.box(0, 1.036, -0.285, 0.259, 0.12, 0.216, creme, 'head');
+    h.box(0, 1.071, -0.388, 0.092, 0.046, 0.058, escuro, 'head');
+    h.box(-0.079, 1.344, 0.015, 0.12, 0.267, 0.167, laranja, 'head');
+    h.box(0.087, 1.315, 0.013, 0.117, 0.237, 0.164, laranja, 'head');
+    h.pair(0.11, 1.16, -0.259, 0.089, 0.105, 0.047, creme, 'head');
+    h.pair(0.111, 1.148, -0.283, 0.044, 0.066, 0.025, escuro, 'head');
+    h.box(0, 1.224, -0.266, 0.104, 0.085, 0.056, creme, 'head');
+
+    h.box(0, 0.347, 0.32, 0.466, 0.20, 0.275, laranja, 'tail');
+    h.box(-0.246, 0.524, 0.502, 0.241, 0.338, 0.238, laranja, 'tail');
+    h.box(0.274, 0.451, 0.581, 0.264, 0.253, 0.286, laranja, 'tail');
+    h.box(-0.348, 0.746, 0.617, 0.156, 0.217, 0.184, creme, 'tail');
+    h.box(0.365, 0.563, 0.751, 0.159, 0.180, 0.18, creme, 'tail');
+  },
+};
+
 export const ART_B13: Readonly<Record<number, SpeciesArt>> = {
   387: TURTWIG,
   388: GROTLE,
@@ -344,4 +528,9 @@ export const ART_B13: Readonly<Record<number, SpeciesArt>> = {
   393: PIPLUP,
   394: PRINPLUP,
   395: EMPOLEON,
+  403: SHINX,
+  404: LUXIO,
+  405: LUXRAY,
+  418: BUIZEL,
+  419: FLOATZEL,
 };

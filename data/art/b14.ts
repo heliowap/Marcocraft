@@ -3,6 +3,82 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #427 Buneary — um tufo no alto, outro na orelha enrolada, e quadris felpudos.
+const BUNEARY: SpeciesArt = {
+  build(h) {
+    const pele = '#a57150';
+    const sombra = '#8f5e43';
+    const tufo = '#f4dea0';
+    const laEscura = '#dfcb91';
+    const rosa = '#d29595';
+    const pupila = '#251e1d';
+    const brilho = '#fff5db';
+
+    h.box(0, 0.465, 0.04, 0.36, 0.40, 0.36, pele, 'body');
+    h.box(0, 0.29, 0.065, 0.47, 0.27, 0.45, laEscura, 'body');
+    h.box(0, 0.36, -0.02, 0.53, 0.22, 0.41, tufo, 'body');
+    h.box(-0.02, 0.289, -0.162, 0.372, 0.171, 0.18, tufo, 'body');
+    h.box(0, 0.33, 0.33, 0.25, 0.22, 0.22, laEscura, 'tail');
+
+    h.pair(0.135, 0.18, 0.045, 0.17, 0.22, 0.22, laEscura, 'limb');
+    h.pair(0.15, 0.083, -0.042, 0.22, 0.166, 0.33, tufo, 'limb');
+    h.pair(0.275, 0.59, -0.035, 0.285, 0.125, 0.17, pele, 'limb');
+
+    h.box(0, 0.755, -0.045, 0.62, 0.37, 0.48, pele, 'head');
+    h.box(0, 0.89, -0.04, 0.53, 0.20, 0.42, pele, 'head');
+    h.box(0, 0.68, -0.224, 0.35, 0.17, 0.17, pele, 'head');
+    h.pair(0.18, 0.773, -0.276, 0.106, 0.148, 0.06, pupila, 'head');
+    h.pair(0.163, 0.811, -0.307, 0.038, 0.05, 0.022, brilho, 'head');
+    h.pair(0.192, 0.886, -0.258, 0.05, 0.049, 0.039, tufo, 'head');
+    h.box(0, 0.739, -0.313, 0.074, 0.047, 0.035, rosa, 'head');
+
+    h.box(-0.15, 1.095, 0.016, 0.16, 0.31, 0.18, sombra, 'head');
+    h.box(-0.187, 1.212, 0.02, 0.22, 0.25, 0.19, pele, 'head');
+    h.box(-0.172, 1.15, -0.073, 0.087, 0.185, 0.04, rosa, 'head');
+    h.box(-0.203, 1.349, 0.025, 0.30, 0.165, 0.25, tufo, 'head');
+    h.box(-0.22, 1.43, 0.023, 0.22, 0.105, 0.21, tufo, 'head');
+    h.box(0.3, 0.932, 0.024, 0.27, 0.27, 0.34, sombra, 'head');
+    h.box(0.375, 0.974, -0.036, 0.21, 0.26, 0.26, pele, 'head');
+    h.box(0.427, 0.97, -0.142, 0.22, 0.181, 0.15, tufo, 'head');
+    h.box(0.446, 1.033, -0.153, 0.166, 0.125, 0.143, tufo, 'head');
+  },
+};
+
+// #428 Lopunny — caimento duplo até os quadris, punhos felpudos e pernas longas.
+const LOPUNNY: SpeciesArt = {
+  build(h) {
+    const pele = '#a5775f';
+    const sombra = '#805744';
+    const tufo = '#f1dca2';
+    const botas = '#e6ce95';
+    const rosa = '#e98ea9';
+    const pupila = '#251e25';
+
+    h.box(0, 0.963, 0.051, 0.31, 0.61, 0.35, pele, 'body');
+    h.box(0, 0.745, 0.088, 0.49, 0.28, 0.43, pele, 'body');
+    h.box(0, 0.881, 0.329, 0.235, 0.225, 0.18, sombra, 'tail');
+
+    // O bloco longo de cada bota é o apoio e gira junto com a coxa.
+    h.pair(0.235, 0.581, 0.067, 0.31, 0.514, 0.33, pele, 'limb');
+    h.pair(0.269, 0.218, -0.031, 0.18, 0.436, 0.296, botas, 'limb');
+    h.pair(0.207, 1.09, -0.044, 0.186, 0.33, 0.26, sombra, 'limb');
+    h.pair(0.192, 1.152, -0.218, 0.26, 0.215, 0.26, tufo, 'limb');
+    h.pair(0.174, 1.256, -0.267, 0.143, 0.145, 0.153, pele, 'limb');
+
+    h.box(0, 1.465, -0.081, 0.48, 0.425, 0.412, pele, 'head');
+    h.pair(0.148, 1.456, -0.282, 0.11, 0.15, 0.062, rosa, 'head');
+    h.pair(0.146, 1.449, -0.318, 0.053, 0.114, 0.028, pupila, 'head');
+    h.pair(0.15, 1.63, -0.258, 0.131, 0.212, 0.133, tufo, 'head');
+    h.pair(0.226, 1.793, -0.249, 0.10, 0.207, 0.105, tufo, 'head');
+
+    // As raízes sobem antes da dobra; a seção clara abre para os lados.
+    h.pair(0.206, 1.772, 0.073, 0.206, 0.49, 0.29, pele, 'head');
+    h.pair(0.382, 1.506, 0.185, 0.277, 0.72, 0.315, pele, 'head');
+    h.pair(0.582, 1.156, 0.211, 0.342, 0.682, 0.343, tufo, 'head');
+    h.pair(0.69, 0.879, 0.228, 0.363, 0.37, 0.358, botas, 'head');
+  },
+};
+
 // #443 Gible — boca quase do tamanho do corpo, com nadadeira única na cabeça.
 const GIBLE: SpeciesArt = {
   build(h) {
@@ -121,8 +197,86 @@ const GARCHOMP: SpeciesArt = {
   },
 };
 
+// #447 Riolu — máscara curta, abas caídas e discos claros nos punhos azuis.
+const RIOLU: SpeciesArt = {
+  build(h) {
+    const azul = '#548da5';
+    const cauda = '#3e677e';
+    const mascara = '#34343a';
+    const escuro = '#404147';
+    const iris = '#e67d41';
+    const olho = '#f4ede3';
+    const disco = '#d9dce1';
+    const gola = '#ddc78d';
+
+    h.box(0, 0.501, 0.061, 0.43, 0.38, 0.353, azul, 'body');
+    h.box(0, 0.667, 0.028, 0.267, 0.252, 0.262, escuro, 'body');
+    h.box(0, 0.778, 0.005, 0.255, 0.092, 0.267, gola, 'body');
+    h.box(0, 0.462, 0.3, 0.172, 0.172, 0.3, cauda, 'tail');
+    h.box(0, 0.582, 0.465, 0.146, 0.224, 0.17, cauda, 'tail');
+
+    h.pair(0.166, 0.233, 0.036, 0.157, 0.409, 0.188, escuro, 'limb');
+    h.pair(0.186, 0.079, -0.032, 0.226, 0.158, 0.303, escuro, 'limb');
+    h.pair(0.226, 0.646, -0.042, 0.215, 0.211, 0.181, azul, 'limb');
+    h.pair(0.342, 0.543, -0.106, 0.184, 0.169, 0.237, azul, 'limb');
+    h.pair(0.364, 0.593, -0.138, 0.152, 0.081, 0.178, disco, 'limb');
+
+    h.box(0, 0.991, -0.032, 0.572, 0.406, 0.439, azul, 'head');
+    h.box(0, 0.869, -0.231, 0.345, 0.137, 0.203, azul, 'head');
+    h.pair(0.163, 0.997, -0.236, 0.259, 0.19, 0.116, mascara, 'head');
+    h.box(0, 0.936, -0.286, 0.208, 0.102, 0.123, mascara, 'head');
+    h.pair(0.151, 0.991, -0.297, 0.118, 0.103, 0.035, olho, 'head');
+    h.pair(0.151, 0.986, -0.315, 0.062, 0.086, 0.03, iris, 'head');
+
+    h.pair(0.213, 1.187, 0.012, 0.158, 0.193, 0.169, azul, 'head');
+    h.pair(0.235, 1.287, 0.016, 0.103, 0.117, 0.118, azul, 'head');
+    h.pair(0.311, 0.866, 0.12, 0.196, 0.341, 0.263, escuro, 'head');
+  },
+};
+
+// #448 Lucario — focinho longo, peitoral creme, calções azuis e três espinhos.
+const LUCARIO: SpeciesArt = {
+  build(h) {
+    const azul = '#5089a1';
+    const cauda = '#3d657b';
+    const mascara = '#333238';
+    const escuro = '#414148';
+    const peito = '#edd398';
+    const marfim = '#ebe9e8';
+    const iris = '#d75856';
+
+    h.box(0, 1.045, 0.043, 0.40, 0.66, 0.36, escuro, 'body');
+    h.box(0, 1.112, -0.125, 0.29, 0.583, 0.219, peito, 'body');
+    h.box(0, 1.213, -0.269, 0.117, 0.119, 0.206, marfim, 'body');
+
+    h.pair(0.255, 0.66, 0.081, 0.366, 0.39, 0.395, azul, 'limb');
+    h.pair(0.297, 0.328, 0.068, 0.185, 0.525, 0.202, escuro, 'limb');
+    h.pair(0.332, 0.083, -0.032, 0.24, 0.166, 0.33, escuro, 'limb');
+    h.pair(0.349, 1.155, 0.037, 0.334, 0.217, 0.198, azul, 'limb');
+    h.pair(0.525, 1.012, -0.046, 0.221, 0.228, 0.259, escuro, 'limb');
+    h.pair(0.548, 1.159, -0.081, 0.102, 0.209, 0.143, marfim, 'limb');
+
+    h.box(0, 1.525, -0.083, 0.466, 0.391, 0.429, azul, 'head');
+    h.box(0, 1.524, -0.283, 0.439, 0.176, 0.194, mascara, 'head');
+    h.box(0, 1.447, -0.382, 0.204, 0.142, 0.265, escuro, 'head');
+    h.pair(0.146, 1.547, -0.378, 0.102, 0.084, 0.041, iris, 'head');
+    h.pair(0.159, 1.768, -0.038, 0.145, 0.284, 0.208, azul, 'head');
+    h.pair(0.178, 1.943, -0.016, 0.103, 0.22, 0.15, azul, 'head');
+
+    // Dois pares de apêndices nucais, afastados também em profundidade.
+    h.pair(0.249, 1.412, 0.148, 0.154, 0.364, 0.211, escuro, 'head');
+    h.pair(0.164, 1.347, 0.271, 0.141, 0.425, 0.197, mascara, 'head');
+    h.box(0, 0.79, 0.392, 0.183, 0.194, 0.37, cauda, 'tail');
+    h.box(0.105, 0.902, 0.656, 0.146, 0.231, 0.31, cauda, 'tail');
+  },
+};
+
 export const ART_B14: Readonly<Record<number, SpeciesArt>> = {
+  427: BUNEARY,
+  428: LOPUNNY,
   443: GIBLE,
   444: GABITE,
   445: GARCHOMP,
+  447: RIOLU,
+  448: LUCARIO,
 };
