@@ -67,6 +67,329 @@ const VICTINI: SpeciesArt = {
   },
 };
 
+// #495 Snivy — focinho comprido, gola amarela e uma única folha grande erguida.
+const SNIVY: SpeciesArt = {
+  build(h) {
+    const verde = '#63ad50';
+    const creme = '#f1efb5';
+    const gola = '#edca43';
+    const folha = '#249267';
+    const folhaClara = '#4fa753';
+    const branco = '#fff8db';
+    const iris = '#a64c38';
+    const pupila = '#2c2823';
+
+    h.box(0, 0.30, 0.05, 0.33, 0.38, 0.36, verde, 'body');
+    h.box(0, 0.34, -0.09, 0.24, 0.44, 0.20, creme, 'body');
+    h.box(0, 0.52, -0.055, 0.20, 0.30, 0.21, verde, 'body');
+    h.pair(0.10, 0.089, -0.015, 0.105, 0.178, 0.23, creme, 'limb');
+    h.pair(0.177, 0.50, -0.027, 0.10, 0.23, 0.10, verde, 'limb');
+    h.pair(0.135, 0.636, -0.025, 0.15, 0.12, 0.20, gola, 'body');
+    h.pair(0.210, 0.695, 0.014, 0.095, 0.085, 0.15, gola, 'body');
+
+    // O queixo claro prolonga-se para a frente sob um dorso muito mais raso.
+    h.box(0, 0.869, -0.115, 0.46, 0.37, 0.35, verde, 'head');
+    h.box(0, 0.797, -0.208, 0.39, 0.16, 0.32, creme, 'head');
+    h.box(0, 0.846, -0.355, 0.28, 0.12, 0.25, creme, 'head');
+    h.box(0, 0.911, -0.303, 0.34, 0.057, 0.26, verde, 'head');
+    h.pair(0.199, 0.871, -0.225, 0.084, 0.185, 0.18, gola, 'head');
+    h.pair(0.211, 0.853, -0.283, 0.074, 0.108, 0.086, branco, 'head');
+    h.pair(0.235, 0.850, -0.306, 0.042, 0.077, 0.048, iris, 'head');
+    h.pair(0.239, 0.862, -0.316, 0.040, 0.049, 0.021, pupila, 'head');
+
+    // A curva deixa um vão entre o dorso e a lâmina trilobada.
+    h.box(0, 0.286, 0.30, 0.18, 0.15, 0.26, verde, 'tail');
+    h.box(0, 0.36, 0.45, 0.14, 0.21, 0.16, verde, 'tail');
+    h.box(0, 0.575, 0.51, 0.39, 0.31, 0.13, folha, 'tail');
+    h.pair(0.241, 0.685, 0.51, 0.134, 0.235, 0.11, folha, 'tail');
+    h.box(0, 0.826, 0.51, 0.209, 0.237, 0.11, folhaClara, 'tail');
+    h.box(0, 0.977, 0.52, 0.100, 0.120, 0.085, folhaClara, 'tail');
+  },
+};
+
+// #496 Servine — pescoço alto, gola em V e folhas ao longo da cauda horizontal.
+const SERVINE: SpeciesArt = {
+  build(h) {
+    const verde = '#569944';
+    const folha = '#499643';
+    const folhaClara = '#67ac4f';
+    const creme = '#e8e8bf';
+    const amarelo = '#edc647';
+    const branco = '#fff5db';
+    const iris = '#a95643';
+
+    h.box(0, 0.358, 0.065, 0.39, 0.405, 0.45, verde, 'body');
+    h.box(0, 0.329, 0.030, 0.32, 0.27, 0.48, creme, 'body');
+    h.box(0, 0.691, -0.103, 0.219, 0.62, 0.26, verde, 'body');
+    h.box(0, 0.700, -0.23, 0.145, 0.63, 0.09, creme, 'body');
+    h.pair(0.125, 0.115, 0.002, 0.12, 0.23, 0.23, creme, 'limb');
+    h.pair(0.221, 0.57, -0.02, 0.125, 0.17, 0.105, folha, 'limb');
+
+    // Duas lâminas amarelas maiores e mais abertas que a gola de Snivy.
+    h.pair(0.155, 0.773, -0.194, 0.18, 0.18, 0.115, amarelo, 'body');
+    h.pair(0.290, 0.879, -0.151, 0.23, 0.135, 0.11, amarelo, 'body');
+
+    h.box(0, 1.089, -0.135, 0.40, 0.30, 0.34, verde, 'head');
+    h.box(0, 1.018, -0.275, 0.335, 0.14, 0.255, creme, 'head');
+    h.box(0, 1.029, -0.394, 0.22, 0.085, 0.11, creme, 'head');
+    h.pair(0.178, 1.106, -0.276, 0.077, 0.093, 0.096, branco, 'head');
+    h.pair(0.201, 1.113, -0.304, 0.046, 0.060, 0.054, iris, 'head');
+    h.box(0, 1.243, -0.052, 0.18, 0.18, 0.15, verde, 'head');
+    h.box(0, 1.358, -0.006, 0.09, 0.115, 0.095, amarelo, 'head');
+
+    // Galho baixo que afina e termina numa folha horizontal em dois degraus.
+    h.box(0, 0.363, 0.32, 0.255, 0.16, 0.32, creme, 'tail');
+    h.box(0, 0.402, 0.55, 0.18, 0.145, 0.24, folha, 'tail');
+    h.box(0, 0.459, 0.73, 0.115, 0.115, 0.23, verde, 'tail');
+    h.box(0, 0.513, 0.345, 0.24, 0.205, 0.16, folhaClara, 'tail');
+    h.box(0.05, 0.62, 0.367, 0.13, 0.12, 0.10, folha, 'tail');
+    h.box(0, 0.526, 0.57, 0.19, 0.15, 0.14, folhaClara, 'tail');
+    h.box(-0.035, 0.602, 0.583, 0.09, 0.09, 0.088, folha, 'tail');
+    h.box(0, 0.492, 0.866, 0.36, 0.135, 0.22, folhaClara, 'tail');
+    h.box(0.07, 0.528, 0.996, 0.21, 0.09, 0.14, folha, 'tail');
+  },
+};
+
+// #497 Serperior — bobina no chão, peito erguido, cabeça altiva e arabescos.
+const SERPERIOR: SpeciesArt = {
+  build(h) {
+    const jade = '#167a53';
+    const dorso = '#087146';
+    const menta = '#a6d7ab';
+    const creme = '#e1ecd3';
+    const ouro = '#eec74b';
+    const olho = '#af5342';
+
+    // A base percorre uma curva em planta; a barriga é a parte apoiada.
+    h.box(-0.37, 0.29, -0.207, 0.42, 0.45, 0.513, menta, 'body');
+    h.box(-0.27, 0.150, 0.145, 0.51, 0.30, 0.45, menta, 'body');
+    h.box(0.168, 0.151, 0.368, 0.54, 0.30, 0.428, menta, 'body');
+    h.box(0.46, 0.29, 0.505, 0.32, 0.34, 0.37, menta, 'body');
+    h.box(0.520, 0.437, 0.71, 0.23, 0.31, 0.31, dorso, 'tail');
+    h.box(0.35, 0.503, 0.88, 0.33, 0.236, 0.20, dorso, 'tail');
+    h.box(0.098, 0.411, 0.931, 0.24, 0.18, 0.144, jade, 'tail');
+    h.box(0.10, 0.503, 0.946, 0.113, 0.224, 0.093, dorso, 'tail');
+    h.box(-0.083, 0.311, 0.926, 0.172, 0.136, 0.122, jade, 'tail');
+    h.box(-0.195, 0.225, 0.909, 0.121, 0.102, 0.103, jade, 'tail');
+
+    // Dorso contínuo, pescoço estreito e pontas recurvadas da gola.
+    h.box(0.077, 0.351, 0.359, 0.69, 0.174, 0.36, dorso, 'body');
+    h.box(-0.348, 0.568, -0.214, 0.37, 0.54, 0.43, jade, 'body');
+    h.box(-0.422, 0.929, -0.325, 0.257, 0.437, 0.287, jade, 'body');
+    h.box(-0.411, 0.759, -0.456, 0.227, 0.67, 0.105, menta, 'body');
+    h.box(-0.601, 0.995, -0.321, 0.18, 0.24, 0.13, dorso, 'body');
+    h.box(-0.177, 0.995, -0.321, 0.208, 0.24, 0.13, dorso, 'body');
+    h.box(-0.073, 1.11, -0.338, 0.175, 0.096, 0.125, dorso, 'body');
+
+    // Faixas em gancho na barriga e no flanco verde-claro.
+    h.box(-0.432, 0.359, -0.475, 0.082, 0.234, 0.06, ouro, 'body');
+    h.box(-0.355, 0.24, -0.462, 0.17, 0.07, 0.057, ouro, 'body');
+    h.box(0.298, 0.211, 0.156, 0.08, 0.20, 0.046, ouro, 'body');
+    h.box(0.355, 0.124, 0.153, 0.15, 0.06, 0.048, ouro, 'body');
+
+    h.box(-0.395, 1.234, -0.325, 0.37, 0.29, 0.36, menta, 'head');
+    h.box(-0.395, 1.195, -0.501, 0.295, 0.14, 0.33, creme, 'head');
+    h.box(-0.395, 1.388, -0.283, 0.30, 0.10, 0.24, jade, 'head');
+    h.box(-0.552, 1.280, -0.501, 0.09, 0.066, 0.110, olho, 'head');
+    h.box(-0.238, 1.280, -0.501, 0.09, 0.066, 0.110, olho, 'head');
+    h.box(-0.522, 1.447, -0.232, 0.105, 0.20, 0.12, ouro, 'head');
+    h.box(-0.268, 1.447, -0.232, 0.105, 0.20, 0.12, ouro, 'head');
+    h.box(-0.575, 1.577, -0.176, 0.081, 0.13, 0.10, ouro, 'head');
+    h.box(-0.215, 1.577, -0.176, 0.081, 0.13, 0.10, ouro, 'head');
+  },
+};
+
+// #498 Tepig — quadrúpede baixinho, faixa preta na garupa e rabo com botão.
+const TEPIG: SpeciesArt = {
+  build(h) {
+    const laranja = '#e9954d';
+    const preto = '#443534';
+    const amarelo = '#f3d354';
+    const rosa = '#cc6554';
+    const branco = '#fff6e6';
+    const pupila = '#292124';
+
+    h.box(0, 0.398, 0.107, 0.61, 0.45, 0.70, laranja, 'body');
+    h.box(0, 0.403, 0.362, 0.638, 0.47, 0.213, preto, 'body');
+    h.box(0, 0.383, 0.467, 0.52, 0.355, 0.16, laranja, 'body');
+    h.pair(0.222, 0.193, -0.194, 0.194, 0.334, 0.25, laranja, 'limb');
+    h.pair(0.232, 0.177, 0.364, 0.177, 0.304, 0.23, laranja, 'limb');
+    h.pair(0.226, 0.045, -0.24, 0.168, 0.09, 0.20, preto, 'limb');
+    h.pair(0.238, 0.045, 0.328, 0.154, 0.09, 0.19, preto, 'limb');
+
+    h.box(0, 0.591, -0.263, 0.63, 0.43, 0.49, laranja, 'head');
+    h.box(0, 0.541, -0.483, 0.435, 0.25, 0.255, laranja, 'head');
+    h.box(0, 0.749, -0.343, 0.52, 0.18, 0.385, preto, 'head');
+    h.box(0, 0.688, -0.523, 0.158, 0.174, 0.060, amarelo, 'head');
+    h.box(0, 0.553, -0.629, 0.244, 0.14, 0.104, rosa, 'head');
+    h.pair(0.057, 0.563, -0.683, 0.032, 0.057, 0.022, pupila, 'head');
+    h.pair(0.255, 0.657, -0.486, 0.142, 0.168, 0.135, branco, 'head');
+    h.pair(0.276, 0.664, -0.545, 0.092, 0.108, 0.047, pupila, 'head');
+    h.pair(0.139, 0.905, -0.257, 0.155, 0.24, 0.128, preto, 'head');
+    h.box(-0.193, 1.066, -0.223, 0.122, 0.19, 0.112, preto, 'head');
+    h.box(0.234, 1.023, -0.213, 0.184, 0.149, 0.113, preto, 'head');
+
+    // O fio do rabo muda de direção em degraus até o botão vermelho.
+    h.box(0, 0.568, 0.581, 0.055, 0.18, 0.126, preto, 'tail');
+    h.box(0, 0.676, 0.656, 0.052, 0.052, 0.13, preto, 'tail');
+    h.box(0, 0.715, 0.715, 0.052, 0.104, 0.052, preto, 'tail');
+    h.box(0, 0.799, 0.712, 0.143, 0.136, 0.140, rosa, 'tail');
+  },
+};
+
+// #499 Pignite — lutador oval com macacão escuro, apliques dourados e presas.
+const PIGNITE: SpeciesArt = {
+  build(h) {
+    const laranja = '#e58943';
+    const traje = '#493638';
+    const amarelo = '#f0ce48';
+    const focinho = '#c5543e';
+    const escuro = '#361e22';
+    const marfim = '#fff2db';
+
+    h.box(0, 0.578, 0.034, 0.74, 0.70, 0.49, traje, 'body');
+    h.box(0, 0.851, -0.052, 0.688, 0.50, 0.50, laranja, 'body');
+    h.box(0, 0.656, -0.205, 0.24, 0.27, 0.218, laranja, 'body');
+    h.pair(0.281, 0.655, -0.275, 0.175, 0.267, 0.117, amarelo, 'body');
+    h.pair(0.284, 0.641, -0.338, 0.055, 0.16, 0.025, '#bd8d28', 'body');
+    h.pair(0.205, 0.177, 0.015, 0.267, 0.354, 0.29, laranja, 'limb');
+    h.pair(0.429, 0.865, -0.005, 0.269, 0.41, 0.27, laranja, 'limb');
+    h.pair(0.520, 1.070, -0.042, 0.178, 0.18, 0.20, traje, 'limb');
+    h.pair(0.512, 1.002, -0.046, 0.204, 0.052, 0.224, amarelo, 'limb');
+
+    h.box(0, 1.092, -0.104, 0.61, 0.36, 0.44, laranja, 'head');
+    h.box(0, 1.224, -0.082, 0.23, 0.139, 0.46, traje, 'head');
+    h.pair(0.160, 1.337, -0.036, 0.135, 0.254, 0.126, traje, 'head');
+    h.pair(0.145, 1.146, -0.329, 0.113, 0.114, 0.055, marfim, 'head');
+    h.pair(0.136, 1.145, -0.359, 0.053, 0.081, 0.021, escuro, 'head');
+    h.box(0, 1.077, -0.361, 0.186, 0.113, 0.095, focinho, 'head');
+    h.pair(0.044, 1.079, -0.409, 0.024, 0.046, 0.022, escuro, 'head');
+    h.pair(0.161, 1.023, -0.324, 0.039, 0.066, 0.054, marfim, 'head');
+
+    h.box(0, 0.469, 0.364, 0.09, 0.11, 0.22, traje, 'tail');
+    h.box(0, 0.51, 0.533, 0.277, 0.188, 0.158, traje, 'tail');
+  },
+};
+
+// #500 Emboar — bípede largo, barba de fogo, punhos pesados e espirais na faixa.
+const EMBOAR: SpeciesArt = {
+  build(h) {
+    const preto = '#3e393b';
+    const laranja = '#e78736';
+    const vermelho = '#b8463d';
+    const fogo = '#f16a35';
+    const amarelo = '#f6c444';
+    const marfim = '#fff1db';
+
+    h.box(0, 0.79, 0.07, 0.92, 0.69, 0.55, preto, 'body');
+    h.box(0, 1.098, 0.02, 1.132, 0.38, 0.48, laranja, 'body');
+    h.box(0, 0.455, 0.042, 0.88, 0.21, 0.50, vermelho, 'body');
+    h.pair(0.30, 0.239, 0.047, 0.285, 0.478, 0.30, preto, 'limb');
+    h.pair(0.313, 0.056, -0.081, 0.185, 0.112, 0.13, marfim, 'limb');
+
+    h.pair(0.588, 0.857, -0.072, 0.378, 0.39, 0.38, preto, 'limb');
+    h.pair(0.59, 0.797, -0.249, 0.226, 0.078, 0.054, vermelho, 'limb');
+    h.pair(0.585, 0.735, -0.268, 0.215, 0.12, 0.10, marfim, 'limb');
+
+    // Uma ponte amarela liga os dois caracóis; o preto reabre o miolo.
+    h.pair(0.251, 0.793, -0.218, 0.246, 0.25, 0.079, amarelo, 'body');
+    h.box(0, 0.719, -0.223, 0.38, 0.081, 0.086, amarelo, 'body');
+    h.box(0.225, 0.831, -0.263, 0.103, 0.104, 0.031, preto, 'body');
+    h.box(-0.264, 0.801, -0.263, 0.11, 0.101, 0.031, preto, 'body');
+
+    // A juba é fixa ao peito; a cabeça movimenta-se dentro da gola.
+    h.box(0, 1.237, -0.162, 0.776, 0.243, 0.393, fogo, 'body');
+    h.box(0, 1.184, -0.351, 0.51, 0.174, 0.098, amarelo, 'body');
+    h.pair(0.363, 1.450, -0.088, 0.142, 0.32, 0.197, fogo, 'body');
+    h.box(0.396, 1.627, -0.034, 0.080, 0.159, 0.143, fogo, 'body');
+    h.box(0, 1.412, -0.209, 0.48, 0.302, 0.36, laranja, 'head');
+    h.box(0, 1.541, -0.239, 0.38, 0.127, 0.31, preto, 'head');
+    h.pair(0.170, 1.627, -0.134, 0.101, 0.231, 0.129, preto, 'head');
+    h.pair(0.126, 1.466, -0.397, 0.073, 0.053, 0.045, marfim, 'head');
+    h.box(0, 1.421, -0.422, 0.208, 0.106, 0.101, vermelho, 'head');
+  },
+};
+
+// #501 Oshawott — cabeça branca grande, gola de bolhas e concha única no ventre.
+const OSHAWOTT: SpeciesArt = {
+  build(h) {
+    const branco = '#f7f5e9';
+    const sombra = '#dce4ef';
+    const azul = '#4da7b7';
+    const gola = '#80c8cf';
+    const marinho = '#405b8a';
+    const concha = '#f2d781';
+    const conchaClara = '#ffe4a0';
+    const nariz = '#b17a2f';
+    const olho = '#2b2830';
+
+    h.box(0, 0.34, 0.014, 0.437, 0.47, 0.36, azul, 'body');
+    h.box(0, 0.193, 0.025, 0.34, 0.23, 0.31, azul, 'body');
+    h.pair(0.115, 0.067, -0.019, 0.141, 0.134, 0.245, marinho, 'limb');
+    h.pair(0.242, 0.468, -0.069, 0.168, 0.125, 0.174, branco, 'limb');
+    h.box(0, 0.552, -0.055, 0.35, 0.116, 0.29, gola, 'body');
+    h.pair(0.148, 0.597, -0.101, 0.139, 0.129, 0.24, gola, 'body');
+
+    // As abas atrás da placa central dão o contorno de vieira.
+    h.box(0, 0.340, -0.183, 0.224, 0.158, 0.051, concha, 'body');
+    h.box(0, 0.354, -0.210, 0.119, 0.179, 0.044, conchaClara, 'body');
+    h.box(0, 0.251, -0.196, 0.093, 0.055, 0.056, concha, 'body');
+
+    h.box(0, 0.831, -0.034, 0.548, 0.395, 0.47, branco, 'head');
+    h.box(0, 1.039, -0.033, 0.387, 0.150, 0.346, branco, 'head');
+    h.box(0, 0.665, -0.036, 0.433, 0.104, 0.365, sombra, 'head');
+    h.pair(0.238, 0.957, 0.006, 0.126, 0.150, 0.14, marinho, 'head');
+    h.pair(0.147, 0.860, -0.273, 0.103, 0.145, 0.039, olho, 'head');
+    h.pair(0.135, 0.896, -0.293, 0.034, 0.038, 0.018, branco, 'head');
+    h.box(0, 0.821, -0.298, 0.149, 0.088, 0.078, nariz, 'head');
+    h.pair(0.174, 0.75, -0.266, 0.027, 0.021, 0.027, '#60809d', 'head');
+    h.pair(0.113, 0.723, -0.269, 0.019, 0.019, 0.021, '#60809d', 'head');
+
+    h.box(0, 0.226, 0.25, 0.162, 0.102, 0.205, marinho, 'tail');
+    h.box(0, 0.265, 0.428, 0.222, 0.113, 0.24, marinho, 'tail');
+    h.box(0, 0.306, 0.559, 0.145, 0.086, 0.118, marinho, 'tail');
+  },
+};
+
+// #502 Dewott — lontra esguia com crista, bigodes de lâmina e duas conchas nos quadris.
+const DEWOTT: SpeciesArt = {
+  build(h) {
+    const ciano = '#84c1cc';
+    const cianoEscuro = '#5a9daf';
+    const azul = '#3c649c';
+    const escuro = '#35343c';
+    const branco = '#f7f4df';
+    const rosa = '#c9726c';
+    const concha = '#e8ce83';
+    const conchaClara = '#f5e1a3';
+
+    h.box(0, 0.656, 0.031, 0.342, 0.585, 0.31, ciano, 'body');
+    h.box(0, 0.444, 0.034, 0.462, 0.294, 0.37, azul, 'body');
+    h.pair(0.189, 0.35, 0.013, 0.221, 0.135, 0.407, azul, 'body');
+    h.pair(0.190, 0.44, -0.195, 0.158, 0.174, 0.116, concha, 'body');
+    h.pair(0.187, 0.448, -0.253, 0.09, 0.134, 0.041, conchaClara, 'body');
+
+    h.pair(0.178, 0.177, 0.033, 0.175, 0.289, 0.23, ciano, 'limb');
+    h.pair(0.201, 0.069, -0.055, 0.206, 0.138, 0.28, escuro, 'limb');
+    h.pair(0.207, 0.724, -0.029, 0.15, 0.253, 0.152, ciano, 'limb');
+    h.pair(0.280, 0.636, -0.075, 0.131, 0.105, 0.143, escuro, 'limb');
+
+    h.box(0, 1.115, -0.056, 0.452, 0.329, 0.38, ciano, 'head');
+    h.box(0, 1.003, -0.177, 0.36, 0.145, 0.235, ciano, 'head');
+    h.pair(0.210, 1.205, 0.024, 0.114, 0.13, 0.133, escuro, 'head');
+    h.box(0, 1.313, -0.021, 0.125, 0.108, 0.177, cianoEscuro, 'head');
+    h.box(0, 1.394, 0.021, 0.077, 0.106, 0.107, ciano, 'head');
+    h.pair(0.113, 1.086, -0.250, 0.065, 0.093, 0.032, escuro, 'head');
+    h.box(0, 1.034, -0.301, 0.087, 0.058, 0.044, rosa, 'head');
+
+    // Bigodes em degraus ascendentes, embutidos nas bochechas.
+    h.pair(0.203, 0.998, -0.239, 0.142, 0.058, 0.087, branco, 'head');
+    h.pair(0.306, 1.039, -0.230, 0.143, 0.056, 0.065, branco, 'head');
+
+    h.box(0, 0.371, 0.384, 0.237, 0.127, 0.39, escuro, 'tail');
+  },
+};
+
 // #503 Samurott — ficha /tmp/opencode/refs/samurott.json.
 // Silhueta: quadrúpede massivo e baixo azul-escuro de linha de costas
 // horizontal, dominado pelo capacete de carapaça bege com CHIFRE longo frontal
@@ -178,6 +501,14 @@ const ROGGENROLA: SpeciesArt = {
 
 export const ART_B16: Readonly<Record<number, SpeciesArt>> = {
   494: VICTINI,
+  495: SNIVY,
+  496: SERVINE,
+  497: SERPERIOR,
+  498: TEPIG,
+  499: PIGNITE,
+  500: EMBOAR,
+  501: OSHAWOTT,
+  502: DEWOTT,
   503: SAMUROTT,
   524: ROGGENROLA,
 };
