@@ -414,6 +414,10 @@ async function session(themeName, files, failures) {
         await search.fill(species.slug);
         const card = page.locator(`#dex-grid .dex-card[data-dex-kind="${species.kind}"]`);
         await card.waitFor({ timeout: 30_000 });
+        await page.waitForFunction(async kind => {
+          const { speciesModel } = await import('/src/species/registry.ts');
+          return speciesModel(kind) != null;
+        }, species.kind, { timeout: 25_000, polling: 200 });
         // O retrato tem 96×96 e o cartão é pequeno: amplia 3× com vizinho mais
         // próximo (pixelado fiel) para a evidência ser legível em revisão.
         const png = await card.screenshot();

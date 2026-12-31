@@ -25,6 +25,7 @@ import {
 import { EntityView, portrait } from '../packages/client/src/entities.js';
 import { createParticles } from '../packages/client/src/particles.js';
 import { ClientWorld } from '../packages/client/src/world.js';
+import { cachedPortrait as dexPortrait, clearPortraitCache as clearDexPortraitCache } from '../packages/client/src/ui/pokedex-model.js';
 
 interface FakeCanvas {
   width: number; height: number; ops: unknown[][];
@@ -43,7 +44,10 @@ function fakeCanvas(): FakeCanvas {
     },
     set(target, key: string, value: unknown) { target[key] = value; return true; },
   });
-  return { width: 0, height: 0, ops, getContext: () => ctx };
+  return {
+    width: 0, height: 0, ops, getContext: () => ctx,
+    classList: { add() {} }, setAttribute() {},
+  };
 }
 
 beforeEach(() => {
@@ -403,6 +407,22 @@ describe('catálogo de modelos voxel das 1025 espécies', () => {
     expect(missing.modelIsFallback).toBe(true);
     missing.dispose();
     clearSharedGeometryCache(true);
+  });
+
+  it('carrega e atualiza o retrato já montado na Pokédex sem invocar a espécie', async () => {
+    resetModelLoaderCache();
+    clearSpeciesRegistry();
+    clearPortraitCache();
+    clearDexPortraitCache();
+    const kind = SPECIES_BY_NO.get(12)!.kind;
+    const card = dexPortrait(kind) as unknown as FakeCanvas;
+    const initial = card.ops.filter(op => op[0] === 'fillRect').length;
+    // O pedido do cartão já iniciou o carregamento; aguarda o mesmo lote.
+    const loading = modelLoaderStats().pendingBatches;
+    await loadSpeciesModel(kind);
+    expect(card.ops.filter(op => op[0] === 'fillRect').length).toBeGreaterThan(initial);
+    expect(dexPortrait(kind)).toBe(card);
+    expect(loading).toBe(1);
   });
 
   it('retrato data-driven atualiza após registrar modelo e respeita cache LRU', () => {

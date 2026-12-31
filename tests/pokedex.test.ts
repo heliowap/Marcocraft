@@ -6,6 +6,7 @@ import { pickSplash } from '../packages/client/src/ui/splashes.js';
 
 const { portraitMock } = vi.hoisted(() => ({ portraitMock: vi.fn() }));
 vi.mock('../packages/client/src/entities.js', () => ({ portrait: portraitMock }));
+vi.mock('../packages/client/src/species/loader.js', () => ({ loadSpeciesModel: async () => undefined }));
 
 const pikachu = kindOfNo(25);
 const bulbasaur = kindOfNo(1);

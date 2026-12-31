@@ -101,6 +101,13 @@ invocação pelo servidor e a câmera da cena em jogo; a Pokédex é aberta pelo
 menu da partida, com as espécies-alvo já marcadas como descobertas no
 navegador.
 
+Os 14 modelos foram capturados e abertos em Expedição Aurora e no Tema
+Clássico. A captura expôs uma falha da animação do Gyarados: as duas
+barbatanas ficam na mesma malha e o código tentava animar uma segunda.
+Após a correção, o Gyarados foi conferido nos dois Temas. Na primeira
+rodada de retratos, vários cartões abriram com a imagem de espera; essa
+rodada não conta como validação do retrato.
+
 ## Aprovação do dono
 
 **PENDENTE — parada obrigatória antes da escala.**

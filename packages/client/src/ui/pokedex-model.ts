@@ -2,9 +2,11 @@
 // Nada aqui revela o nome, o tipo ou a cor de uma espécie não vista.
 
 import {
-  SPECIES, TYPE_NAMES_PT, speciesByKind, type PokemonType,
+  SPECIES, TYPE_NAMES_PT, isNewKind, speciesByKind, type PokemonType,
 } from '@marcocraft/shared';
 import { portrait } from '../entities.js';
+import { loadSpeciesModel } from '../species/loader.js';
+import { speciesModel } from '../species/registry.js';
 
 /** Ordem da Pokédex Nacional (a mesma do catálogo de 1025 espécies). */
 export const DEX_KINDS: readonly number[] = SPECIES.map(species => species.kind);
@@ -92,15 +94,29 @@ export const PORTRAIT_CACHE_LIMIT = 48;
 const portraits = new Map<number, HTMLCanvasElement>();
 
 export function cachedPortrait(kind: number): HTMLCanvasElement {
-  let canvas = portraits.get(kind);
-  if (canvas) {
+  const cached = portraits.get(kind);
+  const canvas = cached ?? portrait(kind);
+  if (cached) {
     portraits.delete(kind);
-    portraits.set(kind, canvas);
-    return canvas;
+  } else {
+    canvas.classList.add('dex-art');
+    canvas.setAttribute('aria-hidden', 'true');
+    if (isNewKind(kind) && !speciesModel(kind)) {
+      // O cartão pode aparecer numa sessão em que a criatura nunca foi
+      // renderizada em 3D. A chegada do lote atualiza o canvas já montado.
+      void loadSpeciesModel(kind).then(model => {
+        if (!model) return;
+        const loaded = portrait(kind);
+        if (loaded === canvas) return; // o cache de retratos já pintou no mesmo canvas
+        const ctx = canvas.getContext('2d');
+        ctx?.clearRect(0, 0, canvas.width, canvas.height);
+        ctx?.drawImage(loaded, 0, 0);
+      }).catch(() => {
+        // Mantém a imagem de espera à vista e permite tentar ao reabrir o cartão.
+        if (portraits.get(kind) === canvas) portraits.delete(kind);
+      });
+    }
   }
-  canvas = portrait(kind);
-  canvas.classList.add('dex-art');
-  canvas.setAttribute('aria-hidden', 'true');
   portraits.set(kind, canvas);
   while (portraits.size > PORTRAIT_CACHE_LIMIT) {
     const oldest = portraits.keys().next().value as number;
