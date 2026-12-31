@@ -567,6 +567,131 @@ const SNORLAX: SpeciesArt = {
   },
 };
 
+// #144 Articuno — ficha /tmp/opencode/refs/articuno.json.
+// Ave erguida, com asas altas, peito de gelo, coroa de três penas e cauda em fita.
+const ARTICUNO: SpeciesArt = {
+  build(h) {
+    const plumagem = '#87acdb';
+    const primaria = '#a2c2e8';
+    const peito = '#e0f0f7';
+    const coroa = '#3e78a7';
+    const fita = '#4479ae';
+    const bico = '#9e9894';
+    const olho = '#513a25';
+
+    h.box(0, 1.143, 0.065, 0.65, 0.881, 0.71, plumagem, 'body');
+    h.box(0, 1.518, -0.162, 0.32, 0.58, 0.36, plumagem, 'body');
+    h.box(0, 1.335, -0.292, 0.415, 0.49, 0.26, peito, 'body');
+    h.box(0, 1.071, -0.295, 0.31, 0.39, 0.205, peito, 'body');
+
+    h.box(0, 1.827, -0.221, 0.41, 0.369, 0.365, plumagem, 'head');
+    h.box(0, 1.778, -0.433, 0.148, 0.104, 0.168, bico, 'head');
+    h.pair(0.135, 1.867, -0.391, 0.096, 0.075, 0.065, olho, 'head');
+    h.box(0, 2.084, -0.253, 0.119, 0.36, 0.16, coroa, 'head');
+    h.pair(0.143, 2.005, -0.235, 0.178, 0.229, 0.137, coroa, 'head');
+
+    h.pair(0.211, 0.517, 0.092, 0.108, 0.464, 0.137, bico, 'limb');
+    h.pair(0.229, 0.301, -0.035, 0.204, 0.099, 0.309, bico, 'limb');
+
+    // O ombro entra no tronco; de frente as primárias crescem em altura,
+    // enquanto as penas de trás recuam em Z e deixam a borda inferior livre.
+    h.pair(0.29, 1.46, 0.079, 0.586, 0.49, 0.335, plumagem, 'wing');
+    h.pair(0.622, 1.685, 0.114, 0.428, 0.557, 0.251, plumagem, 'wing');
+    h.pair(0.853, 1.963, 0.168, 0.452, 0.544, 0.205, primaria, 'wing');
+    h.pair(1.038, 2.142, 0.23, 0.312, 0.38, 0.161, primaria, 'wing');
+
+    // Fita achatada: sai baixa, abre a curva de um lado e cai na ponta.
+    h.box(0.027, 0.925, 0.411, 0.287, 0.159, 0.434, fita, 'tail');
+    h.box(0.215, 0.885, 0.737, 0.375, 0.161, 0.425, fita, 'tail');
+    h.box(0.461, 0.985, 0.992, 0.382, 0.171, 0.38, fita, 'tail');
+    h.box(0.687, 1.074, 1.247, 0.394, 0.17, 0.338, fita, 'tail');
+    h.box(0.765, 0.9, 1.407, 0.285, 0.268, 0.28, coroa, 'tail');
+    h.box(0.616, 0.685, 1.396, 0.359, 0.248, 0.232, fita, 'tail');
+    h.box(0.413, 0.503, 1.238, 0.215, 0.19, 0.234, plumagem, 'tail');
+  },
+};
+
+// #145 Zapdos — ficha /tmp/opencode/refs/zapdos.json.
+// Silhueta radial em raios amarelos e negros, bico comprido e garras à frente.
+const ZAPDOS: SpeciesArt = {
+  build(h) {
+    const pena = '#f2cb52';
+    const raio = '#f8dc6c';
+    const preto = '#343948';
+    const bico = '#cf9c5d';
+    const pes = '#987b60';
+    const olho = '#f7f5e9';
+
+    h.box(0, 1.32, -0.051, 0.555, 0.864, 0.662, pena, 'body');
+
+    h.box(0, 1.811, -0.278, 0.428, 0.345, 0.378, pena, 'head');
+    h.box(0, 2.046, -0.265, 0.107, 0.474, 0.173, raio, 'head');
+    h.pair(0.227, 1.979, -0.288, 0.175, 0.281, 0.158, raio, 'head');
+    h.pair(0.134, 1.852, -0.461, 0.109, 0.087, 0.059, preto, 'head');
+    h.pair(0.11, 1.825, -0.496, 0.064, 0.046, 0.026, olho, 'head');
+    h.box(0, 1.725, -0.545, 0.128, 0.132, 0.226, bico, 'head');
+    h.box(0, 1.615, -0.735, 0.072, 0.115, 0.268, bico, 'head');
+
+    h.pair(0.252, 1.003, -0.139, 0.203, 0.306, 0.26, pes, 'limb');
+    h.pair(0.357, 0.958, -0.331, 0.267, 0.107, 0.279, bico, 'limb');
+
+    // Cada asa abre em lanças amarelas sobre primárias negras escalonadas.
+    // As penas escuras aparecem entre as pontas, além de cobrir o verso.
+    h.pair(0.385, 1.573, 0.051, 0.549, 0.403, 0.389, pena, 'wing');
+    h.pair(0.722, 1.849, 0.012, 0.509, 0.348, 0.247, raio, 'wing');
+    h.pair(1.047, 2.041, -0.009, 0.497, 0.167, 0.171, raio, 'wing');
+    h.pair(0.992, 1.737, 0.142, 0.569, 0.182, 0.18, preto, 'wing');
+    h.pair(0.73, 1.439, 0.127, 0.654, 0.126, 0.205, raio, 'wing');
+
+    // Leque curto para baixo: espigão central e dois raios laterais.
+    h.box(0, 0.944, 0.255, 0.298, 0.367, 0.406, pena, 'tail');
+    h.box(0, 0.668, 0.452, 0.565, 0.308, 0.213, preto, 'tail');
+    h.pair(0.236, 0.523, 0.42, 0.178, 0.386, 0.144, raio, 'tail');
+    h.box(0, 0.488, 0.401, 0.157, 0.456, 0.155, raio, 'tail');
+  },
+};
+
+// #146 Moltres — ficha /tmp/opencode/refs/moltres.json.
+// Corpo dourado em flecha, com chamas na nuca, nas asas e na cauda.
+const MOLTRES: SpeciesArt = {
+  build(h) {
+    const plumagem = '#eec569';
+    const bordo = '#f8d77f';
+    const brasa = '#ffc15f';
+    const chama = '#ed744f';
+    const bico = '#a48d7b';
+    const olho = '#342836';
+
+    h.box(0, 0.923, 0.058, 0.53, 0.484, 0.676, plumagem, 'body');
+    h.box(0, 1.073, 0.182, 0.522, 0.455, 0.439, bordo, 'body');
+    h.box(0, 0.897, -0.343, 0.29, 0.254, 0.445, plumagem, 'body');
+
+    h.box(0, 0.812, -0.569, 0.345, 0.265, 0.31, plumagem, 'head');
+    h.box(0, 0.763, -0.775, 0.118, 0.091, 0.264, bico, 'head');
+    h.pair(0.121, 0.855, -0.705, 0.112, 0.068, 0.072, olho, 'head');
+    h.box(0, 1.016, -0.577, 0.166, 0.299, 0.237, brasa, 'head');
+    h.box(0.022, 1.241, -0.481, 0.115, 0.268, 0.205, chama, 'head');
+
+    h.pair(0.212, 0.621, 0.208, 0.113, 0.289, 0.169, bico, 'limb');
+    h.pair(0.231, 0.493, 0.312, 0.174, 0.081, 0.225, bico, 'limb');
+
+    // A faixa dourada é o bordo dianteiro; atrás dela a chama solta
+    // línguas em alturas e profundidades diferentes, no mesmo pivô.
+    h.pair(0.276, 1.018, 0.093, 0.549, 0.258, 0.459, plumagem, 'wing');
+    h.pair(0.658, 1.106, 0.171, 0.468, 0.177, 0.305, bordo, 'wing');
+    h.pair(0.998, 1.234, 0.298, 0.385, 0.178, 0.241, bordo, 'wing');
+    h.pair(0.539, 0.974, 0.358, 0.428, 0.236, 0.365, chama, 'wing');
+    h.pair(0.827, 1.123, 0.451, 0.396, 0.305, 0.321, brasa, 'wing');
+    h.pair(1.086, 1.252, 0.473, 0.327, 0.268, 0.232, chama, 'wing');
+
+    h.box(0, 0.959, 0.406, 0.277, 0.203, 0.406, brasa, 'tail');
+    h.box(0, 1.104, 0.661, 0.341, 0.268, 0.313, chama, 'tail');
+    h.box(-0.087, 1.248, 0.815, 0.198, 0.293, 0.297, brasa, 'tail');
+    h.box(0.094, 1.205, 0.856, 0.164, 0.26, 0.244, chama, 'tail');
+    h.box(-0.128, 1.463, 0.909, 0.128, 0.261, 0.236, chama, 'tail');
+  },
+};
+
 // #149 Dragonite — ficha /tmp/opencode/refs/dragonite.json.
 // Dragão periforme, com antenas curvadas, barriga em placas e asas curtas de morcego.
 const DRAGONITE: SpeciesArt = {
@@ -654,6 +779,49 @@ const MEWTWO: SpeciesArt = {
   },
 };
 
+// #151 Mew — ficha /tmp/opencode/refs/mew.json.
+// Felino rosa de cabeça grande, pés pendentes e cauda fina em laço.
+const MEW: SpeciesArt = {
+  build(h) {
+    const pele = '#edb7cf';
+    const luz = '#f6c7d9';
+    const rosa = '#dba1bb';
+    const haste = '#bf839f';
+    const branco = '#f5f0f6';
+    const azul = '#39769b';
+    const brilho = '#fff9ff';
+
+    h.box(0, 0.657, -0.015, 0.264, 0.297, 0.243, pele, 'body');
+    h.box(0, 0.493, 0.042, 0.39, 0.279, 0.337, pele, 'body');
+    h.box(0, 0.411, -0.016, 0.321, 0.18, 0.261, rosa, 'body');
+
+    h.box(0, 0.955, -0.116, 0.574, 0.336, 0.389, pele, 'head');
+    h.box(0, 1.09, -0.111, 0.433, 0.171, 0.329, pele, 'head');
+    h.box(0, 0.822, -0.248, 0.378, 0.197, 0.214, luz, 'head');
+    h.pair(0.213, 1.126, -0.108, 0.147, 0.179, 0.157, pele, 'head');
+    h.pair(0.173, 0.943, -0.315, 0.14, 0.166, 0.073, branco, 'head');
+    h.pair(0.158, 0.934, -0.358, 0.082, 0.118, 0.039, azul, 'head');
+    h.pair(0.145, 0.973, -0.377, 0.037, 0.041, 0.022, brilho, 'head');
+
+    h.pair(0.179, 0.713, -0.052, 0.163, 0.102, 0.142, pele, 'limb');
+    h.pair(0.271, 0.668, -0.095, 0.112, 0.094, 0.132, luz, 'limb');
+    h.pair(0.146, 0.326, 0.033, 0.156, 0.243, 0.177, pele, 'limb');
+    h.box(-0.162, 0.188, 0.013, 0.123, 0.235, 0.194, pele, 'limb');
+    h.box(0.177, 0.156, -0.063, 0.133, 0.284, 0.207, pele, 'limb');
+
+    // A haste rosa cruza atrás do dorso e reaparece do outro lado da cabeça.
+    // A ponta achatada é mais larga que a haste, como na arte e no ícone.
+    h.box(0.118, 0.491, 0.211, 0.227, 0.088, 0.232, haste, 'tail');
+    h.box(0.323, 0.496, 0.315, 0.366, 0.086, 0.112, haste, 'tail');
+    h.box(0.521, 0.575, 0.358, 0.107, 0.201, 0.114, haste, 'tail');
+    h.box(0.521, 0.733, 0.411, 0.106, 0.206, 0.107, haste, 'tail');
+    h.box(0.018, 0.827, 0.435, 1.064, 0.075, 0.086, haste, 'tail');
+    h.box(-0.489, 0.945, 0.385, 0.088, 0.266, 0.103, haste, 'tail');
+    h.box(-0.489, 1.078, 0.265, 0.081, 0.101, 0.209, haste, 'tail');
+    h.box(-0.446, 1.182, 0.17, 0.233, 0.139, 0.145, luz, 'tail');
+  },
+};
+
 export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   123: SCYTHER,
   129: MAGIKARP,
@@ -666,6 +834,10 @@ export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   136: FLAREON,
   137: PORYGON,
   143: SNORLAX,
+  144: ARTICUNO,
+  145: ZAPDOS,
+  146: MOLTRES,
   149: DRAGONITE,
   150: MEWTWO,
+  151: MEW,
 };

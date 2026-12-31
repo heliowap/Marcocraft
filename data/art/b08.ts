@@ -280,6 +280,91 @@ export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
     },
   },
 
+  // Entei: peito de leão, coroa dourada e lâminas de aço sobre o dorso.
+  244: {
+    build(h) {
+      const pelo = '#9b6039';
+      const juba = '#80512f';
+      const peito = '#e2ce99';
+      const mascara = '#aa3e36';
+      const ouro = '#ecc65b';
+      const focinho = '#c9d0ce';
+      const olho = '#f2e8dd';
+      const aro = '#3d3c42';
+      const aco = '#8998a8';
+      const fumaca = '#bfc8b9';
+
+      h.box(0, 1.12, 0.13, 0.94, 0.72, 1.56, pelo, 'body');
+      h.box(0, 1.31, -0.50, 1.08, 1.05, 0.73, juba, 'body');
+      h.box(0, 1.17, -0.84, 0.49, 0.78, 0.24, peito, 'body');
+
+      h.box(0, 1.79, -0.78, 1.00, 0.39, 0.48, mascara, 'head');
+      h.box(0, 1.904, -1.021, 0.78, 0.073, 0.12, olho, 'head');
+      h.box(0, 1.77, -1.075, 0.58, 0.29, 0.31, focinho, 'head');
+      h.pair(0.226, 1.55, -1.114, 0.14, 0.25, 0.23, focinho, 'head');
+      h.box(0, 1.993, -1.008, 0.72, 0.172, 0.26, ouro, 'head');
+      h.pair(0.32, 2.141, -0.87, 0.23, 0.23, 0.34, ouro, 'head');
+
+      // Lâminas laterais sobem e recuam, em vez de formar uma crista central.
+      h.pair(0.42, 1.52, 0.13, 0.36, 0.28, 0.66, aco, 'body');
+      h.pair(0.60, 1.75, 0.44, 0.24, 0.24, 0.66, aco, 'body');
+      h.box(0, 1.68, -0.14, 0.55, 0.32, 0.40, fumaca, 'body');
+      h.box(0, 1.13, 0.97, 0.39, 0.33, 0.49, fumaca, 'tail');
+      h.box(0, 1.33, 1.17, 0.25, 0.24, 0.28, fumaca, 'tail');
+
+      // Aro e dedos giram junto da perna; os ombros e o quadril cobrem o pivô.
+      h.pair(0.35, 0.61, -0.53, 0.32, 1.17, 0.38, pelo, 'limb');
+      h.pair(0.34, 0.61, 0.60, 0.33, 1.17, 0.45, juba, 'limb');
+      h.pair(0.35, 0.35, -0.53, 0.37, 0.14, 0.43, aro, 'limb');
+      h.pair(0.34, 0.35, 0.60, 0.38, 0.14, 0.47, aro, 'limb');
+      h.pair(0.35, 0.09, -0.64, 0.35, 0.18, 0.42, focinho, 'limb');
+      h.pair(0.34, 0.09, 0.53, 0.35, 0.18, 0.41, aco, 'limb');
+    },
+  },
+
+  // Suicune: quadrúpede esguio, cristal azul e duas fitas brancas separadas.
+  245: {
+    build(h) {
+      const azul = '#70b5bf';
+      const cristal = '#3d8d9f';
+      const aresta = '#61adb8';
+      const juba = '#876b97';
+      const jubaClara = '#a482ab';
+      const branco = '#e5eee0';
+      const olho = '#a95259';
+
+      h.box(0, 1.13, 0.18, 0.65, 0.51, 1.31, azul, 'body');
+      h.box(0, 1.31, -0.44, 0.48, 0.72, 0.54, azul, 'body');
+      h.box(0, 1.21, -0.66, 0.39, 0.57, 0.22, branco, 'body');
+
+      // A juba ondula no perfil e se projeta atrás do tronco.
+      h.box(0, 1.62, -0.22, 0.57, 0.40, 0.84, juba, 'body');
+      h.box(0, 1.80, 0.11, 0.59, 0.40, 0.64, jubaClara, 'body');
+      h.box(0, 1.83, 0.70, 0.40, 0.27, 0.77, juba, 'body');
+
+      h.box(0, 1.61, -0.69, 0.43, 0.37, 0.48, azul, 'head');
+      h.box(0, 1.50, -0.93, 0.31, 0.16, 0.29, branco, 'head');
+      h.box(0, 1.64, -0.85, 0.46, 0.069, 0.14, olho, 'head');
+      h.box(0, 1.77, -0.94, 0.19, 0.31, 0.28, cristal, 'head');
+      h.box(0, 1.99, -0.81, 0.40, 0.30, 0.27, cristal, 'head');
+      h.box(0, 2.23, -0.70, 0.18, 0.24, 0.18, aresta, 'head');
+
+      // Duas marcas em cada flanco, independentes das fitas.
+      h.pair(0.312, 1.11, -0.19, 0.08, 0.17, 0.19, branco, 'body');
+      h.pair(0.314, 1.19, 0.42, 0.08, 0.15, 0.19, branco, 'body');
+
+      // As fitas partem do quadril e passam à frente dele sem cobrir as manchas.
+      h.pair(0.42, 1.25, 0.69, 0.29, 0.10, 0.28, branco, 'body');
+      h.pair(0.55, 1.37, 0.71, 0.11, 0.28, 0.42, branco, 'body');
+      h.pair(0.60, 1.51, 0.22, 0.10, 0.10, 0.80, branco, 'body');
+      h.pair(0.64, 1.40, -0.36, 0.09, 0.17, 0.59, branco, 'body');
+
+      h.pair(0.23, 0.603, -0.48, 0.21, 1.16, 0.27, azul, 'limb');
+      h.pair(0.236, 0.60, 0.62, 0.23, 1.20, 0.30, azul, 'limb');
+      h.pair(0.23, 0.07, -0.55, 0.23, 0.14, 0.29, azul, 'limb');
+    },
+  },
+
   // Larvitar: filhote compacto, um chifre alto e losango vermelho no peito.
   246: {
     build(h) {

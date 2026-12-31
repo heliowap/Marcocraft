@@ -387,6 +387,91 @@ const PALKIA: SpeciesArt = {
   },
 };
 
+// #487 Giratina (Forma Alterada) — dragão cinza de seis patas, com asas negras e armadura dourada.
+const GIRATINA: SpeciesArt = {
+  build(h) {
+    const escama = '#a4a4a6';
+    const flanco = '#85858c';
+    const cauda = '#414955';
+    const carvao = '#353237';
+    const faixa = '#ae4a4f';
+    const ponta = '#cd565c';
+    const ouro = '#ecd079';
+    const placa = '#c9aa54';
+    const olho = '#e96868';
+
+    h.box(0, 0.94, 0.23, 1.04, 0.71, 1.63, escama, 'body');
+    h.box(0, 1.56, -0.43, 0.70, 1.63, 0.70, escama, 'body');
+    h.box(0, 1.52, -0.766, 0.39, 1.35, 0.11, carvao, 'body');
+    h.box(0, 1.37, -0.829, 0.405, 0.19, 0.07, faixa, 'body');
+    h.box(0, 1.78, -0.829, 0.405, 0.18, 0.07, faixa, 'body');
+    h.pair(0.342, 1.56, -0.535, 0.31, 0.145, 0.52, placa, 'body');
+    h.pair(0.338, 1.985, -0.534, 0.37, 0.19, 0.51, ouro, 'body');
+
+    // O cliente divide as pernas dianteiras e traseiras por Z; o par central fica fixo no tronco.
+    h.pair(0.426, 0.55, -0.45, 0.36, 0.91, 0.39, escama, 'limb');
+    h.pair(0.45, 0.09, -0.54, 0.41, 0.18, 0.40, placa, 'limb');
+    h.pair(0.457, 0.43, 0.135, 0.285, 0.86, 0.30, flanco, 'body');
+    h.pair(0.433, 0.49, 0.74, 0.31, 0.98, 0.37, flanco, 'limb');
+
+    // Membranas escalonadas com garras vermelhas abaixo da borda.
+    h.pair(0.58, 1.70, 0.10, 0.92, 0.98, 0.51, carvao, 'wing');
+    h.pair(1.20, 2.16, 0.406, 1.11, 0.44, 0.19, carvao, 'wing');
+    h.pair(0.801, 1.25, 0.13, 0.114, 0.33, 0.20, ponta, 'wing');
+    h.pair(1.36, 1.84, 0.477, 0.143, 0.33, 0.22, ponta, 'wing');
+
+    h.box(0, 2.422, -0.572, 1.05, 0.22, 0.68, ouro, 'head');
+    h.box(0, 2.552, -0.602, 0.53, 0.20, 0.49, ouro, 'head');
+    // O centro da máscara cobre a faixa vermelha, deixando os dois olhos nas bordas.
+    h.box(0, 2.293, -0.779, 0.32, 0.195, 0.40, carvao, 'head');
+    h.box(0, 2.322, -0.925, 0.454, 0.065, 0.077, olho, 'head');
+
+    h.box(0, 0.64, 1.24, 0.36, 0.35, 0.73, cauda, 'tail');
+  },
+};
+
+// #493 Arceus (Normal) — quadrúpede branco de crina alongada e anel dourado vazado.
+const ARCEUS: SpeciesArt = {
+  build(h) {
+    const marfim = '#e9e9ee';
+    const sombra = '#b7bdca';
+    const carvao = '#4b4d57';
+    const mascara = '#343640';
+    const ouro = '#d9b84e';
+    const ouroClaro = '#efd36e';
+    const esmeralda = '#488b5c';
+    const olho = '#70b564';
+
+    h.box(0, 1.37, 0.09, 0.80, 0.69, 1.42, marfim, 'body');
+    h.box(0, 1.102, 0.105, 0.55, 0.27, 1.21, carvao, 'body');
+    h.box(0, 1.78, -0.578, 0.445, 0.98, 0.392, marfim, 'body');
+    h.box(0, 1.66, -0.755, 0.22, 0.64, 0.17, carvao, 'body');
+
+    // Cada casco está na mesma fileira e no mesmo pivô da perna.
+    h.pair(0.268, 0.715, -0.435, 0.205, 1.11, 0.29, marfim, 'limb');
+    h.pair(0.30, 0.12, -0.491, 0.156, 0.24, 0.231, ouroClaro, 'limb');
+    h.pair(0.325, 0.71, 0.639, 0.22, 1.14, 0.32, sombra, 'limb');
+    h.pair(0.352, 0.11, 0.669, 0.148, 0.22, 0.224, ouroClaro, 'limb');
+
+    h.box(0, 2.26, -0.69, 0.405, 0.36, 0.57, marfim, 'head');
+    h.box(0, 2.184, -0.929, 0.32, 0.148, 0.16, mascara, 'head');
+    h.pair(0.137, 2.202, -1.007, 0.104, 0.063, 0.047, olho, 'head');
+    h.box(0, 2.47, -0.354, 0.275, 0.225, 0.56, marfim, 'head');
+    h.box(0, 2.622, -0.075, 0.16, 0.178, 0.52, marfim, 'head');
+
+    // A ponte superior se encaixa no lombo; as laterais deixam o aro vazado.
+    h.box(0, 1.76, 0.39, 0.94, 0.15, 0.16, ouro, 'body');
+    h.box(0, 0.64, 0.38, 0.93, 0.13, 0.15, ouro, 'body');
+    h.pair(0.63, 1.181, 0.24, 0.13, 0.94, 0.16, ouro, 'body');
+    h.pair(0.526, 1.816, 0.371, 0.193, 0.42, 0.174, ouroClaro, 'body');
+    h.pair(0.525, 0.637, 0.369, 0.199, 0.408, 0.167, ouroClaro, 'body');
+    h.pair(0.633, 1.53, 0.154, 0.103, 0.109, 0.061, esmeralda, 'body');
+
+    h.box(0, 1.372, 0.884, 0.41, 0.248, 0.40, sombra, 'tail');
+    h.box(0, 1.499, 1.203, 0.23, 0.172, 0.38, marfim, 'tail');
+  },
+};
+
 export const ART_B15: Readonly<Record<number, SpeciesArt>> = {
   461: WEAVILE,
   462: MAGNEZONE,
@@ -397,4 +482,6 @@ export const ART_B15: Readonly<Record<number, SpeciesArt>> = {
   479: ROTOM,
   483: DIALGA,
   484: PALKIA,
+  487: GIRATINA,
+  493: ARCEUS,
 };
