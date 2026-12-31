@@ -141,7 +141,7 @@ test('mundo Pokémon invoca, renderiza e captura uma espécie nova', async ({ pa
 
   const yaw = await clearYaw(page, MOBS[KIND]!.height);
   await look(page, yaw);
-  const beforeSummon = await page.evaluate(() => new Set((window as any).__marcocraft.entities.keys()));
+  const beforeSummon = await page.evaluate(() => [...(window as any).__marcocraft.entities.keys()]);
   await chat(page, '/summon roggenrola');
   // A criatura invocada (id novo) existe na cena e o modelo carrega de verdade — não é a caixa substituta.
   const summoned = await page.waitForFunction(([kind, before]) => {
