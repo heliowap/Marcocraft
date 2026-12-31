@@ -131,6 +131,15 @@ export async function summonAndMount(page: Page, command: string, name: string, 
     const game = () => (window as any).__marcocraft;
     let summonAt = 0, pressAt = 0, moveAt = 0;
     let pending = false, refused = '';
+    const net = game().net;
+    const sendChat = net.sendChat;
+    net.sendChat = (text: string) => {
+      if (text.startsWith('/montar ')) {
+        pending = true;
+        pressAt = Infinity;
+      }
+      return sendChat.call(net, text);
+    };
     const { x, y, z } = game().player.body, home = { x, y, z };
     const label = document.getElementById('actionbar')!;
     const help = document.getElementById('mount-help')!;
@@ -144,19 +153,21 @@ export async function summonAndMount(page: Page, command: string, name: string, 
     const answers = new MutationObserver(() => {
       if (!pending || !label.textContent) return;
       const text = label.textContent;
-      if (text === 'Montaria pronta.' || text === 'Você já está montado.') { pending = false; return; }
+      if (text === 'Montaria pronta.' || text === 'Você já está montado.') return;
       if (/montar|montad|Aproxime|duelo|bloco entre|espaço/i.test(text)) { pending = false; refused = text; }
     });
     answers.observe(label, { childList: true, characterData: true, subtree: true });
     const press = () => {
-      pending = true;
       if (touch) document.querySelector<HTMLElement>('[data-code="KeyR"]')!.click();
       else for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyR' }));
     };
     const step = (now: number) => {
       const g = game();
-      if (g.mountId > 0) { answers.disconnect(); return; }
-      const { net, player: { body } } = g;
+      if (g.mountId > 0) {
+        answers.disconnect();
+        net.sendChat = sendChat;
+        return;
+      }
       const offered = help.textContent!.includes(name);
       if (refused) {
         const reason = refused;
@@ -174,9 +185,9 @@ export async function summonAndMount(page: Page, command: string, name: string, 
           summonAt = now + 4000;
         }
       } else if (offered && !pending && now >= pressAt) {
-        // Sem resposta, espera. Em WebGL por software podem passar mais de 6 s até a
-        // confirmação; repetir R antes do ACK faria o segundo comando desmontar.
-        pressAt = Infinity;
+        // A dica pode ter ficado velha antes de o jogo ler a tecla. Só
+        // espera o ACK quando o comando sai; repetir R depois dele pode desmontar.
+        pressAt = now + 300;
         press();
       } else if (!offered && !pending && now >= summonAt) {
         const near = nearCreature();
