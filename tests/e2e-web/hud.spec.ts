@@ -135,7 +135,8 @@ test.describe('HUD no desktop', () => {
   });
 
   test('aviso passageiro do servidor vai acima da barra rápida e não ao chat', async ({ page }) => {
-    await join(page, { viewDistance: 2 });
+    // O teste do portal pode deixar o jogador padrão salvo dentro do portal.
+    await join(page, { name: 'E2EHudNotice', viewDistance: 2 });
     await page.evaluate(() => (window as any).__marcocraft.net.sendChat('/montar 999999'));
     await expect(page.locator('#actionbar')).toContainText('Aproxime-se');
     await expect(page.locator('#chatlog')).not.toContainText('Aproxime-se');
