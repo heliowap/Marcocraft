@@ -24,7 +24,7 @@
 //
 // O script sobe um servidor próprio (worldTheme pokemon, seed 1337, tmpdir) e um
 // vite dev do cliente, tudo derrubado ao sair. SwiftShader é lento nesta máquina:
-// viewport 960×540, ?vd=3&px=1, esperas por condição.
+// viewport 800×450, ?vd=2&px=0.8, esperas por condição.
 
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
@@ -36,6 +36,11 @@ import net from 'node:net';
 import { tsImport } from 'tsx/esm/api';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SEED = 1337;
+// Centro de invocação na clareira e no lago desta seed. O comando invoca a
+// criatura três blocos ao norte do espectador e um bloco acima dos pés.
+const DRY_STAGE = { x: -11.5, y: 71, z: -30.5 };
+const WATER_STAGE = { x: 12.5, y: 60, z: 17.5 };
 
 // ---- argumentos -------------------------------------------------------------
 
@@ -76,19 +81,19 @@ const artNos = new Set();
 }
 if (!artNos.size) throw new Error('nenhuma arte autoral encontrada em data/art/bNN.ts');
 
-const byNo = no => catalog.SPECIES.find(s => s.no === no);
 function resolveTarget(token) {
-  const kind = catalog.resolveSpeciesKind(String(token));
-  if (kind === undefined) return { error: `espécie desconhecida: ${token}` };
-  const species = catalog.speciesByKind(kind);
-  if (!species) return { error: `fora do catálogo de 1025: ${token}` };
+  // --kinds segue a folha de contato: 1012 é o kind de Butterfree. O prefixo
+  // # permite pedir explicitamente o número da Pokédex em caso de colisão.
+  const species = catalog.speciesByKind(Number(token))
+    ?? catalog.speciesByKind(catalog.resolveSpeciesKind(token));
+  if (!species) return { error: `espécie desconhecida: ${token}` };
   if (!artNos.has(species.no)) return { error: `#${species.no} ${species.slug} não tem arte autoral em data/art` };
   return { species };
 }
 
 let targets;
 if (args.has('auto')) {
-  targets = [...artNos].sort((a, b) => a - b).map(no => byNo(no)).filter(Boolean);
+  targets = [...artNos].sort((a, b) => a - b).map(no => catalog.speciesByNo(no)).filter(Boolean);
 } else if (args.has('kinds')) {
   targets = [];
   for (const token of String(args.get('kinds')).split(',').map(t => t.trim()).filter(Boolean)) {
@@ -147,7 +152,7 @@ let gamePort, baseURL;
 async function start() {
   gamePort = await freePort();
   writeFileSync(join(work, 'server.config.json'), JSON.stringify({
-    port: gamePort, seed: 1337, maxPlayers: 4, viewDistance: 8,
+    port: gamePort, seed: SEED, maxPlayers: 4, viewDistance: 8,
     difficulty: 'normal', motd: 'Capturas de espécies', worldDir: './world', pvp: true,
     worldTheme: 'pokemon',
   }));
@@ -186,7 +191,7 @@ async function start() {
 
 // ---- página -----------------------------------------------------------------
 
-const VIEWPORT = { width: 960, height: 540 };
+const VIEWPORT = { width: 800, height: 450 };
 // O servidor descarta SILENCIOSAMENTE tudo além de 4 mensagens por janela de 4 s
 // (CHAT_RATE_LIMIT/WINDOW). Espaçar por relógio fixo estoura a janela nas sequências
 // densas (summon+tp+kill+tp): aqui o balde espelha a regra com margem (3 por 4 s).
@@ -223,7 +228,7 @@ async function newPage(theme) {
 }
 
 async function enter(page) {
-  await page.goto(`${baseURL}/?vd=3&px=1`);
+  await page.goto(`${baseURL}/?vd=2&px=0.8`);
   const button = page.getByRole('button', { name: /entrar|jogar/i }).first();
   await button.click();
   await page.waitForFunction(() => window.__marcocraft?.playing === true, null, { timeout: 120_000 });
@@ -243,143 +248,85 @@ async function settled(page) {
       throw new Error('mundo não terminou de carregar: ' + state);
     });
 }
-const aim = (page, [x, y, z]) => page.evaluate(([x, y, z]) => {
-  const p = window.__marcocraft.player;
-  const dx = x - p.body.x, dy = y - p.eyeY, dz = z - p.body.z;
-  p.yaw = Math.atan2(-dx, -dz);
-  p.pitch = Math.atan2(dy, Math.hypot(dx, dz));
-}, [x, y, z]);
-
-/** Esconde o registro do chat para não sujar as capturas. */
-const quiet = page => page.evaluate(() => {
-  const log = document.getElementById('chatlog');
-  if (log) log.style.visibility = 'hidden';
-});
-
-/** Procura terreno plano perto do jogador, como no preparo do capture-ui. */
-async function findSummonSpot(page) {
-  return page.evaluate(() => {
-    const b = window.__marcocraft, w = b.world;
-    const x0 = Math.floor(b.player.body.x), z0 = Math.floor(b.player.body.z);
-    // Solo = primeiro bloco sólido de cima para baixo IGNORANDO copas/folhas
-    // (elipsóides de folhagem inflam o "topo" e reprovam qualquer clareira).
-    const LEAVES = new Set([14, 15, 16]); // folhas_trau/pinho/salix (packages/shared/src/blocks.ts)
-    const isWater = bid => bid >= 36 && bid <= 43;
-    const ground = (x, z) => {
-      for (let y = 140; y > 1; y--) {
-        const bid = w.getBlock(x, y, z);
-        if (!bid || LEAVES.has(bid) || (bid >= 52 && bid <= 55)) continue;
-        return { y, bid };
-      }
-      return { y: 1, bid: 0 };
-    };
-    const solid = bid => bid !== 0 && !(bid >= 36 && bid <= 55) && !LEAVES.has(bid);
-    for (let r = 0; r <= 90; r++) for (let x = x0 - r; x <= x0 + r; x++) for (let z = z0 - r; z <= z0 + r; z++) {
-      if (Math.max(Math.abs(x - x0), Math.abs(z - z0)) !== r) continue;
-      const { y, bid } = ground(x, z);
-      if (!bid || isWater(bid) || isWater(w.getBlock(x, y + 1, z)) || bid >= 44 && bid <= 51) continue;
-      // Miolo 5×5 seco no nível do solo (a criatura não pode nascer na beira de lago).
-      let ok = true;
-      for (let dx = -2; dx <= 2 && ok; dx++) for (let dz = -2; dz <= 2 && ok; dz++) {
-        const g = ground(x + dx, z + dz);
-        if (isWater(g.bid) || Math.abs(g.y - y) > 3) { ok = false; break; }
-      }
-      if (!ok) continue;
-      // Volume 3×4×3 livre acima do solo central — a criatura invocada cabe sem
-      // nascer dentro de tronco/parede. Folhas não reprovam: são macias na foto.
-      for (let dx = -1; dx <= 1 && ok; dx++) for (let dz = -1; dz <= 1 && ok; dz++)
-        for (let dy = 1; dy <= 4 && ok; dy++)
-          if (solid(w.getBlock(x + dx, y + dy, z + dz))) { ok = false; break; }
-      if (ok) return { x: x + 0.5, y: y + 1, z: z + 0.5 };
-    }
-    return null;
-  });
+async function teleport(page, { x, y, z }) {
+  const at = ([x, y, z]) => {
+    const b = window.__marcocraft.player.body;
+    return Math.hypot(b.x - x, b.y - y, b.z - z) < 0.2;
+  };
+  const destination = [x, y, z];
+  if (await page.evaluate(at, destination)) return;
+  await command(page, `/tp ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}`);
+  await page.waitForFunction(at, destination, { timeout: 20_000 });
 }
 
-/** Posiciona a câmera do espectador (noclip) enquadrando a criatura com linha de visão livre. */
-async function frame(page, entityId) {
-  // Espectador noclip: a câmera vai para o ar na distância de enquadramento —
-  // MAS só vale o ângulo com linha de visão livre até a criatura: bloco opaco
-  // no caminho (folhas, tronco, parede) ou câmera dentro de bloco tornam a
-  // evidência inútil, mesmo com a projeção matematicamente centrada.
-  const spot = await page.evaluate(id => {
-    const g = window.__marcocraft;
-    const view = g.entities.get(id);
-    if (!view) return null;
-    const v = view.volume;
-    const midY = v.y + v.height / 2;
-    const d = Math.max(1.4, Math.min(9, v.height * 1.6, v.width * 1.5));
-    const EYE = 1.62;
-    const opaque = bid => {
-      // ar 0; água 36-43 translúcida; lava 44-51; neve/plantas 52-55 passam na foto
-      if (bid === 0 || (bid >= 36 && bid <= 55)) return false;
-      return bid > 0; // todo o resto é opaco o bastante para esconder a criatura
+async function prepareStage(page, species) {
+  const aquatic = species.flags.aquatic && !species.flags.flying;
+  const stage = aquatic ? WATER_STAGE : DRY_STAGE;
+  await teleport(page, { ...stage, z: stage.z + 3 });
+  await settled(page);
+  const ready = await page.evaluate(({ x, y, z, aquatic }) => {
+    const { world, player } = window.__marcocraft;
+    player.yaw = 0;
+    player.pitch = 0;
+    const block = world.getBlock(Math.floor(x), y + 1, Math.floor(z));
+    return aquatic ? block >= 36 && block <= 43 : block === 0;
+  }, { ...stage, aquatic });
+  if (!ready) throw new Error(`bloco de invocação incompatível com o palco ${aquatic ? 'aquático' : 'seco'}`);
+  // Dá ao servidor um tick de entrada com o novo ângulo antes de /summon.
+  await sleep(350);
+}
+
+/** Usa a câmera da cena real, sem mudar o jogador no servidor a cada quadro. */
+async function installPhotoCamera(page) {
+  await page.evaluate(() => {
+    const { renderer, world, entities } = window.__marcocraft;
+    const render = renderer.render.bind(renderer);
+    const { camera } = renderer;
+    const photo = window.__speciesPhoto = { id: null, angle: 0.68, ready: false };
+    const clear = (x, y, z) => {
+      const bid = world.getBlock(Math.floor(x), Math.floor(y), Math.floor(z));
+      return bid === 0 || (bid >= 36 && bid <= 43) || (bid >= 52 && bid <= 55);
     };
-    const free = (x, y, z) => !opaque(g.world.getBlock(Math.floor(x), Math.floor(y), Math.floor(z)));
-    const losClear = (x0, y0, z0, x1, y1, z1) => {
-      const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 0.2);
+    const visible = (x, y, z, dx, dy, dz) => {
+      const steps = Math.ceil(Math.hypot(dx, dy, dz) / 0.2);
       for (let i = 0; i <= steps; i++) {
         const f = i / steps;
-        if (!free(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, z0 + (z1 - z0) * f)) return false;
+        if (!clear(x + dx * f, y + dy * f, z + dz * f)) return false;
       }
       return true;
     };
-    const px = g.player.body.x, pz = g.player.body.z;
-    const base = Math.atan2(px - v.x, pz - v.z);
-    // Níveis do olho: rente à criatura primeiro (melhor evidência); depois
-    // elevados — de cima das copas/bosque a linha de visão costuma abrir.
-    for (const scale of [1, 1.35, 0.8]) {
-      const dd = d * scale;
-      for (const lift of [0, 0, dd * 0.4, dd * 0.9, dd * 1.6]) {
-        for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.57, -1.57, Math.PI]) {
-          const ux = Math.sin(base + off), uz = Math.cos(base + off);
-          const x = v.x + ux * dd, z = v.z + uz * dd;
-          const eyeY = midY + lift; // espectador: o corpo fica abaixo do olho
-          if (!free(x, eyeY, z) || !free(x, eyeY - 0.5, z)) continue;
-          if (!losClear(x, eyeY, z, v.x, midY, v.z)) continue;
-          return { x, y: eyeY - EYE + 0.01, z, cx: v.x, cy: midY, cz: v.z, d: dd };
-        }
+    renderer.render = hand => {
+      const view = entities.get(photo.id);
+      photo.ready = false;
+      if (!view) return render(hand);
+      const { width, height } = view.volume;
+      const { x, y, z } = view.group.position;
+      const mid = y + height * 0.5;
+      const distance = Math.max(1.1, height * 1.2, width * 1.4);
+      // O grupo olha para -Z local. Prioriza o rosto em ¾ e gira em torno
+      // da criatura se houver blocos entre a câmera e o modelo.
+      for (const lift of [0.26, 0.5, 0.85]) for (const offset of [photo.angle, -photo.angle, 0, 1.57, -1.57]) {
+        const yaw = view.group.rotation.y + offset;
+        const dx = -Math.sin(yaw) * distance;
+        const dz = -Math.cos(yaw) * distance;
+        const dy = distance * lift;
+        if (!visible(x, mid, z, dx, dy, dz)) continue;
+        camera.position.set(x + dx, mid + dy, z + dz);
+        camera.lookAt(x, mid, z);
+        render();
+        photo.ready = true;
+        return;
       }
-    }
-    return null;
-  }, entityId);
-  if (!spot) return null;
-  await command(page, `/tp ${spot.x.toFixed(2)} ${spot.y.toFixed(2)} ${spot.z.toFixed(2)}`);
-  await page.waitForFunction(s => Math.hypot(
-    window.__marcocraft.player.body.x - s.x, window.__marcocraft.player.body.z - s.z) < 2.5, spot, { timeout: 20_000 })
-    .catch(() => console.warn('  aviso: /tp de enquadramento não confirmou posição exata'));
-  await aim(page, [spot.cx, spot.cy, spot.cz]);
-  return spot;
-}
-
-/** Projeção da criatura na câmera (NDC): centro dentro do quadro e tamanho visível. */
-function framingOk(page, entityId) {
-  return page.evaluate(id => {
-    const g = window.__marcocraft;
-    const view = g.entities.get(id);
-    if (!view) return { ok: false, why: 'sumiu' };
-    const v = view.volume;
-    const cam = g.renderer.camera;
-    cam.updateMatrixWorld();
-    const cx = v.x, cy = v.y + v.height / 2, cz = v.z;
-    const e = cam.matrixWorldInverse.elements;
-    const x = e[0] * cx + e[4] * cy + e[8] * cz + e[12];
-    const y = e[1] * cx + e[5] * cy + e[9] * cz + e[13];
-    const z = e[2] * cx + e[6] * cy + e[10] * cz + e[14];
-    if (z > -0.5) return { ok: false, why: 'atrás da câmera' };
-    const tanV = Math.tan(cam.fov * Math.PI / 360);
-    const tanH = tanV * cam.aspect;
-    const ny = y / (-z * tanV);
-    const nx = x / (-z * tanH);
-    const halfH = v.height / 2 / (-z * tanV);
-    return { ok: Math.abs(nx) < 0.55 && Math.abs(ny) < 0.6 && halfH > 0.10, nx, ny, halfH };
-  }, entityId);
+      return render(hand);
+    };
+  });
 }
 
 // ---- cenário por espécie ----------------------------------------------------
 
 async function summonAndShoot(page, species, themeName) {
   const file = `${species.no}-${species.slug}-${themeName}.png`;
+  await prepareStage(page, species);
   const before = await page.evaluate(() => [...window.__marcocraft.entities.keys()]);
   await command(page, `/summon ${species.slug}`);
   const handle = await page.waitForFunction(([kind, beforeIds]) => {
@@ -396,103 +343,41 @@ async function summonAndShoot(page, species, themeName) {
   const entityId = await handle.jsonValue();
   console.log(`  ${species.slug}: invocada (id ${entityId}), modelo carregado`);
 
-  let shot = false;
-  for (let attempt = 0; attempt < 6 && !shot; attempt++) {
-    if (!await frame(page, entityId)) {
-      console.warn(`  ${species.slug}: sem lugar seguro na tentativa ${attempt + 1}`);
-      if (attempt === 5) throw new Error('sem lugar seguro para enquadrar');
-      continue;
-    }
-    // A criatura VAGA durante a espera (IA de passeio): qualquer pausa longa a
-    // tira do quadro. Assenta só 4 quadros de animação e re-mira na posição ATUAL
-    // imediatamente antes de conferir e fotografar, sem intervalo morto.
-    await page.evaluate(() => { window.__frames0 = window.__marcocraft.perf.frames; });
-    await page.waitForFunction(() => window.__marcocraft.perf.frames - window.__frames0 >= 4, null, { timeout: 60_000, polling: 200 });
-    await aim(page, await page.evaluate(id => {
-      const v = window.__marcocraft.entities.get(id)?.volume;
-      return v ? [v.x, v.y + v.height / 2, v.z] : [0, 0, 0];
-    }, entityId));
-    const check = await framingOk(page, entityId);
-    if (!check.ok) {
-      console.warn(`  reenquadrando ${species.slug} (${check.why ?? `nx=${check.nx?.toFixed(2)} ny=${check.ny?.toFixed(2)} h=${check.halfH?.toFixed(2)}`})`);
-      continue;
-    }
+  await page.evaluate(([id, side]) => {
+    Object.assign(window.__speciesPhoto, { id, ready: false, angle: side ? 1.15 : 0.68 });
+  }, [entityId, species.flags.aquatic || species.no === 503]);
+  try {
+    await page.waitForFunction(() => window.__speciesPhoto.ready, null, { timeout: 25_000, polling: 200 });
     await page.screenshot({ path: join(OUT, file) });
-    shot = true;
+  } finally {
+    await page.evaluate(() => { window.__speciesPhoto.id = null; });
   }
-  if (!shot) throw new Error('a criatura não ficou enquadrada em 6 tentativas');
   // Limpa a cena: mata criaturas num raio de 64 blocos (nome de jogador inexistente = alvo nas criaturas).
   await command(page, '/kill zzz-limpeza');
   return file;
 }
 
-async function session(themeName) {
+async function session(themeName, files, failures) {
   const page = await newPage(themeName === 'aurora' ? 'aurora' : 'classic');
-  const files = [];
   try {
     await enter(page);
-    await settled(page);
     await command(page, '/gamemode espectador');
     await command(page, '/weather limpar');
     await command(page, '/time set 5000');
-    const spot = await findSummonSpot(page);
-    if (!spot) throw new Error('nenhum palco seco perto da entrada');
-    await command(page, `/tp ${spot.x} ${spot.y} ${spot.z}`);
-    await page.waitForFunction(s => Math.abs(window.__marcocraft.player.body.x - s.x) < 0.5, spot, { timeout: 20_000 })
-      .catch(async () => {
-        const at = await page.evaluate(() => {
-          const b = window.__marcocraft.player.body;
-          return `${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.z.toFixed(1)} modo ${window.__marcocraft.player.gamemode}`;
-        });
-        throw new Error(`/tp inicial ${spot.x} ${spot.y} ${spot.z} não pegou; jogador em ${at}`);
-      });
-    await settled(page);
-    await quiet(page);
+    await page.evaluate(() => {
+      const { hud } = window.__marcocraft.ui;
+      if (!hud.hidden) hud.toggle();
+    });
+    await installPhotoCamera(page);
     for (const species of targets) {
-      // Mantém o dia claro entre espécies (o relógio avança durante a sessão).
-      if (await page.evaluate(() => window.__marcocraft.timeTicks % 24000 > 9000)) await command(page, '/time set 5000');
-      // Aquáticas: leva o jogador à margem — a invocação (3 blocos à frente do
-      // olhar) precisa cair na água; em terra seca o peixe nasce asfixiando e
-      // se debate para longe, inenquadrável. Espectador noclip: qualquer /tp cola.
-      if (species.flags?.aquatic && !species.flags?.flying) {
-        const shore = await page.evaluate(() => {
-          const b = window.__marcocraft, w = b.world;
-          const x0 = Math.floor(b.player.body.x), z0 = Math.floor(b.player.body.z);
-          const isWater = bid => bid >= 36 && bid <= 43;
-          // Procura coluna de água com ao menos 2 de profundidade e margem seca ao lado.
-          for (let r = 4; r <= 90; r++) for (let x = x0 - r; x <= x0 + r; x++) for (let z = z0 - r; z <= z0 + r; z++) {
-            if (Math.max(Math.abs(x - x0), Math.abs(z - z0)) !== r) continue;
-            for (let y = 70; y > 50; y--) {
-              if (!isWater(w.getBlock(x, y, z))) continue;
-              if (!isWater(w.getBlock(x, y - 1, z)) || !isWater(w.getBlock(x, y - 2, z))) continue;
-              // Margem seca adjacente para posicionar o olhar.
-              for (const [ox, oz] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) {
-                const gx = x + ox, gz = z + oz;
-                let gy = 80;
-                while (gy > 1 && !w.getBlock(gx, gy, gz)) gy--;
-                if (w.getBlock(gx, gy, gz) && !isWater(w.getBlock(gx, gy, gz))) {
-                  return { x: gx + 0.5, y: gy + 1, z: gz + 0.5, wx: x + 0.5, wz: z + 0.5 };
-                }
-              }
-              break;
-            }
-          }
-          return null;
-        });
-        if (shore) {
-          await command(page, `/tp ${shore.x} ${shore.y} ${shore.z}`);
-          await sleep(700);
-          await page.evaluate(w => {
-            const p = window.__marcocraft.player;
-            const dx = w.wx - p.body.x, dz = w.wz - p.body.z;
-            p.yaw = Math.atan2(-dx, -dz);
-            p.pitch = 0.2;
-          }, shore);
-          await sleep(500);
-        }
+      try {
+        // Mantém o dia claro entre espécies (o relógio avança durante a sessão).
+        if (await page.evaluate(() => window.__marcocraft.timeTicks % 24000 > 9000)) await command(page, '/time set 5000');
+        files.push(await summonAndShoot(page, species, themeName));
+        console.log('ok', files.at(-1));
+      } catch (error) {
+        reportFailure(failures, `${themeName}/${species.slug}`, error);
       }
-      files.push(await summonAndShoot(page, species, themeName));
-      console.log('ok', files.at(-1));
     }
 
     if (themeName === 'aurora') {
@@ -535,10 +420,15 @@ async function session(themeName) {
     await page.context().close().catch(() => {});
     await sleep(800);
   }
-  return files;
 }
 
 // ---- execução ---------------------------------------------------------------
+
+function reportFailure(failures, where, error) {
+  const failure = `${where}: ${error.message.split('\n')[0]}`;
+  failures.push(failure);
+  console.error('FALHOU', failure);
+}
 
 const files = [];
 const failures = [];
@@ -549,10 +439,9 @@ try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'] });
   for (const theme of ['aurora', 'classico']) {
     try {
-      files.push(...await session(theme));
+      await session(theme, files, failures);
     } catch (error) {
-      failures.push(`${theme}: ${error.message.split('\n')[0]}`);
-      console.error('FALHOU', failures.at(-1));
+      reportFailure(failures, theme, error);
     }
   }
 } finally {

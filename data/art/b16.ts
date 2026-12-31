@@ -70,7 +70,7 @@ const VICTINI: SpeciesArt = {
 // #503 Samurott — ficha /tmp/opencode/refs/samurott.json.
 // Silhueta: quadrúpede massivo e baixo azul-escuro de linha de costas
 // horizontal, dominado pelo capacete de carapaça bege com CHIFRE longo frontal
-// e espiga atrás, bigodes brancos longos saindo das bochechas, placas de
+// bigodes brancos saindo das bochechas, placas de
 // carapaça bege nas pernas e a cauda-espada: leque vertical azul com lâmina
 // bege central. Cabeça pequena (~1/4 do comprimento) — erro a evitar: cabeção.
 const SAMUROTT: SpeciesArt = {
@@ -85,23 +85,21 @@ const SAMUROTT: SpeciesArt = {
 
     // Pernas dianteiras grossas, abertas em pose de investida.
     h.pair(0.31, 0.32, -0.4, 0.24, 0.64, 0.28, azul, 'limb', { name: 'pernasDiant' });
-    // Pernas traseiras junto às ancas.
+    // Pernas traseiras junto às ancas e garras escuras nos quatro pés.
     h.pair(0.3, 0.28, 0.52, 0.24, 0.56, 0.28, azul, 'limb', { name: 'pernasTras' });
-    // Garras escuras nos pés dianteiros e traseiros.
+    h.pair(0.3, 0.07, 0.56, 0.2, 0.13, 0.22, garra, 'limb', { name: 'garrasTras' });
     h.pair(0.31, 0.06, -0.46, 0.2, 0.12, 0.24, garra, 'limb', { name: 'garrasDiant' });
-    h.pair(0.3, 0.06, 0.58, 0.2, 0.12, 0.24, garra, 'limb', { name: 'garrasTras' });
 
     // Torso longo, massivo e baixo — a linha de costas horizontal do leão-marinho.
     h.box(0, 0.7, 0.05, 0.8, 0.6, 1.35, azul, 'body', { name: 'torso' });
     // Peito e ventre cinza-azulado claro em placa lisa, na frente do torso.
     h.box(0, 0.52, -0.52, 0.44, 0.34, 0.2, '#b4d2d6', 'body', { name: 'peito' });
 
-    // Carapaças bege segmentadas: fileira de 3 placas na face externa de cada
-    // perna dianteira, e faixa única mais alta nas traseiras.
-    h.chain(0.45, 0.2, -0.4, 0, 0.21, 0, 2,
-      [[0.07, 0.17, 0.24]], bege, 'limb', { name: 'placaDiant' });
-    h.chain(-0.45, 0.2, -0.4, 0, 0.21, 0, 2,
-      [[0.07, 0.17, 0.24]], bege, 'limb');
+    // Placas-ombreira de carapaça na frente dos ombros: a armadura frontal de
+    // samurai que a separa de qualquer tartaruga na leitura de frente.
+    h.pair(0.24, 0.78, -0.6, 0.22, 0.2, 0.14, bege, 'body', { name: 'ombreiras' });
+    // Carapaças bege na face externa das pernas, separadas das ombreiras.
+    h.pair(0.45, 0.27, -0.4, 0.07, 0.25, 0.24, bege, 'limb', { name: 'placaDiant' });
     h.pair(0.44, 0.28, 0.52, 0.07, 0.18, 0.26, bege, 'limb', { name: 'placaTras' });
 
     // Cabeça pequena azul com focinho curto, olhos vermelho-acastanhados e
@@ -109,16 +107,11 @@ const SAMUROTT: SpeciesArt = {
     h.box(0, 0.92, -0.75, 0.38, 0.34, 0.36, azul, 'head', { name: 'cabeca' });
     h.box(0, 0.82, -1.0, 0.26, 0.2, 0.18, azulEsc, 'head', { name: 'focinho' });
     h.box(0, 0.87, -1.1, 0.13, 0.11, 0.06, nariz, 'head', { name: 'nariz' });
-    // Capacete-concha de carapaça bege: placa grande engolindo topo da cabeça
-    // e nuca, com DUAS espigas erguidas atrás e um CHIFRE-ESPADA longo e
-    // serrilhado projetado para a frente a partir da testa — o conjunto inteiro
-    // é o traço dominante da arte oficial.
+    h.pair(0.16, 0.96, -0.925, 0.095, 0.075, 0.045, '#9b4734', 'head', { name: 'olhos' });
+    // Capacete-concha de carapaça bege: placa sobre a cabeça e a nuca,
+    // com o chifre-espada longo projetado da testa.
     h.box(0, 1.08, -0.62, 0.52, 0.22, 0.62, bege, 'head', { name: 'capacete' });
-    h.box(0, 1.26, -0.45, 0.26, 0.18, 0.1, bege, 'head', { name: 'espiga' });
-    // Chifre-espada: haste longa afunilando em dois segmentos, com os dentes
-    // serrilhados da base (a silhueta irregular da arte).
-    h.box(0, 1.13, -1.2, 0.1, 0.11, 0.5, bege, 'head', { name: 'chifre' });
-    h.box(0, 1.16, -1.56, 0.07, 0.08, 0.3, bege, 'head', { name: 'pontaChifre' });
+    h.box(0, 1.15, -1.11, 0.09, 0.13, 0.53, bege, 'head', { name: 'chifre' });
 
     // Juba/barbearia branca ENORME: a grande pluma branca que sai das
     // bochechas, cobre o peito e varre para trás e para os lados — na arte
@@ -133,7 +126,7 @@ const SAMUROTT: SpeciesArt = {
     // Cauda-espada: base azul fina subindo atrás da garupa, lâmina central
     // bege no meio do leque e aleta azul alta por cima.
     h.chain(0, 0.95, 0.74, 0, 0.13, 0.05, 2, [[0.26, 0.2, 0.12]], azulEsc, 'tail', { name: 'cauda' });
-    h.box(0, 1.16, 0.92, 0.1, 0.5, 0.08, bege, 'tail', { name: 'lamina' });
+    h.box(0, 1.2, 0.92, 0.12, 0.58, 0.09, bege, 'tail', { name: 'lamina' });
     h.box(0, 1.34, 0.84, 0.28, 0.28, 0.1, azul, 'tail', { name: 'aleta' });
   },
 };
@@ -151,7 +144,7 @@ const ROGGENROLA: SpeciesArt = {
     const marrom = '#a9884f';     // fragmento do topo
     const marromClaro = '#c0a068';
     const pe = '#9c7e4c';         // pezinhos
-    const amarelo = '#efc340';    // abertura hexagonal
+    const amarelo = '#f5c832';   // abertura hexagonal
     const laranja = '#d09828';    // sombra da abertura
     const nucleo = '#181820';     // núcleo negro
 
@@ -171,18 +164,15 @@ const ROGGENROLA: SpeciesArt = {
     // Fragmento hexagonal marrom no topo — na arte é GRANDE (quase metade da
     // altura da rocha) e torto para trás; miúdo demais, lia-se como cabeça de
     // boneco e o conjunto virava humanóide na leitura cega.
-    h.box(-0.06, 1.0, 0.09, 0.19, 0.3, 0.16, marrom, 'head', { name: 'crista' });
+    h.box(-0.08, 1.02, 0.1, 0.2, 0.32, 0.17, marrom, 'head', { name: 'crista' });
     h.box(-0.09, 1.14, 0.12, 0.12, 0.12, 0.12, marromClaro, 'head', { name: 'cristaLuz' });
 
-    // Abertura frontal: hexágono amarelo sugerido por placa central + ombreiras
-    // laterais, com sombra alaranjada na base e o núcleo preto ao centro,
-    // embutido na placa amarela como decalque (sobreposição parcial, sem
-    // exceção flutuante: a peça toca a placa de verdade).
-    h.box(-0.14, 0.48, -0.245, 0.26, 0.32, 0.035, amarelo, 'body', { name: 'abertura' });
-    h.box(-0.14, 0.31, -0.245, 0.18, 0.05, 0.035, laranja, 'body', { name: 'sombraAbertura' });
-    h.box(-0.14, 0.48, -0.235, 0.15, 0.19, 0.03, nucleo, 'body', { name: 'nucleo' });
-    // Ombreira hexagonal do lado direito da abertura (o recorte irregular da arte).
-    h.box(0.03, 0.48, -0.242, 0.07, 0.2, 0.03, amarelo, 'body', { name: 'ombreira' });
+    // Orelha frontal: contorno em degraus e centro preto visível. O centro
+    // avança além das faces amarelas para não ficar enterrado na renderização.
+    h.box(-0.1, 0.47, -0.254, 0.22, 0.36, 0.04, amarelo, 'body', { name: 'abertura' });
+    h.box(-0.09, 0.47, -0.255, 0.34, 0.23, 0.04, amarelo, 'body', { name: 'lateraisAbertura' });
+    h.box(-0.1, 0.32, -0.262, 0.18, 0.07, 0.035, laranja, 'body', { name: 'sombraAbertura' });
+    h.box(-0.085, 0.46, -0.274, 0.14, 0.18, 0.035, nucleo, 'body', { name: 'nucleo' });
   },
 };
 

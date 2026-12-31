@@ -31,7 +31,7 @@ const BUTTERFREE: SpeciesArt = {
 
     // Olhos compostos vermelhos ENORMES ocupando quase todo o rosto — na arte
     // são o traço mais marcante do corpinho: decalques frontais grandes.
-    h.pair(0.05, 0.48, -0.13, 0.1, 0.15, 0.06, olhoV, 'head', { name: 'olhos' });
+    h.pair(0.06, 0.48, -0.13, 0.075, 0.15, 0.06, olhoV, 'head', { name: 'olhos' });
     // Boquinha turquesa com presas, na face frontal.
     h.box(0, 0.37, -0.12, 0.07, 0.05, 0.04, turq, 'head', { name: 'boca' });
     // Mãos e pés turquesa minúsculos sob o abdome.
@@ -43,26 +43,26 @@ const BUTTERFREE: SpeciesArt = {
     h.pair(0.045, 0.66, -0.04, 0.04, 0.2, 0.04, preto, 'head', { name: 'antenasBase' });
     h.pair(0.085, 0.8, -0.04, 0.075, 0.11, 0.075, preto, 'head', { name: 'antenasPonta' });
 
-    // Asas superiores: membrana CONTÍNUA em 3 colunas sobrepostas por lado,
+    // Asas superiores: membrana contínua em colunas sobrepostas por lado,
     // triângulo de leque — borda inferior alta no centro descendo para fora,
     // topo subindo para a ponta. Contorno preto na capa da ponta e mancha.
-    h.pair(0.22, 0.58, 0.02, 0.4, 0.4, 0.03, asa, 'wing', { name: 'asaSup' });
-    h.pair(0.5, 0.74, 0.02, 0.32, 0.6, 0.03, asa, 'wing');
+    h.pair(0.22, 0.58, 0.02, 0.4, 0.4, 0.06, asa, 'wing', { name: 'asaSup' });
+    h.pair(0.5, 0.74, 0.02, 0.32, 0.6, 0.06, asa, 'wing');
     // Capa preta da ponta externa curvada (borda negra característica).
-    h.pair(0.68, 0.97, 0.02, 0.14, 0.22, 0.035, preto, 'wing', { name: 'capa' });
+    h.pair(0.68, 0.97, 0.02, 0.14, 0.22, 0.065, preto, 'wing', { name: 'capa' });
     // Fundo preto um pouco maior ATRÁS de cada coluna branca: é o contorno
     // negro que desenha a asa de borboleta na arte oficial — sem ele os
     // painéis brancos leem como papel/morcego na leitura cega. Também dá
     // espessura lateral ao conjunto (a vista de lado era uma linha).
-    h.pair(0.22, 0.58, 0.045, 0.44, 0.44, 0.03, preto, 'wing', { name: 'fundoAsa' });
-    h.pair(0.5, 0.74, 0.045, 0.36, 0.64, 0.03, preto, 'wing');
+    h.pair(0.22, 0.58, 0.065, 0.44, 0.44, 0.03, preto, 'wing', { name: 'fundoAsa' });
+    h.pair(0.5, 0.74, 0.065, 0.36, 0.64, 0.03, preto, 'wing');
     // Mancha oval preta em cada asa superior (decalque na face frontal).
-    h.pair(0.42, 0.68, 0, 0.1, 0.13, 0.028, preto, 'wing', { name: 'mancha' });
+    h.pair(0.45, 0.72, -0.015, 0.1, 0.18, 0.04, preto, 'wing', { name: 'mancha' });
 
     // Asas inferiores: menores, em 2 colunas por lado sob o corpinho,
     // com a borda inferior preta (o serrilhado escuro da arte).
-    h.pair(0.18, 0.15, 0.02, 0.32, 0.26, 0.03, asa, 'wing', { name: 'asaInf' });
-    h.pair(0.2, 0.03, 0.02, 0.36, 0.06, 0.035, preto, 'wing', { name: 'bordaInf' });
+    h.pair(0.18, 0.15, 0.02, 0.32, 0.26, 0.06, asa, 'wing', { name: 'asaInf' });
+    h.pair(0.2, 0.03, 0.02, 0.36, 0.06, 0.065, preto, 'wing', { name: 'bordaInf' });
   },
 };
 
@@ -155,10 +155,10 @@ const SPEAROW: SpeciesArt = {
     h.pair(0.1, 0.85, -0.15, 0.04, 0.06, 0.06, branco, 'head', { name: 'olhoBranco' });
     h.pair(0.105, 0.84, -0.17, 0.025, 0.045, 0.04, olhoC, 'head', { name: 'pupilas' });
 
-    // Bico comprido, fino e bicudo, rosado-claro, projetado à frente — na arte
-    // o bico do Spearow é quase do tamanho da cabeça, traço de separação do Pidgey.
-    h.box(0, 0.75, -0.3, 0.08, 0.08, 0.24, rosa, 'head', { name: 'bico' });
-    h.box(0, 0.72, -0.46, 0.05, 0.05, 0.09, rosa, 'head', { name: 'bicoPonta' });
+    // Bico rosado e curvado para baixo. Uma ponta curta evita a silhueta
+    // de lança do Fearow e a raiz larga diferencia do bico do Pidgey.
+    h.box(0, 0.76, -0.225, 0.11, 0.11, 0.14, rosa, 'head', { name: 'bico' });
+    h.box(0, 0.715, -0.29, 0.07, 0.08, 0.07, rosa, 'head', { name: 'bicoPonta' });
 
     // Juba espetada em zig-zag: espinhos grossos sobrepostos cobrindo cabeça
     // e nuca, descendo em leque até o dorso — o traço nº1 da espécie.
