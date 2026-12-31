@@ -3,6 +3,48 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #297 Hariyama — calças bufantes, saiote aberto e guarda baixa de sumô.
+const HARIYAMA: SpeciesArt = {
+  build(h) {
+    const creme = '#e6ded0';
+    const indigo = '#41496f';
+    const laranja = '#db9a79';
+    const laranjaClaro = '#e9a783';
+    const amarelo = '#f2d66d';
+
+    // Os pés pequenos sustentam duas pernas grossas; a faixa prende os painéis.
+    h.pair(0.49, 0.34, 0.06, 0.91, 0.54, 1.01, indigo, 'limb');
+    h.pair(0.54, 0.07, -0.28, 0.32, 0.14, 0.42, laranja, 'limb');
+    h.box(0, 0.67, 0.06, 1.76, 0.19, 1.05, amarelo, 'body');
+    h.pair(0.49, 0.49, -0.46, 0.78, 0.33, 0.25, '#f8db76', 'body');
+    h.pair(0.51, 0.52, 0.53, 0.77, 0.28, 0.21, amarelo, 'body');
+    h.box(0, 0.95, 0.08, 1.63, 0.55, 0.98, creme, 'body');
+    h.box(0, 0.81, -0.43, 0.41, 0.20, 0.12, laranja, 'body');
+
+    h.box(0, 1.22, -0.14, 0.64, 0.31, 0.55, creme, 'head');
+    h.box(0, 1.32, -0.15, 0.68, 0.15, 0.58, indigo, 'head');
+    h.box(0, 1.24, -0.44, 0.19, 0.14, 0.08, indigo, 'head');
+    h.pair(0.20, 1.20, -0.42, 0.13, 0.06, 0.04, '#282630', 'head');
+    h.box(0.03, 1.39, -0.27, 0.50, 0.17, 0.35, creme, 'head');
+    h.box(0.08, 1.47, -0.15, 0.37, 0.16, 0.34, creme, 'head');
+
+    // A palma esquerda abre três dedos para fora; a direita recolhe à cintura.
+    h.box(-0.82, 0.96, 0.18, 0.39, 0.33, 0.49, creme, 'limb');
+    h.box(-0.97, 0.90, -0.01, 0.35, 0.27, 0.38, creme, 'limb');
+    h.box(-1.12, 0.88, -0.23, 0.50, 0.36, 0.32, laranja, 'limb');
+    h.box(-1.20, 1.08, -0.24, 0.22, 0.24, 0.27, laranjaClaro, 'limb');
+    h.box(-1.43, 0.94, -0.25, 0.32, 0.17, 0.28, laranjaClaro, 'limb');
+    h.box(-1.40, 0.72, -0.23, 0.31, 0.18, 0.27, laranjaClaro, 'limb');
+
+    h.box(0.84, 0.95, -0.34, 0.46, 0.34, 0.56, creme, 'limb');
+    h.box(0.92, 0.80, -0.43, 0.35, 0.28, 0.36, creme, 'limb');
+    h.box(0.75, 0.75, -0.61, 0.66, 0.34, 0.34, laranja, 'limb');
+    h.box(0.45, 0.84, -0.65, 0.23, 0.20, 0.28, laranjaClaro, 'limb');
+    h.box(0.70, 0.93, -0.66, 0.21, 0.23, 0.28, laranjaClaro, 'limb');
+    h.box(0.96, 0.88, -0.64, 0.20, 0.20, 0.28, laranjaClaro, 'limb');
+  },
+};
+
 // #302 Sableye — cabeça facetada, orelhas serrilhadas e olhos de pedra.
 const SABLEYE: SpeciesArt = {
   build(h) {
@@ -83,6 +125,79 @@ const MAWILE: SpeciesArt = {
   },
 };
 
+// #304 Aron — capacete oval dominante, olhos grandes e uma só ponta dorsal.
+const ARON: SpeciesArt = {
+  build(h) {
+    const prata = '#d9dce1';
+    const aco = '#c4c9d0';
+    const grafite = '#333c45';
+    const cavidade = '#1e222a';
+    const azul = '#66a8d1';
+
+    h.box(0, 0.34, 0.27, 0.66, 0.49, 0.97, grafite, 'body');
+    h.box(0, 0.59, 0.36, 0.65, 0.24, 0.77, aco, 'body');
+    h.box(0, 0.64, 0.68, 0.48, 0.15, 0.27, prata, 'body');
+    h.box(0, 0.72, 0.43, 0.39, 0.17, 0.41, prata, 'body');
+    h.box(0, 0.85, 0.45, 0.16, 0.22, 0.20, prata, 'body');
+    h.pair(0.312, 0.61, 0.56, 0.045, 0.105, 0.105, cavidade, 'body');
+
+    h.pair(0.28, 0.15, -0.03, 0.25, 0.30, 0.28, aco, 'limb');
+    h.pair(0.26, 0.13, 0.60, 0.21, 0.26, 0.25, aco, 'limb');
+
+    // Contorno escalonado do capacete; o aro de cada olho emerge na quina.
+    h.box(0, 0.56, -0.33, 0.82, 0.73, 0.67, aco, 'head');
+    h.box(0, 0.56, -0.51, 0.94, 0.58, 0.40, prata, 'head');
+    h.box(0, 0.88, -0.44, 0.68, 0.23, 0.46, prata, 'head');
+    h.box(0, 0.96, -0.38, 0.45, 0.16, 0.36, prata, 'head');
+    h.box(0, 0.235, -0.59, 0.65, 0.22, 0.32, prata, 'head');
+    h.box(0, 0.17, -0.64, 0.45, 0.13, 0.32, prata, 'head');
+    h.pair(0.34, 0.53, -0.63, 0.33, 0.33, 0.33, cavidade, 'head');
+    h.pair(0.35, 0.53, -0.655, 0.38, 0.24, 0.40, cavidade, 'head');
+    h.pair(0.39, 0.53, -0.68, 0.33, 0.21, 0.37, azul, 'head');
+    h.pair(0.505, 0.54, -0.799, 0.117, 0.095, 0.155, cavidade, 'head');
+    h.pair(0.24, 0.805, -0.678, 0.13, 0.13, 0.053, cavidade, 'head');
+    h.pair(0.16, 0.235, -0.748, 0.104, 0.10, 0.05, cavidade, 'head');
+  },
+};
+
+// #305 Lairon — quadrúpede baixo com focinho cinza e placas dorsais perfuradas.
+const LAIRON: SpeciesArt = {
+  build(h) {
+    const carvao = '#45474c';
+    const cinza = '#63676b';
+    const prata = '#ccd2d8';
+    const aco = '#a4adb6';
+    const cavidade = '#23252a';
+    const ciano = '#64bddb';
+
+    h.box(0, 0.435, -0.32, 0.86, 0.49, 0.55, carvao, 'body');
+    h.box(0, 0.45, 0.10, 0.78, 0.49, 0.56, '#5a626b', 'body');
+    h.box(0, 0.405, 0.49, 0.72, 0.44, 0.61, carvao, 'body');
+    // Placas grossas e sobrepostas: as bordas e os furos repetem-se até a garupa.
+    h.box(0, 0.72, -0.31, 0.94, 0.25, 0.42, prata, 'body');
+    h.box(0, 0.82, -0.28, 0.67, 0.15, 0.29, prata, 'body');
+    h.box(0, 0.69, 0.045, 0.85, 0.24, 0.34, aco, 'body');
+    h.box(0, 0.78, 0.077, 0.62, 0.15, 0.26, prata, 'body');
+    h.box(0, 0.675, 0.34, 0.79, 0.24, 0.31, prata, 'body');
+    h.box(0, 0.625, 0.60, 0.67, 0.22, 0.28, aco, 'body');
+    h.pair(0.468, 0.745, -0.31, 0.049, 0.083, 0.13, cavidade, 'body');
+    h.pair(0.422, 0.72, 0.045, 0.048, 0.078, 0.12, cavidade, 'body');
+    h.pair(0.393, 0.694, 0.34, 0.049, 0.073, 0.105, cavidade, 'body');
+
+    // O aço dos anéis envolve as patas, deixando a sola escura aparecer.
+    h.pair(0.405, 0.19, -0.47, 0.34, 0.38, 0.40, cinza, 'limb');
+    h.pair(0.31, 0.18, 0.59, 0.31, 0.36, 0.36, cinza, 'limb');
+    h.pair(0.413, 0.128, -0.49, 0.36, 0.11, 0.45, prata, 'limb');
+    h.pair(0.323, 0.128, 0.57, 0.33, 0.11, 0.40, aco, 'limb');
+
+    h.box(0, 0.285, -0.77, 0.58, 0.25, 0.47, carvao, 'head');
+    h.steps(0, 0.37, -0.98, 0, 0.125, 0.14, 3,
+      [0.41, 0.65, 0.77], [0.17, 0.22, 0.24], [0.24, 0.36, 0.43], ['#828b93', aco], 'head');
+    h.pair(0.286, 0.366, -0.885, 0.122, 0.083, 0.13, ciano, 'head');
+    h.box(0, 0.387, -1.101, 0.16, 0.072, 0.044, cavidade, 'head');
+  },
+};
+
 // #306 Aggron — bípede pesado com capacete bicudo, chifres duplos e cauda grossa.
 const AGGRON: SpeciesArt = {
   build(h) {
@@ -119,7 +234,10 @@ const AGGRON: SpeciesArt = {
 };
 
 export const ART_B10: Readonly<Record<number, SpeciesArt>> = {
+  297: HARIYAMA,
   302: SABLEYE,
   303: MAWILE,
+  304: ARON,
+  305: LAIRON,
   306: AGGRON,
 };
