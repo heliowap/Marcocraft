@@ -338,6 +338,254 @@ const RAICHU: SpeciesArt = {
   },
 };
 
+// #27 Sandshrew — tatu amarelo-avermelhado AGACHADO/BÍPEDE baixo, de
+// carapaça de PLACAS SEGMENTADAS em degraus (junções escuras no tronco, na
+// cabeça e na cauda), barriga e focinho CREME, orelhas pontudas de interior
+// creme, olhos grandes azuis escuros, braços curtos com garras e pés
+// traseiros grossos de garras brancas grandes.
+const SANDSHREW: SpeciesArt = {
+  build(h) {
+    const coro = '#c9a44c';     // carapaça amarelo-tostado
+    const placa = '#b8933f';    // placas em tom vizinho
+    const linha = '#8f6f2e';    // linhas de junção entre placas
+    const creme = '#f3e8c0';    // barriga, focinho e interior das orelhas
+    const garra = '#f6f3e6';
+    const olho = '#1e4f8f';     // azul escuro
+    const nariz = '#6b5133';
+
+    // Tronco agachado em duas placas separadas por junção escura larga.
+    h.box(0, 0.26, 0.08, 0.46, 0.24, 0.4, coro, 'body', { name: 'corpoBaixo' });
+    h.box(0, 0.395, 0.06, 0.5, 0.04, 0.44, linha, 'body');
+    h.box(0, 0.5, 0.04, 0.42, 0.2, 0.38, placa, 'body', { name: 'corpoCima' });
+    h.box(0, 0.36, -0.17, 0.34, 0.34, 0.14, creme, 'body', { name: 'barriga' });
+
+    // Pernas traseiras grossas e pés chatos com garras grandes: canela, pé e
+    // garras compartilham o mesmo centro X por membro.
+    h.pair(0.2, 0.18, 0.04, 0.2, 0.34, 0.26, coro, 'limb', { name: 'pernas' });
+    h.pair(0.2, 0.05, -0.04, 0.19, 0.09, 0.28, placa, 'limb');
+    h.pair(0.2, 0.045, -0.21, 0.16, 0.07, 0.12, garra, 'limb');
+    // Braços curtos à frente, com bloco de garras brancas no mesmo centro X.
+    h.pair(0.2, 0.4, -0.18, 0.13, 0.22, 0.14, placa, 'limb');
+    h.pair(0.2, 0.26, -0.26, 0.11, 0.06, 0.1, garra, 'limb');
+
+    // Cabeça com faixa de junção e placa da coroa; focinho creme projetado.
+    h.box(0, 0.72, -0.06, 0.42, 0.3, 0.34, coro, 'head', { name: 'cabeca' });
+    h.box(0, 0.7, -0.06, 0.46, 0.04, 0.38, linha, 'head');
+    h.box(0, 0.86, 0.0, 0.34, 0.09, 0.24, placa, 'head');
+    h.box(0, 0.63, -0.26, 0.3, 0.18, 0.14, creme, 'head');
+    h.box(0, 0.685, -0.335, 0.09, 0.045, 0.04, nariz, 'head');
+    h.pair(0.115, 0.765, -0.24, 0.1, 0.15, 0.04, olho, 'head');
+
+    // Orelhas pontudas com interior creme na face frontal.
+    h.pair(0.185, 0.92, -0.02, 0.1, 0.2, 0.1, coro, 'head');
+    h.pair(0.185, 0.91, -0.07, 0.06, 0.12, 0.04, creme, 'head');
+
+    // Cauda grossa pontuda para trás; segmento central escuro marca a junta.
+    h.chain(0, 0.34, 0.32, 0, -0.02, 0.18, 3, [[0.22, 0.2, 0.22], [0.16, 0.15, 0.22], [0.09, 0.1, 0.2]], [coro, linha, placa], 'tail');
+  },
+};
+
+// #28 Sandslash — evolução MAIOR do Sandshrew, em contraste decisivo: dorso
+// coberto de ESPINHOS/AGULHAS MARRONS grandes em duas fileiras sobre as
+// costas (nada de placas lisas), crista de espinhos marrons no topo da cabeça
+// amarela de orelhas grandes e focinho creme, GARRAS FRONTAIS ENORMES brancas
+// em foice avançando para a frente, pernas com garras e cauda pontuda amarela
+// com anel marrom; barriga creme.
+const SANDSLASH: SpeciesArt = {
+  build(h) {
+    const amarelo = '#d9b95c';
+    const espinho = '#8a5a33';      // espinhos marrons do dorso e da crista
+    const espinhoEscuro = '#6e4525';
+    const creme = '#f3e8c0';        // barriga e focinho
+    const garra = '#f6f3e6';
+    const olho = '#1e2a4a';
+    const nariz = '#6b5133';
+
+    // Tronco ereto e mais alto que o do Sandshrew, barriga creme na frente.
+    h.box(0, 0.3, 0.08, 0.48, 0.3, 0.42, amarelo, 'body', { name: 'corpoBaixo' });
+    h.box(0, 0.56, 0.02, 0.44, 0.26, 0.4, amarelo, 'body', { name: 'corpoCima' });
+    h.box(0, 0.4, -0.17, 0.34, 0.42, 0.14, creme, 'body');
+
+    // Cabeça amarela com focinho creme, olhos escuros e nariz pequeno.
+    h.box(0, 0.8, -0.08, 0.4, 0.3, 0.34, amarelo, 'head', { name: 'cabeca' });
+    h.box(0, 0.71, -0.27, 0.28, 0.17, 0.14, creme, 'head');
+    h.box(0, 0.74, -0.345, 0.08, 0.04, 0.04, nariz, 'head');
+    h.pair(0.11, 0.82, -0.26, 0.09, 0.13, 0.04, olho, 'head');
+
+    // Orelhas amarelas grandes; crista de dois espinhos marrons no topo.
+    h.pair(0.18, 0.92, -0.04, 0.13, 0.24, 0.1, amarelo, 'head');
+    h.box(0, 1.02, 0.0, 0.09, 0.26, 0.1, espinho, 'head');
+    h.box(0, 0.98, 0.12, 0.08, 0.22, 0.12, espinhoEscuro, 'head');
+
+    // DUAS FILEIRAS de espinhos marrons grandes ao longo das costas: cada
+    // par espelhado é uma estação da fileira, do ombro à garupa, alta e
+    // deslocada para fora para vazar da silhueta também de frente.
+    h.pair(0.17, 0.76, -0.02, 0.1, 0.3, 0.11, espinho, 'body');
+    h.pair(0.18, 0.74, 0.1, 0.11, 0.32, 0.12, espinhoEscuro, 'body');
+    h.pair(0.18, 0.7, 0.22, 0.1, 0.28, 0.11, espinho, 'body');
+
+    // Braços com as MAIORES garras do modelo: lâminas brancas longas em foice
+    // projetadas para a frente, no mesmo centro X dos braços.
+    h.pair(0.22, 0.4, -0.16, 0.14, 0.26, 0.16, amarelo, 'limb');
+    h.pair(0.22, 0.32, -0.36, 0.15, 0.09, 0.36, garra, 'limb');
+    // Pernas com garras brancas, todas no mesmo centro X por membro.
+    h.pair(0.2, 0.17, 0.04, 0.2, 0.34, 0.26, amarelo, 'limb');
+    h.pair(0.2, 0.04, -0.13, 0.17, 0.07, 0.12, garra, 'limb');
+
+    // Cauda pontuda amarela com anel marrom no segmento do meio.
+    h.chain(0, 0.36, 0.32, 0, 0.01, 0.18, 3, [[0.2, 0.18, 0.22], [0.14, 0.13, 0.22], [0.07, 0.08, 0.2]], [amarelo, espinho, amarelo], 'tail');
+  },
+};
+
+// #29 Nidoran♀ — quadrúpede pequena azul-lavanda #a8b6e2: ORELHAS ENORMES
+// ovais (a maior feição) com interior VERDE-AZULADO #2e8b84, chifre frontal
+// pequeno, olhos rubros, espinhos brancos finos nas bochechas (3 de cada
+// lado), boca aberta com presa e língua rosa, MANCHAS ROXAS no corpo, patas
+// curtas com garrinhas e rabo curto.
+const NIDORAN_F: SpeciesArt = {
+  build(h) {
+    const corpo = '#a8b6e2';    // azul-lavanda
+    const mancha = '#7d72b8';   // roxo das manchas (não o roxo dos machos)
+    const interior = '#2e8b84'; // verde-azulado das orelhas
+    const olho = '#c63a32';     // rubro
+    const boca = '#9e4458';
+    const lingua = '#e58aa0';
+    const branco = '#f2f0e4';   // chifre, espinhos, presa e garras
+
+    // Corpo horizontal de quadrúpede, cabeça projetada à frente.
+    h.box(0, 0.38, 0.05, 0.44, 0.36, 0.58, corpo, 'body', { name: 'corpo' });
+    h.box(0, 0.48, -0.39, 0.36, 0.32, 0.34, corpo, 'head', { name: 'cabeca' });
+    h.box(0, 0.42, -0.58, 0.24, 0.18, 0.16, corpo, 'head');
+
+    // ORELHAS ENORMES: o traço nº1 — altura comparável à do corpo inteiro.
+    h.pair(0.2, 0.78, -0.4, 0.18, 0.36, 0.08, corpo, 'head', { name: 'orelhas' });
+    h.pair(0.2, 0.78, -0.44, 0.12, 0.28, 0.05, interior, 'head');
+
+    // Chifre frontal pequeno sobre o focinho e olhos rubros.
+    h.box(0, 0.67, -0.53, 0.06, 0.14, 0.06, branco, 'head');
+    h.pair(0.12, 0.53, -0.57, 0.08, 0.12, 0.05, olho, 'head');
+
+    // Boca aberta com interior escuro, língua rosa embaixo e uma presa.
+    h.box(0, 0.385, -0.655, 0.16, 0.12, 0.05, boca, 'head');
+    h.box(0, 0.345, -0.665, 0.08, 0.04, 0.04, lingua, 'head');
+    h.box(0.075, 0.415, -0.67, 0.04, 0.09, 0.03, branco, 'head');
+
+    // Espinhos finos das bochechas: 3 por lado descendo em diagonal.
+    h.pair(0.24, 0.48, -0.46, 0.16, 0.035, 0.09, branco, 'head');
+    h.pair(0.24, 0.42, -0.4, 0.18, 0.035, 0.09, branco, 'head');
+    h.pair(0.24, 0.36, -0.34, 0.16, 0.035, 0.09, branco, 'head');
+
+    // Patas curtas; garrinhas brancas no mesmo centro X de cada pata.
+    h.pair(0.15, 0.14, -0.2, 0.12, 0.28, 0.14, corpo, 'limb');
+    h.pair(0.17, 0.16, 0.24, 0.16, 0.32, 0.2, corpo, 'limb');
+    h.pair(0.15, 0.035, -0.29, 0.11, 0.06, 0.1, branco, 'limb');
+    h.pair(0.17, 0.035, 0.11, 0.14, 0.06, 0.12, branco, 'limb');
+
+    // Mancha roxa em cada flanco e rabo curto.
+    h.pair(0.225, 0.42, 0.12, 0.05, 0.12, 0.18, mancha, 'body');
+    h.box(0, 0.36, 0.43, 0.13, 0.14, 0.24, corpo, 'tail');
+  },
+};
+
+// #30 Nidorina — MAIOR e azul mais saturado #8fb8d4 que a #29: orelhas grandes
+// com interior AZUL ESCURO, fileira de ESPINHOS DORSAIS azuis (4 pontas ao
+// longo das costas — traço novo vs. #29), chifre frontal, olhos rubros de
+// raiva, presas brancas, manchas roxas mais escuras e patas mais fortes.
+const NIDORINA: SpeciesArt = {
+  build(h) {
+    const corpo = '#8fb8d4';    // azul saturado, mais fundo que o #29
+    const espinho = '#6aa6c6';  // espinhos dorsais azuis
+    const interior = '#1a4480'; // azul escuro das orelhas
+    const mancha = '#5f6fb4';   // roxo mais escuro das manchas
+    const olho = '#c63a32';     // rubro
+    const boca = '#8e3f52';
+    const branco = '#f2f0e4';   // chifre, presas e garras
+
+    // Corpo de quadrúpede maior, cabeça projetada à frente.
+    h.box(0, 0.4, 0.06, 0.48, 0.4, 0.62, corpo, 'body', { name: 'corpo' });
+    h.box(0, 0.52, -0.4, 0.4, 0.34, 0.36, corpo, 'head', { name: 'cabeca' });
+    h.box(0, 0.44, -0.61, 0.26, 0.2, 0.18, corpo, 'head');
+
+    // Orelhas grandes com interior azul escuro (não o verde-azulado do #29).
+    h.pair(0.21, 0.82, -0.4, 0.19, 0.38, 0.09, corpo, 'head', { name: 'orelhas' });
+    h.pair(0.21, 0.82, -0.455, 0.13, 0.29, 0.05, interior, 'head');
+
+    // Chifre frontal, olhos rubros baixos de raiva e boca com presas brancas.
+    h.box(0, 0.7, -0.58, 0.07, 0.14, 0.07, branco, 'head');
+    h.pair(0.13, 0.54, -0.585, 0.08, 0.11, 0.05, olho, 'head');
+    h.box(0, 0.39, -0.695, 0.16, 0.07, 0.05, boca, 'head');
+    h.pair(0.08, 0.35, -0.695, 0.05, 0.1, 0.04, branco, 'head');
+
+    // ESPINHOS DORSAIS: 4 pontas azuis em degrau ao longo das costas,
+    // afinando para trás — o traço que a separa da Nidoran♀.
+    h.steps(0, 0.68, -0.16, 0, -0.02, 0.16, 4, 0.08, [0.28, 0.25, 0.21, 0.18], 0.1, espinho, 'body');
+
+    // Patas mais fortes; garras brancas no mesmo centro X de cada pata.
+    h.pair(0.16, 0.15, -0.2, 0.15, 0.3, 0.16, corpo, 'limb');
+    h.pair(0.19, 0.17, 0.26, 0.19, 0.32, 0.22, corpo, 'limb');
+    h.pair(0.16, 0.035, -0.31, 0.13, 0.06, 0.1, branco, 'limb');
+    h.pair(0.19, 0.035, 0.12, 0.15, 0.06, 0.12, branco, 'limb');
+
+    // Mancha roxa escura em cada flanco e cauda curta afinando para trás.
+    h.pair(0.245, 0.44, 0.14, 0.05, 0.13, 0.18, mancha, 'body');
+    h.chain(0, 0.38, 0.44, 0, -0.01, 0.16, 2, [[0.16, 0.17, 0.22], [0.09, 0.1, 0.2]], corpo, 'tail');
+  },
+};
+
+// #31 Nidoqueen — BÍPEDE ROBUSTA azul #7fa3d4, em contraste total com as
+// quadrúpedes: boca ENORME aberta com interior rosa e língua, barriga CREME
+// segmentada em placas horizontais, orelhas menores com interior MARROM,
+// pequeno chifre e coroa de espinhos no topo, fileira curta de espinhos nas
+// costas, braços curtos com garras, pernas grossas com garras e cauda grossa
+// pontuda. Sem manchas roxas: o azul é liso.
+const NIDOQUEEN: SpeciesArt = {
+  build(h) {
+    const azul = '#7fa3d4';       // corpo liso, sem manchas
+    const azulEscuro = '#5f8cbd'; // coroa, espinhos do dorso e cauda
+    const creme = '#f0e3b0';      // barriga segmentada
+    const interior = '#8a6a48';   // marrom das orelhas
+    const boca = '#b45a6e';       // interior rosa da boca enorme
+    const lingua = '#e58aa0';
+    const branco = '#f2f0e4';     // chifre e garras
+    const olho = '#23202b';
+
+    // Tronco bípede robusto em duas massas.
+    h.box(0, 0.34, 0.04, 0.52, 0.4, 0.4, azul, 'body', { name: 'corpoBaixo' });
+    h.box(0, 0.6, 0.0, 0.48, 0.32, 0.38, azul, 'body', { name: 'corpoCima' });
+    // Barriga CREME em 2 placas horizontais: a fresta entre elas mostra o
+    // azul do torso atrás, marcando a segmentação.
+    h.box(0, 0.28, -0.19, 0.4, 0.22, 0.1, creme, 'body');
+    h.box(0, 0.575, -0.2, 0.36, 0.23, 0.1, creme, 'body');
+
+    // Cabeça com a boca ENORME aberta ocupando a metade inferior do rosto.
+    h.box(0, 0.88, -0.06, 0.44, 0.36, 0.36, azul, 'head', { name: 'cabeca' });
+    h.box(0, 0.84, -0.29, 0.32, 0.22, 0.14, boca, 'head');
+    h.box(0, 0.77, -0.355, 0.2, 0.08, 0.06, lingua, 'head');
+    h.pair(0.14, 0.99, -0.26, 0.09, 0.11, 0.05, olho, 'head');
+
+    // Orelhas menores com interior MARROM (não teal nem azul: é a adulta).
+    h.pair(0.2, 1.04, -0.02, 0.14, 0.2, 0.09, azul, 'head');
+    h.pair(0.2, 1.04, -0.08, 0.09, 0.13, 0.05, interior, 'head');
+    // Pequeno chifre frontal e coroa de dois espinhos no topo da cabeça.
+    h.box(0, 1.1, -0.19, 0.07, 0.14, 0.07, branco, 'head');
+    h.box(0, 1.12, 0.02, 0.08, 0.18, 0.09, azulEscuro, 'head');
+    h.box(0, 1.09, 0.14, 0.07, 0.15, 0.09, azulEscuro, 'head');
+
+    // Fileira curta de 3 espinhos nas costas, descendo para trás.
+    h.steps(0, 0.82, 0.06, 0, -0.03, 0.07, 3, 0.09, [0.18, 0.16, 0.14], 0.1, azulEscuro, 'body');
+
+    // Braços curtos com garras e pernas grossas com garras: canela/membro,
+    // pé e garras compartilham o mesmo centro X por membro.
+    h.pair(0.28, 0.56, -0.14, 0.16, 0.28, 0.18, azul, 'limb');
+    h.pair(0.28, 0.4, -0.24, 0.13, 0.07, 0.1, branco, 'limb');
+    h.pair(0.2, 0.16, 0.02, 0.22, 0.32, 0.26, azul, 'limb');
+    h.pair(0.2, 0.04, -0.15, 0.18, 0.07, 0.12, branco, 'limb');
+
+    // Cauda grossa pontuda atrás do corpo bípede.
+    h.chain(0, 0.26, 0.3, 0, -0.02, 0.18, 2, [[0.24, 0.2, 0.24], [0.1, 0.11, 0.24]], azulEscuro, 'tail');
+  },
+};
+
 export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
   2: IVYSAUR,
   8: WARTORTLE,
@@ -346,4 +594,9 @@ export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
   21: SPEAROW,
   23: EKANS,
   26: RAICHU,
+  27: SANDSHREW,
+  28: SANDSLASH,
+  29: NIDORAN_F,
+  30: NIDORINA,
+  31: NIDOQUEEN,
 };

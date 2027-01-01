@@ -360,6 +360,117 @@ const BELLSPROUT: SpeciesArt = {
   },
 };
 
+// #70 Weepinbell — lote 19 (/tmp/opencode/refs-lote19/weepinbell-official.jpg + weepinbell-icon.png).
+// Silhueta: jarro amarelo com pintas verdes; a BOCA ROSA enorme aberta ocupa
+// a frente inferior e domina a feição (contraste com o sino juvenil do
+// Bellsprout). Duas FOLHAS VERDES GRANDES horizontais como abas laterais da
+// cabeça e haste marrom enrolada no topo-traseiro. Sem tampa sobre a boca,
+// sem presas; olhos grandes brancos acima da boca. Porte 1,13×1,40.
+const WEEPINBELL: SpeciesArt = {
+  build(h) {
+    const amarelo = '#ecd65a';
+    const amareloSombra = '#cdb23e';
+    const pinta = '#7a9a3a';
+    const folha = '#6fbf5a';
+    const folhaSombra = '#4e9a3e';
+    const labio = '#e8a3ad';
+    const bocaEscura = '#241820';
+    const lingua = '#c86a8a';
+    const branco = '#fbfbf6';
+    const pupila = '#141414';
+    const caule = '#7a5a3c';
+
+    // --- Corpo-jarro: taper inferior, massa central e cúpula superior ---
+    h.box(0, 0.10, 0, 0.34, 0.20, 0.30, amareloSombra, 'body', { name: 'base' });
+    h.box(0, 0.36, 0, 0.48, 0.40, 0.40, amarelo, 'body', { name: 'jarro' });
+    h.box(0, 0.68, 0.01, 0.46, 0.34, 0.40, amarelo, 'head', { name: 'cupula' });
+    h.box(0, 0.90, 0.03, 0.34, 0.14, 0.32, amarelo, 'head', { name: 'topo' });
+
+    // Pintas verdes esparsas na frente e nas laterais do jarro.
+    h.box(-0.12, 0.52, -0.205, 0.07, 0.07, 0.02, pinta, 'body', { name: 'pinta1' });
+    h.box(0.13, 0.78, -0.195, 0.06, 0.06, 0.02, pinta, 'head', { name: 'pinta2' });
+    h.box(0.20, 0.44, -0.14, 0.06, 0.09, 0.10, pinta, 'body', { name: 'pinta3' });
+
+    // --- Folhas-abas horizontais saindo dos lados da cabeça: segmento
+    // interno encostado na cúpula e ponta larga para fora ---
+    h.pair(0.31, 0.78, 0.02, 0.24, 0.16, 0.14, folhaSombra, 'limb', { name: 'folhaBase' });
+    h.pair(0.47, 0.81, 0.02, 0.22, 0.26, 0.17, folha, 'limb', { name: 'folhaPonta' });
+
+    // --- Boca rosa enorme e aberta na frente inferior: lábios grossos,
+    // interior escuro orgulhoso e língua rosa no fundo inferior ---
+    h.box(0, 0.33, -0.20, 0.36, 0.34, 0.09, labio, 'head', { name: 'labios' });
+    h.box(0, 0.33, -0.255, 0.24, 0.24, 0.04, bocaEscura, 'head', { name: 'boca' });
+    h.box(0.04, 0.245, -0.28, 0.13, 0.11, 0.025, lingua, 'head', { name: 'lingua' });
+
+    // Olhos grandes brancos redondos com pupilas, ACIMA da boca.
+    h.pair(0.115, 0.72, -0.205, 0.115, 0.135, 0.03, branco, 'head', { name: 'olhos' });
+    h.pair(0.115, 0.72, -0.225, 0.055, 0.075, 0.02, pupila, 'head', { name: 'pupilas' });
+
+    // Haste marrom enrolada subindo do topo-traseiro, curvando para trás.
+    h.box(0.07, 1.01, 0.09, 0.09, 0.12, 0.09, caule, 'body', { name: 'haste1' });
+    h.box(0.14, 1.09, 0.12, 0.08, 0.09, 0.08, caule, 'body', { name: 'haste2' });
+    h.box(0.22, 1.10, 0.13, 0.09, 0.06, 0.07, caule, 'body', { name: 'haste3' });
+  },
+};
+
+// #71 Victreebel — lote 19 (/tmp/opencode/refs-lote19/victreebel-official.jpg + victreebel-icon.png).
+// Evolução adulta e carnívora (contraste com Weepinbell): jarro amarelo
+// maior com pintas, BOCA NO TOPO com borda rosa grossa, interior preto e
+// duas presas brancas; a feição decisiva é a TAMPA de folha verde grande em
+// capuz sobre o topo da boca. Folhas laterais inferiores como braços, vinha
+// marrom enrolada no topo e outra lateral com folha pequena. Olhos quase
+// escondidos sob a tampa — nada de olhos grandes. Porte 1,35×1,71.
+const VICTREEBEL: SpeciesArt = {
+  build(h) {
+    const amarelo = '#ecd65a';
+    const amareloSombra = '#c9ad3a';
+    const pinta = '#7a9a3a';
+    const folha = '#6fbf5a';
+    const folhaSombra = '#4e9a3e';
+    const labio = '#dda0a8';
+    const bocaPreta = '#171210';
+    const presa = '#f5f2e8';
+    const caule = '#6e5238';
+    const broto = '#b8d84a';
+
+    // --- Jarro maior: base afunilada, massa central e ombro superior ---
+    h.box(0, 0.12, 0, 0.38, 0.24, 0.33, amareloSombra, 'body', { name: 'base' });
+    h.box(0, 0.42, 0, 0.50, 0.46, 0.42, amarelo, 'body', { name: 'jarro' });
+    h.box(0, 0.74, 0, 0.46, 0.30, 0.40, amarelo, 'body', { name: 'ombro' });
+
+    // Pintas verdes esparsas na frente do jarro.
+    h.box(-0.11, 0.50, -0.215, 0.07, 0.09, 0.02, pinta, 'body', { name: 'pinta1' });
+    h.box(0.08, 0.30, -0.215, 0.06, 0.07, 0.02, pinta, 'body', { name: 'pinta2' });
+    h.box(0.14, 0.62, -0.20, 0.05, 0.06, 0.02, pinta, 'body', { name: 'pinta3' });
+
+    // --- Boca no topo: borda rosa grossa, interior preto aberto e presas
+    // brancas penduradas da borda superior, dentes inferiores menores ---
+    h.box(0, 0.95, -0.04, 0.42, 0.24, 0.32, labio, 'head', { name: 'bordaBoca' });
+    h.box(0, 0.97, -0.16, 0.32, 0.19, 0.10, bocaPreta, 'head', { name: 'boca' });
+    h.pair(0.115, 0.94, -0.20, 0.065, 0.13, 0.035, presa, 'head', { name: 'presas' });
+    h.pair(0.14, 0.855, -0.20, 0.055, 0.06, 0.03, presa, 'head', { name: 'dentesBaixo' });
+
+    // --- Tampa de folha em capuz cobrindo o topo da boca, com pontas
+    // caindo dos lados como um lenço (feição decisiva, sobre a boca) ---
+    h.box(0, 1.14, -0.01, 0.60, 0.15, 0.44, folha, 'head', { name: 'tampa' });
+    h.box(0, 1.05, -0.22, 0.48, 0.16, 0.07, folhaSombra, 'head', { name: 'tampaFrente' });
+    h.pair(0.34, 1.02, -0.06, 0.16, 0.22, 0.24, folha, 'head', { name: 'tampaPontas' });
+
+    // --- Folhas laterais inferiores grandes como braços, encostadas no jarro ---
+    h.pair(0.33, 0.42, 0.02, 0.26, 0.22, 0.16, folhaSombra, 'limb', { name: 'folhaBase' });
+    h.pair(0.50, 0.47, 0.02, 0.20, 0.18, 0.14, folha, 'limb', { name: 'folhaPonta' });
+
+    // Vinha marrom enrolada subindo do topo-traseiro do capuz.
+    h.box(0.02, 1.24, 0.12, 0.09, 0.11, 0.09, caule, 'body', { name: 'vinhaTopo1' });
+    h.box(0.10, 1.32, 0.13, 0.08, 0.09, 0.08, caule, 'body', { name: 'vinhaTopo2' });
+    h.box(0.17, 1.33, 0.12, 0.09, 0.06, 0.07, caule, 'body', { name: 'vinhaTopo3' });
+
+    // Vinha lateral baixa descendo do jarro com folha-broto clara na ponta.
+    h.box(-0.34, 0.20, 0.04, 0.26, 0.05, 0.06, caule, 'limb', { name: 'vinhaBaixa' });
+    h.box(-0.52, 0.24, 0.04, 0.13, 0.18, 0.09, broto, 'limb', { name: 'broto' });
+  },
+};
+
 // #76 Golem — ficha /tmp/opencode/refs/golem.json.
 const GOLEM: SpeciesArt = {
   build(h) {
@@ -706,6 +817,109 @@ const MAGNETON: SpeciesArt = {
   },
 };
 
+// #88 Grimer — lote 19 (/tmp/opencode/refs-lote19/grimer-official.jpg + grimer-icon.png).
+// Silhueta: lodo ROXO-LAVANDA ereto em monte compacto sobre base espalhada
+// como poça achatada; cabeça no topo-centro com dois olhos brancos ovais,
+// boca aberta escura com interior cinza-claro, dois braços curtos de lodo
+// com dedos bulbosos e LISTRAS onduladas roxo-escuras em 4 bandas serrilhadas
+// atravessando o corpo. Contraste com Muk: ereto e compacto. Porte 0,99×1,21.
+const GRIMER: SpeciesArt = {
+  build(h) {
+    const lodo = '#b39cc9';
+    const lodoSombra = '#9a7fb8';
+    const faixa = '#6e5488';
+    const branco = '#faf7f2';
+    const bocaEscura = '#1a1424';
+    const bocaClara = '#bcc3c8';
+
+    // --- Monte ereto: poça achatada no chão, corpo e cabeça no topo-centro ---
+    h.box(0, 0.06, 0, 0.64, 0.12, 0.54, lodoSombra, 'body', { name: 'poca' });
+    h.box(0, 0.26, 0, 0.54, 0.34, 0.46, lodo, 'body', { name: 'monteBaixo' });
+    h.box(0, 0.54, 0, 0.46, 0.32, 0.40, lodo, 'body', { name: 'monteAlto' });
+    h.box(0, 0.80, 0, 0.38, 0.30, 0.34, lodo, 'head', { name: 'cabeca' });
+
+    // Listras roxo-escuras horizontais em bandas degrau, acompanhando o monte.
+    h.box(0, 0.17, 0, 0.60, 0.06, 0.50, faixa, 'body', { name: 'faixa1' });
+    h.box(0, 0.36, 0, 0.55, 0.055, 0.47, faixa, 'body', { name: 'faixa2' });
+    h.box(0, 0.55, 0, 0.48, 0.055, 0.42, faixa, 'body', { name: 'faixa3' });
+    h.box(0, 0.74, 0, 0.40, 0.05, 0.36, faixa, 'head', { name: 'faixa4' });
+
+    // Olhos brancos ovais no topo da cabeça.
+    h.pair(0.095, 0.86, -0.175, 0.095, 0.13, 0.03, branco, 'head', { name: 'olhos' });
+
+    // Boca aberta escura com interior cinza-claro na parte inferior.
+    h.box(0, 0.64, -0.21, 0.26, 0.22, 0.04, bocaEscura, 'head', { name: 'boca' });
+    h.box(0, 0.585, -0.235, 0.16, 0.09, 0.025, bocaClara, 'head', { name: 'bocaInterior' });
+
+    // Braços curtos de lodo saindo das laterais, mãos e dedos bulbosos.
+    h.pair(0.31, 0.46, -0.04, 0.18, 0.15, 0.16, lodo, 'limb', { name: 'bracos' });
+    h.pair(0.44, 0.42, -0.08, 0.14, 0.17, 0.17, lodo, 'limb', { name: 'maos' });
+    for (const lado of [1, -1] as const) {
+      for (const desloc of [-0.045, 0.045]) {
+        h.box(lado * 0.44 + desloc, 0.50, -0.18, 0.06, 0.09, 0.06, lodo, 'limb', { name: 'dedos' });
+      }
+    }
+
+    // Pingos da poça espalhados no chão, encostados na base.
+    h.pair(0.34, 0.035, -0.24, 0.20, 0.07, 0.14, lodoSombra, 'body', { name: 'pingos' });
+  },
+};
+
+// #89 Muk — lote 19 (/tmp/opencode/refs-lote19/muk-official.jpg + muk-icon.png).
+// Evolução de Grimer (contraste): lodo MUITO MAIOR, baixo, largo e espalhado
+// em poça ampla; cabeça fundida no topo do monte com olhos brancos pequenos,
+// BOCA ENORME escura no centro, braços grossos estendendo-se para os lados
+// (um bem comprido lateral), listras roxo-escuras em bandas e pingos nas
+// bordas da poça. Grimer é ereto e compacto; Muk é achatado. Porte 1,37×1,74.
+const MUK: SpeciesArt = {
+  build(h) {
+    const lodo = '#ab8fc2';
+    const lodoSombra = '#8f72ad';
+    const faixa = '#62497e';
+    const branco = '#faf7f2';
+    const bocaEscura = '#171020';
+    const bocaClara = '#aeb8b0';
+
+    // --- Monte baixo e espalhado: poça ampla, corpo achatado e cúpula fundida ---
+    h.box(0, 0.08, 0, 0.94, 0.16, 0.64, lodoSombra, 'body', { name: 'poca' });
+    h.box(0, 0.30, 0, 0.82, 0.36, 0.58, lodo, 'body', { name: 'monte' });
+    h.box(-0.05, 0.56, 0, 0.66, 0.32, 0.50, lodo, 'head', { name: 'cupula' });
+    h.box(-0.08, 0.74, 0, 0.50, 0.18, 0.42, lodo, 'head', { name: 'topo' });
+
+    // Listras roxo-escuras em bandas largas atravessando o monte baixo.
+    h.box(0, 0.19, 0, 0.95, 0.07, 0.65, faixa, 'body', { name: 'faixa1' });
+    h.box(-0.02, 0.40, 0, 0.84, 0.06, 0.59, faixa, 'body', { name: 'faixa2' });
+    h.box(-0.05, 0.62, 0, 0.68, 0.055, 0.51, faixa, 'head', { name: 'faixa3' });
+
+    // Olhos brancos pequenos quase no topo da cúpula fundida.
+    h.pair(0.11, 0.78, -0.225, 0.09, 0.11, 0.03, branco, 'head', { name: 'olhos' });
+
+    // BOCA ENORME escura no centro do monte, interior claro embaixo.
+    h.box(-0.05, 0.48, -0.27, 0.42, 0.34, 0.06, bocaEscura, 'head', { name: 'boca' });
+    h.box(-0.05, 0.395, -0.30, 0.22, 0.09, 0.03, bocaClara, 'head', { name: 'bocaInterior' });
+
+    // Braço direito GROSSO e bem comprido estendendo-se para o lado no chão,
+    // terminando em bulbo com dedos; braço esquerdo curto e grosso.
+    h.box(0.52, 0.24, 0.04, 0.34, 0.19, 0.30, lodo, 'limb', { name: 'bracoDir' });
+    h.box(0.74, 0.22, 0.04, 0.22, 0.20, 0.32, lodo, 'limb', { name: 'maoDir' });
+    h.box(-0.48, 0.26, -0.04, 0.28, 0.20, 0.28, lodo, 'limb', { name: 'bracoEsq' });
+    h.box(-0.66, 0.23, -0.06, 0.18, 0.18, 0.26, lodo, 'limb', { name: 'maoEsq' });
+    for (const desloc of [-0.05, 0.05]) {
+      h.box(0.78 + desloc, 0.30, -0.14, 0.07, 0.09, 0.10, lodo, 'limb', { name: 'dedosDir' });
+    }
+
+    // Braço traseiro erguendo um dedo bulboso atrás da cúpula (eleva a
+    // silhueta sem levantar o monte, que segue baixo e espalhado).
+    h.box(0.36, 0.62, 0.18, 0.16, 0.42, 0.18, lodo, 'limb', { name: 'bracoTraseiro' });
+    h.box(0.40, 0.90, 0.18, 0.19, 0.18, 0.19, lodoSombra, 'limb', { name: 'dedoTraseiro' });
+
+    // Pingos/gotejamentos nas bordas da poça ampla.
+    h.box(-0.36, 0.04, -0.36, 0.26, 0.08, 0.16, lodoSombra, 'body', { name: 'pingo1' });
+    h.box(0.32, 0.04, -0.38, 0.24, 0.08, 0.15, lodoSombra, 'body', { name: 'pingo2' });
+    h.box(0.10, 0.04, 0.36, 0.22, 0.08, 0.14, lodoSombra, 'body', { name: 'pingo3' });
+  },
+};
+
 // #91 Cloyster — ficha /tmp/opencode/refs/cloyster.json.
 const CLOYSTER: SpeciesArt = {
   build(h) {
@@ -763,6 +977,8 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   67: MACHOKE,
   68: MACHAMP,
   69: BELLSPROUT,
+  70: WEEPINBELL,
+  71: VICTREEBEL,
   76: GOLEM,
   77: PONYTA,
   78: RAPIDASH,
@@ -770,5 +986,7 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   80: SLOWBRO,
   81: MAGNEMITE,
   82: MAGNETON,
+  88: GRIMER,
+  89: MUK,
   91: CLOYSTER,
 };

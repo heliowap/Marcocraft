@@ -3,6 +3,135 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #32 Nidoran♂ — quadrúpede roxo pequeno de orelhas enormes e chifre frontal comprido.
+const NIDORAN_M: SpeciesArt = {
+  build(h) {
+    const roxo = '#b07cc6';
+    const roxoEscuro = '#8a5aa8';
+    const espinho = '#9a68ad';
+    const verde = '#2e8b84';
+    const rubro = '#c23b2e';
+    const branco = '#ffffff';
+
+    // Corpo pequeno baixo com fileira curta de espinhos e manchas escuras.
+    h.box(0, 0.52, 0.04, 0.55, 0.42, 0.88, roxo, 'body');
+    h.box(0, 0.79, -0.24, 0.10, 0.16, 0.10, espinho, 'body');
+    h.box(0, 0.81, 0.02, 0.10, 0.18, 0.10, espinho, 'body');
+    h.box(0, 0.79, 0.26, 0.10, 0.16, 0.10, espinho, 'body');
+    h.pair(0.285, 0.55, 0.18, 0.05, 0.18, 0.24, roxoEscuro, 'body');
+
+    // Cabeça baixa, focinho curto e chifre frontal longo em dois degraus.
+    h.box(0, 0.60, -0.48, 0.44, 0.38, 0.42, roxo, 'head');
+    h.box(0, 0.52, -0.74, 0.28, 0.20, 0.26, roxo, 'head');
+    h.box(0, 0.66, -0.84, 0.11, 0.11, 0.28, espinho, 'head');
+    h.box(0, 0.66, -1.05, 0.07, 0.07, 0.20, roxoEscuro, 'head');
+    // Orelhas enormes ovais com interior verde-azulado, mesmo X.
+    h.pair(0.24, 0.94, -0.42, 0.22, 0.44, 0.24, roxo, 'head');
+    h.pair(0.24, 0.93, -0.55, 0.15, 0.34, 0.08, verde, 'head');
+    // Olho rubro, espinhos nas bochechas e presas sob o focinho.
+    h.pair(0.16, 0.63, -0.70, 0.10, 0.13, 0.08, rubro, 'head');
+    h.pair(0.27, 0.50, -0.60, 0.16, 0.07, 0.08, espinho, 'head');
+    h.pair(0.08, 0.40, -0.86, 0.05, 0.10, 0.05, branco, 'head');
+
+    // Patas curtas com garras brancas à frente, canela e garra no mesmo X.
+    h.pair(0.17, 0.24, -0.30, 0.15, 0.48, 0.20, roxo, 'limb');
+    h.pair(0.19, 0.26, 0.34, 0.18, 0.52, 0.30, roxo, 'limb');
+    h.pair(0.17, 0.05, -0.44, 0.16, 0.10, 0.12, branco, 'limb');
+    h.pair(0.19, 0.05, 0.16, 0.17, 0.10, 0.12, branco, 'limb');
+
+    // Cauda curta atrás do corpo.
+    h.box(0, 0.58, 0.54, 0.15, 0.14, 0.26, roxo, 'tail');
+  },
+};
+
+// #33 Nidorino — quadrúpede maior roxo mais profundo, chifre e espinhos maiores.
+const NIDORINO: SpeciesArt = {
+  build(h) {
+    const roxo = '#a56db8';
+    const roxoEscuro = '#7d4f96';
+    const espinho = '#8e5da8';
+    const verde = '#1f6f68';
+    const olho = '#8a3b26';
+    const branco = '#ffffff';
+
+    // Corpo maior com quatro espinhos dorsais em fileira e manchas grandes.
+    h.box(0, 0.60, 0.05, 0.62, 0.50, 1.00, roxo, 'body');
+    h.box(0, 0.93, -0.28, 0.12, 0.22, 0.12, espinho, 'body');
+    h.box(0, 0.92, -0.02, 0.11, 0.20, 0.11, espinho, 'body');
+    h.box(0, 0.91, 0.22, 0.10, 0.18, 0.10, espinho, 'body');
+    h.box(0, 0.90, 0.42, 0.09, 0.16, 0.09, espinho, 'body');
+    h.pair(0.325, 0.62, 0.20, 0.05, 0.22, 0.28, roxoEscuro, 'body');
+
+    // Cabeça grande, chifre frontal ainda mais comprido em dois degraus.
+    h.box(0, 0.68, -0.52, 0.50, 0.44, 0.48, roxo, 'head');
+    h.box(0, 0.58, -0.84, 0.32, 0.22, 0.30, roxo, 'head');
+    h.box(0, 0.74, -0.96, 0.12, 0.12, 0.32, espinho, 'head');
+    h.box(0, 0.74, -1.22, 0.08, 0.08, 0.24, roxoEscuro, 'head');
+    // Orelhas grandes com interior verde-azulado escuro, mesmo X.
+    h.pair(0.27, 1.03, -0.46, 0.24, 0.50, 0.26, roxo, 'head');
+    h.pair(0.27, 1.02, -0.60, 0.16, 0.38, 0.08, verde, 'head');
+    // Olho castanho-avermelhado e presas brancas sob o focinho.
+    h.pair(0.18, 0.72, -0.78, 0.11, 0.13, 0.07, olho, 'head');
+    h.pair(0.10, 0.46, -0.96, 0.06, 0.14, 0.06, branco, 'head');
+
+    // Patas fortes com garras brancas à frente, canela e garra no mesmo X.
+    h.pair(0.19, 0.27, -0.34, 0.17, 0.54, 0.22, roxo, 'limb');
+    h.pair(0.21, 0.29, 0.38, 0.20, 0.58, 0.34, roxo, 'limb');
+    h.pair(0.19, 0.05, -0.50, 0.18, 0.10, 0.14, branco, 'limb');
+    h.pair(0.21, 0.05, 0.16, 0.19, 0.10, 0.14, branco, 'limb');
+
+    // Cauda grossa para trás erguendo a ponta.
+    h.box(0, 0.64, 0.66, 0.20, 0.20, 0.34, roxo, 'tail');
+    h.box(0, 0.78, 0.88, 0.13, 0.26, 0.24, roxoEscuro, 'tail');
+  },
+};
+
+// #34 Nidoking — bípede robusto roxo de barriga creme segmentada e cauda longa enrolada.
+const NIDOKING: SpeciesArt = {
+  build(h) {
+    const roxo = '#a56db8';
+    const roxoEscuro = '#7d4f96';
+    const espinho = '#8e5da8';
+    const verde = '#1f6f68';
+    const creme = '#f2e3bb';
+    const branco = '#ffffff';
+    const boca = '#6b2d3a';
+
+    // Tronco robusto com a barriga creme em três placas horizontais.
+    h.box(0, 0.85, 0, 0.70, 0.85, 0.55, roxo, 'body');
+    h.box(0, 1.04, -0.29, 0.48, 0.20, 0.10, creme, 'body');
+    h.box(0, 0.80, -0.30, 0.52, 0.20, 0.12, creme, 'body');
+    h.box(0, 0.56, -0.29, 0.50, 0.20, 0.10, creme, 'body');
+
+    // Cabeça com focinho, chifre projetado e boca aberta com dentes.
+    h.box(0, 1.42, -0.06, 0.52, 0.42, 0.44, roxo, 'head');
+    h.box(0, 1.38, -0.34, 0.38, 0.26, 0.28, roxo, 'head');
+    h.box(0, 1.54, -0.50, 0.11, 0.11, 0.28, espinho, 'head');
+    h.box(0, 1.54, -0.70, 0.07, 0.07, 0.22, roxoEscuro, 'head');
+    h.pair(0.17, 1.48, -0.29, 0.11, 0.13, 0.08, branco, 'head');
+    h.box(0, 1.28, -0.47, 0.32, 0.15, 0.07, boca, 'head');
+    h.box(0, 1.35, -0.51, 0.26, 0.07, 0.05, branco, 'head');
+    // Orelhas grandes com interior verde-azulado, mesmo X.
+    h.pair(0.27, 1.68, -0.02, 0.22, 0.40, 0.20, roxo, 'head');
+    h.pair(0.27, 1.68, -0.13, 0.15, 0.28, 0.08, verde, 'head');
+    // Coroa de espinhos entre as orelhas e fileira nas costas.
+    h.pair(0.11, 1.66, 0.08, 0.09, 0.26, 0.11, espinho, 'head');
+    h.box(0, 1.20, 0.26, 0.11, 0.24, 0.24, espinho, 'body');
+    h.box(0, 0.97, 0.26, 0.10, 0.22, 0.24, espinho, 'body');
+
+    // Braços grossos com garras brancas grandes, mesmo X distal.
+    h.pair(0.43, 0.98, -0.02, 0.21, 0.52, 0.24, roxo, 'limb');
+    h.pair(0.43, 0.68, -0.10, 0.23, 0.18, 0.22, branco, 'limb');
+    // Pernas grossas com os pés integrados e garras, canela e pé no mesmo X.
+    h.pair(0.23, 0.30, -0.02, 0.27, 0.60, 0.42, roxo, 'limb');
+    h.pair(0.23, 0.06, -0.26, 0.26, 0.12, 0.16, branco, 'limb');
+
+    // Cauda longa e grossa saindo atrás e enrolando para cima na lateral.
+    h.box(0.28, 0.50, 0.48, 0.36, 0.32, 0.50, roxoEscuro, 'tail');
+    h.box(0.48, 0.90, 0.60, 0.26, 0.72, 0.28, roxo, 'tail');
+  },
+};
+
 // #38 Ninetales — /tmp/opencode/refs/ninetales.json.
 const NINETALES: SpeciesArt = {
   build(h) {
@@ -338,6 +467,9 @@ const PRIMEAPE: SpeciesArt = {
 };
 
 export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
+  32: NIDORAN_M,
+  33: NIDORINO,
+  34: NIDOKING,
   38: NINETALES,
   52: MEOWTH,
   53: PERSIAN,
