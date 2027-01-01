@@ -162,58 +162,64 @@ const AXEW: SpeciesArt = {
   },
 };
 
-// #611 Fraxure — carapaça verde sobre quadris cinza; boca aberta entre lanças.
+// #611 Fraxure — presas longas de ponta rubra avançando para a frente
+// (-Z) e para fora a partir dos cantos da boca aberta; verde em cima,
+// cinza com manchas rubras embaixo. Nunca para trás nem para cima: é o
+// traço que o separa de Axew (presas curtas) e Haxorus (verticais).
 const FRAXURE: SpeciesArt = {
   build(h) {
     const verde = '#739967';
-    const verdeEscuro = '#628a58';
     const verdeClaro = '#8fb17b';
     const cinza = '#62616a';
     const cinzaEscuro = '#51515a';
-    const cinzaClaro = '#707079';
-    const presa = '#92959d';
+    const presa = '#7d8089';
     const focinho = '#55565f';
     const rubro = '#b95349';
 
-    // Estágio intermediário: o verde domina o tronco e o quadril cinza é
-    // estreito, sem a couraça maciça que empurra a silhueta para Haxorus.
+    // Bípede esguio de porte intermediário: quadril cinza estreito sob o
+    // tronco verde, sem a couraça maciça que empurra a silhueta para Haxorus.
     h.box(0, 0.41, 0.07, 0.42, 0.36, 0.36, cinza, 'body');
     h.box(0, 0.73, -0.05, 0.50, 0.44, 0.38, verde, 'body');
-    h.box(0, 0.71, -0.245, 0.25, 0.30, 0.14, verdeClaro, 'body');
 
-    // Pernas mais finas e afastadas: coxa curta embutida no quadril,
-    // pé projetado para a frente e garra vermelha discreta.
-    h.pair(0.17, 0.29, 0.03, 0.19, 0.32, 0.26, cinza, 'limb');
-    h.pair(0.24, 0.09, -0.01, 0.18, 0.18, 0.25, cinzaEscuro, 'limb');
-    h.pair(0.26, 0.05, -0.17, 0.12, 0.06, 0.12, rubro, 'limb');
+    // Pernas longas e finas com coxa/canela/pé/garra no mesmo pivô (x=0.19);
+    // manchas rubras irregulares sobre o cinza da coxa, visíveis de frente.
+    h.pair(0.19, 0.30, 0.02, 0.20, 0.34, 0.26, cinza, 'limb');
+    h.pair(0.19, 0.10, -0.02, 0.16, 0.20, 0.24, cinzaEscuro, 'limb');
+    h.pair(0.19, 0.05, -0.16, 0.13, 0.07, 0.14, rubro, 'limb');
+    h.pair(0.19, 0.32, -0.12, 0.11, 0.15, 0.06, rubro, 'limb');
 
-    // Braços juvenis, curtos e verdes, com as garras rentes ao tronco.
-    h.pair(0.30, 0.77, -0.06, 0.18, 0.12, 0.17, verde, 'limb');
-    h.pair(0.39, 0.71, -0.12, 0.07, 0.08, 0.11, rubro, 'limb');
+    // Braços curtos e verdes com garras rubras abertas à frente (mesmo pivô).
+    h.pair(0.28, 0.76, -0.05, 0.17, 0.13, 0.18, verde, 'limb');
+    h.pair(0.28, 0.74, -0.20, 0.10, 0.09, 0.12, rubro, 'limb');
 
-    // Cabeça baixa e focinho/máscara escura projetados; a boca rosada fica
-    // aberta sob o rebordo, com olhos vermelhos pequenos na máscara.
-    h.box(0, 0.99, -0.18, 0.44, 0.30, 0.36, verdeEscuro, 'head');
-    h.box(0, 1.075, -0.43, 0.28, 0.15, 0.36, focinho, 'head');
-    h.box(0, 0.92, -0.42, 0.30, 0.18, 0.20, '#49303e', 'head');
-    h.box(0, 0.875, -0.49, 0.21, 0.09, 0.12, '#c77d86', 'head');
-    h.box(0, 0.84, -0.36, 0.28, 0.08, 0.22, cinzaClaro, 'head');
-    h.pair(0.135, 1.105, -0.615, 0.075, 0.09, 0.04, '#e66f5f', 'head');
+    // Cabeça verde proporcionalmente menor que a de Axew; máscara/focinho
+    // cinza-escura projetada, boca aberta escura com língua rosa visível e
+    // olhos rubro-alaranjados pequenos rentes à máscara.
+    h.box(0, 1.02, -0.12, 0.42, 0.26, 0.34, verde, 'head');
+    h.box(0, 1.02, -0.38, 0.30, 0.16, 0.26, focinho, 'head');
+    h.box(0, 0.86, -0.38, 0.26, 0.12, 0.24, '#49303e', 'head');
+    h.box(0, 0.82, -0.45, 0.18, 0.07, 0.16, '#c77d86', 'head');
+    h.pair(0.11, 1.08, -0.50, 0.07, 0.08, 0.04, '#e66f5f', 'head');
 
-    // As presas nascem separadas no maxilar e descem em degraus para trás
-    // e para os lados: o vão escuro da boca permanece, sem barra frontal.
-    h.pair(0.25, 1.02, -0.40, 0.20, 0.09, 0.14, presa, 'head');
-    h.pair(0.375, 0.965, -0.31, 0.17, 0.085, 0.18, presa, 'head');
-    h.pair(0.51, 0.905, -0.20, 0.15, 0.09, 0.20, rubro, 'head');
+    // TRAÇO DECISIVO: as presas NASCEM NOS CANTOS do maxilar, entre a boca
+    // e a língua, e avançam PARA A FRENTE (-Z) e para fora (±X) em três
+    // segmentos levemente descendentes e sobrepostos — cinza, cinza-escuro
+    // e ponta rubra. De frente, projeções curtas dos lados da boca; de
+    // perfil e em ¾ frontal, lâminas longas saindo do maxilar.
+    h.pair(0.22, 0.90, -0.42, 0.18, 0.10, 0.22, presa, 'head');
+    h.pair(0.30, 0.88, -0.58, 0.16, 0.09, 0.20, cinzaEscuro, 'head');
+    h.pair(0.36, 0.86, -0.72, 0.14, 0.08, 0.18, rubro, 'head');
 
-    // Duas cristas finas e próximas inclinam-se para trás como folha reptiliana.
-    h.box(0, 1.18, -0.08, 0.20, 0.22, 0.20, verde, 'head');
-    h.box(0, 1.34, 0.04, 0.12, 0.24, 0.17, verdeClaro, 'head');
+    // Cristas: um segmento espelhado por lado, lâmina comprida em Z
+    // varrendo para trás (+Z) no alto da cabeça — perfil comprido, de
+    // frente apenas relevos baixos atrás do topo; nada de orelhas altas.
+    h.pair(0.10, 1.15, 0.06, 0.12, 0.13, 0.34, verdeClaro, 'head');
 
-    // Cauda suspensa e afilada: base cinza curta e ponta carmim erguida,
-    // com deslocamento diagonal suficiente para leitura reptiliana.
-    h.box(0.04, 0.41, 0.29, 0.24, 0.22, 0.32, cinza, 'tail');
-    h.box(0.12, 0.59, 0.53, 0.11, 0.20, 0.24, rubro, 'tail');
+    // Cauda grossa cinza estendida para trás e levemente para cima, com
+    // ponta escura pontuda: mais longa que o coto de Axew, sem a altura de
+    // Haxorus.
+    h.box(0, 0.44, 0.30, 0.26, 0.24, 0.34, cinza, 'tail');
+    h.box(0, 0.52, 0.56, 0.15, 0.16, 0.24, cinzaEscuro, 'tail');
   },
 };
 

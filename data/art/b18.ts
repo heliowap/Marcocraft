@@ -103,43 +103,54 @@ const YAMASK: SpeciesArt = {
     const rubro = '#ed6354';
     const pupila = '#282229';
     const ouro = '#f2cb72';
-    const relevo = '#b78b42';
+    const ouroClaro = '#f8dc93';
+    const ouroEscuro = '#d9a94f';
+    const relevo = '#4a2f0e';
 
-    // Os braços caem em degraus antes de engrossar nas mãos recurvadas;
-    // o vão sob a cabeça evita a leitura de asas abertas.
-    h.box(0, 0.705, 0.065, 0.32, 0.20, 0.20, capuz, 'body');
-    h.pair(0.18, 0.66, 0.02, 0.18, 0.08, 0.16, capuz, 'body');
-    h.pair(0.30, 0.59, 0.01, 0.20, 0.08, 0.15, capuz, 'body');
-    h.pair(0.405, 0.475, -0.005, 0.14, 0.18, 0.17, capuz, 'body');
-    h.pair(0.345, 0.55, -0.015, 0.10, 0.12, 0.15, capuz, 'body');
-    h.pair(0.397, 0.485, -0.101, 0.045, 0.065, 0.035, dobra, 'body');
+    // Braços finos e longos DESCENDO em degraus para fora da base do capuz,
+    // bem afastados da máscara: punhos bulbosos na altura do meio da máscara
+    // com nódulo de dedos enrolados à frente, nunca asas horizontais.
+    h.pair(0.30, 0.66, 0.02, 0.22, 0.09, 0.15, capuz, 'body');
+    h.pair(0.50, 0.56, 0.01, 0.22, 0.08, 0.13, capuz, 'body');
+    h.pair(0.66, 0.44, 0.01, 0.17, 0.17, 0.18, capuz, 'body');
+    h.pair(0.70, 0.36, -0.06, 0.10, 0.10, 0.10, dobra, 'body');
 
-    // A fita escura desce por trás da máscara e fecha o gancho sob o queixo.
-    h.box(0.06, 0.56, 0.055, 0.12, 0.30, 0.16, sombra, 'body');
-    h.box(0.075, 0.30, 0.03, 0.15, 0.42, 0.16, sombra, 'body');
-    h.box(0.035, 0.055, -0.025, 0.13, 0.11, 0.15, sombra, 'body');
+    // A fita escura é a ÚNICA ligação capuz–máscara, deslocada à direita
+    // dela: atravessa o vão escuro entre os dois, desce por trás do oval
+    // (de costas, a faixa visível) e enrola a ponta sob o queixo.
+    h.box(0.08, 0.59, -0.02, 0.11, 0.20, 0.10, sombra, 'body');
+    h.box(0.08, 0.28, 0.03, 0.12, 0.44, 0.10, sombra, 'body');
+    h.box(0.02, 0.03, -0.06, 0.16, 0.08, 0.16, sombra, 'body');
 
-    // A máscara é quase um rosto oval inteiro: boa largura, testa e queixo
-    // em degraus, com olhos cavados, nariz comprido e boca gravada.
-    h.box(0.005, 0.34, -0.10, 0.28, 0.24, 0.13, ouro, 'body');
-    h.box(0.005, 0.48, -0.105, 0.21, 0.14, 0.13, ouro, 'body');
-    h.box(0.005, 0.17, -0.095, 0.18, 0.16, 0.14, ouro, 'body');
-    h.box(-0.055, 0.38, -0.176, 0.075, 0.028, 0.035, relevo, 'body');
-    h.box(0.065, 0.38, -0.176, 0.075, 0.028, 0.035, relevo, 'body');
-    h.box(0.005, 0.315, -0.181, 0.035, 0.11, 0.04, relevo, 'body');
-    h.box(0.005, 0.225, -0.176, 0.13, 0.025, 0.035, relevo, 'body');
+    // A máscara é um objeto-oval separado, projetado à frente: cinco degraus
+    // (0.20/0.30/0.36/0.34/0.26) mais largos em cima, afinando no queixo, com
+    // o topo (y≈0,55) ABAIXO da base do capuz (y≈0,61) — o vão escuro entre
+    // eles só é atravessado pela fita, para não ler como ventre/corpo.
+    h.box(0, 0.095, -0.10, 0.20, 0.15, 0.13, ouroEscuro, 'body');
+    h.box(0, 0.205, -0.10, 0.30, 0.13, 0.13, ouro, 'body');
+    h.box(0, 0.315, -0.10, 0.36, 0.13, 0.13, ouroClaro, 'body');
+    h.box(0, 0.42, -0.10, 0.34, 0.12, 0.13, ouro, 'body');
+    h.box(0, 0.50, -0.10, 0.26, 0.10, 0.13, ouroEscuro, 'body');
 
-    // O capuz é uma massa única em lágrima, não um bico: base larga,
-    // coroa deslocada e ponta curva para a esquerda. O olho fica à frente.
-    h.box(0.01, 0.71, 0.015, 0.40, 0.20, 0.34, capuz, 'head');
-    h.box(0.015, 0.88, 0.04, 0.34, 0.30, 0.32, capuz, 'head');
-    h.box(-0.01, 1.02, 0.055, 0.27, 0.20, 0.28, capuz, 'head');
-    h.box(-0.07, 1.065, 0.065, 0.15, 0.17, 0.22, capuz, 'head');
-    h.box(-0.145, 1.075, 0.06, 0.09, 0.11, 0.20, capuz, 'head');
-    h.box(0.045, 0.885, -0.16, 0.17, 0.22, 0.06, rubro, 'head');
-    h.box(0.045, 0.875, -0.161, 0.22, 0.15, 0.06, rubro, 'head');
-    h.box(0.13, 0.80, -0.16, 0.08, 0.09, 0.06, rubro, 'head');
-    h.box(0.015, 0.92, -0.20, 0.045, 0.075, 0.03, pupila, 'head');
+    // Rosto gravado bem escuro e espesso na face frontal da máscara:
+    // olhos fechados, nariz comprido no centro e boca horizontal pequena.
+    h.pair(0.095, 0.39, -0.175, 0.12, 0.05, 0.04, relevo, 'body');
+    h.box(0, 0.27, -0.175, 0.06, 0.16, 0.04, relevo, 'body');
+    h.box(0, 0.16, -0.175, 0.15, 0.05, 0.04, relevo, 'body');
+
+    // O capuz é uma lágrima de base larga que afina rápido e enrola a
+    // ponta em gancho para a esquerda — não uma coluna nem um bico.
+    h.box(0.02, 0.75, 0.03, 0.46, 0.28, 0.34, capuz, 'head');
+    h.box(0.01, 0.94, 0.055, 0.34, 0.20, 0.30, capuz, 'head');
+    h.box(-0.03, 1.09, 0.065, 0.26, 0.16, 0.26, capuz, 'head');
+    h.box(-0.115, 1.165, 0.06, 0.15, 0.15, 0.22, capuz, 'head');
+    h.box(-0.195, 1.20, 0.05, 0.10, 0.11, 0.18, capuz, 'head');
+
+    // Um olho rubro grande e redondo na frente do capuz: cruz de degraus
+    // (~0,28 × ~0,24) com pupila escura deslocada para dentro e para cima.
+    h.box(0.03, 0.88, -0.155, 0.28, 0.17, 0.06, rubro, 'head');
+    h.box(0.03, 0.88, -0.15, 0.19, 0.24, 0.06, rubro, 'head');
+    h.box(0.015, 0.905, -0.185, 0.06, 0.09, 0.035, pupila, 'head');
   },
 };
 
