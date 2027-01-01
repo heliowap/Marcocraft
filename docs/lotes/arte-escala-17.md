@@ -25,11 +25,10 @@ Os 12 candidatos somam **350 caixas**, conectadas após a
 quantização. Litwick usa 21 caixas e Deino, 29; os outros modelos
 usam 30.
 
-## Estado da revisão
+## Diagnóstico da primeira versão
 
-**Lote em revisão.** Os ajustes de silhueta foram interrompidos no
-handoff. As fontes e os chunks gerados preservam a primeira versão
-dos 12 modelos.
+**Lote em revisão.** A primeira versão dos 12 modelos está no
+commit `3729eaa`.
 
 | Faixa | Candidato | Resultado da leitura cega e próximo ajuste |
 |---|---|---|
@@ -53,3 +52,35 @@ carregamento inicial e **14.100 B brutos / 4.822 B gzip** no maior
 carregamento de geração, incluindo o módulo compartilhado. Com 96
 criaturas, o p95 ficou em **15,9 ms**. Repetir as capturas afetadas, as
 verificações e o benchmark depois dos ajustes.
+
+## Continuação do Devin local
+
+O commit `eb16eee` preserva as três fontes do Devin byte a byte e
+atualiza os chunks gerados. Na comparação com a primeira versão, só
+as sete entradas abaixo mudaram; as outras sete entradas dos chunks
+B18–B20 ficaram idênticas.
+
+| Espécie | Refino e resultado recuperado da revisão cega |
+|---|---|
+| Yamask | Máscara mais espessa e braços curvos. Confundido com Emboar na prancha coletiva; não há conclusão isolada registrada. |
+| Cofagrigus | Sarcófago afunilado e quatro mãos de sombra. Reconhecido com confiança alta na leitura isolada. |
+| Chandelure | Globo gradeado mais escuro e cinco chamas com volumes separados. Reconhecido com confiança alta na leitura coletiva. |
+| Fraxure | Presas separadas, focinho mais escuro e quadril cinza. Ainda confundido com Haxorus na leitura isolada. O Devin tentou iniciar um segundo refino, mas atingiu o limite do modelo antes da edição. |
+| Deino | Focinho azul mais projetado, juba baixa e quatro apoios. Reconhecido com confiança alta na leitura coletiva. |
+| Zweilous | Pescoços e focinhos mais separados. Reconhecido com confiança alta na leitura isolada. |
+| Hydreigon | Cabeças laterais maiores e quadril recolhido. Reconhecido com confiança média na leitura coletiva. |
+
+O compilador em memória validou **217 espécies e 6.382 caixas** no
+catálogo autoral, incluindo as mesmas **350 caixas do lote 17**.
+Depois de sincronizar os chunks, passaram a checagem do catálogo,
+os 45 testes direcionados, tipos e build. A revisão cega ainda está
+incompleta. As 36 capturas e o benchmark acima são da primeira
+versão; falta repetir a conferência em jogo e medir a versão final.
+
+## Verificação técnica da retomada (2027-01-01)
+
+- Base `9afccf5` com `3729eaa` e `eb16eee` aplicados por cherry-pick.
+- Sincronização dos chunks sem alterações; catálogo, 45 testes direcionados, tipos e build aprovados.
+- Fontes em `data/art` só com linhas adicionadas em relação à base.
+- Benchmark: inicial 1.413.386 B brutos / 368.229 B gzip; maior geração 14.100 B brutos; p95 de 14,8 ms com 96 criaturas.
+- **Aceite visual pendente:** Fraxure, leitura cega de Yamask e as 36 capturas finais não foram feitos nesta retomada. Não publicar na `main` antes disso.
