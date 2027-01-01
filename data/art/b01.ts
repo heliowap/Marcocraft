@@ -816,10 +816,248 @@ const NIDOQUEEN: SpeciesArt = {
   },
 };
 
+// #11 Metapod — ficha /tmp/opencode/refs/metapod.json.
+// Casulo/crescente verde orgânico e convexo (sem braços nem ombreiras): núcleo
+// arredondado mais largo na barriga inferior e afinando suavemente até a
+// crista em cunha; anéis abdominais horizontais na base e segmentos traseiros
+// curvos. Todo o rosto (head: testa, bico nasal, olhos meia-lua grandes em
+// azul-pálido com pupila e fenda da boca) forma um lóbulo coeso à frente do
+// corpo, sem ser engolido pelo peito ao girar a cabeça.
+const METAPOD: SpeciesArt = {
+  build(h) {
+    const pele = '#7eae3f';        // verde-lima principal do casco
+    const peleLuz = '#96c950';     // luz verde da testa e sobrancelha
+    const luzPonta = '#a7d862';    // brilho da ponta da crista e do bico
+    const placaClara = '#a5d65e';  // faixas/placas abdominais claras
+    const peleFund = '#6d983d';    // primeiro segmento traseiro curvo
+    const segSombra = '#5f8a38';   // segmento traseiro em sombra
+    const sulco = '#4f7a2e';       // sulcos finos de segmentação
+    const sulcoBoca = '#3b5816';   // fenda escura da boca sob o bico
+    const olhoClaro = '#c2e2dd';   // esclera meia-lua azul-esverdeada
+    const olhoBase = '#d4f0ea';    // borda inferior mais clara da meia-lua
+    const preto = '#111614';       // pupila preta
+
+    // Núcleo abdominal convexo em ovo contínuo: base reta em y = 0, barriga
+    // mais larga em y ~ 0.33 e afinando monotonicamente até o ombro — sem
+    // degrau de pescoço nem prateleira atrás do queixo quando a cabeça inclina.
+    h.box(0, 0.07, 0.02, 0.56, 0.14, 0.50, pele, 'body');
+    h.box(0, 0.20, 0.01, 0.74, 0.14, 0.56, pele, 'body');
+    h.box(0, 0.33, 0.02, 0.84, 0.14, 0.62, pele, 'body');
+    h.box(0, 0.46, 0.01, 0.78, 0.14, 0.58, pele, 'body');
+    h.box(0, 0.57, 0.02, 0.66, 0.12, 0.52, pele, 'body');
+
+    // Segmentos posteriores curvos do casulo (curva de crescente no bumbum).
+    h.box(0, 0.14, 0.33, 0.56, 0.18, 0.20, peleFund, 'body');
+    h.box(0, 0.27, 0.38, 0.40, 0.14, 0.16, segSombra, 'body');
+
+    // Anéis/faixas abdominais HORIZONTAIS centrais escalonados na base,
+    // com relevo sutil de 0.035 e sulcos finos (segmentação de casulo).
+    h.box(0, 0.19, -0.275, 0.62, 0.08, 0.06, placaClara, 'body');
+    h.box(0, 0.26, -0.285, 0.66, 0.03, 0.06, sulco, 'body');
+    h.box(0, 0.33, -0.30, 0.70, 0.08, 0.06, placaClara, 'body');
+    h.box(0, 0.44, -0.285, 0.64, 0.07, 0.06, placaClara, 'body');
+
+    // Lóbulo facial/cabeça ('head') continuando a curva convexa do corpo sem
+    // pescoço: face inclinada, fronte subindo em cunha até a ponta da crista.
+    h.box(0, 0.62, -0.04, 0.62, 0.16, 0.50, pele, 'head');
+    h.box(0, 0.76, -0.06, 0.64, 0.16, 0.46, pele, 'head');
+    h.box(0, 0.90, -0.06, 0.54, 0.14, 0.40, peleLuz, 'head');
+    h.box(0, 1.01, -0.07, 0.38, 0.14, 0.28, peleLuz, 'head');
+    h.box(0, 1.12, -0.06, 0.20, 0.12, 0.18, luzPonta, 'head');
+
+    // Bico nasal (nasal crest) em cunha contínua com a testa, avançando para -Z
+    // bem ACIMA dos olhos, e fenda de boca fina recuada abaixo do queixo.
+    h.box(0, 0.84, -0.26, 0.34, 0.14, 0.20, pele, 'head');
+    h.box(0, 0.91, -0.36, 0.24, 0.12, 0.24, peleLuz, 'head');
+    h.box(0, 0.97, -0.45, 0.14, 0.10, 0.12, luzPonta, 'head');
+    h.box(0, 0.58, -0.29, 0.24, 0.03, 0.05, sulcoBoca, 'head');
+
+    // Olhos meia-lua GRANDES: esclera azul-esverdeada larga + borda inferior
+    // curva mais clara, com pupila preta grande rente (só 0.01 saliente) para
+    // que a esclera clara apareça sempre, inclusive girando a cabeça em yaw.
+    h.pair(0.20, 0.75, -0.30, 0.21, 0.15, 0.08, olhoClaro, 'head');
+    h.pair(0.19, 0.67, -0.295, 0.15, 0.07, 0.07, olhoBase, 'head');
+    h.pair(0.19, 0.78, -0.335, 0.11, 0.10, 0.03, preto, 'head');
+  },
+};
+
+// #13 Weedle — ficha /tmp/opencode/refs/weedle.json.
+// Larva marrom-ocre rechonchuda em arco de "C": cabeça oval redonda em
+// degraus suaves com chifre cônico BRANCO, focinho oval ROSA projetado e
+// olhos pretos brilhantes; anéis segmentados com botões rosas, pezinhos
+// rosados e espinho branco-azulado na ponta da cauda.
+const WEEDLE: SpeciesArt = {
+  build(h) {
+    const pele = '#b99153';        // marrom-ocre principal
+    const peleLuz = '#c29c5f';     // luz do topo da cabeça
+    const peleFund = '#a88249';    // anéis alternados em tom mais fundo
+    const chifreBase = '#e6ecf8';  // base do chifre levemente azulada
+    const branco = '#f6f9fe';      // chifre branco
+    const brancoPuro = '#ffffff';  // ponta do chifre
+    const focinho = '#c4689a';     // focinho rosa-magenta
+    const focinhoLuz = '#d88ab5';  // luz superior do focinho
+    const pinta = '#c478a4';       // pintas/botões rosas dos anéis
+    const pintaPe = '#a85f8a';     // pezinhos rosados mais escuros
+    const olho = '#141215';        // olhos pretos
+    const brilho = '#f5f2ee';      // brilho branco dos olhos
+    const espinhoBase = '#cfdcf2'; // espinho caudal azul-branco
+    const espinhoMeio = '#e2ecfa';
+    const espinhoPonta = '#f7fbff';
+
+    // Anéis do corpo descendo da cabeça e curvando para trás (+Z).
+    h.box(0, 0.37, -0.10, 0.64, 0.22, 0.36, pele, 'body');
+    h.box(0, 0.24, 0.05, 0.62, 0.22, 0.34, peleFund, 'body');
+    h.box(0, 0.13, 0.23, 0.56, 0.24, 0.30, pele, 'body');
+    h.box(0, 0.20, 0.36, 0.46, 0.22, 0.26, peleFund, 'body');
+
+    // Botões/pintas rosas nas juntas fronto-laterais de cada anel.
+    h.pair(0.30, 0.37, -0.27, 0.11, 0.11, 0.08, pinta, 'body');
+    h.pair(0.28, 0.24, -0.11, 0.11, 0.10, 0.08, pinta, 'body');
+    h.pair(0.25, 0.13, 0.09, 0.10, 0.10, 0.08, pinta, 'body');
+
+    // Pezinhos rosados apoiando no chão (minY = 0).
+    h.pair(0.17, 0.05, 0.20, 0.11, 0.10, 0.14, pintaPe, 'limb');
+
+    // Espinho branco-azulado da cauda (part tail) erguendo-se para cima.
+    h.box(0, 0.30, 0.48, 0.20, 0.20, 0.16, espinhoBase, 'tail');
+    h.box(0, 0.44, 0.53, 0.13, 0.18, 0.13, espinhoMeio, 'tail');
+    h.box(0, 0.56, 0.57, 0.07, 0.14, 0.08, espinhoPonta, 'tail');
+
+    // Cabeça oval redonda: crânio, coroa, queixo e laterais suaves (sem orelhas).
+    h.box(0, 0.66, -0.18, 0.72, 0.40, 0.50, pele, 'head', { name: 'cabeca' });
+    h.box(0, 0.89, -0.16, 0.52, 0.10, 0.38, peleLuz, 'head');
+    h.box(0, 0.44, -0.17, 0.56, 0.10, 0.42, pele, 'head');
+    h.pair(0.37, 0.66, -0.18, 0.14, 0.28, 0.42, pele, 'head');
+
+    // Focinho oval rosa (largo no meio, afunilando no topo e na base).
+    h.box(0, 0.59, -0.50, 0.46, 0.17, 0.16, focinho, 'head');
+    h.box(0, 0.68, -0.49, 0.32, 0.06, 0.14, focinhoLuz, 'head');
+
+    // Olhos pretos com brilho branco e chifre cônico BRANCO longo.
+    h.pair(0.24, 0.77, -0.425, 0.14, 0.15, 0.06, olho, 'head');
+    h.pair(0.26, 0.80, -0.45, 0.05, 0.05, 0.05, brilho, 'head');
+    h.box(0, 0.94, -0.17, 0.28, 0.12, 0.20, chifreBase, 'head');
+    h.box(0, 1.05, -0.15, 0.18, 0.14, 0.14, branco, 'head');
+    h.box(0, 1.15, -0.13, 0.10, 0.12, 0.10, brancoPuro, 'head');
+  },
+};
+
+// #14 Kakuna — ficha /tmp/opencode/refs/kakuna.json.
+// Casulo amarelo-dourado em losango/gota afinando dos ombros largos até
+// ponta inferior fina: cúpula lisa com olhos pretos oblíquos brilhantes,
+// braços/escudos claros cruzados num V nítido sobre fundo ocre escuro e
+// placas abdominais claras rentes à rampa frontal do cone.
+const KAKUNA: SpeciesArt = {
+  build(h) {
+    const cabecaCor = '#eedb78';   // dourado claro da cúpula da cabeça
+    const cascaClara = '#e5d270';  // amarelo-claro das placas e cúpula
+    const cascaMedia = '#d1b34a';  // amarelo-médio dos ombros e tronco
+    const ocre = '#c5ab4e';        // ocre do cone abdominal
+    const ocreEscuro = '#a88a34';  // sombra ocre forte do fundo dos braços
+    const pontaCor = '#a68a36';    // ponta inferior mais escura
+    const escudoCor = '#f2e28c';   // lâminas claras dos braços cruzados
+    const escudoSombra = '#c8ad48';// ponta dos braços cruzados
+    const sulcoCor = '#b39640';    // sulco sutil nas laterais do pescoço
+    const preto = '#171516';       // olhos negros
+    const brilho = '#f4f2ea';      // brilho branco do olho
+
+    // Cone inferior com rampa frontal contínua até a ponta em y = 0.
+    h.box(0, 0.05, 0.06, 0.14, 0.10, 0.20, pontaCor, 'body');
+    h.box(0, 0.14, 0.06, 0.26, 0.14, 0.32, ocreEscuro, 'body');
+    h.box(0, 0.26, 0.04, 0.38, 0.16, 0.44, ocre, 'body');
+    h.box(0, 0.40, 0.02, 0.50, 0.18, 0.58, cascaMedia, 'body');
+
+    // Placas ventrais claras rentes à rampa frontal do cone.
+    h.box(0, 0.39, -0.275, 0.28, 0.13, 0.05, cascaClara, 'body');
+    h.box(0, 0.25, -0.19, 0.22, 0.12, 0.05, cascaClara, 'body');
+
+    // Tronco/peito largo e abas laterais escalonadas nos ombros.
+    h.box(0, 0.575, 0.02, 0.62, 0.25, 0.68, cascaMedia, 'body');
+    h.pair(0.36, 0.63, 0.02, 0.18, 0.15, 0.48, cascaMedia, 'body');
+    h.pair(0.34, 0.52, 0.02, 0.18, 0.13, 0.44, ocre, 'body');
+
+    // Braços triangulares claros dobrados em V contínuo sobre fundo ocre escuro.
+    h.box(0, 0.57, -0.27, 0.46, 0.22, 0.12, ocreEscuro, 'body');
+    h.pair(0.21, 0.63, -0.32, 0.22, 0.13, 0.12, escudoCor, 'body');
+    h.pair(0.12, 0.51, -0.32, 0.16, 0.15, 0.12, escudoCor, 'body');
+    h.box(0, 0.40, -0.32, 0.12, 0.13, 0.12, escudoSombra, 'body');
+
+    // Sulco recuado nas laterais do pescoço (não corta a testa de frente).
+    h.box(0, 0.705, 0.03, 0.54, 0.05, 0.58, sulcoCor, 'body');
+
+    // Cúpula lisa em três degraus suaves e olhos pretos oblíquos brilhantes.
+    h.box(0, 0.82, 0.03, 0.62, 0.22, 0.58, cabecaCor, 'head', { name: 'cabeca' });
+    h.box(0, 0.96, 0.03, 0.50, 0.14, 0.48, cascaClara, 'head');
+    h.box(0, 1.05, 0.04, 0.36, 0.10, 0.34, cabecaCor, 'head');
+    h.pair(0.21, 0.81, -0.255, 0.11, 0.09, 0.06, preto, 'head');
+    h.pair(0.135, 0.78, -0.255, 0.10, 0.07, 0.06, preto, 'head');
+    h.pair(0.205, 0.815, -0.275, 0.035, 0.035, 0.05, brilho, 'head');
+  },
+};
+
+// #15 Beedrill — ficha /tmp/opencode/refs/beedrill.json.
+// Vespa amarela e preta: cabeça amarela com olhos carmim grandes e antenas
+// índigo em cotovelo; abdome oval listrado de preto e ferrão traseiro AMARELO;
+// duas lanças longas branco-prateadas partindo do peito abaixo dos olhos,
+// patas escuras de apoio e asas grandes em leque diagonal com nervuras.
+const BEEDRILL: SpeciesArt = {
+  build(h) {
+    const amarelo = '#eecf62';     // amarelo oficial da pele/abdome
+    const amareloClaro = '#efd75d';// luz da cabeça
+    const preto = '#232426';       // listras pretas do abdome
+    const ferrao = '#e8c54f';      // ferrão abdominal amarelo
+    const ferraoPonta = '#d9b23e'; // ponta do ferrão abdominal
+    const olhoVerm = '#c44252';    // olhos compostos vermelho-carmim
+    const antenaEsc = '#5f607e';   // antenas cinza-índigo
+    const pernasEsc = '#4f5068';   // patas escuras
+    const lanca = '#edf3f8';       // lanças branco-prateadas claras
+    const lancaPonta = '#c7d6e0';  // pontas das lanças em tom frio
+    const asa = '#e8f0f8';         // painel branco-gelo da asa
+    const veiaAsa = '#aebfcb';     // borda/nervuras cinza-azuladas da asa
+
+    // Tórax amarelo fundido ao dorso e abdome com duas listras pretas grossas.
+    h.box(0, 0.80, -0.04, 0.38, 0.30, 0.36, amarelo, 'body', { name: 'torax' });
+    h.box(0, 0.62, 0.08, 0.48, 0.14, 0.44, preto, 'body');
+    h.box(0, 0.52, 0.11, 0.50, 0.14, 0.44, amarelo, 'body');
+    h.box(0, 0.43, 0.14, 0.44, 0.14, 0.40, preto, 'body');
+    h.box(0, 0.34, 0.18, 0.32, 0.14, 0.32, amarelo, 'body');
+
+    // Ferrão traseiro AMARELO cônico saindo da ponta do abdome (part tail).
+    h.box(0, 0.28, 0.38, 0.22, 0.16, 0.22, ferrao, 'tail');
+    h.box(0, 0.18, 0.51, 0.10, 0.12, 0.16, ferraoPonta, 'tail');
+
+    // Duas LANÇAS longas branco-prateadas partindo do peito abaixo dos olhos:
+    // mesmo centro X (0.26) e centros Y > yMid (0.54) -> mesmo cluster limb U/F.
+    h.pair(0.21, 0.66, -0.29, 0.20, 0.22, 0.24, lanca, 'limb');
+    h.pair(0.31, 0.62, -0.49, 0.14, 0.15, 0.22, lanca, 'limb');
+    h.pair(0.38, 0.58, -0.64, 0.07, 0.08, 0.14, lancaPonta, 'limb');
+
+    // Pernas escuras (fêmur e tíbia) ambas no nível D e fileira B, pés em y = 0.
+    h.pair(0.24, 0.36, 0.04, 0.10, 0.30, 0.14, pernasEsc, 'limb');
+    h.pair(0.25, 0.17, 0.10, 0.09, 0.34, 0.12, pernasEsc, 'limb');
+
+    // Asas em leque diagonal subindo bem acima dos ombros e para fora:
+    // cada lado tem moldura/nervura cinza e painel branco-gelo sobreposto.
+    h.pair(0.23, 0.99, 0.17, 0.28, 0.30, 0.08, asa, 'wing');
+    h.pair(0.45, 1.19, 0.20, 0.30, 0.40, 0.07, veiaAsa, 'wing');
+    h.pair(0.45, 1.19, 0.16, 0.22, 0.32, 0.07, asa, 'wing');
+
+    // Cabeça amarela com grandes olhos carmim e antenas em cotovelo.
+    h.box(0, 1.01, -0.30, 0.40, 0.34, 0.34, amareloClaro, 'head', { name: 'cabeca' });
+    h.pair(0.12, 1.03, -0.47, 0.15, 0.23, 0.07, olhoVerm, 'head');
+    h.pair(0.13, 1.22, -0.30, 0.06, 0.20, 0.06, antenaEsc, 'head');
+    h.pair(0.24, 1.31, -0.31, 0.22, 0.07, 0.06, antenaEsc, 'head');
+  },
+};
+
 export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
   2: IVYSAUR,
   8: WARTORTLE,
+  11: METAPOD,
   12: BUTTERFREE,
+  13: WEEDLE,
+  14: KAKUNA,
+  15: BEEDRILL,
   16: PIDGEY,
   17: PIDGEOTTO,
   18: PIDGEOT,

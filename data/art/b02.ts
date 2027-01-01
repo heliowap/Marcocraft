@@ -658,6 +658,112 @@ const PRIMEAPE: SpeciesArt = {
   },
 };
 
+// #39 Jigglypuff — /tmp/opencode/refs/jigglypuff.json. Bola rosa esférica de olhões turquesa, franja C e orelhas triangulares pretas.
+const JIGGLYPUFF: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.56, 0.3, 0.92, 0.58, 0.396, '#f4cad6', 'body');
+    h.box(0, 0.92, 0.3, 0.74, 0.32, 0.356, '#f4cad6', 'body');
+    h.box(0, 0.25, 0.3, 0.56, 0.28, 0.356, '#f4cad6', 'body');
+    h.pair(0.38, 1.03, 0.1, 0.24, 0.24, 0.26, '#f4cad6', 'body');
+    h.pair(0.45, 1.2, 0.1, 0.14, 0.18, 0.22, '#f4cad6', 'body');
+    h.pair(0.38, 1.04, -0.025, 0.13, 0.14, 0.05, '#302d35', 'body');
+    h.pair(0.2, 0.09, -0.04, 0.22, 0.18, 0.32, '#f2c6d3', 'limb');
+    h.pair(0.46, 0.48, 0.3, 0.14, 0.16, 0.2, '#f4cad6', 'limb');
+    h.box(0, 0.59, -0.24, 0.94, 0.54, 0.387, '#f4cad6', 'head');
+    h.box(0, 1, -0.22, 0.76, 0.32, 0.327, '#f4cad6', 'head');
+    h.pair(0.21, 0.63, -0.474, 0.26, 0.32, 0.12, '#f7f9fc', 'head');
+    h.pair(0.2, 0.63, -0.534, 0.195, 0.26, 0.06, '#0b8f9e', 'head');
+    h.pair(0.17, 0.71, -0.564, 0.06, 0.06, 0.03, '#ffffff', 'head');
+    h.box(0, 0.44, -0.464, 0.12, 0.045, 0.07, '#7c4053', 'head');
+    h.box(0.03, 1.276, -0.304, 0.44, 0.26, 0.3, '#f9d7e1', 'head');
+    h.box(0.11, 1.086, -0.464, 0.22, 0.22, 0.1, '#f9d7e1', 'head');
+    h.box(0.04, 1.006, -0.509, 0.12, 0.08, 0.05, '#e2a7ba', 'head');
+  },
+};
+
+// #40 Wigglytuff — /tmp/opencode/refs/wigglytuff.json. Ovo rosa-claro de barriga branca, olhos azuis, orelhas largas em V e cachinho ondulado.
+const WIGGLYTUFF: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.3, 0.34, 0.92, 0.52, 0.4, '#f7dce2', 'body');
+    h.box(0, 0.78, 0.34, 1, 0.56, 0.4, '#f7dce2', 'body');
+    h.box(0, 1.2, 0.34, 0.8, 0.42, 0.36, '#f7dce2', 'body');
+    h.box(0, 0.4, 0.06, 0.86, 0.38, 0.22, '#f9f5f8', 'body');
+    h.pair(0.38, 1.638, 0.1, 0.3, 0.44, 0.32, '#f7dce2', 'body');
+    h.pair(0.46, 2.018, 0.1, 0.25, 0.44, 0.28, '#f7dce2', 'body');
+    h.pair(0.38, 1.638, -0.055, 0.15, 0.34, 0.06, '#333135', 'body');
+    h.pair(0.46, 2.018, -0.035, 0.12, 0.34, 0.06, '#333135', 'body');
+    h.pair(0.56, 0.72, 0.34, 0.2, 0.24, 0.24, '#f7dce2', 'limb');
+    h.pair(0.23, 0.09, -0.02, 0.24, 0.18, 0.32, '#f7dce2', 'limb');
+    h.box(0, 1.058, -0.3, 1.04, 0.443, 0.436, '#f7dce2', 'head');
+    h.box(0, 1.44, -0.28, 0.86, 0.32, 0.376, '#f7dce2', 'head');
+    h.pair(0.21, 1.12, -0.575, 0.25, 0.28, 0.12, '#f7fafc', 'head');
+    h.pair(0.205, 1.12, -0.635, 0.18, 0.22, 0.06, '#1178c4', 'head');
+    h.pair(0.18, 1.18, -0.665, 0.05, 0.05, 0.03, '#ffffff', 'head');
+    h.box(0, 0.92, -0.565, 0.16, 0.1, 0.08, '#a85c72', 'head');
+    h.box(-0.05, 1.584, -0.398, 0.34, 0.26, 0.3, '#f3cdd8', 'head');
+    h.box(-0.09, 1.724, -0.398, 0.2, 0.12, 0.2, '#f3cdd8', 'head');
+    h.box(0.11, 1.464, -0.548, 0.38, 0.2, 0.1, '#f3cdd8', 'head');
+  },
+};
+
+// #41 Zubat — /tmp/opencode/refs/zubat.json. Morcego azul sem olhos, bocarra preta com presas, orelhas magenta e asas roxas com garras azuis.
+const ZUBAT: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.54, 0.24, 0.52, 0.44, 0.34, '#3f92c9', 'body');
+    h.box(0, 0.22, 0.24, 0.38, 0.24, 0.32, '#3f92c9', 'body');
+    h.pair(0.14, 0.13, 0.24, 0.08, 0.28, 0.09, '#2e6ea4', 'limb');
+    h.box(0, 0.94, -0.1, 0.62, 0.48, 0.32, '#4b9fd6', 'head');
+    h.box(0, 0.93, -0.28, 0.5, 0.26, 0.08, '#21101b', 'head');
+    h.pair(0.12, 1.015, -0.32, 0.048, 0.1, 0.06, '#f4f6fb', 'head');
+    h.pair(0.2, 0.85, -0.32, 0.045, 0.06, 0.06, '#f4f6fb', 'head');
+    h.pair(0.28, 1.54, 0.12, 0.24, 0.32, 0.26, '#3f92c9', 'body');
+    h.pair(0.35, 1.76, 0.12, 0.14, 0.2, 0.2, '#3f92c9', 'body');
+    h.pair(0.28, 1.56, -0.005, 0.1, 0.2, 0.05, '#c748e0', 'body');
+    h.box(-0.3, 1, 0.15, 0.36, 0.36, 0.1, '#b63cd8', 'wing');
+    h.box(-0.24, 0.77, 0.15, 0.13, 0.2, 0.1, '#b63cd8', 'wing');
+    h.box(-0.58, 1.2, 0.15, 0.34, 0.44, 0.1, '#cd50ee', 'wing');
+    h.box(-0.72, 0.93, 0.15, 0.13, 0.24, 0.1, '#cd50ee', 'wing');
+    h.box(-0.52, 1.18, 0.09, 0.38, 0.11, 0.13, '#2f7cb5', 'wing');
+    h.box(-0.76, 1.37, 0.09, 0.18, 0.38, 0.13, '#2f7cb5', 'wing');
+    h.box(0.3, 1, 0.15, 0.36, 0.36, 0.1, '#b63cd8', 'wing');
+    h.box(0.24, 0.77, 0.15, 0.13, 0.2, 0.1, '#b63cd8', 'wing');
+    h.box(0.58, 1.2, 0.15, 0.34, 0.44, 0.1, '#cd50ee', 'wing');
+    h.box(0.72, 0.93, 0.15, 0.13, 0.24, 0.1, '#cd50ee', 'wing');
+    h.box(0.52, 1.18, 0.09, 0.38, 0.11, 0.13, '#2f7cb5', 'wing');
+    h.box(0.76, 1.37, 0.09, 0.18, 0.38, 0.13, '#2f7cb5', 'wing');
+  },
+};
+
+// #42 Golbat — /tmp/opencode/refs/golbat.json. Morcego grande de bocarra vinho imensa com quatro presas, língua rosa, olhos na testa e asas com falanges azuis.
+const GOLBAT: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.839, 0.08, 0.68, 1.24, 0.24, '#3b8ab8', 'body');
+    h.pair(0.2, 0.199, 0.08, 0.12, 0.3, 0.16, '#337ca8', 'limb');
+    h.pair(0.25, 1.74, -0.023, 0.23, 0.28, 0.26, '#3b8ab8', 'body');
+    h.pair(0.28, 1.94, -0.023, 0.12, 0.15, 0.22, '#3b8ab8', 'body');
+    h.box(0, 1.08, -0.083, 0.78, 1.44, 0.68, '#3b8ab8', 'head');
+    h.box(0, 1.02, -0.443, 0.66, 0.78, 0.08, '#5e1b33', 'head');
+    h.box(0, 0.56, -0.443, 0.5, 0.24, 0.08, '#5e1b33', 'head');
+    h.box(0, 0.68, -0.478, 0.28, 0.28, 0.06, '#e0668e', 'head');
+    h.pair(0.2, 1.31, -0.478, 0.1, 0.22, 0.07, '#f5f6fa', 'head');
+    h.pair(0.2, 0.56, -0.478, 0.1, 0.24, 0.07, '#f5f6fa', 'head');
+    h.pair(0.21, 1.396, -0.453, 0.12, 0.075, 0.07, '#f5f7fb', 'head');
+    h.box(-0.38, 1.38, 0.16, 0.44, 0.28, 0.14, '#2f80b4', 'wing');
+    h.box(-0.74, 1.76, 0.16, 0.52, 0.3, 0.14, '#2f80b4', 'wing');
+    h.box(-0.4, 1.06, 0.21, 0.36, 0.46, 0.1, '#a865a0', 'wing');
+    h.box(-0.31, 0.76, 0.21, 0.14, 0.2, 0.1, '#a865a0', 'wing');
+    h.box(-0.76, 1.48, 0.21, 0.38, 0.66, 0.1, '#b36ca9', 'wing');
+    h.box(-0.66, 1.04, 0.21, 0.15, 0.24, 0.1, '#c483bc', 'wing');
+    h.box(0.38, 1.38, 0.16, 0.44, 0.28, 0.14, '#2f80b4', 'wing');
+    h.box(0.74, 1.76, 0.16, 0.52, 0.3, 0.14, '#2f80b4', 'wing');
+    h.box(0.4, 1.06, 0.21, 0.36, 0.46, 0.1, '#a865a0', 'wing');
+    h.box(0.31, 0.76, 0.21, 0.14, 0.2, 0.1, '#a865a0', 'wing');
+    h.box(0.76, 1.48, 0.21, 0.38, 0.66, 0.1, '#b36ca9', 'wing');
+    h.box(0.66, 1.04, 0.21, 0.15, 0.24, 0.1, '#c483bc', 'wing');
+  },
+};
+
+
 export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   32: NIDORAN_M,
   33: NIDORINO,
@@ -665,6 +771,10 @@ export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   35: CLEFAIRY,
   36: CLEFABLE,
   38: NINETALES,
+  39: JIGGLYPUFF,
+  40: WIGGLYTUFF,
+  41: ZUBAT,
+  42: GOLBAT,
   43: ODDISH,
   44: GLOOM,
   45: VILEPLUME,
