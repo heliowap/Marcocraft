@@ -10,6 +10,116 @@
 
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #63 Abra — ficha do lote 18 (/tmp/opencode/refs-lote18/abra-official.jpg + abra-icon.png).
+// Silhueta: sentado em meditação — base de pernas dobradas no chão, olhos
+// fechados, ombreiras marrons e mãos grandes de dedos avançados; cauda
+// longa enrolando para cima ao lado do corpo com faixa cinza perto da ponta.
+const ABRA: SpeciesArt = {
+  build(h) {
+    const pele = '#eec93f';
+    const peleSombra = '#cfa62f';
+    const marrom = '#8a6a4a';
+    const marromEscuro = '#6e5540';
+    const cinza = '#9a9a98';
+    const faixa = '#8f9296';
+    const olhoEscuro = '#3a2c1e';
+    const nariz = '#e9dfc8';
+
+    // Base sentada: pernas dobradas formando o apoio no chão.
+    h.box(0, 0.07, 0.03, 0.52, 0.14, 0.30, peleSombra, 'body');
+    h.box(0, 0.32, 0.04, 0.34, 0.38, 0.26, pele, 'body');
+    // Placa de peito marrom entre as ombreiras redondas.
+    h.box(0, 0.44, -0.07, 0.27, 0.17, 0.09, marromEscuro, 'body');
+    h.pair(0.20, 0.52, -0.01, 0.21, 0.14, 0.21, marrom, 'body');
+
+    // Braços finos avançando para a frente e para baixo, mãos grandes com
+    // dedos abertos apontando para a frente.
+    h.pair(0.26, 0.40, -0.06, 0.11, 0.26, 0.12, pele, 'limb');
+    h.pair(0.29, 0.25, -0.17, 0.10, 0.15, 0.24, pele, 'limb');
+    h.pair(0.32, 0.115, -0.31, 0.22, 0.13, 0.19, pele, 'limb');
+    for (const lado of [1, -1] as const) {
+      for (const desloc of [-0.06, 0.06]) {
+        h.box(lado * 0.32 + desloc, 0.10, -0.44, 0.055, 0.05, 0.11, pele, 'limb');
+      }
+    }
+
+    // Cabeça de raposa: focinho curto em tom mais escuro com ponta clara,
+    // orelhas pontudas escalonadas para fora (interior cinza) e olhos
+    // fechados em linhas curvas escuras.
+    h.box(0, 0.66, 0.02, 0.36, 0.34, 0.30, pele, 'head');
+    h.box(0, 0.59, -0.15, 0.17, 0.15, 0.13, peleSombra, 'head');
+    h.box(0, 0.615, -0.225, 0.075, 0.05, 0.03, nariz, 'head');
+    h.pair(0.145, 0.87, 0.03, 0.15, 0.13, 0.12, pele, 'head');
+    h.pair(0.185, 0.97, 0.03, 0.08, 0.12, 0.10, pele, 'head');
+    h.pair(0.145, 0.87, -0.035, 0.07, 0.09, 0.03, cinza, 'head');
+    h.pair(0.095, 0.71, -0.135, 0.10, 0.022, 0.025, olhoEscuro, 'head');
+
+    // Cauda longa enrolando para cima ao lado do corpo; faixa cinza perto da ponta.
+    h.chain(0.24, 0.20, 0.14, 0.06, 0.14, -0.01, 4,
+      [[0.14, 0.17, 0.14], [0.13, 0.18, 0.13], [0.12, 0.14, 0.12], [0.11, 0.18, 0.11]],
+      [peleSombra, pele, faixa, pele], 'tail');
+  },
+};
+
+// #64 Kadabra — ficha do lote 18 (/tmp/opencode/refs-lote18/kadabra-official.jpg + kadabra-icon.png).
+// Silhueta: bípede curvado apoiado na cauda grossa atrás (contraste com o
+// Abra sentado). Uma mão levantada segura UMA colher prateada dobrada para
+// cima — Alakazam usa duas; estrela escura na testa, bigode longo descendo
+// das bochechas e três marcas rosas na coxa.
+const KADABRA: SpeciesArt = {
+  build(h) {
+    const pele = '#e5bd33';
+    const peleSombra = '#c39a26';
+    const torax = '#6b4a3a';
+    const cintura = '#8a7a68';
+    const estrela = '#4a3325';
+    const bigode = '#f0d96a';
+    const olhos = '#3a2a1a';
+    const colher = '#d2d5cb';
+    const garras = '#ece5d3';
+    const rosa = '#e88bb0';
+
+    // Cintura cinza-marrom (a faixa de transição do Abra) e peito marrom.
+    h.box(0, 0.42, 0.08, 0.31, 0.24, 0.26, cintura, 'body');
+    h.box(0, 0.63, 0.01, 0.34, 0.28, 0.26, torax, 'body');
+
+    // Pernas digitígradas amarelas: coxa, canela, pé e garras com o mesmo
+    // centro X por membro; três marcas onduladas rosas na coxa direita.
+    h.pair(0.17, 0.31, 0.03, 0.15, 0.24, 0.17, pele, 'limb');
+    h.pair(0.17, 0.15, 0.07, 0.11, 0.20, 0.12, peleSombra, 'limb');
+    h.pair(0.17, 0.045, -0.01, 0.13, 0.09, 0.24, pele, 'limb');
+    h.pair(0.17, 0.028, -0.145, 0.12, 0.045, 0.06, garras, 'limb');
+    for (const dx of [-0.045, 0, 0.045]) {
+      h.box(0.17 + dx, 0.32, -0.06, 0.028, 0.11, 0.02, rosa, 'limb');
+    }
+
+    // Cauda grossa atrás no chão: terceiro apoio do bípede curvado.
+    h.box(0, 0.17, 0.27, 0.19, 0.34, 0.22, peleSombra, 'tail');
+
+    // Cabeça curvada de focinho pontudo: estrela na testa, olhos estreitos
+    // e bigode de dois filamentos longos descendo das bochechas pelo pescoço.
+    h.box(0, 0.87, -0.04, 0.28, 0.26, 0.26, pele, 'head');
+    h.box(0, 0.83, -0.20, 0.15, 0.13, 0.18, pele, 'head');
+    h.pair(0.12, 1.03, -0.01, 0.10, 0.20, 0.11, pele, 'head');
+    h.box(0, 0.95, -0.175, 0.085, 0.085, 0.03, estrela, 'head');
+    h.pair(0.085, 0.89, -0.175, 0.075, 0.028, 0.025, olhos, 'head');
+    h.pair(0.15, 0.66, -0.15, 0.05, 0.34, 0.04, bigode, 'head');
+
+    // Mão levantada segurando uma única colher prateada dobrada para cima:
+    // braço erguido, mão que corta o cabo, cabo horizontal para fora e
+    // concha oval na ponta, longe da cabeça.
+    h.box(-0.22, 0.87, -0.03, 0.14, 0.44, 0.11, pele, 'limb');
+    h.box(-0.24, 1.07, -0.04, 0.15, 0.11, 0.12, pele, 'limb');
+    h.box(-0.30, 1.12, -0.04, 0.28, 0.035, 0.045, colher, 'limb');
+    h.box(-0.48, 1.15, -0.04, 0.15, 0.09, 0.05, colher, 'limb');
+
+    // Outra mão aberta com garras claras nas pontas, estendida para o lado.
+    h.box(0.22, 0.68, -0.02, 0.13, 0.28, 0.11, pele, 'limb');
+    h.box(0.40, 0.82, -0.05, 0.28, 0.12, 0.10, pele, 'limb');
+    h.box(0.52, 0.83, -0.05, 0.07, 0.10, 0.07, garras, 'limb');
+  },
+};
+
 // #65 Alakazam — ficha /tmp/opencode/refs/alakazam.json.
 const ALAKAZAM: SpeciesArt = {
   build(h) {
@@ -43,6 +153,99 @@ const ALAKAZAM: SpeciesArt = {
     h.pair(0.14, 0.725, -0.14, 0.175, 0.033, 0.06, bigode, 'head');
     h.pair(0.26, 0.763, -0.12, 0.134, 0.06, 0.065, bigode, 'head');
     h.pair(0.36, 0.81, -0.10, 0.134, 0.074, 0.061, bigode, 'head');
+  },
+};
+
+// #66 Machop — ficha do lote 18 (/tmp/opencode/refs-lote18/machop-official.jpg + machop-icon.png).
+// Silhueta: corpo compacto cinza-azulado, três cristas claras em leque no
+// topo-traseira da cabeça, olhos grandes vermelhos e sorriso rosa aberto.
+// Sem cinto, sem marcas vermelhas e sem roupa — contraste com Machoke.
+const MACHOP: SpeciesArt = {
+  build(h) {
+    const pele = '#93a5b0';
+    const sombra = '#748a9c';
+    const cristas = '#d8cdb4';
+    const olhosVermelhos = '#c23b47';
+    const pupila = '#1c1c22';
+    const boca = '#eba9cb';
+    const bocaInterior = '#c05b8e';
+    const linhas = '#4e5e6e';
+
+    // Torso compacto e quadril curto, sem roupa.
+    h.box(0, 0.50, 0.02, 0.34, 0.42, 0.26, pele, 'body');
+    h.box(0, 0.32, 0.02, 0.30, 0.24, 0.24, sombra, 'body');
+
+    // Três linhas escuras curtas de cada lado do peito.
+    for (const yLinha of [0.62, 0.565, 0.51]) {
+      h.pair(0.09, yLinha, -0.115, 0.10, 0.018, 0.02, linhas, 'body');
+    }
+
+    // Braços musculosos com punhos grandes; um punho avançado para a frente.
+    h.pair(0.22, 0.60, 0.0, 0.16, 0.24, 0.16, pele, 'limb');
+    h.pair(0.30, 0.43, -0.03, 0.15, 0.20, 0.17, pele, 'limb');
+    h.pair(0.32, 0.27, -0.06, 0.20, 0.18, 0.20, pele, 'limb');
+    h.box(0.32, 0.27, -0.20, 0.19, 0.17, 0.13, pele, 'limb');
+
+    // Pernas curtas e pés com dedos, mesmo centro X por membro.
+    h.pair(0.14, 0.21, 0.02, 0.16, 0.20, 0.17, pele, 'limb');
+    h.pair(0.14, 0.07, -0.03, 0.15, 0.14, 0.22, sombra, 'limb');
+
+    // Cabeça lisa: cristas claras em leque, olhos vermelhos grandes com
+    // pupila e sorriso largo rosa aberto.
+    h.box(0, 0.81, -0.02, 0.32, 0.28, 0.28, pele, 'head');
+    h.box(0, 0.99, 0.07, 0.09, 0.17, 0.15, cristas, 'head');
+    h.pair(0.105, 0.97, 0.06, 0.07, 0.15, 0.13, cristas, 'head');
+    h.pair(0.095, 0.85, -0.165, 0.085, 0.13, 0.02, olhosVermelhos, 'head');
+    h.pair(0.095, 0.85, -0.18, 0.035, 0.06, 0.015, pupila, 'head');
+    h.box(0, 0.72, -0.165, 0.21, 0.10, 0.02, boca, 'head');
+    h.box(0, 0.715, -0.18, 0.13, 0.055, 0.015, bocaInterior, 'head');
+  },
+};
+
+// #67 Machoke — ficha do lote 18 (/tmp/opencode/refs-lote18/machoke-official.jpg + machoke-icon.png).
+// Silhueta: musculoso cinza-azulado bem maior que Machop, com DOIS braços
+// apenas (Machamp tem quatro). Os traços decisivos são as três listras
+// vermelhas em cada braço e o cinto dourado largo com fivela circular e
+// ponto rubro central, sobre o calção preto.
+const MACHOKE: SpeciesArt = {
+  build(h) {
+    const pele = '#93a5b0';
+    const sombra = '#74869a';
+    const crista = '#b3a184';
+    const vermelho = '#c23b47';
+    const cinto = '#d9a72e';
+    const fivela = '#e9c54f';
+    const traje = '#29232c';
+    const boca = '#cf7fa8';
+    const dentes = '#f2eee2';
+
+    // Torso enorme, calção preto e cinto dourado largo com fivela circular.
+    h.box(0, 0.64, 0.02, 0.42, 0.48, 0.30, pele, 'body');
+    h.box(0, 0.40, 0.02, 0.36, 0.20, 0.27, traje, 'body');
+    h.box(0, 0.52, 0.01, 0.44, 0.09, 0.32, cinto, 'body');
+    h.box(0, 0.52, -0.165, 0.17, 0.13, 0.05, fivela, 'body');
+    h.box(0, 0.52, -0.195, 0.07, 0.065, 0.025, vermelho, 'body');
+
+    // DOIS braços enormes com punhos; três listras vermelhas em cada braço.
+    h.pair(0.29, 0.75, 0.0, 0.22, 0.26, 0.22, pele, 'limb');
+    h.pair(0.37, 0.53, -0.02, 0.18, 0.24, 0.20, pele, 'limb');
+    h.pair(0.39, 0.35, -0.04, 0.22, 0.20, 0.22, pele, 'limb');
+    for (const yListra of [0.82, 0.75, 0.68]) {
+      h.pair(0.29, yListra, -0.115, 0.17, 0.032, 0.025, vermelho, 'limb');
+    }
+
+    // Pernas musculosas e pés largos de dedos, mesmo centro X por membro.
+    h.pair(0.16, 0.27, 0.02, 0.19, 0.26, 0.20, pele, 'limb');
+    h.pair(0.16, 0.13, 0.03, 0.15, 0.17, 0.17, sombra, 'limb');
+    h.pair(0.16, 0.045, -0.02, 0.18, 0.09, 0.24, pele, 'limb');
+
+    // Cabeça com maxilar projetado, sorriso com dentes e crista única tan.
+    h.box(0, 0.99, -0.02, 0.30, 0.26, 0.28, pele, 'head');
+    h.box(0, 0.91, -0.18, 0.24, 0.14, 0.14, pele, 'head');
+    h.box(0, 1.14, 0.02, 0.13, 0.11, 0.22, crista, 'head');
+    h.pair(0.09, 1.03, -0.165, 0.07, 0.05, 0.02, vermelho, 'head');
+    h.box(0, 0.875, -0.255, 0.19, 0.05, 0.02, boca, 'head');
+    h.box(0, 0.895, -0.262, 0.09, 0.028, 0.015, dentes, 'head');
   },
 };
 
@@ -553,7 +756,11 @@ const CLOYSTER: SpeciesArt = {
 };
 
 export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
+  63: ABRA,
+  64: KADABRA,
   65: ALAKAZAM,
+  66: MACHOP,
+  67: MACHOKE,
   68: MACHAMP,
   69: BELLSPROUT,
   76: GOLEM,

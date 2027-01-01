@@ -90,7 +90,260 @@ const ARCANINE: SpeciesArt = {
   },
 };
 
+// #52 Meowth — gato creme bípede de cabeça grande.
+const MEOWTH: SpeciesArt = {
+  build(h) {
+    const creme = '#f0e3c0';
+    const marrom = '#a8733f';
+    const preto = '#332f36';
+    const ouro = '#e8b64c';
+    const rosa = '#e58aa5';
+    const lingua = '#f4b8c8';
+    const branco = '#ffffff';
+    const bigode = '#9a7f4f';
+
+    // Tronco ereto e botas marrons (perna e pé na mesma caixa, mesmo X).
+    h.box(0, 0.64, 0, 0.44, 0.66, 0.32, creme, 'body');
+    h.pair(0.15, 0.16, 0, 0.17, 0.32, 0.24, marrom, 'limb');
+    // Um braço baixo e o outro erguido dobrado, mão junto à cabeça grande.
+    h.box(-0.27, 0.70, -0.01, 0.12, 0.40, 0.12, creme, 'limb');
+    h.box(-0.29, 0.44, -0.01, 0.20, 0.16, 0.16, creme, 'limb');
+    h.box(0.27, 0.86, 0.04, 0.12, 0.36, 0.12, creme, 'limb');
+    h.box(0.38, 1.14, 0.06, 0.22, 0.22, 0.18, creme, 'limb');
+
+    // Cabeça grande, orelhas altas pretas com interior marrom.
+    h.box(0, 1.20, -0.02, 0.64, 0.50, 0.44, creme, 'head');
+    h.pair(0.23, 1.52, 0.03, 0.20, 0.30, 0.12, preto, 'head');
+    h.pair(0.23, 1.50, -0.05, 0.11, 0.20, 0.06, marrom, 'head');
+    // Olhos altos estreitos brancos com pupila em fenda, mesmo X.
+    h.pair(0.17, 1.22, -0.25, 0.14, 0.24, 0.06, branco, 'head');
+    h.pair(0.17, 1.22, -0.29, 0.05, 0.18, 0.04, preto, 'head');
+    // Moeda oval dourada da testa em três degraus.
+    h.box(0, 1.38, -0.26, 0.24, 0.18, 0.07, ouro, 'head');
+    h.box(0, 1.51, -0.26, 0.17, 0.10, 0.07, ouro, 'head');
+    h.box(0, 1.26, -0.26, 0.17, 0.09, 0.07, ouro, 'head');
+    // Boca aberta rosa com a língua em degrau.
+    h.box(0, 1.00, -0.26, 0.30, 0.16, 0.06, rosa, 'head');
+    h.box(0, 0.95, -0.30, 0.20, 0.09, 0.04, lingua, 'head');
+    // Dois pares de bigodes finos e longos para os lados.
+    h.pair(0.50, 1.16, -0.16, 0.38, 0.04, 0.04, bigode, 'head');
+    h.pair(0.48, 1.05, -0.18, 0.34, 0.04, 0.04, bigode, 'head');
+
+    // Cauda longa que se enrola em espiral marrom na ponta.
+    h.box(0.12, 0.46, 0.22, 0.13, 0.13, 0.30, creme, 'tail');
+    h.box(0.34, 0.46, 0.38, 0.34, 0.11, 0.11, creme, 'tail');
+    h.box(0.53, 0.60, 0.38, 0.12, 0.28, 0.12, marrom, 'tail');
+    h.box(0.40, 0.76, 0.38, 0.38, 0.12, 0.12, marrom, 'tail');
+    h.box(0.25, 0.64, 0.38, 0.12, 0.24, 0.12, marrom, 'tail');
+  },
+};
+
+// #53 Persian — felino quadrúpede adulto, pescoço longo e gema vermelha.
+const PERSIAN: SpeciesArt = {
+  build(h) {
+    const creme = '#f3ead0';
+    const escuro = '#6b5636';
+    const gema = '#c2334b';
+    const olho = '#b03a2e';
+    const bigode = '#9a8460';
+
+    // Corpo quadrúpede baixo com o pescoço longo erguendo a cabeça.
+    h.box(0, 0.80, 0.06, 0.48, 0.44, 0.98, creme, 'body');
+    h.box(0, 1.12, -0.36, 0.34, 0.58, 0.34, creme, 'body');
+    h.box(0, 1.40, -0.48, 0.44, 0.38, 0.42, creme, 'head');
+    h.box(0, 1.29, -0.73, 0.24, 0.17, 0.16, creme, 'head');
+    // Orelhas menores com pontas escuras, mesmo X.
+    h.pair(0.16, 1.64, -0.44, 0.19, 0.22, 0.11, creme, 'head');
+    h.pair(0.16, 1.76, -0.44, 0.13, 0.10, 0.11, escuro, 'head');
+    // Gema vermelha redonda em degraus no centro da testa.
+    h.box(0, 1.54, -0.70, 0.14, 0.16, 0.06, gema, 'head');
+    h.box(0, 1.65, -0.69, 0.10, 0.08, 0.05, gema, 'head');
+    // Olhos estreitos avermelhados e bigodes longos.
+    h.pair(0.16, 1.42, -0.70, 0.12, 0.14, 0.05, olho, 'head');
+    h.pair(0.40, 1.34, -0.58, 0.42, 0.04, 0.04, bigode, 'head');
+    h.pair(0.39, 1.25, -0.60, 0.36, 0.04, 0.04, bigode, 'head');
+
+    // Quatro pernas esbeltas com patas cremes, canela e pata no mesmo X.
+    h.pair(0.16, 0.36, -0.32, 0.13, 0.56, 0.16, creme, 'limb');
+    h.pair(0.16, 0.07, -0.38, 0.17, 0.14, 0.28, creme, 'limb');
+    h.pair(0.17, 0.36, 0.38, 0.15, 0.56, 0.20, creme, 'limb');
+    h.pair(0.17, 0.07, 0.42, 0.18, 0.14, 0.30, creme, 'limb');
+
+    // Cauda muito longa enrolando em espiral na ponta erguida.
+    h.box(0, 0.84, 0.62, 0.15, 0.15, 0.26, creme, 'tail');
+    h.box(0.18, 0.78, 0.78, 0.36, 0.12, 0.12, creme, 'tail');
+    h.box(0.42, 0.78, 0.78, 0.28, 0.11, 0.11, creme, 'tail');
+    h.box(0.56, 1.00, 0.78, 0.12, 0.44, 0.12, creme, 'tail');
+    h.box(0.40, 1.24, 0.78, 0.36, 0.12, 0.12, creme, 'tail');
+    h.box(0.26, 1.12, 0.78, 0.12, 0.24, 0.12, creme, 'tail');
+  },
+};
+
+// #54 Psyduck — bípede roliço de bico enorme e pose de dor de cabeça.
+const PSYDUCK: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f2cd55';
+    const amareloClaro = '#f7dd85';
+    const creme = '#f3ead2';
+    const preto = '#2e2a30';
+    const branco = '#ffffff';
+
+    // Corpo redondo com a barriga clara em degrau na frente.
+    h.box(0, 0.54, 0.02, 0.64, 0.76, 0.54, amarelo, 'body');
+    h.box(0, 0.50, -0.29, 0.46, 0.56, 0.10, amareloClaro, 'body');
+    h.box(0, 1.04, -0.02, 0.60, 0.52, 0.50, amarelo, 'head');
+    // Bico enorme achatado mais largo que a cabeça, com narinas.
+    h.box(0, 0.90, -0.44, 0.74, 0.32, 0.40, creme, 'head');
+    h.box(0, 0.78, -0.50, 0.60, 0.13, 0.32, creme, 'head');
+    h.pair(0.09, 0.99, -0.65, 0.05, 0.05, 0.04, preto, 'head');
+    // Olhos brancos ovais grandes com pupila pontual, mesmo X.
+    h.pair(0.18, 1.12, -0.28, 0.18, 0.22, 0.06, branco, 'head');
+    h.pair(0.18, 1.12, -0.32, 0.05, 0.05, 0.04, preto, 'head');
+    // Três fios pretos espetados no topo da cabeça.
+    h.box(0, 1.40, 0.02, 0.08, 0.24, 0.08, preto, 'head');
+    h.pair(0.14, 1.38, 0.02, 0.07, 0.20, 0.07, preto, 'head');
+
+    // Braços levantados dobrados com as mãos ao lado da cabeça, mesmo X.
+    h.pair(0.37, 0.84, 0, 0.17, 0.38, 0.17, amarelo, 'limb');
+    h.pair(0.37, 1.16, 0, 0.15, 0.32, 0.15, amarelo, 'limb');
+    h.pair(0.37, 1.32, -0.02, 0.20, 0.18, 0.18, amareloClaro, 'limb');
+    // Pés palmados cremes planos com a ponta em leque, mesmo X.
+    h.pair(0.18, 0.09, -0.06, 0.30, 0.18, 0.40, creme, 'limb');
+    h.pair(0.18, 0.06, -0.32, 0.36, 0.12, 0.18, creme, 'limb');
+
+    // Cauda curta pontuda atrás, em degrau menor.
+    h.box(0, 0.36, 0.36, 0.26, 0.22, 0.30, amarelo, 'tail');
+    h.box(0, 0.28, 0.62, 0.12, 0.14, 0.28, amarelo, 'tail');
+  },
+};
+
+// #55 Golduck — bípede alto azul de crista, bico longo e mãos palmadas.
+const GOLDUCK: SpeciesArt = {
+  build(h) {
+    const azul = '#5b8fd0';
+    const creme = '#e8ddba';
+    const rubro = '#c23b4e';
+    const rosa = '#e58aa5';
+    const garra = '#f5efdc';
+
+    // Tronco esguio e cabeça alongada de crista voltada para trás.
+    h.box(0, 0.94, -0.02, 0.46, 0.88, 0.38, azul, 'body');
+    h.box(0, 1.54, -0.10, 0.38, 0.46, 0.36, azul, 'head');
+    h.box(0, 1.70, 0.10, 0.30, 0.30, 0.28, azul, 'head');
+    h.box(0, 1.76, 0.30, 0.22, 0.24, 0.26, azul, 'head');
+    h.box(0, 1.82, 0.50, 0.14, 0.16, 0.22, azul, 'head');
+    // Bico comprido creme pontudo com a boca aberta rosa por baixo.
+    h.box(0, 1.52, -0.44, 0.30, 0.15, 0.44, creme, 'head');
+    h.box(0, 1.49, -0.72, 0.20, 0.11, 0.18, creme, 'head');
+    h.box(0, 1.36, -0.42, 0.26, 0.16, 0.34, rosa, 'head');
+    // Gema rubra no alto da testa e olhos rubros.
+    h.box(0, 1.70, -0.30, 0.13, 0.15, 0.07, rubro, 'head');
+    h.pair(0.15, 1.64, -0.29, 0.10, 0.13, 0.05, rubro, 'head');
+
+    // Braços longos abertos com mãos palmadas cremes e garras claras, mesmo X distal.
+    h.pair(0.30, 1.05, -0.02, 0.16, 0.56, 0.16, azul, 'limb');
+    h.pair(0.42, 0.66, -0.02, 0.26, 0.28, 0.22, creme, 'limb');
+    h.pair(0.42, 0.48, -0.04, 0.30, 0.10, 0.20, garra, 'limb');
+    // Pernas digitígradas com pés palmados de garras claras, mesmo X.
+    h.pair(0.17, 0.56, 0, 0.19, 0.42, 0.24, azul, 'limb');
+    h.pair(0.17, 0.26, -0.02, 0.14, 0.26, 0.17, azul, 'limb');
+    h.pair(0.17, 0.08, -0.10, 0.24, 0.16, 0.44, azul, 'limb');
+    h.pair(0.17, 0.06, -0.36, 0.28, 0.10, 0.14, garra, 'limb');
+
+    // Cauda longa e grossa pontuda para trás e levemente para cima.
+    h.box(0, 0.86, 0.30, 0.28, 0.30, 0.38, azul, 'tail');
+    h.box(0, 0.98, 0.62, 0.22, 0.24, 0.38, azul, 'tail');
+    h.box(0, 1.12, 0.92, 0.13, 0.18, 0.36, azul, 'tail');
+  },
+};
+
+// #56 Mankey — corpo eriçado creme compacto com focinho suíno e cauda.
+const MANKEY: SpeciesArt = {
+  build(h) {
+    const creme = '#f0e6d0';
+    const punho = '#c9a06a';
+    const marrom = '#a8733f';
+    const rosa = '#e8a7b8';
+    const narina = '#9a5566';
+    const vermelho = '#c23b2e';
+    const branco = '#ffffff';
+    const sobrancelha = '#4a3a28';
+
+    // Massa redonda de pelo com tufos eriçados em degraus nas laterais.
+    h.box(0, 0.66, 0, 0.72, 0.86, 0.52, creme, 'body');
+    h.pair(0.42, 0.74, 0, 0.20, 0.42, 0.44, creme, 'body');
+    // Orelhas redondas com interior marrom, mesmo X.
+    h.pair(0.25, 1.14, 0, 0.20, 0.22, 0.12, creme, 'head');
+    h.pair(0.25, 1.14, -0.07, 0.11, 0.13, 0.06, marrom, 'head');
+    // Focinho suíno rosa oval ao centro com as narinas.
+    h.box(0, 0.88, -0.30, 0.32, 0.22, 0.10, rosa, 'head');
+    h.pair(0.08, 0.90, -0.36, 0.06, 0.08, 0.04, narina, 'head');
+    // Olhos vermelhos furiosos com sobrancelhas, pupila no mesmo X.
+    h.pair(0.17, 1.02, -0.28, 0.15, 0.17, 0.06, branco, 'head');
+    h.pair(0.17, 1.01, -0.32, 0.07, 0.11, 0.04, vermelho, 'head');
+    h.pair(0.17, 1.13, -0.28, 0.19, 0.07, 0.06, sobrancelha, 'head');
+
+    // Braços cremes levantados com os punhos, mesmo X; sem luvas nem grilhões.
+    h.pair(0.46, 0.88, 0, 0.15, 0.36, 0.15, creme, 'limb');
+    h.pair(0.46, 1.14, 0, 0.19, 0.20, 0.17, punho, 'limb');
+    // Pernas e pés marrons com dedos, canela e pé no mesmo X.
+    h.pair(0.19, 0.20, 0, 0.17, 0.32, 0.22, marrom, 'limb');
+    h.pair(0.19, 0.07, -0.12, 0.25, 0.14, 0.26, marrom, 'limb');
+
+    // Cauda longa e fina enrolando para cima na ponta.
+    h.box(0.16, 0.46, 0.32, 0.11, 0.11, 0.28, punho, 'tail');
+    h.box(0.36, 0.48, 0.46, 0.34, 0.10, 0.10, punho, 'tail');
+    h.box(0.55, 0.62, 0.46, 0.11, 0.28, 0.11, punho, 'tail');
+    h.box(0.42, 0.78, 0.46, 0.30, 0.11, 0.11, punho, 'tail');
+    h.box(0.30, 0.67, 0.46, 0.11, 0.22, 0.11, punho, 'tail');
+  },
+};
+
+// #57 Primeape — corpo eriçado maior, braços marrons com grilhões pretos, sem cauda.
+const PRIMEAPE: SpeciesArt = {
+  build(h) {
+    const creme = '#efe3cc';
+    const marrom = '#a8733f';
+    const luva = '#b07f45';
+    const preto = '#2e2a30';
+    const rosa = '#e8a7b8';
+    const rosaOrelha = '#e9a8b5';
+    const narina = '#9a5566';
+    const vermelho = '#c23b2e';
+    const branco = '#ffffff';
+
+    // Corpo eriçado maior e mais largo, tufos em degraus nas laterais.
+    h.box(0, 0.80, 0, 0.80, 1.00, 0.58, creme, 'body');
+    h.pair(0.47, 1.06, 0, 0.20, 0.28, 0.46, creme, 'body');
+    h.pair(0.49, 0.66, 0, 0.22, 0.30, 0.48, creme, 'body');
+    // Orelhas pontudas com interior rosa, mesmo X.
+    h.pair(0.29, 1.40, 0, 0.21, 0.28, 0.12, creme, 'head');
+    h.pair(0.29, 1.40, -0.07, 0.12, 0.18, 0.06, rosaOrelha, 'head');
+    // Mesmo focinho suíno rosa e olhos furiosos de Mankey.
+    h.box(0, 1.10, -0.33, 0.36, 0.24, 0.11, rosa, 'head');
+    h.pair(0.09, 1.12, -0.40, 0.06, 0.08, 0.04, narina, 'head');
+    h.pair(0.19, 1.26, -0.31, 0.17, 0.19, 0.06, branco, 'head');
+    h.pair(0.19, 1.25, -0.35, 0.08, 0.12, 0.04, vermelho, 'head');
+    h.pair(0.19, 1.38, -0.31, 0.21, 0.07, 0.06, preto, 'head');
+
+    // Braços marrons musculosos com grilhões pretos grossos e luvas grandes, mesmo X.
+    h.pair(0.52, 1.14, 0, 0.19, 0.46, 0.19, marrom, 'limb');
+    h.pair(0.52, 1.40, 0, 0.34, 0.22, 0.32, preto, 'limb');
+    h.pair(0.52, 1.64, 0, 0.28, 0.30, 0.26, luva, 'limb');
+    // Pernas marrons com tornozeleiras pretas e pés de dedos, mesmo X.
+    h.pair(0.23, 0.30, 0, 0.21, 0.40, 0.26, marrom, 'limb');
+    h.pair(0.23, 0.16, -0.02, 0.34, 0.13, 0.30, preto, 'limb');
+    h.pair(0.23, 0.07, -0.10, 0.30, 0.14, 0.38, marrom, 'limb');
+  },
+};
+
 export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   38: NINETALES,
+  52: MEOWTH,
+  53: PERSIAN,
+  54: PSYDUCK,
+  55: GOLDUCK,
+  56: MANKEY,
+  57: PRIMEAPE,
   59: ARCANINE,
 };

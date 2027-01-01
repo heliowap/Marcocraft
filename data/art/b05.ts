@@ -692,6 +692,112 @@ const MOLTRES: SpeciesArt = {
   },
 };
 
+// #147 Dratini — serpente curta azul-clara, focinho branco bulboso e
+// barbatanas cefálicas brancas pequenas. Sem pernas, sem orbes — contraste
+// com Dragonite (#149, o bípede alado).
+const DRATINI: SpeciesArt = {
+  build(h) {
+    const azul = '#84b4dc';
+    const ventre = '#f4f1e8';
+    const branco = '#eef1f3';
+    const olho = '#43284f';
+    const brilho = '#ffffff';
+
+    // Espiras baixas no chão: a traseira recua em +Z (cauda longa para trás),
+    // a dianteira sustenta o pescoço erguido — o apoio é a própria serpente.
+    h.box(0.05, 0.16, 0.40, 1.00, 0.32, 0.62, azul, 'body', { name: 'corpo' });
+    h.box(-0.05, 0.20, -0.02, 0.95, 0.34, 0.50, azul, 'body');
+    h.box(-0.02, 0.42, -0.06, 0.50, 0.38, 0.42, azul, 'body');
+    h.box(0, 0.68, -0.10, 0.44, 0.36, 0.38, azul, 'body');
+    h.box(0, 0.92, -0.14, 0.38, 0.34, 0.34, azul, 'body');
+
+    // Cauda baixa afunilando para trás (+Z), ponta azul levemente erguida.
+    h.box(0.28, 0.20, 0.60, 0.42, 0.26, 0.48, azul, 'tail');
+    h.box(0.38, 0.26, 0.90, 0.32, 0.20, 0.42, azul, 'tail');
+    h.box(0.42, 0.34, 1.16, 0.22, 0.16, 0.34, azul, 'tail', { name: 'pontaCauda' });
+
+    // Ventre branco largo em degraus descendo a frente da espira, do pescoço
+    // ao chão — a faixa clara frontal é o traço dominante da frente.
+    h.box(-0.05, 0.20, -0.29, 0.68, 0.26, 0.08, ventre, 'body', { name: 'ventre' });
+    h.box(-0.02, 0.44, -0.29, 0.36, 0.30, 0.08, ventre, 'body');
+    h.box(0, 0.70, -0.31, 0.32, 0.28, 0.08, ventre, 'body');
+    // A placa superior para antes do queixo: a faixa azul entre ela e o
+    // focinho mantém o bulboso branco distinto do ventre na frente.
+    h.box(0, 0.88, -0.33, 0.26, 0.20, 0.08, ventre, 'body');
+
+    // Cabeça redonda erguida, avançada sobre o pescoço; o focinho branco
+    // bulboso projeta-se à frente, sob os olhos grandes escuros/roxos.
+    h.box(0, 1.22, -0.18, 0.46, 0.40, 0.38, azul, 'head', { name: 'cranio' });
+    h.box(0, 1.17, -0.40, 0.38, 0.22, 0.26, branco, 'head', { name: 'focinho' });
+    h.pair(0.15, 1.33, -0.36, 0.12, 0.18, 0.06, olho, 'head', { name: 'olhos' });
+    h.pair(0.15, 1.37, -0.40, 0.035, 0.05, 0.03, brilho, 'head');
+
+    // Barbatanas cefálicas brancas pequenas: par pontudo ao lado da cabeça
+    // apontando para trás-cima (degrau externo inclinado em +Z) e uma no topo.
+    h.pair(0.27, 1.28, -0.06, 0.16, 0.24, 0.10, branco, 'head', { name: 'barbatanas' });
+    h.pair(0.34, 1.45, 0.03, 0.11, 0.22, 0.08, branco, 'head');
+    h.box(0, 1.50, -0.04, 0.11, 0.20, 0.09, branco, 'head');
+  },
+};
+
+// #148 Dragonair — serpente longa azul mais profunda, pescoço alto, chifre
+// branco curto no focinho, grandes barbatanas cefálicas em camadas e orbes
+// azuis no pescoço e na ponta erguida da cauda. Sem pernas nem asas de voo.
+const DRAGONAIR: SpeciesArt = {
+  build(h) {
+    const azul = '#5d9bd3';
+    const ventre = '#f4f1e8';
+    const branco = '#eef3f1';
+    const olho = '#7a2436';
+    const orbe = '#256fb8';
+
+    // Espiras largas no chão, alongadas em profundidade (+Z): a dianteira
+    // sustenta o pescoço longo e erguido; a traseira recebe a cauda.
+    h.box(0, 0.18, 0.36, 0.90, 0.34, 0.72, azul, 'body', { name: 'corpo' });
+    h.box(0, 0.22, -0.12, 1.00, 0.36, 0.56, azul, 'body');
+    h.box(-0.02, 0.50, -0.12, 0.48, 0.40, 0.40, azul, 'body');
+    h.box(0, 0.82, -0.13, 0.42, 0.38, 0.36, azul, 'body');
+    h.box(0, 1.12, -0.13, 0.38, 0.36, 0.34, azul, 'body');
+    h.box(0, 1.38, -0.12, 0.34, 0.34, 0.32, azul, 'body');
+
+    // Cauda erguendo-se em curva na lateral traseira (+X/+Z), afunilando
+    // até o conjunto de três orbes da ponta.
+    h.box(0.38, 0.28, 0.48, 0.42, 0.26, 0.42, azul, 'tail');
+    h.box(0.56, 0.50, 0.52, 0.34, 0.30, 0.34, azul, 'tail');
+    h.box(0.68, 0.74, 0.54, 0.26, 0.28, 0.28, azul, 'tail');
+    h.box(0.74, 0.97, 0.55, 0.19, 0.28, 0.22, azul, 'tail', { name: 'pontaCauda' });
+
+    // Ventre branco em degraus na frente da espira e de todo o pescoço.
+    h.box(0, 0.22, -0.42, 0.72, 0.26, 0.08, ventre, 'body', { name: 'ventre' });
+    h.box(-0.02, 0.55, -0.34, 0.36, 0.32, 0.08, ventre, 'body');
+    h.box(0, 0.88, -0.33, 0.32, 0.30, 0.08, ventre, 'body');
+    h.box(0, 1.18, -0.32, 0.28, 0.28, 0.08, ventre, 'body');
+    h.box(0, 1.40, -0.29, 0.24, 0.26, 0.08, ventre, 'body');
+
+    // Cabeça azul no alto do pescoço; chifre branco curto e pontudo no topo
+    // do focinho, avançando em -Z em dois degraus.
+    h.box(0, 1.68, -0.13, 0.44, 0.40, 0.38, azul, 'head', { name: 'cranio' });
+    h.box(0, 1.64, -0.33, 0.30, 0.20, 0.24, azul, 'head', { name: 'focinho' });
+    h.box(0, 1.76, -0.32, 0.12, 0.14, 0.14, branco, 'head', { name: 'chifre' });
+    h.box(0, 1.80, -0.44, 0.08, 0.10, 0.14, branco, 'head');
+    h.pair(0.15, 1.74, -0.32, 0.10, 0.15, 0.06, olho, 'head', { name: 'olhos' });
+
+    // Barbatanas/orelhas brancas grandes em asa ao lado da cabeça, em duas
+    // camadas encostadas — bem maiores que as do Dratini.
+    h.pair(0.29, 1.72, -0.02, 0.20, 0.34, 0.11, branco, 'head', { name: 'barbatanas' });
+    h.pair(0.41, 1.84, 0.02, 0.17, 0.34, 0.10, branco, 'head');
+
+    // Orbe redondo sob o pescoço, encostado no ventre logo abaixo da cabeça.
+    h.box(0, 1.40, -0.34, 0.19, 0.19, 0.18, orbe, 'body', { name: 'orbePescoco' });
+
+    // Três orbes na ponta erguida da cauda, encostados em cadeia: dois
+    // redondos e o pontudo no topo.
+    h.box(0.74, 1.13, 0.55, 0.20, 0.20, 0.20, orbe, 'tail', { name: 'orbeCauda1' });
+    h.box(0.85, 1.27, 0.55, 0.16, 0.16, 0.16, orbe, 'tail');
+    h.box(0.79, 1.38, 0.55, 0.10, 0.22, 0.10, orbe, 'tail');
+  },
+};
+
 // #149 Dragonite — ficha /tmp/opencode/refs/dragonite.json.
 // Dragão periforme, com antenas curvadas, barriga em placas e asas curtas de morcego.
 const DRAGONITE: SpeciesArt = {
@@ -837,6 +943,8 @@ export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   144: ARTICUNO,
   145: ZAPDOS,
   146: MOLTRES,
+  147: DRATINI,
+  148: DRAGONAIR,
   149: DRAGONITE,
   150: MEWTWO,
   151: MEW,
