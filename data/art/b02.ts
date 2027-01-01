@@ -132,6 +132,88 @@ const NIDOKING: SpeciesArt = {
   },
 };
 
+// #35 Clefairy — corpo redondo rosa de cachinho frontal, orelhas de ponta escura e boca aberta.
+const CLEFAIRY: SpeciesArt = {
+  build(h) {
+    const rosa = '#f4b8c8';
+    const rosaEscuro = '#e58aa5';
+    const ponta = '#5a4632';
+    const preto = '#2e2a30';
+    const branco = '#ffffff';
+    const boca = '#9a3b4f';
+
+    // Corpo redondo com a cabeça fundida no topo, sem asas.
+    h.box(0, 0.55, 0, 0.68, 0.80, 0.54, rosa, 'body');
+    h.box(0, 0.96, -0.02, 0.58, 0.50, 0.50, rosa, 'head');
+    // Orelhas grandes pontudas com pontas marrom-escuras, mesmo X.
+    h.pair(0.31, 1.26, 0, 0.26, 0.44, 0.14, rosa, 'head');
+    h.pair(0.38, 1.50, 0, 0.18, 0.24, 0.12, ponta, 'head');
+    // Cachinho único em espiral no centro da testa: arco, lado, base e volta interna.
+    h.box(0, 1.19, -0.28, 0.34, 0.09, 0.05, rosaEscuro, 'head');
+    h.box(-0.14, 1.07, -0.28, 0.09, 0.26, 0.05, rosaEscuro, 'head');
+    h.box(-0.02, 0.96, -0.28, 0.26, 0.09, 0.05, rosaEscuro, 'head');
+    h.box(0.05, 1.06, -0.29, 0.13, 0.13, 0.05, rosaEscuro, 'head');
+    // Olhos pretos ovais, bochechas rosadas e boca aberta sorridente com língua.
+    h.pair(0.16, 0.88, -0.28, 0.07, 0.13, 0.05, preto, 'head');
+    h.pair(0.22, 0.78, -0.27, 0.13, 0.08, 0.04, rosaEscuro, 'head');
+    h.box(0, 0.73, -0.28, 0.19, 0.15, 0.05, boca, 'head');
+    h.box(0, 0.69, -0.30, 0.11, 0.07, 0.04, rosaEscuro, 'head');
+
+    // Braços curtos para os lados com mãozinhas brancas de garrinhas, mesmo X.
+    h.pair(0.41, 0.62, -0.02, 0.22, 0.32, 0.20, rosa, 'limb');
+    h.pair(0.50, 0.74, -0.04, 0.15, 0.18, 0.16, branco, 'limb');
+    // Pés rosas com unhas brancas à frente, canela e unha no mesmo X.
+    h.pair(0.20, 0.13, -0.08, 0.26, 0.26, 0.38, rosa, 'limb');
+    h.pair(0.20, 0.09, -0.29, 0.20, 0.11, 0.08, branco, 'limb');
+
+    // Cauda enrolada pequena atrás, em dois degraus.
+    h.box(0.20, 0.42, 0.34, 0.32, 0.32, 0.24, rosa, 'tail');
+    h.box(0.30, 0.56, 0.38, 0.20, 0.20, 0.18, rosa, 'tail');
+  },
+};
+
+// #36 Clefable — evolução maior creme-rosada, sorriso fechado e asinhas dorsais rosas.
+const CLEFABLE: SpeciesArt = {
+  build(h) {
+    const creme = '#f3ddda';
+    const rosado = '#dda3a8';
+    const asa = '#e8a0aa';
+    const ponta = '#5a4632';
+    const preto = '#2e2a30';
+    const branco = '#ffffff';
+    const boca = '#9a5a63';
+
+    // Corpo mais alto com a cabeça fundida no topo.
+    h.box(0, 0.72, 0, 0.60, 1.08, 0.50, creme, 'body');
+    h.box(0, 1.38, -0.02, 0.54, 0.52, 0.46, creme, 'head');
+    // Orelhas pontudas maiores com pontas escuras, mesmo X.
+    h.pair(0.30, 1.72, 0, 0.24, 0.46, 0.14, creme, 'head');
+    h.pair(0.38, 1.97, 0, 0.16, 0.26, 0.12, ponta, 'head');
+    // Mesmo cachinho em espiral no centro da testa.
+    h.box(0, 1.61, -0.26, 0.32, 0.09, 0.05, rosado, 'head');
+    h.box(-0.13, 1.49, -0.26, 0.09, 0.26, 0.05, rosado, 'head');
+    h.box(-0.01, 1.38, -0.26, 0.24, 0.09, 0.05, rosado, 'head');
+    h.box(0.05, 1.48, -0.27, 0.12, 0.12, 0.05, rosado, 'head');
+    // Olhos pretos pequenos e sorriso fechado (sem boca aberta).
+    h.pair(0.15, 1.30, -0.26, 0.07, 0.12, 0.05, preto, 'head');
+    h.box(0, 1.14, -0.26, 0.20, 0.05, 0.05, boca, 'head');
+
+    // Asinhas rosas dorsais em dois lóbulos por lado, grudadas nas costas.
+    h.pair(0.40, 1.12, 0.27, 0.30, 0.20, 0.10, asa, 'wing');
+    h.pair(0.58, 1.04, 0.29, 0.28, 0.16, 0.10, asa, 'wing');
+    // Braços com mãozinhas brancas de garrinhas, mesmo X distal.
+    h.pair(0.38, 0.88, -0.02, 0.20, 0.50, 0.20, creme, 'limb');
+    h.pair(0.45, 0.60, -0.06, 0.17, 0.15, 0.18, branco, 'limb');
+    // Pés com unhas brancas à frente, canela e unha no mesmo X.
+    h.pair(0.19, 0.14, -0.10, 0.24, 0.28, 0.38, creme, 'limb');
+    h.pair(0.19, 0.09, -0.31, 0.18, 0.10, 0.08, branco, 'limb');
+
+    // Cauda enrolada maior atrás, em dois degraus.
+    h.box(0.20, 0.45, 0.36, 0.36, 0.40, 0.24, creme, 'tail');
+    h.box(0.30, 0.66, 0.38, 0.24, 0.22, 0.18, creme, 'tail');
+  },
+};
+
 // #38 Ninetales — /tmp/opencode/refs/ninetales.json.
 const NINETALES: SpeciesArt = {
   build(h) {
@@ -171,6 +253,116 @@ const NINETALES: SpeciesArt = {
     h.pair(0.24, 0.63, 1.005, 0.31, 0.29, 0.72, plumaBaixa, 'tail');
     h.pair(0.54, 0.66, 0.84, 0.35, 0.26, 0.47, creme, 'tail');
     h.pair(0.68, 0.55, 0.61, 0.16, 0.15, 0.24, dourado, 'tail');
+  },
+};
+
+// #43 Oddish — corpo esférico azul sem braços, cinco folhas verdes grandes no topo.
+const ODDISH: SpeciesArt = {
+  build(h) {
+    const azul = '#4a6ab0';
+    const azulEscuro = '#3a5796';
+    const verde = '#45a82e';
+    const verdeClaro = '#6cc24a';
+    const verdeEscuro = '#2e7d26';
+    const olho = '#c23b2e';
+    const boca = '#e58aa5';
+
+    // Corpo esférico largo em dois degraus, sem braços visíveis.
+    h.box(0, 0.55, 0, 0.74, 0.58, 0.60, azul, 'body');
+    h.box(0, 0.34, 0, 0.60, 0.30, 0.52, azul, 'body');
+    // Cinco folhas verdes largas: centro, par erguido e par lateral inclinado em
+    // degraus para baixo e para fora, com pontas mais claras.
+    h.box(0, 1.08, -0.02, 0.34, 0.60, 0.13, verde, 'head');
+    h.pair(0.24, 1.06, 0.02, 0.28, 0.54, 0.13, verde, 'head');
+    h.pair(0.46, 0.94, 0.02, 0.42, 0.24, 0.13, verde, 'head');
+    h.pair(0.62, 0.86, 0.02, 0.26, 0.16, 0.12, verde, 'head');
+    h.box(0, 1.42, -0.02, 0.22, 0.22, 0.12, verdeClaro, 'head');
+    h.pair(0.30, 1.36, 0.02, 0.18, 0.20, 0.12, verdeClaro, 'head');
+    // Nervura central mais escura na folha do meio.
+    h.box(0, 1.08, -0.09, 0.05, 0.48, 0.05, verdeEscuro, 'head');
+    // Olhos vermelhos pontinhos e bocinha rosa aberta pequena.
+    h.pair(0.16, 0.60, -0.29, 0.07, 0.10, 0.05, olho, 'head');
+    h.box(0, 0.42, -0.29, 0.15, 0.19, 0.05, boca, 'head');
+
+    // Dois pés azuis curtos sob o corpo, canela e pé no mesmo X.
+    h.pair(0.18, 0.13, 0, 0.20, 0.26, 0.28, azulEscuro, 'limb');
+  },
+};
+
+// #44 Gloom — corpo azul maior sob cúpula de botões, olhos fechados e baba branca.
+const GLOOM: SpeciesArt = {
+  build(h) {
+    const azul = '#5468a8';
+    const azulEscuro = '#43548c';
+    const botao = '#7a3b2e';
+    const botaoClaro = '#8f4a38';
+    const petala = '#c65a3a';
+    const pinta = '#f2d8c8';
+    const olho = '#2e2a30';
+    const boca = '#8a6ab0';
+    const branco = '#ffffff';
+
+    // Corpo azul redondo maior e largo, em dois degraus.
+    h.box(0, 0.62, 0, 0.80, 0.72, 0.64, azul, 'body');
+    h.box(0, 0.36, 0, 0.64, 0.36, 0.54, azul, 'body');
+    // Cúpula de botões marrom-avermelhados cobrindo o topo da cabeça.
+    h.box(0, 1.12, 0, 0.48, 0.38, 0.44, botao, 'head');
+    h.box(0, 1.30, 0, 0.30, 0.20, 0.34, botaoClaro, 'head');
+    h.pair(0.28, 1.06, 0, 0.28, 0.32, 0.38, botaoClaro, 'head');
+    // Pintas claras nos botões frontais.
+    h.pair(0.16, 1.18, -0.22, 0.10, 0.08, 0.05, pinta, 'head');
+    // Pétalas avermelhadas caídas dos lados, recurvadas nas pontas.
+    h.pair(0.46, 0.98, 0.06, 0.22, 0.40, 0.20, petala, 'head');
+    h.pair(0.54, 1.22, 0.08, 0.16, 0.30, 0.16, petala, 'head');
+    // Olhos fechados em linhas caídas e boca roxa virada para baixo.
+    h.pair(0.18, 0.74, -0.31, 0.19, 0.05, 0.04, olho, 'head');
+    h.box(0, 0.54, -0.31, 0.36, 0.11, 0.05, boca, 'head');
+    // Baba branca escorrendo da boca em filete pendente com gota.
+    h.box(0.07, 0.38, -0.32, 0.09, 0.28, 0.05, branco, 'head');
+    h.box(0.07, 0.22, -0.32, 0.13, 0.11, 0.05, branco, 'head');
+
+    // Bracinhos azuis laterais e pés azuis, canela e pé no mesmo X.
+    h.pair(0.42, 0.54, 0, 0.18, 0.34, 0.20, azul, 'limb');
+    h.pair(0.20, 0.13, -0.02, 0.22, 0.26, 0.32, azulEscuro, 'limb');
+  },
+};
+
+// #45 Vileplume — corpo azul sob guarda-chuva floral enorme de cinco pétalas rosas manchadas.
+const VILEPLUME: SpeciesArt = {
+  build(h) {
+    const azul = '#3d4f85';
+    const azulEscuro = '#32416e';
+    const petala = '#e77a9a';
+    const petalaBaixa = '#d65f85';
+    const centro = '#b07f3f';
+    const anel = '#6b4a26';
+    const pinta = '#ffffff';
+    const olho = '#c23b2e';
+    const boca = '#2e2a30';
+
+    // Corpo azul sob a flor, em dois degraus.
+    h.box(0, 0.62, 0, 0.66, 0.76, 0.54, azul, 'body');
+    h.box(0, 0.32, 0, 0.52, 0.34, 0.46, azul, 'body');
+    // Centro marrom-dourado com anel escuro no topo, sob o disco de pétalas.
+    h.box(0, 1.10, 0, 0.38, 0.22, 0.38, centro, 'head');
+    h.box(0, 1.22, 0, 0.24, 0.10, 0.24, anel, 'head');
+    // Cinco pétalas rosas em disco inclinado: a frontal cai alta sobre a testa,
+    // as laterais abrem para os lados e as traseiras fecham atrás, mais altas.
+    h.box(0, 0.94, -0.38, 0.56, 0.34, 0.30, petala, 'head');
+    h.pair(0.46, 1.02, -0.06, 0.48, 0.26, 0.44, petala, 'head');
+    h.pair(0.36, 1.12, 0.32, 0.48, 0.22, 0.36, petalaBaixa, 'head');
+    // Pintas brancas nas pétalas frontal e laterais.
+    h.pair(0.14, 0.94, -0.54, 0.13, 0.08, 0.05, pinta, 'head');
+    h.pair(0.52, 1.02, -0.29, 0.13, 0.08, 0.05, pinta, 'head');
+    // Olhinhos vermelhos sombreados sob as pétalas e sorriso pequeno.
+    h.pair(0.15, 0.68, -0.28, 0.07, 0.09, 0.05, olho, 'head');
+    h.box(0, 0.56, -0.28, 0.17, 0.05, 0.04, boca, 'head');
+
+    // Bracinhos azuis para os lados.
+    h.pair(0.39, 0.52, -0.02, 0.22, 0.16, 0.18, azul, 'limb');
+    // Pernas/pés azuis em passo: um adiantado, outro atrasado.
+    h.box(-0.20, 0.16, -0.10, 0.18, 0.32, 0.28, azulEscuro, 'limb');
+    h.box(0.20, 0.16, 0.08, 0.18, 0.32, 0.28, azulEscuro, 'limb');
   },
 };
 
@@ -470,7 +662,12 @@ export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   32: NIDORAN_M,
   33: NIDORINO,
   34: NIDOKING,
+  35: CLEFAIRY,
+  36: CLEFABLE,
   38: NINETALES,
+  43: ODDISH,
+  44: GLOOM,
+  45: VILEPLUME,
   52: MEOWTH,
   53: PERSIAN,
   54: PSYDUCK,

@@ -192,6 +192,171 @@ const PIDGEY: SpeciesArt = {
   },
 };
 
+// #17 Pidgeotto — ave maior e mais alongada que o Pidgey: CRISTA RUBRA dupla
+// de dois filetes longos varrendo para trás (o traço decisivo), faixa preta
+// atravessando o olho, bico rosado curto, barriga creme, asas grandes
+// semidobertas em degraus, pernas rosadas e cauda curta em leque largo com
+// faixas marrom/amarelo/rubro.
+const PIDGEOTTO: SpeciesArt = {
+  build(h) {
+    const marrom = '#a0683c';      // dorso, cabeça e cauda
+    const asaClara = '#e8d9ae';    // face das asas em degraus
+    const asaPonta = '#8f5a30';    // ponta marrom das asas
+    const creme = '#f2ecc2';       // barriga e peito
+    const rubro = '#c94f3d';       // crista rubra
+    const rubroEscuro = '#a83a2c'; // pontas da crista e da cauda
+    const amareloCauda = '#e8c85a';// faixa amarela da cauda
+    const rosa = '#d59bb8';        // bico, pernas e pés
+    const garra = '#e8e8e8';
+    const preto = '#26202a';       // faixa do olho
+    const olhoClaro = '#f0ead0';
+
+    // Pernas rosadas com pés e garras claras no mesmo centro X por membro.
+    h.pair(0.09, 0.11, 0.01, 0.055, 0.22, 0.055, rosa, 'limb');
+    h.pair(0.09, 0.035, -0.04, 0.1, 0.06, 0.2, rosa, 'limb');
+    h.pair(0.09, 0.04, -0.155, 0.11, 0.045, 0.06, garra, 'limb');
+
+    // Corpo alongado, marrom no dorso e creme na frente.
+    h.box(0, 0.38, 0.05, 0.38, 0.42, 0.42, marrom, 'body');
+    h.box(0, 0.39, -0.14, 0.3, 0.34, 0.12, creme, 'body');
+    h.box(0, 0.56, -0.15, 0.24, 0.1, 0.1, creme, 'body');
+
+    // Cabeça com faixa preta atravessando o olho claro e bico rosado curto.
+    h.box(0, 0.73, -0.05, 0.3, 0.3, 0.3, marrom, 'head');
+    h.pair(0.12, 0.75, -0.12, 0.12, 0.055, 0.12, preto, 'head');
+    h.pair(0.1, 0.75, -0.185, 0.055, 0.065, 0.03, olhoClaro, 'head');
+    h.box(0, 0.68, -0.24, 0.1, 0.09, 0.14, rosa, 'head');
+    h.box(0, 0.645, -0.315, 0.07, 0.05, 0.07, rosa, 'head');
+
+    // CRISTA RUBRA dupla: dois filetes longos varrendo para trás da cabeça.
+    h.pair(0.055, 0.915, -0.03, 0.055, 0.1, 0.24, rubro, 'head');
+    h.box(0.085, 0.9, 0.21, 0.05, 0.07, 0.3, rubroEscuro, 'head');
+    h.box(-0.085, 0.9, 0.21, 0.05, 0.07, 0.3, rubroEscuro, 'head');
+
+    // Asas grandes semidobertas em degraus subindo para fora; raiz encostada
+    // no ombro (pivô da asa em render.ts), ponta marrom.
+    h.pair(0.27, 0.59, 0.03, 0.28, 0.34, 0.05, asaClara, 'wing');
+    h.pair(0.49, 0.71, 0.03, 0.24, 0.27, 0.05, creme, 'wing');
+    h.pair(0.62, 0.82, 0.03, 0.15, 0.18, 0.045, asaPonta, 'wing');
+
+    // Cauda curta em leque largo alargando para trás: marrom, amarelo, rubro.
+    h.box(0, 0.34, 0.3, 0.24, 0.05, 0.18, marrom, 'tail');
+    h.box(0, 0.33, 0.43, 0.34, 0.045, 0.14, amareloCauda, 'tail');
+    h.box(0, 0.32, 0.53, 0.42, 0.045, 0.14, rubro, 'tail');
+  },
+};
+
+// #18 Pidgeot — ave MAIOR que o Pidgeotto: crista com dois filetes MUITO
+// longos (dourado em cima, rubro embaixo) fluindo para trás passando do
+// corpo (o traço decisivo), faixa preta no olho, asas grandes abertas,
+// barriga creme, cauda longa em leque VERMELHO vivo e patas rosadas curtas.
+const PIDGEOT: SpeciesArt = {
+  build(h) {
+    const marrom = '#a0683c';
+    const asaClara = '#e8d9ae';
+    const asaPonta = '#8f5a30';
+    const creme = '#f2ecc2';
+    const dourado = '#e0a83c';     // filete superior da crista
+    const rubro = '#d84a35';       // filete inferior da crista e cauda
+    const rubroVivo = '#e05a30';   // ponta do leque da cauda
+    const rosa = '#d59bb8';
+    const garra = '#e8e8e8';
+    const preto = '#26202a';
+    const olhoClaro = '#f0ead0';
+
+    // Patas rosadas curtas e recolhidas, pés e garras no mesmo centro X.
+    h.pair(0.09, 0.11, 0.02, 0.055, 0.22, 0.055, rosa, 'limb');
+    h.pair(0.09, 0.03, -0.02, 0.09, 0.05, 0.16, rosa, 'limb');
+    h.pair(0.09, 0.035, -0.115, 0.09, 0.04, 0.05, garra, 'limb');
+
+    // Tronco maior, peito creme projetado na frente.
+    h.box(0, 0.42, 0.04, 0.4, 0.44, 0.44, marrom, 'body');
+    h.box(0, 0.42, -0.15, 0.32, 0.36, 0.12, creme, 'body');
+    h.box(0, 0.6, -0.16, 0.26, 0.1, 0.1, creme, 'body');
+
+    // Cabeça alta com faixa preta no olho e bico rosado.
+    h.box(0, 0.79, -0.05, 0.3, 0.32, 0.3, marrom, 'head');
+    h.pair(0.12, 0.81, -0.13, 0.12, 0.055, 0.12, preto, 'head');
+    h.pair(0.1, 0.81, -0.19, 0.055, 0.065, 0.03, olhoClaro, 'head');
+    h.box(0, 0.74, -0.25, 0.1, 0.09, 0.15, rosa, 'head');
+    h.box(0, 0.705, -0.32, 0.07, 0.05, 0.08, rosa, 'head');
+
+    // CRISTA MUITO LONGA: filete dourado sobre filete rubro, três segmentos
+    // em cascata fluindo para trás até passar o fim do corpo — bem mais
+    // longa que a do Pidgeotto, é o que separa as duas espécies.
+    h.box(0, 0.98, -0.05, 0.08, 0.09, 0.3, dourado, 'head');
+    h.box(0, 0.95, 0.2, 0.07, 0.07, 0.32, dourado, 'head');
+    h.box(0, 0.9, 0.44, 0.06, 0.06, 0.34, dourado, 'head');
+    h.box(0, 0.92, -0.03, 0.07, 0.07, 0.28, rubro, 'head');
+    h.box(0, 0.885, 0.2, 0.06, 0.06, 0.3, rubro, 'head');
+    h.box(0, 0.84, 0.45, 0.055, 0.06, 0.32, rubro, 'head');
+
+    // Asas grandes abertas em degraus, raiz no ombro, ponta marrom.
+    h.pair(0.28, 0.63, 0.03, 0.3, 0.36, 0.05, asaClara, 'wing');
+    h.pair(0.52, 0.75, 0.03, 0.26, 0.28, 0.05, creme, 'wing');
+    h.pair(0.66, 0.86, 0.03, 0.16, 0.18, 0.045, asaPonta, 'wing');
+
+    // Cauda longa em leque vermelho vivo, alargando para trás.
+    h.box(0, 0.34, 0.34, 0.32, 0.05, 0.26, rubro, 'tail');
+    h.box(0, 0.32, 0.52, 0.44, 0.05, 0.22, rubroVivo, 'tail');
+  },
+};
+
+// #20 Raticate — roedor BÍPEDE rugindo, maior e mais robusto que o Rattata:
+// DENTES INCISIVOS ENORMES brancos à frente da boca aberta (o traço
+// decisivo), bigodes longos brancos para os lados, orelhas redondas grandes
+// de interior escuro, olho furioso, barriga e focinho creme, braços curtos
+// com garras, pernas traseiras grossas e cauda longa fina enrolando para
+// cima com anéis escuros segmentados.
+const RATICATE: SpeciesArt = {
+  build(h) {
+    const pelo = '#b07a3e';       // marrom-dourado do dorso
+    const peloClaro = '#c99a63';  // pés e anéis claros da cauda
+    const creme = '#f2e3b8';      // barriga e focinho
+    const escuro = '#4a2c14';     // interior das orelhas e anel da cauda
+    const bocaC = '#9e4458';      // interior da boca aberta
+    const dente = '#f6f3e6';      // incisivos e bigodes
+    const olhoC = '#1b1a24';
+
+    // Pernas traseiras grossas de bípede; pés claros no mesmo centro X.
+    h.pair(0.19, 0.17, 0.03, 0.2, 0.34, 0.26, pelo, 'limb');
+    h.pair(0.19, 0.045, -0.05, 0.18, 0.09, 0.28, peloClaro, 'limb');
+
+    // Tronco robusto em duas massas, barriga creme na frente.
+    h.box(0, 0.33, 0.05, 0.5, 0.36, 0.42, pelo, 'body');
+    h.box(0, 0.59, 0.02, 0.46, 0.28, 0.4, pelo, 'body');
+    h.box(0, 0.42, -0.16, 0.36, 0.44, 0.12, creme, 'body');
+
+    // Braços curtos com garras claras, no mesmo centro X por membro.
+    h.pair(0.27, 0.5, -0.12, 0.13, 0.26, 0.15, pelo, 'limb');
+    h.pair(0.27, 0.36, -0.2, 0.12, 0.07, 0.12, dente, 'limb');
+
+    // Cabeça com focinho creme e boca aberta rugindo.
+    h.box(0, 0.87, -0.05, 0.44, 0.36, 0.38, pelo, 'head');
+    h.box(0, 0.8, -0.25, 0.3, 0.2, 0.14, creme, 'head');
+    h.box(0, 0.78, -0.33, 0.24, 0.22, 0.06, bocaC, 'head');
+
+    // INCISIVOS ENORMES: dois blocos brancos grandes à frente da boca.
+    h.pair(0.065, 0.79, -0.375, 0.105, 0.26, 0.045, dente, 'head');
+
+    // Olho escuro furioso logo acima do focinho.
+    h.pair(0.115, 0.93, -0.235, 0.09, 0.11, 0.04, olhoC, 'head');
+
+    // Orelhas redondas grandes com interior escuro-marrom na face frontal.
+    h.pair(0.2, 1.04, -0.02, 0.19, 0.21, 0.09, pelo, 'head');
+    h.pair(0.2, 1.04, -0.075, 0.12, 0.14, 0.04, escuro, 'head');
+
+    // BIGODES longos brancos para os lados: dois filetes finos por lado,
+    // enraizados na frente da cabeça e vazando da silhueta.
+    h.pair(0.29, 0.84, -0.22, 0.36, 0.025, 0.03, dente, 'head');
+    h.pair(0.26, 0.77, -0.22, 0.28, 0.022, 0.028, dente, 'head');
+
+    // Cauda longa fina enrolando para cima atrás do corpo, com anéis
+    // escuros segmentados alternando com o pelo claro.
+    h.chain(0.17, 0.3, 0.24, 0.05, 0.13, 0.09, 3, [[0.09, 0.13, 0.18], [0.07, 0.15, 0.15], [0.06, 0.17, 0.12]], [peloClaro, escuro, peloClaro], 'tail');
+  },
+};
+
 // #21 Spearow — ficha /tmp/opencode/refs/spearow.json.
 // Silhueta: pássaro ereto e agressivo; cabeça dominada por juba de penas
 // espetadas marrom em zig-zag que desce até o peito; asas vermelho-salmão de
@@ -291,6 +456,71 @@ const EKANS: SpeciesArt = {
 
     // Chocalho: 4 segmentos amarelos empilhados afinando para cima.
     h.chain(0.42, 0.46, 0.24, 0.005, 0.06, 0, 4, [[0.08, 0.075, 0.08], [0.07, 0.07, 0.07], [0.06, 0.065, 0.06], [0.05, 0.065, 0.05]], chocalhoC, 'tail', { name: 'chocalho' });
+  },
+};
+
+// #24 Arbok — cobra de CAPUZ erguida: corpo roxo-acinzentado em espiras no
+// chão, pescoço em S atrás do capuz achatado e alargado, cabeça pequena no
+// topo com sobrancelhas furiosas e língua bifurcada ROSA pendente. O padrão
+// do peito é o traço decisivo na vista frontal: duas manchas olho
+// rubro-laranja de centro amarelo em contornos pretos sobre o capuz e uma
+// faixa preta larga em V abaixo, montados em caixas finas sobre a frente.
+const ARBOK: SpeciesArt = {
+  build(h) {
+    const roxo = '#8d7bb8';       // corpo e espiras
+    const capuzC = '#7d6aa8';     // placa do capuz, tom vizinho mais fundo
+    const ventre = '#b3a3d4';     // barriga inferior e anéis do pescoço
+    const preto = '#201c2c';      // contornos e faixa do padrão
+    const rubroOlho = '#d84a35';  // manchas olho do capuz
+    const amareloOlho = '#f2c94c';// centros amarelos das manchas
+    const lingua = '#e58aa0';     // língua bifurcada rosa
+    const bocaC = '#9e4458';
+    const olhoC = '#f2e8b0';      // olho claro furioso
+
+    // Espiras enroladas no chão: três lajes achatadas empilhadas.
+    h.box(0, 0.09, 0.02, 0.66, 0.16, 0.52, roxo, 'body');
+    h.box(-0.02, 0.21, 0.04, 0.56, 0.14, 0.44, roxo, 'body');
+    h.box(0.02, 0.315, 0.03, 0.46, 0.13, 0.38, roxo, 'body');
+
+    // Anéis claros da barriga inferior na face frontal das espiras.
+    h.box(0, 0.28, -0.195, 0.42, 0.045, 0.05, ventre, 'body');
+    h.box(0, 0.37, -0.165, 0.36, 0.045, 0.05, ventre, 'body');
+
+    // Pescoço em S atrás do capuz, subindo do centro das espiras.
+    h.box(0, 0.42, 0.08, 0.2, 0.2, 0.2, roxo, 'body');
+    h.box(0, 0.58, 0.03, 0.17, 0.2, 0.18, roxo, 'body');
+
+    // CAPUZ achatado e alargado atrás da cabeça: placa larga e fina cuja
+    // face frontal (-Z) recebe o padrão.
+    h.box(0, 0.68, -0.01, 0.56, 0.52, 0.13, capuzC, 'body', { name: 'capuz' });
+
+    // PADRÃO DO CAPUZ em caixas finas sobre a frente: contorno preto,
+    // mancha rubro-laranja e centro amarelo de cada olho, dos dois lados.
+    h.pair(0.155, 0.79, -0.088, 0.2, 0.17, 0.03, preto, 'body');
+    h.pair(0.155, 0.79, -0.098, 0.145, 0.12, 0.03, rubroOlho, 'body');
+    h.pair(0.155, 0.79, -0.108, 0.065, 0.065, 0.03, amareloOlho, 'body');
+
+    // Faixa preta larga em V abaixo das manchas: braços altos nos lados e
+    // ponta rebaixada no centro, em degraus.
+    h.pair(0.17, 0.615, -0.088, 0.24, 0.09, 0.03, preto, 'body');
+    h.box(0, 0.555, -0.088, 0.2, 0.09, 0.03, preto, 'body');
+
+    // Cabeça pequena no topo do capuz, boca escura e olhos furiosos com
+    // sobrancelha preta rebaixada sobre o olho claro.
+    h.box(0, 0.96, -0.03, 0.26, 0.19, 0.22, roxo, 'head');
+    h.box(0, 0.905, -0.15, 0.15, 0.07, 0.05, bocaC, 'head');
+    h.pair(0.085, 0.99, -0.135, 0.07, 0.08, 0.04, olhoC, 'head');
+    h.pair(0.085, 1.045, -0.135, 0.1, 0.03, 0.04, preto, 'head');
+
+    // LÍNGUA BIFURCADA: tronco rosa pendente à frente da boca e dois filetes
+    // abrindo para baixo sobre o centro do capuz.
+    h.box(0, 0.82, -0.17, 0.07, 0.17, 0.035, lingua, 'head');
+    h.pair(0.05, 0.715, -0.17, 0.06, 0.11, 0.032, lingua, 'head');
+
+    // Cauda saindo da lateral das espiras e enrolando para cima.
+    h.box(-0.36, 0.1, 0.12, 0.18, 0.09, 0.15, roxo, 'tail');
+    h.box(-0.48, 0.17, 0.17, 0.12, 0.16, 0.12, roxo, 'tail');
+    h.box(-0.5, 0.29, 0.19, 0.09, 0.13, 0.1, ventre, 'tail');
   },
 };
 
@@ -591,8 +821,12 @@ export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
   8: WARTORTLE,
   12: BUTTERFREE,
   16: PIDGEY,
+  17: PIDGEOTTO,
+  18: PIDGEOT,
+  20: RATICATE,
   21: SPEAROW,
   23: EKANS,
+  24: ARBOK,
   26: RAICHU,
   27: SANDSHREW,
   28: SANDSLASH,

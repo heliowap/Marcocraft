@@ -471,6 +471,118 @@ const VICTREEBEL: SpeciesArt = {
   },
 };
 
+// #72 Tentacool — lote 20 (/tmp/opencode/refs-lote20/tentacool-official.jpg + tentacool-icon.png).
+// Silhueta: água-viva azul-clara flutuante; SINO em cone/domo pontudo no topo,
+// OLHOS RUBROS grandes na frente superior (um orbe grande centro-frontal e um
+// lateral menor), boquinha com dentes brancos sob os olhos e SAIA ESCURA
+// (disco preto-azulado) sob o sino. Apenas DOIS tentáculos longos cinzentos
+// descendo dos lados e enrolando para fora — a feição que o separa do
+// Tentacruel. Porte float 0,80×1,24.
+const TENTACOOL: SpeciesArt = {
+  build(h) {
+    const sino = '#79bfe6';
+    const sinoSombra = '#579fcb';
+    const sinoLuz = '#9fd4f2';
+    const saia = '#17233b';
+    const rubi = '#c01e38';
+    const bocaEscura = '#2a1820';
+    const dentes = '#f5f2e8';
+    const tentaculo = '#8f9296';
+    const tentaculoSombra = '#73777c';
+
+    // --- Sino em cone: massa larga, domo, taper e ponta no topo ---
+    h.box(0, 0.80, 0, 0.62, 0.36, 0.52, sino, 'head', { name: 'sino' });
+    h.box(0, 1.04, 0.02, 0.48, 0.24, 0.44, sino, 'head', { name: 'domo' });
+    h.box(0, 1.14, 0.03, 0.36, 0.14, 0.36, sino, 'head', { name: 'coneMeio' });
+    h.box(0, 1.20, 0.04, 0.28, 0.16, 0.30, sinoLuz, 'head', { name: 'cone' });
+    h.box(0, 1.30, 0.05, 0.12, 0.08, 0.16, sinoLuz, 'head', { name: 'ponta' });
+
+    // Abas laterais do sino e saia escura (disco preto-azulado) sob ele.
+    h.pair(0.30, 0.66, 0, 0.22, 0.14, 0.40, sinoSombra, 'head', { name: 'abas' });
+    h.box(0, 0.58, 0, 0.58, 0.13, 0.48, saia, 'body', { name: 'saia' });
+
+    // Olhos rubros: orbe grande centro-frontal e orbe lateral menor, com
+    // brilho claro no orbe maior.
+    h.box(0.11, 0.92, -0.27, 0.25, 0.27, 0.07, rubi, 'head', { name: 'olhoGrande' });
+    h.box(-0.20, 0.88, -0.27, 0.15, 0.19, 0.07, rubi, 'head', { name: 'olhoLateral' });
+    h.box(0.18, 0.99, -0.31, 0.06, 0.06, 0.02, dentes, 'head', { name: 'brilhoOlho' });
+
+    // Boquinha pequena com dentes brancos sob os olhos.
+    h.box(-0.02, 0.68, -0.27, 0.20, 0.11, 0.05, bocaEscura, 'head', { name: 'boca' });
+    for (const desloc of [-0.045, 0.045]) {
+      h.box(-0.02 + desloc, 0.655, -0.30, 0.055, 0.06, 0.03, dentes, 'head', { name: 'dentes' });
+    }
+
+    // Apenas DOIS tentáculos longos e finos: descem dos lados da saia,
+    // enrolando para fora e subindo na ponta, em degraus.
+    for (const lado of [1, -1] as const) {
+      h.box(lado * 0.21, 0.40, 0.02, 0.09, 0.30, 0.09, tentaculoSombra, 'limb', { name: 'tentaculoBaixo' });
+      h.box(lado * 0.25, 0.19, 0.02, 0.085, 0.24, 0.085, tentaculo, 'limb', { name: 'tentaculoMeio' });
+      h.box(lado * 0.32, 0.11, 0.02, 0.20, 0.085, 0.085, tentaculo, 'limb', { name: 'tentaculoCurva' });
+      h.box(lado * 0.39, 0.18, 0.02, 0.085, 0.16, 0.085, tentaculo, 'limb', { name: 'tentaculoPonta' });
+    }
+  },
+};
+
+// #73 Tentacruel — lote 20 (/tmp/opencode/refs-lote20/tentacruel-official.jpg + tentacruel-icon.png).
+// Evolução MAIOR (contraste com Tentacool): sino azul bem mais largo e alto,
+// DOIS OLHOS RUBROS GIGANTES no topo-frontal e uma GEMA RUBRA PEQUENA redonda
+// no CENTRO da testa entre os olhos — três pontos rubros, feição decisiva.
+// Boca escura com presas brancas e MASSA de cerca de dez tentáculos cinzentos
+// pendendo e enrolando sob o sino em várias fileiras, mais um tentáculo
+// central azul pontudo descendo à frente. Porte float 1,10×1,79.
+const TENTACRUEL: SpeciesArt = {
+  build(h) {
+    const sino = '#5da9dc';
+    const sinoSombra = '#3f84bd';
+    const sinoLuz = '#82c2ec';
+    const saia = '#1c2b44';
+    const rubi = '#b81f36';
+    const bocaEscura = '#22141c';
+    const dentes = '#f5f1e6';
+    const tentaculo = '#8f9296';
+    const tentaculoSombra = '#6f7276';
+
+    // --- Sino grande: massa larga, domo, coroa no topo e asas laterais ---
+    h.box(0, 1.10, 0, 0.98, 0.56, 0.72, sino, 'head', { name: 'sino' });
+    h.box(0, 1.44, 0.03, 0.76, 0.28, 0.60, sino, 'head', { name: 'domo' });
+    h.box(0, 1.62, 0.06, 0.42, 0.16, 0.44, sinoLuz, 'head', { name: 'coroa' });
+    h.pair(0.44, 1.02, 0, 0.24, 0.20, 0.44, sinoSombra, 'head', { name: 'asas' });
+
+    // Disco escuro sob o sino, de onde pende a massa de tentáculos.
+    h.box(0, 0.82, 0, 0.84, 0.12, 0.62, saia, 'body', { name: 'saia' });
+
+    // DOIS olhos rubros gigantes no topo-frontal e a gema rubra pequena no
+    // centro da testa entre eles (três pontos rubros separados pelo azul).
+    h.pair(0.26, 1.32, -0.37, 0.25, 0.38, 0.08, rubi, 'head', { name: 'olhos' });
+    h.box(0, 1.14, -0.38, 0.12, 0.12, 0.07, rubi, 'head', { name: 'gema' });
+
+    // Boca escura com presas brancas penduradas sob os olhos.
+    h.box(0, 0.94, -0.37, 0.44, 0.18, 0.07, bocaEscura, 'head', { name: 'boca' });
+    h.pair(0.13, 0.88, -0.405, 0.07, 0.14, 0.04, dentes, 'head', { name: 'presas' });
+
+    // Tentáculo central azul pontudo descendo à frente, afunilando.
+    h.box(0, 0.70, -0.20, 0.24, 0.36, 0.16, sino, 'limb', { name: 'central1' });
+    h.box(0, 0.42, -0.20, 0.18, 0.30, 0.13, sinoSombra, 'limb', { name: 'central2' });
+    h.box(0, 0.17, -0.20, 0.11, 0.26, 0.10, sinoSombra, 'limb', { name: 'centralPonta' });
+
+    // Tentáculos externos enrolando para fora nas laterais.
+    for (const lado of [1, -1] as const) {
+      h.box(lado * 0.38, 0.56, 0.06, 0.09, 0.48, 0.09, tentaculoSombra, 'limb', { name: 'tentaculoFora' });
+      h.box(lado * 0.44, 0.36, 0.06, 0.18, 0.08, 0.09, tentaculo, 'limb', { name: 'tentaculoCurva' });
+      h.box(lado * 0.50, 0.44, 0.06, 0.08, 0.18, 0.09, tentaculo, 'limb', { name: 'tentaculoPonta' });
+    }
+
+    // Fileiras de tentáculos cinzentos pendendo sob o sino (frente e costas).
+    for (const xTent of [-0.30, -0.15, 0.15, 0.30]) {
+      h.box(xTent, 0.48, -0.14, 0.08, 0.66, 0.08, tentaculo, 'limb', { name: 'tentaculosFrente' });
+    }
+    for (const xTent of [-0.23, -0.08, 0.08, 0.23]) {
+      h.box(xTent, 0.52, 0.18, 0.08, 0.56, 0.08, tentaculoSombra, 'limb', { name: 'tentaculosTras' });
+    }
+  },
+};
+
 // #76 Golem — ficha /tmp/opencode/refs/golem.json.
 const GOLEM: SpeciesArt = {
   build(h) {
@@ -920,6 +1032,58 @@ const MUK: SpeciesArt = {
   },
 };
 
+// #90 Shellder — lote 20 (/tmp/opencode/refs-lote20/shellder-official.jpg + shellder-icon.png).
+// Silhueta: molusco bivalve ROXO; concha de duas valvas com nervuras em
+// degraus e ESPINHOS (pontas no topo e nas laterais); corpo PRETO visível no
+// vão frontal entre as valvas com DOIS OLHOS BRANCOS GRANDES de pupila
+// pontual olhando para cima; LÍNGUA ROSA LONGA E LARGA pendente para
+// fora/baixo no centro frontal — feição decisiva. Contraste com Cloyster
+// (#91, abaixo): maior, toda espinhosa e fechada, sem língua nem olhos
+// brancos assim. Porte blob 0,75×1,15.
+const SHELLDER: SpeciesArt = {
+  build(h) {
+    const concha = '#8f7fbc';
+    const conchaLuz = '#a394cc';
+    const conchaSombra = '#7766a8';
+    const conchaEscura = '#65538f';
+    const corpo = '#17121e';
+    const branco = '#fafafa';
+    const lingua = '#e9aeb8';
+    const linguaEscura = '#c97b8c';
+
+    // --- Valva superior: massa larga e baixa, domo e nervuras em degraus ---
+    h.box(0, 1.38, 0.02, 0.96, 0.52, 0.72, concha, 'body', { name: 'valvaTopo' });
+    h.box(0, 1.68, 0.06, 0.68, 0.28, 0.60, conchaLuz, 'body', { name: 'domo' });
+    h.box(0, 1.52, -0.35, 0.82, 0.07, 0.06, conchaEscura, 'body', { name: 'nervura1' });
+    h.box(0, 1.30, -0.35, 0.88, 0.07, 0.06, conchaLuz, 'body', { name: 'nervura2' });
+    h.pair(0.33, 1.48, -0.35, 0.09, 0.28, 0.06, conchaLuz, 'body', { name: 'lamelas' });
+
+    // --- Valva inferior apoiada no chão, com nervura frontal ---
+    h.box(0, 0.48, 0.04, 0.88, 0.36, 0.66, conchaSombra, 'body', { name: 'valvaBaixo' });
+    h.box(0, 0.34, -0.30, 0.72, 0.07, 0.06, conchaLuz, 'body', { name: 'nervuraBaixo' });
+
+    // Corpo preto largo no vão frontal entre as valvas.
+    h.box(0, 0.92, -0.08, 0.72, 0.58, 0.60, corpo, 'body', { name: 'corpoPreto' });
+
+    // DOIS OLHOS BRANCOS GRANDES com pupila pontual olhando para cima.
+    h.pair(0.19, 0.98, -0.40, 0.25, 0.30, 0.06, branco, 'head', { name: 'olhos' });
+    h.pair(0.19, 1.06, -0.44, 0.05, 0.065, 0.03, corpo, 'head', { name: 'pupilas' });
+
+    // LÍNGUA ROSA longa e larga pendente à frente, em três segmentos
+    // afunilando, com sulco central escuro.
+    h.box(0, 0.58, -0.40, 0.30, 0.36, 0.09, lingua, 'head', { name: 'lingua1' });
+    h.box(0, 0.28, -0.40, 0.28, 0.34, 0.09, lingua, 'head', { name: 'lingua2' });
+    h.box(0, 0.09, -0.40, 0.24, 0.22, 0.09, lingua, 'head', { name: 'linguaPonta' });
+    h.box(0, 0.32, -0.455, 0.035, 0.42, 0.03, linguaEscura, 'head', { name: 'sulcoLingua' });
+
+    // Espinhos escalonados para fora/cima: pontas no topo e laterais.
+    h.pair(0.52, 1.56, 0.04, 0.22, 0.20, 0.20, conchaEscura, 'body', { name: 'espinhosTopo' });
+    h.pair(0.62, 1.68, 0.04, 0.12, 0.24, 0.16, conchaLuz, 'body', { name: 'pontasTopo' });
+    h.pair(0.50, 1.20, 0.06, 0.20, 0.18, 0.22, conchaEscura, 'body', { name: 'espinhosLado' });
+    h.pair(0.48, 0.48, 0.06, 0.16, 0.18, 0.20, concha, 'body', { name: 'espinhosBaixo' });
+  },
+};
+
 // #91 Cloyster — ficha /tmp/opencode/refs/cloyster.json.
 const CLOYSTER: SpeciesArt = {
   build(h) {
@@ -979,6 +1143,8 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   69: BELLSPROUT,
   70: WEEPINBELL,
   71: VICTREEBEL,
+  72: TENTACOOL,
+  73: TENTACRUEL,
   76: GOLEM,
   77: PONYTA,
   78: RAPIDASH,
@@ -988,5 +1154,6 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   82: MAGNETON,
   88: GRIMER,
   89: MUK,
+  90: SHELLDER,
   91: CLOYSTER,
 };
