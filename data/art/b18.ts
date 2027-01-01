@@ -105,37 +105,41 @@ const YAMASK: SpeciesArt = {
     const ouro = '#f2cb72';
     const relevo = '#b78b42';
 
-    // Os braços nascem no colar da sombra. As pontas espessas viram
-    // para cima; a fita desce atrás da máscara e volta sob o queixo.
-    h.box(0, 0.94, 0.05, 0.47, 0.35, 0.39, capuz, 'body');
-    h.pair(0.31, 0.86, 0.02, 0.41, 0.15, 0.17, capuz, 'body');
-    h.pair(0.55, 0.76, -0.035, 0.35, 0.17, 0.21, capuz, 'body');
-    h.pair(0.71, 0.81, -0.075, 0.27, 0.234, 0.25, capuz, 'body');
-    h.pair(0.72, 0.915, -0.11, 0.21, 0.135, 0.205, capuz, 'body');
-    h.pair(0.668, 0.887, -0.193, 0.13, 0.133, 0.104, dobra, 'body');
-    h.box(0.075, 0.55, 0.08, 0.19, 0.66, 0.20, sombra, 'body');
-    h.box(0.065, 0.15, 0.036, 0.20, 0.23, 0.23, sombra, 'body');
-    h.box(0.035, 0.10, -0.11, 0.18, 0.17, 0.22, sombra, 'body');
+    // Os braços caem em degraus antes de engrossar nas mãos recurvadas;
+    // o vão sob a cabeça evita a leitura de asas abertas.
+    h.box(0, 0.705, 0.065, 0.32, 0.20, 0.20, capuz, 'body');
+    h.pair(0.18, 0.66, 0.02, 0.18, 0.08, 0.16, capuz, 'body');
+    h.pair(0.30, 0.59, 0.01, 0.20, 0.08, 0.15, capuz, 'body');
+    h.pair(0.405, 0.475, -0.005, 0.14, 0.18, 0.17, capuz, 'body');
+    h.pair(0.345, 0.55, -0.015, 0.10, 0.12, 0.15, capuz, 'body');
+    h.pair(0.397, 0.485, -0.101, 0.045, 0.065, 0.035, dobra, 'body');
 
-    // A máscara tem testa, queixo estreito, sulcos dos olhos e nariz em relevo.
-    h.box(0.035, 0.38, -0.12, 0.40, 0.39, 0.17, ouro, 'body');
-    h.box(0.035, 0.57, -0.105, 0.29, 0.15, 0.15, ouro, 'body');
-    h.box(0.035, 0.20, -0.111, 0.28, 0.18, 0.16, ouro, 'body');
-    h.box(-0.066, 0.435, -0.202, 0.11, 0.042, 0.035, relevo, 'body');
-    h.box(0.136, 0.435, -0.202, 0.11, 0.042, 0.035, relevo, 'body');
-    h.box(0.035, 0.365, -0.213, 0.063, 0.15, 0.055, relevo, 'body');
-    h.box(0.035, 0.253, -0.194, 0.19, 0.027, 0.033, relevo, 'body');
+    // A fita escura desce por trás da máscara e fecha o gancho sob o queixo.
+    h.box(0.06, 0.56, 0.055, 0.12, 0.30, 0.16, sombra, 'body');
+    h.box(0.075, 0.30, 0.03, 0.15, 0.42, 0.16, sombra, 'body');
+    h.box(0.035, 0.055, -0.025, 0.13, 0.11, 0.15, sombra, 'body');
 
-    // O colar cobre a junta; olho e ponta do capuz acompanham a cabeça.
-    h.box(0, 1.15, 0, 0.62, 0.46, 0.39, capuz, 'head');
-    h.box(0, 1.005, -0.045, 0.47, 0.25, 0.35, capuz, 'head');
-    h.box(0.024, 1.36, 0.045, 0.40, 0.27, 0.29, capuz, 'head');
-    h.box(-0.015, 1.51, 0.08, 0.27, 0.20, 0.23, capuz, 'head');
-    h.box(-0.127, 1.61, 0.078, 0.17, 0.13, 0.17, capuz, 'head');
-    h.box(-0.029, 1.19, -0.194, 0.24, 0.26, 0.075, rubro, 'head');
-    h.box(-0.029, 1.19, -0.194, 0.32, 0.18, 0.075, rubro, 'head');
-    h.box(0.094, 1.101, -0.192, 0.09, 0.092, 0.075, rubro, 'head');
-    h.box(-0.025, 1.204, -0.235, 0.053, 0.09, 0.035, pupila, 'head');
+    // A máscara é quase um rosto oval inteiro: boa largura, testa e queixo
+    // em degraus, com olhos cavados, nariz comprido e boca gravada.
+    h.box(0.005, 0.34, -0.10, 0.28, 0.24, 0.13, ouro, 'body');
+    h.box(0.005, 0.48, -0.105, 0.21, 0.14, 0.13, ouro, 'body');
+    h.box(0.005, 0.17, -0.095, 0.18, 0.16, 0.14, ouro, 'body');
+    h.box(-0.055, 0.38, -0.176, 0.075, 0.028, 0.035, relevo, 'body');
+    h.box(0.065, 0.38, -0.176, 0.075, 0.028, 0.035, relevo, 'body');
+    h.box(0.005, 0.315, -0.181, 0.035, 0.11, 0.04, relevo, 'body');
+    h.box(0.005, 0.225, -0.176, 0.13, 0.025, 0.035, relevo, 'body');
+
+    // O capuz é uma massa única em lágrima, não um bico: base larga,
+    // coroa deslocada e ponta curva para a esquerda. O olho fica à frente.
+    h.box(0.01, 0.71, 0.015, 0.40, 0.20, 0.34, capuz, 'head');
+    h.box(0.015, 0.88, 0.04, 0.34, 0.30, 0.32, capuz, 'head');
+    h.box(-0.01, 1.02, 0.055, 0.27, 0.20, 0.28, capuz, 'head');
+    h.box(-0.07, 1.065, 0.065, 0.15, 0.17, 0.22, capuz, 'head');
+    h.box(-0.145, 1.075, 0.06, 0.09, 0.11, 0.20, capuz, 'head');
+    h.box(0.045, 0.885, -0.16, 0.17, 0.22, 0.06, rubro, 'head');
+    h.box(0.045, 0.875, -0.161, 0.22, 0.15, 0.06, rubro, 'head');
+    h.box(0.13, 0.80, -0.16, 0.08, 0.09, 0.06, rubro, 'head');
+    h.box(0.015, 0.92, -0.20, 0.045, 0.075, 0.03, pupila, 'head');
   },
 };
 
@@ -151,31 +155,43 @@ const COFAGRIGUS: SpeciesArt = {
     const dentes = '#fff3d8';
     const sombra = '#474b4a';
 
-    h.box(0, 0.71, 0.086, 0.55, 1.15, 0.445, casco, 'body');
-    h.box(0, 0.635, -0.182, 0.55, 0.91, 0.23, ouro, 'body');
-    h.box(0, 0.64, -0.291, 0.31, 0.90, 0.095, tampa, 'body');
-    h.box(0, 0.174, -0.016, 0.65, 0.136, 0.57, ouro, 'body');
+    // O casco alarga nos ombros e afunila em degraus até a base curta,
+    // sem a tábua retangular que antes servia de pedestal.
+    h.box(0, 0.84, 0.07, 0.48, 1.30, 0.42, casco, 'body');
+    h.box(0, 1.05, -0.14, 0.64, 0.64, 0.20, ouro, 'body');
+    h.box(0, 0.49, -0.245, 0.34, 0.64, 0.10, tampa, 'body');
+    h.box(0, 0.11, -0.01, 0.40, 0.22, 0.44, ouro, 'body');
 
-    // O toucado envolve o pivô da face, que pode olhar sem girar a tampa.
-    h.box(0, 1.192, -0.005, 0.86, 0.49, 0.54, azul, 'body');
-    h.box(0, 1.411, -0.185, 0.21, 0.27, 0.21, azul, 'body');
-    h.box(0, 1.15, -0.266, 0.845, 0.135, 0.077, ouro, 'body');
-    h.box(0, 1.211, -0.251, 0.54, 0.235, 0.20, face, 'head');
-    h.box(0, 1.34, -0.301, 0.20, 0.17, 0.12, ouro, 'head');
-    h.pair(0.146, 1.229, -0.347, 0.113, 0.099, 0.038, rubro, 'head');
-    h.box(0, 1.093, -0.323, 0.26, 0.087, 0.073, dentes, 'head');
+    // Toucado largo com medalhão dourado na testa; a face escura avança
+    // sobre ele para que os olhos e o sorriso branco tenham contraste.
+    h.box(0, 1.35, -0.01, 0.82, 0.38, 0.48, azul, 'body');
+    h.box(0, 1.39, -0.275, 0.20, 0.16, 0.10, ouro, 'body');
+    h.box(0, 1.20, -0.28, 0.48, 0.25, 0.12, face, 'head');
+    h.pair(0.135, 1.20, -0.35, 0.11, 0.085, 0.06, rubro, 'head');
+    h.box(0, 1.095, -0.35, 0.30, 0.085, 0.05, dentes, 'head');
 
-    // Cada punho emerge pela lateral e abre em palma com dedos separados.
-    // Os quatro braços são sombra ligada ao casco; não usam a passada de pernas.
-    h.pair(0.46, 1.027, 0.105, 0.40, 0.108, 0.16, sombra, 'body');
-    h.pair(0.707, 1.221, 0.10, 0.27, 0.335, 0.19, sombra, 'body');
-    h.pair(0.652, 1.501, 0.105, 0.084, 0.291, 0.125, sombra, 'body');
-    h.pair(0.799, 1.514, 0.092, 0.083, 0.292, 0.132, sombra, 'body');
-    h.pair(0.916, 1.347, 0.109, 0.196, 0.09, 0.128, sombra, 'body');
-    h.pair(0.443, 0.476, 0.132, 0.36, 0.095, 0.144, sombra, 'body');
-    h.pair(0.692, 0.336, 0.128, 0.337, 0.245, 0.182, sombra, 'body');
-    h.pair(0.792, 0.200, 0.111, 0.094, 0.268, 0.126, sombra, 'body');
-    h.pair(0.923, 0.321, 0.112, 0.228, 0.087, 0.133, sombra, 'body');
+    // Cada braço vira uma palma larga com três dedos escalonados em leque.
+    // Há um par alto e um par baixo, todos ligados ao casco.
+    h.box(0.37, 1.10, 0.11, 0.30, 0.06, 0.15, sombra, 'body');
+    h.box(0.52, 1.20, 0.10, 0.22, 0.18, 0.16, sombra, 'body');
+    h.box(0.47, 1.485, 0.10, 0.06, 0.41, 0.14, sombra, 'body');
+    h.box(0.55, 1.44, 0.10, 0.06, 0.32, 0.14, sombra, 'body');
+    h.box(0.635, 1.39, 0.10, 0.06, 0.22, 0.14, sombra, 'body');
+    h.box(-0.39, 1.02, 0.12, 0.32, 0.06, 0.15, sombra, 'body');
+    h.box(-0.55, 1.12, 0.11, 0.22, 0.16, 0.16, sombra, 'body');
+    h.box(-0.48, 1.32, 0.11, 0.06, 0.30, 0.14, sombra, 'body');
+    h.box(-0.56, 1.29, 0.11, 0.06, 0.26, 0.14, sombra, 'body');
+    h.box(-0.635, 1.25, 0.11, 0.06, 0.20, 0.14, sombra, 'body');
+    h.box(0.37, 0.57, 0.11, 0.30, 0.07, 0.15, sombra, 'body');
+    h.box(0.52, 0.47, 0.10, 0.22, 0.15, 0.16, sombra, 'body');
+    h.box(0.45, 0.27, 0.10, 0.06, 0.34, 0.14, sombra, 'body');
+    h.box(0.54, 0.29, 0.10, 0.06, 0.28, 0.14, sombra, 'body');
+    h.box(0.635, 0.32, 0.10, 0.06, 0.20, 0.14, sombra, 'body');
+    h.box(-0.38, 0.53, 0.12, 0.32, 0.08, 0.15, sombra, 'body');
+    h.box(-0.535, 0.42, 0.11, 0.22, 0.16, 0.16, sombra, 'body');
+    h.box(-0.455, 0.23, 0.11, 0.06, 0.26, 0.14, sombra, 'body');
+    h.box(-0.545, 0.25, 0.11, 0.06, 0.24, 0.14, sombra, 'body');
+    h.box(-0.625, 0.28, 0.11, 0.06, 0.20, 0.14, sombra, 'body');
   },
 };
 

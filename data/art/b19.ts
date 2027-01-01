@@ -84,38 +84,43 @@ const LAMPENT: SpeciesArt = {
 // #609 Chandelure — globo gradeado, quatro castiçais e labareda central alta.
 const CHANDELURE: SpeciesArt = {
   build(h) {
-    const ferro = '#3d3744';
+    const ferro = '#342f3b';
     const ferroFrio = '#464050';
-    const vidro = '#b7c9e6';
-    const vidroClaro = '#cad6ed';
-    const chamaAzul = '#799fdf';
-    const chamaRoxa = '#7e6abb';
+    const vidro = '#829ec2';
+    const vidroClaro = '#a0b5d3';
+    const chamaAzul = '#78a7e8';
+    const chamaRoxa = '#8065c2';
 
-    h.box(0, 0.651, 0, 0.56, 0.384, 0.43, vidro, 'head');
-    h.box(0, 0.658, 0, 0.437, 0.446, 0.57, vidroClaro, 'head');
-    h.box(0, 0.653, 0, 0.58, 0.035, 0.586, ferroFrio, 'head');
-    h.pair(0.113, 0.66, 0, 0.033, 0.431, 0.613, ferro, 'head');
-    h.pair(0.117, 0.654, -0.32, 0.118, 0.112, 0.067, '#ffdb63', 'head');
-    h.box(0, 0.891, 0, 0.337, 0.113, 0.32, ferro, 'head');
-    h.box(0, 0.455, 0.002, 0.47, 0.175, 0.389, ferro, 'body');
-    h.box(0, 0.345, 0.004, 0.174, 0.164, 0.181, ferro, 'body');
-
-    // Cada lado bifurca no mesmo arco: castiçal exterior recuado,
-    // castiçal interior adiantado, com quatro pontas visíveis de frente.
-    h.pair(0.389, 0.389, -0.032, 0.428, 0.065, 0.234, ferro, 'body');
-    h.pair(0.602, 0.457, 0.03, 0.178, 0.167, 0.157, ferroFrio, 'body');
-    h.pair(0.671, 0.609, 0.09, 0.103, 0.291, 0.133, ferro, 'body');
-    h.pair(0.421, 0.524, -0.153, 0.08, 0.334, 0.118, ferro, 'body');
-    h.pair(0.676, 0.791, 0.09, 0.148, 0.163, 0.153, chamaAzul, 'body');
-    h.pair(0.714, 0.918, 0.086, 0.075, 0.149, 0.079, chamaRoxa, 'body');
-    h.pair(0.414, 0.737, -0.156, 0.124, 0.153, 0.13, chamaAzul, 'body');
-    h.pair(0.446, 0.839, -0.174, 0.067, 0.129, 0.073, chamaRoxa, 'body');
+    // O globo é mais largo que alto; a grade escura fecha o equador,
+    // as duas laterais e o meridiano frontal sem virar uma placa clara.
+    h.box(0, 0.61, 0, 0.58, 0.28, 0.42, vidro, 'head');
+    h.box(0, 0.62, 0, 0.40, 0.40, 0.52, vidroClaro, 'head');
+    h.box(0, 0.61, 0, 0.60, 0.05, 0.56, ferroFrio, 'head');
+    h.pair(0.14, 0.62, 0, 0.04, 0.45, 0.58, ferro, 'head');
+    h.box(0, 0.61, -0.275, 0.04, 0.43, 0.07, ferro, 'head');
+    h.pair(0.12, 0.58, -0.272, 0.11, 0.11, 0.06, '#ffd94f', 'head');
+    h.box(0, 0.86, 0, 0.34, 0.12, 0.32, ferro, 'head');
+    h.box(0, 0.38, 0, 0.48, 0.18, 0.38, ferro, 'head');
 
     // A chama maior nasce estreita, abre uma barriga e dobra-se no alto.
-    h.box(-0.02, 1.009, 0.009, 0.133, 0.192, 0.163, chamaAzul, 'head');
-    h.box(0.036, 1.128, 0.006, 0.174, 0.195, 0.181, chamaRoxa, 'head');
-    h.box(0.085, 1.268, 0.049, 0.18, 0.192, 0.154, chamaRoxa, 'head');
-    h.box(0.033, 1.419, 0.098, 0.083, 0.19, 0.095, chamaRoxa, 'head');
+    h.box(0, 0.99, 0.01, 0.16, 0.18, 0.16, chamaAzul, 'head');
+    h.box(-0.065, 1.15, 0.025, 0.21, 0.23, 0.18, chamaRoxa, 'head');
+    h.box(0.07, 1.36, 0.065, 0.17, 0.24, 0.15, chamaRoxa, 'head');
+    h.box(-0.01, 1.63, 0.105, 0.09, 0.36, 0.10, chamaRoxa, 'head');
+
+    // Pingente central curto e bipartido: ele ancora os braços sem virar perna.
+    h.box(0, 0.30, 0, 0.32, 0.24, 0.30, ferro, 'body');
+    h.box(0, 0.11, 0, 0.12, 0.22, 0.12, ferro, 'body');
+
+    // Cada lado sobe em dois castiçais desencontrados: o interno vem à
+    // frente e o externo recua, deixando quatro chamas separadas da central.
+    h.pair(0.31, 0.22, 0.02, 0.45, 0.07, 0.14, ferro, 'body');
+    h.pair(0.56, 0.39, 0.07, 0.10, 0.32, 0.13, ferro, 'body');
+    h.pair(0.38, 0.365, -0.10, 0.09, 0.28, 0.12, ferro, 'body');
+    h.pair(0.60, 0.66, 0.07, 0.14, 0.25, 0.14, chamaAzul, 'body');
+    h.pair(0.67, 0.84, 0.065, 0.08, 0.20, 0.08, chamaRoxa, 'body');
+    h.pair(0.38, 0.595, -0.13, 0.12, 0.23, 0.12, chamaAzul, 'body');
+    h.pair(0.41, 0.745, -0.145, 0.065, 0.18, 0.07, chamaRoxa, 'body');
   },
 };
 
@@ -161,37 +166,54 @@ const AXEW: SpeciesArt = {
 const FRAXURE: SpeciesArt = {
   build(h) {
     const verde = '#739967';
+    const verdeEscuro = '#628a58';
     const verdeClaro = '#8fb17b';
     const cinza = '#62616a';
-    const presa = '#898b92';
+    const cinzaEscuro = '#51515a';
+    const cinzaClaro = '#707079';
+    const presa = '#92959d';
+    const focinho = '#55565f';
     const rubro = '#b95349';
 
-    h.box(0, 0.51, 0.105, 0.686, 0.494, 0.547, cinza, 'body');
-    h.box(0, 0.778, 0.044, 0.675, 0.415, 0.509, verde, 'body');
-    h.box(0, 0.711, -0.188, 0.416, 0.294, 0.208, verdeClaro, 'body');
-    h.box(0, 0.488, -0.166, 0.156, 0.139, 0.07, rubro, 'body');
+    // Estágio intermediário: o verde domina o tronco e o quadril cinza é
+    // estreito, sem a couraça maciça que empurra a silhueta para Haxorus.
+    h.box(0, 0.41, 0.07, 0.42, 0.36, 0.36, cinza, 'body');
+    h.box(0, 0.73, -0.05, 0.50, 0.44, 0.38, verde, 'body');
+    h.box(0, 0.71, -0.245, 0.25, 0.30, 0.14, verdeClaro, 'body');
 
-    h.pair(0.268, 0.252, 0.095, 0.295, 0.411, 0.374, cinza, 'limb');
-    h.pair(0.304, 0.069, 0.027, 0.256, 0.138, 0.319, cinza, 'limb');
-    h.pair(0.318, 0.06, -0.129, 0.228, 0.10, 0.103, rubro, 'limb');
-    h.pair(0.408, 0.745, -0.012, 0.365, 0.197, 0.237, verde, 'limb');
-    h.pair(0.61, 0.715, -0.066, 0.148, 0.103, 0.142, rubro, 'limb');
+    // Pernas mais finas e afastadas: coxa curta embutida no quadril,
+    // pé projetado para a frente e garra vermelha discreta.
+    h.pair(0.17, 0.29, 0.03, 0.19, 0.32, 0.26, cinza, 'limb');
+    h.pair(0.24, 0.09, -0.01, 0.18, 0.18, 0.25, cinzaEscuro, 'limb');
+    h.pair(0.26, 0.05, -0.17, 0.12, 0.06, 0.12, rubro, 'limb');
 
-    // Cabeça projetada, com focinho superior e maxilar inferior recuado.
-    h.box(0, 1.022, -0.155, 0.486, 0.398, 0.409, verde, 'head');
-    h.box(0, 1.072, -0.367, 0.415, 0.153, 0.28, presa, 'head');
-    h.box(0, 0.875, -0.344, 0.334, 0.104, 0.262, cinza, 'head');
-    h.box(0, 0.959, -0.375, 0.289, 0.186, 0.179, '#573744', 'head');
-    h.box(0, 0.914, -0.445, 0.212, 0.081, 0.108, '#c78186', 'head');
-    h.pair(0.213, 1.134, -0.404, 0.096, 0.075, 0.082, '#e98972', 'head');
-    h.pair(0.392, 1.012, -0.395, 0.444, 0.108, 0.215, presa, 'head');
-    h.pair(0.641, 1.025, -0.477, 0.219, 0.052, 0.112, rubro, 'head');
-    h.box(0, 1.22, -0.118, 0.252, 0.274, 0.278, verde, 'head');
-    h.box(0, 1.173, 0.063, 0.193, 0.196, 0.218, verdeClaro, 'head');
+    // Braços juvenis, curtos e verdes, com as garras rentes ao tronco.
+    h.pair(0.30, 0.77, -0.06, 0.18, 0.12, 0.17, verde, 'limb');
+    h.pair(0.39, 0.71, -0.12, 0.07, 0.08, 0.11, rubro, 'limb');
 
-    h.box(0, 0.455, 0.405, 0.353, 0.289, 0.293, cinza, 'tail');
-    h.box(0, 0.531, 0.602, 0.233, 0.257, 0.266, cinza, 'tail');
-    h.box(0, 0.65, 0.736, 0.123, 0.187, 0.165, rubro, 'tail');
+    // Cabeça baixa e focinho/máscara escura projetados; a boca rosada fica
+    // aberta sob o rebordo, com olhos vermelhos pequenos na máscara.
+    h.box(0, 0.99, -0.18, 0.44, 0.30, 0.36, verdeEscuro, 'head');
+    h.box(0, 1.075, -0.43, 0.28, 0.15, 0.36, focinho, 'head');
+    h.box(0, 0.92, -0.42, 0.30, 0.18, 0.20, '#49303e', 'head');
+    h.box(0, 0.875, -0.49, 0.21, 0.09, 0.12, '#c77d86', 'head');
+    h.box(0, 0.84, -0.36, 0.28, 0.08, 0.22, cinzaClaro, 'head');
+    h.pair(0.135, 1.105, -0.615, 0.075, 0.09, 0.04, '#e66f5f', 'head');
+
+    // As presas nascem separadas no maxilar e descem em degraus para trás
+    // e para os lados: o vão escuro da boca permanece, sem barra frontal.
+    h.pair(0.25, 1.02, -0.40, 0.20, 0.09, 0.14, presa, 'head');
+    h.pair(0.375, 0.965, -0.31, 0.17, 0.085, 0.18, presa, 'head');
+    h.pair(0.51, 0.905, -0.20, 0.15, 0.09, 0.20, rubro, 'head');
+
+    // Duas cristas finas e próximas inclinam-se para trás como folha reptiliana.
+    h.box(0, 1.18, -0.08, 0.20, 0.22, 0.20, verde, 'head');
+    h.box(0, 1.34, 0.04, 0.12, 0.24, 0.17, verdeClaro, 'head');
+
+    // Cauda suspensa e afilada: base cinza curta e ponta carmim erguida,
+    // com deslocamento diagonal suficiente para leitura reptiliana.
+    h.box(0.04, 0.41, 0.29, 0.24, 0.22, 0.32, cinza, 'tail');
+    h.box(0.12, 0.59, 0.53, 0.11, 0.20, 0.24, rubro, 'tail');
   },
 };
 

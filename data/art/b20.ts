@@ -13,35 +13,38 @@ const DEINO: SpeciesArt = {
     const pintas = '#a64b78';
     const boca = '#754b62';
 
-    h.box(0, 0.30, 0.13, 0.65, 0.36, 0.65, pele, 'body');
-    h.pair(0.25, 0.15, -0.11, 0.20, 0.30, 0.25, pele, 'limb');
-    h.pair(0.28, 0.16, 0.335, 0.20, 0.32, 0.26, pele, 'limb');
+    // Tronco erguido sobre quatro colunas azuis separadas em duas fileiras.
+    h.box(0, 0.34, 0.15, 0.64, 0.34, 0.62, pele, 'body');
+    h.pair(0.25, 0.17, -0.13, 0.19, 0.34, 0.24, pele, 'limb');
+    h.pair(0.28, 0.18, 0.36, 0.20, 0.36, 0.25, pele, 'limb');
 
     // Gola escura arrepiada sobre o dorso, com pintas visíveis de frente e de lado.
-    h.box(0, 0.43, -0.055, 0.64, 0.30, 0.52, crina, 'body');
-    h.pair(0.30, 0.49, 0.01, 0.24, 0.13, 0.38, crina, 'body');
-    h.pair(0.24, 0.37, -0.225, 0.15, 0.12, 0.22, crina, 'body');
-    h.box(0.145, 0.435, -0.331, 0.09, 0.08, 0.035, pintas, 'body');
-    h.box(-0.175, 0.478, -0.321, 0.065, 0.06, 0.04, pintas, 'body');
-    h.pair(0.343, 0.433, 0.04, 0.04, 0.07, 0.085, pintas, 'body');
-    h.box(0, 0.375, 0.47, 0.19, 0.14, 0.22, pele, 'tail');
-    h.box(0, 0.423, 0.562, 0.11, 0.08, 0.14, pele, 'tail');
+    h.box(0, 0.47, -0.03, 0.68, 0.30, 0.50, crina, 'body');
+    h.pair(0.30, 0.51, 0.02, 0.24, 0.16, 0.36, crina, 'body');
+    h.pair(0.25, 0.39, -0.23, 0.15, 0.14, 0.20, crina, 'body');
+    h.box(0.145, 0.455, -0.298, 0.09, 0.075, 0.04, pintas, 'body');
+    h.box(-0.175, 0.49, -0.288, 0.065, 0.06, 0.04, pintas, 'body');
+    h.pair(0.355, 0.455, 0.01, 0.04, 0.07, 0.085, pintas, 'body');
+    h.box(0, 0.39, 0.50, 0.19, 0.14, 0.22, pele, 'tail');
+    h.box(0, 0.43, 0.60, 0.11, 0.08, 0.14, pele, 'tail');
 
-    // O focinho azul sai debaixo da franja, que esconde os dois olhos.
-    h.box(0, 0.61, -0.155, 0.29, 0.42, 0.31, crina, 'head');
-    h.box(0, 0.867, -0.255, 0.60, 0.35, 0.46, crina, 'head');
-    h.box(0, 1.012, -0.245, 0.45, 0.13, 0.36, franja, 'head');
-    h.box(0, 0.72, -0.37, 0.45, 0.19, 0.37, focinho, 'head');
-    h.box(0, 0.655, -0.425, 0.35, 0.10, 0.26, focinho, 'head');
-    h.box(0, 0.698, -0.55, 0.27, 0.055, 0.055, boca, 'head');
-    h.box(0, 0.847, -0.465, 0.56, 0.20, 0.16, franja, 'head');
-    h.pair(0.16, 0.781, -0.461, 0.14, 0.10, 0.15, franja, 'head');
-    h.box(0, 0.782, -0.485, 0.11, 0.10, 0.13, franja, 'head');
+    // Dois segmentos de pescoço avançam para a frente antes da cabeça grande.
+    h.box(0, 0.60, -0.15, 0.28, 0.46, 0.30, crina, 'head');
+    h.box(0, 0.78, -0.29, 0.30, 0.42, 0.32, crina, 'head');
+    h.box(0, 0.94, -0.42, 0.56, 0.36, 0.42, crina, 'head');
 
-    // Um único tufo alto, inclinado para trás.
-    h.box(0, 1.00, -0.12, 0.22, 0.20, 0.23, crina, 'head');
-    h.box(0, 1.105, -0.065, 0.14, 0.15, 0.16, crina, 'head');
-    h.box(0, 1.185, -0.025, 0.08, 0.11, 0.10, crina, 'head');
+    // O focinho azul projeta-se bem além da franja; os olhos continuam cobertos.
+    h.box(0, 0.78, -0.58, 0.43, 0.24, 0.28, focinho, 'head');
+    h.box(0, 0.69, -0.68, 0.32, 0.22, 0.20, focinho, 'head');
+    h.box(0, 0.645, -0.79, 0.24, 0.052, 0.055, boca, 'head');
+    h.box(0, 0.90, -0.64, 0.57, 0.22, 0.22, franja, 'head');
+    h.pair(0.17, 0.86, -0.66, 0.14, 0.12, 0.16, franja, 'head');
+    h.box(0, 0.86, -0.665, 0.12, 0.12, 0.15, franja, 'head');
+
+    // Um único tufo alto, escalonado para trás como a ponta varrida da referência.
+    h.box(0, 1.06, -0.29, 0.22, 0.18, 0.22, crina, 'head');
+    h.box(0, 1.16, -0.18, 0.14, 0.16, 0.16, crina, 'head');
+    h.box(0, 1.26, -0.06, 0.085, 0.12, 0.10, crina, 'head');
   },
 };
 
@@ -57,35 +60,35 @@ const ZWEILOUS: SpeciesArt = {
     const boca = '#8b526c';
     const garras = '#dad0bd';
 
-    h.box(0, 0.34, 0.14, 0.83, 0.50, 0.81, pele, 'body');
-    h.pair(0.345, 0.29, -0.158, 0.215, 0.24, 0.35, faixa, 'body');
-    h.pair(0.29, 0.51, -0.105, 0.37, 0.34, 0.55, crina, 'body');
-    h.box(0, 0.34, 0.575, 0.22, 0.17, 0.25, pele, 'tail');
+    h.box(0, 0.35, 0.14, 0.82, 0.46, 0.76, pele, 'body');
+    h.pair(0.31, 0.29, -0.12, 0.20, 0.22, 0.30, faixa, 'body');
+    h.box(0, 0.53, -0.02, 0.74, 0.26, 0.55, crina, 'body');
+    h.box(0, 0.35, 0.59, 0.21, 0.17, 0.24, pele, 'tail');
 
-    // As quatro garras compartilham os pivôs das patas, enraizados no tronco.
-    h.pair(0.38, 0.19, -0.145, 0.29, 0.38, 0.30, pele, 'limb');
-    h.pair(0.42, 0.20, 0.395, 0.29, 0.40, 0.32, pele, 'limb');
-    h.pair(0.42, 0.05, -0.280, 0.15, 0.10, 0.11, garras, 'limb');
-    h.pair(0.45, 0.05, 0.254, 0.15, 0.10, 0.11, garras, 'limb');
+    // Quatro apoios robustos, com garras claras voltadas para a frente.
+    h.pair(0.38, 0.20, -0.16, 0.27, 0.40, 0.29, pele, 'limb');
+    h.pair(0.41, 0.21, 0.38, 0.28, 0.42, 0.30, pele, 'limb');
+    h.pair(0.41, 0.05, -0.325, 0.15, 0.10, 0.11, garras, 'limb');
+    h.pair(0.44, 0.05, 0.215, 0.15, 0.10, 0.11, garras, 'limb');
 
-    // Lâminas curtas no dorso, sem a envergadura nem o leque de Hydreigon.
-    h.pair(0.395, 0.68, 0.215, 0.49, 0.135, 0.25, asa, 'wing');
-    h.pair(0.575, 0.733, 0.298, 0.25, 0.085, 0.16, asa, 'wing');
+    // Uma única lâmina vestigial por lado, fina e baixa atrás dos pescoços.
+    h.pair(0.40, 0.66, 0.25, 0.52, 0.09, 0.17, asa, 'wing');
 
-    // A raiz comum fica enterrada na gola; os pescoços se separam acima dela.
-    h.box(0, 0.56, -0.185, 0.82, 0.28, 0.53, crina, 'head');
+    // A gola comum fica baixa; cada pescoço sobe em dois segmentos independentes.
+    h.box(0, 0.64, -0.10, 0.68, 0.28, 0.45, crina, 'head');
     for (const lado of [-1, 1]) {
-      const x = lado * 0.295;
-      const y = lado < 0 ? 1.11 : 1.04;
-      const z = lado < 0 ? -0.28 : -0.45;
+      const x = lado * 0.34;
+      const alto = lado < 0 ? 0.03 : 0;
+      const desvio = lado < 0 ? -0.035 : 0.035;
 
-      h.box(x, y - 0.265, z + 0.145, 0.29, 0.51, 0.32, crina, 'head');
-      h.box(x, y - 0.103, z - 0.12, 0.39, 0.225, 0.37, focinho, 'head');
-      h.box(x, y + 0.025, z, 0.49, 0.32, 0.48, franja, 'head');
-      h.box(x - lado * 0.112, y + 0.23, z + 0.09, 0.095, 0.22, 0.13, crina, 'head');
-      h.box(x + lado * 0.20, y + 0.278, z + 0.16, 0.105, 0.27, 0.15, crina, 'head');
+      h.box(lado * 0.20, 0.78 + alto * 0.35, -0.12 + desvio * 0.4, 0.22, 0.42, 0.26, crina, 'head');
+      h.box(lado * 0.30, 1.00 + alto * 0.65, -0.22 + desvio, 0.23, 0.40, 0.27, crina, 'head');
+      h.box(x, 1.20 + alto, -0.33 + desvio, 0.42, 0.34, 0.40, franja, 'head');
+      h.box(x, 1.11 + alto, -0.52 + desvio, 0.33, 0.18, 0.23, focinho, 'head');
+      h.box(x, 1.055 + alto, -0.645 + desvio, lado < 0 ? 0.24 : 0.20, lado < 0 ? 0.14 : 0.055, 0.045, boca, 'head');
+      h.box(x - lado * 0.12, 1.43 + alto, -0.28 + desvio, 0.09, 0.25, 0.12, crina, 'head');
+      h.box(x + lado * 0.13, 1.46 + alto, -0.20 + desvio, 0.10, 0.28, 0.13, crina, 'head');
     }
-    h.box(-0.295, 0.978, -0.582, 0.25, 0.105, 0.054, boca, 'head');
   },
 };
 
@@ -101,36 +104,39 @@ const HYDREIGON: SpeciesArt = {
     const olhos = '#a14d68';
     const boca = '#63364f';
 
-    // As pernas pontudas ficam recolhidas no tronco; só a cauda desce até a base.
-    h.box(0, 1.115, 0.08, 0.59, 0.74, 0.49, pele, 'body');
-    h.box(0, 1.07, -0.163, 0.31, 0.60, 0.12, ventre, 'body');
-    h.pair(0.253, 0.73, -0.04, 0.15, 0.48, 0.21, pele, 'body');
-    h.box(0, 1.414, -0.011, 1.03, 0.34, 0.60, crina, 'body');
+    // O tronco fica curto e inclinado para a frente; as pernas são apenas
+    // dois apêndices recolhidos, muito acima da ponta da cauda.
+    h.box(0, 1.00, 0.02, 0.48, 0.46, 0.50, pele, 'body');
+    h.box(0, 0.84, 0.00, 0.18, 0.82, 0.10, ventre, 'body');
+    h.pair(0.16, 0.69, -0.03, 0.13, 0.30, 0.17, pele, 'body');
+    h.box(0, 1.34, 0.17, 0.86, 0.82, 0.50, crina, 'body');
 
-    h.box(0, 0.58, 0.143, 0.28, 0.67, 0.29, pele, 'tail');
-    h.box(0, 0.498, 0.021, 0.205, 0.64, 0.14, ventre, 'tail');
-    h.box(0.08, 0.192, 0.322, 0.152, 0.384, 0.22, crina, 'tail');
+    // Cauda comprida e estreita até o chão, com a ponta escura quebrada para trás.
+    h.box(0, 0.43, 0.16, 0.21, 0.86, 0.24, pele, 'tail');
+    h.box(0.04, 0.17, 0.29, 0.16, 0.34, 0.20, crina, 'tail');
 
-    // Cada raiz sustenta uma lâmina ascendente em dois degraus e duas mais
-    // horizontais, com vãos entre as pontas.
-    h.pair(0.282, 1.547, 0.25, 0.28, 0.40, 0.23, asa, 'wing');
-    h.pair(0.457, 1.743, 0.342, 0.22, 0.28, 0.16, asa, 'wing');
-    h.pair(0.574, 1.906, 0.402, 0.19, 0.24, 0.13, asa, 'wing');
-    h.pair(0.568, 1.538, 0.42, 0.51, 0.11, 0.20, asa, 'wing');
-    h.pair(0.518, 1.307, 0.284, 0.43, 0.11, 0.17, asa, 'wing');
+    // Os braços escuros avançam em profundidade, não como braços humanos
+    // abertos. Cada mão é uma cabeça azul alongada, com boca aberta em magenta.
+    h.pair(0.40, 1.10, -0.18, 0.24, 0.14, 0.50, crina, 'body');
+    h.pair(0.55, 1.12, -0.31, 0.30, 0.28, 0.30, focinho, 'body');
+    h.pair(0.56, 1.04, -0.49, 0.25, 0.17, 0.20, focinho, 'body');
+    h.pair(0.56, 0.985, -0.605, 0.21, 0.11, 0.045, boca, 'body');
 
-    // As duas cabeças menores são extremidades dos braços. A linha magenta
-    // sob o focinho é a boca; os olhos ficam reservados à cabeça principal.
-    h.pair(0.539, 1.278, -0.414, 0.334, 0.26, 0.34, focinho, 'body');
-    h.pair(0.545, 1.227, -0.579, 0.212, 0.092, 0.051, boca, 'body');
+    // Uma raiz estreita fica escondida na capa dorsal e sustenta as três
+    // lâminas escuras de cada lado, escalonadas em altura e profundidade.
+    h.pair(0.31, 1.58, 0.44, 0.24, 0.82, 0.16, crina, 'wing');
+    h.pair(0.62, 1.32, 0.42, 0.52, 0.11, 0.16, asa, 'wing');
+    h.pair(0.66, 1.62, 0.46, 0.56, 0.11, 0.16, asa, 'wing');
+    h.pair(0.64, 1.86, 0.45, 0.50, 0.14, 0.16, asa, 'wing');
 
-    // A juba magenta enquadra a face azul acima e dos lados.
-    h.box(0, 1.763, -0.224, 0.23, 0.59, 0.20, gola, 'head');
-    h.pair(0.226, 1.769, -0.246, 0.27, 0.32, 0.17, gola, 'head');
-    h.box(0, 1.658, -0.368, 0.465, 0.39, 0.34, pele, 'head');
-    h.box(0, 1.59, -0.529, 0.32, 0.25, 0.245, focinho, 'head');
-    h.box(0, 1.531, -0.642, 0.22, 0.103, 0.05, boca, 'head');
-    h.pair(0.196, 1.746, -0.521, 0.095, 0.078, 0.095, olhos, 'head');
+    // A cabeça principal avança à frente da capa escura; só ela tem olhos.
+    // A placa magenta larga forma a moldura sem virar uma coroa humana.
+    h.box(0, 1.66, -0.01, 0.58, 0.40, 0.15, gola, 'head');
+    h.box(0, 1.80, 0.00, 0.16, 0.34, 0.14, gola, 'head');
+    h.box(0, 1.58, -0.20, 0.42, 0.34, 0.34, pele, 'head');
+    h.box(0, 1.48, -0.43, 0.30, 0.22, 0.24, focinho, 'head');
+    h.box(0, 1.405, -0.565, 0.23, 0.10, 0.05, boca, 'head');
+    h.pair(0.14, 1.65, -0.39, 0.085, 0.07, 0.055, olhos, 'head');
   },
 };
 
