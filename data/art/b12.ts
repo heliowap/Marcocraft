@@ -324,35 +324,34 @@ const BAGON: SpeciesArt = {
     const azul = '#6c94c8';
     const azulClaro = '#88a8d8';
     const azulEscuro = '#5276a8';
-    const creme = '#e8e8d8';
     const amarelo = '#ecd878';
-    const aco = '#c8d0d8';
-    const acoClaro = '#d8dee4';
+    const aco = '#b4c8dc';
+    const acoClaro = '#cbd8e8';
     const olho = '#f4d44c';
     const pupila = '#1e2630';
     const garra = '#f2f0e8';
 
-    h.box(0, 0.46, 0.02, 0.48, 0.42, 0.40, azul, 'body');
-    h.box(0, 0.50, -0.16, 0.26, 0.28, 0.14, creme, 'body');
-    h.box(0, 0.33, -0.19, 0.26, 0.14, 0.14, amarelo, 'body');
-    h.pair(0.27, 0.50, -0.04, 0.16, 0.24, 0.18, azulClaro, 'body');
+    h.box(0, 0.46, 0.02, 0.46, 0.42, 0.40, azul, 'body');
+    h.box(0, 0.42, -0.18, 0.20, 0.24, 0.10, amarelo, 'body');
+    h.pair(0.26, 0.50, -0.04, 0.14, 0.24, 0.18, azulClaro, 'body');
 
-    h.pair(0.27, 0.20, 0.02, 0.24, 0.32, 0.26, azulEscuro, 'limb');
-    h.pair(0.32, 0.06, -0.04, 0.26, 0.12, 0.32, azul, 'limb');
-    h.pair(0.32, 0.04, -0.20, 0.14, 0.08, 0.12, garra, 'limb');
+    h.pair(0.26, 0.20, 0.02, 0.24, 0.32, 0.26, azulEscuro, 'limb');
+    h.pair(0.35, 0.06, -0.04, 0.24, 0.12, 0.30, azul, 'limb');
+    h.pair(0.35, 0.04, -0.18, 0.12, 0.08, 0.10, garra, 'limb');
 
     h.box(0, 0.28, 0.28, 0.20, 0.22, 0.28, azul, 'tail');
 
-    h.box(0, 0.80, -0.04, 0.62, 0.34, 0.40, azulClaro, 'head');
+    // Crânio AZUL grande e redondo (o azul domina a cabeça — não capacete cinza grande em faixa!):
+    h.box(0, 0.80, -0.04, 0.64, 0.34, 0.40, azulClaro, 'head');
 
-    h.pair(0.17, 0.86, -0.23, 0.15, 0.14, 0.10, olho, 'head');
-    h.pair(0.16, 0.85, -0.26, 0.06, 0.09, 0.08, pupila, 'head');
+    h.pair(0.17, 0.84, -0.24, 0.15, 0.14, 0.10, olho, 'head');
+    h.pair(0.16, 0.83, -0.27, 0.06, 0.09, 0.08, pupila, 'head');
     h.box(0, 0.70, -0.23, 0.18, 0.03, 0.10, azulEscuro, 'head');
 
-    h.box(0, 0.99, 0.0, 0.60, 0.14, 0.38, aco, 'head');
-    h.box(0, 1.07, 0.02, 0.44, 0.12, 0.30, acoClaro, 'head');
-    h.box(0, 1.11, -0.02, 0.12, 0.06, 0.12, acoClaro, 'head');
-    h.pair(0.20, 1.08, 0.02, 0.14, 0.08, 0.20, acoClaro, 'head');
+    // Capacete de aço arredondado só na COROA e nuca (recuado atrás dos olhos, sem abas horizontais — cúpula contínua até maxY = 1,14):
+    h.box(0, 1.01, 0.04, 0.54, 0.20, 0.32, aco, 'head');             // cúpula azul-aço azulada atrás da linha dos olhos (zFront = -0,12 — ATRÁS da face -0,24 → não cobre olhos!)
+    h.box(0, 1.10, 0.06, 0.34, 0.08, 0.24, acoClaro, 'head');        // topo da cúpula y 1,06..1,14 maxY = 1,14 EXATO (ov cúpula y 0,93..1,11 ∩ 1,06..1,14 = 0,05 EXATO!)
+    h.pair(0.16, 1.09, -0.12, 0.12, 0.08, 0.14, acoClaro, 'head');   // duas pontinhas de chifre pequenas rentes no topo lateral (x 0,10..0,22, y 1,05..1,13 — sobrepõem cúpula X? Cúpula x ±0,27 ∩ 0,10..0,22 = 0,12 EXATO, y cúpula até 1,11 ∩ 1,05..1,13 = 0,06 EXATO, Z cúpula -0,12..0,20 ∩ chifre -0,19..-0,05 = 0,07 EXATO!)
   },
 };
 

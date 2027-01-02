@@ -520,28 +520,29 @@ const FLOATZEL: SpeciesArt = {
 
 const BIDOOF: SpeciesArt = {
   build(h) {
-    const marrom = '#a67444';
-    const marromCl = '#ba8c5c';
+    const marrom = '#b07e4c';
     const marromEsc = '#7a5230';
-    const focinhoEsc = '#4e3a32';
+    const focinhoEsc = '#3a2c28';
     const creme = '#f4ecd4';
-    const olho = '#1c1614';
-    const nariz = '#c04a48';
+    const olho = '#181212';
+    const nariz = '#d85050';
 
-    h.pair(0.18, 0.14, -0.20, 0.14, 0.28, 0.16, marromEsc, 'limb');
-    h.pair(0.18, 0.14, 0.20, 0.14, 0.28, 0.16, marromEsc, 'limb');
+    h.pair(0.22, 0.14, -0.20, 0.14, 0.28, 0.16, marromEsc, 'limb');
+    h.pair(0.22, 0.14, 0.20, 0.14, 0.28, 0.16, marromEsc, 'limb');
     h.box(0, 0.42, 0.04, 0.85, 0.42, 0.50, marrom, 'body');
-    h.box(0, 0.62, -0.02, 0.60, 0.22, 0.42, marromCl, 'body');
 
-    h.box(0, 0.60, -0.22, 0.58, 0.46, 0.32, marrom, 'head');
-    h.pair(0.25, 0.85, -0.18, 0.16, 0.18, 0.16, marromCl, 'head');
-    h.box(0, 0.895, -0.18, 0.32, 0.23, 0.26, marromCl, 'head');
+    // Cabeça marrom uniforme macia com 2 bolinhas de orelha pequenas:
+    h.box(0, 0.62, -0.20, 0.62, 0.48, 0.32, marrom, 'head');
+    h.pair(0.23, 0.86, -0.16, 0.14, 0.16, 0.14, marrom, 'head');
+    h.box(0, 0.905, -0.16, 0.30, 0.21, 0.24, marrom, 'head');
 
-    h.box(0, 0.53, -0.36, 0.40, 0.22, 0.16, focinhoEsc, 'head');
-    h.box(0, 0.62, -0.42, 0.08, 0.06, 0.06, nariz, 'head');
-    h.pair(0.065, 0.40, -0.41, 0.095, 0.16, 0.10, creme, 'head');
+    // Olhinhos pretos REDONDOS BRILHANTES separados do focinho:
+    h.pair(0.15, 0.72, -0.35, 0.09, 0.11, 0.10, olho, 'head');
 
-    h.pair(0.15, 0.72, -0.36, 0.08, 0.10, 0.10, olho, 'head');
+    // Focinho arredondado cinza-marrom menor com narizinho vermelho e DOIS ENORMES DENTÕES BRANCOS:
+    h.box(0, 0.56, -0.35, 0.34, 0.18, 0.14, focinhoEsc, 'head');
+    h.box(0, 0.64, -0.40, 0.08, 0.05, 0.08, nariz, 'head');
+    h.pair(0.07, 0.44, -0.40, 0.12, 0.16, 0.10, creme, 'head');
 
     h.box(0, 0.32, 0.32, 0.22, 0.10, 0.20, marromEsc, 'tail');
   },
@@ -549,37 +550,35 @@ const BIDOOF: SpeciesArt = {
 
 const BIBAREL: SpeciesArt = {
   build(h) {
-    const marrom = '#b07c4c';
-    const marromEsc = '#6e4e3c';
-    const marromLuz = '#c49464';
+    const marrom = '#a87042';
+    const marromEsc = '#6e4a30';
+    const marromLuz = '#c89c64';
     const creme = '#f0e2b4';
-    const focinhoEsc = '#4a3630';
-    const olho = '#1a1414';
-    const nariz = '#b84444';
+    const focinhoEsc = '#5e3e2e';
+    const olho = '#1a1210';
+    const nariz = '#c84848';
 
     h.pair(0.26, 0.20, -0.22, 0.22, 0.40, 0.24, marromEsc, 'limb');
     h.pair(0.26, 0.20, 0.22, 0.22, 0.40, 0.24, marromEsc, 'limb');
 
-    // Tronco marrom-escuro robusto com pequena garganta creme triangular (sem plastrão creme retangular grande de Bidoof!):
     h.box(0, 0.68, 0.04, 0.76, 0.80, 0.56, marrom, 'body');
-    h.box(0, 0.92, -0.22, 0.26, 0.20, 0.10, creme, 'body');
+    h.box(0, 0.86, -0.22, 0.24, 0.22, 0.10, creme, 'body');
 
     h.box(0, 0.46, 0.34, 0.56, 0.44, 0.24, marromEsc, 'tail');
-    h.box(-0.26, 0.50, 0.34, 0.08, 0.16, 0.24, creme, 'tail');
 
-    // Cabeça marrom-escura com juba lateral marrom clara e 2 orelhas no topo:
-    h.box(0, 1.16, -0.08, 0.64, 0.44, 0.40, marromEsc, 'head');
-    h.pair(0.36, 1.22, -0.06, 0.20, 0.32, 0.30, marromLuz, 'head');
-    h.pair(0.15, 1.39, -0.08, 0.18, 0.14, 0.18, marromLuz, 'head');
+    // Cabeça marrom-escura com grande juba caramelo redonda em arco por cima (sem olhos brancos grandes!):
+    h.box(0, 1.16, -0.08, 0.66, 0.42, 0.38, marromEsc, 'head');
+    h.box(0, 1.30, -0.08, 0.66, 0.28, 0.40, marromLuz, 'head');      // faixa/tufo caramelo clara do topo da cabeça
+    h.box(0, 1.41, -0.08, 0.36, 0.10, 0.30, marromLuz, 'head');      // topo liso y 1,36..1,46 maxY = 1,46 EXATO
+    h.pair(0.37, 1.16, -0.04, 0.18, 0.28, 0.28, marromLuz, 'head');  // mechas caramelo laterais descendo
 
-    // OLHOS GRANDES CLAROS CREME COM PUPILA ESCURA (marca inconfundível do Bibarel oficial!):
-    h.pair(0.14, 1.24, -0.28, 0.13, 0.16, 0.10, creme, 'head');
-    h.pair(0.14, 1.23, -0.32, 0.06, 0.10, 0.08, olho, 'head');
+    // Olhinhos pretos pequenos bem separados (no rosto escuro — diferente do rosto claro de Bidoof!):
+    h.pair(0.14, 1.20, -0.27, 0.07, 0.09, 0.10, olho, 'head');
 
-    // Focinho escuro projetado com nariz vermelho e DOIS incisivos menores e discretos (em Bibarel os dentes são proporcionalmente menores que em Bidoof!):
-    h.box(0, 1.10, -0.29, 0.34, 0.16, 0.14, focinhoEsc, 'head');
-    h.box(0, 1.17, -0.35, 0.07, 0.04, 0.06, nariz, 'head');
-    h.box(0, 0.99, -0.33, 0.13, 0.09, 0.08, creme, 'head');         // 1 bloco central com 2 dentes juntos (w=0.13, bem menor que os dois grandes separados de Bidoof!)
+    // Focinho saliente marrom com nariz vermelho e 2 dentes brancos proporcionais:
+    h.box(0, 1.08, -0.28, 0.32, 0.14, 0.14, focinhoEsc, 'head');
+    h.box(0, 1.12, -0.34, 0.08, 0.05, 0.08, nariz, 'head');
+    h.pair(0.045, 1.01, -0.32, 0.08, 0.12, 0.08, creme, 'head');
   },
 };
 
