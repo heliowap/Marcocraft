@@ -29,10 +29,10 @@ As fontes foram **só inserções** em B04, B05 e B06 contra a base
 pré-lote (`a3dd13a`): todas as entradas autorais prévias dos três
 chunks ficaram **byte a byte idênticas** (verificadas por SHA-256 por
 entrada) e `git diff -U0` contra a base tem **0 linhas removidas**
-nos três arquivos. Os doze modelos somam **324 caixas novas** (entre 12 e 30 caixas por
+nos três arquivos. Os doze modelos somam **312 caixas novas** (entre 12 e 30 caixas por
 modelo), sem exceções de `allowFewerBoxes`. O compilador valida o
 catálogo completo após o round-trip de serialização em **301 espécies
-autorais e 8.676 caixas** (287/999 da escala além das 14 do piloto; faltam 712).
+autorais e 8.664 caixas** (287/999 da escala além das 14 do piloto; faltam 712).
 
 ## Leitura cega e aceite visual
 
@@ -99,7 +99,7 @@ Raichu já autoral.
 
 Passaram a sincronia arte↔chunks (`build-species-art.mjs`),
 `generate-species.mjs --check` (catálogo com **301 espécies autorais,
-8.676 caixas**), a checagem de tipos (`typecheck`), os **45 testes
+8.664 caixas**), a checagem de tipos (`typecheck`), os **45 testes
 direcionados** (`arte-voxel`, `arte`, `modelos`, `species`) e o `build`.
 O carregamento inicial mediu **1.413.386 B brutos / 368.232 B gzip**
 (tetos 1.484.800 / 409.600 B), o maior carregamento de geração com
