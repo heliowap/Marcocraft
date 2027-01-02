@@ -629,16 +629,16 @@ const SUNKERN: SpeciesArt = {
     // Cúpula superior arredondada da semente com FRANJA DE PONTAS AMARELAS douradas
     // na testa (coroa de triângulos amarelos da arte oficial — sinal nº1 do Sunkern!).
     h.box(0, 0.33, 0, 0.40, 0.20, 0.40, escuro, 'head');
-    h.box(0, 0.44, 0, 0.32, 0.14, 0.32, faixa, 'head'); // anel/coroa amarela na coroa da semente
+    h.box(0, 0.44, -0.03, 0.32, 0.14, 0.36, faixa, 'head'); // anel/coroa amarela na coroa da semente
     h.box(0, 0.46, -0.02, 0.26, 0.10, 0.26, marrom, 'head');
     h.pair(0.19, 0.42, -0.05, 0.10, 0.14, 0.20, faixaClara, 'head'); // pontas amarelas laterais (x até 0.24)
-    // Pontas amarelas na testa (acima dos olhos, projetadas em -Z para aparecer no frontal)
-    h.box(0, 0.45, -0.16, 0.07, 0.11, 0.08, faixaClara, 'head');    // ponta central frontal
-    h.pair(0.11, 0.44, -0.16, 0.07, 0.10, 0.08, faixaClara, 'head');// par de pontas frontais
+    // Pontas amarelas como DENTES DE COROA pontiagudos (pontas separadas por sulcos!):
+    // Base da coroa amarela zFront = -0,20 (alinha com a frente do anel amarelo z=-0.02 d=0.32 → -0.18),
+    // mas os PICOS pontiagudos ficam ACIMA dos olhos (y 0,38..0,50) sem tapar o miolo escuro dos olhos!
 
     // Olhos GRANDES PRETOS de brilho branco (oficial: olhões escuros sobre a semente marrom!).
-    h.pair(0.11, 0.31, -0.19, 0.12, 0.15, 0.08, pupila, 'head');
-    h.pair(0.10, 0.34, -0.23, 0.04, 0.04, 0.03, branco, 'head'); // brilho no canto superior do olho
+    h.pair(0.13, 0.31, -0.19, 0.09, 0.11, 0.08, pupila, 'head');
+    h.pair(0.12, 0.34, -0.21, 0.03, 0.03, 0.06, branco, 'head');  // brilho minúsculo (frente -0,24 < olho -0,23)
     h.box(0, 0.22, -0.19, 0.12, 0.07, 0.06, boca, 'head');
 
     // Broto com duas grandes folhinhas verdes em V no topo (minX/maxX=±0.25, maxY=0.62).
