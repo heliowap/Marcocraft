@@ -416,6 +416,193 @@ const SCRAFTY: SpeciesArt = {
   },
 };
 
+// #572 Minccino — chinchila cinza-bege bípede, orelhas enormes com interior rosa,
+// babador branco em V duplo e cauda grossa curva em S subindo atrás.
+const MINCCINO: SpeciesArt = {
+  build(h) {
+    const pelo = '#d8d4cc';
+    const sombra = '#c2beb6';
+    const rosa = '#e88888';
+    const branco = '#f6f6f4';
+    const olho = '#282428';
+    const brilho = '#ffffff';
+    const boca = '#7a6c68';
+
+    // Pezinhos no chão (minY = 0) e corpinho bípede pequeno com bracinhos laterais.
+    h.pair(0.17, 0.10, 0.00, 0.18, 0.20, 0.28, pelo, 'limb');
+    h.box(0, 0.34, 0.02, 0.46, 0.44, 0.40, pelo, 'body');
+    h.pair(0.24, 0.38, -0.14, 0.16, 0.14, 0.20, pelo, 'body');
+
+    // Babador de pelo branco em V duplo (2 pares de pontinhas) bem abaixo dos olhos.
+    h.pair(0.13, 0.49, -0.20, 0.16, 0.12, 0.18, branco, 'body');
+    h.pair(0.06, 0.41, -0.21, 0.12, 0.14, 0.18, branco, 'body');
+
+    // Cabeça, focinho clarinho e boquinha fina.
+    h.box(0, 0.71, -0.06, 0.64, 0.44, 0.48, pelo, 'head');
+    h.box(0, 0.60, -0.31, 0.24, 0.12, 0.16, '#efece6', 'head');
+    h.box(0, 0.60, -0.35, 0.10, 0.07, 0.16, boca, 'head');
+
+    // Olhos pretos grandes ovais com brilho branco saliente.
+    h.pair(0.18, 0.78, -0.28, 0.14, 0.22, 0.12, olho, 'head');
+    h.pair(0.17, 0.83, -0.31, 0.07, 0.07, 0.12, brilho, 'head');
+
+    h.pair(0.28, 0.92, -0.04, 0.24, 0.24, 0.24, pelo, 'head');
+    h.pair(0.37, 1.02, -0.04, 0.20, 0.24, 0.20, pelo, 'head');
+    h.pair(0.30, 0.93, -0.14, 0.12, 0.18, 0.12, rosa, 'head');
+    h.pair(0.38, 1.04, -0.14, 0.12, 0.14, 0.12, rosa, 'head');
+
+    // Cauda longa e grossa subindo em S atrás, com ponta clara abaixo de maxY.
+    h.box(0.04, 0.28, 0.26, 0.24, 0.22, 0.24, sombra, 'tail');
+    h.box(0.20, 0.42, 0.44, 0.30, 0.26, 0.28, pelo, 'tail');
+    h.box(0.30, 0.62, 0.58, 0.28, 0.32, 0.28, pelo, 'tail');
+    h.box(0.28, 0.85, 0.62, 0.24, 0.30, 0.22, '#eeede8', 'tail');
+  },
+};
+
+// #573 Cinccino — chinchila cinza-prateada elegante, tufos brancos no topo da cabeça,
+// enorme cachecol de algodão branco com fitas fluidas laterais e cauda com ponta branca.
+const CINCCINO: SpeciesArt = {
+  build(h) {
+    const pelo = '#d8d4d0';
+    const peloClaro = '#ebe8e4';
+    const rosa = '#e88488';
+    const branco = '#f8f8f8';
+    const olho = '#282428';
+    const brilho = '#ffffff';
+    const boca = '#8a7672';
+
+    h.pair(0.13, 0.14, -0.06, 0.16, 0.28, 0.26, pelo, 'limb');
+    h.box(0, 0.48, 0.02, 0.42, 0.64, 0.38, pelo, 'body');
+    h.box(0, 1.30, -0.04, 0.58, 0.42, 0.48, pelo, 'head');
+
+    // MARCA Nº1: cachecol/xale branco puro enrolado no pescoço (abaixo dos olhos)
+    // e longas fitas brancas fluidas em curva aberta para os lados e para trás (w = 1,31).
+    h.box(0, 0.97, -0.04, 0.68, 0.26, 0.58, branco, 'body');
+    h.box(0, 0.90, -0.26, 0.48, 0.20, 0.20, branco, 'body');
+    h.pair(0.40, 0.96, 0.02, 0.28, 0.26, 0.28, branco, 'wing');
+    h.pair(0.545, 0.83, 0.08, 0.22, 0.32, 0.26, branco, 'wing');
+    h.pair(0.52, 0.59, 0.12, 0.20, 0.30, 0.24, branco, 'wing');
+
+    // Tufos claros de bochecha, olhos pretos grandes expressivos e boquinha discreta.
+    h.pair(0.17, 1.31, -0.26, 0.13, 0.20, 0.12, olho, 'head');
+    h.pair(0.17, 1.35, -0.29, 0.07, 0.07, 0.12, brilho, 'head');
+    h.box(0, 1.15, -0.28, 0.10, 0.07, 0.14, boca, 'head');
+
+    h.pair(0.36, 1.42, -0.02, 0.28, 0.30, 0.24, pelo, 'head');
+    h.pair(0.535, 1.52, -0.02, 0.24, 0.26, 0.22, pelo, 'head');
+    h.pair(0.36, 1.42, -0.13, 0.16, 0.22, 0.12, rosa, 'head');
+    h.pair(0.54, 1.52, -0.12, 0.12, 0.16, 0.10, rosa, 'head');
+    
+    h.box(0, 1.55, -0.04, 0.18, 0.20, 0.20, branco, 'head');
+    h.pair(0.16, 1.55, -0.02, 0.14, 0.20, 0.18, branco, 'head');
+
+    // Cauda comprida atrás com ponta branca.
+    h.box(0.14, 0.44, 0.27, 0.26, 0.26, 0.28, pelo, 'tail');
+    h.box(0.20, 0.58, 0.49, 0.24, 0.26, 0.30, branco, 'tail');
+  },
+};
+
+// #580 Ducklett — patinho de penugem aqua-pastel, bico dourado largo, coração azul-claro
+// no peito, barriga de penugem azul mais escura, crista em 3 pontas e pés palmados.
+const DUCKLETT: SpeciesArt = {
+  build(h) {
+    const aqua = '#a8dce4';
+    const aquaPescoco = '#9cd0d8';
+    const azulEscuro = '#78b4bc';
+    const coracao = '#90d8ec';
+    const bico = '#e8bc58';
+    const bicoBaixo = '#dca844';
+    const pe = '#e4bc58';
+    const olho = '#20242c';
+    const brilho = '#ffffff';
+
+    // Pés palmados dourados com dedinhos tocando minY = 0 (centro y = 0,10 < 0,44).
+    h.pair(0.15, 0.10, -0.04, 0.20, 0.20, 0.28, pe, 'limb');
+    h.pair(0.15, 0.04, -0.16, 0.16, 0.08, 0.10, pe, 'limb');
+
+    // Corpo aqua-pastel e penugem azul mais escura da barriga inferior em bicos arredondados.
+    h.box(0, 0.48, 0.02, 0.46, 0.36, 0.38, aqua, 'body');
+    h.box(0, 0.33, 0.02, 0.54, 0.24, 0.42, azulEscuro, 'body');
+    h.pair(0.15, 0.22, 0.00, 0.24, 0.16, 0.36, azulEscuro, 'body');
+    h.box(0.06, 0.42, 0.26, 0.22, 0.20, 0.20, azulEscuro, 'tail');
+
+    // Mancha de penas em coração (#90d8ec) no peito, inteiramente abaixo do bico.
+    h.box(0, 0.42, -0.19, 0.18, 0.14, 0.16, coracao, 'body');
+    h.pair(0.09, 0.48, -0.19, 0.15, 0.12, 0.16, coracao, 'body');
+
+    // Pescoço curto e cabeça arredondada aqua.
+    h.box(0, 0.67, -0.02, 0.28, 0.22, 0.26, aquaPescoco, 'body');
+    h.box(0, 0.88, -0.04, 0.50, 0.36, 0.44, aqua, 'head');
+
+    // Olhos grandes pretos verticais com brilho branco na frente, bem acima do bico.
+    h.pair(0.16, 0.93, -0.24, 0.11, 0.18, 0.12, olho, 'head');
+    h.pair(0.15, 0.96, -0.29, 0.06, 0.07, 0.12, brilho, 'head');
+
+    // Bico grande dourado/amarelo-ouro: parte superior larga e queixo arredondado abaixo dos olhos.
+    h.box(0, 0.77, -0.31, 0.38, 0.12, 0.24, bico, 'head');
+    h.box(0, 0.70, -0.30, 0.30, 0.14, 0.22, bicoBaixo, 'head');
+
+    // Crista de 3 pontas arredondadas na testa até maxY = 1,15 exato.
+    h.box(0, 1.04, -0.05, 0.16, 0.22, 0.16, aqua, 'head');
+    h.pair(0.08, 1.08, -0.05, 0.12, 0.14, 0.14, aqua, 'head');
+
+    // Asas arredondadas aquas abertas dos lados até maxX = ±0,51 (w = 1,02).
+    h.pair(0.29, 0.58, 0.04, 0.28, 0.30, 0.30, aqua, 'wing');
+    h.pair(0.43, 0.66, 0.06, 0.16, 0.26, 0.26, aqua, 'wing');
+  },
+};
+
+// #581 Swanna — cisne branco-gelo de corpo oval volumoso, asas grandes com penas azuis,
+// pescoço longo em S, bico amarelo pontiagudo com máscara escura, crista de 3 penas e cauda em leque.
+const SWANNA: SpeciesArt = {
+  build(h) {
+    const branco = '#f0f4f2';
+    const azul = '#98c4e0';
+    const bico = '#f4d040';
+    const mascara = '#404850';
+    const perna = '#4c5864';
+
+    // Patinhas curtas cinza-azuladas escuras e pés palmados em minY = 0.
+    h.pair(0.14, 0.04, -0.02, 0.22, 0.08, 0.30, perna, 'limb');
+    h.pair(0.14, 0.16, 0.02, 0.10, 0.32, 0.10, perna, 'limb');
+
+    // Corpo grande oval branco com sombreado azul-celeste inferior.
+    h.box(0, 0.44, 0.08, 0.68, 0.28, 0.86, azul, 'body');
+    h.box(0, 0.64, 0.08, 0.76, 0.44, 0.96, branco, 'body');
+    h.box(0, 0.86, 0.12, 0.58, 0.18, 0.76, branco, 'body');
+    h.box(0, 0.68, -0.30, 0.48, 0.36, 0.28, branco, 'body');
+
+    // Pescoço longo curvo em S subindo do peito (penetração >= 0,06 entre todos os segmentos).
+    h.box(0, 0.94, -0.32, 0.20, 0.36, 0.22, branco, 'body');
+    h.box(0, 1.22, -0.36, 0.16, 0.32, 0.18, branco, 'body');
+
+    // Grandes asas volumosas em camadas: branco no topo, penas azuis abaixo, leque lateral até ±0,705.
+    h.pair(0.38, 0.72, 0.10, 0.30, 0.36, 0.68, branco, 'wing');
+    h.pair(0.56, 0.68, 0.16, 0.29, 0.26, 0.52, branco, 'wing');
+    h.pair(0.44, 0.50, -0.06, 0.28, 0.24, 0.40, azul, 'wing');
+
+    // Cauda curta de penas brancas em leque atrás.
+    h.box(0.02, 0.74, 0.62, 0.46, 0.16, 0.30, branco, 'tail');
+    h.box(0.04, 0.78, 0.78, 0.30, 0.12, 0.22, azul, 'tail');
+
+    // Cabeça pequena branca no topo do pescoço.
+    h.box(0, 1.44, -0.40, 0.30, 0.24, 0.32, branco, 'head');
+
+    // Olhinhos escuros acima da máscara/bico (bico nunca cobre os olhos) e base cinza-escura.
+    h.pair(0.11, 1.47, -0.54, 0.08, 0.09, 0.12, mascara, 'head');
+    h.box(0, 1.37, -0.55, 0.26, 0.08, 0.16, mascara, 'head');
+
+    // Bico longo amarelo pontiagudo projetado para a frente e para baixo em -Z (3 degraus afunilados).
+    h.box(0, 1.34, -0.64, 0.20, 0.12, 0.20, bico, 'head');
+    h.box(0, 1.29, -0.77, 0.15, 0.12, 0.22, bico, 'head');
+    h.box(0, 1.24, -0.90, 0.10, 0.10, 0.20, bico, 'head');
+
+    // Crista de 3 penas brancas finas na testa até maxY = 1,66 exato.
+    h.box(0, 1.57, -0.44, 0.07, 0.18, 0.12, branco, 'head');
+    h.pair(0.09, 1.55, -0.40, 0.08, 0.18, 0.12, branco, 'head');
+  },
+};
+
 export const ART_B18: Readonly<Record<number, SpeciesArt>> = {
   557: DWEBBLE,
   558: CRUSTLE,
@@ -425,5 +612,9 @@ export const ART_B18: Readonly<Record<number, SpeciesArt>> = {
   563: COFAGRIGUS,
   570: ZORUA,
   571: ZOROARK,
+  572: MINCCINO,
+  573: CINCCINO,
+  580: DUCKLETT,
+  581: SWANNA,
   587: EMOLGA,
 };

@@ -101,7 +101,169 @@ const EXCADRILL: SpeciesArt = {
   },
 };
 
+// #527 Woobat — bolinha de pelo azul-gelo, nariz-coracao rosa e boca aberta com lingua.
+const WOOBAT: SpeciesArt = {
+  build(h) {
+    const pelo = '#b8dce8';
+    const sombraPelo = '#98c4d4';
+    const asa = '#2e2a2c';
+    const nariz = '#d86878';
+    const cavidade = '#6c2834';
+    const boca = '#5c2030';
+    const lingua = '#f08898';
+    const olho = '#383238';
+    const pe = '#4f7898';
+
+    // Bola de pelo fofa com sombra inferior e tufos salientes na borda.
+    h.box(0, 0.28, 0.02, 0.62, 0.44, 0.52, sombraPelo, 'body');
+    h.box(0, 0.62, 0, 0.68, 0.58, 0.56, pelo, 'body');
+    h.box(0, 0.95, -0.01, 0.52, 0.28, 0.48, pelo, 'head');
+    h.pair(0.35, 0.68, -0.01, 0.12, 0.20, 0.38, pelo, 'body');
+    h.pair(0.30, 0.36, 0.01, 0.12, 0.18, 0.36, sombraPelo, 'body');
+    h.box(0, 1.09, -0.01, 0.16, 0.14, 0.32, pelo, 'head');
+    h.pair(0.14, 0.08, -0.08, 0.14, 0.16, 0.22, pe, 'limb');
+
+    // Marca do Woobat: coracao rosa com duas cavidades escuras, boca aberta e lingua embaixo.
+    h.box(0, 0.82, -0.28, 0.28, 0.16, 0.14, nariz, 'head');
+    h.pair(0.075, 0.89, -0.28, 0.14, 0.10, 0.14, nariz, 'head');
+    h.box(0, 0.75, -0.28, 0.14, 0.12, 0.14, nariz, 'head');
+    h.pair(0.05, 0.83, -0.35, 0.06, 0.09, 0.12, cavidade, 'head');
+    h.box(0, 0.57, -0.27, 0.32, 0.22, 0.14, boca, 'head');
+    h.box(0, 0.51, -0.35, 0.22, 0.10, 0.14, lingua, 'head');
+    h.pair(0.20, 0.86, -0.27, 0.06, 0.06, 0.14, olho, 'head');
+
+    // Asas de morcego escuras recuadas em Z, varrendo para fora e para cima (maxX = +-0.53).
+    h.pair(0.30, 0.88, 0.10, 0.20, 0.28, 0.12, asa, 'wing');
+    h.pair(0.42, 0.99, 0.11, 0.16, 0.26, 0.12, asa, 'wing');
+    h.pair(0.485, 1.06, 0.12, 0.09, 0.20, 0.12, asa, 'wing');
+  },
+};
+
+// #528 Swoobat — morcego azul-marinho com tromba de coracao rosa, gola de pelo gelo e cauda espiral.
+const SWOOBAT: SpeciesArt = {
+  build(h) {
+    const cabeca = '#3c5488';
+    const corpo = '#354a78';
+    const pe = '#2b3d66';
+    const marcaClara = '#a8d4f0';
+    const juba = '#bce0f0';
+    const focinho = '#d87088';
+    const narina = '#7c2e44';
+    const branco = '#f4f8fc';
+    const pupila = '#1e2230';
+    const asa = '#2c2830';
+    const cauda = '#c48ca0';
+
+    // Patinhas pequenas no chao, tronco curto e gola fofa azul-gelo ao redor do pescoco.
+    h.pair(0.14, 0.11, -0.02, 0.13, 0.22, 0.22, pe, 'limb');
+    h.box(0, 0.43, 0.03, 0.36, 0.58, 0.36, corpo, 'body');
+    h.box(0, 0.80, -0.02, 0.68, 0.28, 0.56, juba, 'body');
+    h.pair(0.34, 0.80, -0.02, 0.18, 0.24, 0.48, juba, 'body');
+    h.box(0, 0.66, -0.14, 0.32, 0.20, 0.32, juba, 'body');
+
+    // Cabecinha oval/conica azul com marcacao clara no topo.
+    h.box(0, 1.07, -0.02, 0.44, 0.42, 0.42, cabeca, 'head');
+    h.box(0, 1.32, -0.01, 0.30, 0.20, 0.34, cabeca, 'head');
+    h.box(0, 1.34, -0.17, 0.20, 0.14, 0.12, marcaClara, 'head');
+
+    // Tromba/focinho de coracao projetado na frente, olhos grandes brancos laterais livres.
+    h.box(0, 1.09, -0.27, 0.20, 0.18, 0.20, focinho, 'head');
+    h.pair(0.055, 1.17, -0.27, 0.11, 0.12, 0.20, focinho, 'head');
+    h.pair(0.04, 1.10, -0.37, 0.05, 0.07, 0.12, narina, 'head');
+    h.pair(0.175, 1.12, -0.22, 0.12, 0.16, 0.14, branco, 'head');
+    h.pair(0.175, 1.11, -0.30, 0.06, 0.09, 0.14, pupila, 'head');
+
+    // Grandes asas marrons/pretas abertas em diagonal ate maxX=0.65 e maxY=1.51.
+    h.pair(0.30, 0.99, 0.12, 0.20, 0.30, 0.12, asa, 'wing');
+    h.pair(0.44, 1.13, 0.13, 0.22, 0.34, 0.12, asa, 'wing');
+    h.pair(0.57, 1.37, 0.14, 0.16, 0.28, 0.12, asa, 'wing');
+
+    // Cauda fina curva rosa-mauve enrolada saindo de tras e aparecendo na lateral.
+    h.box(0.16, 0.34, 0.20, 0.12, 0.26, 0.16, cauda, 'tail');
+    h.box(0.24, 0.19, 0.20, 0.16, 0.16, 0.14, cauda, 'tail');
+    h.box(0.32, 0.28, 0.20, 0.12, 0.18, 0.14, cauda, 'tail');
+  },
+};
+
+// #546 Cottonee — nuvem de algodao branco-esverdeado, coroa de 3 tufos, olhos ambar e folhas verdes.
+const COTTONEE: SpeciesArt = {
+  build(h) {
+    const pelo = '#f2f6ec';
+    const base = '#dfe8d8';
+    const olho = '#e8a040';
+    const pupila = '#8c4c14';
+    const folha = '#58b858';
+    const folhaEsc = '#3c9848';
+
+    // Corpo de algodao arredondado apoiado direto no chao (minY = 0) com base em tufos.
+    h.box(0, 0.22, 0.01, 0.56, 0.44, 0.50, base, 'body');
+    h.box(0, 0.54, 0, 0.66, 0.60, 0.56, pelo, 'body');
+    h.pair(0.15, 0.10, -0.04, 0.20, 0.20, 0.40, base, 'body');
+    h.pair(0.27, 0.24, -0.10, 0.14, 0.18, 0.30, base, 'body');
+    h.pair(0.31, 0.42, 0, 0.12, 0.24, 0.44, base, 'body');
+
+    // Coroa de 3 bolas de algodao distintas (maxY = 1.09) e tufo de queixo abaixo dos olhos.
+    h.box(0, 0.92, -0.02, 0.26, 0.34, 0.40, pelo, 'head');
+    h.pair(0.22, 0.88, -0.01, 0.24, 0.24, 0.38, pelo, 'head');
+    h.box(0, 0.38, -0.25, 0.42, 0.20, 0.16, base, 'body');
+
+    // Olhos ovais grandes ambar bem a frente em Z, livres de qualquer tufo.
+    h.pair(0.155, 0.62, -0.29, 0.13, 0.20, 0.14, olho, 'head');
+    h.pair(0.155, 0.63, -0.36, 0.06, 0.10, 0.12, pupila, 'head');
+
+    // Duas folhas pontudas triangulares para fora e para cima alcancando maxX = +-0.45.
+    h.pair(0.33, 0.62, -0.04, 0.18, 0.22, 0.22, folhaEsc, 'limb');
+    h.pair(0.38, 0.73, -0.04, 0.14, 0.22, 0.18, folha, 'limb');
+  },
+};
+
+// #547 Whimsicott — rosto marrom de duende com olhos dourados, mechas verdes e enorme afro de algodao.
+const WHIMSICOTT: SpeciesArt = {
+  build(h) {
+    const tronco = '#9c7c50';
+    const perna = '#8f7048';
+    const rosto = '#a88458';
+    const algodao = '#f6f2dc';
+    const sombraAlgodao = '#e4dec4';
+    const olho = '#f0a840';
+    const boca = '#6c3838';
+    const lingua = '#f4a0a0';
+    const folha = '#68c068';
+
+    // Perninhas curtas no chao (minY = 0), tronco marrom e bracinhos finos laterais.
+    h.pair(0.12, 0.12, 0, 0.12, 0.24, 0.16, perna, 'limb');
+    h.box(0, 0.34, 0.02, 0.32, 0.36, 0.30, tronco, 'body');
+    h.box(0, 0.58, 0.02, 0.40, 0.30, 0.32, tronco, 'body');
+    h.pair(0.21, 0.66, -0.04, 0.14, 0.28, 0.12, tronco, 'limb');
+
+    // Enorme juba de algodao creme: massa posterior, coroa alta (maxY=1.68) e laterais largas.
+    h.box(0, 1.02, 0.10, 0.86, 0.72, 0.40, sombraAlgodao, 'body');
+    h.box(0, 1.50, 0.02, 0.44, 0.36, 0.44, algodao, 'body');
+    h.pair(0.30, 1.44, 0.03, 0.34, 0.34, 0.42, algodao, 'body');
+    h.pair(0.50, 1.20, 0.04, 0.34, 0.40, 0.40, algodao, 'body');
+    h.pair(0.46, 0.86, 0.02, 0.40, 0.40, 0.44, sombraAlgodao, 'body');
+
+    // Rosto marrom avancado em -Z na janela central aberta, franja recuada acima.
+    h.box(0, 0.86, -0.18, 0.38, 0.40, 0.38, rosto, 'head');
+    h.box(0, 1.14, -0.12, 0.42, 0.22, 0.26, algodao, 'body');
+    h.pair(0.115, 0.91, -0.38, 0.08, 0.12, 0.14, olho, 'head');
+    h.box(0, 0.77, -0.38, 0.18, 0.11, 0.14, boca, 'head');
+    h.box(0, 0.745, -0.45, 0.11, 0.06, 0.12, lingua, 'head');
+
+    // Longas mechas verdes laterais recuadas (nunca sobre os olhos) e tufos de bochecha/peito.
+    h.pair(0.24, 0.90, -0.15, 0.16, 0.34, 0.20, folha, 'body');
+    h.pair(0.23, 0.71, -0.14, 0.14, 0.18, 0.18, folha, 'body');
+    h.pair(0.23, 0.62, -0.06, 0.22, 0.20, 0.24, algodao, 'body');
+    h.box(0, 0.57, -0.20, 0.22, 0.18, 0.24, algodao, 'body');
+  },
+};
+
+
 export const ART_B17: Readonly<Record<number, SpeciesArt>> = {
+  527: WOOBAT,
+  528: SWOOBAT,
+  546: COTTONEE,
+  547: WHIMSICOTT,
   529: DRILBUR,
   530: EXCADRILL,
 };

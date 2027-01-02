@@ -315,6 +315,109 @@ const CRAWDAUNT: SpeciesArt = {
 
 // #331 Cacnea — cacto redondo verde-sálvia com coroinha amarela de 3 pontas, pontos pretos e braços curvos.
 
+// #333 Swablu — passarinho azul-celeste de crista em V e enormes asas de algodão em três bolhas.
+const SWABLU: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.44, 0, 0.46, 0.48, 0.42, '#58b4e8', 'body');
+    h.box(0, 0.74, -0.02, 0.46, 0.36, 0.40, '#58b4e8', 'head');
+    h.pair(0.24, 0.68, -0.02, 0.24, 0.28, 0.32, '#f6f8fc', 'wing');
+    h.pair(0.38, 0.58, -0.04, 0.26, 0.26, 0.30, '#f6f8fc', 'wing');
+    h.pair(0.28, 0.42, -0.04, 0.24, 0.20, 0.28, '#dde6f2', 'wing');
+
+    h.pair(0.08, 1.02, -0.04, 0.06, 0.30, 0.08, '#3f96cc', 'head');
+
+    h.pair(0.13, 0.78, -0.20, 0.06, 0.08, 0.10, '#1e2430', 'head');
+    h.box(0, 0.65, -0.23, 0.20, 0.14, 0.14, '#f0f4f8', 'head');
+    h.box(0, 0.38, 0.24, 0.20, 0.16, 0.24, '#3f96cc', 'tail');
+    h.box(0, 0.30, 0.34, 0.14, 0.12, 0.18, '#58b4e8', 'tail');
+    h.pair(0.10, 0.14, -0.02, 0.10, 0.28, 0.16, '#7c8694', 'limb');
+  },
+};
+
+// #334 Altaria — nuvem de algodão fofa de ombros altos, pescoço azul esbelto e plumas curvas com pontas brancas.
+const ALTARIA: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.56, 0.02, 0.68, 0.52, 0.52, '#f4f6fa', 'body');
+    h.box(0, 0.36, 0.02, 0.8, 0.24, 0.5, '#d8e0ec', 'body');
+    h.pair(0.42, 0.58, 0, 0.36, 0.4, 0.44, '#f4f6fa', 'wing');
+    h.pair(0.58, 0.6, -0.02, 0.28, 0.34, 0.38, '#f4f6fa', 'wing');
+    h.pair(0.28, 0.82, 0.02, 0.3, 0.28, 0.36, '#f4f6fa', 'wing');
+    h.pair(0.5, 0.8, 0, 0.28, 0.26, 0.34, '#f4f6fa', 'wing');
+    h.pair(0.32, 0.36, -0.1, 0.28, 0.2, 0.32, '#d8e0ec', 'wing');
+    h.box(0, 1.06, -0.04, 0.2, 0.64, 0.2, '#48b4e4', 'body');
+    h.box(0, 1.42, -0.08, 0.32, 0.24, 0.3, '#48b4e4', 'head');
+    h.box(0, 1.35, -0.23, 0.12, 0.08, 0.12, '#f4f6fa', 'head');
+    h.pair(0.09, 1.46, -0.22, 0.06, 0.08, 0.1, '#1c2230', 'head');
+    h.pair(0.06, 1.53, -0.02, 0.12, 0.16, 0.14, '#48b4e4', 'head');
+    h.pair(0.12, 1.61, 0.06, 0.12, 0.16, 0.16, '#48b4e4', 'head');
+    h.pair(0.16, 1.66, 0.14, 0.12, 0.1, 0.14, '#f4f6fa', 'head');
+    h.box(0, 0.3, 0.32, 0.32, 0.18, 0.26, '#38a0d0', 'tail');
+    h.box(0, 0.24, 0.48, 0.46, 0.16, 0.22, '#48b4e4', 'tail');
+    h.pair(0.12, 0.16, -0.02, 0.12, 0.32, 0.18, '#48b4e4', 'limb');
+  },
+};
+
+// #339 Barboach — bagrinho prateado em S com faixa preta em zigue-zague, bigodes azuis curvos e cauda em leque.
+const BARBOACH: SpeciesArt = {
+  build(h) {
+    const azul = '#68b4d8';
+    const azulEsc = '#4f9ec8';
+    const prata = '#bcc6cc';
+    const prataEsc = '#9caeb8';
+    const preto = '#202428';
+
+    h.box(0, 0.26, -0.10, 0.44, 0.28, 0.38, prata, 'body');
+    h.box(0, 0.28, 0.14, 0.36, 0.24, 0.28, prataEsc, 'body');
+    h.box(0, 0.09, -0.06, 0.34, 0.18, 0.48, azulEsc, 'limb');
+
+    h.box(0, 0.28, 0.32, 0.20, 0.18, 0.18, azulEsc, 'tail');
+    h.box(0, 0.28, 0.44, 0.30, 0.26, 0.10, azul, 'tail');
+
+    h.box(0, 0.44, 0.02, 0.16, 0.16, 0.26, azul, 'wing');
+    h.pair(0.23, 0.40, -0.06, 0.16, 0.20, 0.18, azul, 'body');
+    h.pair(0.25, 0.42, -0.15, 0.07, 0.08, 0.08, preto, 'body');
+    h.pair(0.21, 0.35, -0.15, 0.06, 0.06, 0.08, preto, 'body');
+
+    h.pair(0.27, 0.20, -0.22, 0.18, 0.10, 0.18, azul, 'wing');
+
+    h.box(0, 0.32, -0.38, 0.44, 0.30, 0.28, azul, 'head');
+    h.box(0, 0.24, -0.50, 0.22, 0.08, 0.08, azulEsc, 'head');
+    h.pair(0.14, 0.39, -0.50, 0.08, 0.08, 0.10, preto, 'head');
+
+    h.pair(0.22, 0.32, -0.44, 0.12, 0.16, 0.08, azulEsc, 'head');
+    h.pair(0.28, 0.52, -0.44, 0.10, 0.34, 0.08, azulEsc, 'head');
+    h.pair(0.32, 0.86, -0.44, 0.08, 0.50, 0.08, azulEsc, 'head');
+  },
+};
+
+// #340 Whiscash — bagre azul-marinho de boca azul-clara, marca amarela na testa, bigodes em arco e barbatanas laterais.
+const WHISCASH: SpeciesArt = {
+  build(h) {
+    h.box(0, 0.78, 0.04, 0.80, 0.76, 0.68, '#2c3a70', 'body');
+    h.box(0, 0.96, -0.18, 0.74, 0.44, 0.34, '#2c3a70', 'head');
+    h.box(0, 0.50, -0.26, 0.58, 0.24, 0.16, '#d8c898', 'body');
+    h.box(0, 0.75, -0.35, 0.62, 0.12, 0.14, '#78c8f0', 'head');
+    h.pair(0.31, 0.79, -0.33, 0.14, 0.14, 0.14, '#78c8f0', 'head');
+    h.pair(0.19, 0.96, -0.34, 0.16, 0.16, 0.12, '#f4f6fa', 'head');
+    h.pair(0.19, 0.96, -0.38, 0.08, 0.10, 0.08, '#181c28', 'head');
+    h.box(0, 1.10, -0.34, 0.28, 0.08, 0.10, '#f4dc48', 'head');
+    h.pair(0.10, 1.14, -0.34, 0.08, 0.12, 0.10, '#f4dc48', 'head');
+
+    // Longos bigodes finos (`w=0.07, h` finos em passos curvos) nascendo nos cantos da boca e fazendo curva para FORA e para CIMA (em C invertido aberto, não dois chifres grossos retos em U):
+    // Bocarra `y 0.75` — bigode nasce lateral à boca (`x=±0.36`) e curva para fora subindo fininho até `y=1.64` com pontinha virada para dentro!
+    h.pair(0.36, 0.82, -0.30, 0.08, 0.24, 0.08, '#d0c480', 'head');
+    h.pair(0.39, 1.02, -0.29, 0.08, 0.28, 0.08, '#d0c480', 'head');
+    h.pair(0.42, 1.26, -0.27, 0.08, 0.30, 0.08, '#d0c480', 'head');
+    h.pair(0.46, 1.50, -0.25, 0.10, 0.28, 0.08, '#d0c480', 'head');
+
+    h.pair(0.38, 0.54, 0.04, 0.26, 0.24, 0.34, '#223058', 'limb');
+    h.pair(0.24, 0.24, -0.18, 0.14, 0.48, 0.20, '#78c8f0', 'limb');
+    h.box(0, 1.18, 0.30, 0.20, 0.32, 0.20, '#78c8f0', 'wing');
+    h.box(0, 0.62, 0.44, 0.30, 0.28, 0.28, '#68b8e8', 'tail');
+    h.pair(0.13, 0.68, 0.56, 0.26, 0.30, 0.22, '#68b8e8', 'tail');
+  },
+};
+
 export const ART_B11: Record<number, SpeciesArt> = {
   322: NUMEL,
   323: CAMERUPT,
@@ -324,5 +427,9 @@ export const ART_B11: Record<number, SpeciesArt> = {
   332: CACTURNE,
   341: CORPHISH,
   342: CRAWDAUNT,
+  333: SWABLU,
+  334: ALTARIA,
+  339: BARBOACH,
+  340: WHISCASH,
 };
 export default ART_B11;
