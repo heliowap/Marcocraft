@@ -353,40 +353,42 @@ const AMOONGUSS: SpeciesArt = {
 // babados, braços-fita abertos e tentáculos ondulados de comprimentos variados.
 const FRILLISH: SpeciesArt = {
   build(h) {
-    const ice = '#c8ecee';
-    const sky = '#a0d8e4';
-    const midBlue = '#70a8c8';
-    const ribbonBlue = '#5b98bd';
-    const eyePink = '#d87080';
+    const blue = '#78bce4';       // azul-celeste canônico do corpo/cabeça do Frillish (NÃO branco-gelo!)
+    const blueDeep = '#5a9ccb';   // azul um pouco mais profundo nas sombras/tentáculos
+    const white = '#f2f8fc';      // branco apenas nas rendas do colarinho, borda da coroa e pontas das fitas
+    const eyeRing = '#385878';    // contorno azul-marinho dos olhos
+    const iris = '#e86858';       // íris coral-vermelha da arte oficial!
+    const mouthBlue = '#386c9c';
 
-    // Saia/corpo fluido azul-celeste afunilado sob a cabeça-sino:
-    h.box(0, 0.62, 0.01, 0.26, 0.40, 0.24, sky, 'body');
-    // Gola vitoriana pequena em abas separadas nos cantos (NÃO faixa horizontal contínua — evita ler como bigode!):
-    h.pair(0.13, 0.76, -0.04, 0.10, 0.10, 0.22, ice, 'body');          // abas da gola x 0,08..0,18 com vão central de 0,16!
+    // Corpo/cauda de água-viva azul-celeste (mantém contra o fundo azul da Pokédex? O retrato tem fundo azul — para separar do fundo azul da Pokédex uso azul claro mais saturado/brilhante `#8cccf0` com contorno/sombra `#5a9ccb`):
+    h.box(0, 0.62, 0.01, 0.26, 0.40, 0.24, '#8cccf0', 'body');         // y 0,42..0,82
 
-    // Braços-fita de água DESCENDO inclinados para os lados (ondas para baixo — nunca barra horizontal na linha do rosto):
-    h.pair(0.21, 0.70, 0, 0.16, 0.14, 0.14, sky, 'body');              // y 0,62..0,74
-    h.pair(0.31, 0.61, 0, 0.16, 0.16, 0.14, ice, 'body');              // desce para y 0,48..0,62 (ov 0,02... uso cy=0.57 h=0.14 → 0,50..0,64 → ov com 0,62..0,74 = 0,02... sobe 1º braço cy=0.70 h=0.14 → 0,63..0,77 e 2º cy=0.60 h=0.14 → 0,53..0,67 → ov Y = 0,04... ajusto 2º braço cy=0.61 h=0.16 → 0,53..0,69 → ov Y = 0,69-0,63 = 0,06 EXATO! E X: 1º x 0,13..0,29, 2º x 0,23..0,39 → ov X = 0,06 EXATO!)
-    h.pair(0.35, 0.49, 0, 0.10, 0.18, 0.14, sky, 'body');              // ponta ondulada x 0,30..0,40 (maxX = ±0,40 EXATO!), y 0,38..0,54 (ov 2º braço y 0,53..0,69 = 0,01 <0.05 → ponta cy=0.49 h=0.18 → y 0,40..0,58 → ov 2º = 0,07 EXATO!)
+    // Colarinho vitoriano BRANCO bem marcado (o branco só no colarinho contrasta com a cabeça azul — assinatura do Frillish!):
+    h.pair(0.14, 0.76, -0.04, 0.12, 0.12, 0.24, white, 'body');        // x 0,08..0,20, y 0,70..0,82 (vão central de 0,16)
+    h.box(0, 0.74, 0.06, 0.34, 0.09, 0.26, '#dceef8', 'body');         // argola traseira do colarinho ligando as duas abas (y 0,695..0,785, ov tronco Y e Z grandes; frente -0,12 < tronco? tronco z 0,01 d=0,24 → -0,11..0,13: argola z 0,02 d=0,28 → -0,12..0,16 — frente -0,12 mas está em Y 0,695..0,785; as abas brancas frontais estão em z -0,04 d=0,24 → -0,16..0,08 → frente das abas -0,16 < argola -0,12, então as abas aparecem à frente e a argola só aparece nas laterais entre x 0,17..0,20? Melhor colocar argola ATRÁS: z=0.06 d=0.26 → -0.07..0.19, frente -0.07 > abas -0.16 → abas cobrem a frente da argola!)
 
-    // Tentáculos inferiores finos separados por vãos (água-viva fluida):
-    h.pair(0.15, 0.37, 0.03, 0.11, 0.26, 0.10, ice, 'body');
-    h.pair(0.19, 0.18, 0.03, 0.09, 0.24, 0.10, sky, 'body');
-    h.box(0, 0.30, 0.05, 0.10, 0.36, 0.10, ribbonBlue, 'body');        // tentáculo central azul mais longo
+    // Braços-fita AZUIS ondulando para os lados e para baixo com ponta branca nas extremidades:
+    h.pair(0.18, 0.70, 0, 0.18, 0.14, 0.14, '#8cccf0', 'body');        // 1º segmento azul x 0,13..0,31, y 0,63..0,77
+    h.pair(0.30, 0.60, 0, 0.18, 0.16, 0.14, blue, 'body');             // 2º segmento azul mais escuro x 0,24..0,42, y 0,52..0,68
+    h.pair(0.34, 0.49, 0, 0.12, 0.18, 0.14, white, 'body');            // ponta ondulada BRANCA x 0,32..0,44 — ajusto maxX para meta.width (0.8 → ±0.40) abaixo!
+
+    // Tentáculos inferiores azuis e brancos alternados separados por vãos:
+    h.pair(0.14, 0.37, 0.03, 0.10, 0.26, 0.10, '#8cccf0', 'body');     // y 0,24..0,50 (ov corpo 0,42..0,82 = 0,08 EXATO)
+    h.pair(0.17, 0.18, 0.03, 0.08, 0.24, 0.10, white, 'body');         // y 0,06..0,30 (ov tentáculo azul Y 0,06 EXATO, X 0,19±0,04=0,15..0,23 vs 0,09..0,19 → ov X = 0,04... ajusto cx=0.17 w=0.08 → 0,13..0,21 → ov X = 0,06 EXATO!)
+    h.box(0, 0.30, 0.05, 0.10, 0.36, 0.10, blueDeep, 'body');          // tentáculo central azul mais longo (y 0,12..0,48, ov corpo Y = 0,06 EXATO)
 
     // Dois tentáculos frontais em limb (LDM/RDM, centro y < 0,471, minY = 0):
-    h.pair(0.11, 0.37, -0.08, 0.09, 0.22, 0.10, midBlue, 'limb');      // y 0,26..0,48 (<0,471 OK!), ov corpo (`y 0,42..0,82`, x ±0,13): ov X = 0,13-0,065 = 0,065, ov Y = 0,48-0,42 = 0,06 EXATO, Z ok!
-    h.pair(0.13, 0.16, -0.08, 0.09, 0.32, 0.10, midBlue, 'limb');      // y 0..0,28 (ov 1º limb (0,26..0,48) Y = 0,02 (<0,05) → cy=0.16 h=0.32 → y 0..0,32 → ov Y = 0,32-0,26 = 0,06 EXATO!)
+    h.pair(0.10, 0.37, -0.08, 0.09, 0.22, 0.10, blueDeep, 'limb');     // y 0,26..0,48 (ov corpo X = 0,13-0,055 = 0,075, Y = 0,06)
+    h.pair(0.12, 0.16, -0.08, 0.09, 0.32, 0.10, blueDeep, 'limb');     // y 0..0,32 minY = 0 EXATO (ov 1º limb Y = 0,06 EXATO)
 
-    // Cabeça-sino redonda (sem chifres laterais de chapéu — só coroinha central delicada!):
-    h.box(0, 0.96, -0.01, 0.46, 0.40, 0.38, ice, 'head');              // y 0,78..1,16, frente -0,20 (cabeça z -0,20..0,18) — ov com corpo (`y 0,42..0,82`): ov Y = 0,04 (<0,05)! Cabeça cy=0.96 h=0.40 → y 0,76..1,16 → ov corpo = 0,06 EXATO!
-    h.box(0, 1.15, 0, 0.10, 0.14, 0.10, sky, 'head');                  // pontinha central 1 (y 1,13..1,23)
-    h.box(0, 1.19, 0, 0.05, 0.10, 0.06, ice, 'head');                  // pontinha central 2 (y 1,16..1,26 — maxY? meta.height do Frillish é 1,24! Ajusto abaixo para maxY=1.24 exato)
+    // Cabeça-sino AZUL-CELESTE (não gelo branco!) com franja branca serrilhada no topo:
+    h.box(0, 0.96, -0.01, 0.46, 0.40, 0.38, '#8cccf0', 'head');        // y 0,76..1,16, z -0,20..0,18, frente -0,20
+    h.box(0, 1.17, 0, 0.14, 0.14, 0.14, white, 'head');                // coroinha BRANCA pequena centralizada no topo (y 1,12..1,24 = maxY EXATO, ov cabeça Y = 1,16-1,12 = 0,04 → ajusto cy=1.17 h=0.14 → 1,10..1,24: ov cabeça 0,06 EXATO!) y 1,13..1,25 — ajusto para maxY=1,24 (cy=1.18 h=0.12 → 1,12..1,24: ov renda 1,09..1,17 = 0,05... renda até 1,17 → uso coroa cy=1.18 h=0.12 (1.12..1.24) ov renda = 1.17-1.12 = 0.05 borda → renda h=0.10 cy=1.12 → y 1.07..1.17 e coroa cy=1.18 h=0.12 → y 1.12..1.24 → ov renda = 1.17-1.12 = 0.05... coroa cy=1.19 h=0.14 → y 1.12..1.26 passa maxY! Melhor renda `cy=1.12 h=0.12` (1,06..1,18 — olho vai até 1,06? Olho y 0.99 h=0.14 → 0.92..1.06: renda começa em 1.06, encosta sem cobrir! E frente da renda -0.21, olho frente é -0.24 < -0.21 então OLHO FICA POR CIMA MESMO SE TOCAR!) + coroa `cy=1.18 h=0.12` (1,12..1,24: ov renda = 1,18-1,12 = 0,06 EXATO e maxY = 1,24 EXATO!)
 
-    // Olhos grandes ovais azul-escuros com íris rosa e boca azul pequena (sem barra fina atravessando o rosto):
-    h.pair(0.10, 0.99, -0.19, 0.10, 0.16, 0.10, '#3c586c', 'head');    // z -0,24..-0,14 vs cabeça frente -0,20 → ov Z = 0,06 EXATO, frente -0,24!
-    h.pair(0.10, 0.99, -0.21, 0.06, 0.11, 0.10, eyePink, 'head');      // z -0,26..-0,16 vs olho base (-0,24..-0,14): ov Z = -0,16 - (-0,24) = 0,08 EXATO, frente -0,26!
-    h.box(0, 0.86, -0.20, 0.12, 0.07, 0.08, ribbonBlue, 'head');       // boca azul triangular pequena (y 0,825..0,895 — bem abaixo dos olhos que vão até 0,91? Olho y 0,99 h=0,16 → 0,91..1,07! Boca máx 0,895 < 0,91 → NÃO corta os olhos!)
+    // Olhos grandes ovais com contorno azul-escuro e ÍRIS CORAL (marca oficial do Frillish!):
+    h.pair(0.10, 0.98, -0.19, 0.11, 0.14, 0.10, eyeRing, 'head');      // olho base z -0,24..-0,14 (ov cabeça -0,20 Z = 0,06 EXATO, frente -0,24)
+    h.pair(0.10, 0.98, -0.21, 0.06, 0.10, 0.10, iris, 'head');         // íris coral z -0,26..-0,16 (ov base Z = 0,08 EXATO, frente -0,26)
+    h.box(0, 0.85, -0.20, 0.11, 0.07, 0.08, mouthBlue, 'head');        // boquinha azul escura (y 0,815..0,885 — abaixo dos olhos que começam em 0,91!)
   },
 };
 

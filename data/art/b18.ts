@@ -259,27 +259,28 @@ const DWEBBLE: SpeciesArt = {
     const pedraEscura = '#666666';
     const olho = '#1c1820';
 
-    // Casa-pedra recuada para trás (deixa os pedúnculos e pinças à frente brilharem na silhueta!):
-    h.box(0, 0.78, 0.22, 0.90, 0.64, 0.64, pedra, 'body');            // pedra z -0,10..0,54 (frente -0,10 — bem atrás do rosto!)
-    h.box(0, 1.13, 0.20, 0.66, 0.16, 0.52, pedraClara, 'body');       // topo maxY = 1,16 EXATO
-    h.box(0.30, 0.84, 0.46, 0.26, 0.30, 0.18, pedraEscura, 'body');   // volume lateral da pedra
-    h.box(0.22, 1.06, -0.10, 0.10, 0.08, 0.06, '#c4c4bc', 'body');    // lasca clara na face da pedra
+    // Casa-pedra mais compacta e inclinada no topo das costas (deixa a laranja dominar a frente):
+    h.box(0, 0.85, 0.20, 0.82, 0.50, 0.56, pedra, 'body');            // x ±0,41, y 0,60..1,10, z -0,08..0,48
+    h.box(0, 1.12, 0.26, 0.52, 0.18, 0.40, pedraClara, 'body');       // cume da rocha maxY = 1,21 EXATO (ov rocha Y 0,07, Z 0,34)
+    h.box(0, 0.66, -0.06, 0.78, 0.12, 0.14, pedraEscura, 'body');     // borda escura inferior da rocha
+    h.box(0.22, 0.92, -0.06, 0.10, 0.08, 0.08, '#c4c4bc', 'body');    // lasca mineral clara
 
-    // Cabeça laranja arredondada avançada para a frente (bem visível!):
-    h.box(0, 0.54, -0.20, 0.50, 0.30, 0.34, laranja, 'head');         // y 0,41..0,67, frente -0,41
-    h.box(0, 0.49, -0.36, 0.06, 0.09, 0.10, '#5a2c18', 'head');       // boquinha 'o' (y 0,445..0,535)
+    // Cabeça laranja redonda AVANÇADA na frente da rocha:
+    h.box(0, 0.62, -0.16, 0.48, 0.30, 0.34, laranja, 'head');         // x ±0,24, y 0,47..0,77, z -0,33..0,01
 
-    // Dois LONGOS pedúnculos laranja com olhões pretos gigantes (marca nº1 do Dwebble — separados e altos!):
-    h.pair(0.14, 0.80, -0.30, 0.12, 0.36, 0.14, laranja, 'head');     // pedúnculo y 0,65..0,99 (ov head Y = 0,67-0,65 = 0,02... sobe base da cabeça? Ajusto cabeça h para 0,30: cy=0,54 → 0,39..0,69 → ov = 0,04... pedúnculo cy=0,80 h=0,36 → 0,62..0,98 → ov head = 0,07 EXATO!)
-    h.pair(0.14, 0.98, -0.33, 0.18, 0.24, 0.14, olho, 'head');        // olhão preto grande y 0,86..1,10 (ov pedúnculo Y = 0,98-0,86 = 0,12 EXATO; z -0,40..-0,26: ov pedúnculo Z = -0,26 - (-0,38) = 0,12! frente olho -0,40 < cabeça -0,41? Cabeça frente é -0,41 — olho y 0,86 não colide com cabeça em Y (cabeça até 0,69)!)
+    // Pedúnculos oculares laranja longos e separados com olhões pretos grandes e brilho:
+    h.pair(0.13, 0.86, -0.24, 0.11, 0.32, 0.12, laranja, 'head');     // y 0,70..1,02 (ov head Y 0,07, Z 0,12)
+    h.pair(0.13, 1.03, -0.25, 0.18, 0.24, 0.14, olho, 'head');        // olho z -0,32..-0,18 (frente -0,32 > pedra -0,08 → aparece por cima da rocha!)
+    h.pair(0.11, 1.08, -0.30, 0.05, 0.07, 0.10, '#ffffff', 'head');   // brilho z -0,35..-0,25 (ov olho Z 0,07, frente -0,35)
+    h.box(0, 0.56, -0.31, 0.06, 0.09, 0.10, '#5a2c18', 'head');       // boquinha "o" (y 0,515..0,605, abaixo dos olhos 0,91+)
 
-    // Duas GRANDES PINÇAS REDONDAS laranja na frente (largas e salientes, com ponta de garra curta para baixo):
-    h.box(-0.34, 0.32, -0.40, 0.31, 0.28, 0.28, laranja, 'limb');     // pinça esq arredondada (z -0,57..-0,31, ov cabeça x 0,22..? cabeça x ±0,22, pinça x -0,42..-0,14 → ov X = 0,08, ov Y cabeça (0,39..0,69) vs pinça (0,18..0,46) = 0,07, ov Z cabeça (-0,41..-0,11) vs pinça (-0,57..-0,31) = 0,10 EXATO!)
-    h.box(0.34, 0.32, -0.40, 0.31, 0.28, 0.28, laranjaClaro, 'limb');
-    h.box(-0.33, 0.12, -0.50, 0.14, 0.24, 0.18, laranjaEscuro, 'limb'); // garra/pé da pinça até minY=0 (y 0,01..0,25 → cy=0,12 h=0,24 → y 0..0,24, ov pinça Y = 0,24-0,18 = 0,06 EXATO!)
-    h.box(0.27, 0.12, -0.50, 0.14, 0.24, 0.18, laranjaEscuro, 'limb');
-    h.box(-0.19, 0.14, -0.24, 0.12, 0.28, 0.12, laranjaEscuro, 'limb'); // patinhas internas y 0..0,28 (ov corpo da pinça? x -0,16..-0,08 vs pinça -0,42..-0,14 → ov X = 0,02... uso patinha interna em x=±0,15 w=0,12 → x 0,09..0,21 vs pinça x 0,14..0,42 → ov X = 0,07, ov Y (0,18..0,28) = 0,10 EXATO, centro y 0,14 < 0,38*1,16 = 0,44!)
-    h.box(0.19, 0.14, -0.24, 0.12, 0.28, 0.12, laranjaEscuro, 'limb');
+    // Duas GRANDES PINÇAS À FRENTE projetadas para -Z (não braços laterais!) com garras pontiagudas para baixo:
+    h.box(-0.32, 0.38, -0.38, 0.30, 0.30, 0.28, laranja, 'limb');     // palma da pinça x -0,47..-0,17, y 0,23..0,53 (ov head X 0,07, Y 0,06, Z 0,09!), z -0,52..-0,24
+    h.box(0.32, 0.38, -0.38, 0.30, 0.30, 0.28, laranjaClaro, 'limb');
+    h.box(-0.34, 0.15, -0.46, 0.16, 0.30, 0.18, laranjaEscuro, 'limb'); // ponta/garra da pinça minY = 0 (ov palma Y 0,07, Z 0,15)
+    h.box(0.34, 0.15, -0.46, 0.16, 0.30, 0.18, laranjaEscuro, 'limb');
+    h.box(-0.43, 0.22, -0.24, 0.13, 0.28, 0.18, laranjaEscuro, 'limb'); // patinha lateral externa até minX = -0,495 EXATO (ov palma X 0,105, Y 0,13, Z 0,09!)
+    h.box(0.43, 0.22, -0.24, 0.13, 0.28, 0.18, laranjaEscuro, 'limb');  // maxX = +0,495 EXATO!
   },
 };
 
