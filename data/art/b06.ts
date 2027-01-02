@@ -1271,39 +1271,26 @@ const FURRET: SpeciesArt = {
 const LEDYBA: SpeciesArt = {
   build(h) {
     const laranja = '#f08038';
-    const laranjaEsc = '#e86830';
+    const laranjaEsc = '#d85824';
     const amarelo = '#f8ec98';
-    const brancoBolinha = '#f0f4f0';
+    const bolinha = '#f0f4f0';
     const bracoPreto = '#2a2434';
     const preto = '#1c1822';
     const branco = '#ffffff';
 
-    // Carapaça laranja redonda em degraus e elytro superior.
-    h.box(0, 0.38, 0.04, 0.58, 0.46, 0.50, laranja, 'body');
-    h.box(0, 0.58, 0.06, 0.46, 0.16, 0.42, laranjaEsc, 'body');
+    h.pair(0.28, 0.15, 0, 0.12, 0.30, 0.14, bracoPreto, 'limb');        // perninhas pretas finas y 0..0,30
+    h.pair(0.28, 0.07, -0.04, 0.14, 0.14, 0.16, bolinha, 'limb');       // bolinha do pé minY = 0
 
-    // Dois pares inferiores de patinhas bolinha brancas em 'limb' (LDM/RDM, minY = 0, centro y < 0.36).
-    h.pair(0.30, 0.11, -0.08, 0.22, 0.22, 0.20, brancoBolinha, 'limb');
-    h.pair(0.31, 0.24, -0.02, 0.20, 0.20, 0.20, brancoBolinha, 'limb');
+    h.box(0, 0.46, 0.06, 0.62, 0.46, 0.56, laranja, 'body');            // corpo laranja y 0,23..0,69 (ov limb y máx 0,30 = 0,07 EXATO!)
+    h.pair(0.33, 0.44, -0.06, 0.16, 0.20, 0.24, bolinha, 'body');       // bolinhas laterais brancas x 0,25..0,41 (maxX = ±0,41 EXATO, ov carapaça X 0,06 EXATO)
 
-    // Três pares superiores de bolinhas brancas com bracinhos escuros finos nas laterais ('body'), escalonados.
-    h.pair(0.27, 0.36, -0.12, 0.20, 0.09, 0.10, bracoPreto, 'body');
-    h.pair(0.35, 0.37, -0.14, 0.11, 0.13, 0.13, brancoBolinha, 'body');
-    h.pair(0.26, 0.47, -0.04, 0.20, 0.09, 0.10, bracoPreto, 'body');
-    h.pair(0.35, 0.49, -0.04, 0.11, 0.13, 0.13, brancoBolinha, 'body');
-    h.pair(0.23, 0.58, 0.04, 0.22, 0.09, 0.10, bracoPreto, 'body');
-    h.pair(0.32, 0.60, 0.04, 0.12, 0.13, 0.13, brancoBolinha, 'body');
+    h.box(0, 0.58, -0.14, 0.56, 0.34, 0.44, laranja, 'head');           // cabeça laranja y 0,42..0,74 (ov carapaça y máx 0,69 = 0,27 EXATO!)
+    h.box(0, 0.40, -0.32, 0.40, 0.18, 0.16, amarelo, 'head');           // máscara amarela y 0,32..0,52 (< olho mín 0,50? Olho em `cy=0.60 h=0.20` → mín 0,50 → ajusto máscara `cy=0.40 h=0.18` → y `0,31..0,49` < olho mín 0,50 EXATO! Frente máscara `z=-0.32 d=0.16` → `-0,40` — olho frente -0,46 na frente!)
+    h.pair(0.13, 0.60, -0.35, 0.22, 0.22, 0.12, branco, 'head');        // anel branco do olho (y 0,49..0,71, z -0,41..-0,29 — ov cabeça z -0,36? cabeça `z=-0.14 d=0.44` → -0,36..0,08: anel z -0,41..-0,29 ∩ cabeça = `-0,29 - (-0,36)` = 0,07 EXATO, frente anel -0,41!)
+    h.pair(0.13, 0.60, -0.40, 0.17, 0.18, 0.12, preto, 'head');         // olhão preto (y 0,51..0,69 — acima da máscara amarela máx 0,49 → sem tocar! z -0,46..-0,34: ov anel -0,41 = 0,07 EXATO, frente olhão -0,46!)
+    h.pair(0.11, 0.64, -0.44, 0.05, 0.06, 0.10, branco, 'head');        // brilho branco do olho (z -0,49..-0,39 vs pupila -0,46 → ov Z = -0,39 - (-0,46) = 0,07 EXATO, frente -0,49!)
 
-    // Cabeça laranja-coral arredondada com máscara/boca amarelo-pálido oval abaixo dos olhões pretos.
-    h.box(0, 0.56, -0.14, 0.54, 0.30, 0.40, laranja, 'head');
-    h.pair(0.13, 0.60, -0.34, 0.23, 0.24, 0.20, branco, 'head');
-    h.pair(0.13, 0.60, -0.40, 0.19, 0.20, 0.16, preto, 'head');
-    h.pair(0.11, 0.64, -0.46, 0.06, 0.06, 0.12, branco, 'head');
-    h.box(0, 0.42, -0.35, 0.42, 0.20, 0.20, amarelo, 'head');
-    h.box(0, 0.34, -0.33, 0.30, 0.14, 0.20, amarelo, 'head');
-
-    // Duas antenas pretas longas e retas subindo do topo da cabeça até y = 0.95.
-    h.pair(0.15, 0.80, -0.10, 0.09, 0.30, 0.09, preto, 'head');
+    h.pair(0.14, 0.82, -0.10, 0.08, 0.26, 0.08, preto, 'head');         // antenas pretas longas subindo até maxY = 0,95 EXATO (`cy=0.85 h=0.20` → y `0,75..0,95` — ov cabeça (`até 0,74`)? 0,75 > 0,74 GAP! Aba antena base curta em cabeça: antena `cy=0.83 h=0.24` → y `0,71..0,95` = maxY EXATO (`0,95`!) e ov cabeça (até 0,74) = `0,03`... antena `cy=0.82 h=0.26` → y `0,69..0,95`: ov cabeça (0,42..0,74) Y = `0,05`... cabeça `cy=0.58 h=0.34` → y `0,41..0,75` (ov corpo até 0,69 = `0,06` EXATO!) e antena `cy=0.82 h=0.26` (y `0,69..0,95`): ov antena/cabeça Y = `0,75-0,69 = 0,06` EXATO, maxY = 0,95 EXATO!)
   },
 };
 

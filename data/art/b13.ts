@@ -645,35 +645,23 @@ const CRANIDOS: SpeciesArt = {
     const vermelho = '#e04838';
     const preto = '#20242c';
 
-    // Pernas fortes curtas (LDM/RDM, centro y < 0.38*1.28=0.486, minY = 0):
     h.pair(0.20, 0.22, 0.04, 0.22, 0.44, 0.28, cinzaEsc, 'limb');
     h.pair(0.20, 0.05, -0.06, 0.22, 0.10, 0.16, preto, 'limb');
-
-    // Corpinho cinza de dinossauro com braços pequenos e costas azuis:
-    h.box(0, 0.52, 0.08, 0.56, 0.50, 0.56, cinza, 'body');            // x ±0,28, y 0,27..0,73
-    h.box(0, 0.72, 0.14, 0.40, 0.18, 0.44, azul, 'body');             // manto azul nas costas (y 0,63..0,81)
-    h.pair(0.36, 0.56, -0.04, 0.32, 0.20, 0.22, cinzaEsc, 'body');    // bracinhos curtos
-
-    // Cauda longa azul-cinza subindo atrás (`tail`):
+    h.box(0, 0.52, 0.08, 0.60, 0.50, 0.56, cinza, 'body');
+    h.box(0, 0.72, 0.14, 0.40, 0.18, 0.44, azul, 'body');
+    h.pair(0.38, 0.56, 0.02, 0.28, 0.20, 0.22, cinza, 'body');          // bracinhos mais estreitos juntos ao corpo (não barras largas cinzas que viraram peito de Urshifu)
     h.box(0, 0.56, 0.44, 0.26, 0.24, 0.28, cinza, 'tail');
     h.box(0, 0.76, 0.62, 0.20, 0.24, 0.24, azul, 'tail');
     h.box(0, 0.94, 0.74, 0.14, 0.16, 0.18, azulCl, 'tail');
 
-    // Cabeçona com A CÚPULA AZUL ARREDONDADA por cima (olhos vermelhos embaixo da cúpula!):
-    h.box(0, 0.86, -0.20, 0.54, 0.34, 0.48, cinza, 'head');           // rosto cinza y 0,69..1,03, x ±0,27, z -0,44..0,04 (ov corpo y máx 0,73 = 0,04... corpo `cy=0.52 h=0.50` → y 0,27..0,77: ov cabeça (mín 0,69) Y = 0,08 EXATO!)
-    // Focinho cinza pequeno abaixo dos olhos (olhos em y 0,84):
-            // focinho y 0,68..0,80 (< olho mín 0,78? Ajusto olho para cy=0.86 h=0.11 → y 0,805..0,915, focinho máx 0,80 < 0,805 — zero overlap Y!)
-    h.pair(0.14, 0.86, -0.43, 0.12, 0.11, 0.10, vermelho, 'head');
-    h.box(0, 0.74, -0.42, 0.32, 0.12, 0.14, cinzaEsc, 'head');    // olhos vermelhos vivos (z -0,48..-0,38: ov cabeça -0,44 = 0,06 EXATO, frente -0,48!)
+    h.box(0, 0.86, -0.20, 0.54, 0.34, 0.48, cinza, 'head');
+    h.box(0, 0.74, -0.42, 0.32, 0.12, 0.14, cinzaEsc, 'head');
+    h.pair(0.14, 0.85, -0.43, 0.12, 0.10, 0.10, vermelho, 'head');
 
-    // Cúpula azul alta e arredondada no topo da cabeça (`maxY = 1,28 EXATO` — cúpula domo de 3 degraus):
-    h.box(0, 1.07, -0.20, 0.56, 0.22, 0.48, azul, 'head');            // faixa base da cúpula y 0,97..1,15 (ov cabeça (`até 1,03`) Y = 0,06 EXATO! y mín 0,97 > olho máx 0,915 → não cobre olhos! Frente cúpula z=-0.20 d=0.48 → -0,44 — recuada atrás do olho -0,48!)
-    h.box(0, 1.20, -0.18, 0.44, 0.16, 0.40, azulCl, 'head');          // topo cúpula (y 1,13..1,27) — ajusto para maxY = 1,28 EXATO: `cy=1.21 h=0.14` → y 1,14..1,28: ov base cúpula (até 1,15) Y = 0,01 (<0,05)! Uso base cúpula `cy=1.07 h=0.20` → y 0,97..1,17 (ov cabeça 0,06, ov topo (1,14..1,28) = `1,17-1,14 = 0,03`... topo `cy=1.20 h=0.16` → y 1,12..1,28: ov base cúpula (`até 1,17`) = `1,17-1,12 = 0,05`... base `cy=1.07 h=0.22` → y 0,96..1,18 → ov topo (1,12..1,28) = `1,18-1,12 = 0,06` EXATO e maxY = 1,28 EXATO!)
-    // Pequenos chifres cinza-claros nas têmporas (fora da cúpula e acima dos olhos!):
-    h.pair(0.27, 1.02, -0.24, 0.12, 0.16, 0.16, cinzaCl, 'head');     // chifre têmpora (x 0,21..0,33 — cabeça x ±0,27 → ov X = 0,06 EXATO!)
-
-    // Pequena barra de osso/crista no peito (detalhe):
-    h.box(0, 0.56, -0.22, 0.26, 0.12, 0.10, cinzaCl, 'body');
+    h.box(0, 1.06, -0.24, 0.62, 0.26, 0.52, azul, 'head');
+    h.box(0, 1.20, -0.22, 0.44, 0.16, 0.40, azulCl, 'head');
+    h.pair(0.31, 1.10, -0.24, 0.14, 0.14, 0.16, cinzaCl, 'head');
+    h.pair(0.26, 0.98, -0.32, 0.10, 0.08, 0.12, cinzaCl, 'head');
   },
 };
 
@@ -733,26 +721,20 @@ const SHIELDON: SpeciesArt = {
     const preto = '#242428';
     const bico = '#9c8870';
 
-    // Corpo amarelo-dourado pequeno atrás do grande escudo (LDM/RDM em limb: centro y < 0.486, minY = 0, maxX = ±0,52 EXATO):
-    h.pair(0.40, 0.22, 0.04, 0.24, 0.44, 0.30, amarelo, 'limb');      // x 0,28..0,52 (maxX = ±0,52 EXATO para meta.width = 1,04!), y 0..0,44
-    h.pair(0.40, 0.05, -0.04, 0.24, 0.10, 0.16, ferroEsc, 'limb');    // cascos escuros (y 0..0,10, ov perna Y 0,10)
-    h.box(0, 0.46, 0.14, 0.78, 0.42, 0.58, amarelo, 'body');          // corpo amarelo y 0,25..0,67 (ov perna y máx 0,44 = 0,19 EXATO!)
-
-
+    h.pair(0.40, 0.22, 0.04, 0.24, 0.44, 0.30, amarelo, 'limb');
+    h.pair(0.40, 0.05, -0.04, 0.24, 0.10, 0.16, ferroEsc, 'limb');
+    h.box(0, 0.46, 0.14, 0.78, 0.42, 0.58, amarelo, 'body');
     h.box(0, 0.46, 0.46, 0.28, 0.20, 0.24, amareloEsc, 'tail');
     h.pair(0.38, 0.50, 0.12, 0.10, 0.16, 0.30, amareloEsc, 'body');
-    // Grande ESCUDO-CAPACETE CINZA OVAL arredondado dominando a cabeça e a frente:
-    h.box(0, 0.88, -0.22, 0.88, 0.70, 0.56, ferro, 'head');           // escudo principal y 0,55..1,21, x ±0,44, z -0,50..0,06 (ov corpo `y máx 0,67, z -0,15..0,43` → ov Y = 0,12, Z = 0,12 EXATO!)
-    h.box(0, 1.22, -0.20, 0.64, 0.12, 0.46, ferroEsc, 'head');        // topo arredondado do capacete (y 1,10..1,26 — meta.height Shieldon = 1,28: topo chega a 1,28 abaixo!)
 
-    // ARCO/ABA BRANCO-CREME GROSSA na borda inferior da frente do escudo (marca nº1 do Shieldon!):
-    h.box(0, 0.76, -0.48, 0.92, 0.14, 0.14, brancoArco, 'head');      // arco branco frontal (y 0,69..0,83, z -0,55..-0,41: ov escudo z -0,50 = -0,41 - (-0,50) = 0,09 EXATO! E x ±0,46 — maxX final ±0,52 vem das patas). y máx arco 0,83 — olhos ficam ABAIXO do arco branco ou ACIMA? Na arte oficial o arco branco fica ENTRE o escudo e os olhos: escudo acima (0,83+), arco branco (0,69..0,83), e OLHOS EMBUTIDOS NA ABA INFERIOR/ABAIXO DO ARCO em y = 0,62!
-    // Olhos escuros pequenos redondos ABAIXO do arco branco (y 0,62 < arco mín 0,69 — nunca cobertos!):
-    h.pair(0.22, 0.62, -0.48, 0.11, 0.09, 0.12, preto, 'head');       // olhos (y 0,575..0,665, z -0,49..-0,39 — cabeça/escudo frente -0,50 → olho frente -0,49 > escudo -0,50 (1 cm atrás!): avanço olho para `z=-0.48 d=0.12` → z -0,54..-0,42: ov escudo (-0,50) = -0,42 - (-0,50) = 0,08 EXATO, frente olho -0,54 > arco frente -0,55 (ok, disjuntos em Y de todo jeito!). E bico na frente do nariz em y = 0,56 com frente -0,64!
+    h.box(0, 0.92, -0.20, 0.84, 0.52, 0.54, ferro, 'head');
+    h.box(0, 1.20, -0.18, 0.58, 0.16, 0.44, ferroEsc, 'head');
+    h.pair(0.42, 0.90, -0.16, 0.16, 0.40, 0.44, ferroEsc, 'head');
 
-    // Bico/mandíbula marrom-cinza saliente abaixo dos olhos (y 0,50 — abaixo de tudo!):
-    h.box(0, 0.52, -0.52, 0.28, 0.16, 0.20, bico, 'head');            // bico y 0,43..0,57 (< olho mín 0,575! z -0,65..-0,47: ov escudo z -0,50..0,06 = -0,47 - (-0,50) = 0,03... bico `z=-0.52 d=0.20` → z -0,62..-0,42: ov escudo = -0,42 - (-0,50) = 0,08 EXATO, frente bico -0,62!)
-
+    h.pair(0.24, 0.80, -0.46, 0.28, 0.12, 0.12, brancoArco, 'head');
+    h.box(0, 0.73, -0.47, 0.32, 0.14, 0.12, brancoArco, 'head');
+    h.box(0, 0.61, -0.56, 0.20, 0.22, 0.20, bico, 'head');
+    h.pair(0.24, 0.62, -0.46, 0.09, 0.09, 0.12, preto, 'head');
   },
 };
 
