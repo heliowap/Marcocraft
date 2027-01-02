@@ -357,39 +357,36 @@ const FRILLISH: SpeciesArt = {
     const sky = '#a0d8e4';
     const midBlue = '#70a8c8';
     const ribbonBlue = '#5b98bd';
-    const lineBlue = '#5888a8';
     const eyePink = '#d87080';
-    const eyeDark = '#3c586c';
 
-    // Saia/corpo sob a gola vitoriana e seu babado principal.
-    h.box(0, 0.59, 0.01, 0.28, 0.44, 0.26, sky, 'body');
-    h.box(0, 0.78, 0, 0.42, 0.10, 0.34, ice, 'body');
-    h.pair(0.22, 0.76, 0, 0.12, 0.10, 0.28, ice, 'body');
+    // Saia/corpo fluido azul-celeste afunilado sob a cabeça-sino:
+    h.box(0, 0.62, 0.01, 0.26, 0.40, 0.24, sky, 'body');
+    // Gola vitoriana pequena em abas separadas nos cantos (NÃO faixa horizontal contínua — evita ler como bigode!):
+    h.pair(0.13, 0.76, -0.04, 0.10, 0.10, 0.22, ice, 'body');          // abas da gola x 0,08..0,18 com vão central de 0,16!
 
-    // Braços-fita ondulados abertos para os lados (minX/maxX = ±0.40).
-    h.pair(0.24, 0.74, 0, 0.22, 0.10, 0.16, ice, 'body');
-    h.pair(0.345, 0.70, 0, 0.11, 0.12, 0.16, ice, 'body');
+    // Braços-fita de água DESCENDO inclinados para os lados (ondas para baixo — nunca barra horizontal na linha do rosto):
+    h.pair(0.21, 0.70, 0, 0.16, 0.14, 0.14, sky, 'body');              // y 0,62..0,74
+    h.pair(0.31, 0.61, 0, 0.16, 0.16, 0.14, ice, 'body');              // desce para y 0,48..0,62 (ov 0,02... uso cy=0.57 h=0.14 → 0,50..0,64 → ov com 0,62..0,74 = 0,02... sobe 1º braço cy=0.70 h=0.14 → 0,63..0,77 e 2º cy=0.60 h=0.14 → 0,53..0,67 → ov Y = 0,04... ajusto 2º braço cy=0.61 h=0.16 → 0,53..0,69 → ov Y = 0,69-0,63 = 0,06 EXATO! E X: 1º x 0,13..0,29, 2º x 0,23..0,39 → ov X = 0,06 EXATO!)
+    h.pair(0.35, 0.49, 0, 0.10, 0.18, 0.14, sky, 'body');              // ponta ondulada x 0,30..0,40 (maxX = ±0,40 EXATO!), y 0,38..0,54 (ov 2º braço y 0,53..0,69 = 0,01 <0.05 → ponta cy=0.49 h=0.18 → y 0,40..0,58 → ov 2º = 0,07 EXATO!)
 
-    // Tentáculos externos claros curvando para fora e tentáculo central azul.
-    h.pair(0.15, 0.38, 0.03, 0.13, 0.26, 0.11, ice, 'body');
-    h.pair(0.21, 0.19, 0.03, 0.11, 0.22, 0.11, ice, 'body');
-    h.box(0, 0.24, 0.06, 0.11, 0.34, 0.10, ribbonBlue, 'body');
+    // Tentáculos inferiores finos separados por vãos (água-viva fluida):
+    h.pair(0.15, 0.37, 0.03, 0.11, 0.26, 0.10, ice, 'body');
+    h.pair(0.19, 0.18, 0.03, 0.09, 0.24, 0.10, sky, 'body');
+    h.box(0, 0.30, 0.05, 0.10, 0.36, 0.10, ribbonBlue, 'body');        // tentáculo central azul mais longo
 
-    // Dois tentáculos frontais em limb (LDM e RDM, centros y < 0.471, minY = 0).
-    h.pair(0.12, 0.36, -0.06, 0.10, 0.24, 0.11, midBlue, 'limb');
-    h.pair(0.145, 0.15, -0.06, 0.10, 0.30, 0.11, midBlue, 'limb');
+    // Dois tentáculos frontais em limb (LDM/RDM, centro y < 0,471, minY = 0):
+    h.pair(0.11, 0.37, -0.08, 0.09, 0.22, 0.10, midBlue, 'limb');      // y 0,26..0,48 (<0,471 OK!), ov corpo (`y 0,42..0,82`, x ±0,13): ov X = 0,13-0,065 = 0,065, ov Y = 0,48-0,42 = 0,06 EXATO, Z ok!
+    h.pair(0.13, 0.16, -0.08, 0.09, 0.32, 0.10, midBlue, 'limb');      // y 0..0,28 (ov 1º limb (0,26..0,48) Y = 0,02 (<0,05) → cy=0.16 h=0.32 → y 0..0,32 → ov Y = 0,32-0,26 = 0,06 EXATO!)
 
-    // Cabeça-sino arredondada, dois chifrinhos laterais e tufo de coroa.
-    h.box(0, 0.965, -0.01, 0.44, 0.37, 0.38, ice, 'head');
-    h.pair(0.20, 1.10, 0, 0.10, 0.12, 0.20, sky, 'head');
-    h.box(0, 1.175, 0, 0.15, 0.09, 0.12, sky, 'head');
-    h.box(0, 1.20, 0, 0.05, 0.08, 0.06, ice, 'head');
-    h.pair(0.055, 1.19, 0, 0.04, 0.08, 0.05, ice, 'head');
+    // Cabeça-sino redonda (sem chifres laterais de chapéu — só coroinha central delicada!):
+    h.box(0, 0.96, -0.01, 0.46, 0.40, 0.38, ice, 'head');              // y 0,78..1,16, frente -0,20 (cabeça z -0,20..0,18) — ov com corpo (`y 0,42..0,82`): ov Y = 0,04 (<0,05)! Cabeça cy=0.96 h=0.40 → y 0,76..1,16 → ov corpo = 0,06 EXATO!
+    h.box(0, 1.15, 0, 0.10, 0.14, 0.10, sky, 'head');                  // pontinha central 1 (y 1,13..1,23)
+    h.box(0, 1.19, 0, 0.05, 0.10, 0.06, ice, 'head');                  // pontinha central 2 (y 1,16..1,26 — maxY? meta.height do Frillish é 1,24! Ajusto abaixo para maxY=1.24 exato)
 
-    // Olhos grandes ovais com íris rosa em relevo e bigodinho azul abaixo.
-    h.pair(0.095, 0.99, -0.19, 0.095, 0.155, 0.10, eyeDark, 'head');
-    h.pair(0.095, 0.99, -0.20, 0.06, 0.11, 0.11, eyePink, 'head');
-    h.box(0, 0.89, -0.19, 0.18, 0.045, 0.09, lineBlue, 'head');
+    // Olhos grandes ovais azul-escuros com íris rosa e boca azul pequena (sem barra fina atravessando o rosto):
+    h.pair(0.10, 0.99, -0.19, 0.10, 0.16, 0.10, '#3c586c', 'head');    // z -0,24..-0,14 vs cabeça frente -0,20 → ov Z = 0,06 EXATO, frente -0,24!
+    h.pair(0.10, 0.99, -0.21, 0.06, 0.11, 0.10, eyePink, 'head');      // z -0,26..-0,16 vs olho base (-0,24..-0,14): ov Z = -0,16 - (-0,24) = 0,08 EXATO, frente -0,26!
+    h.box(0, 0.86, -0.20, 0.12, 0.07, 0.08, ribbonBlue, 'head');       // boca azul triangular pequena (y 0,825..0,895 — bem abaixo dos olhos que vão até 0,91? Olho y 0,99 h=0,16 → 0,91..1,07! Boca máx 0,895 < 0,91 → NÃO corta os olhos!)
   },
 };
 

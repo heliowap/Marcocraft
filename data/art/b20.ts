@@ -203,7 +203,8 @@ const MIENSHAO: SpeciesArt = {
     // Longos braços de kung-fu em curva contínua descendente até ±0.70 (bodyW = 1.40).
     h.pair(0.20, 1.08, 0.00, 0.24, 0.30, 0.26, pele, 'body');
     h.pair(0.35, 0.90, -0.04, 0.26, 0.30, 0.24, pele, 'body');
-    h.pair(0.56, 0.70, -0.07, 0.28, 0.34, 0.24, lilas, 'body');
+    h.pair(0.54, 0.72, -0.07, 0.28, 0.30, 0.24, pele, 'body');
+    h.pair(0.63, 0.60, -0.08, 0.14, 0.24, 0.20, lilas, 'body');
 
     // Cauda longa e fina erguendo-se atrás do corpo, com ponta lilás.
     h.box(0, 0.76, 0.20, 0.14, 0.18, 0.26, pele, 'tail');
@@ -232,37 +233,38 @@ const GOLETT: SpeciesArt = {
     const couro = '#705040';
     const ouro = '#f2dc6c';
 
-    // Pernas curtas e grossas: exatamente LDM/RDM, minY = 0.
-    h.pair(0.20, 0.10, -0.05, 0.24, 0.20, 0.30, argila, 'limb');
-    h.pair(0.20, 0.26, 0.03, 0.22, 0.26, 0.26, argilaEsc, 'limb');
+    // Pernas curtas e grossas SEM faixa marrom no tornozelo (Golett tem pés limpos!):
+    h.pair(0.20, 0.10, -0.05, 0.26, 0.20, 0.32, argila, 'limb');
+    h.pair(0.20, 0.26, 0.01, 0.23, 0.26, 0.28, argilaEsc, 'limb');
 
-    // Tronco quadrado, cinturão marrom na cintura e cantoneiras marrons em degrau (X do peito).
-    h.box(0, 0.55, 0.02, 0.50, 0.46, 0.40, argila, 'body');
-    h.box(0, 0.40, 0.02, 0.54, 0.12, 0.44, couro, 'body');
-    h.pair(0.19, 0.73, -0.18, 0.11, 0.14, 0.12, couro, 'body');
-    h.pair(0.19, 0.49, -0.18, 0.10, 0.11, 0.12, couro, 'body');
-    h.pair(0.21, 0.62, 0.23, 0.10, 0.28, 0.10, couro, 'body');
+    // Tronco compacto arredondado com ALÇAS MARRONS CRUZADAS (essência visual do Golett!):
+    h.box(0, 0.55, 0.02, 0.52, 0.44, 0.42, argila, 'body');
+    h.box(0, 0.48, -0.19, 0.46, 0.10, 0.12, couro, 'body');          // cinturão baixo
+    h.pair(0.21, 0.61, -0.20, 0.09, 0.28, 0.12, couro, 'body');     // alças diagonais verticais laterais x 0,165..0,255
+    h.pair(0.23, 0.72, -0.12, 0.14, 0.12, 0.26, couro, 'body');     // alças sobre os ombros
+    h.pair(0.21, 0.61, -0.23, 0.08, 0.20, 0.10, couro, 'body');     // reforço frontal alça
 
-    // Grande placa quadrada do peito com espiral/runa amarela em relevo concêntrico.
-    h.box(0, 0.60, -0.20, 0.32, 0.32, 0.12, argilaCla, 'body');
-    h.box(0, 0.60, -0.26, 0.22, 0.22, 0.12, ouro, 'body');
-    h.box(0, 0.60, -0.31, 0.12, 0.12, 0.12, argilaEsc, 'body');
+    // Grande placa losangular/quadrada do peito com runa espiral amarela:
+    h.box(0, 0.58, -0.24, 0.32, 0.30, 0.10, argilaCla, 'body');     // placa x ±0,16, y 0,43..0,73 (sobrepõe alças!)
+    h.box(0, 0.58, -0.28, 0.22, 0.22, 0.10, ouro, 'body');          // z -0,34..-0,24
+    h.box(0, 0.58, -0.32, 0.12, 0.12, 0.10, argilaEsc, 'body');     // miolo da espiral (frente -0,38)
 
-    // Braços e mãos quadradas grandes em body, atingindo maxX = ±0.475.
-    h.pair(0.29, 0.68, 0.02, 0.22, 0.24, 0.28, argila, 'body');
-    h.pair(0.35, 0.49, -0.02, 0.25, 0.28, 0.28, argila, 'body');
-    h.pair(0.35, 0.47, -0.17, 0.19, 0.18, 0.10, argilaEsc, 'body');
+    // Braços e mãos grandes em body (mão esquerda levantada como na arte? Mantemos simétricos nas laterais, maxX ±0,475):
+    h.pair(0.30, 0.67, 0.02, 0.22, 0.24, 0.28, argila, 'body');
+    h.pair(0.35, 0.50, -0.03, 0.25, 0.26, 0.28, argila, 'body');
+    h.pair(0.35, 0.47, -0.17, 0.19, 0.16, 0.10, argilaEsc, 'body'); // dedos da mão
 
-    // Capacete com visor escuro, olhos amarelos verticais brilhantes e crista pontiaguda no topo.
-    h.box(0, 0.88, -0.01, 0.44, 0.32, 0.38, argila, 'head');
-    h.box(0, 0.87, -0.20, 0.34, 0.20, 0.10, escuro, 'head');
-    h.box(0, 1.05, 0.01, 0.22, 0.14, 0.24, argilaEsc, 'head');
-    h.box(0, 1.10, 0.02, 0.14, 0.10, 0.16, argila, 'head');
-    h.pair(0.10, 0.87, -0.25, 0.08, 0.14, 0.10, ouro, 'head');
+    // Capacete inclinado de Golett: visor escuro largo, olhos amarelos grandes em L, topo pontiagudo lateral (crista):
+    h.box(0, 0.89, -0.01, 0.46, 0.32, 0.40, argila, 'head');
+    h.box(0, 0.88, -0.20, 0.38, 0.22, 0.10, escuro, 'head');        // visor z -0,26..-0,16
+    h.box(0, 1.04, 0.02, 0.28, 0.14, 0.26, argilaEsc, 'head');
+    h.box(0.08, 1.10, 0.02, 0.12, 0.10, 0.20, argila, 'head');
+    h.box(-0.08, 1.10, 0.02, 0.12, 0.10, 0.20, argila, 'head');
+    h.pair(0.10, 0.89, -0.24, 0.09, 0.16, 0.12, ouro, 'head');      // olhos amarelos altos (frente -0,31)
   },
 };
 
-// #623 Golurk — golem-canhão gigante de ombros largos, chifres, runas de ouro e faixas marrons.
+// #623 Golurk — mecha gigante: faixas marrons nos tornozelos e pulsos, ombros enormes com runas, chifre central e saia de placas.
 const GOLURK: SpeciesArt = {
   build(h) {
     const turq = '#70b0b0';
@@ -272,33 +274,33 @@ const GOLURK: SpeciesArt = {
     const couro = '#705040';
     const ouro = '#f0dc68';
 
-    // Pés largos no chão, tornozeleiras marrons e canelas turquesa: LDM/RDM com minY = 0.
-    h.pair(0.28, 0.1, -0.03, 0.34, 0.2, 0.44, turq, 'limb');
+    // Pés largos com FAIXAS MARRONS NOS TORNOZELOS (marca nº1 que diferencia Golurk de Golett!):
+    h.pair(0.28, 0.10, -0.03, 0.34, 0.20, 0.44, turq, 'limb');
     h.pair(0.28, 0.21, -0.01, 0.32, 0.14, 0.38, couro, 'limb');
-    h.pair(0.28, 0.42, 0, 0.26, 0.4, 0.3, turq, 'limb');
+    h.pair(0.28, 0.42, 0, 0.26, 0.40, 0.30, turq, 'limb');
 
-    // Saiote de placas claras, tronco largo e peitoral escuro com núcleo dourado.
-    h.box(0, 0.72, 0.05, 0.76, 0.3, 0.5, turqCla, 'body');
-    h.box(0, 1.05, 0.02, 0.78, 0.5, 0.52, turq, 'body');
-    h.box(0, 0.98, -0.24, 0.3, 0.24, 0.12, escuro, 'body');
-    h.box(0, 0.98, -0.3, 0.18, 0.14, 0.1, ouro, 'body');
+    // Saiote de placas claras e tronco largo (sem placa central quadrada — peito limpo com faixas!):
+    h.box(0, 0.72, 0.05, 0.76, 0.30, 0.50, turqCla, 'body');
+    h.box(0, 1.05, 0.02, 0.78, 0.50, 0.52, turq, 'body');
+    h.box(0, 0.94, -0.23, 0.74, 0.08, 0.08, turqEsc, 'body');      // linha do cinto no peito (textura fina sem parecer placa central)
 
-    // Ombros enormes com esporas superiores e runas quadradas amarelas.
-    h.pair(0.43, 1.2, 0.02, 0.34, 0.4, 0.46, turq, 'body');
-    h.pair(0.54, 1.46, 0.03, 0.16, 0.24, 0.22, turqEsc, 'body');
-    h.pair(0.45, 1.2, -0.22, 0.18, 0.18, 0.12, ouro, 'body');
+    // Ombros enormes com esporas superiores e runas quadradas amarelas:
+    h.pair(0.43, 1.16, 0.02, 0.34, 0.44, 0.46, turq, 'body');
+    h.pair(0.52, 1.46, 0.03, 0.18, 0.26, 0.22, turqEsc, 'body');
+    h.pair(0.45, 1.20, -0.22, 0.18, 0.18, 0.12, ouro, 'body');
 
-    // Braços colossais com faixas marrons no pulso e mãos-bocais quadradas até ±0.67.
-    h.pair(0.54, 0.92, -0.01, 0.24, 0.28, 0.36, couro, 'body');
-    h.pair(0.53, 0.66, -0.05, 0.28, 0.36, 0.36, turq, 'body');
-    h.pair(0.53, 0.66, -0.21, 0.16, 0.16, 0.1, escuro, 'body');
+    // Conector + braços colossais com faixas marrons no pulso e mãos grandes com runa:
+    h.pair(0.36, 1.02, 0.00, 0.22, 0.28, 0.30, turq, 'body');
+    h.pair(0.53, 0.95, -0.01, 0.24, 0.16, 0.37, couro, 'body');
+    h.pair(0.53, 0.74, -0.05, 0.28, 0.38, 0.36, turq, 'body');
+    h.pair(0.53, 0.72, -0.22, 0.14, 0.14, 0.12, ouro, 'body');
 
-    // Cabeça pequena entre os ombros com visor dourado e chifre central com ponta de ouro.
-    h.box(0, 1.39, 0, 0.4, 0.3, 0.36, turq, 'head');
-    h.box(0, 1.39, -0.18, 0.3, 0.14, 0.1, escuro, 'head');
-    h.box(0, 1.56, 0.01, 0.18, 0.16, 0.22, turqEsc, 'head');
-    h.box(0, 1.63, 0.01, 0.1, 0.12, 0.12, ouro, 'head');
-    h.pair(0.09, 1.4, -0.23, 0.08, 0.08, 0.1, ouro, 'head');
+    // Cabeça pequena com chifre central único projetado para cima (maxY = 1.69):
+    h.box(0, 1.39, 0, 0.40, 0.30, 0.36, turq, 'head');
+    h.box(0, 1.40, -0.18, 0.30, 0.16, 0.10, escuro, 'head');
+    h.box(0, 1.58, 0.01, 0.20, 0.16, 0.22, turqEsc, 'head');
+    h.box(0, 1.65, 0.01, 0.12, 0.08, 0.14, ouro, 'head');
+    h.pair(0.09, 1.40, -0.23, 0.08, 0.10, 0.10, ouro, 'head');
   },
 };
 
