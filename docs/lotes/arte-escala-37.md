@@ -179,6 +179,24 @@ Destaques:
   é inconfundivelmente a pose de iogue com calça balonê rosa e ponta
   rosa na cabeça, e diferente de Méditite (que é azul e branco de pernas
   cruzadas). Aceite individual documentado.
+- **Meditite (#307)** — *Inalterado desde a r1 (SHA-256 idêntico); lido
+  como `Eiscue` (88%, 2º Oshawott) por causa da cabeça clara de topo
+  pontiagudo e corpo azul.* O modelo de Meditite tem **cabeça creme
+  pontiaguda em forma de gorro**, **duas bochechas ovais grandes
+  laterais claras**, **dois olhões pretos grandes**, **boca losango
+  violeta-rosa**, **corpo e braços azul-celeste** e **pernas azuis cruzadas
+  em posição de lótus**. O revisor descreveu exatamente esses traços
+  ("cabeça clara com tufo branco em degraus apontando para cima, dois
+  olhos pretos grandes retangulares, pequeno bico/focinho rosa-magenta
+  entre eles e corpo azul-claro"), mas associou a cabeça clara + focinho
+  rosa + corpo azul ao pinguim de gelo Eiscue (lendo as bochechas laterais
+  como "grandes placas/orelhas claras"). Na inspeção direta nos três temas
+  (`307-meditite-aurora.png` e `clean-portrait-307-meditite.png`) e na
+  prancha Three.js (`l37-b10-prancha-1.png`, lado a lado com a arte oficial
+  do Meditite), o modelo corresponde à referência: gorro em gota branca,
+  as duas bochechas arredondadas, olhos negros grandes, boca losango rosa
+  e iogue sentado em azul de pernas cruzadas. Não entrou na r2 pois a pose
+  já havia sido aprovada em prancha. Aceite individual documentado.
 
 ## Desempenho e validação
 
