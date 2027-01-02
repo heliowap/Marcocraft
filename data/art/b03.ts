@@ -1133,106 +1133,145 @@ const CLOYSTER: SpeciesArt = {
   },
 };
 
-// #74 Geodude — lote 21, refeito do zero (/tmp/opencode/refs-lote21/geodude-official.jpg + /tmp/opencode/refs/geodude.json).
-// Pedregulho oval facetado arredondado em camadas curvas contínuas (cinza médio #aba8a3, luz
-// no topo #b7b9b2, base e sombra lilás #827a89/#8d8892, SEM pernas, assentado em minY=0).
-// Feição severa gravada na rocha ('head' em dois degraus de mento/coroa na MESMA cor da rocha
-// para não parecer placa colada): sobrancelhas grossas em V (#52475d), olhos brancos com
-// pupilas pretas internas (#1e1a22) e boca fina escura (#3b3341). Dois braços musculosos em
-// curva de bíceps ('body' — firmes na animação) saem do flanco baixo, abaulam o COTOVELO para
-// fora (x até ±0.48) e sobem em dois degraus curvando para dentro até PUNHOS FECHADOS GRANDES
-// (w=0.26) com nós claros no topo (maxY=1.14), polegar dobrado na face interna-frontal e vão
-// de ar entre punho e coroa. Porte 0.94×1.14.
+// #74 Geodude — lote 21, refino pós-leitura cega (/tmp/opencode/refs-lote21/geodude-official.jpg).
+// Pedregulho oval arredondado SEM pernas (cinza #aba8a3, luz #b7b9b2, sombra #8d8892).
+// Braços musculosos em "U" / bíceps flexionado ('body'): ombro na linha média do corpo
+// (abaixo dos olhos), cotovelo saliente para FORA (x=±0.47) e antebraço curvando para cima
+// até PUNHOS FECHADOS GRANDES (w=0.28) com nós de dedos verticais separados na frente (sem
+// faixa horizontal de orelha!) e polegar saliente frontal-interno — leitura de mão fechada.
+// Rosto ('head') com sobrancelhas em V, olhos brancos/pupila e BOCA ESCURA GROSSA (h=0.06)
+// com face frontal mais negativa que a face da cabeça (não embutida nem coberta pelo corpo).
+// #74 Geodude — pedregulho cinza sem pernas, sobrancelhas carrancudas e
+// dois braços musculosos dobrados em bíceps com punhos cerrados no alto.
+// Coordenadas em unidades normalizadas (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho cinza redondo sem pernas e dois braços finos
+// que saem dos flancos e dobram para cima em punhos grandes e cerrados.
+// Coordenadas finais (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho cinza redondo sem pernas, sobrancelhas em
+// carranca e dois braços curvos subindo em punhos grandes de fora.
+// Coordenadas finais (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho cinza largo e redondo sem pernas, carranca
+// marcada e dois braços curtos e grossos dobrados com punhos grandes.
+// Coordenadas finais (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho cinza redondo sem pernas com sobrancelhas em V
+// carrancudo e dois braços curvos separados do corpo por um vão de ar,
+// terminados em punhos grandes com dedos. Coordenadas finais
+// (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho cinza sem pernas, facetas irregulares, carranca
+// marcada e dois braços curvos de punhos cerrados ABAIXO do topo da rocha.
+// Coordenadas finais (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho cinza sem pernas (arredondado até a base),
+// carranca marcada em V e dois braços de punhos cerrados abertos para fora.
+// Coordenadas finais (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
+// #74 Geodude — pedregulho redondo e largo sem pernas, carranca em V e
+// dois braços curvos à frente dos flancos com punhos cerrados grandes.
+// Coordenadas finais (minX=-0,47, maxX=0,47, minY=0, maxY=1,14).
 const GEODUDE: SpeciesArt = {
   build(h) {
     const rocha = '#aba8a3';
-    const rochaLuz = '#b7b9b2';
+    const rochaLuz = '#c6c2b9';
     const rochaSombra = '#8d8892';
-    const lilas = '#827a89';
     const sobr = '#52475d';
     const olho = '#f2f4f6';
     const pupila = '#1e1a22';
     const boca = '#3b3341';
 
-    // Pedregulho 'body' (núcleo oval recuado na frente z >= -0.075 para o rosto girar livre).
-    h.box(0, 0.05, 0.12, 0.34, 0.10, 0.30, lilas, 'body');
-    h.box(0, 0.18, 0.11, 0.48, 0.18, 0.38, rochaSombra, 'body');
-    h.box(0, 0.40, 0.13, 0.58, 0.28, 0.38, rocha, 'body');
-    h.box(0, 0.62, 0.13, 0.50, 0.20, 0.38, rocha, 'body');
-    h.box(-0.01, 0.79, 0.12, 0.32, 0.14, 0.30, rochaLuz, 'body');
+    // Pedregulho ovoide arredondado no chão e no topo, largo (x até ±0,39).
+    h.box(0, 0.09, 0.02, 0.52, 0.18, 0.46, rochaSombra, 'body');
+    h.box(0, 0.25, 0.02, 0.72, 0.24, 0.62, rocha, 'body');
+    h.box(0, 0.52, 0.02, 0.78, 0.32, 0.68, rocha, 'body');
+    h.box(-0.01, 0.80, 0.02, 0.72, 0.28, 0.62, rocha, 'body');
+    h.box(-0.09, 0.99, 0.01, 0.46, 0.22, 0.42, rocha, 'body');
+    h.box(-0.11, 1.06, -0.02, 0.24, 0.16, 0.28, rochaLuz, 'body'); // lasca irregular (topo 1,14)
+    h.box(0.13, 1.03, 0.05, 0.18, 0.12, 0.22, rochaSombra, 'body');
+    // Facetas sombreadas laterais na própria rocha.
+    h.pair(0.38, 0.56, 0.04, 0.04, 0.24, 0.34, rochaSombra, 'body');
 
-    // Face frontal esculpida ('head') na mesma cor da pedra.
-    h.box(0, 0.50, -0.16, 0.40, 0.26, 0.26, rocha, 'head');
-    h.box(0, 0.33, -0.155, 0.32, 0.16, 0.25, rocha, 'head');
-    h.pair(0.088, 0.455, -0.30, 0.095, 0.08, 0.06, olho, 'head');
-    h.pair(0.072, 0.455, -0.325, 0.036, 0.058, 0.035, pupila, 'head');
-    h.pair(0.055, 0.512, -0.292, 0.075, 0.04, 0.04, sobr, 'head');
-    h.pair(0.122, 0.544, -0.292, 0.075, 0.04, 0.04, sobr, 'head');
-    h.box(0.005, 0.355, -0.29, 0.20, 0.028, 0.04, boca, 'head');
+    // Face frontal na rocha (frente em z = -0,33), carranca em V.
+    h.pair(0.11, 0.56, -0.335, 0.13, 0.10, 0.03, olho, 'head');
+    h.pair(0.095, 0.56, -0.355, 0.045, 0.06, 0.025, pupila, 'head');
+    h.box(0.125, 0.635, -0.335, 0.10, 0.045, 0.03, sobr, 'head');
+    h.box(0.055, 0.61, -0.335, 0.08, 0.045, 0.03, sobr, 'head');
+    h.box(-0.125, 0.635, -0.335, 0.10, 0.045, 0.03, sobr, 'head');
+    h.box(-0.055, 0.61, -0.335, 0.08, 0.045, 0.03, sobr, 'head');
+    h.box(0, 0.39, -0.335, 0.16, 0.035, 0.03, boca, 'head');
 
-    // Braços curvos com VÃO de ar na axila/cotovelo alto: raiz baixa → cotovelo
-    // projetado para fora (x=±0.47) → antebraço subindo e convergindo → punho grande
-    // erguido ACIMA da coroa (cotovelo e coroa deixam ar entre braço e pedra).
-    h.pair(0.31, 0.23, 0.08, 0.18, 0.20, 0.18, rochaSombra, 'body');
-    h.pair(0.40, 0.33, 0.07, 0.15, 0.20, 0.18, rocha, 'body');
-    h.pair(0.395, 0.53, 0.05, 0.12, 0.26, 0.16, rocha, 'body');
-    h.pair(0.355, 0.71, 0.02, 0.13, 0.20, 0.17, rocha, 'body');
-    h.pair(0.34, 0.95, 0.0, 0.26, 0.28, 0.25, rocha, 'body');
-    h.pair(0.34, 1.10, -0.02, 0.23, 0.08, 0.21, rochaLuz, 'body');
-    h.pair(0.34, 1.06, -0.12, 0.22, 0.045, 0.05, rochaSombra, 'body');
+    // Dois braços CURVADOS À FRENTE dos flancos (z negativo, não no meio do
+    // corpo) e para fora até ±0,47: antebraço de fora + punho grande na altura
+    // do meio da rocha (nunca acima dela). Peças vizinhas se sobrepõem em X.
+    h.pair(0.32, 0.36, -0.24, 0.20, 0.16, 0.20, rochaSombra, 'body');
+    h.pair(0.405, 0.50, -0.26, 0.13, 0.22, 0.16, rocha, 'body');
+    h.pair(0.37, 0.73, -0.25, 0.20, 0.28, 0.20, rocha, 'body');
+    h.pair(0.37, 0.82, -0.36, 0.15, 0.06, 0.04, rochaLuz, 'body');
   },
 };
 
-// #75 Graveler — lote 21, refeito do zero (/tmp/opencode/refs-lote21/graveler-official.jpg + /tmp/opencode/refs/graveler.json).
-// Carapaça arredondada larga com barriga inferior azul-petróleo (#54666d) curva e 4 pequenos
-// dedos/lóbulos curtos de pedra na frente da base; tronco e face na MESMA rocha cinza-
-// esverdeada clara (#b4bead / #c6ccbe) para o rosto ler-se direto na pedra sem placa colada,
-// com cristas largas e baixas no topo (maxY=1.40 exato, sem cone). Olhos brancos estreitos
-// sob sobrancelhas duras em V (#2c2f2b) e boca aberta rosa (#d67b9b). Dois braços longos
-// descem para MÃOS GRANDES de pedra escura (#647565) com TRÊS GARRAS GROSSAS: 2 talões
-// compridos para baixo separados por vão de ar real (0.04) e 1 garra-polegar projetada para
-// frente (-Z) (garras são 'body' como todo o braço → animação sólida, nunca partem).
-// Porte 1.13×1.40.
+// #75 Graveler — lote 21, refino pós-leitura cega (/tmp/opencode/refs-lote21/graveler-official.jpg).
+// Corpo-disco ARREDONDADO (fim do retângulo azul "calça"): miolo azul-petróleo (#54666d) tocando o chão,
+// base arredondada com lóbulos laterais, transição intermediária (#87958c/#9da996) com borda irregular
+// serrilhada, carapaça sálvia oval (#b4bead/#c6ccbe) e manchas de relevo. Braços largos saindo dos
+// ombros superiores para FORA da silhueta do corpo, terminando em MÃOS GRANDES (#7d8c78) com TRÊS GARRAS
+// LONGAS ABERTAS EM LEQUE separadas por vãos de ar (#586a56/#6b7b67). Olhos estreitos bravos (#f4f7f2)
+// sob sobrancelhas duras (#2c2f2b) e boca rosa curta limpa (#e384a6, sem contorno preto de caveira).
+// #75 Graveler — rocha larga e facetada com faixa inferior azul-acinzentada,
+// quatro braços (dois superiores musculosos e dois inferiores de garras
+// compridas), olhos carrancudos e boca rosada aberta.
+// Coordenadas normalizadas (minX=-0,565, maxX=0,565, minY=0, maxY=1,4).
+// #75 Graveler — rocha larga facetada com base azul-acinzentada e QUATRO
+// braços laterais curtos (dois por lado, escalonados) com mãos de garras.
+// Coordenadas finais (minX=-0,565, maxX=0,565, minY=0, maxY=1,4).
+// #75 Graveler — rocha larga facetada de base azul-acinzentada com QUATRO
+// braços curtos e separados do corpo (dois por lado) terminados em mãos
+// de pedra com garras. Coordenadas finais (minX=-0,565, maxX=0,565,
+// minY=0, maxY=1,4).
+// #75 Graveler — rocha larga facetada com base azul-acinzentada integrada
+// e QUATRO braços curtos saindo dos flancos com mãos e garras de pedra.
+// Coordenadas finais (minX=-0,565, maxX=0,565, minY=0, maxY=1,4).
+// #75 Graveler — rocha larga e baixa de cintura azul-acinzentada e boca
+// rosada grande aberta, com QUATRO braços laterais de mãos de garras.
+// Coordenadas finais (minX=-0,565, maxX=0,565, minY=0, maxY=1,4).
+// #75 Graveler — rocha larga e baixa de cintura azul-acinzentada, boca
+// rosada grande aberta e QUATRO braços à frente dos flancos com garras.
+// Coordenadas finais (minX=-0,565, maxX=0,565, minY=0, maxY=1,4).
 const GRAVELER: SpeciesArt = {
   build(h) {
     const pedra = '#b4bead';
     const pedraClara = '#c6ccbe';
-    const pedraLuz = '#d2d8cb';
-    const baseAzul = '#54666d';
-    const baseAzulEsc = '#4a5e67';
-    const mao = '#647565';
+    const pedraLuz = '#d8dfd0';
+    const azulRocha = '#869697';
+    const azulRochaEsc = '#6b7d80';
+    const mao = '#95a38d';
     const garra = '#586a56';
     const linha = '#2c2f2b';
     const olho = '#f4f7f2';
-    const bocaEscura = '#3b2a33';
-    const bocaRosa = '#d67b9b';
+    const bocaRosa = '#e384a6';
+    const bocaFundo = '#5a3646';
 
-    // Corpo 'body': base azul-petróleo arredondada (só até y≈0.44) + carapaça sálvia larga
-    // (mesma cor da placa facial!) com topo em duas ondulações largas (sem cone).
-    h.box(0, 0.19, 0.07, 0.78, 0.38, 0.60, baseAzul, 'body');
-    h.box(0, 0.60, 0.155, 0.86, 0.44, 0.38, pedra, 'body');
-    h.box(0, 1.02, 0.155, 0.68, 0.30, 0.38, pedraClara, 'body');
-    h.box(-0.09, 1.26, 0.11, 0.36, 0.20, 0.36, pedraLuz, 'body');
-    h.box(0.07, 1.28, 0.11, 0.26, 0.24, 0.34, pedraLuz, 'body');
-    h.pair(0.11, 0.055, -0.24, 0.10, 0.11, 0.12, baseAzulEsc, 'body');
-    h.pair(0.23, 0.055, -0.22, 0.08, 0.11, 0.12, baseAzulEsc, 'body');
+    // Rocha ovoide baixa e larga (x até ±0,43), base arredondada no chão.
+    h.box(0, 0.09, 0.06, 0.54, 0.18, 0.52, azulRochaEsc, 'body');
+    h.box(0, 0.26, 0.06, 0.76, 0.24, 0.68, azulRocha, 'body');
+    h.box(0, 0.46, 0.06, 0.86, 0.20, 0.74, azulRocha, 'body');
+    h.box(0, 0.68, 0.06, 0.88, 0.30, 0.78, pedra, 'body');
+    h.box(-0.02, 0.98, 0.06, 0.78, 0.34, 0.70, pedra, 'body');
+    h.box(-0.06, 1.23, 0.05, 0.58, 0.24, 0.52, pedra, 'body');
+    h.box(-0.10, 1.31, 0.02, 0.32, 0.18, 0.34, pedraClara, 'body');
+    h.box(-0.06, 1.37, 0.04, 0.22, 0.06, 0.24, pedraLuz, 'body'); // topo exato 1,40
 
-    // Rosto ('head') na mesma cor da pedra vizinha (#b4bead): olhos, sobrancelhas e boca rosa.
-    h.box(0, 0.77, -0.14, 0.54, 0.32, 0.28, pedra, 'head');
-    h.pair(0.10, 0.77, -0.29, 0.125, 0.05, 0.04, olho, 'head');
-    h.pair(0.068, 0.808, -0.282, 0.08, 0.04, 0.04, linha, 'head');
-    h.pair(0.13, 0.84, -0.282, 0.075, 0.04, 0.04, linha, 'head');
-    h.box(0, 0.675, -0.282, 0.24, 0.08, 0.04, bocaEscura, 'head');
-    h.box(0, 0.673, -0.3, 0.17, 0.045, 0.04, bocaRosa, 'head');
+    // Face frontal na rocha: olhos carrancudos e boca ROSADA grande.
+    h.pair(0.12, 0.93, -0.34, 0.14, 0.09, 0.04, olho, 'head');
+    h.pair(0.12, 0.99, -0.345, 0.17, 0.04, 0.04, linha, 'head');
+    h.pair(0.105, 0.93, -0.365, 0.045, 0.045, 0.025, linha, 'head');
+    h.box(0, 0.75, -0.34, 0.27, 0.15, 0.04, bocaFundo, 'head');
+    h.box(0, 0.73, -0.36, 0.23, 0.11, 0.03, bocaRosa, 'head');
 
-    // Dois braços longos descendo para mãos grandes de pedra com 3 dedos abertos:
-    // polegar/garra externa para cima e 2 garras longas para baixo separadas por vão de ar.
-    h.pair(0.44, 0.88, 0.08, 0.20, 0.22, 0.24, pedra, 'body');
-    h.pair(0.465, 0.69, 0.04, 0.15, 0.26, 0.20, pedraClara, 'body');
-    h.pair(0.45, 0.52, 0.0, 0.21, 0.20, 0.20, mao, 'body');
-    h.pair(0.38, 0.34, -0.09, 0.055, 0.28, 0.11, garra, 'body');
-    h.pair(0.46, 0.31, -0.04, 0.05, 0.32, 0.11, garra, 'body');
-    h.pair(0.538, 0.33, 0.01, 0.054, 0.28, 0.11, garra, 'body');
+    // QUATRO braços À FRENTE dos flancos (z≈-0,30..-0,42, fora da frente da
+    // rocha), separados em X/Z e em altura para aparecerem nos 3 ângulos.
+    h.pair(0.43, 0.93, -0.32, 0.22, 0.20, 0.22, pedra, 'body');    // antebraço sup. horizontal (y .83..1,03)
+    h.pair(0.515, 0.90, -0.42, 0.10, 0.18, 0.12, mao, 'body');    // mão sup. (topo 0,99 << topo da rocha)
+    h.pair(0.515, 0.79, -0.46, 0.07, 0.06, 0.08, garra, 'body');
+    h.pair(0.43, 0.48, -0.32, 0.20, 0.18, 0.22, azulRocha, 'body'); // antebraço inf. (y .39..0,57, vão 0,83-0,57 = 0,26)
+    h.pair(0.505, 0.42, -0.42, 0.12, 0.16, 0.14, mao, 'body');
+    h.pair(0.55, 0.90, -0.42, 0.03, 0.12, 0.10, mao, 'body');      // extremo exato ±0,565
   },
 };
 
@@ -1285,66 +1324,69 @@ const DODUO: SpeciesArt = {
   },
 };
 
-// #85 Dodrio — lote 21, refeito do zero (/tmp/opencode/refs-lote21/dodrio-official.jpg + /tmp/opencode/refs/dodrio.json).
-// TRÊS cabeças marrons (#b26e3d) em triângulo com 3 bicos longos marrom-marfim (#b49b6e, mais
-// escuros que os do Doduo) projetados para -Z: central em base + ponta fina e laterais
-// compridos avançando para frente. Olhos brancos estreitos de olhar bravo (#f2f0ea) sob
-// sobrancelhas escuras (#3a2418). Pescoços longos bege (#bca67e, contraste com o verde-
-// escuro do Doduo) em 'head' com bases fundas no tronco. Plumas verdes escuras na nuca
-// ('body') em leque assimétrico varrido em diagonal para TRÁS (+Z), para fora (+X) e para
-// CIMA até y=1.65 exato (não coluna vertical atrás da cabeça). Cintura verde-escura
-// (#2c4126) sob tronco marrom (#b46e3c), CAUDA ROSA GRANDE (#f07f8e) em leque centralizado
-// atrás em 'tail' e pernas longas cáqui (#c2b088) de 2 dedos frontais separados ('limb'
-// nível D, exatamente 2 clusters L/R). Porte 1.41×1.65.
+// #85 Dodrio — lote 21, refino pós-leitura cega (/tmp/opencode/refs-lote21/dodrio-official.jpg).
+// Três cabeças marrons (#b57a3e) largamente separadas (central alta em x=0, laterais muito abertas
+// em x=±0.48 com vão de ar nítido, em 3 alturas diferentes — não empilham umas atrás das outras),
+// cada uma com bico claro de 2 segmentos (#dcb972/#987547) projetado para -Z (leve divergência X mínima,
+// sem barras horizontais de "orelha") e olho branco (#f5f2e8) bem exposto. Três pescoços longos
+// bege-creme (#e2c58f) em V com vãos claros entre eles (pescoço girando com a cabeça em 'head' como
+// no Doduo de 99/100 para nunca descolar em yaw=±0.8). Tronco marrom arredondado (#b97a42) SEM cinto
+// verde: só 2 tufos verdes laterais baixos e 1 pluma fina varrida para trás (+Z). Cauda rosa
+// (#f4818b/#ea6d7e) em 3 penas finas separadas ('tail' com pivô dentro da garupa). Pernas longas cáqui
+// com pés ('limb' nível D, exatamente 2 clusters L/R). Porte 1.41×1.65.
+// #85 Dodrio — avestruz de três cabeças castanhas em leque sobre pescoços
+// creme afastados, bicos em leque, penas verde-escuras na base e leque
+// caudal rosa. Coordenadas normalizadas (minX=-0,705, maxX=0,705,
+// minY=0, maxY=1,65).
+// #85 Dodrio — três cabeças castanhas em leque aberto com bicos apontando
+// para fora, penas verde-escuras arrepiadas atrás dos pescoços, corpo
+// marrom redondo e cauda rosa pequena ATRÁS. Coordenadas finais
+// (minX=-0,705 nos bicos externos, maxX=0,705, minY=0, maxY=1,65).
 const DODRIO: SpeciesArt = {
   build(h) {
-    const cabeca = '#b26e3d';
-    const corpo = '#b46e3c';
-    const bico = '#b49b6e';
-    const bicoPonta = '#8f7350';
-    const olho = '#f2f0ea';
-    const sobr = '#3a2418';
-    const verdeEsc = '#2c4126';
-    const verdeLuz = '#3f5834';
-    const pescoco = '#bca67e';
-    const cauda = '#f07f8e';
-    const perna = '#c2b088';
+    const cabeca = '#b57a3e';
+    const corpo = '#b97a42';
+    const corpoLuz = '#cf9155';
+    const corpoSombra = '#9f6837';
+    const bico = '#e3c384';
+    const bicoPonta = '#987547';
+    const olho = '#f5f2e8';
+    const verdeEsc = '#2c4224';
+    const pescoco = '#e2c58f';
+    const cauda = '#f4818b';
+    const cauda2 = '#ea6d7e';
+    const perna = '#d9b778';
 
-    // Duas pernas longas cáqui com 2 dedos longos frontais ('limb' → L/R em nível D).
-    h.pair(0.19, 0.29, 0.01, 0.075, 0.56, 0.09, perna, 'limb');
-    h.pair(0.228, 0.04, -0.12, 0.048, 0.08, 0.30, perna, 'limb');
-    h.pair(0.152, 0.04, -0.12, 0.048, 0.08, 0.30, perna, 'limb');
+    // Pernas longas e finas com pés de três dedos tocando y=0.
+    h.pair(0.16, 0.29, 0.06, 0.07, 0.58, 0.08, perna, 'limb');
+    h.pair(0.16, 0.045, -0.05, 0.15, 0.09, 0.26, perna, 'limb');
 
-    // Cintura verde-escura + tronco marrom + plumas da nuca varridas em diagonal
-    // para TRÁS (+Z), para fora (+X) e para CIMA (degraus com tops até y=1.65 exato).
-    h.box(0, 0.53, 0.02, 0.48, 0.26, 0.46, verdeEsc, 'body');
-    h.box(0, 0.84, 0.0, 0.58, 0.48, 0.52, corpo, 'body');
-    h.pair(0.085, 1.355, 0.25, 0.11, 0.59, 0.22, verdeEsc, 'body');
+    // Corpo redondo e fofo; saia e penas dorsais verde-escuras.
+    h.box(0, 0.58, 0.06, 0.50, 0.20, 0.48, verdeEsc, 'body');
+    h.box(0, 0.78, 0.06, 0.66, 0.32, 0.64, corpo, 'body');
+    h.box(0, 1.00, 0.05, 0.48, 0.16, 0.48, corpoLuz, 'body');
+    // Tufo de penas escuras arrepiadas atrás dos pescoços.
+    h.box(0, 1.14, 0.22, 0.30, 0.16, 0.18, verdeEsc, 'body');
+    h.pair(0.16, 1.12, 0.20, 0.10, 0.14, 0.16, verdeEsc, 'body');
+    // Cauda rosa curta centrada ATRÁS (+Z), nunca nas laterais.
+    h.box(0, 0.74, 0.44, 0.26, 0.12, 0.28, cauda, 'tail');
+    h.box(0, 0.82, 0.58, 0.20, 0.08, 0.14, cauda2, 'tail');
 
-    // Grande cauda rosa em leque centralizada atrás ('tail'): desce de dentro da garupa
-    // para trás e para baixo (visível sob a cintura e entre as pernas de frente, em leque
-    // amplo de lado/3-4; pivô na base dentro do corpo para balançar sem tocar as pernas).
-    h.box(0, 0.76, 0.44, 0.48, 0.22, 0.64, cauda, 'tail');
+    // Pescoço central + cabeça principal no topo (maxY=1,65).
+    h.box(0, 1.28, 0.0, 0.085, 0.36, 0.09, pescoco, 'head');
+    h.box(0, 1.535, -0.04, 0.27, 0.23, 0.27, cabeca, 'head');
+    h.box(0, 1.50, -0.24, 0.11, 0.08, 0.20, bico, 'head');
+    h.box(0, 1.49, -0.37, 0.07, 0.055, 0.10, bicoPonta, 'head');
+    h.pair(0.10, 1.57, -0.17, 0.06, 0.055, 0.04, olho, 'head');
 
-    // Três pescoços longos bege ('head'): central vertical + par lateral (bases em y≈0.89).
-    h.box(0, 1.17, 0.0, 0.09, 0.56, 0.09, pescoco, 'head');
-    h.pair(0.225, 1.11, 0.0, 0.09, 0.44, 0.09, pescoco, 'head');
-
-    // Três cabeças marrons: central alta e duas laterais abertas.
-    h.box(0, 1.53, 0, 0.22, 0.22, 0.22, cabeca, 'head');
-    h.pair(0.28, 1.39, -0.02, 0.23, 0.22, 0.23, cabeca, 'head');
-
-    // Bicos longos marrom-marfim: central base+ponta para -Z; laterais longos (base+ponta).
-    h.box(0, 1.495, -0.20, 0.085, 0.058, 0.26, bico, 'head');
-    h.box(0, 1.49, -0.39, 0.05, 0.04, 0.20, bicoPonta, 'head');
-    h.pair(0.39, 1.335, -0.22, 0.25, 0.062, 0.26, bico, 'head');
-    h.pair(0.595, 1.33, -0.31, 0.22, 0.042, 0.20, bicoPonta, 'head');
-
-    // Olhos brancos de olhar bravo sob sobrancelhas marrom-escuras.
-    h.pair(0.054, 1.555, -0.114, 0.052, 0.03, 0.04, olho, 'head');
-    h.box(0, 1.586, -0.111, 0.15, 0.028, 0.04, sobr, 'head');
-    h.pair(0.315, 1.415, -0.138, 0.07, 0.033, 0.04, olho, 'head');
-    h.pair(0.315, 1.446, -0.135, 0.085, 0.028, 0.04, sobr, 'head');
+    // Cabeças externas mais baixas, inclinadas para fora: pescoços em
+    // degraus diagonais e bicos apontando para fora (tocam ±0,705).
+    h.pair(0.14, 1.17, 0.0, 0.08, 0.20, 0.09, pescoco, 'head');
+    h.pair(0.25, 1.26, -0.02, 0.10, 0.16, 0.09, pescoco, 'head');
+    h.pair(0.40, 1.34, -0.05, 0.27, 0.23, 0.26, cabeca, 'head');
+    h.pair(0.56, 1.31, -0.13, 0.20, 0.075, 0.16, bico, 'head');
+    h.pair(0.68, 1.30, -0.17, 0.05, 0.05, 0.11, bicoPonta, 'head');
+    h.pair(0.44, 1.39, -0.18, 0.10, 0.05, 0.04, olho, 'head');
   },
 };
 

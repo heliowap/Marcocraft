@@ -684,82 +684,133 @@ const JIGGLYPUFF: SpeciesArt = {
 // #40 Wigglytuff — /tmp/opencode/refs/wigglytuff.json. Ovo rosa-claro de barriga branca, olhos azuis, orelhas largas em V e cachinho ondulado.
 const WIGGLYTUFF: SpeciesArt = {
   build(h) {
-    h.box(0, 0.3, 0.34, 0.92, 0.52, 0.4, '#f7dce2', 'body');
-    h.box(0, 0.78, 0.34, 1, 0.56, 0.4, '#f7dce2', 'body');
-    h.box(0, 1.2, 0.34, 0.8, 0.42, 0.36, '#f7dce2', 'body');
-    h.box(0, 0.4, 0.06, 0.86, 0.38, 0.22, '#f9f5f8', 'body');
-    h.pair(0.38, 1.638, 0.1, 0.3, 0.44, 0.32, '#f7dce2', 'body');
-    h.pair(0.46, 2.018, 0.1, 0.25, 0.44, 0.28, '#f7dce2', 'body');
-    h.pair(0.38, 1.638, -0.055, 0.15, 0.34, 0.06, '#333135', 'body');
-    h.pair(0.46, 2.018, -0.035, 0.12, 0.34, 0.06, '#333135', 'body');
-    h.pair(0.56, 0.72, 0.34, 0.2, 0.24, 0.24, '#f7dce2', 'limb');
-    h.pair(0.23, 0.09, -0.02, 0.24, 0.18, 0.32, '#f7dce2', 'limb');
-    h.box(0, 1.058, -0.3, 1.04, 0.443, 0.436, '#f7dce2', 'head');
-    h.box(0, 1.44, -0.28, 0.86, 0.32, 0.376, '#f7dce2', 'head');
-    h.pair(0.21, 1.12, -0.575, 0.25, 0.28, 0.12, '#f7fafc', 'head');
-    h.pair(0.205, 1.12, -0.635, 0.18, 0.22, 0.06, '#1178c4', 'head');
-    h.pair(0.18, 1.18, -0.665, 0.05, 0.05, 0.03, '#ffffff', 'head');
-    h.box(0, 0.92, -0.565, 0.16, 0.1, 0.08, '#a85c72', 'head');
-    h.box(-0.05, 1.584, -0.398, 0.34, 0.26, 0.3, '#f3cdd8', 'head');
-    h.box(-0.09, 1.724, -0.398, 0.2, 0.12, 0.2, '#f3cdd8', 'head');
-    h.box(0.11, 1.464, -0.548, 0.38, 0.2, 0.1, '#f3cdd8', 'head');
+    const rosa = '#f7dce2';
+    const branco = '#fbf9fc';
+    const carvao = '#38353a';
+
+    // Corpo ovo rosa recuado em Z; cabeça concha frontal à frente (pivô estável para rosto e orelhas).
+    h.box(0, 0.52, 0.16, 1.78, 0.84, 0.56, rosa, 'body');
+    h.box(0, 1.1, 0.16, 1.92, 0.9, 0.56, rosa, 'body');
+    h.box(0, 1.86, -0.29, 1.86, 1.2, 0.34, rosa, 'head');
+    h.box(0, 2.52, -0.26, 1.42, 0.28, 0.32, rosa, 'head');
+
+    // Barriga branca oval contínua até sob a boca, recuada atrás do plano do queixo para nunca cobrir o rosto.
+    h.box(0, 0.2, -0.24, 1.06, 0.24, 0.4, branco, 'body');
+    h.box(0, 0.64, -0.24, 1.5, 0.8, 0.4, branco, 'body');
+    h.box(0, 1.12, -0.24, 1.22, 0.24, 0.4, branco, 'body');
+    h.box(0, 1.25, -0.24, 0.86, 0.12, 0.4, branco, 'body');
+
+    // Olhões azuis brilhantes e boca rosada pequena encostada no topo da barriga branca.
+    h.pair(0.43, 2.02, -0.5, 0.42, 0.48, 0.14, '#f7fafc', 'head');
+    h.pair(0.42, 2.01, -0.58, 0.31, 0.37, 0.06, '#1178c4', 'head');
+    h.pair(0.36, 2.12, -0.62, 0.09, 0.09, 0.04, '#ffffff', 'head');
+    h.box(0, 1.48, -0.52, 0.32, 0.13, 0.12, '#b06278', 'head');
+
+    // Cachinho na testa acima dos olhos.
+    h.box(-0.04, 2.5, -0.48, 0.56, 0.3, 0.2, '#f3cdd8', 'head');
+    h.box(-0.1, 2.68, -0.46, 0.32, 0.12, 0.16, '#f3cdd8', 'head');
+
+    // Orelhas longas em V (~38°) com pontas arredondadas e UMA mancha carvão central com larga margem rosa.
+    h.pair(0.68, 2.48, -0.22, 0.46, 0.46, 0.24, rosa, 'head');
+    h.pair(0.88, 2.84, -0.22, 0.44, 0.46, 0.24, rosa, 'head');
+    h.pair(1.06, 3.18, -0.22, 0.38, 0.4, 0.24, rosa, 'head');
+    h.pair(1.14, 3.4, -0.22, 0.26, 0.12, 0.22, rosa, 'head');
+    h.pair(0.88, 2.86, -0.355, 0.2, 0.58, 0.07, carvao, 'head');
+
+    // Dois pezinhos na base (bípede claro, sem braços laterais confundindo).
+    h.pair(0.44, 0.14, 0.06, 0.38, 0.28, 0.54, rosa, 'limb');
   },
 };
 
 // #41 Zubat — /tmp/opencode/refs/zubat.json. Morcego azul sem olhos, bocarra preta com presas, orelhas magenta e asas roxas com garras azuis.
 const ZUBAT: SpeciesArt = {
   build(h) {
-    h.box(0, 0.54, 0.24, 0.52, 0.44, 0.34, '#3f92c9', 'body');
-    h.box(0, 0.22, 0.24, 0.38, 0.24, 0.32, '#3f92c9', 'body');
-    h.pair(0.14, 0.13, 0.24, 0.08, 0.28, 0.09, '#2e6ea4', 'limb');
-    h.box(0, 0.94, -0.1, 0.62, 0.48, 0.32, '#4b9fd6', 'head');
-    h.box(0, 0.93, -0.28, 0.5, 0.26, 0.08, '#21101b', 'head');
-    h.pair(0.12, 1.015, -0.32, 0.048, 0.1, 0.06, '#f4f6fb', 'head');
-    h.pair(0.2, 0.85, -0.32, 0.045, 0.06, 0.06, '#f4f6fb', 'head');
-    h.pair(0.28, 1.54, 0.12, 0.24, 0.32, 0.26, '#3f92c9', 'body');
-    h.pair(0.35, 1.76, 0.12, 0.14, 0.2, 0.2, '#3f92c9', 'body');
-    h.pair(0.28, 1.56, -0.005, 0.1, 0.2, 0.05, '#c748e0', 'body');
-    h.box(-0.3, 1, 0.15, 0.36, 0.36, 0.1, '#b63cd8', 'wing');
-    h.box(-0.24, 0.77, 0.15, 0.13, 0.2, 0.1, '#b63cd8', 'wing');
-    h.box(-0.58, 1.2, 0.15, 0.34, 0.44, 0.1, '#cd50ee', 'wing');
-    h.box(-0.72, 0.93, 0.15, 0.13, 0.24, 0.1, '#cd50ee', 'wing');
-    h.box(-0.52, 1.18, 0.09, 0.38, 0.11, 0.13, '#2f7cb5', 'wing');
-    h.box(-0.76, 1.37, 0.09, 0.18, 0.38, 0.13, '#2f7cb5', 'wing');
-    h.box(0.3, 1, 0.15, 0.36, 0.36, 0.1, '#b63cd8', 'wing');
-    h.box(0.24, 0.77, 0.15, 0.13, 0.2, 0.1, '#b63cd8', 'wing');
-    h.box(0.58, 1.2, 0.15, 0.34, 0.44, 0.1, '#cd50ee', 'wing');
-    h.box(0.72, 0.93, 0.15, 0.13, 0.24, 0.1, '#cd50ee', 'wing');
-    h.box(0.52, 1.18, 0.09, 0.38, 0.11, 0.13, '#2f7cb5', 'wing');
-    h.box(0.76, 1.37, 0.09, 0.18, 0.38, 0.13, '#2f7cb5', 'wing');
+    const azul = '#4c9ad8';
+    const azulCorpo = '#4796d2';
+    const rimAzul = '#3584bd';
+
+    // Corpo/cabeça azul-celeste compacto e sem olhos, com ampla testa lisa azul.
+    h.box(0, 0.94, 0.12, 0.5, 0.46, 0.4, azulCorpo, 'body');
+    h.box(0, 1.32, -0.15, 0.74, 0.5, 0.28, azul, 'head');
+    h.box(0, 1.6, -0.14, 0.5, 0.12, 0.26, azul, 'head');
+
+    // Boca preta pequena e oval na metade inferior da face, só 2 caninos finos no teto com preto embaixo.
+    h.box(0, 1.23, -0.32, 0.3, 0.24, 0.08, '#141118', 'head');
+    h.box(0, 1.23, -0.32, 0.38, 0.14, 0.08, '#141118', 'head');
+    h.pair(0.09, 1.3, -0.37, 0.05, 0.09, 0.05, '#ffffff', 'head');
+
+    // Orelhas azuis pontudas centrais com miolo púrpura moderado (menos neon que as asas).
+    h.pair(0.4, 1.66, -0.14, 0.26, 0.32, 0.28, azulCorpo, 'head');
+    h.pair(0.49, 1.86, -0.14, 0.14, 0.16, 0.22, azulCorpo, 'head');
+    h.pair(0.4, 1.65, -0.285, 0.12, 0.2, 0.05, '#9344ac', 'head');
+
+    // Duas longas pernas/fios azuis finos pendurados até o chão.
+    h.pair(0.18, 0.4, 0.08, 0.06, 0.8, 0.08, '#2e6ea4', 'limb');
+
+    // Duas grandes membranas magenta contínuas em três colunas justapostas, pontas acima das orelhas.
+    h.pair(0.26, 1.12, 0.16, 0.24, 0.5, 0.08, '#c246e2', 'wing');
+    h.pair(0.5, 1.28, 0.16, 0.24, 0.62, 0.08, '#c94ce8', 'wing');
+    h.pair(0.73, 1.5, 0.16, 0.24, 0.9, 0.08, '#c246e2', 'wing');
+    // Bordas/falanges azuis finas em degraus ligados e borda externa contínua até a ponta.
+    h.pair(0.26, 1.39, 0.14, 0.26, 0.06, 0.1, rimAzul, 'wing');
+    h.pair(0.38, 1.48, 0.14, 0.05, 0.24, 0.1, rimAzul, 'wing');
+    h.pair(0.51, 1.615, 0.14, 0.28, 0.06, 0.1, rimAzul, 'wing');
+    h.pair(0.845, 1.48, 0.14, 0.05, 0.98, 0.1, rimAzul, 'wing');
   },
 };
 
 // #42 Golbat — /tmp/opencode/refs/golbat.json. Morcego grande de bocarra vinho imensa com quatro presas, língua rosa, olhos na testa e asas com falanges azuis.
+// #42 Golbat — boca preta enorme com língua e presas brancas, olhos brancos
+// na testa azul e grandes asas mauve de bordas azuis varrendo para trás.
+// Coordenadas em unidades normalizadas (minX=-0,685, maxX=0,685,
+// minY=0 nos pés, maxY=1,6 na ponta das asas).
+// #42 Golbat — boca preta enorme com língua e presas, asas mauve de bordas
+// azuis abertas em V e pernas azuis finas. Coordenadas no espaço final
+// (minX=-0,685, maxX=0,685, minY=0 nas pernas, maxY=1,6 nas asas).
+// #42 Golbat — boca preta imensa com presas e língua, olhos brancos na
+// testa, asas mauve triangulares contínuas em V e pernas azuis finas.
+// Coordenadas finais (minX=-0,685, maxX=0,685, minY=0, maxY=1,6).
+// #42 Golbat — boca preta imensa com presas e língua, olhos brancos na
+// testa e asas mauve triangulares inclinadas em V com falange azul.
+// Coordenadas finais (minX=-0,685, maxX=0,685, minY=0, maxY=1,6).
 const GOLBAT: SpeciesArt = {
   build(h) {
-    h.box(0, 0.839, 0.08, 0.68, 1.24, 0.24, '#3b8ab8', 'body');
-    h.pair(0.2, 0.199, 0.08, 0.12, 0.3, 0.16, '#337ca8', 'limb');
-    h.pair(0.25, 1.74, -0.023, 0.23, 0.28, 0.26, '#3b8ab8', 'body');
-    h.pair(0.28, 1.94, -0.023, 0.12, 0.15, 0.22, '#3b8ab8', 'body');
-    h.box(0, 1.08, -0.083, 0.78, 1.44, 0.68, '#3b8ab8', 'head');
-    h.box(0, 1.02, -0.443, 0.66, 0.78, 0.08, '#5e1b33', 'head');
-    h.box(0, 0.56, -0.443, 0.5, 0.24, 0.08, '#5e1b33', 'head');
-    h.box(0, 0.68, -0.478, 0.28, 0.28, 0.06, '#e0668e', 'head');
-    h.pair(0.2, 1.31, -0.478, 0.1, 0.22, 0.07, '#f5f6fa', 'head');
-    h.pair(0.2, 0.56, -0.478, 0.1, 0.24, 0.07, '#f5f6fa', 'head');
-    h.pair(0.21, 1.396, -0.453, 0.12, 0.075, 0.07, '#f5f7fb', 'head');
-    h.box(-0.38, 1.38, 0.16, 0.44, 0.28, 0.14, '#2f80b4', 'wing');
-    h.box(-0.74, 1.76, 0.16, 0.52, 0.3, 0.14, '#2f80b4', 'wing');
-    h.box(-0.4, 1.06, 0.21, 0.36, 0.46, 0.1, '#a865a0', 'wing');
-    h.box(-0.31, 0.76, 0.21, 0.14, 0.2, 0.1, '#a865a0', 'wing');
-    h.box(-0.76, 1.48, 0.21, 0.38, 0.66, 0.1, '#b36ca9', 'wing');
-    h.box(-0.66, 1.04, 0.21, 0.15, 0.24, 0.1, '#c483bc', 'wing');
-    h.box(0.38, 1.38, 0.16, 0.44, 0.28, 0.14, '#2f80b4', 'wing');
-    h.box(0.74, 1.76, 0.16, 0.52, 0.3, 0.14, '#2f80b4', 'wing');
-    h.box(0.4, 1.06, 0.21, 0.36, 0.46, 0.1, '#a865a0', 'wing');
-    h.box(0.31, 0.76, 0.21, 0.14, 0.2, 0.1, '#a865a0', 'wing');
-    h.box(0.76, 1.48, 0.21, 0.38, 0.66, 0.1, '#b36ca9', 'wing');
-    h.box(0.66, 1.04, 0.21, 0.15, 0.24, 0.1, '#c483bc', 'wing');
+    const azul = '#358ab5';
+    const azulEsc = '#2b769e';
+    const boca = '#1b1620';
+    const branco = '#f7f8fc';
+    const rosa = '#d9688f';
+    const asa = '#b36ca9';
+    const asaClara = '#c77eba';
+    const rim = '#2f80b4';
+
+    // Corpo/cabeça azul oval suspenso acima das pernas.
+    h.box(0, 0.86, 0.0, 0.50, 0.80, 0.44, azul, 'body');
+    h.box(0, 1.30, -0.02, 0.44, 0.22, 0.38, azul, 'head');
+    h.pair(0.18, 1.45, -0.02, 0.12, 0.13, 0.22, azul, 'head');
+    h.box(0, 0.88, -0.23, 0.40, 0.54, 0.07, boca, 'head');
+    h.box(0, 0.72, -0.27, 0.22, 0.14, 0.05, rosa, 'head');
+    h.pair(0.14, 1.04, -0.27, 0.06, 0.17, 0.05, branco, 'head');
+    h.pair(0.135, 0.70, -0.27, 0.055, 0.10, 0.05, branco, 'head');
+    h.pair(0.15, 1.23, -0.22, 0.12, 0.06, 0.06, branco, 'head');
+    h.pair(0.145, 1.23, -0.255, 0.05, 0.045, 0.03, '#181c24', 'head');
+
+    // Duas pernas azuis finas até o chão (minY=0).
+    h.pair(0.16, 0.23, 0.06, 0.07, 0.46, 0.08, azulEsc, 'limb');
+
+    // Asas em leque triangular inclinado: cada coluna mais externa sobe
+    // mais no fundo E no topo, formando uma diagonal contínua de ombro
+    // (x≈0,25, y≈0,55..1,06) até a ponta longa (x≈0,685, y≈1,45..1,60).
+    // Uma única cadeia contínua em Z evita frestas vistas de perfil.
+    for (const s of [1, -1]) {
+      h.box(s * 0.28, 0.80, 0.10, 0.16, 0.56, 0.30, asa, 'wing');       // 0,52..1,08
+      h.box(s * 0.40, 0.96, 0.14, 0.16, 0.56, 0.28, asa, 'wing');        // 0,68..1,24
+      h.box(s * 0.52, 1.13, 0.18, 0.16, 0.52, 0.26, asaClara, 'wing');   // 0,87..1,39
+      h.box(s * 0.625, 1.365, 0.22, 0.12, 0.47, 0.24, asaClara, 'wing');  // 1,13..1,60
+      // Falange azul acompanhando a diagonal do topo em 3 degraus colados.
+      h.box(s * 0.34, 1.10, 0.12, 0.18, 0.05, 0.30, rim, 'wing');
+      h.box(s * 0.48, 1.27, 0.16, 0.18, 0.05, 0.28, rim, 'wing');
+    }
   },
 };
 

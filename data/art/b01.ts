@@ -881,64 +881,59 @@ const METAPOD: SpeciesArt = {
   },
 };
 
-// #13 Weedle — ficha /tmp/opencode/refs/weedle.json.
-// Larva marrom-ocre rechonchuda em arco de "C": cabeça oval redonda em
-// degraus suaves com chifre cônico BRANCO, focinho oval ROSA projetado e
-// olhos pretos brilhantes; anéis segmentados com botões rosas, pezinhos
-// rosados e espinho branco-azulado na ponta da cauda.
+// #13 Weedle — lagarta ocre de anéis marcados, chifre branco na testa e
+// focinho/nariz rosa-violeta grande na frente da face. Coordenadas em
+// unidades normalizadas (minX=-0,375, maxX=0,375, minY=0, maxY=0,87).
 const WEEDLE: SpeciesArt = {
   build(h) {
-    const pele = '#b99153';        // marrom-ocre principal
-    const peleLuz = '#c29c5f';     // luz do topo da cabeça
-    const peleFund = '#a88249';    // anéis alternados em tom mais fundo
-    const chifreBase = '#e6ecf8';  // base do chifre levemente azulada
-    const branco = '#f6f9fe';      // chifre branco
-    const brancoPuro = '#ffffff';  // ponta do chifre
-    const focinho = '#c4689a';     // focinho rosa-magenta
-    const focinhoLuz = '#d88ab5';  // luz superior do focinho
-    const pinta = '#c478a4';       // pintas/botões rosas dos anéis
-    const pintaPe = '#a85f8a';     // pezinhos rosados mais escuros
-    const olho = '#141215';        // olhos pretos
-    const brilho = '#f5f2ee';      // brilho branco dos olhos
-    const espinhoBase = '#cfdcf2'; // espinho caudal azul-branco
-    const espinhoMeio = '#e2ecfa';
-    const espinhoPonta = '#f7fbff';
+    const pele = '#b98d4e';
+    const peleLuz = '#cfa364';
+    const sulco = '#7a562c';
+    const rosa = '#d37fa6';
+    const rosaEsc = '#b4628c';
+    const pataRosa = '#c9789c';
+    const olho = '#141215';
+    const branco = '#f4f8ff';
+    const chifre = '#eef4ff';
+    const chifreSombra = '#b9cde6';
 
-    // Anéis do corpo descendo da cabeça e curvando para trás (+Z).
-    h.box(0, 0.37, -0.10, 0.64, 0.22, 0.36, pele, 'body');
-    h.box(0, 0.24, 0.05, 0.62, 0.22, 0.34, peleFund, 'body');
-    h.box(0, 0.13, 0.23, 0.56, 0.24, 0.30, pele, 'body');
-    h.box(0, 0.20, 0.36, 0.46, 0.22, 0.26, peleFund, 'body');
+    // Três anéis ocre separados por sulcos escuros (mais um quarto no rabo).
+    h.box(0, 0.13, 0.04, 0.52, 0.26, 0.22, pele, 'body');
+    h.box(0, 0.12, 0.17, 0.42, 0.22, 0.08, sulco, 'body');
+    h.box(0, 0.12, 0.28, 0.54, 0.24, 0.20, pele, 'body');
+    h.box(0, 0.11, 0.40, 0.42, 0.21, 0.08, sulco, 'body');
+    h.box(0, 0.11, 0.50, 0.48, 0.22, 0.18, pele, 'body');
+    h.box(0, 0.11, 0.61, 0.38, 0.20, 0.10, pele, 'body');
 
-    // Botões/pintas rosas nas juntas fronto-laterais de cada anel.
-    h.pair(0.30, 0.37, -0.27, 0.11, 0.11, 0.08, pinta, 'body');
-    h.pair(0.28, 0.24, -0.11, 0.11, 0.10, 0.08, pinta, 'body');
-    h.pair(0.25, 0.13, 0.09, 0.10, 0.10, 0.08, pinta, 'body');
+    // Patas/botões rosas embutidos nos flancos dos anéis (toque garantido em X e Z).
+    h.pair(0.30, 0.11, 0.04, 0.15, 0.16, 0.12, pataRosa, 'body'); // [-0.375..]
+    h.pair(0.29, 0.10, 0.28, 0.16, 0.15, 0.12, pataRosa, 'body');
+    h.pair(0.265, 0.095, 0.50, 0.15, 0.14, 0.11, pataRosa, 'body');
 
-    // Pezinhos rosados apoiando no chão (minY = 0).
-    h.pair(0.17, 0.05, 0.20, 0.11, 0.10, 0.14, pintaPe, 'limb');
+    // Espinho caudal branco-azulado para trás e cima.
+    h.box(0, 0.20, 0.68, 0.16, 0.18, 0.14, chifreSombra, 'tail');
+    h.box(0, 0.30, 0.74, 0.10, 0.16, 0.12, chifre, 'tail');
+    h.box(0, 0.38, 0.79, 0.05, 0.12, 0.08, branco, 'tail');
 
-    // Espinho branco-azulado da cauda (part tail) erguendo-se para cima.
-    h.box(0, 0.30, 0.48, 0.20, 0.20, 0.16, espinhoBase, 'tail');
-    h.box(0, 0.44, 0.53, 0.13, 0.18, 0.13, espinhoMeio, 'tail');
-    h.box(0, 0.56, 0.57, 0.07, 0.14, 0.08, espinhoPonta, 'tail');
+    // Cabeça esférica grande em degraus concêntricos sobre o 1º anel.
+    h.box(0, 0.22, -0.24, 0.52, 0.26, 0.46, pele, 'head');
+    h.box(0, 0.45, -0.24, 0.62, 0.26, 0.50, pele, 'head');
+    h.box(0, 0.64, -0.23, 0.50, 0.18, 0.42, peleLuz, 'head');
+    h.box(0, 0.77, -0.22, 0.32, 0.10, 0.30, peleLuz, 'head');
 
-    // Cabeça oval redonda: crânio, coroa, queixo e laterais suaves (sem orelhas).
-    h.box(0, 0.66, -0.18, 0.72, 0.40, 0.50, pele, 'head', { name: 'cabeca' });
-    h.box(0, 0.89, -0.16, 0.52, 0.10, 0.38, peleLuz, 'head');
-    h.box(0, 0.44, -0.17, 0.56, 0.10, 0.42, pele, 'head');
-    h.pair(0.37, 0.66, -0.18, 0.14, 0.28, 0.42, pele, 'head');
+    // Chifre branco fino e pontiagudo no alto da testa (topo exato 0,87).
+    h.box(0, 0.82, -0.30, 0.13, 0.08, 0.12, chifreSombra, 'head');
+    h.box(0, 0.845, -0.30, 0.06, 0.05, 0.06, branco, 'head');
 
-    // Focinho oval rosa (largo no meio, afunilando no topo e na base).
-    h.box(0, 0.59, -0.50, 0.46, 0.17, 0.16, focinho, 'head');
-    h.box(0, 0.68, -0.49, 0.32, 0.06, 0.14, focinhoLuz, 'head');
+    // Focinho/nariz rosa-violeta GRANDE e saliente: marca principal do Weedle.
+    h.box(0, 0.46, -0.51, 0.36, 0.24, 0.16, rosa, 'head');
+    h.box(0, 0.54, -0.52, 0.28, 0.12, 0.14, rosa, 'head');
+    h.box(0, 0.33, -0.49, 0.24, 0.06, 0.14, rosaEsc, 'head');
+    h.pair(0.08, 0.315, -0.55, 0.045, 0.04, 0.04, branco, 'head');
 
-    // Olhos pretos com brilho branco e chifre cônico BRANCO longo.
-    h.pair(0.24, 0.77, -0.425, 0.14, 0.15, 0.06, olho, 'head');
-    h.pair(0.26, 0.80, -0.45, 0.05, 0.05, 0.05, brilho, 'head');
-    h.box(0, 0.94, -0.17, 0.28, 0.12, 0.20, chifreBase, 'head');
-    h.box(0, 1.05, -0.15, 0.18, 0.14, 0.14, branco, 'head');
-    h.box(0, 1.15, -0.13, 0.10, 0.12, 0.10, brancoPuro, 'head');
+    // Olhos pretos grandes apoiados na face da cabeça, acima do focinho.
+    h.pair(0.20, 0.60, -0.49, 0.11, 0.12, 0.05, olho, 'head');
+    h.pair(0.185, 0.625, -0.52, 0.035, 0.04, 0.02, branco, 'head');
   },
 };
 
