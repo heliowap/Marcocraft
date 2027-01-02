@@ -462,7 +462,7 @@ const TAILLOW: SpeciesArt = {
     const bicoPonta = '#2e313c';
     const olho = '#111520';
     const brilho = '#f4f6fc';
-    const pe = '#c4a67c';
+    const pe = '#7a4e48';
 
     h.box(0, 0.43, 0.05, 0.34, 0.46, 0.32, azul, 'body');
     h.box(0, 0.28, -0.05, 0.25, 0.16, 0.18, ventre, 'body');
@@ -472,9 +472,8 @@ const TAILLOW: SpeciesArt = {
     h.box(0, 0.78, -0.07, 0.34, 0.30, 0.28, azul, 'head');
     h.box(0, 0.96, -0.06, 0.26, 0.20, 0.24, azul, 'head');
     h.box(0, 0.68, -0.19, 0.24, 0.16, 0.12, rosa, 'head');
-    h.box(0, 0.90, -0.20, 0.09, 0.14, 0.12, rosa, 'head');
-    h.pair(0.115, 0.83, -0.28, 0.08, 0.11, 0.12, olho, 'head');
-    h.pair(0.112, 0.852, -0.325, 0.06, 0.06, 0.10, brilho, 'head');
+    h.pair(0.11, 0.83, -0.28, 0.075, 0.10, 0.12, olho, 'head');
+    h.pair(0.105, 0.845, -0.33, 0.035, 0.05, 0.08, brilho, 'head');
     h.box(0, 0.725, -0.27, 0.12, 0.07, 0.20, bico, 'head');
     h.box(0, 0.72, -0.38, 0.07, 0.07, 0.14, bicoPonta, 'head');
 
@@ -484,9 +483,9 @@ const TAILLOW: SpeciesArt = {
     h.pair(0.42, 0.80, 0.19, 0.11, 0.13, 0.22, ponta, 'wing');
 
     // Cauda bifurcada em V abaixo das asas, com duas pontas bem separadas.
-    h.box(0, 0.40, 0.24, 0.22, 0.20, 0.24, azul, 'tail');
-    h.pair(0.12, 0.39, 0.40, 0.14, 0.14, 0.26, azul, 'tail');
-    h.pair(0.18, 0.36, 0.55, 0.12, 0.13, 0.22, ponta, 'tail');
+    h.box(0, 0.40, 0.24, 0.26, 0.20, 0.24, azul, 'tail');
+    h.pair(0.16, 0.40, 0.40, 0.16, 0.14, 0.26, azul, 'tail');
+    h.pair(0.23, 0.39, 0.54, 0.12, 0.12, 0.20, ponta, 'tail');
 
     h.pair(0.11, 0.16, 0.01, 0.06, 0.20, 0.07, pe, 'limb');
     h.pair(0.115, 0.08, -0.03, 0.13, 0.16, 0.20, pe, 'limb');
@@ -501,7 +500,7 @@ const SWELLOW: SpeciesArt = {
     const vinho = '#b84462';
     const carmim = '#cc5c78';
     const manto = '#c0c0e0';
-    const bico = '#eed28f';
+    const bico = '#d8b46c';
     const bicoPonta = '#343842';
     const olho = '#0e121d';
     const brilho = '#f2f4fa';
@@ -517,9 +516,9 @@ const SWELLOW: SpeciesArt = {
     h.box(0, 1.16, -0.285, 0.28, 0.18, 0.12, vinho, 'head');
     h.box(0, 1.33, -0.29, 0.09, 0.14, 0.12, vinho, 'head');
     h.pair(0.12, 1.30, -0.29, 0.085, 0.095, 0.12, olho, 'head');
-    h.pair(0.115, 1.32, -0.335, 0.06, 0.06, 0.10, brilho, 'head');
-    h.box(0, 1.205, -0.36, 0.15, 0.07, 0.24, bico, 'head');
-    h.box(0, 1.20, -0.49, 0.09, 0.07, 0.14, bicoPonta, 'head');
+    h.pair(0.11, 1.31, -0.33, 0.035, 0.05, 0.08, brilho, 'head');
+    h.box(0, 1.19, -0.35, 0.13, 0.065, 0.24, bico, 'head');
+    h.box(0, 1.185, -0.48, 0.08, 0.06, 0.14, bicoPonta, 'head');
 
     // Asas largas varridas para fora até ±0,685 (largura definida pelas asas).
     h.pair(0.31, 0.86, 0.08, 0.28, 0.28, 0.36, asa, 'wing');
@@ -542,40 +541,38 @@ const WINGULL: SpeciesArt = {
   build(h) {
     const branco = '#f0f6fc';
     const sombra = '#d6e2f0';
-    const celeste = '#90d0e0';
-    const ponta = '#3d485c';
-    const bico = '#eba66a';
-    const bicoPonta = '#2f323a';
-    const olho = '#151a24';
-    const brilho = '#ffffff';
-    const pe = '#eba66a';
+    const celeste = '#84cce0';
+    const ponta = '#46506a';
+    const bico = '#f0a84c';
+    const bicoPonta = '#2a2e38';
+    const olho = '#141822';
+    const pe = '#eba048';
 
-    h.box(0, 0.46, 0.06, 0.34, 0.40, 0.40, branco, 'body');
-    h.box(0, 0.35, -0.08, 0.26, 0.18, 0.16, sombra, 'body');
+    h.box(0, 0.46, 0.06, 0.36, 0.40, 0.38, branco, 'body');
+    h.box(0, 0.34, -0.08, 0.26, 0.16, 0.16, sombra, 'body');
 
-    h.box(0, 0.76, -0.17, 0.30, 0.32, 0.28, branco, 'head');
-    h.box(0, 0.96, -0.15, 0.24, 0.20, 0.24, branco, 'head');
-    h.pair(0.095, 0.82, -0.28, 0.07, 0.09, 0.12, olho, 'head');
-    h.pair(0.092, 0.835, -0.33, 0.06, 0.06, 0.10, brilho, 'head');
-    // Bico longo e estreito projetado para -Z, bem abaixo da linha dos olhos.
-    h.box(0, 0.725, -0.36, 0.11, 0.07, 0.22, bico, 'head');
-    h.box(0, 0.72, -0.48, 0.07, 0.07, 0.14, bicoPonta, 'head');
+    h.box(0, 0.80, -0.14, 0.36, 0.40, 0.30, branco, 'head');
+    h.box(0, 0.99, -0.12, 0.32, 0.14, 0.26, branco, 'head');
 
-    // Asas largas esticadas na horizontal: borda de ataque branca, painel azul-celeste e pontas escuras até ±0,475.
-    h.pair(0.21, 0.58, 0.06, 0.24, 0.14, 0.30, celeste, 'wing');
-    h.pair(0.19, 0.64, 0.02, 0.18, 0.10, 0.28, branco, 'wing');
-    h.pair(0.35, 0.60, 0.08, 0.18, 0.13, 0.26, celeste, 'wing');
-    h.pair(0.43, 0.61, 0.10, 0.09, 0.12, 0.24, ponta, 'wing');
+    // Olhinhos pretos redondos simples (sem sobrancelha branca que parecia brava):
+    h.pair(0.11, 0.84, -0.28, 0.06, 0.08, 0.10, olho, 'head');
 
-    // Cauda curta branca e patinhas alaranjadas na base.
+    // Bico fino e pontiagudo de gaivota (duas peças afiladas, não quadrado grosso):
+    h.box(0, 0.75, -0.34, 0.09, 0.06, 0.24, bico, 'head');
+    h.box(0, 0.75, -0.48, 0.06, 0.05, 0.14, bicoPonta, 'head');
+
+    // Asas azuis claras suaves abrindo nas laterais com ponta fina escura:
+    h.pair(0.24, 0.60, 0.06, 0.26, 0.12, 0.28, celeste, 'wing');
+    h.pair(0.39, 0.63, 0.08, 0.17, 0.10, 0.24, celeste, 'wing');
+    h.pair(0.43, 0.62, 0.08, 0.09, 0.10, 0.22, ponta, 'wing');
+
     h.box(0, 0.50, 0.30, 0.24, 0.14, 0.24, branco, 'tail');
-    h.box(0, 0.51, 0.43, 0.22, 0.13, 0.14, celeste, 'tail');
+    h.box(0, 0.50, 0.44, 0.22, 0.12, 0.14, celeste, 'tail');
 
     h.pair(0.11, 0.21, 0.02, 0.06, 0.22, 0.07, pe, 'limb');
-    h.pair(0.12, 0.08, -0.03, 0.13, 0.16, 0.22, pe, 'limb');
+    h.pair(0.12, 0.08, -0.03, 0.12, 0.16, 0.20, pe, 'limb');
   },
 };
-
 // #279 Pelipper — pelicano branco de calota azul-celeste com bico e bolsa gulosa gigantes creme-amarelos.
 const PELIPPER: SpeciesArt = {
   build(h) {
