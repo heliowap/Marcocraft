@@ -568,22 +568,26 @@ const MUNNA: SpeciesArt = {
   build(h) {
     const rosa = '#f4c2d4';
     const rosaCl = '#f8d4e0';
-    const roxo = '#9c789c';
-    const florRosa = '#f0a0bc';
-    const olho = '#a83054';
+    const rosaEsc = '#e89ab8';
+    const roxo = '#a888b8';
+    const florRosa = '#f8b0cc';
+    const olho = '#b02850';
 
-    h.pair(0.22, 0.12, 0.0, 0.12, 0.24, 0.16, roxo, 'limb');
+    h.pair(0.20, 0.13, 0, 0.12, 0.26, 0.16, roxo, 'limb');
 
-    h.box(0, 0.44, 0.02, 0.76, 0.52, 0.74, rosa, 'body');
-    h.box(0, 0.68, -0.02, 0.93, 0.44, 0.80, rosaCl, 'body');
+    // UMA ESFERA ÚNICA REDONDA rosa-pastel (cabeça + corpo fundidos — sem cabeça em T separada!):
+    h.box(0, 0.40, 0.0, 0.84, 0.44, 0.80, rosa, 'body');            // metade inferior x ±0,42
+    h.box(0, 0.72, -0.02, 0.93, 0.40, 0.86, rosaCl, 'body');         // meio equatorial largo x ±0,465 (minX/maxX = ±0,465 EXATO!)
+    h.box(0, 0.98, -0.02, 0.70, 0.28, 0.66, rosaCl, 'head');         // topo arredondado (part head para pivô) y 0,84..1,12 maxY = 1,12 EXATO!
 
-    h.pair(0.385, 0.62, -0.10, 0.16, 0.30, 0.30, roxo, 'body');
-    h.pair(0.38, 0.62, -0.23, 0.10, 0.18, 0.08, florRosa, 'body');
+    // Manchas florais roxas com centro rosa nos cantos da bola (visíveis de frente nas laterais!):
+    h.pair(0.33, 0.64, -0.42, 0.16, 0.20, 0.10, roxo, 'body');       // pétalas roxas projetadas na face lateral-frontal (z -0,45..-0,35)
+    h.pair(0.33, 0.64, -0.45, 0.10, 0.12, 0.08, florRosa, 'body');   // centro rosa da flor (z -0,47..-0,41)
 
-    h.box(0, 0.87, -0.28, 0.50, 0.50, 0.28, rosaCl, 'head');
-    h.pair(0.11, 0.78, -0.41, 0.07, 0.11, 0.10, olho, 'head');
-    h.box(0, 0.66, -0.44, 0.14, 0.12, 0.14, rosa, 'head');
-    h.box(0, 0.65, -0.50, 0.10, 0.08, 0.10, roxo, 'head');
+    // Olhinhos vermelho-carmim ovais da arte oficial Munna (dois olhos carmesim na face frontal, y = 0,76):
+    h.pair(0.13, 0.77, -0.44, 0.08, 0.12, 0.08, olho, 'body');       // olho carmesim (z -0,48..-0,40, frente -0,48)
+    // Trombinha rosa arredondada pequena projetada entre/abaixo dos olhos (y = 0,64):
+    h.box(0, 0.64, -0.46, 0.13, 0.10, 0.12, rosaEsc, 'head');        // trombinha (z -0,52..-0,40, frente -0,52 projetada; y 0,59..0,69 < olho mínimo 0,71!)
   },
 };
 

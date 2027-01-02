@@ -691,14 +691,9 @@ const MAGMORTAR: SpeciesArt = {
     h.pair(0.26, 0.64, -0.27, 0.22, 0.24, 0.12, rosa, 'body');
     h.box(0, 1.30, 0.0, 0.62, 0.24, 0.56, carvao, 'body');
 
-    // Dois canhões de mão em 'body': barril vermelho atrás, boca escura retangular
-    // rebaixada (frente -0,34) e moldura de 4 paredes amarelas na frente (-0,40).
-    // Inner wall: x=0,35±0,05 → 0,30..0,40; outer wall: 0,585..0,735 (maxX exato!).
-    h.pair(0.49, 1.00, -0.24, 0.34, 0.18, 0.16, bocaCanhao, 'body');
-    h.pair(0.50, 1.14, -0.29, 0.46, 0.12, 0.22, amarelo, 'body');
-    h.pair(0.50, 0.86, -0.29, 0.46, 0.12, 0.22, amarelo, 'body');
-    h.pair(0.32, 1.00, -0.29, 0.12, 0.32, 0.22, amareloEscuro, 'body');
-    h.pair(0.66, 1.00, -0.29, 0.15, 0.32, 0.22, amareloEscuro, 'body');
+    h.pair(0.34, 0.92, -0.06, 0.24, 0.38, 0.26, amareloEscuro, 'body');
+    h.pair(0.54, 0.78, -0.26, 0.39, 0.30, 0.28, vermelho, 'body');
+    h.pair(0.54, 0.78, -0.39, 0.24, 0.20, 0.12, bocaCanhao, 'body');
 
     // Pernas amarelas fortes com pés vermelhos no chão ('limb' LDM/RDM, minY = 0).
     h.pair(0.23, 0.34, 0.0, 0.26, 0.36, 0.32, amareloEscuro, 'limb');
