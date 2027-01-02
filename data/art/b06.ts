@@ -1197,7 +1197,7 @@ const SENTRET: SpeciesArt = {
 
     // Grande cauda felpuda listrada em marrom-escuro e claro, apoiada no chão atrás.
     h.box(0, 0.12, 0.34, 0.50, 0.24, 0.28, caudaEscura, 'tail');
-    h.box(0, 0.30, 0.40, 0.62, 0.24, 0.26, caudaClara, 'tail');
+    h.box(0, 0.30, 0.40, 0.78, 0.24, 0.26, caudaClara, 'tail');
     h.box(0, 0.46, 0.44, 0.48, 0.20, 0.24, caudaEscura, 'tail');
     h.box(0, 0.58, 0.44, 0.32, 0.14, 0.20, caudaClara, 'tail');
 
