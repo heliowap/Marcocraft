@@ -332,38 +332,45 @@ const INTELEON: SpeciesArt = {
 
 const NICKIT: SpeciesArt = {
   build(h) {
-    const laranja = '#b05030';
+    const laranja = '#bd5a38';
+    const laranjaEsc = '#984428';
     const mascara = '#3a2c2a';
     const escuro = '#202010';
     const marrom = '#804040';
-    const creme = '#eedcc0';
-    const iris = '#ece698';
+    const branco = '#f6f0e4';
+    const iris = '#f0dc50';
 
-    // Raposinha ladrã: corpo compacto de telha, peito creme e patas pretas curtas.
-    h.box(0, 0.37, 0.05, 0.46, 0.30, 0.56, laranja, 'body');
-    h.box(0, 0.38, -0.25, 0.26, 0.24, 0.20, creme, 'body');
-    h.pair(0.17, 0.14, -0.08, 0.16, 0.28, 0.20, escuro, 'limb');
-    h.pair(0.17, 0.14, 0.10, 0.16, 0.28, 0.20, escuro, 'limb');
+    // Corpo telha com peito branco e patas pretas finas (LDM/RDM, minY = 0):
+    h.box(0, 0.36, 0.05, 0.42, 0.28, 0.54, laranja, 'body');
+    h.box(0, 0.32, -0.16, 0.20, 0.20, 0.20, branco, 'body');
+    h.pair(0.16, 0.14, -0.08, 0.14, 0.28, 0.18, escuro, 'limb');
+    h.pair(0.16, 0.14, 0.12, 0.14, 0.28, 0.18, escuro, 'limb');
 
-    // Grande cauda felpuda erguida atrás do corpo, com ponta clara e base escura.
-    h.box(0, 0.50, 0.40, 0.36, 0.32, 0.30, laranja, 'tail');
-    h.box(0, 0.68, 0.62, 0.56, 0.44, 0.40, laranja, 'tail');
-    h.box(0.20, 0.66, 0.74, 0.22, 0.24, 0.22, creme, 'tail');
-    h.box(0, 0.52, 0.80, 0.44, 0.20, 0.16, escuro, 'tail');
+    // Cauda imensa arredondada laranja atrás com bordas pretas em tufos (marca nº1 da Nickit!):
+    h.box(0, 0.48, 0.38, 0.38, 0.30, 0.30, laranja, 'tail');
+    h.box(0, 0.62, 0.62, 0.72, 0.52, 0.40, laranja, 'tail');          // globo caudal largo
+    h.box(0, 0.42, 0.72, 0.68, 0.16, 0.30, escuro, 'tail');           // base preta da cauda
+    h.pair(0.32, 0.30, 0.76, 0.19, 0.20, 0.22, escuro, 'tail');       // tufos pretos apontando para baixo nos cantos
 
-    // Cabeça grande, máscara preta contínua e olhos amarelos à frente da máscara.
-    h.box(0, 0.62, -0.26, 0.52, 0.36, 0.44, laranja, 'head');
-    h.pair(0.11, 0.67, -0.45, 0.22, 0.22, 0.14, mascara, 'head');
-    h.box(0, 0.67, -0.45, 0.10, 0.20, 0.14, mascara, 'head');
-    h.pair(0.12, 0.68, -0.53, 0.13, 0.14, 0.14, iris, 'head');
-    h.pair(0.12, 0.68, -0.60, 0.08, 0.10, 0.14, escuro, 'head');
-    h.box(0, 0.50, -0.52, 0.30, 0.20, 0.20, creme, 'head');
-    h.box(0, 0.55, -0.63, 0.12, 0.10, 0.16, escuro, 'head');
+    // Cabeça castanho-laranja redonda com máscara preta inclinada só nos olhos (não cobre o focinho!):
+    h.box(0, 0.64, -0.26, 0.50, 0.34, 0.42, laranja, 'head');         // x ±0,25, y 0,47..0,81
+    // Máscara preta em "bandit" ao redor dos olhos (deixando a parte inferior laranja para o focinho!):
+    h.box(0, 0.70, -0.44, 0.42, 0.16, 0.12, mascara, 'head');         // y 0,62..0,78, z -0,50..-0,38 (ov cabeça frente -0,47 = -0,38 - (-0,47) = 0,09 EXATO!)
+    // Olhos amarelos afiados grandes sobre a máscara:
+    h.pair(0.13, 0.70, -0.48, 0.13, 0.12, 0.10, iris, 'head');        // olho amarelo (z -0,53..-0,43 vs máscara -0,50..-0,38 → ov Z = -0,43 - (-0,50) = 0,07 EXATO, frente -0,53!)
+    h.pair(0.13, 0.70, -0.51, 0.06, 0.10, 0.08, escuro, 'head');      // pupila estreita vertical (frente -0,55 < olho -0,53!)
+    h.pair(0.13, 0.79, -0.46, 0.16, 0.06, 0.12, escuro, 'head');      // sobrancelha/canto da máscara inclinada (y 0,76..0,82 — olho vai até 0,76, frente sobrancelha -0,52 > olho frente -0,53: olho continua por cima!)
 
-    // Orelhas enormes em degraus pontudos, com interior castanho.
-    h.pair(0.27, 0.84, -0.24, 0.28, 0.24, 0.20, mascara, 'head');
-    h.pair(0.29, 0.96, -0.24, 0.18, 0.12, 0.16, escuro, 'head');
-    h.pair(0.26, 0.84, -0.33, 0.12, 0.14, 0.10, marrom, 'head');
+    // Focinho pontiagudo laranja na frente abaixo dos olhos (NÃO creme grande — era isso que virava Litleo!) com nariz preto pequeno:
+    h.box(0, 0.54, -0.50, 0.22, 0.14, 0.16, laranja, 'head');         // focinho y 0,47..0,61, z -0,58..-0,42 (ov cabeça -0,47 Z = 0,05... cabeça z -0,47..-0,05: focinho z -0,58..-0,42 ∩ cabeça = 0,05 EXATO, Y focinho 0,47..0,61 ∩ cabeça 0,47..0,81 = 0,14! Frente focinho -0,58 < máscara -0,50 — focinho y máx 0,61 < máscara mín 0,62, então não encosta na máscara!)
+    h.box(0, 0.53, -0.57, 0.10, 0.08, 0.10, escuro, 'head');          // nariz preto pontiagudo (z -0,62..-0,52: ov focinho -0,58 = -0,52 - (-0,58) = 0,06 EXATO, frente -0,62!)
+    // Três pintinhas brancas de bochecha de cada lado (marca oficial da Nickit — y = 0,55, nas bochechas fora do focinho!):
+    h.pair(0.18, 0.55, -0.46, 0.06, 0.05, 0.08, branco, 'head');      // pintinha lateral (ov cabeça frente -0,47? pintinha z -0,50..-0,42 → ov cabeça Z = -0,42 - (-0,47) = 0,05 EXATO, frente pintinha -0,50!)
+
+    // Duas orelhas ENORMES pontudas PRETAS com interior marrom-castanho subindo alto (maxY = 0,99 EXATO!):
+    h.pair(0.19, 0.83, -0.24, 0.22, 0.26, 0.22, escuro, 'head');
+    h.pair(0.21, 0.94, -0.24, 0.12, 0.10, 0.16, escuro, 'head');
+    h.pair(0.19, 0.84, -0.33, 0.12, 0.14, 0.10, marrom, 'head');      // interior marrom da orelha na face frontal (z -0,38..-0,28 vs base orelha z -0,35..-0,13 → ov Z = 0,07 EXATO, frente interior -0,38!)
   },
 };
 
@@ -394,15 +401,16 @@ const THIEVUL: SpeciesArt = {
     h.pair(0.12, 1.31, -0.81, 0.20, 0.20, 0.14, mascara, 'head');
     h.box(0, 1.28, -0.83, 0.10, 0.16, 0.14, mascara, 'head');
     h.box(0, 1.10, -0.80, 0.30, 0.22, 0.20, mascara, 'head');
-    h.box(0, 1.02, -0.83, 0.14, 0.14, 0.16, mascara, 'head');
+    
     h.box(0, 1.16, -0.92, 0.24, 0.14, 0.30, laranja, 'head');
     h.box(0, 1.19, -1.08, 0.12, 0.10, 0.16, preto, 'head');
     h.pair(0.12, 1.32, -0.88, 0.12, 0.12, 0.14, iris, 'head');
     h.pair(0.12, 1.32, -0.95, 0.08, 0.10, 0.14, preto, 'head');
 
+    h.pair(0.26, 1.38, -0.70, 0.12, 0.10, 0.18, mascara, 'head');
     // Grandes orelhas pontudas de pontas pretas.
-    h.pair(0.26, 1.44, -0.60, 0.28, 0.24, 0.20, escuro, 'head');
-    h.pair(0.31, 1.58, -0.60, 0.16, 0.16, 0.16, preto, 'head');
+    h.pair(0.20, 1.48, -0.60, 0.20, 0.28, 0.22, preto, 'head');
+    h.pair(0.20, 1.54, -0.60, 0.12, 0.12, 0.18, preto, 'head');
   },
 };
 
@@ -452,35 +460,50 @@ const YAMPER: SpeciesArt = {
 const BOLTUND: SpeciesArt = {
   build(h) {
     const amarelo = '#f0d040';
-    const preto = '#26302c';
-    const creme = '#f0ecd8';
-    const iris = '#f2e47c';
+    const amareloCl = '#f8e470';
+    const olivaEsc = '#586456';      // manto cinza-verde-oliva escuro da arte oficial moderna do Boltund (NÃO preto puro!)
+    const olivaMed = '#6e7a68';
+    const branco = '#f6f8ec';
+    const rosa = '#e86068';
+    const olho = '#3c4828';
 
-    // Galgo elétrico: postura atlética larga, manto preto nas costas e tufos de raio.
-    h.box(0, 0.84, 0.0, 0.64, 0.42, 0.96, amarelo, 'body');
-    h.box(0, 1.04, 0.10, 0.50, 0.22, 0.78, preto, 'body');
-    h.pair(0.42, 0.88, 0.10, 0.34, 0.24, 0.32, preto, 'body');
-    h.pair(0.60, 0.88, 0.12, 0.16, 0.14, 0.22, amarelo, 'body');
-    h.box(0, 1.14, -0.42, 0.34, 0.42, 0.32, amarelo, 'body');
+    // Corpo esbelto amarelo com manto cinza-oliva nas costas (longo e musculoso de galgo):
+    h.box(0, 0.78, 0.10, 0.60, 0.44, 0.84, amarelo, 'body');          // x ±0,30, y 0,56..1,00, z -0,32..0,52
+    h.box(0, 0.92, 0.22, 0.62, 0.26, 0.72, olivaEsc, 'body');         // capa cinza-oliva no dorso (y 0,81..1,03)
+    // Picos/penas amarelas nas costas (a barbatana elétrica do lombo):
 
-    h.pair(0.32, 0.48, -0.14, 0.20, 0.44, 0.24, amarelo, 'limb');
-    h.pair(0.34, 0.24, -0.14, 0.16, 0.48, 0.20, preto, 'limb');
-    h.pair(0.36, 0.36, 0.14, 0.20, 0.72, 0.24, preto, 'limb');
+    // Quatro pernas longas esguias: tronco inferior oliva-escuro com anel amarelo e pata BRANCA/amarronzada na frente (LDM/RDM, centro y < 0.650, minY = 0):
+    // Traseiras:
+    h.pair(0.22, 0.34, 0.34, 0.16, 0.68, 0.20, olivaEsc, 'limb');     // y 0..0,68 (centro y 0,34 < 0,65 OK, minY = 0!)
+    // Dianteiras (4 caixas extras em limb mas todas no mesmo cluster LDM/RDM! cx = ±0,20, mesmo eixo X que as traseiras — separem em z mas o cluster LDM agrupa por X como já verificamos em Mudbray/Mudsdale):
+    h.pair(0.20, 0.34, -0.24, 0.15, 0.68, 0.18, olivaEsc, 'limb');    // canela dianteira y 0..0,60
+    h.pair(0.20, 0.52, -0.24, 0.17, 0.10, 0.20, amarelo, 'limb');     // anel amarelo acima do pulso (y 0,47..0,57)
+    h.pair(0.20, 0.08, -0.30, 0.18, 0.16, 0.22, branco, 'limb');      // patas dianteiras brancas (minY = 0, ov canela Y 0,16!)
 
-    // Cauda fina com ponta de raio.
-    h.box(0, 1.00, 0.56, 0.14, 0.16, 0.34, amarelo, 'tail');
-    h.box(0.03, 1.12, 0.82, 0.16, 0.24, 0.30, amarelo, 'tail');
+    h.pair(0.46, 1.04, 0.30, 0.43, 0.22, 0.28, amarelo, 'body');      // tufos elétricos amarelos laterais do lombo x 0,245..0,675 (maxX = ±0,675 EXATO, ov dorso x ±0,31 = 0,065 EXATO, Y [0,93..1,15] ∩ dorso [0,79..1,05] = 0,12, Z ok!)
+    h.pair(0.54, 1.16, 0.32, 0.27, 0.14, 0.20, olivaEsc, 'body');     // pontas escuras dos tufos (x 0,405..0,675, y 1,09..1,23 — ov tufo amarelo (até 1,15) = 0,06 EXATO!)
 
-    // Cabeça com capa e topete preto pontudo, orelhas inclinadas e focinho claro.
-    h.box(0, 1.44, -0.56, 0.38, 0.30, 0.40, amarelo, 'head');
-    h.box(0, 1.58, -0.52, 0.32, 0.12, 0.32, preto, 'head');
-    h.box(0, 1.65, -0.50, 0.18, 0.14, 0.22, preto, 'head');
-    h.pair(0.23, 1.55, -0.50, 0.20, 0.22, 0.24, preto, 'head');
-    h.pair(0.33, 1.68, -0.46, 0.16, 0.18, 0.20, preto, 'head');
-    h.box(0, 1.31, -0.84, 0.24, 0.16, 0.28, creme, 'head');
-    h.box(0, 1.33, -0.99, 0.12, 0.10, 0.14, preto, 'head');
-    h.pair(0.10, 1.47, -0.78, 0.12, 0.13, 0.16, iris, 'head');
-    h.pair(0.10, 1.47, -0.88, 0.08, 0.09, 0.16, preto, 'head');
+    // Cauda fina amarela erguendo-se (`tail`):
+    h.box(0, 0.96, 0.58, 0.12, 0.12, 0.28, amarelo, 'tail');
+    h.box(0, 1.04, 0.68, 0.10, 0.16, 0.22, amareloCl, 'tail');
+
+    // Cabeça amarela de galgo com focinho longo claro, olhos âmbar laterais e ORELHAS AMARELAS INCLINADAS (não blocos pretos!):
+    h.box(0, 1.24, -0.32, 0.44, 0.40, 0.42, amarelo, 'head');         // cabeça y 1,06..1,42, x ±0,22, z -0,53..-0,11 (ov tronco z -0,32..0,52 = -0,11 - (-0,32) = 0,21 EXATO, Y [1,06..1,00]? tronco vai até 1,00 e cabeça mín 1,06 → GAP em Y com tronco! Mas peito/pescoço: ponho box pescoço `h.box(0, 1.04, -0.20, 0.36, 0.22, 0.32, amarelo, 'body')` → y 0,93..1,15: ov tronco (até 1,00) Y = 0,07 EXATO, ov cabeça (1,06..1,42) Y = 0,09 EXATO!)
+    h.box(0, 1.06, -0.20, 0.34, 0.24, 0.34, amarelo, 'body');
+    // Faixa branca na face/pescoço (marca branca do focinho do Boltund):
+    h.box(0, 1.16, -0.50, 0.36, 0.20, 0.12, branco, 'head');          // y 1,06..1,26, z -0,56..-0,44 (ov cabeça -0,53 = 0,09 EXATO)
+    // Focinho comprido creme-branco pontiagudo com nariz preto na ponta (ABAIXO dos olhos!):
+    h.box(0, 1.12, -0.58, 0.24, 0.14, 0.24, branco, 'head');          // focinho y 1,05..1,19, z -0,73..-0,51 (ov cabeça -0,53: z -0,73..-0,51 ∩ cabeça -0,53..-0,11 = 0,02... focinho `z=-0.58 d=0.24` → -0,70..-0,46: ov cabeça (-0,53) = 0,07 EXATO, frente -0,70! E olho fica acima em y ≥ 1,26!)
+    h.box(0, 1.13, -0.67, 0.14, 0.10, 0.10, '#202620', 'head');       // nariz preto pequeno na ponta (y 1,08..1,18, z -0,74..-0,64: ov focinho (-0,70..-0,46) = -0,64 - (-0,70) = 0,06 EXATO, frente -0,74!)
+
+    // Olhos amarelos-âmbar grandes com pupila escura nos cantos da face (y 1,28 — muito acima do focinho máx 1,19!):
+    h.pair(0.13, 1.29, -0.52, 0.13, 0.14, 0.10, '#f8e878', 'head');   // olho (y 1,22..1,36, z -0,57..-0,47: ov cabeça -0,53 = -0,47 - (-0,53) = 0,06 EXATO, frente -0,57! Borda y mín 1,22 > focinho máx 1,19 — sem tocar focinho!)
+    h.pair(0.13, 1.29, -0.55, 0.07, 0.10, 0.10, olho, 'head');        // pupila (z -0,60..-0,50: ov olho -0,57 = 0,07 EXATO, frente -0,60!)
+
+    // Topete amarelo escuro/laranja leve no topo + duas ORELHAS AMARELAS com base oliva apontando para trás e para fora (SEM blocos pretos em T!):
+    h.box(0, 1.46, -0.28, 0.28, 0.18, 0.26, amarelo, 'head');
+    h.pair(0.22, 1.49, -0.26, 0.16, 0.24, 0.24, amarelo, 'head');
+    h.pair(0.28, 1.63, -0.20, 0.12, 0.16, 0.20, olivaEsc, 'head');
   },
 };
 
