@@ -10,42 +10,28 @@ const TYROGUE: SpeciesArt = {
     const lilasCl = '#dcc2d0';
     const lilasEsc = '#a88c9e';
     const marrom = '#705030';
-    const marromCl = '#846040';
     const olhoAm = '#e8c850';
     const preto = '#201a24';
-    const faixa = '#f0ece8';
 
-    // Shorts/calção marrom-escuro (oficial: marrom, nunca azul!) na cintura e coxas curtas.
-    h.box(0, 0.34, 0, 0.42, 0.16, 0.30, marrom, 'body');            // cintura x ±0,21, y 0,26..0,42
-    h.pair(0.11, 0.25, 0, 0.16, 0.10, 0.28, marrom, 'body');         // perna do short y 0,20..0,30
+    h.box(0, 0.34, 0, 0.42, 0.16, 0.30, marrom, 'body');
+    h.pair(0.11, 0.25, 0, 0.16, 0.10, 0.28, marrom, 'body');
+    h.box(0, 0.46, 0, 0.34, 0.22, 0.26, lilas, 'body');
 
-    // Tronco lilás-rosado compacto e magro (peito/branco do collar leve na gola).
-    h.box(0, 0.46, 0, 0.34, 0.22, 0.26, lilas, 'body');              // torso x ±0,17, y 0,35..0,55 (ov cintura Y 0,07)
-    h.box(0, 0.53, -0.13, 0.22, 0.07, 0.06, faixa, 'body');          // filete claro do peito/colar
+    h.pair(0.11, 0.155, 0, 0.11, 0.19, 0.14, lilasEsc, 'limb');
+    h.pair(0.13, 0.05, -0.02, 0.16, 0.10, 0.22, marrom, 'limb');
 
-    // Pernas finas lilás (centro y < 0.38*0.85 = 0.323 → 'limb' nível D) e pés marrons largos no chão.
-    h.pair(0.11, 0.155, 0, 0.11, 0.19, 0.14, lilasEsc, 'limb');       // canela y 0,07..0,23
-    h.pair(0.15, 0.06, -0.02, 0.22, 0.12, 0.28, marrom, 'limb');     // pé marrom oval largo y 0..0,10 (minY=0 EXATO)
+    h.pair(0.17, 0.45, -0.02, 0.10, 0.20, 0.10, lilas, 'body');
+    h.pair(0.22, 0.37, -0.11, 0.14, 0.10, 0.20, lilasEsc, 'body');
+    h.pair(0.29, 0.36, -0.20, 0.14, 0.10, 0.10, lilasCl, 'body');
 
-    // Braços finos lilás tensionados para a frente (pose de luta do oficial, sem músculos de Machop!).
-    h.pair(0.18, 0.45, -0.02, 0.14, 0.20, 0.12, lilas, 'body');      // braço caindo x 0,15..0,25 (ov torso X 0,02)
-    h.pair(0.20, 0.38, -0.14, 0.12, 0.10, 0.22, lilasEsc, 'body');   // antebraço à frente em Z (z -0,24..-0,04)
-    h.pair(0.23, 0.38, -0.23, 0.12, 0.12, 0.08, faixa, 'body');      // punho/bracelete branco-claro (maxX = 0,275? ajustar abaixo)
-    // Mão aberta lilás (dedos) na ponta do braço — maxX = ±0,36 EXATO:
-    h.pair(0.30, 0.37, -0.24, 0.12, 0.13, 0.10, lilasCl, 'body');    // mão x 0,26..0,36 maxX=0,36 (ov punho X 0,05, Y 0,09, Z 0,06)
+    h.box(0, 0.65, -0.01, 0.44, 0.28, 0.36, lilas, 'head');
+    h.box(0, 0.79, -0.02, 0.12, 0.12, 0.16, lilasEsc, 'head');
+    h.pair(0.17, 0.77, -0.02, 0.12, 0.08, 0.16, lilasEsc, 'head');
 
-    // Cabeça com CAPACETE/CRISTA poligonal em V no topo (três pontas lilás do oficial: central e 2 laterais).
-    h.box(0, 0.65, -0.01, 0.44, 0.26, 0.36, lilas, 'head'); // y 0,52..0,78 (ov torso Y 0,03 → torso y=0.46 h=0.22 sobe a 0.57!)          // crânio largo x ±0,22, y 0,52..0,74, z -0,19..0,17 (ov torso Y 0,02 → eleva base: torso vai a 0,54!)
-    // Cristas pontiagudas (3 saliências no topo, central + par lateral) até maxY = 0,85 EXATO:
-    h.box(0, 0.79, -0.02, 0.12, 0.12, 0.14, lilasEsc, 'head');       // crista central x -0,06..0,06, y 0,75..0,85 maxY=0,85
-    h.pair(0.14, 0.785, -0.02, 0.11, 0.13, 0.14, lilasEsc, 'head');   // 2 cristas laterais y 0,72..0,84 (ov crânio Y 0,02, Z 0,14)
-    h.box(0, 0.58, -0.19, 0.30, 0.10, 0.06, lilasCl, 'head');        // placa frontal da testa
-
-    // Olhos amarelos finos do oficial (expressão determinada) com sobrancelha escura inclinada e pupila:
-    h.pair(0.10, 0.63, -0.21, 0.08, 0.09, 0.08, olhoAm, 'head');     // íris amarela (frente -0,25)
-    h.pair(0.10, 0.62, -0.23, 0.035, 0.06, 0.06, preto, 'head');     // pupila (frente -0,26)
-    h.pair(0.10, 0.69, -0.22, 0.11, 0.035, 0.08, lilasEsc, 'head');  // sobrancelha grossa lilás-escura
-    h.box(0, 0.56, -0.20, 0.12, 0.025, 0.06, preto, 'head');         // linha da boca fina
+    h.pair(0.10, 0.63, -0.20, 0.08, 0.09, 0.12, olhoAm, 'head');
+    h.pair(0.10, 0.62, -0.225, 0.035, 0.06, 0.09, preto, 'head');
+    h.pair(0.10, 0.69, -0.195, 0.11, 0.035, 0.11, lilasEsc, 'head');
+    h.box(0, 0.56, -0.19, 0.09, 0.025, 0.10, lilasEsc, 'head');
   },
 };
 const HITMONTOP: SpeciesArt = {
@@ -55,41 +41,29 @@ const HITMONTOP: SpeciesArt = {
     const marromEsc = '#8e643a';
     const azul = '#5a86c9';
     const azulEsc = '#4670ad';
-    const azulCl = '#82a9e2';
     const creme = '#f0dcc0';
     const olho = '#1b1a24';
     const branco = '#ffffff';
 
-    // Base/ponta central de pião em que ele gira: pé de pião azul/marrom chegando a
-    // minY = 0 EXATO (2 pontas frontais em 'limb' nível D → LDM/RDM).
-    h.pair(0.11, 0.14, 0, 0.16, 0.28, 0.20, azulEsc, 'limb');        // y 0..0,28 (minY=0 EXATO)
-    h.pair(0.09, 0.30, 0.02, 0.18, 0.20, 0.24, marromEsc, 'body');   // apoio inferior marrom y 0,20..0,40 (ov limb Y 0,08, X 0,11)
-
-    // Tronco esférico OVAL AZUL central (corpo azul característico da Hitmontop!).
+    h.pair(0.11, 0.14, 0, 0.16, 0.28, 0.20, azulEsc, 'limb');
+    h.pair(0.09, 0.30, 0.02, 0.18, 0.20, 0.24, marromEsc, 'body');
     h.box(0, 0.56, 0, 0.58, 0.44, 0.54, azul, 'body');
 
-    // Braços LONGOS marrom-tan curvando-se para fora e para cima a partir do corpo azul,
-    // terminando nas TRÊS bolas azuis com espinhos creme (as 2 principais frontais
-    // ficam à esquerda e direita — dão minX = -0,55 e maxX = +0,55 EXATOS!).
-    h.pair(0.28, 0.64, 0, 0.16, 0.20, 0.18, marrom, 'body');         // ombro/raiz braço x 0,20..0,36, y 0,54..0,74 (ov corpo X 0,09, Y 0,20)
-    h.pair(0.37, 0.80, -0.02, 0.14, 0.26, 0.14, marromCl, 'body');   // antebraço sobe x 0,30..0,44, y 0,67..0,93 (ov raiz X 0,06, Y 0,07)
-    h.pair(0.43, 0.97, -0.02, 0.22, 0.24, 0.22, azul, 'body');       // BOLA AZUL da mão x 0,32..0,54, y 0,85..1,09 (ov antebraço X 0,12, Y 0,08)
-    h.pair(0.52, 0.97, -0.02, 0.06, 0.14, 0.14, creme, 'body');      // espinho lateral creme na bola x 0,51..0,55 (maxX = 0,55 EXATO! ov bola X 0,03? usar w=0.06 cx=0.52 → x 0,49..0,55 ov 0,05!)
-    h.pair(0.43, 1.08, -0.02, 0.10, 0.08, 0.10, creme, 'body');      // espinho topo creme na bola y 1,07..1,17 (ov bola Y 0,02 → subo cy para 1,08 h=0,08 → y 1,04..1,12 ov 0,05!)
+    h.pair(0.28, 0.64, 0, 0.16, 0.20, 0.18, marrom, 'body');
+    h.pair(0.37, 0.80, -0.02, 0.14, 0.26, 0.14, marromCl, 'body');
+    h.pair(0.43, 0.98, -0.02, 0.22, 0.26, 0.20, azul, 'body');
+    h.pair(0.52, 0.98, -0.02, 0.06, 0.06, 0.06, creme, 'body');
+    h.pair(0.43, 1.09, -0.02, 0.05, 0.06, 0.05, creme, 'body');
 
-    // Cabeça cônica marrom-tan (cone com PONTA PARA CIMA — marca da Hitmontop!) com
-    // olhinhos escuros e nariz/fenda: maxY = 1,45 EXATO na ponta do cone!
-    // Cone em degraus largo na base (y 0,72) e afinando até o pico (1,45):
-    h.box(0, 0.80, -0.06, 0.52, 0.20, 0.44, marrom, 'head');         // base da cabeça x ±0,26, y 0,70..0,90 (ov corpo Y 0,08, Z 0,47)
-    h.box(0, 0.96, -0.06, 0.40, 0.24, 0.36, marrom, 'head');         // degrau médio x ±0,20, y 0,85..1,05 (ov base X 0,40, Y 0,05, Z 0,36)
-    h.box(0, 1.13, -0.06, 0.28, 0.22, 0.26, marromCl, 'head');       // topo do cone x ±0,14, y 1,03..1,21 (ov médio X 0,28, Y 0,02 → ajustar y médio top 1,08: médio cy=0.965 h=0.21 → y 0,86..1,065 ov 0,035; melhor: médio h=0.24 cy=0.96 → y 0,84..1,08; topo cy=1.12 h=0.20 → y 1,02..1,22 ov 0,06!)
-    h.box(0, 1.285, -0.06, 0.18, 0.19, 0.18, marromCl, 'head');       // ponta superior x ±0,09, y 1,21..1,37 (ov topo Y 0,01 → ajustar topo h=0.22 cy=1.13 → y 1,02..1,24 → ov ponta Y 0,03 → ponta cy=1.285 h=0.19 → y 1,19..1,38 → ov topo Y 0,05 EXATO!)
-    h.box(0, 1.39, -0.06, 0.10, 0.12, 0.10, marromEsc, 'head');     // vértice do cone y 1,38..1,45 maxY=1,45 EXATO (ov ponta Y 0,00? ponta termina 1,38 → vértice y 1,33..1,45 cy=1.39 h=0.12 → ov 0,05!)
+    h.box(0, 0.80, -0.06, 0.52, 0.20, 0.44, marrom, 'head');
+    h.box(0, 0.96, -0.06, 0.40, 0.24, 0.36, marrom, 'head');
+    h.box(0, 1.13, -0.06, 0.28, 0.22, 0.26, marromCl, 'head');
+    h.box(0, 1.285, -0.06, 0.18, 0.19, 0.18, marromCl, 'head');
+    h.box(0, 1.39, -0.06, 0.10, 0.12, 0.10, marromEsc, 'head');
 
-    // Olhinhos escuros grandes com brilho na base larga do cone marrom (projetados em -Z):
-    h.pair(0.11, 0.78, -0.27, 0.10, 0.10, 0.08, olho, 'head');       // olho escuro (frente -0,31 < face -0,28 da base!)
-    h.pair(0.10, 0.80, -0.30, 0.035, 0.035, 0.06, branco, 'head');   // brilho (frente -0,33)
-    h.box(0, 0.72, -0.28, 0.14, 0.03, 0.06, marromEsc, 'head');      // linha da boca
+    h.pair(0.11, 0.78, -0.27, 0.10, 0.10, 0.08, olho, 'head');
+    h.pair(0.10, 0.80, -0.30, 0.035, 0.035, 0.06, branco, 'head');
+    h.box(0, 0.72, -0.28, 0.14, 0.03, 0.06, marromEsc, 'head');
   },
 };
 
@@ -132,59 +106,43 @@ const ELEKID: SpeciesArt = {
 // coroa e cauda curta com chama na ponta.
 const MAGBY: SpeciesArt = {
   build(h) {
-    const coral = '#d87474';
-    const coralEsc = '#b85c60';
-    const coralCl = '#e48c8c';
-    const amarelo = '#ece09a';
-    const amareloCl = '#f6efb8';
-    const coleira = '#2a2228';
-    const bocaEsc = '#8e3c44';
-    const olho = '#3a242c';
-    const garra = '#f4efe4';
+    const coral = '#d86a6a';
+    const coralEsc = '#b85258';
+    const coralCl = '#e88888';
+    const amarelo = '#eed862';
+    const amareloCl = '#f7ec9a';
+    const coleira = '#262028';
+    const olho = '#201a24';
 
-    // Corpo baixo e rechonchudo coral-salmão (paleta oficial do Magby: rosa-vermelho #d87474,
-    // NÃO vermelho-vivo laranja!). Gola preta na base do pescoço.
-    h.box(0, 0.24, 0.02, 0.42, 0.24, 0.38, coral, 'body');           // x ±0,21, y 0,12..0,36
-    h.box(0, 0.37, 0.01, 0.48, 0.24, 0.42, coral, 'body');           // x ±0,24, y 0,25..0,49 (ov Y 0,11)
-    h.box(0, 0.49, -0.01, 0.42, 0.08, 0.36, coleira, 'body');        // gola preta no pescoço y 0,45..0,53 (ov corpo Y 0,04 → sobe corpo2 top)
+    h.box(0, 0.24, 0.02, 0.34, 0.26, 0.32, coral, 'body');
+    h.box(0, 0.40, 0.01, 0.40, 0.24, 0.36, coral, 'body');
+    h.box(0, 0.51, -0.01, 0.36, 0.07, 0.32, coleira, 'body');
 
-    // Barriga de chama creme-amarela clara em língua pontiaguda (oficial: amarelo-creme #ece09a!).
-    h.box(0, 0.27, -0.19, 0.30, 0.18, 0.10, amarelo, 'body');
-    h.box(0, 0.39, -0.19, 0.16, 0.14, 0.10, amareloCl, 'body');
+    h.box(0, 0.28, -0.13, 0.20, 0.14, 0.12, amarelo, 'body');
+    h.box(0, 0.39, -0.15, 0.11, 0.10, 0.12, amareloCl, 'body');
 
-    // Braços curtos corais abertos para cima/lados com pequenos picos claros (espinhos do braço!).
-    h.pair(0.26, 0.40, -0.01, 0.14, 0.12, 0.16, coral, 'body');
-    h.pair(0.32, 0.45, -0.02, 0.08, 0.08, 0.10, garra, 'body');      // x até 0,36 EXATO (maxX=0,36!)
+    h.pair(0.26, 0.38, -0.01, 0.14, 0.14, 0.14, coral, 'body');
+    h.pair(0.32, 0.41, -0.02, 0.08, 0.08, 0.10, coralEsc, 'body');
 
-    // Pernas curtas corais com 3 garras claras apontadas para frente.
-    h.pair(0.13, 0.14, 0, 0.15, 0.20, 0.20, coral, 'limb');
-    h.pair(0.13, 0.05, -0.03, 0.18, 0.10, 0.24, coralEsc, 'limb');   // minY = 0 EXATO
-    h.pair(0.13, 0.04, -0.14, 0.14, 0.07, 0.08, garra, 'limb');      // garras à frente do pé
+    h.pair(0.11, 0.13, 0, 0.12, 0.18, 0.16, coral, 'limb');
+    h.pair(0.12, 0.04, -0.02, 0.15, 0.08, 0.22, coralEsc, 'limb');
+    h.pair(0.12, 0.04, -0.13, 0.12, 0.06, 0.06, '#f4efe4', 'limb');
 
-    // Cauda curta triangular coral (sem chama amarela grande — oficial tem cauda pontiaguda coral!).
-    h.box(0, 0.26, 0.28, 0.18, 0.18, 0.20, coralEsc, 'tail');
-    h.box(0, 0.30, 0.40, 0.12, 0.14, 0.12, coral, 'tail');
+    h.box(0, 0.26, 0.25, 0.14, 0.16, 0.18, coralEsc, 'tail');
+    h.box(0, 0.30, 0.36, 0.10, 0.12, 0.12, coral, 'tail');
 
-    // Cabeça redonda coral com COROA DE CHAMA DE 3 PONTAS LARGAS EM CIMA (nuvem/coroa
-    // de fogo rosa-salmão característica do Magby — diferente da chama única laranja antiga!).
-    h.box(0, 0.62, 0, 0.46, 0.28, 0.40, coral, 'head');              // cabeça x ±0,23, y 0,49..0,75 (ov gola Y 0,04 → sobe gola ou baixa cabeça!)
-    // Bico amarelo-creme pontiagudo curto e arredondado (bico curto, não placa bege horizontal larga):
-    h.box(0, 0.59, -0.25, 0.22, 0.11, 0.14, amarelo, 'head');        // base do bico (frente -0,32)
-    h.box(0, 0.58, -0.33, 0.13, 0.08, 0.10, amareloCl, 'head');      // ponta do bico (frente -0,38)
-    h.box(0, 0.555, -0.31, 0.14, 0.022, 0.08, bocaEsc, 'head');      // linha de boca do bico
-    // Olhinhos pequenos escuros sob pálpebras corais inclinadas (SEM AZUL! Olho azul fez ler como Blaziken!).
-    h.pair(0.12, 0.67, -0.20, 0.07, 0.08, 0.10, olho, 'head');       // olho escuro pequeno (frente -0,25)
-    h.pair(0.12, 0.73, -0.205, 0.10, 0.04, 0.10, coralEsc, 'head');  // sobrancelha coroa coral sobre o olho
+    h.box(0, 0.62, 0, 0.40, 0.26, 0.38, coral, 'head');
 
-    // Grande coroa de chama redonda em 3 lóbulos no topo da cabeça (maxY = 0,90 EXATO):
-    // Base traseira da chama recuada (frente z=-0,10) + TRÊS LÓBULOS FRONTAIS GRANDES
-    // avançados (frente z≈-0,19) — visíveis no retrato frontal sem serem cobertos!
-    // Colar base da chama + 3 DEDOS DE CHAMA SEPARADOS EM X com sulcos abertos,
-    // todos projetados à frente da face da cabeça (zFront = -0,24 < -0,20 da cabeça!)
-    // para o frontal da Pokédex mostrar claramente os 3 picos flamejantes:
-    h.box(0, 0.72, 0.0, 0.44, 0.10, 0.34, coralEsc, 'head');         // anel base y 0,67..0,77 (ov cabeça Y 0,10, z frente -0,17)
-    h.box(0, 0.81, -0.16, 0.11, 0.18, 0.16, coralCl, 'head');        // dedo central x -0,055..0,055, y 0,72..0,90 maxY=0,90 (ov anel Y 0,05, Z: anel z -0,17..0,17, dedo -0,24..-0,08 → ov Z 0,09!)
-    h.pair(0.155, 0.79, -0.16, 0.10, 0.14, 0.16, coralCl, 'head');   // 2 dedos laterais x 0,105..0,205, y 0,72..0,86 (sulco real de 0,05 entre central e laterais! ov anel Y 0,05, Z 0,09)
+    h.box(0, 0.62, -0.19, 0.13, 0.09, 0.12, amarelo, 'head');
+    h.box(0, 0.61, -0.24, 0.08, 0.06, 0.08, amarelo, 'head');
+    h.box(0, 0.605, -0.26, 0.04, 0.04, 0.08, amareloCl, 'head');
+
+    h.pair(0.11, 0.68, -0.19, 0.075, 0.085, 0.10, olho, 'head');
+    h.pair(0.10, 0.70, -0.225, 0.025, 0.025, 0.07, '#ffffff', 'head');
+
+    h.box(0, 0.77, -0.02, 0.36, 0.14, 0.30, coral, 'head');
+    h.box(0, 0.845, -0.03, 0.16, 0.11, 0.20, coralCl, 'head');
+    h.pair(0.16, 0.81, -0.04, 0.12, 0.12, 0.22, coralCl, 'head');
   },
 };
 
