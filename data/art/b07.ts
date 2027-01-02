@@ -901,56 +901,33 @@ const QUAGSIRE: SpeciesArt = {
 // Porte meta: width=0.72, height=0.88 (minX=-0.36, maxX=0.36, minY=0, maxY=0.88 exatos).
 const PINECO: SpeciesArt = {
   build(h) {
-    const escamaClara = '#7a9e98';
-    const escamaHi = '#92b0a6';
-    const escama = '#5c8078';
-    const escamaEsc = '#4e6a6c';
-    const fundo = '#2c3e4c';
-    const olho = '#e8383c';
-    const esclera = '#f4f0ea';
+    const verde = '#7fa88e';
+    const verdeMed = '#659078';
+    const verdeEsc = '#4d7662';
+    const verdeCl = '#9cc0a8';
+    const fresta = '#263c34';
+    const olho = '#f03c40';
+    const esclera = '#f6f2e8';
 
-    // Duas pontas basais de escama apoiadas no chão ('limb' em LDM/RDM, minY=0 exato só nelas).
-    h.pair(0.11, 0.09, -0.01, 0.13, 0.18, 0.22, escamaEsc, 'limb');
+    h.pair(0.06, 0.07, 0, 0.12, 0.14, 0.16, verdeEsc, 'limb');
+    h.box(0, 0.20, 0, 0.28, 0.22, 0.28, verdeEsc, 'body');
+    h.box(0, 0.39, 0, 0.50, 0.30, 0.44, verdeMed, 'body');
+    h.pair(0.20, 0.30, 0, 0.14, 0.12, 0.26, verde, 'body');
+    h.pair(0.24, 0.43, 0, 0.14, 0.12, 0.30, verde, 'body');
+    h.box(0, 0.30, -0.19, 0.30, 0.12, 0.16, verdeCl, 'body');
 
-    // Núcleo oval do casulo em verde-petróleo (NÃO escuro — o fundo azul-marinho fica só nas frestas!).
-    h.box(0, 0.34, 0.01, 0.44, 0.44, 0.38, escamaEsc, 'body');
-    h.box(0, 0.14, -0.04, 0.17, 0.20, 0.22, escamaEsc, 'body'); // ponta inferior central
+    h.box(0, 0.60, 0, 0.48, 0.22, 0.40, verdeEsc, 'head');
+    h.box(0, 0.49, -0.21, 0.44, 0.10, 0.14, verde, 'head');
+    h.box(0, 0.59, -0.19, 0.34, 0.11, 0.10, fresta, 'head');
+    h.pair(0.10, 0.59, -0.23, 0.09, 0.075, 0.10, esclera, 'head');
+    h.pair(0.10, 0.59, -0.26, 0.065, 0.06, 0.08, olho, 'head');
+    h.box(0, 0.68, -0.20, 0.40, 0.10, 0.14, verdeMed, 'head');
 
-    // Anéis de escamas sobrepostas que CONTORNAM a pinha inteira (frente, lados e costas):
-    h.box(0, 0.22, -0.16, 0.50, 0.10, 0.20, escamaEsc, 'body'); // anel baixo frontal
-    h.box(0, 0.23, 0.14, 0.46, 0.10, 0.16, escama, 'body'); // anel baixo dorsal (cobre as costas)
-    h.box(0, 0.33, -0.17, 0.56, 0.10, 0.20, escama, 'body'); // anel médio frontal
-    h.box(0, 0.34, 0.16, 0.52, 0.10, 0.16, escamaEsc, 'body'); // anel médio dorsal
-    h.box(0, 0.43, -0.18, 0.58, 0.09, 0.20, escamaEsc, 'body'); // anel alto frontal
-    h.box(0, 0.44, 0.17, 0.54, 0.09, 0.16, escama, 'body'); // anel alto dorsal
-    h.pair(0.25, 0.32, 0.0, 0.14, 0.11, 0.32, escama, 'body'); // escamas laterais do corpo
-
-    // Miolo superior ('head') em verde-petróleo médio com frente em z=-0.16 deixando a janela dos olhos livre.
-    h.box(0, 0.62, 0.0, 0.48, 0.30, 0.34, escamaEsc, 'head'); // y[0.47,0.77], z[-0.17,0.17]
-    h.box(0, 0.68, 0.17, 0.46, 0.14, 0.12, escama, 'head'); // escamas traseiras da parte alta
-
-    // OLHÕES VERMELHOS BRILHANTES com borda creme na janela escura entre o babado e a sobrancelha.
-    h.box(0, 0.59, -0.13, 0.40, 0.11, 0.06, fundo, 'head'); // fresta escura atrás dos olhos z[-0.16,-0.10]
-    h.pair(0.10, 0.59, -0.18, 0.12, 0.08, 0.12, esclera, 'head'); // z[-0.24,-0.12]
-    h.pair(0.10, 0.59, -0.23, 0.08, 0.06, 0.10, olho, 'head'); // pupila vermelha z[-0.28,-0.18] (à frente da esclera)
-
-    // Sobrancelha ACIMA dos olhos (mais estreita para não virar aba de chapéu) e babado claro ABAIXO.
-    h.box(0, 0.68, -0.19, 0.50, 0.10, 0.16, escamaClara, 'head'); // y[0.63,0.73]
-    h.box(0, 0.69, -0.24, 0.22, 0.10, 0.10, escamaHi, 'head'); // quilha da sobrancelha
-    h.box(0, 0.50, -0.20, 0.56, 0.08, 0.18, escamaClara, 'head'); // babado sob os olhos y[0.46,0.54] z[-0.29,-0.11]
-    h.box(0, 0.49, -0.26, 0.24, 0.08, 0.10, escamaHi, 'head'); // ponta central do babado y[0.45,0.53]
-
-    // Coroa em V com VÃOS REAIS entre ponta central e chifres laterais + brácteas laterais até ±0.36 exato.
-    h.box(0, 0.78, 0.0, 0.12, 0.20, 0.20, escamaHi, 'head'); // ponta central y[0.68,0.88] → maxY=0.88 exato
-    h.pair(0.19, 0.78, 0.0, 0.14, 0.16, 0.22, escamaClara, 'head'); // dois chifres do V (x[0.12,0.26] — vão de 0.06 do centro!)
-    h.pair(0.27, 0.70, -0.02, 0.18, 0.12, 0.24, escamaEsc, 'head'); // brácteas laterais (0.27+0.09 = 0.36 exato)
+    h.pair(0.27, 0.72, 0, 0.18, 0.14, 0.26, verde, 'head');
+    h.box(0, 0.77, 0, 0.18, 0.22, 0.20, verde, 'head');
   },
 };
 
-// #205 Forretress — fortaleza redonda de carapaça creme-pedra em dois hemisférios, cinturão vermelho-carmim
-// na linha do equador com dois olhos circulares de anel branco e pupila escura, e dois canhões vermelhos
-// horizontais saindo dos lados. Segue rigorosamente a arte oficial e o ícone da folha (autoridade máxima).
-// Porte meta: width=1.2, height=1.55 (minX=-0.6, maxX=0.6, minY=0, maxY=1.55 exatos).
 const FORRETRESS: SpeciesArt = {
   build(h) {
     const casco = '#e8d8dc';
