@@ -330,6 +330,160 @@ const INTELEON: SpeciesArt = {
   },
 };
 
+const NICKIT: SpeciesArt = {
+  build(h) {
+    const laranja = '#b05030';
+    const mascara = '#3a2c2a';
+    const escuro = '#202010';
+    const marrom = '#804040';
+    const creme = '#eedcc0';
+    const iris = '#ece698';
+
+    // Raposinha ladrã: corpo compacto de telha, peito creme e patas pretas curtas.
+    h.box(0, 0.37, 0.05, 0.46, 0.30, 0.56, laranja, 'body');
+    h.box(0, 0.38, -0.25, 0.26, 0.24, 0.20, creme, 'body');
+    h.pair(0.17, 0.14, -0.08, 0.16, 0.28, 0.20, escuro, 'limb');
+    h.pair(0.17, 0.14, 0.10, 0.16, 0.28, 0.20, escuro, 'limb');
+
+    // Grande cauda felpuda erguida atrás do corpo, com ponta clara e base escura.
+    h.box(0, 0.50, 0.40, 0.36, 0.32, 0.30, laranja, 'tail');
+    h.box(0, 0.68, 0.62, 0.56, 0.44, 0.40, laranja, 'tail');
+    h.box(0.20, 0.66, 0.74, 0.22, 0.24, 0.22, creme, 'tail');
+    h.box(0, 0.52, 0.80, 0.44, 0.20, 0.16, escuro, 'tail');
+
+    // Cabeça grande, máscara preta contínua e olhos amarelos à frente da máscara.
+    h.box(0, 0.62, -0.26, 0.52, 0.36, 0.44, laranja, 'head');
+    h.pair(0.11, 0.67, -0.45, 0.22, 0.22, 0.14, mascara, 'head');
+    h.box(0, 0.67, -0.45, 0.10, 0.20, 0.14, mascara, 'head');
+    h.pair(0.12, 0.68, -0.53, 0.13, 0.14, 0.14, iris, 'head');
+    h.pair(0.12, 0.68, -0.60, 0.08, 0.10, 0.14, escuro, 'head');
+    h.box(0, 0.50, -0.52, 0.30, 0.20, 0.20, creme, 'head');
+    h.box(0, 0.55, -0.63, 0.12, 0.10, 0.16, escuro, 'head');
+
+    // Orelhas enormes em degraus pontudos, com interior castanho.
+    h.pair(0.27, 0.84, -0.24, 0.28, 0.24, 0.20, mascara, 'head');
+    h.pair(0.29, 0.96, -0.24, 0.18, 0.12, 0.16, escuro, 'head');
+    h.pair(0.26, 0.84, -0.33, 0.12, 0.14, 0.10, marrom, 'head');
+  },
+};
+
+const THIEVUL: SpeciesArt = {
+  build(h) {
+    const laranja = '#b05030';
+    const mascara = '#2c2220';
+    const preto = '#202010';
+    const escuro = '#302820';
+    const branco = '#e0e0e0';
+    const iris = '#f0dc82';
+
+    // Raposa esguia de patas longas e finas, quartos traseiros largos e peito branco.
+    h.box(0, 0.78, 0.02, 0.46, 0.52, 0.86, laranja, 'body');
+    h.box(0, 0.96, -0.36, 0.42, 0.56, 0.40, laranja, 'body');
+    h.box(0, 1.02, -0.58, 0.34, 0.44, 0.16, branco, 'body');
+    h.pair(0.40, 0.68, 0.12, 0.46, 0.30, 0.34, laranja, 'body');
+    h.pair(0.24, 0.31, -0.16, 0.16, 0.62, 0.22, preto, 'limb');
+    h.pair(0.24, 0.31, 0.12, 0.16, 0.62, 0.22, preto, 'limb');
+
+    // Cauda comprida laranja com ponta branca.
+    h.box(0.14, 0.86, 0.56, 0.32, 0.32, 0.36, laranja, 'tail');
+    h.box(0.32, 0.88, 0.84, 0.40, 0.36, 0.36, laranja, 'tail');
+    h.box(0.40, 0.86, 1.12, 0.30, 0.30, 0.32, branco, 'tail');
+
+    // Balaclava preta envolvendo a cabeça até a ponta no queixo, focinho comprido.
+    h.box(0, 1.30, -0.64, 0.44, 0.34, 0.42, laranja, 'head');
+    h.pair(0.12, 1.31, -0.81, 0.20, 0.20, 0.14, mascara, 'head');
+    h.box(0, 1.28, -0.83, 0.10, 0.16, 0.14, mascara, 'head');
+    h.box(0, 1.10, -0.80, 0.30, 0.22, 0.20, mascara, 'head');
+    h.box(0, 1.02, -0.83, 0.14, 0.14, 0.16, mascara, 'head');
+    h.box(0, 1.16, -0.92, 0.24, 0.14, 0.30, laranja, 'head');
+    h.box(0, 1.19, -1.08, 0.12, 0.10, 0.16, preto, 'head');
+    h.pair(0.12, 1.32, -0.88, 0.12, 0.12, 0.14, iris, 'head');
+    h.pair(0.12, 1.32, -0.95, 0.08, 0.10, 0.14, preto, 'head');
+
+    // Grandes orelhas pontudas de pontas pretas.
+    h.pair(0.26, 1.44, -0.60, 0.28, 0.24, 0.20, escuro, 'head');
+    h.pair(0.31, 1.58, -0.60, 0.16, 0.16, 0.16, preto, 'head');
+  },
+};
+
+const YAMPER: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f0e060';
+    const amareloClaro = '#f6ea74';
+    const caramelo = '#cfa878';
+    const carameloEsc = '#a08060';
+    const orelhaClara = '#f2e69a';
+    const cremeClaro = '#f6f2de';
+    const branco = '#f8f6ea';
+    const iris = '#faf4d8';
+    const preto = '#201c1c';
+    const boca = '#4a2628';
+    const lingua = '#f07890';
+
+    // Corgi gordinho: dorso caramelo, enorme gola peitoral limão e patinhas curtas.
+    h.box(0, 0.34, 0.08, 0.60, 0.44, 0.62, caramelo, 'body');
+    h.box(0, 0.32, -0.26, 0.88, 0.38, 0.34, amarelo, 'body');
+    h.box(0, 0.52, -0.28, 0.74, 0.26, 0.32, amareloClaro, 'body');
+    h.pair(0.22, 0.10, -0.10, 0.18, 0.20, 0.22, cremeClaro, 'limb');
+    h.pair(0.24, 0.10, 0.10, 0.20, 0.20, 0.22, cremeClaro, 'limb');
+
+    // Rabinho curto marrom com ponta amarela.
+    h.box(0, 0.50, 0.42, 0.18, 0.20, 0.22, carameloEsc, 'tail');
+    h.box(0, 0.62, 0.54, 0.16, 0.16, 0.16, amarelo, 'tail');
+
+    // Cabeçona amarela, listra clara, bochechas e língua rosa pendurada.
+    h.box(0, 0.69, -0.28, 0.58, 0.34, 0.44, amarelo, 'head');
+    h.box(0, 0.74, -0.49, 0.12, 0.22, 0.12, branco, 'head');
+    h.pair(0.26, 0.62, -0.46, 0.16, 0.18, 0.16, amareloClaro, 'head');
+    h.pair(0.13, 0.71, -0.51, 0.12, 0.14, 0.14, iris, 'head');
+    h.pair(0.13, 0.71, -0.58, 0.08, 0.10, 0.14, preto, 'head');
+    h.box(0, 0.56, -0.54, 0.30, 0.16, 0.20, cremeClaro, 'head');
+    h.box(0, 0.59, -0.65, 0.12, 0.10, 0.14, preto, 'head');
+    h.box(0, 0.51, -0.64, 0.20, 0.12, 0.12, boca, 'head');
+    h.box(0, 0.45, -0.69, 0.12, 0.14, 0.10, lingua, 'head');
+
+    // Orelhas grandes abertas caramelo com interior claro.
+    h.pair(0.31, 0.84, -0.24, 0.26, 0.24, 0.20, carameloEsc, 'head');
+    h.pair(0.35, 0.98, -0.24, 0.18, 0.16, 0.16, carameloEsc, 'head');
+    h.pair(0.31, 0.84, -0.33, 0.12, 0.14, 0.10, orelhaClara, 'head');
+  },
+};
+
+const BOLTUND: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f0d040';
+    const preto = '#26302c';
+    const creme = '#f0ecd8';
+    const iris = '#f2e47c';
+
+    // Galgo elétrico: postura atlética larga, manto preto nas costas e tufos de raio.
+    h.box(0, 0.84, 0.0, 0.64, 0.42, 0.96, amarelo, 'body');
+    h.box(0, 1.04, 0.10, 0.50, 0.22, 0.78, preto, 'body');
+    h.pair(0.42, 0.88, 0.10, 0.34, 0.24, 0.32, preto, 'body');
+    h.pair(0.60, 0.88, 0.12, 0.16, 0.14, 0.22, amarelo, 'body');
+    h.box(0, 1.14, -0.42, 0.34, 0.42, 0.32, amarelo, 'body');
+
+    h.pair(0.32, 0.48, -0.14, 0.20, 0.44, 0.24, amarelo, 'limb');
+    h.pair(0.34, 0.24, -0.14, 0.16, 0.48, 0.20, preto, 'limb');
+    h.pair(0.36, 0.36, 0.14, 0.20, 0.72, 0.24, preto, 'limb');
+
+    // Cauda fina com ponta de raio.
+    h.box(0, 1.00, 0.56, 0.14, 0.16, 0.34, amarelo, 'tail');
+    h.box(0.03, 1.12, 0.82, 0.16, 0.24, 0.30, amarelo, 'tail');
+
+    // Cabeça com capa e topete preto pontudo, orelhas inclinadas e focinho claro.
+    h.box(0, 1.44, -0.56, 0.38, 0.30, 0.40, amarelo, 'head');
+    h.box(0, 1.58, -0.52, 0.32, 0.12, 0.32, preto, 'head');
+    h.box(0, 1.65, -0.50, 0.18, 0.14, 0.22, preto, 'head');
+    h.pair(0.23, 1.55, -0.50, 0.20, 0.22, 0.24, preto, 'head');
+    h.pair(0.33, 1.68, -0.46, 0.16, 0.18, 0.20, preto, 'head');
+    h.box(0, 1.31, -0.84, 0.24, 0.16, 0.28, creme, 'head');
+    h.box(0, 1.33, -0.99, 0.12, 0.10, 0.14, preto, 'head');
+    h.pair(0.10, 1.47, -0.78, 0.12, 0.13, 0.16, iris, 'head');
+    h.pair(0.10, 1.47, -0.88, 0.08, 0.09, 0.16, preto, 'head');
+  },
+};
+
 export const ART_B26: Readonly<Record<number, SpeciesArt>> = {
   810: GROOKEY,
   811: THWACKEY,
@@ -340,4 +494,8 @@ export const ART_B26: Readonly<Record<number, SpeciesArt>> = {
   816: SOBBLE,
   817: DRIZZILE,
   818: INTELEON,
+  827: NICKIT,
+  828: THIEVUL,
+  835: YAMPER,
+  836: BOLTUND,
 };
