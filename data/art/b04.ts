@@ -791,51 +791,44 @@ const WEEZING: SpeciesArt = {
   build(h) {
     const roxo = '#8d66a8';
     const metal = '#7a7088';
-    const metalLuz = '#ada3ba';
+    const metalLuz = '#b8aec4';
     const canal = '#251e30';
     const creme = '#efe6d2';
     const escuro = '#2a2133';
     const branco = '#f6f3fa';
     const bocaEsc = '#2b1525';
 
-    // Duas esferas fundidas lado a lado (centros x = -0,25 e +0,25, frentes de equador
-    // coplanares em z = -0,37) com degraus arredondados e decote central de 0,08 entre
-    // as coroas (bola esquerda ligeiramente mais alta, direita ligeiramente menor).
-    h.box(-0.25, 0.12, -0.03, 0.50, 0.24, 0.54, roxo, 'body', { name: 'esqBase' });
-    h.box(-0.25, 0.40, -0.03, 0.74, 0.40, 0.68, roxo, 'body', { name: 'esqEquador' });
-    h.box(-0.25, 0.70, -0.03, 0.62, 0.28, 0.60, roxo, 'body', { name: 'esqOmbro' });
-    h.box(-0.25, 1.03, -0.03, 0.44, 0.44, 0.46, roxo, 'body', { name: 'esqCoroa' });
-    h.box(0.25, 0.13, -0.03, 0.48, 0.26, 0.54, roxo, 'body', { name: 'dirBase' });
-    h.box(0.25, 0.50, -0.03, 0.70, 0.42, 0.68, roxo, 'body', { name: 'dirEquador' });
-    h.box(0.25, 0.93, -0.03, 0.40, 0.50, 0.46, roxo, 'body', { name: 'dirCoroa' });
+    // Duas bolas arredondadas iguais de x em ±0,34, coroas até y=1,50.
+    h.box(-0.34, 0.12, -0.02, 0.54, 0.24, 0.58, roxo, 'body');     // minY = 0 exato
+    h.box(-0.34, 0.45, -0.02, 0.68, 0.44, 0.72, roxo, 'body');
+    h.box(-0.34, 0.86, -0.02, 0.66, 0.40, 0.66, roxo, 'body');
+    h.box(-0.34, 1.24, -0.02, 0.56, 0.38, 0.56, roxo, 'body');
+    h.box(-0.34, 1.46, -0.02, 0.42, 0.08, 0.44, roxo, 'body');     // coroa esquerda até 1,50
+    h.box(0.34, 0.12, -0.02, 0.54, 0.24, 0.58, roxo, 'body');
+    h.box(0.34, 0.45, -0.02, 0.68, 0.44, 0.72, roxo, 'body');
+    h.box(0.34, 0.86, -0.02, 0.66, 0.40, 0.66, roxo, 'body');
+    h.box(0.34, 1.24, -0.02, 0.56, 0.38, 0.56, roxo, 'body');
+    h.box(0.34, 1.46, -0.02, 0.42, 0.08, 0.44, roxo, 'body');      // coroa direita até 1,50
 
-    // Bocais de metal: chaminé principal grossa com lábio claro e boca escura em y = 1,71,
-    // chaminé secundária mais baixa na segunda bola e bocais laterais tocando x = ±0,675.
-    // minY = 0 fica nas bases roxas arredondadas das duas bolas (sem pernas nem pés).
-    h.box(-0.25, 1.43, -0.03, 0.26, 0.44, 0.26, metal, 'body', { name: 'canoTopo' });
-    h.box(-0.25, 1.65, -0.03, 0.34, 0.10, 0.34, metalLuz, 'body', { name: 'labioTopo' });
-    h.box(-0.25, 1.70, -0.03, 0.20, 0.02, 0.20, canal, 'body', { name: 'bocaCanoTopo' });
-    h.box(0.25, 1.29, -0.03, 0.26, 0.22, 0.26, metalLuz, 'body', { name: 'canoSegundaBola' });
-    h.pair(0.61, 0.44, -0.03, 0.13, 0.16, 0.16, metal, 'body', { name: 'bocaisLaterais' });
+    // DOIS bocais curtos idênticos no topo de cada bola (não chaminé única de chifre).
+    h.pair(0.34, 1.60, -0.02, 0.26, 0.22, 0.26, metal, 'body');     // haste curta: y 1,49..1,71
+    h.pair(0.34, 1.69, -0.02, 0.32, 0.04, 0.32, metalLuz, 'body');  // aro: topo 1,71 EXATO
 
-    // Duas caras na frente coplanar (frentes de equador em -0,37): dois olhos por bola
-    // com vão roxo de 0,12 dentro de cada cara e vão maior (0,20) entre as duas caras,
-    // para ler imediatamente "duas caras com dois olhos" e não 4 quadrados ou 2 barras.
-    h.pair(0.37, 0.56, -0.39, 0.10, 0.11, 0.12, branco, 'body', { name: 'olhosExternos' });
-    h.pair(0.15, 0.54, -0.39, 0.10, 0.11, 0.12, branco, 'body', { name: 'olhosInternos' });
-    h.pair(0.25, 0.385, -0.40, 0.22, 0.10, 0.12, bocaEsc, 'body', { name: 'bocas' });
-    h.pair(0.31, 0.365, -0.465, 0.05, 0.11, 0.06, branco, 'body', { name: 'presas' });
+    // Bocais laterais tocando ±0,675 exato (0,62 + 0,055 = 0,675).
+    h.pair(0.62, 0.56, -0.02, 0.11, 0.16, 0.16, metal, 'body');
 
-    // Duas caveiras na barriga (frente -0,45) com dois olhinhos escuros cada e barra
-    // de osso creme abaixo separada por vão roxo de 0,028, bem acima da base roxa.
-    h.pair(0.25, 0.205, -0.36, 0.14, 0.10, 0.18, creme, 'body', { name: 'cranios' });
-    h.pair(0.215, 0.21, -0.46, 0.034, 0.034, 0.06, escuro, 'body', { name: 'olhosCrâniosInt' });
-    h.pair(0.285, 0.21, -0.46, 0.034, 0.034, 0.06, escuro, 'body', { name: 'olhosCrâniosExt' });
-    h.pair(0.25, 0.105, -0.36, 0.20, 0.045, 0.18, creme, 'body', { name: 'ossos' });
+    // Duas caras nítidas: olhos brancos com pupilas pretas e bocas com presas.
+    h.pair(0.45, 0.94, -0.36, 0.10, 0.12, 0.14, branco, 'body');
+    h.pair(0.23, 0.94, -0.36, 0.10, 0.12, 0.14, branco, 'body');
+    h.pair(0.34, 0.74, -0.36, 0.24, 0.12, 0.14, bocaEsc, 'body');   // 2 bocas escuras
+    h.pair(0.34, 0.69, -0.43, 0.12, 0.05, 0.04, branco, 'body');
 
-    // Núcleo oculto de 'head': o pivô fica dentro do cubo de 0,08; varrendo qualquer
-    // rotação ele permanece a ≥0,02 de x e ≥0,08 de y dentro do equador esquerdo roxo.
-    h.box(0, 0.40, -0.03, 0.08, 0.08, 0.08, roxo, 'head', { name: 'nucleoCabeca' });
+    // Caveiras na barriga: 2 crânios creme + 1 tira de ossos por bola (3 pares).
+    h.pair(0.34, 0.34, -0.36, 0.16, 0.13, 0.16, creme, 'body');
+    h.pair(0.34, 0.20, -0.37, 0.22, 0.05, 0.16, creme, 'body');
+
+    // Núcleo 'head' oculto dentro do sulco roxo entre as duas bolas.
+    h.box(0, 0.80, -0.02, 0.10, 0.10, 0.10, roxo, 'head');
   },
 };
 
