@@ -31,11 +31,12 @@ As fontes foram **só inserções** em B02, B03, B04 e B05 contra a base
 pré-lote (`2b0f05e`): todas as entradas autorais prévias dos quatro
 chunks permaneceram **byte a byte idênticas** (conferidas por
 SHA-256 por entrada) e `git diff -U0` contra a base tem **0 linhas
-removidas** nos quatro arquivos. Cada modelo usa entre 17 e 30 caixas
-(bruto: Diglett 17, Venomoth e Dugtrio 27, Parasect 29 e as demais
-29–30 caixas), sem exceções de `allowFewerBoxes`. O compilador valida
+removidas** nos quatro arquivos. São **337 caixas novas** nos doze modelos (Paras 30, Parasect 29,
+Venonat 29, Venomoth 27, Diglett 17, Dugtrio 27, Farfetch'd 30,
+Koffing 30, Weezing 29, Mr. Mime 29, Jynx 30 e Tauros 30), sem
+exceções de `allowFewerBoxes`. O compilador valida
 o catálogo completo após o round-trip em **289 espécies autorais e
-8.360 caixas** (275/999 da escala além das 14 do piloto; faltam 724).
+8.352 caixas** (275/999 da escala além das 14 do piloto; faltam 724).
 
 ## Leitura cega e aceite visual
 
@@ -94,7 +95,7 @@ enquadra a câmera na direção real do olhar da cabeça.
 
 Passaram a sincronia arte↔chunks (`build-species-art.mjs`),
 `generate-species.mjs --check` (catálogo com **289 espécies autorais,
-8.360 caixas**), a checagem de tipos (`typecheck`), os **45 testes
+8.352 caixas**), a checagem de tipos (`typecheck`), os **45 testes
 direcionados** (`arte-voxel`, `arte`, `modelos`, `species`) e o
 `build`. O carregamento inicial mediu **1.413.386 B brutos /
 368.230 B gzip** (tetos 1.484.800 / 409.600 B), o maior carregamento
