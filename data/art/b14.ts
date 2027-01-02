@@ -499,6 +499,153 @@ const SKUNTANK: SpeciesArt = {
   },
 };
 
+// #451 Skorupi — escorpião filhote lilás-aço arredondado, olhões ciano em lágrima, pinças com ponta branca e ferrão branco em arco.
+const SKORUPI: SpeciesArt = {
+  build(h) {
+    const lilas = '#8c88b8';
+    const roxoMed = '#787098';
+    const roxoEsc = '#584878';
+    const ciano = '#38d0d8';
+    const pupilaCiano = '#185868';
+    const branco = '#f0eef8';
+
+    h.box(0, 0.36, 0.04, 0.66, 0.38, 0.62, lilas, 'body');
+    h.box(0, 0.53, 0.05, 0.56, 0.16, 0.50, roxoMed, 'body');
+    h.box(0, 0.39, 0.29, 0.50, 0.26, 0.24, roxoEsc, 'body');
+
+    h.pair(0.30, 0.13, -0.10, 0.18, 0.26, 0.16, roxoEsc, 'limb');
+    h.pair(0.30, 0.13, 0.10, 0.18, 0.26, 0.16, roxoEsc, 'limb');
+
+    h.box(0, 0.46, -0.30, 0.64, 0.40, 0.40, lilas, 'head');
+    h.box(0, 0.64, -0.47, 0.20, 0.14, 0.12, roxoEsc, 'head');
+    h.pair(0.17, 0.47, -0.49, 0.20, 0.23, 0.14, ciano, 'head');
+    h.pair(0.17, 0.35, -0.495, 0.13, 0.16, 0.14, ciano, 'head');
+    h.pair(0.15, 0.49, -0.54, 0.08, 0.10, 0.10, pupilaCiano, 'head');
+
+    h.pair(0.38, 0.35, -0.28, 0.25, 0.22, 0.32, roxoMed, 'body');
+    h.pair(0.38, 0.34, -0.44, 0.14, 0.15, 0.14, branco, 'body');
+
+    h.box(0, 0.58, 0.32, 0.24, 0.28, 0.24, roxoEsc, 'tail');
+    h.box(0, 0.79, 0.33, 0.22, 0.28, 0.22, roxoMed, 'tail');
+    h.box(0, 0.98, 0.22, 0.20, 0.24, 0.26, roxoEsc, 'tail');
+    h.box(0, 1.07, 0.06, 0.18, 0.22, 0.24, roxoMed, 'tail');
+    h.box(0, 1.12, -0.09, 0.18, 0.18, 0.20, branco, 'tail');
+    h.box(0, 1.15, -0.18, 0.12, 0.16, 0.14, branco, 'tail');
+  },
+};
+
+// #452 Drapion — escorpião-rei vinho/ameixa em placas, presas brancas curvas, pinças abertas erguidas e cauda imensa com ferrão branco.
+const DRAPION: SpeciesArt = {
+  build(h) {
+    const roxoBase = '#784878';
+    const roxoEsc = '#5c3464';
+    const roxoProf = '#46264e';
+    const lava = '#a878b8';
+    const branco = '#f2eef8';
+    const olho = '#48c8d0';
+
+    h.pair(0.43, 0.17, -0.14, 0.24, 0.34, 0.22, roxoProf, 'limb');
+    h.pair(0.43, 0.17, 0.14, 0.24, 0.34, 0.22, roxoEsc, 'limb');
+
+    h.box(0, 0.43, 0.06, 0.88, 0.34, 0.78, roxoEsc, 'body');
+    h.box(0, 0.62, 0.08, 0.96, 0.30, 0.72, roxoBase, 'body');
+    h.box(0, 0.79, 0.10, 0.80, 0.22, 0.58, lava, 'body');
+
+    h.box(0, 0.60, -0.38, 0.64, 0.34, 0.38, roxoBase, 'head');
+    h.box(0, 0.77, -0.36, 0.56, 0.14, 0.34, lava, 'head');
+    h.pair(0.16, 0.62, -0.56, 0.13, 0.11, 0.14, olho, 'head');
+    h.pair(0.28, 0.46, -0.54, 0.20, 0.14, 0.22, branco, 'head');
+    h.pair(0.34, 0.54, -0.64, 0.12, 0.20, 0.14, branco, 'head');
+    h.box(0, 0.48, -0.55, 0.24, 0.08, 0.14, roxoProf, 'head');
+
+    h.pair(0.49, 0.76, -0.06, 0.24, 0.36, 0.28, roxoEsc, 'body');
+    h.pair(0.56, 1.02, -0.10, 0.25, 0.32, 0.30, roxoBase, 'body');
+    h.pair(0.49, 1.16, -0.14, 0.13, 0.22, 0.18, branco, 'body');
+    h.pair(0.61, 1.20, -0.12, 0.13, 0.20, 0.18, branco, 'body');
+
+    h.box(0, 0.78, 0.40, 0.32, 0.34, 0.32, roxoProf, 'tail');
+    h.box(0, 1.05, 0.46, 0.30, 0.34, 0.30, roxoEsc, 'tail');
+    h.box(0, 1.31, 0.40, 0.28, 0.32, 0.30, roxoBase, 'tail');
+    h.box(0, 1.52, 0.24, 0.26, 0.28, 0.32, roxoEsc, 'tail');
+    h.box(0, 1.64, 0.04, 0.22, 0.20, 0.28, branco, 'tail');
+    h.box(0, 1.56, -0.12, 0.14, 0.20, 0.20, branco, 'tail');
+  },
+};
+
+// #453 Croagunk — sapo azul-celeste carrancudo de olhos amarelos, bolsas laranja nas bochechas, mãos pretas listradas e cinto branco/preto.
+const CROAGUNK: SpeciesArt = {
+  build(h) {
+    const azul = '#588cc8';
+    const azulEsc = '#4470a8';
+    const amarelo = '#f0d838';
+    const preto = '#24242c';
+    const laranja = '#f0a848';
+    const laranjaClaro = '#f8bc5c';
+    const laranjaMao = '#f09040';
+    const branco = '#f4f2ec';
+
+    h.pair(0.17, 0.16, 0.02, 0.20, 0.26, 0.22, azul, 'limb');
+    h.pair(0.18, 0.06, -0.02, 0.24, 0.12, 0.30, preto, 'limb');
+
+    h.box(0, 0.42, 0.02, 0.52, 0.42, 0.42, azul, 'body');
+    h.box(0, 0.33, 0.02, 0.56, 0.17, 0.46, branco, 'body');
+    h.box(0, 0.33, 0.02, 0.58, 0.07, 0.48, preto, 'body');
+
+    h.pair(0.29, 0.48, -0.02, 0.18, 0.28, 0.18, azul, 'body');
+    h.pair(0.39, 0.36, -0.06, 0.16, 0.20, 0.24, preto, 'body');
+    h.pair(0.39, 0.42, -0.14, 0.12, 0.07, 0.14, laranjaMao, 'body');
+
+    h.box(0, 0.70, -0.06, 0.68, 0.30, 0.50, azul, 'head');
+    h.box(0, 0.96, -0.05, 0.60, 0.36, 0.46, azul, 'head');
+    h.pair(0.16, 0.96, -0.28, 0.16, 0.17, 0.14, amarelo, 'head');
+    h.pair(0.16, 1.045, -0.285, 0.20, 0.09, 0.15, azulEsc, 'head');
+    h.pair(0.16, 0.935, -0.32, 0.08, 0.08, 0.12, preto, 'head');
+    h.pair(0.28, 0.81, -0.25, 0.19, 0.18, 0.20, laranja, 'head');
+    h.pair(0.28, 0.83, -0.34, 0.11, 0.11, 0.10, laranjaClaro, 'head');
+    h.box(0, 0.65, -0.30, 0.40, 0.10, 0.14, preto, 'head');
+    h.pair(0.12, 0.62, -0.35, 0.07, 0.10, 0.12, branco, 'head');
+  },
+};
+
+// #454 Toxicroak — sapo assassino alto azul-vivo, grande saco vermelho no peito, crista varrida para trás, garras vermelhas e cinto branco.
+const TOXICROAK: SpeciesArt = {
+  build(h) {
+    const azul = '#4078cc';
+    const azulEsc = '#2e5ca4';
+    const azulClaro = '#5c94e0';
+    const vermelho = '#e05858';
+    const coralClaro = '#f07868';
+    const garra = '#e04848';
+    const preto = '#25242e';
+    const branco = '#f2f0ea';
+    const amarelo = '#f0d040';
+
+    h.pair(0.30, 0.40, 0.01, 0.24, 0.80, 0.24, azul, 'limb');
+    h.pair(0.33, 0.075, -0.05, 0.26, 0.15, 0.32, azulEsc, 'limb');
+    h.pair(0.33, 0.07, -0.20, 0.22, 0.11, 0.14, vermelho, 'limb');
+
+    h.box(0, 0.73, 0.02, 0.56, 0.09, 0.38, branco, 'body');
+    h.box(0, 0.95, 0.02, 0.64, 0.46, 0.36, azul, 'body');
+    h.pair(0.27, 1.02, -0.06, 0.12, 0.28, 0.34, preto, 'body');
+    h.box(0, 1.19, 0.02, 0.46, 0.16, 0.34, preto, 'body');
+    h.box(0, 1.02, -0.16, 0.42, 0.34, 0.30, vermelho, 'body');
+    h.box(0, 1.03, -0.28, 0.28, 0.24, 0.18, coralClaro, 'body');
+
+    h.box(0, 1.35, -0.04, 0.46, 0.30, 0.40, azul, 'head');
+    h.pair(0.12, 1.38, -0.24, 0.15, 0.14, 0.14, amarelo, 'head');
+    h.pair(0.12, 1.44, -0.24, 0.18, 0.08, 0.16, azulEsc, 'head');
+    h.box(0, 1.275, -0.25, 0.34, 0.09, 0.16, preto, 'head');
+    h.pair(0.12, 1.25, -0.29, 0.06, 0.10, 0.12, branco, 'head');
+    h.box(0, 1.51, 0.06, 0.22, 0.16, 0.24, azul, 'head');
+    h.box(0, 1.59, 0.20, 0.16, 0.14, 0.22, azul, 'head');
+    h.box(0, 1.65, 0.32, 0.11, 0.12, 0.16, azulClaro, 'head');
+
+    h.pair(0.37, 1.02, -0.02, 0.24, 0.34, 0.22, azul, 'body');
+    h.pair(0.49, 0.84, -0.07, 0.20, 0.24, 0.20, preto, 'body');
+    h.pair(0.60, 0.88, -0.05, 0.15, 0.12, 0.26, garra, 'body');
+  },
+};
+
 export const ART_B14: Readonly<Record<number, SpeciesArt>> = {
   425: DRIFLOON,
   426: DRIFBLIM,
@@ -512,4 +659,8 @@ export const ART_B14: Readonly<Record<number, SpeciesArt>> = {
   445: GARCHOMP,
   447: RIOLU,
   448: LUCARIO,
+  451: SKORUPI,
+  452: DRAPION,
+  453: CROAGUNK,
+  454: TOXICROAK,
 };

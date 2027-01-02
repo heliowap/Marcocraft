@@ -529,6 +529,164 @@ const MEDICHAM: SpeciesArt = {
   },
 };
 
+// #309 Electrike — filhote elétrico verde-menta com placas amarelas e focinho de presinhas.
+const ELECTRIKE: SpeciesArt = {
+  build(h) {
+    const verde = '#a8d8a8';
+    const verdeClaro = '#b4e2b4';
+    const verdeEsc = '#98d098';
+    const amarelo = '#f0c840';
+    const amareloClaro = '#f8d858';
+    const creme = '#f0e0a0';
+    const casco = '#3a4048';
+    const olho = '#282430';
+    const bocaRosa = '#8c4454';
+    const dente = '#f8f8f0';
+
+    // Patas dianteiras em limb (LDM/RDM, minY = 0) e traseiras afastadas em body.
+    h.pair(0.19, 0.17, -0.25, 0.15, 0.34, 0.17, verde, 'limb');
+    h.pair(0.19, 0.045, -0.26, 0.17, 0.09, 0.20, casco, 'limb');
+    h.pair(0.31, 0.18, 0.24, 0.17, 0.36, 0.19, verdeEsc, 'body');
+    h.pair(0.31, 0.05, 0.25, 0.19, 0.10, 0.22, casco, 'body');
+    h.box(0, 0.46, 0.04, 0.56, 0.40, 0.72, verde, 'body');
+    h.box(0, 0.70, -0.10, 0.44, 0.32, 0.38, verdeEsc, 'body');
+    h.pair(0.27, 0.50, 0.20, 0.10, 0.16, 0.30, amarelo, 'body');
+
+    // Cauda amarela em raio apontando para cima e para trás.
+    h.box(0, 0.68, 0.44, 0.16, 0.26, 0.22, amarelo, 'tail');
+    h.box(0, 0.85, 0.53, 0.11, 0.26, 0.18, amareloClaro, 'tail');
+
+    // Cabeça verde-menta com longa crista lisa varrida para trás e faixas amarelas laterais.
+    h.box(0, 0.78, -0.34, 0.50, 0.38, 0.40, verde, 'head');
+    h.box(0, 1.00, -0.24, 0.32, 0.20, 0.38, verdeClaro, 'head');
+    h.box(0, 1.05, 0.04, 0.28, 0.16, 0.42, verde, 'head');
+    h.box(0, 1.00, 0.30, 0.20, 0.12, 0.34, verdeClaro, 'head');
+    h.pair(0.25, 0.78, -0.35, 0.16, 0.18, 0.30, amarelo, 'head');
+    h.pair(0.31, 0.88, -0.22, 0.16, 0.22, 0.26, amareloClaro, 'head');
+    h.pair(0.39, 0.92, -0.18, 0.15, 0.16, 0.24, amarelo, 'head');
+    h.pair(0.105, 0.79, -0.54, 0.10, 0.11, 0.14, olho, 'head');
+    h.box(0, 0.65, -0.56, 0.28, 0.12, 0.22, creme, 'head');
+    h.box(0, 0.565, -0.59, 0.26, 0.14, 0.22, bocaRosa, 'head');
+    h.pair(0.085, 0.59, -0.68, 0.07, 0.08, 0.12, dente, 'head');
+  },
+};
+
+// #310 Manectric — cão elétrico azul e amarelo-creme com crista-escudo gigante e espinhos.
+const MANECTRIC: SpeciesArt = {
+  build(h) {
+    const azul = '#68a8d0';
+    const azulClaro = '#88c4e4';
+    const azulEsc = '#5898c8';
+    const amarelo = '#f0e088';
+    const amareloClaro = '#f8ec9c';
+    const olhoVerm = '#d83838';
+    const bocaEscura = '#2a2834';
+
+    // Quatro pernas azuis com patas amarelas bem visíveis em leque (limb só LDM/RDM, minY = 0).
+    h.pair(0.31, 0.26, -0.32, 0.18, 0.52, 0.20, azul, 'limb');
+    h.pair(0.31, 0.07, -0.33, 0.22, 0.14, 0.26, amarelo, 'limb');
+    h.pair(0.39, 0.26, 0.30, 0.18, 0.52, 0.22, azulEsc, 'body');
+    h.pair(0.39, 0.07, 0.30, 0.22, 0.14, 0.26, amarelo, 'body');
+    h.box(0, 0.68, 0.04, 0.72, 0.52, 0.98, azul, 'body');
+    h.pair(0.35, 0.72, -0.02, 0.12, 0.30, 0.54, azulClaro, 'body');
+
+    // Espinhos elétricos amarelos pontudos nos ombros (pontas externas em x = ±0.66).
+    h.pair(0.43, 0.90, -0.24, 0.28, 0.28, 0.30, amarelo, 'body');
+    h.pair(0.58, 1.06, -0.24, 0.16, 0.22, 0.22, amareloClaro, 'body');
+
+    // Cauda amarela em raio.
+    h.box(0, 0.86, 0.56, 0.18, 0.30, 0.22, amarelo, 'tail');
+    h.box(0, 1.06, 0.65, 0.13, 0.26, 0.16, amareloClaro, 'tail');
+
+    // Focinho azul projetado, tufos amarelos nas bochechas, olhos vermelhos e crista pontiaguda (topo 1.66).
+    h.box(0, 0.99, -0.44, 0.60, 0.40, 0.56, azul, 'head');
+    h.box(0, 0.92, -0.80, 0.38, 0.24, 0.30, azulEsc, 'head');
+    h.box(0, 0.83, -0.94, 0.30, 0.10, 0.12, bocaEscura, 'head');
+    h.pair(0.155, 1.11, -0.72, 0.11, 0.11, 0.14, olhoVerm, 'head');
+    h.pair(0.33, 1.00, -0.52, 0.16, 0.22, 0.24, amarelo, 'head');
+    h.box(0, 1.13, -0.42, 0.78, 0.18, 0.58, amarelo, 'head');
+    h.box(0, 1.25, -0.40, 0.56, 0.20, 0.48, amarelo, 'head');
+    h.box(0, 1.37, -0.38, 0.36, 0.20, 0.38, amarelo, 'head');
+    h.box(0, 1.49, -0.36, 0.20, 0.20, 0.28, amareloClaro, 'head');
+    h.box(0, 1.58, -0.34, 0.10, 0.16, 0.20, amareloClaro, 'head');
+  },
+};
+
+// #316 Gulpin — gelatina verde-pastel arredondada com pena amarela e boca aberta de dentinhos.
+const GULPIN: SpeciesArt = {
+  build(h) {
+    const verde = '#b4d4a4';
+    const verdeClaro = '#c0deb0';
+    const verdeEsc = '#82aa76';
+    const amarelo = '#f0dc70';
+    const amareloClaro = '#f8e688';
+    const olho = '#35402e';
+    const bocaInterior = '#4e3640';
+    const labio = '#8ab87c';
+    const dente = '#f8f8f0';
+
+    h.pair(0.27, 0.05, -0.44, 0.20, 0.10, 0.20, verdeEsc, 'limb');
+    h.box(0, 0.16, 0.02, 0.95, 0.32, 0.86, verde, 'body');
+    h.box(0, 0.36, 0.02, 0.88, 0.36, 0.88, verde, 'body');
+    h.pair(0.39, 0.46, -0.34, 0.17, 0.18, 0.24, verdeEsc, 'body');
+
+    // Longa pena folha amarela inclinada para cima e para a direita (topo exato 1.15).
+    h.box(0.02, 0.98, 0.0, 0.18, 0.20, 0.16, amarelo, 'body');
+    h.box(0.15, 1.06, 0.0, 0.24, 0.16, 0.14, amarelo, 'body');
+    h.box(0.29, 1.10, 0.0, 0.20, 0.10, 0.12, amareloClaro, 'body');
+
+    // Cúpula arredondada de gelatina com olhinhos curvos e boca grande abaixo deles.
+    h.box(0, 0.58, -0.02, 0.80, 0.46, 0.80, verde, 'head');
+    h.box(0, 0.84, 0.0, 0.58, 0.20, 0.60, verdeClaro, 'head');
+    h.pair(0.37, 0.60, -0.04, 0.18, 0.28, 0.62, verdeClaro, 'head');
+    h.pair(0.215, 0.74, -0.41, 0.12, 0.06, 0.12, olho, 'head');
+    h.pair(0.14, 0.76, -0.41, 0.12, 0.06, 0.12, olho, 'head');
+    h.box(0, 0.53, -0.42, 0.60, 0.22, 0.18, bocaInterior, 'head');
+    h.box(0, 0.645, -0.43, 0.62, 0.07, 0.20, labio, 'head');
+    h.box(0, 0.415, -0.43, 0.60, 0.07, 0.20, labio, 'head');
+    h.pair(0.18, 0.575, -0.48, 0.10, 0.09, 0.16, dente, 'head');
+  },
+};
+
+// #317 Swalot — gosma roxo-lavanda em pera com dois longos bigodes amarelos e losangos negros.
+const SWALOT: SpeciesArt = {
+  build(h) {
+    const roxo = '#8e7eb4';
+    const roxoClaro = '#a090c8';
+    const roxoEsc = '#7a6ca0';
+    const amareloBigode = '#f0dc68';
+    const olhoRosa = '#b86a7c';
+    const brilho = '#f6dde6';
+    const bocaEscura = '#4a2c44';
+    const pretoDiamante = '#202020';
+
+    h.pair(0.34, 0.07, -0.48, 0.28, 0.14, 0.26, roxoEsc, 'limb');
+    h.box(0, 0.20, 0.02, 1.30, 0.40, 1.04, roxo, 'body');
+    h.box(0, 0.46, 0.02, 1.18, 0.36, 1.06, roxoClaro, 'body');
+    h.box(0, 0.74, 0.03, 1.06, 0.44, 0.98, roxo, 'body');
+    h.box(0, 1.02, 0.02, 0.88, 0.32, 0.86, roxoClaro, 'body');
+    h.pair(0.50, 0.82, -0.34, 0.22, 0.24, 0.28, roxoEsc, 'body');
+
+    // Dois grandes losangos pretos separados no peito/barriga.
+    h.pair(0.18, 0.71, -0.485, 0.12, 0.14, 0.25, pretoDiamante, 'body');
+    h.pair(0.18, 0.61, -0.485, 0.26, 0.20, 0.25, pretoDiamante, 'body');
+    h.pair(0.18, 0.51, -0.485, 0.12, 0.14, 0.25, pretoDiamante, 'body');
+
+    // Longos bigodes amarelos curvos pendentes rentes às bochechas até o peito.
+    h.pair(0.29, 1.15, -0.40, 0.18, 0.12, 0.22, amareloBigode, 'body');
+    h.pair(0.37, 1.03, -0.44, 0.13, 0.30, 0.22, amareloBigode, 'body');
+    h.pair(0.38, 0.82, -0.44, 0.12, 0.26, 0.22, amareloBigode, 'body');
+
+    // Cabeça arredondada com duas curvas no topo (maxY = 1.64), olhinhos e sorriso fino.
+    h.box(0, 1.28, -0.02, 0.80, 0.54, 0.78, roxo, 'head');
+    h.box(0, 1.48, 0.0, 0.60, 0.20, 0.58, roxoClaro, 'head');
+    h.pair(0.18, 1.56, 0.0, 0.24, 0.16, 0.32, roxo, 'head');
+    h.pair(0.20, 1.35, -0.41, 0.10, 0.10, 0.16, olhoRosa, 'head');
+    h.pair(0.19, 1.37, -0.45, 0.08, 0.08, 0.12, brilho, 'head');
+    h.box(0, 1.16, -0.41, 0.44, 0.08, 0.16, bocaEscura, 'head');
+  },
+};
+
 export const ART_B10: Readonly<Record<number, SpeciesArt>> = {
   297: HARIYAMA,
   300: SKITTY,
@@ -540,8 +698,12 @@ export const ART_B10: Readonly<Record<number, SpeciesArt>> = {
   306: AGGRON,
   307: MEDITITE,
   308: MEDICHAM,
+  309: ELECTRIKE,
+  310: MANECTRIC,
   311: PLUSLE,
   312: MINUN,
   313: VOLBEAT,
   314: ILLUMISE,
+  316: GULPIN,
+  317: SWALOT,
 };
