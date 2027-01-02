@@ -1005,6 +1005,191 @@ const IGGYBUFF: SpeciesArt = {
   },
 };
 
+// #177 Natu — passarinho redondo verde-amarelado da arte oficial: bico cônico amarelo
+// curto e grosso, olhões pretos grandes com borda clara, plumas vermelhas na coroa,
+// asas curtas amarelas com barras pretas/vermelhas, cauda curta vermelha com faixa
+// preta e pés vermelho-alaranjados com garras claras no chão.
+// Normalizado direto: minX=-0,31, maxX=0,31, minY=0, maxY=0,75, minZ=-0,34, maxZ=0,34.
+const NATU: SpeciesArt = {
+  build(h) {
+    const verde = '#8cb93a';
+    const verdeCl = '#9bc744';
+    const verdeEsc = '#78a32f';
+    const amarelo = '#f2ca3a';
+    const amareloEsc = '#dfb52a';
+    const vermelho = '#d94860';
+    const vermelhoEsc = '#b9354c';
+    const carvao = '#2e2e38';
+    const branco = '#f8f6ec';
+    const olho = '#1e1e26';
+    const pe = '#d95b3e';
+    const garra = '#f4d79a';
+
+    h.box(0, 0.33, 0.02, 0.48, 0.38, 0.44, verde, 'body');
+    h.box(0, 0.25, 0.02, 0.40, 0.34, 0.38, verdeEsc, 'body');
+    h.pair(0.23, 0.34, 0.03, 0.10, 0.24, 0.26, amarelo, 'wing');
+    h.pair(0.26, 0.40, 0.12, 0.10, 0.08, 0.18, carvao, 'wing');
+    h.pair(0.26, 0.29, 0.11, 0.10, 0.08, 0.18, vermelho, 'wing');
+
+    h.box(0, 0.33, 0.21, 0.30, 0.14, 0.20, vermelho, 'tail');
+    h.box(0, 0.33, 0.29, 0.26, 0.12, 0.10, carvao, 'tail');
+
+    h.pair(0.11, 0.07, -0.06, 0.11, 0.14, 0.26, pe, 'limb');
+    h.pair(0.11, 0.05, -0.17, 0.06, 0.08, 0.12, garra, 'limb');
+
+    h.box(0, 0.53, -0.02, 0.52, 0.30, 0.40, verde, 'head');
+    h.box(0, 0.66, -0.02, 0.30, 0.10, 0.30, verdeCl, 'head');
+    h.box(0, 0.70, 0.09, 0.12, 0.10, 0.24, vermelho, 'head');
+    h.pair(0.10, 0.69, 0.10, 0.08, 0.10, 0.20, vermelhoEsc, 'head');
+    h.pair(0.21, 0.57, 0.05, 0.08, 0.14, 0.20, vermelho, 'head');
+
+    h.pair(0.13, 0.52, -0.20, 0.14, 0.14, 0.10, branco, 'head');
+    h.pair(0.13, 0.52, -0.24, 0.11, 0.12, 0.10, olho, 'head');
+    h.box(0, 0.48, -0.23, 0.16, 0.12, 0.14, amarelo, 'head');
+    h.box(0, 0.48, -0.29, 0.08, 0.08, 0.10, amareloEsc, 'head');
+  },
+};
+
+// #178 Xatu — ave totêmica verde esbelta com bico amarelo comprido, gola preta no
+// pescoço, olhos vermelhos, marcas vermelhas no peito, manto creme com barra vermelha,
+// crista azul/vermelha/amarela, grandes asas totêmicas abertas em faixas horizontais
+// verde/vermelha/amarela/azul até ±0,575 e pés vermelhos com penas amarelas na base.
+// Normalizado direto: minX=-0,575, maxX=0,575, minY=0, maxY=1,42, minZ=-0,36, maxZ=0,36.
+const XATU: SpeciesArt = {
+  build(h) {
+    const verde = '#6fb843';
+    const creme = '#f2eedd';
+    const amarelo = '#f0c235';
+    const amareloEsc = '#e0a922';
+    const vermelho = '#d63e4e';
+    const vermelhoEsc = '#b52c3e';
+    const azul = '#3b82d6';
+    const carvao = '#282a34';
+    const olhoVerm = '#d43a2c';
+
+    h.box(0, 0.34, 0.02, 0.40, 0.48, 0.34, creme, 'body');
+    h.box(0, 0.15, 0.03, 0.44, 0.08, 0.40, vermelho, 'body');
+    h.box(0, 0.62, 0.03, 0.32, 0.34, 0.28, verde, 'body');
+    h.box(0, 0.86, 0.03, 0.28, 0.28, 0.22, verde, 'body');
+    h.box(0, 0.95, 0.03, 0.26, 0.08, 0.28, carvao, 'body');
+    h.pair(0.07, 0.66, -0.10, 0.08, 0.08, 0.12, vermelho, 'body');
+
+    h.pair(0.35, 0.74, 0.04, 0.45, 0.48, 0.14, verde, 'wing');
+    h.pair(0.37, 0.88, -0.04, 0.40, 0.10, 0.14, vermelho, 'wing');
+    h.pair(0.37, 0.74, -0.04, 0.40, 0.10, 0.14, amarelo, 'wing');
+    h.pair(0.37, 0.60, -0.04, 0.40, 0.10, 0.14, azul, 'wing');
+
+    h.pair(0.13, 0.08, -0.02, 0.12, 0.16, 0.20, vermelhoEsc, 'limb');
+    h.box(0, 0.26, 0.20, 0.32, 0.18, 0.24, amarelo, 'tail');
+    h.box(0, 0.23, 0.31, 0.26, 0.10, 0.10, vermelho, 'tail');
+
+    h.box(0, 1.06, -0.01, 0.34, 0.24, 0.28, verde, 'head');
+    h.box(0, 1.06, -0.18, 0.16, 0.12, 0.20, amarelo, 'head');
+    h.box(0, 1.04, -0.29, 0.10, 0.10, 0.14, amareloEsc, 'head');
+    h.pair(0.10, 1.08, -0.15, 0.10, 0.12, 0.12, olhoVerm, 'head');
+
+    h.box(0, 1.18, 0.00, 0.26, 0.14, 0.20, azul, 'head');
+    h.box(0, 1.25, 0.00, 0.22, 0.14, 0.14, vermelho, 'head');
+    h.box(0, 1.34, 0.00, 0.16, 0.16, 0.10, amarelo, 'head');
+  },
+};
+
+// #183 Marill — ratinho aquático azul-céu redondo com barriga branco-azulada em oval
+// na base da frente, duas orelhas grandes redondas azuis com miolo rosa bem visível,
+// olhinhos pretos com brilho, sorriso em U curvo pequeno na face azul acima da barriga,
+// braços azuis curtos, pezinhos azuis visíveis à frente e cauda escura em zigue-zague
+// saindo por trás e subindo na lateral direita até a bolinha azul clara bem visível
+// ao lado da bochecha (abaixo da orelha e fora da silhueta da cabeça).
+// Normalizado direto: minX=-0,31, maxX=0,31, minY=0, maxY=0,85, minZ=-0,33, maxZ=0,33.
+const MARILL: SpeciesArt = {
+  build(h) {
+    const azul = '#56a8e6';
+    const azulEsc = '#4693d4';
+    const branco = '#eef7fd';
+    const rosa = '#e85d75';
+    const olho = '#1b1f2a';
+    const boca = '#7a3048';
+    const haste = '#3a4d6e';
+    const azulBola = '#45b4f2';
+    const azulBolaLuz = '#8ad8fc';
+
+    h.box(0, 0.30, 0.02, 0.48, 0.46, 0.46, azul, 'body');
+    h.box(0, 0.19, -0.17, 0.36, 0.20, 0.18, branco, 'body');
+    h.box(0, 0.27, -0.17, 0.26, 0.08, 0.16, branco, 'body');
+    h.pair(0.24, 0.36, -0.04, 0.12, 0.10, 0.16, azul, 'body');
+
+    h.pair(0.13, 0.08, -0.18, 0.14, 0.16, 0.22, azulEsc, 'limb');
+
+    h.box(0, 0.50, -0.01, 0.42, 0.36, 0.44, azul, 'head');
+    h.pair(0.23, 0.72, -0.01, 0.16, 0.20, 0.22, azul, 'head');
+    h.pair(0.23, 0.80, -0.01, 0.12, 0.10, 0.16, azul, 'head');
+    h.pair(0.23, 0.72, -0.13, 0.10, 0.14, 0.16, rosa, 'head');
+
+    h.pair(0.11, 0.55, -0.23, 0.11, 0.13, 0.10, olho, 'head');
+    h.pair(0.09, 0.58, -0.27, 0.05, 0.05, 0.12, branco, 'head');
+    h.box(0, 0.38, -0.21, 0.10, 0.05, 0.12, boca, 'head');
+    h.pair(0.05, 0.42, -0.19, 0.06, 0.06, 0.12, boca, 'head');
+
+    h.box(0.18, 0.27, 0.22, 0.14, 0.14, 0.16, haste, 'tail');
+    h.box(0.25, 0.36, 0.14, 0.12, 0.18, 0.16, haste, 'tail');
+    h.box(0.24, 0.47, 0.08, 0.08, 0.16, 0.16, haste, 'tail');
+    h.box(0.24, 0.50, -0.04, 0.14, 0.20, 0.20, azulBola, 'tail');
+    h.box(0.25, 0.53, -0.13, 0.06, 0.06, 0.08, azulBolaLuz, 'tail');
+  },
+};
+
+// #184 Azumarill — ratinho aquático robusto bípede azul, muito maior que Marill, com
+// enorme barriga redonda branca oval, três pintas brancas no peito azul (separadas da
+// barriga), orelhas LONGAS em forma de remo azuis com miolo rosa (uma aberta para a
+// esquerda até minX=-0,45 e outra longa em diagonal para cima/direita até maxX=+0,45 e
+// maxY=1,38, como na oficial), olhinhos pretos brilhantes, boca escura com língua rosa,
+// braços azuis robustos, pés azuis fortes e cauda lateral direita com a bola azul visível.
+// Normalizado direto: minX=-0,45, maxX=0,45, minY=0, maxY=1,38, minZ=-0,36, maxZ=0,36.
+const AZUMARILL: SpeciesArt = {
+  build(h) {
+    const azul = '#4c96dc';
+    const azulEsc = '#3f82cc';
+    const branco = '#f5f9ff';
+    const rosa = '#e0588c';
+    const olho = '#182030';
+    const bocaEsc = '#273a68';
+    const lingua = '#f2789c';
+    const haste = '#3b5078';
+    const bolaAzul = '#3d95e0';
+    const bolaLuz = '#6cc0f5';
+
+    h.box(0, 0.46, 0.02, 0.64, 0.72, 0.56, azul, 'body');
+    h.box(0, 0.80, 0.02, 0.50, 0.26, 0.46, azul, 'body');
+    h.box(0, 0.34, -0.20, 0.52, 0.38, 0.24, branco, 'body');
+    h.box(0, 0.52, -0.17, 0.36, 0.12, 0.24, branco, 'body');
+    h.pair(0.13, 0.69, -0.25, 0.08, 0.08, 0.14, branco, 'body');
+    h.box(0, 0.78, -0.25, 0.07, 0.07, 0.14, branco, 'body');
+    h.pair(0.35, 0.66, -0.02, 0.20, 0.16, 0.22, azul, 'body');
+
+    h.pair(0.19, 0.09, -0.16, 0.20, 0.18, 0.28, azulEsc, 'limb');
+
+    h.box(0, 0.99, -0.04, 0.56, 0.32, 0.48, azul, 'head');
+    h.pair(0.11, 1.00, -0.28, 0.11, 0.13, 0.12, olho, 'head');
+    h.pair(0.09, 1.03, -0.32, 0.05, 0.05, 0.12, branco, 'head');
+    h.box(0, 0.88, -0.26, 0.14, 0.08, 0.14, bocaEsc, 'head');
+    h.box(0, 0.88, -0.31, 0.08, 0.06, 0.10, lingua, 'head');
+
+    h.box(-0.22, 1.15, -0.04, 0.16, 0.18, 0.18, azul, 'head');
+    h.box(-0.35, 1.22, -0.04, 0.20, 0.14, 0.16, azul, 'head');
+    h.box(-0.35, 1.22, -0.12, 0.12, 0.08, 0.12, rosa, 'head');
+
+    h.box(0.22, 1.15, -0.04, 0.18, 0.18, 0.18, azul, 'head');
+    h.box(0.32, 1.27, -0.04, 0.22, 0.20, 0.16, azul, 'head');
+    h.box(0.38, 1.33, -0.02, 0.14, 0.10, 0.14, azul, 'head');
+    h.box(0.33, 1.27, -0.11, 0.12, 0.14, 0.12, rosa, 'head');
+
+    h.box(0.26, 0.26, 0.24, 0.16, 0.14, 0.20, haste, 'tail');
+    h.box(0.34, 0.34, 0.14, 0.12, 0.20, 0.16, haste, 'tail');
+    h.box(0.36, 0.47, -0.02, 0.18, 0.20, 0.20, bolaAzul, 'tail');
+    h.box(0.37, 0.51, -0.10, 0.08, 0.06, 0.08, bolaLuz, 'tail');
+  },
+};
+
 export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   152: CHIKORITA,
   153: BAYLEEF,
@@ -1029,4 +1214,8 @@ export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   171: LANTURN,
   173: CLEFFA,
   174: IGGYBUFF,
+  177: NATU,
+  178: XATU,
+  183: MARILL,
+  184: AZUMARILL,
 };

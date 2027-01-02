@@ -798,6 +798,203 @@ const URSARING: SpeciesArt = {
   },
 };
 
+// #194 Wooper — salamandra bebê azul-celeste de cabeça grande redonda, olhinhos pretos simples,
+// sorriso curvo fino, coroa de seis guelras rosa-salmão ramificadas (3 por lado) e barriga listrada.
+// Segue a oficial (guelras em leque, 3 faixas azul-marinho na barriga, nadadeira caudal em remo) e o ícone.
+// Porte meta: width=0.62, height=0.9 (minX=-0.31, maxX=0.31, minY=0, maxY=0.9 exatos).
+const WOOPER: SpeciesArt = {
+  build(h) {
+    const pele = '#7fc8f0';
+    const peleClara = '#96d8f8';
+    const peleEsc = '#6eb8e4';
+    const guelra = '#d86c78';
+    const guelraEsc = '#c45468';
+    const listra = '#2c4666';
+    const olho = '#1b2430';
+    const boca = '#5a3244';
+
+    // Perninhas da frente em 'limb' (2 clusters LDM/RDM, minY=0 exato) e 2 patinhas traseiras em 'body'.
+    h.pair(0.09, 0.13, -0.07, 0.11, 0.26, 0.15, pele, 'limb');
+    h.pair(0.08, 0.11, 0.08, 0.10, 0.22, 0.12, peleEsc, 'body');
+
+    // Tronco pequeno e rechonchudo com as 3 listras azul-marinho da barriga (arte oficial).
+    h.box(0, 0.33, 0, 0.28, 0.38, 0.30, pele, 'body');
+    h.box(0, 0.42, -0.15, 0.16, 0.05, 0.12, listra, 'body');
+    h.box(0, 0.33, -0.15, 0.18, 0.05, 0.12, listra, 'body');
+    h.box(0, 0.24, -0.15, 0.15, 0.05, 0.12, listra, 'body');
+
+    // Cabeça redonda em 3 volumes escalonados (queixo arredondado, bochechas largas, coroa suave) — maxY=0.90.
+    h.box(0, 0.53, -0.03, 0.36, 0.18, 0.34, pele, 'head'); // y[0.44,0.62]
+    h.box(0, 0.69, -0.02, 0.46, 0.32, 0.40, pele, 'head'); // y[0.53,0.85]
+    h.box(0, 0.84, -0.01, 0.32, 0.12, 0.30, peleClara, 'head'); // maxY = 0.90 exato
+
+    // Olhinhos pretos minúsculos e SORRISO FINO CURVO em U delicado (arco fino de 0.06, nunca quadrado preto).
+    h.pair(0.10, 0.71, -0.21, 0.06, 0.06, 0.12, olho, 'head');
+    h.box(0, 0.58, -0.20, 0.12, 0.06, 0.14, boca, 'head'); // meio curvo do sorriso y[0.55,0.61]
+    h.pair(0.07, 0.62, -0.21, 0.06, 0.08, 0.14, boca, 'head'); // cantos do sorriso subindo (frente 0.01 à frente)
+
+    // COROA DE GUELRAS ROSA: 3 hastes finas por lado com vãos claros de ar entre elas; alcance ±0.31 exato.
+    h.pair(0.24, 0.79, -0.02, 0.14, 0.07, 0.08, guelra, 'head'); // haste superior (y[0.755,0.825])
+    h.pair(0.24, 0.67, -0.02, 0.14, 0.07, 0.08, guelra, 'head'); // haste do meio (y[0.635,0.705])
+    h.pair(0.24, 0.55, -0.02, 0.14, 0.07, 0.08, guelraEsc, 'head'); // haste inferior (y[0.515,0.585])
+
+    // Nadadeira caudal em remo largo atrás do corpo (presa ao tronco, abanando junto em 'tail').
+    h.box(0, 0.28, 0.18, 0.20, 0.16, 0.20, peleEsc, 'tail');
+    h.box(0, 0.32, 0.34, 0.34, 0.14, 0.28, peleClara, 'tail');
+  },
+};
+
+// #195 Quagsire — salamandra grande azul-médio/cobalto, rechonchuda e desajeitada, com bocão horizontal
+// sorridente de lábio claro, olhinhos pretos pequenos, guelras violetas discretas e cauda larga.
+// Segue o ícone (boca horizontal larga, guelra violeta lateral discreta, cauda azul) e a oficial (língua rosa, barbatana dorsal).
+// Porte meta: width=1.05, height=1.6 (minX=-0.525, maxX=0.525, minY=0, maxY=1.6 exatos).
+const QUAGSIRE: SpeciesArt = {
+  build(h) {
+    const pele = '#5588d8';
+    const peleClara = '#78a8e8';
+    const peleEsc = '#4670c0';
+    const barriga = '#7eb4ea';
+    const azulDorsal = '#3f64b4';
+    const labio = '#bfe4f8';
+    const boca = '#2a3c5c';
+    const lingua = '#cc8288';
+    const guelra = '#9878b8';
+    const olho = '#1a2230';
+
+    // Pernas curtas e largas ('limb' em exatamente LDM/RDM, minY=0 exato, centros y < 0.608).
+    h.pair(0.22, 0.20, 0.0, 0.24, 0.36, 0.34, peleEsc, 'limb');
+    h.pair(0.24, 0.06, -0.05, 0.26, 0.12, 0.40, pele, 'limb');
+
+    // Corpo grande em pera contínua (sem pescoço!) azul-médio com barbatana dorsal azul-escura nas costas.
+    h.box(0, 0.36, 0.02, 0.78, 0.40, 0.56, pele, 'body'); // quadris y[0.16,0.56]
+    h.box(0, 0.76, 0.02, 0.76, 0.54, 0.58, pele, 'body'); // tronco y[0.49,1.03]
+    h.box(0, 1.06, 0.03, 0.66, 0.22, 0.52, pele, 'body'); // ombros contínuos y[0.95,1.17]
+    h.box(0, 0.95, 0.31, 0.16, 0.30, 0.12, azulDorsal, 'body');
+    h.box(0, 0.66, 0.31, 0.18, 0.26, 0.12, azulDorsal, 'body');
+
+    // Braços curtos e gordinhos colados aos lados (sobressaindo dos flancos) com mãos arredondadas em 'body'.
+    h.pair(0.43, 0.80, -0.04, 0.19, 0.42, 0.26, pele, 'body'); // x[0.335,0.525] → maxX = ±0.525 exato
+    h.pair(0.41, 0.58, -0.10, 0.18, 0.16, 0.24, peleClara, 'body'); // mãozinhas arredondadas
+
+    // Cauda larga com crista dorsal escura em 'tail' (raiz sobreposta ao quadril).
+    h.box(0, 0.36, 0.32, 0.34, 0.26, 0.24, peleEsc, 'tail');
+    h.box(0, 0.34, 0.53, 0.48, 0.20, 0.34, pele, 'tail');
+    h.box(0, 0.44, 0.54, 0.32, 0.12, 0.24, azulDorsal, 'tail');
+
+    // Cabeça larga integrada ao topo do corpo (sobrepõe os ombros em profundidade) com guelras violetas discretas.
+    h.box(0, 1.22, 0.0, 0.62, 0.32, 0.54, pele, 'head'); // y[1.06,1.38], sobrepõe ombros body [0.95,1.17]
+    h.box(0, 1.46, 0.01, 0.48, 0.28, 0.44, peleClara, 'head'); // maxY = 1.60 exato
+    h.pair(0.32, 1.17, 0.02, 0.13, 0.20, 0.16, guelra, 'head'); // guelras violetas pequenas
+    h.pair(0.20, 1.33, -0.25, 0.05, 0.06, 0.12, olho, 'head'); // olhinhos pretos pequenos
+
+    // BOCÃO SORRIDENTE EM ARCO U LARGO E FINO (ícone): linha escura curva fina, interior rosado discreto, lábio claro embaixo.
+    h.box(0, 1.21, -0.26, 0.30, 0.06, 0.12, lingua, 'head'); // interior rosado discreto dentro do sorriso
+    h.box(0, 1.18, -0.28, 0.34, 0.06, 0.14, boca, 'head'); // fio escuro fino do sorriso (0.06 de espessura)
+    h.pair(0.20, 1.21, -0.28, 0.06, 0.10, 0.14, boca, 'head'); // cantos do sorriso subindo
+    h.box(0, 1.13, -0.28, 0.36, 0.06, 0.13, labio, 'head'); // lábio inferior azul-claro fino sob o sorriso
+  },
+};
+
+// #204 Pineco — casulo de pinha oval pontiagudo em escamas sobrepostas azul-petróleo/verde-sálvia e crevices
+// azul-marinho escuros, coroa de escamas em V no topo, abas laterais espinhosas e olhões vermelhos com borda
+// creme espreitando sob a grande placa sobrancelha (símbolo nº1 da oficial e do ícone!).
+// Porte meta: width=0.72, height=0.88 (minX=-0.36, maxX=0.36, minY=0, maxY=0.88 exatos).
+const PINECO: SpeciesArt = {
+  build(h) {
+    const escamaClara = '#7a9e98';
+    const escamaHi = '#92b0a6';
+    const escama = '#5c8078';
+    const escamaEsc = '#4e6a6c';
+    const fundo = '#2c3e4c';
+    const olho = '#e8383c';
+    const esclera = '#f4f0ea';
+
+    // Duas pontas basais de escama apoiadas no chão ('limb' em LDM/RDM, minY=0 exato só nelas).
+    h.pair(0.11, 0.09, -0.01, 0.13, 0.18, 0.22, escamaEsc, 'limb');
+
+    // Núcleo oval do casulo em verde-petróleo (NÃO escuro — o fundo azul-marinho fica só nas frestas!).
+    h.box(0, 0.34, 0.01, 0.44, 0.44, 0.38, escamaEsc, 'body');
+    h.box(0, 0.14, -0.04, 0.17, 0.20, 0.22, escamaEsc, 'body'); // ponta inferior central
+
+    // Anéis de escamas sobrepostas que CONTORNAM a pinha inteira (frente, lados e costas):
+    h.box(0, 0.22, -0.16, 0.50, 0.10, 0.20, escamaEsc, 'body'); // anel baixo frontal
+    h.box(0, 0.23, 0.14, 0.46, 0.10, 0.16, escama, 'body'); // anel baixo dorsal (cobre as costas)
+    h.box(0, 0.33, -0.17, 0.56, 0.10, 0.20, escama, 'body'); // anel médio frontal
+    h.box(0, 0.34, 0.16, 0.52, 0.10, 0.16, escamaEsc, 'body'); // anel médio dorsal
+    h.box(0, 0.43, -0.18, 0.58, 0.09, 0.20, escamaEsc, 'body'); // anel alto frontal
+    h.box(0, 0.44, 0.17, 0.54, 0.09, 0.16, escama, 'body'); // anel alto dorsal
+    h.pair(0.25, 0.32, 0.0, 0.14, 0.11, 0.32, escama, 'body'); // escamas laterais do corpo
+
+    // Miolo superior ('head') em verde-petróleo médio com frente em z=-0.16 deixando a janela dos olhos livre.
+    h.box(0, 0.62, 0.0, 0.48, 0.30, 0.34, escamaEsc, 'head'); // y[0.47,0.77], z[-0.17,0.17]
+    h.box(0, 0.68, 0.17, 0.46, 0.14, 0.12, escama, 'head'); // escamas traseiras da parte alta
+
+    // OLHÕES VERMELHOS BRILHANTES com borda creme na janela escura entre o babado e a sobrancelha.
+    h.box(0, 0.59, -0.13, 0.40, 0.11, 0.06, fundo, 'head'); // fresta escura atrás dos olhos z[-0.16,-0.10]
+    h.pair(0.10, 0.59, -0.18, 0.12, 0.08, 0.12, esclera, 'head'); // z[-0.24,-0.12]
+    h.pair(0.10, 0.59, -0.23, 0.08, 0.06, 0.10, olho, 'head'); // pupila vermelha z[-0.28,-0.18] (à frente da esclera)
+
+    // Sobrancelha ACIMA dos olhos (mais estreita para não virar aba de chapéu) e babado claro ABAIXO.
+    h.box(0, 0.68, -0.19, 0.50, 0.10, 0.16, escamaClara, 'head'); // y[0.63,0.73]
+    h.box(0, 0.69, -0.24, 0.22, 0.10, 0.10, escamaHi, 'head'); // quilha da sobrancelha
+    h.box(0, 0.50, -0.20, 0.56, 0.08, 0.18, escamaClara, 'head'); // babado sob os olhos y[0.46,0.54] z[-0.29,-0.11]
+    h.box(0, 0.49, -0.26, 0.24, 0.08, 0.10, escamaHi, 'head'); // ponta central do babado y[0.45,0.53]
+
+    // Coroa em V com VÃOS REAIS entre ponta central e chifres laterais + brácteas laterais até ±0.36 exato.
+    h.box(0, 0.78, 0.0, 0.12, 0.20, 0.20, escamaHi, 'head'); // ponta central y[0.68,0.88] → maxY=0.88 exato
+    h.pair(0.19, 0.78, 0.0, 0.14, 0.16, 0.22, escamaClara, 'head'); // dois chifres do V (x[0.12,0.26] — vão de 0.06 do centro!)
+    h.pair(0.27, 0.70, -0.02, 0.18, 0.12, 0.24, escamaEsc, 'head'); // brácteas laterais (0.27+0.09 = 0.36 exato)
+  },
+};
+
+// #205 Forretress — fortaleza redonda de carapaça creme-pedra em dois hemisférios, cinturão vermelho-carmim
+// na linha do equador com dois olhos circulares de anel branco e pupila escura, e dois canhões vermelhos
+// horizontais saindo dos lados. Segue rigorosamente a arte oficial e o ícone da folha (autoridade máxima).
+// Porte meta: width=1.2, height=1.55 (minX=-0.6, maxX=0.6, minY=0, maxY=1.55 exatos).
+const FORRETRESS: SpeciesArt = {
+  build(h) {
+    const casco = '#e8d8dc';
+    const cascoClaro = '#f4e8ea';
+    const cascoSombra = '#b8a2ac';
+    const vermelho = '#c2282e';
+    const vermelhoEsc = '#a02026';
+    const canhao = '#b8242a';
+    const escuro = '#1c1822';
+    const anelBranco = '#f6eef0';
+
+    // Apoios inferiores discretos na cor do casco ('limb' em LDM/RDM, minY=0 exato só neles).
+    h.pair(0.16, 0.10, 0.0, 0.16, 0.20, 0.22, casco, 'limb');
+
+    // Hemisfério inferior da carapaça creme-pedra achatado e arredondado (minY do casco 0.02 apoiado nos apoios).
+    h.box(0, 0.14, 0.02, 0.60, 0.24, 0.58, casco, 'body'); // y[0.02,0.26]
+    h.box(0, 0.32, 0.02, 0.82, 0.26, 0.78, cascoClaro, 'body'); // y[0.19,0.45]
+    h.box(0, 0.50, 0.04, 0.88, 0.22, 0.88, casco, 'body'); // y[0.39,0.61], frente z=-0.40
+    h.pair(0.22, 0.32, -0.37, 0.10, 0.08, 0.10, cascoSombra, 'body');
+    h.box(0, 0.11, -0.27, 0.14, 0.08, 0.10, cascoSombra, 'body');
+
+    // Cinturão vermelho na linha do equador (mais estreito que a carapaça, ±0.39) e CANHÕES VERMELHOS LONGOS
+    // abrindo em cone até x=±0.60 exatos — exatamente a silhueta em "asa de canhão" da arte oficial!
+    h.box(0, 0.73, 0.05, 0.78, 0.32, 0.84, vermelhoEsc, 'body'); // x[-0.39,0.39]
+    h.pair(0.40, 0.74, -0.02, 0.20, 0.24, 0.24, canhao, 'body'); // x[0.30,0.50] — base grossa do canhão
+    h.pair(0.52, 0.74, -0.02, 0.16, 0.14, 0.18, vermelho, 'body'); // x[0.44,0.60] → maxX/minX = ±0.60 exatos
+    h.pair(0.36, 0.55, -0.34, 0.12, 0.10, 0.14, vermelhoEsc, 'body'); // esporões vermelhos inferiores sob os canhões
+
+    // Placa frontal vermelha do rosto ('head', ±0.40) com os DOIS OLHOS REDONDOS em camadas concêntricas:
+    // cavidade escura → anel branco → centro escuro (frentes escalonadas, sem coplanaridade).
+    h.box(0, 0.76, -0.27, 0.80, 0.32, 0.30, vermelho, 'head'); // y[0.60,0.92], frente z=-0.42
+    h.pair(0.19, 0.76, -0.42, 0.24, 0.24, 0.12, escuro, 'head');
+    h.pair(0.19, 0.76, -0.46, 0.14, 0.14, 0.10, anelBranco, 'head');
+    h.pair(0.19, 0.76, -0.49, 0.07, 0.07, 0.10, escuro, 'head');
+
+    // Hemisfério superior da carapaça creme-pedra arredondado e cheio (largo na base, cúpula suave) até maxY=1.55.
+    h.box(0, 1.00, 0.04, 0.96, 0.26, 0.90, casco, 'head'); // y[0.87,1.13] — sobrepõe a placa vermelha [0.60,0.92]
+    h.box(0, 1.20, 0.04, 0.86, 0.24, 0.80, cascoClaro, 'head'); // y[1.08,1.32]
+    h.box(0, 1.40, 0.04, 0.62, 0.30, 0.62, casco, 'head'); // y[1.25,1.55] → maxY = 1.55 exato
+    h.pair(0.20, 1.19, -0.35, 0.10, 0.06, 0.10, cascoSombra, 'head');
+    h.box(0, 1.38, -0.26, 0.10, 0.08, 0.12, cascoSombra, 'head');
+  },
+};
+
 export const ART_B07: Record<number, SpeciesArt> = {
   196: ESPEON,
   197: UMBREON,
@@ -817,4 +1014,8 @@ export const ART_B07: Record<number, SpeciesArt> = {
   192: SUNFLORA,
   216: TEDDIURSA,
   217: URSARING,
+  194: WOOPER,
+  195: QUAGSIRE,
+  204: PINECO,
+  205: FORRETRESS,
 };
