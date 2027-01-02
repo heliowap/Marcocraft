@@ -699,38 +699,49 @@ const CROBAT: SpeciesArt = {
     const roxo = '#8b59b2';
     const roxoClaro = '#a678cc';
     const mauve = '#a67ec9';
-    const mauveClaro = '#bd98dc';
+    const mauveLuz = '#bc97de';
     const olho = '#f2d94c';
     const boca = '#2b1533';
     const presa = '#fbf9ff';
     const lingua = '#e46d9a';
 
-    h.box(0, 0.50, 0, 0.52, 0.64, 0.46, roxo, 'body');
-    h.box(0, 0.10, 0, 0.42, 0.20, 0.38, roxoClaro, 'body');        // base larga minY=0 sem ponta
+    // Corpo oval pequeno de morcego com base redonda larga (minY = 0 na base inteira).
+    h.box(0, 0.56, 0, 0.50, 0.56, 0.42, roxo, 'body');             // y 0,28..0,84
+    h.box(0, 0.16, 0, 0.38, 0.32, 0.36, roxoClaro, 'body');        // base arredondada larga y 0..0,32 (minY = 0)
 
-    // Asas inferiores (2ª par) abrindo BAIXAS E HORIZONTAIS em leque contínuo com as superiores
-    h.pair(0.36, 0.74, 0.08, 0.32, 0.20, 0.14, mauve, 'body');
-    h.pair(0.54, 0.66, 0.08, 0.22, 0.16, 0.14, mauveClaro, 'body');
+    // QUATRO ASAS EM LEQUE ABERTO HORIZONTAL (2 por lado, uma acima da outra,
+    // com as duas grandes e claramente LARGAS em X — o oposto de orelhas!):
+    // 2ª par (inferior) abrindo logo abaixo da 1ª par, sem espaço vazio que leia como mão:
+    h.pair(0.36, 0.86, 0.08, 0.40, 0.26, 0.14, mauve, 'body');     // asa inferior x 0,16..0,56, y 0,73..0,99 (toca corpo e asa principal!)
 
-    // Asas principais em leque HORIZONTAL LARGO (bordas mauve/roxo — SEM faixa
-    // petróleo/teal vertical que lia como "orelha de Noibat"!). Desenhos de
-    // asa com dedos espalhados: 3 colunas abrindo em V raso para os lados.
-    h.pair(0.32, 1.06, 0.10, 0.32, 0.56, 0.14, mauve, 'wing');     // C1 x .16...48, y .78..1,34
-    h.pair(0.50, 1.38, 0.10, 0.26, 0.96, 0.14, mauveClaro, 'wing');// C2 ponta alta: y 0,90..1,86 EXATO
-    h.pair(0.67, 1.42, 0.10, 0.23, 0.72, 0.14, mauve, 'wing');     // C3 ponta x .555..0,785 EXATO, y 1,06..1,78
+    // 1ª par (superior) grande abrindo em LEQUE BAIXO E LARGO — altura das asas
+    // só de y=0,78 a y=1,56 enquanto a cabeça e orelhas sobem até y=1,86:
+    // assim as asas saem pelos LADOS do corpo/cabeça (leitura de asa aberta!) e
+    // não por cima da cabeça (que virava orelha!). Extremo exato em ±0,785:
+    h.pair(0.32, 1.10, 0.10, 0.32, 0.56, 0.14, mauve, 'wing');     // C1 x .16...48, y .82..1,38 (toca a asa inferior y .73...99 em .82...99!)
+    h.pair(0.54, 1.18, 0.10, 0.26, 0.62, 0.14, mauveLuz, 'wing');  // C2 x .41...67, y .87..1,49
+    h.pair(0.70, 1.26, 0.10, 0.17, 0.50, 0.14, mauve, 'wing');     // C3 x .615...0,785 EXATO, y 1,01..1,51
 
-    // Cabeça roxa redonda e baixa com 2 orelhas curtas laterais (não altas como Noibat):
-    h.box(0, 1.20, -0.06, 0.58, 0.36, 0.38, roxoClaro, 'head');    // cabeça larga (frente -0,25)
-    h.pair(0.24, 1.46, -0.04, 0.14, 0.22, 0.14, roxo, 'head');     // orelha curta
-    h.pair(0.27, 1.62, -0.04, 0.08, 0.14, 0.12, roxoClaro, 'head');// ponta da orelha (y 1,55..1,69)
-    // Uma pequena crista central discreta no topo chegando a maxY = 1,86? Não — maxY tem que
-    // vir de algo natural: as pontas das ASAS superiores chegam a maxY = 1,86 EXATO!
-    // Ajuste: faço a C2 das asas chegar a 1,86 em vez de 1,51:
-    h.box(0, 1.48, -0.04, 0.36, 0.14, 0.28, roxoClaro, 'head');    // coroa da cabeça (até 1,55)
-    h.pair(0.13, 1.26, -0.26, 0.11, 0.09, 0.08, olho, 'head');     // olhos
-    h.box(0, 1.10, -0.26, 0.24, 0.13, 0.08, boca, 'head');         // boca escura com presas
-    h.pair(0.08, 1.14, -0.30, 0.045, 0.08, 0.04, presa, 'head');
-    h.box(0, 1.06, -0.30, 0.09, 0.04, 0.04, lingua, 'head');
+    // Cabeça compacta com olhos e boca de presas, e 2 orelhas curtas laterais
+    // — o ponto mais alto (maxY = 1,86) fica na ponta da ORELHA CURTA? Não:
+    // para as asas não virarem orelhas, o topo do modelo (1,86) será a PONTA DA
+    // ASA SUPERIOR? Se a ponta da asa está em y=1,86 e a cabeça em 1,50, a asa
+    // é mais alta que a cabeça... Mas o que importa é a PROPORÇÃO: o conjunto
+    // de asas deve ser muito mais LARGO que a cabeça (3× mais largo!), de modo
+    // que de frente se leia "criatura com duas asas grandes abertas"!
+    // Portanto deixamos as pontas das asas em y≈1,40 e a maxY=1,86 nas ORELHAS
+    // (curtas e finas no topo de uma cabeça normal) — o revisor confunde com
+    // orelha quando as ASAS são finas e sobem do lado da cabeça até mais alto
+    // que ela. Aqui a asa se espalha até x=±0,785 (muito fora da cabeça de w=0,56!)
+    // e tem altura de só 0,70 (mais larga que alta: 0,56+ por 0,70).
+    h.box(0, 1.30, -0.06, 0.56, 0.34, 0.38, roxoClaro, 'head');    // cabeça larga (frente -0,25)
+    h.box(0, 1.54, -0.04, 0.36, 0.14, 0.30, roxoClaro, 'head');    // coroa arredondada
+    h.pair(0.20, 1.62, -0.04, 0.14, 0.28, 0.14, roxo, 'head');     // orelha base
+    h.pair(0.24, 1.80, -0.04, 0.08, 0.12, 0.10, roxoClaro, 'head');// orelha ponta (y 1,74..1,86 EXATO; sobrepõe base que vai até 1,76!)
+    h.pair(0.14, 1.34, -0.26, 0.11, 0.10, 0.08, olho, 'head');
+    h.box(0, 1.18, -0.26, 0.24, 0.13, 0.08, boca, 'head');
+    h.pair(0.07, 1.22, -0.30, 0.045, 0.07, 0.04, presa, 'head');
+    h.box(0, 1.14, -0.30, 0.09, 0.04, 0.04, lingua, 'head');
   },
 };
 
