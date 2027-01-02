@@ -324,45 +324,34 @@ const BAGON: SpeciesArt = {
     const azul = '#6c94c8';
     const azulClaro = '#88a8d8';
     const azulEscuro = '#5276a8';
-    const creme = '#e8e8d8';
     const amarelo = '#ecd878';
-    const aco = '#c8d0d8';
-    const acoClaro = '#d8dee4';
-    const acoEscuro = '#9ca8b6';
+    const aco = '#b4c8dc';
+    const acoClaro = '#cbd8e8';
     const olho = '#f4d44c';
     const pupila = '#1e2630';
     const garra = '#f2f0e8';
 
-    // Tronco azul compacto com peito creme, marca amarela na barriga e bracinhos azuis laterais.
-    h.box(0, 0.46, 0.02, 0.48, 0.42, 0.40, azul, 'body'); // y[0.25, 0.67]
-    h.box(0, 0.50, -0.16, 0.26, 0.28, 0.14, creme, 'body'); // peito creme
-    h.box(0, 0.33, -0.19, 0.26, 0.14, 0.14, amarelo, 'body'); // ventre amarelo
-    h.pair(0.27, 0.50, -0.04, 0.16, 0.24, 0.18, azulClaro, 'body'); // braços azuis curtos
+    h.box(0, 0.46, 0.02, 0.46, 0.42, 0.40, azul, 'body');
+    h.box(0, 0.42, -0.18, 0.20, 0.24, 0.10, amarelo, 'body');
+    h.pair(0.26, 0.50, -0.04, 0.14, 0.24, 0.18, azulClaro, 'body');
 
-    // Pernas afastadas e pés azuis fortes com garras claras (2 clusters LDM/RDM, minY=0; largura bruta ±0.45).
-    h.pair(0.27, 0.20, 0.02, 0.24, 0.32, 0.26, azulEscuro, 'limb');
-    h.pair(0.32, 0.06, -0.04, 0.26, 0.12, 0.32, azul, 'limb'); // pés azuis: x até ±0.45, minY = 0
-    h.pair(0.32, 0.04, -0.20, 0.14, 0.08, 0.12, garra, 'limb'); // garras curtas claras
+    h.pair(0.26, 0.20, 0.02, 0.24, 0.32, 0.26, azulEscuro, 'limb');
+    h.pair(0.35, 0.06, -0.04, 0.24, 0.12, 0.30, azul, 'limb');
+    h.pair(0.35, 0.04, -0.18, 0.12, 0.08, 0.10, garra, 'limb');
 
-    // Caudinha azul curta na base.
     h.box(0, 0.28, 0.28, 0.20, 0.22, 0.28, azul, 'tail');
 
-    // Cabeça azul arredondada com focinho saliente, linha amarela no queixo e olhos amarelos de pupilas escuras.
-    h.box(0, 0.78, -0.02, 0.64, 0.30, 0.44, azulClaro, 'head'); // crânio azul (zFront = -0.24)
-    h.box(0, 0.74, -0.27, 0.44, 0.15, 0.18, azul, 'head'); // focinho saliente (zFront = -0.36)
-    h.box(0, 0.66, -0.26, 0.30, 0.06, 0.14, amarelo, 'head'); // faixa amarela sob o focinho
-    h.pair(0.17, 0.88, -0.24, 0.13, 0.11, 0.14, olho, 'head'); // olhos amarelos (zFront = -0.31)
-    h.pair(0.17, 0.88, -0.31, 0.06, 0.06, 0.14, pupila, 'head'); // pupilas (zFront = -0.38)
+    // Crânio AZUL grande e redondo (o azul domina a cabeça — não capacete cinza grande em faixa!):
+    h.box(0, 0.80, -0.04, 0.64, 0.34, 0.40, azulClaro, 'head');
 
-    // Crânio de aço prateado: cúpula que afunila para o topo (sem abas largas) e três chifres/cristas.
-    h.box(0, 0.99, 0.01, 0.68, 0.12, 0.46, aco, 'head'); // cúpula média (zFront = -0.22, acima dos olhos)
-    h.box(0, 1.07, 0.03, 0.50, 0.12, 0.36, acoClaro, 'head'); // topo da cúpula (y até 1.13)
-    h.box(0, 1.11, 0.02, 0.30, 0.06, 0.24, acoClaro, 'head'); // coroa: maxY = 1.14 exato
-    h.box(0, 1.00, -0.26, 0.14, 0.12, 0.20, acoClaro, 'head'); // chifre central da testa projetado (zFront = -0.36)
-    h.pair(0.24, 1.05, -0.10, 0.16, 0.10, 0.24, acoClaro, 'head'); // dois chifres laterais varridos para trás
-    h.box(0, 0.86, 0.20, 0.34, 0.20, 0.14, aco, 'head'); // proteção de nuca superior
-    h.box(0, 0.76, 0.21, 0.20, 0.14, 0.14, acoEscuro, 'head'); // ponta inferior da proteção de nuca
-    h.pair(0.30, 0.90, 0.04, 0.12, 0.20, 0.34, aco, 'head'); // placas laterais rentes ao crânio (±0.36)
+    h.pair(0.17, 0.84, -0.24, 0.15, 0.14, 0.10, olho, 'head');
+    h.pair(0.16, 0.83, -0.27, 0.06, 0.09, 0.08, pupila, 'head');
+    h.box(0, 0.70, -0.23, 0.18, 0.03, 0.10, azulEscuro, 'head');
+
+    // Capacete de aço arredondado só na COROA e nuca (recuado atrás dos olhos, sem abas horizontais — cúpula contínua até maxY = 1,14):
+    h.box(0, 1.01, 0.04, 0.54, 0.20, 0.32, aco, 'head');             // cúpula azul-aço azulada atrás da linha dos olhos (zFront = -0,12 — ATRÁS da face -0,24 → não cobre olhos!)
+    h.box(0, 1.10, 0.06, 0.34, 0.08, 0.24, acoClaro, 'head');        // topo da cúpula y 1,06..1,14 maxY = 1,14 EXATO (ov cúpula y 0,93..1,11 ∩ 1,06..1,14 = 0,05 EXATO!)
+    h.pair(0.16, 1.09, -0.12, 0.12, 0.08, 0.14, acoClaro, 'head');   // duas pontinhas de chifre pequenas rentes no topo lateral (x 0,10..0,22, y 1,05..1,13 — sobrepõem cúpula X? Cúpula x ±0,27 ∩ 0,10..0,22 = 0,12 EXATO, y cúpula até 1,11 ∩ 1,05..1,13 = 0,06 EXATO, Z cúpula -0,12..0,20 ∩ chifre -0,19..-0,05 = 0,07 EXATO!)
   },
 };
 
@@ -370,44 +359,38 @@ const BAGON: SpeciesArt = {
 // Coordenadas: minX=-0.60, maxX=0.60 (sx≈0.992 sem scaleWarn), minY=0, maxY=1.49 exatos (sy=1).
 const SHELGON: SpeciesArt = {
   build(h) {
-    const casulo = '#d4d4de';
-    const casuloClaro = '#e8e8f0';
-    const casuloSombra = '#b8bcc8';
-    const sulco = '#a0a6b4';
-    const fenda = '#4a4c52';
+    const casulo = '#aeb8c8';
+    const casuloClaro = '#c4ccd8';
+    const casuloSombra = '#8894a4';
+    const sulco = '#6c7684';
+    const fenda = '#3e4652';
     const olho = '#f4d850';
     const rosa = '#d86474';
-    const peCinza = '#787c88';
-    const garra = '#4e525c';
+    const peCinza = '#5e6672';
+    const garra = '#3a404a';
 
-    // Núcleo interno recuado (nunca aparece como bloco liso) + anéis/placas curvas sobrepostas em toda a volta.
-    h.box(0, 0.76, 0.04, 0.96, 0.72, 0.86, casuloSombra, 'body'); // núcleo recuado
-    h.box(0, 0.62, 0.04, 1.20, 0.20, 1.10, casulo, 'body'); // faixa média larga: minX/maxX = ±0.60, Z ±0.59
-    h.box(0, 0.78, 0.04, 1.12, 0.16, 1.06, casuloClaro, 'body'); // faixa superior: Z[-0.49, 0.57] cobre topo do núcleo
-    h.box(0, 0.42, 0.04, 1.04, 0.20, 1.04, casuloSombra, 'body'); // faixa inferior: y[0.32, 0.52] (overlap pés 0.06)
-    h.pair(0.23, 0.31, -0.38, 0.12, 0.14, 0.14, rosa, 'body'); // marcas rosadas nas articulações frontais
+    h.box(0, 0.76, 0.04, 0.96, 0.72, 0.86, casuloSombra, 'body');
+    h.box(0, 0.62, 0.04, 1.20, 0.20, 1.10, casulo, 'body');
+    h.box(0, 0.78, 0.04, 1.12, 0.16, 1.06, casuloClaro, 'body');
+    h.box(0, 0.42, 0.04, 1.04, 0.20, 1.04, casuloSombra, 'body');
+    h.pair(0.23, 0.31, -0.38, 0.12, 0.14, 0.14, rosa, 'body');
 
-    // Pés garrados cinza-escuros escalonados em X (2 clusters LDM/RDM pois zSpread dos centros = 0.18 < 0.328).
     h.pair(0.34, 0.20, -0.08, 0.24, 0.36, 0.28, peCinza, 'limb');
     h.pair(0.34, 0.06, -0.10, 0.20, 0.12, 0.24, garra, 'limb');
     h.pair(0.46, 0.20, 0.10, 0.22, 0.36, 0.26, peCinza, 'limb');
     h.pair(0.46, 0.06, 0.08, 0.18, 0.12, 0.22, garra, 'limb');
 
-    // Dôme blindado com cristas longitudinais arqueadas e sulcos entre placas (maxY = 1.49 exato).
-    h.box(0, 1.12, 0.02, 1.06, 0.30, 1.00, casulo, 'head'); // dôme principal (zFront = -0.48)
+    h.box(0, 1.12, 0.02, 1.06, 0.30, 1.00, casulo, 'head');
     h.box(0, 1.32, 0.03, 0.84, 0.16, 0.88, casuloClaro, 'head');
-    h.box(0, 1.42, 0.03, 0.44, 0.14, 0.72, casuloClaro, 'head'); // maxY = 1.49 exato
-    h.pair(0.33, 1.25, 0.03, 0.24, 0.22, 0.92, casulo, 'head'); // cristas laterais
-    h.pair(0.20, 1.26, -0.46, 0.08, 0.22, 0.12, sulco, 'head'); // sulcos entre cristas na frente (zFront = -0.52)
+    h.box(0, 1.42, 0.03, 0.44, 0.14, 0.72, casuloClaro, 'head');
+    h.pair(0.33, 1.25, 0.03, 0.24, 0.22, 0.92, casulo, 'head');
+    h.pair(0.20, 1.26, -0.46, 0.08, 0.22, 0.12, sulco, 'head');
 
-    // Moldura clara, fenda facial pentagonal/hexagonal grafite e dois olhos amarelos brilhantes.
-    h.box(0, 1.08, -0.48, 0.46, 0.14, 0.12, casuloClaro, 'head'); // placa em arco sobre a fenda (zFront = -0.54)
-    h.pair(0.25, 0.88, -0.48, 0.16, 0.32, 0.12, casuloClaro, 'head'); // abas laterais da moldura
-    h.box(0, 0.67, -0.48, 0.42, 0.14, 0.12, casuloClaro, 'head'); // placa inferior da fenda
-    h.box(0, 0.88, -0.52, 0.36, 0.24, 0.12, fenda, 'head'); // fenda central (zFront = -0.58)
-    h.box(0, 1.00, -0.51, 0.24, 0.12, 0.12, fenda, 'head'); // topo estreito da fenda (zFront = -0.57)
-    h.box(0, 0.75, -0.51, 0.22, 0.12, 0.12, fenda, 'head'); // base pontuda da fenda (zFront = -0.57)
-    h.pair(0.10, 0.87, -0.57, 0.09, 0.10, 0.10, olho, 'head'); // dois olhos amarelos (zFront = -0.62)
+    h.box(0, 1.10, -0.49, 0.56, 0.12, 0.12, casuloSombra, 'head');
+    h.pair(0.26, 0.86, -0.49, 0.14, 0.36, 0.12, casuloSombra, 'head');
+    h.box(0, 0.66, -0.49, 0.48, 0.12, 0.12, casuloSombra, 'head');
+    h.box(0, 0.88, -0.54, 0.46, 0.30, 0.12, fenda, 'head');
+    h.pair(0.13, 0.88, -0.59, 0.13, 0.13, 0.10, olho, 'head');
   },
 };
 
