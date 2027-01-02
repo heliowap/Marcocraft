@@ -719,6 +719,126 @@ const KINGLER: SpeciesArt = {
   },
 };
 
+// #109 Koffing — balão esférico de gás púrpura-lavanda com manchas roxo-escuras,
+// chaminé curta e grossa no topo com lábio cinza-claro e boca escura, bocais
+// laterais, boca aberta escura com duas presas brancas para baixo, olhos brancos
+// de pupilas escuras sob pálpebras carrancudas e caveira creme com dois olhinhos
+// escuros e ossos cruzados em X na barriga (abaixo da boca). Sem braços nem pernas.
+// Porte 1,02×1,25 escrito direto no espaço final (sx = sy = 1).
+const KOFFING: SpeciesArt = {
+  build(h) {
+    const roxo = '#8f68ab';
+    const roxoSombra = '#795496';
+    const mancha = '#5f3f80';
+    const metal = '#7a7089';
+    const metalLuz = '#b0a6bd';
+    const canal = '#251e30';
+    const creme = '#efe6d2';
+    const escuro = '#2a2133';
+    const branco = '#f6f3fa';
+    const bocaEsc = '#2b1525';
+
+    // Esfera em degraus com seção octogonal no equador (corpo sem braços nem pernas).
+    h.box(0, 0.08, 0, 0.58, 0.16, 0.56, roxoSombra, 'body', { name: 'baseEsfera' });
+    h.box(0, 0.21, 0, 0.78, 0.18, 0.76, roxo, 'body', { name: 'barrigaBaixa' });
+    h.box(0, 0.42, 0, 0.88, 0.28, 0.64, roxo, 'body', { name: 'equadorLargo' });
+    h.box(0, 0.42, 0, 0.64, 0.28, 0.88, roxo, 'body', { name: 'equadorProfundo' });
+    h.box(0, 0.64, 0, 0.76, 0.22, 0.74, roxo, 'body', { name: 'ombro' });
+
+    // Bocal principal curto e grosso encaixado na coroa (lábio atinge y = 1,25) e bocais laterais (x = ±0,51).
+    h.box(0, 1.03, 0, 0.24, 0.34, 0.24, metal, 'body', { name: 'canoTopo' });
+    h.box(0, 1.21, 0, 0.30, 0.08, 0.30, metalLuz, 'body', { name: 'labioTopo' });
+    h.pair(0.44, 0.50, 0, 0.14, 0.14, 0.16, metal, 'body', { name: 'bocaisLaterais' });
+
+    // Manchas roxo-escuras nas bochechas altas (limpas do contorno dos olhos e da boca).
+    h.pair(0.33, 0.59, -0.35, 0.09, 0.09, 0.10, mancha, 'body', { name: 'manchasFrente' });
+
+    // Caveira creme miniatura na barriga: crânio com olhinhos escuros, queixo fino
+    // e X de ossos cruzados em grade 3×3 abaixo (todas as peças embutidas 0,025+
+    // na barriga roxa atrás, com vãos roxos limpos entre os braços do X).
+    h.box(0, 0.41, -0.45, 0.15, 0.10, 0.14, creme, 'body', { name: 'cranioCaveira' });
+    h.pair(0.038, 0.415, -0.52, 0.032, 0.034, 0.05, escuro, 'body', { name: 'olhosCaveira' });
+    h.box(0, 0.345, -0.45, 0.09, 0.03, 0.14, creme, 'body', { name: 'queixoCaveira' });
+    h.pair(0.068, 0.252, -0.42, 0.05, 0.044, 0.13, creme, 'body', { name: 'ossosTopo' });
+    h.box(0, 0.214, -0.42, 0.05, 0.044, 0.13, creme, 'body', { name: 'ossoMeio' });
+    h.pair(0.068, 0.176, -0.42, 0.05, 0.044, 0.13, creme, 'body', { name: 'ossosBase' });
+
+    // Coroa frontal em 'head': maxZ = +0,10 coloca o pivô Z de rotação em z ≈ +0,025
+    // (miolo da esfera) e X centrado em 0, para o rosto girar junto sem sair da bola.
+    h.box(0, 0.81, -0.09, 0.56, 0.22, 0.38, roxo, 'head', { name: 'coroaFrontal' });
+
+    // Rosto em 'head': olhos brancos, pupilas, pálpebras carrancudas e boca escura
+    // sorridente com duas presas brancas descendo abaixo do lábio inferior.
+    h.pair(0.14, 0.69, -0.38, 0.13, 0.11, 0.10, branco, 'head', { name: 'olhos' });
+    h.pair(0.12, 0.68, -0.43, 0.05, 0.055, 0.05, escuro, 'head', { name: 'pupilas' });
+    h.pair(0.14, 0.742, -0.41, 0.14, 0.035, 0.10, mancha, 'head', { name: 'palpebras' });
+    h.box(0, 0.535, -0.44, 0.36, 0.10, 0.12, bocaEsc, 'head', { name: 'bocaAberta' });
+    h.pair(0.11, 0.515, -0.505, 0.05, 0.11, 0.06, branco, 'head', { name: 'presas' });
+  },
+};
+
+// #110 Weezing — dois corpos esféricos de gás roxo fundidos lado a lado (silhueta
+// dupla de dois lóbulos com decote V entre as coroas, centros em x = ±0,25), dois
+// pares de olhos brancos bem agrupados, duas bocas escuras com presas e um emblema
+// creme de caveira (crânio com dois olhinhos escuros e osso transversal separado
+// por vão roxo) na barriga de cada bola. Bocais de metal: chaminé principal com
+// lábio largo até y = 1,71, bocal na segunda bola, bocais laterais tocando x = ±0,675
+// e bocais de escape pendurados abaixo de cada bola tocando y = 0. Sem braços nem pernas.
+// As duas bolas e as duas caras ficam em 'body' para nunca se separarem; 'head' tem
+// um núcleo oculto de 0,08 enterrado no equador com margem roxa sob qualquer rotação.
+// Porte 1,35×1,71 escrito direto no espaço final (sx = sy = 1).
+const WEEZING: SpeciesArt = {
+  build(h) {
+    const roxo = '#8d66a8';
+    const metal = '#7a7088';
+    const metalLuz = '#ada3ba';
+    const canal = '#251e30';
+    const creme = '#efe6d2';
+    const escuro = '#2a2133';
+    const branco = '#f6f3fa';
+    const bocaEsc = '#2b1525';
+
+    // Duas esferas fundidas lado a lado (centros x = -0,25 e +0,25, frentes de equador
+    // coplanares em z = -0,37) com degraus arredondados e decote central de 0,08 entre
+    // as coroas (bola esquerda ligeiramente mais alta, direita ligeiramente menor).
+    h.box(-0.25, 0.12, -0.03, 0.50, 0.24, 0.54, roxo, 'body', { name: 'esqBase' });
+    h.box(-0.25, 0.40, -0.03, 0.74, 0.40, 0.68, roxo, 'body', { name: 'esqEquador' });
+    h.box(-0.25, 0.70, -0.03, 0.62, 0.28, 0.60, roxo, 'body', { name: 'esqOmbro' });
+    h.box(-0.25, 1.03, -0.03, 0.44, 0.44, 0.46, roxo, 'body', { name: 'esqCoroa' });
+    h.box(0.25, 0.13, -0.03, 0.48, 0.26, 0.54, roxo, 'body', { name: 'dirBase' });
+    h.box(0.25, 0.50, -0.03, 0.70, 0.42, 0.68, roxo, 'body', { name: 'dirEquador' });
+    h.box(0.25, 0.93, -0.03, 0.40, 0.50, 0.46, roxo, 'body', { name: 'dirCoroa' });
+
+    // Bocais de metal: chaminé principal grossa com lábio claro e boca escura em y = 1,71,
+    // chaminé secundária mais baixa na segunda bola e bocais laterais tocando x = ±0,675.
+    // minY = 0 fica nas bases roxas arredondadas das duas bolas (sem pernas nem pés).
+    h.box(-0.25, 1.43, -0.03, 0.26, 0.44, 0.26, metal, 'body', { name: 'canoTopo' });
+    h.box(-0.25, 1.65, -0.03, 0.34, 0.10, 0.34, metalLuz, 'body', { name: 'labioTopo' });
+    h.box(-0.25, 1.70, -0.03, 0.20, 0.02, 0.20, canal, 'body', { name: 'bocaCanoTopo' });
+    h.box(0.25, 1.29, -0.03, 0.26, 0.22, 0.26, metalLuz, 'body', { name: 'canoSegundaBola' });
+    h.pair(0.61, 0.44, -0.03, 0.13, 0.16, 0.16, metal, 'body', { name: 'bocaisLaterais' });
+
+    // Duas caras na frente coplanar (frentes de equador em -0,37): dois olhos por bola
+    // com vão roxo de 0,12 dentro de cada cara e vão maior (0,20) entre as duas caras,
+    // para ler imediatamente "duas caras com dois olhos" e não 4 quadrados ou 2 barras.
+    h.pair(0.37, 0.56, -0.39, 0.10, 0.11, 0.12, branco, 'body', { name: 'olhosExternos' });
+    h.pair(0.15, 0.54, -0.39, 0.10, 0.11, 0.12, branco, 'body', { name: 'olhosInternos' });
+    h.pair(0.25, 0.385, -0.40, 0.22, 0.10, 0.12, bocaEsc, 'body', { name: 'bocas' });
+    h.pair(0.31, 0.365, -0.465, 0.05, 0.11, 0.06, branco, 'body', { name: 'presas' });
+
+    // Duas caveiras na barriga (frente -0,45) com dois olhinhos escuros cada e barra
+    // de osso creme abaixo separada por vão roxo de 0,028, bem acima da base roxa.
+    h.pair(0.25, 0.205, -0.36, 0.14, 0.10, 0.18, creme, 'body', { name: 'cranios' });
+    h.pair(0.215, 0.21, -0.46, 0.034, 0.034, 0.06, escuro, 'body', { name: 'olhosCrâniosInt' });
+    h.pair(0.285, 0.21, -0.46, 0.034, 0.034, 0.06, escuro, 'body', { name: 'olhosCrâniosExt' });
+    h.pair(0.25, 0.105, -0.36, 0.20, 0.045, 0.18, creme, 'body', { name: 'ossos' });
+
+    // Núcleo oculto de 'head': o pivô fica dentro do cubo de 0,08; varrendo qualquer
+    // rotação ele permanece a ≥0,02 de x e ≥0,08 de y dentro do equador esquerdo roxo.
+    h.box(0, 0.40, -0.03, 0.08, 0.08, 0.08, roxo, 'head', { name: 'nucleoCabeca' });
+  },
+};
+
 export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   92: GASTLY,
   93: HAUNTER,
@@ -733,6 +853,8 @@ export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   103: EXEGGUTOR,
   104: CUBONE,
   105: MAROWAK,
+  109: KOFFING,
+  110: WEEZING,
   113: CHANSEY,
   115: KANGASKHAN,
   120: STARYU,

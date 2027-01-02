@@ -1000,6 +1000,274 @@ const POLIWHIRL: SpeciesArt = {
   },
 };
 
+// #46 Paras — aranha-inseto baixo de corpo laranja-terroso, 3 cogumelos vermelhos distintos e 3 presas brancas por lado.
+const PARAS: SpeciesArt = {
+  build(h) {
+    const corpo = '#e08b30';
+    const corpoClaro = '#ed9d44';
+    const corpoEscuro = '#c47224';
+    const perna = '#c8732b';
+    const cog = '#d6362c';
+    const cogTopo = '#e84839';
+    const haste = '#f2e8cf';
+    const pinta = '#f5f2e6';
+    const olhoBranco = '#f4f5ef';
+    const pupila = '#221e28';
+    const presa = '#f5f3e8';
+
+    // Corpo baixo arredondado ocre-laranja com saia mais larga de onde saem as patas.
+    h.box(0, 0.37, 0.02, 0.56, 0.32, 0.52, corpo, 'body');
+    h.box(0, 0.50, 0.04, 0.44, 0.12, 0.44, corpoClaro, 'body');
+    h.box(0, 0.25, 0.02, 0.86, 0.14, 0.56, corpoEscuro, 'body');
+
+    // Seis patinhas finas separadas em Z (3 pares bem individualizados tocando y=0, largura exata 0.91).
+    h.pair(0.42, 0.12, -0.20, 0.08, 0.24, 0.12, perna, 'body');
+    h.pair(0.42, 0.12, 0.02, 0.08, 0.24, 0.12, perna, 'body');
+    h.pair(0.42, 0.12, 0.22, 0.08, 0.24, 0.12, perna, 'body');
+
+    // Cogumelo central médio com cúpula arredondada e pintas brancas, separado dos laterais.
+    h.box(0, 0.62, 0.08, 0.16, 0.28, 0.16, haste, 'body');
+    h.box(0, 0.86, 0.08, 0.40, 0.28, 0.38, cog, 'body');
+    h.box(0, 1.02, 0.08, 0.26, 0.16, 0.26, cogTopo, 'body');
+    h.pair(0.10, 0.86, -0.12, 0.08, 0.08, 0.08, pinta, 'body');
+
+    // Dois cogumelos laterais menores com pintas claras, bem descolados do chapéu central.
+    h.pair(0.26, 0.58, 0.06, 0.14, 0.20, 0.14, haste, 'body');
+    h.pair(0.34, 0.72, 0.06, 0.22, 0.16, 0.24, cog, 'body');
+    h.pair(0.34, 0.72, -0.07, 0.09, 0.07, 0.08, pinta, 'body');
+
+    // Olhos brancos com pupilas escuras na parte de cima do rosto; 3 presas brancas abaixo, apontando para fora.
+    h.pair(0.15, 0.43, -0.26, 0.13, 0.12, 0.12, olhoBranco, 'head');
+    h.pair(0.15, 0.43, -0.33, 0.06, 0.06, 0.10, pupila, 'head');
+    h.pair(0.07, 0.26, -0.27, 0.05, 0.08, 0.12, presa, 'head');
+    h.pair(0.13, 0.24, -0.27, 0.05, 0.08, 0.12, presa, 'head');
+    h.pair(0.19, 0.22, -0.27, 0.05, 0.08, 0.12, presa, 'head');
+  },
+};
+
+// #47 Parasect — um único cogumelo gigante rosa-coral de manchas amarelas, olhos brancos vazios e pinças curvas.
+const PARASECT: SpeciesArt = {
+  build(h) {
+    const capAba = '#b93550';
+    const capBase = '#d94b68';
+    const capMid = '#e05c78';
+    const pinta = '#f5dc62';
+    const pinta2 = '#f8e78e';
+    const branquias = '#3d2418';
+    const sombra = '#4e2c1e';
+    const corpo = '#9c5a2b';
+    const olho = '#f5f6f0';
+    const pinca = '#e88e2c';
+    const pincaClara = '#f4a03c';
+    const pincaPonta = '#c66e1c';
+    const perna = '#5e341b';
+
+    // Seis patas escuras finas por baixo/atrás (y mínimo = 0) e corpo sob o chapéu.
+    h.pair(0.43, 0.14, -0.10, 0.10, 0.28, 0.10, perna, 'body');
+    h.pair(0.43, 0.14, 0.08, 0.10, 0.28, 0.10, perna, 'body');
+    h.pair(0.43, 0.14, 0.26, 0.10, 0.28, 0.10, perna, 'body');
+    h.box(0, 0.44, 0.08, 0.84, 0.48, 0.72, corpo, 'body');
+    h.box(0, 0.69, 0.06, 1.00, 0.12, 0.90, branquias, 'body');
+
+    // Chapéu-cogumelo ÚNICO enorme em rosa-coral cobrindo quase todo o dorso (parte do corpo).
+    h.box(0, 0.79, 0.06, 1.16, 0.16, 1.02, capAba, 'body');
+    h.box(0, 0.95, 0.08, 0.96, 0.26, 0.86, capBase, 'body');
+    h.box(0, 1.16, 0.10, 0.70, 0.24, 0.64, capMid, 'body');
+    h.box(0, 1.34, 0.10, 0.40, 0.22, 0.38, capBase, 'body');
+
+    // Manchas amarelas/creme redondas de forte contraste na frente e nas bordas superiores.
+    h.pair(0.36, 0.79, -0.45, 0.18, 0.11, 0.10, pinta, 'body');
+    h.box(0, 0.95, -0.36, 0.20, 0.12, 0.10, pinta, 'body');
+    h.pair(0.32, 0.95, -0.36, 0.14, 0.11, 0.10, pinta2, 'body');
+    h.pair(0.22, 1.08, -0.29, 0.13, 0.06, 0.10, pinta, 'body');
+    h.box(0, 1.16, -0.23, 0.16, 0.11, 0.10, pinta2, 'body');
+
+    // Olhos grandes brancos vazios claramente separados um do outro sob a aba escura do chapéu.
+    h.box(0, 0.50, -0.28, 0.62, 0.30, 0.26, sombra, 'head');
+    h.pair(0.16, 0.53, -0.44, 0.20, 0.22, 0.16, olho, 'head');
+
+    // Duas grandes pinças laranja curvas salientes À FRENTE da face (curvando para dentro até o chão).
+    h.pair(0.35, 0.44, -0.36, 0.22, 0.28, 0.24, pinca, 'body');
+    h.pair(0.31, 0.26, -0.44, 0.20, 0.24, 0.20, pincaClara, 'body');
+    h.pair(0.23, 0.11, -0.48, 0.12, 0.22, 0.16, pincaPonta, 'body');
+  },
+};
+
+// #48 Venonat — bolinha peluda roxo-magenta sem asas, dois olhos vermelhos enormes e antenas com pontas claras.
+const VENONAT: SpeciesArt = {
+  build(h) {
+    const pelo = '#8c55a5';
+    const peloClaro = '#9e64b5';
+    const peloEscuro = '#754293';
+    const olho = '#e83b4a';
+    const olhoClaro = '#f55c6a';
+    const boca = '#2f1a2e';
+    const presa = '#f2efe4';
+    const antena = '#5e4234';
+    const pontaAntena = '#f2f0e8';
+    const pe = '#d2ba8e';
+
+    // Duas patinhas pequenas cor de areia no chão (y mínimo = 0).
+    h.pair(0.20, 0.09, -0.14, 0.20, 0.18, 0.26, pe, 'limb');
+
+    // Bolinha peluda arredondada de roxo-magenta com tufos de pelugem nos flancos.
+    h.box(0, 0.54, 0.02, 0.70, 0.48, 0.64, pelo, 'body');
+    h.box(0, 0.26, 0.02, 0.56, 0.24, 0.52, peloEscuro, 'body');
+    h.box(0, 0.54, 0.02, 0.52, 0.76, 0.50, peloClaro, 'body');
+    h.box(0, 0.54, 0.02, 0.52, 0.56, 0.74, pelo, 'body');
+    h.pair(0.30, 0.76, 0.02, 0.22, 0.20, 0.44, peloClaro, 'body');
+    h.pair(0.32, 0.40, 0.04, 0.22, 0.20, 0.40, peloEscuro, 'body');
+    h.pair(0.40, 0.56, 0.04, 0.15, 0.14, 0.24, peloClaro, 'body');
+    h.box(0, 0.94, 0.04, 0.24, 0.14, 0.24, peloClaro, 'body');
+
+    // Dois olhos VERMELHOS ENORMES quase encostando, sobrancelha de pelo e boca com presinhas.
+    h.box(0, 0.55, -0.30, 0.64, 0.54, 0.20, pelo, 'head');
+    h.pair(0.15, 0.57, -0.42, 0.24, 0.34, 0.14, olho, 'head');
+    h.pair(0.15, 0.57, -0.46, 0.16, 0.40, 0.08, olho, 'head');
+    h.pair(0.13, 0.65, -0.50, 0.08, 0.08, 0.06, olhoClaro, 'head');
+    h.pair(0.18, 0.80, -0.40, 0.26, 0.12, 0.14, peloEscuro, 'head');
+    h.box(0, 0.35, -0.41, 0.12, 0.06, 0.10, boca, 'head');
+    h.pair(0.05, 0.31, -0.44, 0.04, 0.08, 0.08, presa, 'head');
+
+    // Antenas finas levemente inclinadas com pontas claras arredondadas (altura máxima 1.15).
+    h.pair(0.13, 0.98, -0.26, 0.06, 0.20, 0.08, antena, 'head');
+    h.pair(0.17, 1.09, -0.26, 0.11, 0.12, 0.11, pontaAntena, 'head');
+  },
+};
+
+// #49 Venomoth — mariposa fina com asas largas lilás em leque, 3 manchas vinho por asa e olhos rosa-fúcsia.
+const VENOMOTH: SpeciesArt = {
+  build(h) {
+    const asa = '#b795e3';
+    const asaClara = '#c8acec';
+    const asaBaixa = '#a684d6';
+    const mancha = '#5b2b75';
+    const corpo = '#8f6cc0';
+    const abdome = '#7d5bab';
+    const abdomeClaro = '#a487ce';
+    const cabeca = '#9b78c4';
+    const olho = '#f25aa8';
+    const focinho = '#cfc8dc';
+    const dente = '#f5f3fa';
+    const antena = '#f0ecf8';
+
+    // Asas largas em leque triangular subindo para os lados (borda externa abrindo suavemente sem "chifres").
+    h.pair(0.23, 0.50, 0.06, 0.28, 0.24, 0.12, asaBaixa, 'wing');
+    h.pair(0.30, 0.70, 0.06, 0.42, 0.24, 0.12, asa, 'wing');
+    h.pair(0.35, 0.93, 0.06, 0.50, 0.26, 0.12, asa, 'wing');
+    h.pair(0.37, 1.18, 0.06, 0.52, 0.26, 0.12, asaClara, 'wing');
+    h.pair(0.45, 1.45, 0.06, 0.36, 0.28, 0.12, asaClara, 'wing');
+
+    // Três grandes manchas roxo-vinho por asa (em 'wing' para bater junto, projetadas na frente da asa).
+    h.pair(0.23, 0.70, -0.01, 0.14, 0.13, 0.10, mancha, 'wing');
+    h.pair(0.38, 0.96, -0.01, 0.15, 0.14, 0.10, mancha, 'wing');
+    h.pair(0.48, 1.45, -0.01, 0.13, 0.13, 0.10, mancha, 'wing');
+
+    // Corpo de mariposa: tórax peludo, gola de pelo e abdome afunilado segmentado (minY = 0, maxY das asas = 1.59).
+    h.box(0, 0.88, -0.04, 0.34, 0.40, 0.34, corpo, 'body');
+    h.box(0, 0.38, 0.04, 0.30, 0.64, 0.30, abdome, 'body');
+    h.box(0, 0.10, 0.04, 0.22, 0.20, 0.24, abdomeClaro, 'body');
+    h.box(0, 1.04, -0.06, 0.40, 0.16, 0.36, cabeca, 'body');
+
+    // Cabeça com olhos rosa-fúcsia, focinho cinza-claro com quatro pontas/dentes e antenas brancas curtas.
+    h.box(0, 1.18, -0.20, 0.34, 0.28, 0.30, cabeca, 'head');
+    h.pair(0.12, 1.20, -0.36, 0.16, 0.20, 0.12, olho, 'head');
+    h.box(0, 1.05, -0.39, 0.20, 0.10, 0.14, focinho, 'head');
+    h.pair(0.07, 0.98, -0.43, 0.04, 0.09, 0.08, dente, 'head');
+    h.pair(0.03, 0.96, -0.43, 0.04, 0.08, 0.08, dente, 'head');
+    h.pair(0.13, 1.39, -0.20, 0.06, 0.22, 0.06, antena, 'head');
+  },
+};
+
+// #50 Diglett — cabeça cilíndrica marrom-terrosa saindo da terra escura (sem pernas nem braços).
+const DIGLETT: SpeciesArt = {
+  build(h) {
+    const marrom = '#a87d4f';
+    const marromClaro = '#b58c5d';
+    const olho = '#231d18';
+    const boca = '#d94862';
+    const terra = '#5c3f2b';
+    const terraClara = '#745236';
+    const terraEscura = '#4b3323';
+    const pedra = '#8a7f72';
+    const pedraClara = '#9c9184';
+
+    // Cilindro marrom de topo arredondado.
+    h.box(0, 0.40, 0, 0.46, 0.56, 0.42, marrom, 'body');
+    h.box(0, 0.68, 0, 0.38, 0.10, 0.36, marromClaro, 'body');
+    h.box(0, 0.74, 0, 0.26, 0.08, 0.26, marromClaro, 'body');
+
+    // Dois olhinhos pretos minúsculos próximos e boca fina rosa-vermelha em arco suave.
+    h.box(0, 0.49, -0.19, 0.40, 0.34, 0.10, marrom, 'head');
+    h.pair(0.07, 0.56, -0.25, 0.04, 0.09, 0.08, olho, 'head');
+    h.box(0, 0.41, -0.25, 0.10, 0.04, 0.08, boca, 'head');
+    h.pair(0.06, 0.43, -0.25, 0.04, 0.04, 0.08, boca, 'head');
+
+    // Montinhos irregulares de solo e pedrinhas cinza-terrosas abraçando o pé (minY = 0, width = 0.68).
+    h.box(0, 0.07, 0, 0.58, 0.14, 0.50, terra, 'body');
+    h.box(-0.24, 0.09, -0.18, 0.20, 0.18, 0.24, terraClara, 'body');
+    h.box(0.24, 0.10, -0.14, 0.20, 0.20, 0.26, terraEscura, 'body');
+    h.box(-0.29, 0.08, 0.08, 0.10, 0.16, 0.22, pedra, 'body');
+    h.box(0.29, 0.09, 0.06, 0.10, 0.18, 0.24, pedraClara, 'body');
+    h.box(-0.10, 0.08, -0.25, 0.20, 0.16, 0.12, pedraClara, 'body');
+    h.box(0.11, 0.07, -0.25, 0.16, 0.14, 0.12, terra, 'body');
+    h.box(0, 0.10, 0.23, 0.38, 0.20, 0.16, terraEscura, 'body');
+  },
+};
+
+// #51 Dugtrio — três cabeças de Diglett em triângulo compacto (meio mais alta/grossa, laterais menores) numa base de terra.
+const DUGTRIO: SpeciesArt = {
+  build(h) {
+    const meio = '#a87e50';
+    const meioClaro = '#b88f5e';
+    const esq = '#9a7346';
+    const esqClaro = '#ad8557';
+    const dir = '#916b41';
+    const dirClaro = '#a47d52';
+    const olho = '#231d18';
+    const boca = '#d94a5c';
+    const terra = '#5a3d28';
+    const terraClara = '#745136';
+    const terraEscura = '#493120';
+    const pedraTerra = '#8a7d6d';
+
+    // Três cilindros justapostos em triângulo (central recuado e mais alto, laterais finas e avançadas).
+    h.box(0, 0.61, 0.10, 0.36, 0.94, 0.34, meio, 'body');
+    h.box(0, 1.11, 0.10, 0.26, 0.08, 0.26, meioClaro, 'body');
+    h.box(-0.29, 0.47, -0.06, 0.28, 0.66, 0.30, esq, 'body');
+    h.box(-0.29, 0.80, -0.06, 0.20, 0.08, 0.22, esqClaro, 'body');
+    h.box(0.29, 0.45, -0.10, 0.28, 0.62, 0.30, dir, 'body');
+    h.box(0.29, 0.76, -0.10, 0.20, 0.08, 0.22, dirClaro, 'body');
+
+    // Rosto central mais alto com olhos minúsculos e boca vermelha larga em arco.
+    h.box(0, 0.92, -0.07, 0.30, 0.30, 0.12, meio, 'head');
+    h.pair(0.07, 0.97, -0.14, 0.04, 0.08, 0.08, olho, 'head');
+    h.box(0, 0.85, -0.14, 0.13, 0.05, 0.08, boca, 'head');
+    h.pair(0.07, 0.87, -0.14, 0.04, 0.04, 0.08, boca, 'head');
+
+    // Rosto esquerdo.
+    h.box(-0.29, 0.65, -0.22, 0.24, 0.26, 0.12, esq, 'head');
+    h.box(-0.35, 0.70, -0.29, 0.04, 0.07, 0.08, olho, 'head');
+    h.box(-0.23, 0.70, -0.29, 0.04, 0.07, 0.08, olho, 'head');
+    h.box(-0.29, 0.59, -0.29, 0.12, 0.05, 0.08, boca, 'head');
+
+    // Rosto direito em tom de marrom levemente mais escuro.
+    h.box(0.29, 0.62, -0.26, 0.24, 0.26, 0.12, dir, 'head');
+    h.box(0.23, 0.67, -0.33, 0.04, 0.07, 0.08, olho, 'head');
+    h.box(0.35, 0.67, -0.33, 0.04, 0.07, 0.08, olho, 'head');
+    h.box(0.29, 0.56, -0.33, 0.12, 0.05, 0.08, boca, 'head');
+
+    // Única base irregular de terra em pedregulhos de tons variados tocando minY=0 e largura exata 0.95.
+    h.box(0, 0.07, 0.02, 0.84, 0.14, 0.58, terra, 'body');
+    h.box(-0.41, 0.09, -0.04, 0.13, 0.18, 0.34, terraClara, 'body');
+    h.box(0.41, 0.08, -0.06, 0.13, 0.16, 0.34, terraEscura, 'body');
+    h.box(-0.22, 0.09, -0.25, 0.28, 0.18, 0.18, pedraTerra, 'body');
+    h.box(0.03, 0.07, -0.27, 0.24, 0.14, 0.16, terraEscura, 'body');
+    h.box(0.26, 0.09, -0.25, 0.28, 0.18, 0.18, terraClara, 'body');
+    h.box(0, 0.10, 0.26, 0.42, 0.20, 0.18, terraEscura, 'body');
+  },
+};
+
 export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   32: NIDORAN_M,
   33: NIDORINO,
@@ -1015,6 +1283,12 @@ export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   43: ODDISH,
   44: GLOOM,
   45: VILEPLUME,
+  46: PARAS,
+  47: PARASECT,
+  48: VENONAT,
+  49: VENOMOTH,
+  50: DIGLETT,
+  51: DUGTRIO,
   52: MEOWTH,
   53: PERSIAN,
   54: PSYDUCK,

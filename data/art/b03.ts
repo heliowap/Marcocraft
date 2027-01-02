@@ -1541,6 +1541,75 @@ const DEWGONG: SpeciesArt = {
   },
 };
 
+// #83 Farfetch'd — lote 23 (/tmp/opencode/refs-lote23/farfetchd-official.jpg + farfetchd-icon.png).
+// Pato selvagem bípede marrom-aveia (#9c7b55/#b39168) com peito/barriga creme (#f5eedc) em
+// escudo, bico chato amarelo-alaranjado, topete marrom-escuro de 3 pontas e sobrancelha em V
+// carrancuda sobre olhos escuros. Alho-poró comprido segurado pela asa em 'body' no lado +X
+// (mão esquerda da tela, como na arte oficial): a asa marrom abraça a haste por fora/frente,
+// deixando a base branco-verde e o leque de 3 lâminas verdes escalonadas à mostra (folha
+// externa define maxX = 0,59). Asa oposta recolhida até minX = -0,59; cauda ('tail') e
+// patas/pés palmados escuros ('limb' nível D). Coordenadas finais: porte 1,18 × 1,36.
+const FARFETCHD: SpeciesArt = {
+  build(h) {
+    const marrom = '#9c7b55';
+    const marromClaro = '#b39168';
+    const asa = '#7d5f40';
+    const creme = '#f5eedc';
+    const crista = '#4a3526';
+    const olho = '#18120e';
+    const bicoBase = '#e5a232';
+    const bico = '#f2b84b';
+    const perna = '#5c3d2e';
+    const pe = '#4a3024';
+    const haste1 = '#d6e8b4';
+    const haste2 = '#b7df7d';
+    const haste3 = '#9fd35b';
+    const folhaEsc = '#4f9230';
+    const folhaClara = '#6ab544';
+    const folhaMedia = '#5a9e38';
+
+    // Pernas e pés palmados largos no chão ('limb', 2 clusters L/R nível D, minY=0).
+    h.pair(0.19, 0.18, 0, 0.08, 0.32, 0.08, perna, 'limb');
+    h.pair(0.19, 0.03, -0.05, 0.22, 0.06, 0.24, pe, 'limb');
+
+    // Tronco marrom-aveia, dorso claro e peito/barriga creme em escudo na frente (-Z).
+    h.box(0, 0.49, 0.02, 0.56, 0.38, 0.50, marrom, 'body');
+    h.box(0, 0.72, 0.03, 0.48, 0.14, 0.44, marromClaro, 'body');
+    h.box(0, 0.43, -0.22, 0.42, 0.26, 0.14, creme, 'body');
+    h.box(0, 0.63, -0.22, 0.26, 0.16, 0.14, creme, 'body');
+
+    // Asas adaptadas a braços ('body'): -X recolhida com ponta ascendente até minX = -0,59 exato;
+    // +X avança como mão em z=-0,15 abraçando a haste do alho-poró por fora e pela frente.
+    h.box(-0.28, 0.58, 0.01, 0.16, 0.32, 0.40, marrom, 'body');
+    h.box(-0.45, 0.64, 0.04, 0.28, 0.20, 0.30, asa, 'body');
+    h.box(0.28, 0.53, -0.15, 0.22, 0.32, 0.28, asa, 'body');
+
+    // Cauda pontuda curta para trás (+Z).
+    h.box(0, 0.55, 0.29, 0.20, 0.20, 0.20, asa, 'tail');
+
+    // ALHO-PORÓ ('body', +X): haste inclinada branco-verde → verde-claro → verde (base até y=0,27,
+    // topo da haste em y=0,97) e leque de 3 lâminas com alturas escalonadas (1,14 / 1,25 / 1,31)
+    // e maxX = 0,59 exato na folha externa.
+    h.box(0.37, 0.42, -0.13, 0.12, 0.30, 0.10, haste1, 'body');
+    h.box(0.40, 0.66, -0.13, 0.12, 0.28, 0.10, haste2, 'body');
+    h.box(0.43, 0.84, -0.13, 0.14, 0.26, 0.10, haste3, 'body');
+    h.box(0.33, 1.01, -0.12, 0.14, 0.26, 0.08, folhaEsc, 'body');
+    h.box(0.42, 1.06, -0.11, 0.12, 0.38, 0.08, folhaClara, 'body');
+    h.box(0.50, 1.09, -0.13, 0.18, 0.44, 0.08, folhaMedia, 'body');
+
+    // Cabeça, topete de 3 pontas sobre base comum (maxY = 1,36 na ponta central), sobrancelha V e bico.
+    h.box(0, 0.91, -0.10, 0.44, 0.40, 0.38, marrom, 'head');
+    h.box(0, 1.09, -0.14, 0.32, 0.08, 0.12, crista, 'head');
+    h.box(0, 1.22, -0.10, 0.12, 0.28, 0.12, crista, 'head');
+    h.pair(0.125, 1.18, -0.09, 0.10, 0.24, 0.11, crista, 'head');
+    h.pair(0.10, 1.01, -0.28, 0.16, 0.05, 0.08, crista, 'head');
+    h.box(0, 0.99, -0.28, 0.08, 0.07, 0.08, crista, 'head');
+    h.pair(0.13, 0.95, -0.28, 0.06, 0.08, 0.08, olho, 'head');
+    h.box(0, 0.81, -0.32, 0.22, 0.10, 0.16, bicoBase, 'head');
+    h.box(0, 0.79, -0.40, 0.30, 0.08, 0.16, bico, 'head');
+  },
+};
+
 export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   62: POLIWRATH,
   63: ABRA,
@@ -1571,4 +1640,5 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   89: MUK,
   90: SHELLDER,
   91: CLOYSTER,
+  83: FARFETCHD,
 };

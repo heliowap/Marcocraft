@@ -928,8 +928,164 @@ const MEW: SpeciesArt = {
   },
 };
 
+// #122 Mr. Mime — arte oficial e ícone da folha de referência do lote 23.
+// Mímico de rosto rosa-pálido e cabelo azul em dois chifres curvos, traje branco
+// com manchas rosas separadas, luvas brancas de pontas rosas e sapatos azuis curvos.
+const MR_MIME: SpeciesArt = {
+  build(h) {
+    const hairBlue = '#1f5172';
+    const facePale = '#fce9ed';
+    const pink = '#ed829c';
+    const cheekPink = '#ee8aa6';
+    const suitWhite = '#f2f4f8';
+    const gloveWhite = '#f6f8fc';
+    const smileRose = '#e35d7e';
+    const eyeDark = '#221c26';
+
+    // Cabeça rosada e chifres azuis em curva de 3 degraus para fora e para cima
+    // (x máximo ±0.525, y máximo 1.45: escala exata). Juba fica atrás dos olhos.
+    h.box(0, 1.14, -0.02, 0.42, 0.42, 0.36, facePale, 'head');
+    h.pair(0.2, 1.2, 0.03, 0.2, 0.24, 0.26, hairBlue, 'head');
+    h.pair(0.36, 1.3, 0.04, 0.24, 0.22, 0.24, hairBlue, 'head');
+    h.pair(0.42, 1.4, 0.05, 0.21, 0.1, 0.2, hairBlue, 'head');
+    // Olhos escuros, nariz rosa pontudo saliente, sorriso rose e bochechas rosas.
+    h.pair(0.07, 1.2, -0.2, 0.06, 0.1, 0.1, eyeDark, 'head');
+    h.box(0, 1.12, -0.21, 0.08, 0.08, 0.1, pink, 'head');
+    h.box(0, 1.02, -0.2, 0.16, 0.08, 0.1, smileRose, 'head');
+    h.pair(0.14, 1.1, -0.2, 0.08, 0.08, 0.08, cheekPink, 'head');
+
+    // Tronco branco com bola rosa central na barriga e ombreiras rosas separadas por branco.
+    h.box(0, 0.72, 0, 0.42, 0.54, 0.32, suitWhite, 'body');
+    h.box(0, 0.66, -0.16, 0.22, 0.24, 0.08, pink, 'body');
+    h.pair(0.26, 0.8, 0, 0.22, 0.22, 0.26, pink, 'body');
+
+    // Braços erguidos em 'body' com palmas brancas grandes e pontas rosas no topo.
+    h.pair(0.36, 0.93, -0.03, 0.2, 0.26, 0.16, pink, 'body');
+    h.pair(0.42, 1.12, -0.1, 0.21, 0.24, 0.14, gloveWhite, 'body');
+    h.pair(0.42, 1.22, -0.15, 0.2, 0.06, 0.08, pink, 'body');
+
+    // Pernas brancas e sapatos azuis com bico curvado para cima (L/R em LDM/RDM).
+    h.pair(0.15, 0.28, 0.01, 0.14, 0.38, 0.16, suitWhite, 'limb');
+    h.pair(0.18, 0.09, -0.06, 0.2, 0.18, 0.3, hairBlue, 'limb');
+    h.pair(0.21, 0.15, -0.2, 0.14, 0.14, 0.14, hairBlue, 'limb');
+  },
+};
+
+// #124 Jynx — arte oficial e ícone da folha de referência do lote 23.
+// Vestido sino vermelho-coral com cascata frontal da gola até a barra, peruca
+// loiro-creme volumosa, rosto lilás com boquinha rosa e dois lábios vermelhos com fenda amarela.
+const JYNX: SpeciesArt = {
+  build(h) {
+    const dressMain = '#d65e56';
+    const dressBright = '#e47466';
+    const dressDark = '#b85048';
+    const collarGold = '#f4e57e';
+    const hairLight = '#f4efc8';
+    const hairMid = '#eadfa8';
+    const facePurple = '#a386b8';
+    const lipBright = '#dc665e';
+    const mouthPink = '#f2a8b8';
+    const eyeWhite = '#f8f8fc';
+    const pupilDark = '#2a2034';
+    const sleeveWhite = '#e8e8f0';
+    const handPurple = '#7a6088';
+
+    // Vestido sino em 'body': 4 camadas bem sobrepostas alargando de forma contínua,
+    // base plana em y=0 e frentes inclinadas formando uma campânula suave.
+    h.box(0, 0.9, 0.08, 0.54, 0.32, 0.4, dressMain, 'body');
+    h.box(0, 0.68, 0.06, 0.7, 0.34, 0.48, dressMain, 'body');
+    h.box(0, 0.42, 0.04, 0.84, 0.34, 0.58, dressMain, 'body');
+    h.box(0, 0.17, 0.02, 0.94, 0.34, 0.68, dressMain, 'body');
+    // Babados escuros nas extremidades da barra e cascata salmon contínua da gola ao chão.
+    h.pair(0.45, 0.08, -0.04, 0.1, 0.16, 0.48, dressDark, 'body');
+    h.box(0, 0.46, -0.25, 0.2, 0.92, 0.14, dressBright, 'body');
+
+    // Gola amarela arredondada em 'body', aparecendo em U sob os lábios salientes.
+    h.box(0, 0.94, -0.1, 0.44, 0.2, 0.4, collarGold, 'body');
+
+    // Mangas brancas e mãos roxas abertas (palma + leque de dedos) definindo ±0.5.
+    h.pair(0.3, 0.92, -0.04, 0.26, 0.14, 0.14, sleeveWhite, 'body');
+    h.pair(0.43, 1.02, -0.05, 0.12, 0.18, 0.1, handPurple, 'body');
+    h.pair(0.43, 1.13, -0.05, 0.14, 0.08, 0.1, handPurple, 'body');
+
+    // Rosto lilás, olhos brancos com pupilas escuras, boquinha rosa e dois lábios
+    // vermelhos salientes separados por fenda amarela central recuada (arte oficial).
+    h.box(0, 1.22, -0.04, 0.42, 0.44, 0.34, facePurple, 'head');
+    h.pair(0.1, 1.32, -0.22, 0.11, 0.12, 0.12, eyeWhite, 'head');
+    h.pair(0.1, 1.32, -0.27, 0.06, 0.08, 0.08, pupilDark, 'head');
+    h.box(0, 1.21, -0.23, 0.08, 0.1, 0.12, mouthPink, 'head');
+    h.pair(0.12, 1.1, -0.24, 0.14, 0.16, 0.16, lipBright, 'head');
+    h.box(0, 1.04, -0.22, 0.08, 0.2, 0.12, collarGold, 'head');
+
+    // Peruca loiro-creme volumosa em cúpula: dois degraus de coroa (topo y=1.48),
+    // franja em V acima dos olhos, cortinas laterais até os ombros e nuca contínua.
+    h.box(0, 1.40, 0.02, 0.40, 0.16, 0.36, hairLight, 'head');  // topo 1,48 exato
+    h.box(0, 1.31, 0.03, 0.58, 0.14, 0.42, hairLight, 'head');
+    h.pair(0.08, 1.39, -0.20, 0.13, 0.10, 0.10, hairMid, 'head'); // franja repartida
+    h.pair(0.26, 1.18, 0.0, 0.16, 0.42, 0.38, hairMid, 'head');  // cortinas laterais finas
+    h.box(0, 1.24, 0.16, 0.50, 0.42, 0.12, hairMid, 'head');
+  },
+};
+
+// #128 Tauros — arte oficial e ícone da folha de referência do lote 23.
+// Touro marrom massivo com juba acinzentada nos ombros, chifres em crescente curvo,
+// tufa creme na testa, focinho com narinas, 4 pernas com cascos e 3 caudas em leque.
+const TAUROS: SpeciesArt = {
+  build(h) {
+    const bodyBrown = '#9c6438';
+    const maneGreyCream = '#857b6d';
+    const maneDark = '#584e44';
+    const headTan = '#d4a05c';
+    const muzzleBrown = '#aa7a48';
+    const hornBase = '#b8b2b4';
+    const hornLight = '#e2ded8';
+    const creamTuft = '#e8e1cf';
+    const legBrown = '#5a3a2e';
+    const hoofDark = '#3d3836';
+    const stemBrown = '#3e2e24';
+    const tuftColor = '#5a6284';
+    const eyeDark = '#1c1614';
+    const nostrilDark = '#1e1612';
+
+    // Tronco largo e musculoso + manto de juba nos ombros (lombo mais alto) + barba escura.
+    h.box(0, 1.1, 0.1, 0.94, 0.62, 1.08, bodyBrown, 'body');
+    h.box(0, 1.2, -0.3, 1.02, 0.56, 0.48, maneGreyCream, 'body');
+    h.box(0, 0.88, -0.36, 0.84, 0.26, 0.36, maneDark, 'body');
+
+    // Quatro pernas fortes: dianteiras em x=±0.27/z=-0.3, traseiras em x=±0.31/z=+0.3.
+    // Centros y (0.52 e 0.07) todos abaixo de 0.38*1.71 e zMid=0 → LDF, RDF, LDB, RDB.
+    h.pair(0.27, 0.52, -0.3, 0.25, 0.94, 0.28, legBrown, 'limb');
+    h.pair(0.31, 0.52, 0.3, 0.25, 0.94, 0.28, legBrown, 'limb');
+    h.pair(0.27, 0.07, -0.3, 0.28, 0.14, 0.3, hoofDark, 'limb');
+    h.pair(0.31, 0.07, 0.3, 0.28, 0.14, 0.3, hoofDark, 'limb');
+
+    // Três caudas subindo em leque para trás (+Z e +Y) a partir do mesmo minZ (0.55)
+    // na garupa, com tufos azul-acinzentados nas pontas (central + duas laterais).
+    h.box(0, 1.12, 0.70, 0.07, 0.16, 0.32, stemBrown, 'tail');
+    h.box(0, 1.06, 0.90, 0.14, 0.14, 0.18, tuftColor, 'tail');
+    h.pair(0.14, 1.06, 0.70, 0.07, 0.14, 0.32, stemBrown, 'tail');
+    h.pair(0.20, 1.0, 0.88, 0.13, 0.13, 0.18, tuftColor, 'tail');
+
+    // Cabeça tan à frente (-Z), focinho largo com narinas pequenas e olhos ferozes.
+    h.box(0, 1.28, -0.62, 0.5, 0.44, 0.44, headTan, 'head');
+    h.box(0, 1.13, -0.88, 0.44, 0.24, 0.2, muzzleBrown, 'head');
+    h.pair(0.12, 1.16, -0.98, 0.06, 0.05, 0.08, nostrilDark, 'head');
+    h.pair(0.18, 1.32, -0.83, 0.1, 0.08, 0.08, eyeDark, 'head');
+
+    // Chifres em crescente de 3 degraus diagonais e afunilados: sobem ~40° na base,
+    // ~50° no meio e ~65° na ponta até x=±0.675 e y=1.71 (escala width×height exata).
+    h.pair(0.29, 1.28, -0.6, 0.24, 0.24, 0.2, hornBase, 'head');
+    h.pair(0.48, 1.44, -0.62, 0.24, 0.26, 0.16, hornBase, 'head');
+    h.pair(0.6, 1.61, -0.62, 0.15, 0.2, 0.14, hornLight, 'head');
+    h.box(0, 1.50, -0.80, 0.34, 0.22, 0.16, creamTuft, 'head');
+  },
+};
+
 export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
+  122: MR_MIME,
   123: SCYTHER,
+  124: JYNX,
+  128: TAUROS,
   129: MAGIKARP,
   130: GYARADOS,
   131: LAPRAS,
