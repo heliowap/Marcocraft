@@ -512,11 +512,222 @@ const STARMIE: SpeciesArt = {
   },
 };
 
+// #96 Drowzee — tapir bípede rechonchudo: metade superior amarela e metade
+// inferior marrom-acinzentada com fronteira ondulada; tromba curta e chata com
+// duas fendas, olhos sonolentos sob sobrancelhas duras, orelhas escuras e boca
+// rosada aberta. Sem gola branca e sem pêndulo (diferenças decisivas p/ Hypno).
+const DROWZEE: SpeciesArt = {
+  build(h) {
+    const amarelo = '#ecd33e';
+    const amareloLuz = '#f5de55';
+    const marrom = '#5e544b';
+    const marromEscuro = '#483e37';
+    const creme = '#f2e3b3';
+    const preto = '#1e1916';
+    const boca = '#3b2028';
+    const rosa = '#d47f95';
+
+    // Pernas curtas marrons no chão (nível D) com unhas claras frontais.
+    h.pair(0.21, 0.20, 0.02, 0.25, 0.40, 0.32, marrom, 'limb', { name: 'pernas' });
+    h.pair(0.21, 0.04, -0.14, 0.19, 0.08, 0.12, creme, 'limb', { name: 'unhas' });
+
+    // Barriga marrom e peito amarelo sobrepostos; saliências marrons na frente
+    // e nos flancos sobem em alturas diferentes (fronteira ondulada ao redor).
+    h.box(0, 0.40, 0.03, 0.68, 0.30, 0.44, marrom, 'body', { name: 'barrigaMarrom' });
+    h.box(0, 0.65, -0.01, 0.64, 0.30, 0.46, amarelo, 'body', { name: 'peitoAmarelo' });
+    h.box(0, 0.77, 0.00, 0.60, 0.16, 0.42, amarelo, 'body', { name: 'ombros' });
+    h.box(-0.21, 0.55, -0.21, 0.15, 0.14, 0.14, marrom, 'body', { name: 'ondaEsquerda' });
+    h.box(0.00, 0.535, -0.21, 0.14, 0.11, 0.14, marrom, 'body', { name: 'ondaCentro' });
+    h.box(0.21, 0.555, -0.21, 0.15, 0.15, 0.14, marrom, 'body', { name: 'ondaDireita' });
+    h.pair(0.30, 0.54, -0.02, 0.10, 0.14, 0.26, marrom, 'body', { name: 'ondasLaterais' });
+
+    // Braços curtos amarelos abertos (definem os extremos X em ±0.50).
+    h.pair(0.37, 0.73, -0.03, 0.26, 0.18, 0.24, amarelo, 'body', { name: 'bracos' });
+
+    // Cabeça amarela arredondada colada aos ombros (sem pescoço de gola).
+    h.box(0, 0.93, -0.02, 0.56, 0.34, 0.48, amarelo, 'head', { name: 'cranium' });
+    h.box(0, 1.12, -0.01, 0.44, 0.20, 0.40, amareloLuz, 'head', { name: 'cupula' });
+    h.pair(0.25, 1.07, -0.01, 0.13, 0.16, 0.15, marromEscuro, 'head', { name: 'orelhaBase' });
+    h.pair(0.27, 1.16, -0.01, 0.09, 0.10, 0.12, marromEscuro, 'head', { name: 'orelhaPonta' });
+
+    // Sobrancelhas duras escuras acima de olhinhos sonolentos.
+    h.pair(0.185, 1.01, -0.25, 0.13, 0.04, 0.08, marromEscuro, 'head', { name: 'sobrancelhas' });
+    h.pair(0.185, 0.955, -0.25, 0.10, 0.04, 0.08, preto, 'head', { name: 'olhosSonolentos' });
+
+    // Tromba curta, larga e chata com duas fendas escuras na face frontal.
+    h.box(0, 0.88, -0.30, 0.28, 0.14, 0.20, amarelo, 'head', { name: 'trombaBase' });
+    h.box(0, 0.87, -0.39, 0.30, 0.12, 0.14, amareloLuz, 'head', { name: 'trombaPontaChata' });
+    h.pair(0.07, 0.87, -0.44, 0.04, 0.08, 0.08, preto, 'head', { name: 'fendasTromba' });
+
+    // Boca grande aberta logo abaixo da tromba com interior rosado.
+    h.box(0, 0.76, -0.25, 0.26, 0.10, 0.10, boca, 'head', { name: 'bocaAberta' });
+    h.box(0, 0.73, -0.28, 0.18, 0.06, 0.08, rosa, 'head', { name: 'interiorBoca' });
+  },
+};
+
+// #97 Hypno — bípede inteiramente amarelo com enorme gola/juba branco-creme
+// fofa, duas orelhas grandes pontudas amarelas de interior escuro, focinho
+// longo cônico afunilado e pêndulo cinza-prateado pendurado de uma corda na mão.
+const HYPNO: SpeciesArt = {
+  build(h) {
+    const amarelo = '#ecd33c';
+    const amareloLuz = '#f4de52';
+    const juba = '#f4efe2';
+    const jubaSombra = '#e3d9c3';
+    const garras = '#f6edd2';
+    const olho = '#2a241c';
+    const corda = '#6e665a';
+    const prata = '#c9ced6';
+    const prataEscura = '#555a63';
+
+    // Pernas longas abertas com pés e garras claras (cluster D por lado).
+    h.pair(0.31, 0.39, 0.02, 0.24, 0.78, 0.30, amarelo, 'limb', { name: 'pernasHypno' });
+    h.pair(0.31, 0.05, -0.14, 0.20, 0.10, 0.12, garras, 'limb', { name: 'garrasPes' });
+
+    // Tronco amarelo único subindo até dentro da gola.
+    h.box(0, 0.94, 0.01, 0.54, 0.58, 0.40, amarelo, 'body', { name: 'troncoHypno' });
+
+    // Braços erguidos em V com punhos altos (extremos X em ±0.67).
+    h.pair(0.37, 1.06, -0.02, 0.32, 0.20, 0.24, amarelo, 'body', { name: 'bracosHypno' });
+    h.pair(0.57, 1.20, -0.10, 0.20, 0.28, 0.24, amareloLuz, 'body', { name: 'punhosHypno' });
+
+    // Pêndulo preso ao punho -X: dedo conector + corda fina + disco prateado
+    // em cruz com centro escuro, à frente da juba para nunca ficar escondido.
+    h.box(-0.55, 1.10, -0.21, 0.12, 0.12, 0.24, amareloLuz, 'body', { name: 'dedoSuportePendulo' });
+    h.box(-0.54, 0.96, -0.31, 0.04, 0.36, 0.06, corda, 'body', { name: 'cordaPendulo' });
+    h.box(-0.54, 0.73, -0.33, 0.24, 0.17, 0.08, prata, 'body', { name: 'penduloHorizontal' });
+    h.box(-0.54, 0.73, -0.33, 0.17, 0.25, 0.08, prata, 'body', { name: 'penduloVertical' });
+    h.box(-0.54, 0.73, -0.35, 0.11, 0.11, 0.07, prataEscura, 'body', { name: 'centroPendulo' });
+
+    // Gola/juba branco-creme volumosa e fofa em volta do pescoço.
+    h.box(0, 1.14, -0.04, 0.78, 0.28, 0.60, juba, 'head', { name: 'jubaNucleo' });
+    h.pair(0.43, 1.14, -0.04, 0.22, 0.28, 0.50, juba, 'head', { name: 'jubaLaterais' });
+    h.box(0, 0.97, -0.16, 0.46, 0.18, 0.36, jubaSombra, 'head', { name: 'jubaBabadoFrontal' });
+
+    // Crânio amarelo e orelhas grandes pontudas com interior escuro (topo em 1.69).
+    h.box(0, 1.36, 0.00, 0.52, 0.38, 0.46, amarelo, 'head', { name: 'craniumHypno' });
+    h.pair(0.22, 1.57, -0.13, 0.20, 0.20, 0.22, amarelo, 'head', { name: 'orelhaHypnoBase' });
+    h.pair(0.25, 1.64, -0.12, 0.10, 0.10, 0.16, amarelo, 'head', { name: 'orelhaHypnoPonta' });
+    h.pair(0.22, 1.58, -0.23, 0.11, 0.13, 0.08, '#6b5038', 'head', { name: 'orelhaHypnoInterior' });
+
+    // Olhos serenos semicerrados (linhas horizontais escuras) livres do focinho.
+    h.pair(0.19, 1.40, -0.23, 0.11, 0.04, 0.08, olho, 'head', { name: 'olhosHypno' });
+
+    // Focinho longo cônico avançando para frente (-Z) e afunilando em 3 degraus.
+    h.box(0, 1.34, -0.31, 0.24, 0.22, 0.26, amarelo, 'head', { name: 'focinhoBase' });
+    h.box(0, 1.30, -0.50, 0.18, 0.16, 0.24, amarelo, 'head', { name: 'focinhoMeio' });
+    h.box(0, 1.25, -0.67, 0.11, 0.10, 0.20, amareloLuz, 'head', { name: 'focinhoPonta' });
+  },
+};
+
+// #98 Krabby — caranguejo compacto e baixo: carapaça marrom-alaranjada com
+// mandíbula branca embaixo, dois olhos brancos grandes com pupilas escuras,
+// três cristas pequenas entre os olhos, pinças médias simétricas em ferradura
+// aberta erguidas dos dois lados e 4 perninhas cinzentas laterais por lado.
+const KRABBY: SpeciesArt = {
+  build(h) {
+    const laranja = '#dc7b45';
+    const laranjaClaro = '#ea9058';
+    const laranjaEscuro = '#b95f31';
+    const creme = '#f3e9dc';
+    const cinzaPerna = '#8b8985';
+    const cinzaBraco = '#b2b0ab';
+    const branco = '#fbfbf8';
+    const preto = '#1f1d22';
+    const bocaEscura = '#5a3424';
+
+    // Três perninhas cinza laterais por lado, rentes ao chão (extremos em ±0.395).
+    h.pair(0.32, 0.09, -0.15, 0.15, 0.18, 0.08, cinzaPerna, 'body', { name: 'pernas1' });
+    h.pair(0.32, 0.075, -0.01, 0.15, 0.15, 0.08, cinzaPerna, 'body', { name: 'pernas2' });
+    h.pair(0.32, 0.09, 0.12, 0.15, 0.18, 0.08, cinzaPerna, 'body', { name: 'pernas3' });
+
+    // Corpo achatado: metade de baixo branca/creme e carapaça laranja em cima.
+    h.box(0, 0.25, -0.02, 0.58, 0.30, 0.42, creme, 'body', { name: 'mandibulaBranca' });
+    h.box(0, 0.50, 0.02, 0.56, 0.34, 0.44, laranja, 'body', { name: 'carapaca' });
+    h.box(0, 0.68, 0.01, 0.46, 0.14, 0.38, laranjaClaro, 'body', { name: 'domoCarapaca' });
+
+    // Pinças simétricas em C aberto: antebraço claro, dorso grosso, dedo
+    // superior alto (topo em 1.21) com dente interno, polegar inferior e
+    // parede escura recuada no fundo da abertura para leitura da mandíbula.
+    h.pair(0.23, 0.52, -0.06, 0.16, 0.16, 0.18, cinzaBraco, 'body', { name: 'antebracoPinça' });
+    h.pair(0.31, 0.82, -0.06, 0.12, 0.56, 0.16, laranja, 'body', { name: 'dorsoPinca' });
+    h.pair(0.23, 1.13, -0.06, 0.24, 0.16, 0.16, laranjaClaro, 'body', { name: 'dedoSuperiorPinca' });
+    h.pair(0.15, 1.08, -0.06, 0.08, 0.10, 0.14, laranja, 'body', { name: 'dentePinca' });
+    h.pair(0.21, 0.76, -0.06, 0.20, 0.12, 0.14, laranja, 'body', { name: 'polegarPinca' });
+    h.pair(0.20, 0.925, 0.02, 0.18, 0.22, 0.08, bocaEscura, 'body', { name: 'interiorPinca' });
+
+    // Placa facial rente à frente da carapaça, olhos salientes e cristas.
+    h.box(0, 0.52, -0.18, 0.50, 0.22, 0.16, laranja, 'head', { name: 'placaFacial' });
+    h.box(0, 0.43, -0.24, 0.32, 0.06, 0.08, bocaEscura, 'head', { name: 'linhaBoca' });
+    h.pair(0.13, 0.78, -0.20, 0.15, 0.18, 0.14, branco, 'head', { name: 'olhosKrabby' });
+    h.pair(0.12, 0.81, -0.26, 0.06, 0.06, 0.07, preto, 'head', { name: 'pupilasKrabby' });
+    h.box(0, 0.78, -0.20, 0.03, 0.16, 0.16, laranjaEscuro, 'head', { name: 'cristaCentral' });
+    h.pair(0.065, 0.765, -0.20, 0.03, 0.13, 0.16, laranjaEscuro, 'head', { name: 'cristasLaterais' });
+  },
+};
+
+// #99 Kingler — caranguejo grande de laranja vivo e creme, coroa de cinco
+// pontas longas na testa e ASSIMETRIA famosa: pinça -X gigantesca (topo em 1.66,
+// volume muitas vezes maior, mandíbula aberta com interior escuro) contra uma
+// pinça +X pequena. Visto de frente, a pinça gigante fica à direita da tela.
+const KINGLER: SpeciesArt = {
+  build(h) {
+    const laranja = '#e07b3a';
+    const laranjaVivo = '#ee8c42';
+    const laranjaClaro = '#f49c56';
+    const laranjaEscuro = '#b95827';
+    const coroa = '#e87f36';
+    const interior = '#3d1d14';
+    const creme = '#f1e5d2';
+    const cinzaPerna = '#878582';
+    const branco = '#fbfbf7';
+    const preto = '#1e1c20';
+
+    // Três pares de patas finas cinza laterais no chão (±0.515).
+    h.pair(0.42, 0.10, -0.15, 0.19, 0.20, 0.09, cinzaPerna, 'body', { name: 'patasKingler1' });
+    h.pair(0.42, 0.10, -0.01, 0.19, 0.20, 0.09, cinzaPerna, 'body', { name: 'patasKingler2' });
+    h.pair(0.42, 0.10, 0.13, 0.19, 0.20, 0.09, cinzaPerna, 'body', { name: 'patasKingler3' });
+
+    // Carapaça robusta: base creme e dorso laranja vivo.
+    h.box(0, 0.32, -0.03, 0.74, 0.34, 0.44, creme, 'body', { name: 'baseCreme' });
+    h.box(0, 0.61, 0.02, 0.72, 0.34, 0.44, laranja, 'body', { name: 'carapacaKingler' });
+    h.box(0, 0.80, 0.00, 0.58, 0.14, 0.40, laranjaVivo, 'body', { name: 'topoCarapaca' });
+
+    // PINÇA GIGANTE em -X: antebraço pesado, dorso enorme, garra superior alta,
+    // ponta interna, mandíbula inferior e parede escura no fundo da boca aberta.
+    h.box(-0.36, 0.50, -0.04, 0.24, 0.24, 0.28, laranja, 'body', { name: 'bracoGigante' });
+    h.box(-0.41, 1.01, -0.04, 0.21, 0.94, 0.32, laranja, 'body', { name: 'dorsoGigante' });
+    h.box(-0.29, 1.54, -0.04, 0.38, 0.24, 0.32, laranjaVivo, 'body', { name: 'garraSupGigante' });
+    h.box(-0.14, 1.40, -0.04, 0.10, 0.20, 0.28, laranjaEscuro, 'body', { name: 'pontaGarraGigante' });
+    h.box(-0.33, 0.82, -0.04, 0.30, 0.22, 0.30, laranja, 'body', { name: 'mandibulaGigante' });
+    h.box(-0.23, 1.16, -0.05, 0.18, 0.56, 0.12, interior, 'body', { name: 'interiorPinçaGigante' });
+
+    // PINÇA PEQUENA em +X: bem menor e mais baixa (topo em ~1.05).
+    h.box(0.34, 0.48, -0.06, 0.18, 0.18, 0.20, laranja, 'body', { name: 'bracoPequeno' });
+    h.box(0.42, 0.75, -0.06, 0.13, 0.46, 0.20, laranja, 'body', { name: 'dorsoPequeno' });
+    h.box(0.36, 0.99, -0.06, 0.20, 0.12, 0.18, laranjaVivo, 'body', { name: 'garraPequena' });
+    h.box(0.36, 0.81, -0.06, 0.12, 0.12, 0.16, laranja, 'body', { name: 'polegarPequeno' });
+
+    // Placa frontal da testa, olhos brancos com pupilas e coroa de 5 pontas.
+    h.box(0, 0.64, -0.17, 0.58, 0.22, 0.16, laranja, 'head', { name: 'testaKingler' });
+    h.pair(0.14, 0.79, -0.22, 0.16, 0.17, 0.14, branco, 'head', { name: 'olhosKingler' });
+    h.pair(0.13, 0.80, -0.28, 0.06, 0.07, 0.07, preto, 'head', { name: 'pupilasKingler' });
+    h.box(0, 0.96, -0.19, 0.09, 0.32, 0.12, coroa, 'head', { name: 'coroaCentral' });
+    h.pair(0.12, 0.95, -0.20, 0.09, 0.28, 0.12, coroa, 'head', { name: 'coroaInterna' });
+    h.pair(0.23, 0.92, -0.19, 0.08, 0.24, 0.12, coroa, 'head', { name: 'coroaExterna' });
+    h.box(0, 1.14, -0.19, 0.05, 0.14, 0.08, laranjaClaro, 'head', { name: 'coroaPontaTopo' });
+  },
+};
+
 export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   92: GASTLY,
   93: HAUNTER,
   94: GENGAR,
   95: ONIX,
+  96: DROWZEE,
+  97: HYPNO,
+  98: KRABBY,
+  99: KINGLER,
   100: VOLTORB,
   101: ELECTRODE,
   103: EXEGGUTOR,

@@ -1045,6 +1045,63 @@ const BEEDRILL: SpeciesArt = {
   },
 };
 
+// #22 Fearow — ave grande de pescoço e corpo alongados (bem mais esguia e
+// comprida que Spearow #21 e os Pidgey): CRISTA VERMELHA longa em V duplo na
+// cabeça, BICO SALMÃO/ROSA muito longo avançando para frente e levemente para
+// baixo, olhar bravo branco/negro, asas largas marrons erguidas em V aberto
+// tocando os extremos X com pontas de primárias creme, cauda marrom em leque
+// atrás e patas rosadas curtas. Construída já no porte final (1.34 × 1.56).
+const FEAROW: SpeciesArt = {
+  build(h) {
+    const marrom = '#b57d38';       // corpo, pescoço, cabeça e primárias (marrom-dourado)
+    const asaBase = '#a87030';      // asa interna (marrom mais fundo)
+    const asaMedia = '#b8823c';     // painel médio da asa e ponta da cauda
+    const pontaCreme = '#efe2b4';   // pontas creme das primárias
+    const cristaV = '#e03a32';      // crista vermelha viva
+    const bico = '#e8a0b2';         // bico salmão/rosa
+    const bicoPonta = '#f4c4cf';    // ponta clara do bico
+    const perna = '#d49aa8';        // patas rosadas
+    const branco = '#f6f4ee';
+    const olho = '#1b1620';
+
+    // Patas rosadas curtas tocando o chão (mesmo centro X e nível D por membro).
+    h.pair(0.17, 0.24, -0.05, 0.07, 0.4, 0.08, perna, 'limb', { name: 'pernas' });
+    h.pair(0.17, 0.05, -0.09, 0.13, 0.1, 0.22, perna, 'limb', { name: 'pes' });
+
+    // Tronco marrom cheio + peito projetado + pescoço longo em curva S
+    // avançando para -Z (separa Fearow dos pardais sem pescoço).
+    h.box(0, 0.61, 0.02, 0.44, 0.46, 0.56, marrom, 'body', { name: 'tronco' });
+    h.box(0, 0.76, -0.2, 0.34, 0.24, 0.22, marrom, 'body', { name: 'peito' });
+    h.box(0, 0.82, -0.22, 0.2, 0.3, 0.24, marrom, 'body', { name: 'pescocoBaixo' });
+    h.box(0, 0.98, -0.34, 0.17, 0.26, 0.24, marrom, 'body', { name: 'pescocoAlto' });
+
+    // Cauda marrom em leque escalonado (estreita na raiz, larga atrás).
+    h.box(0, 0.6, 0.32, 0.28, 0.1, 0.26, marrom, 'tail', { name: 'caudaRaiz' });
+    h.box(0, 0.58, 0.49, 0.48, 0.1, 0.26, asaMedia, 'tail', { name: 'caudaLeque' });
+
+    // Cabeça ao fim do pescoço, olhar bravo projetado e BICO SALMÃO comprido
+    // em 3 degraus curvando para baixo (lê longo tanto de frente quanto de lado).
+    h.box(0, 1.1, -0.41, 0.25, 0.23, 0.26, marrom, 'head', { name: 'cabeca' });
+    h.box(0, 1.04, -0.57, 0.16, 0.14, 0.2, bico, 'head', { name: 'bicoBase' });
+    h.box(0, 0.97, -0.73, 0.12, 0.12, 0.24, bico, 'head', { name: 'bicoMeio' });
+    h.box(0, 0.88, -0.9, 0.08, 0.12, 0.24, bicoPonta, 'head', { name: 'bicoPonta' });
+    h.pair(0.09, 1.14, -0.54, 0.08, 0.08, 0.06, branco, 'head', { name: 'olhoBranco' });
+    h.pair(0.09, 1.14, -0.565, 0.045, 0.06, 0.04, olho, 'head', { name: 'pupilas' });
+
+    // CRISTA VERMELHA EM V: base única de testa ligando os dois braços
+    // divergentes (lê como crista de ave, não como orelhas/chifres separados).
+    h.box(0, 1.235, -0.44, 0.22, 0.13, 0.12, cristaV, 'head', { name: 'cristaBaseUnica' });
+    h.pair(0.11, 1.38, -0.36, 0.12, 0.26, 0.1, cristaV, 'head', { name: 'cristaVPonta' });
+
+    // Asas largas marrons CONTÍNUAS e altas subindo do ombro em leque até
+    // y=1.56 e tocando x=±0.67; marrom domina e só a ponta externa é creme.
+    h.pair(0.22, 0.96, 0.02, 0.26, 0.48, 0.56, asaBase, 'wing', { name: 'asaInterna' });
+    h.pair(0.37, 1.18, 0.04, 0.26, 0.52, 0.5, asaMedia, 'wing', { name: 'asaMeio' });
+    h.pair(0.5, 1.37, 0.06, 0.2, 0.38, 0.44, marrom, 'wing', { name: 'asaPrimarias' });
+    h.pair(0.61, 1.47, 0.06, 0.12, 0.18, 0.38, pontaCreme, 'wing', { name: 'pontasCreme' });
+  },
+};
+
 export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
   2: IVYSAUR,
   8: WARTORTLE,
@@ -1058,6 +1115,7 @@ export const ART_B01: Readonly<Record<number, SpeciesArt>> = {
   18: PIDGEOT,
   20: RATICATE,
   21: SPEAROW,
+  22: FEAROW,
   23: EKANS,
   24: ARBOK,
   26: RAICHU,

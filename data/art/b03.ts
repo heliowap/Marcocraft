@@ -1390,7 +1390,159 @@ const DODRIO: SpeciesArt = {
   },
 };
 
+// #62 Poliwrath — lote 22 (/tmp/opencode/refs-lote22/poliwrath-official.jpg + poliwrath-icon.png).
+// Bípede de luta azul largo e arredondado, sem cauda, pernas abertas firmes no
+// chão (minY = 0, coxa+pé no mesmo cluster limb L/R de nível D). Cabeça e tronco
+// fundidos num domo contínuo até y = 1,78 com olhos brancos grandes e próximos
+// sob pálpebras azuis escuras rentes (carranca) e boca rosa pequena logo abaixo
+// dos olhos. Barriga oval branca grande (y 0,62..1,22) com margem branca larga e
+// espiral preta fina (t = 0,05) de 8 segmentos contínuos com canais limpos.
+// Braços azuis e luvas brancas grandes globulares à frente-lateral acima da
+// linha média da barriga, tocando x = ±0,55 exato. Porte 1,10×1,78.
+const POLIWRATH: SpeciesArt = {
+  build(h) {
+    const azul = '#4b93d6';
+    const branco = '#f4f6f8';
+    const preto = '#1d2028';
+    const rosa = '#d96b7b';
+
+    // Pés azuis largos no chão (minY = 0) e canelas no mesmo nível D (limb).
+    h.pair(0.30, 0.10, -0.12, 0.32, 0.20, 0.44, azul, 'limb');
+    h.pair(0.24, 0.30, 0.00, 0.28, 0.32, 0.40, azul, 'limb');
+
+    // Tronco oval azul (frente em z = -0,34) mais robusto nos ombros.
+    h.box(0, 0.86, 0.02, 0.88, 0.78, 0.72, azul, 'body');
+
+    // Barriga oval branca arredondada embutida (sem moldura preta quadrada).
+    h.box(0, 0.75, -0.33, 0.46, 0.25, 0.12, branco, 'body');
+    h.box(0, 0.93, -0.33, 0.62, 0.25, 0.12, branco, 'body');
+    h.box(0, 1.11, -0.33, 0.46, 0.25, 0.12, branco, 'body');
+    // Espiral preta fina contínua (canais brancos largos, 6 barras bem legíveis).
+    h.box(-0.01, 0.77, -0.40, 0.34, 0.05, 0.10, preto, 'body');
+    h.box(-0.175, 0.93, -0.40, 0.05, 0.36, 0.10, preto, 'body');
+    h.box(0.0, 1.09, -0.40, 0.38, 0.05, 0.10, preto, 'body');
+    h.box(0.175, 0.97, -0.40, 0.05, 0.28, 0.10, preto, 'body');
+    h.box(0.05, 0.85, -0.40, 0.28, 0.05, 0.10, preto, 'body');
+    h.box(-0.08, 0.93, -0.40, 0.05, 0.20, 0.10, preto, 'body');
+    h.box(0.01, 1.01, -0.40, 0.22, 0.05, 0.10, preto, 'body');
+
+    // Braços largos saindo dos ombros em X e mãos luvas brancas grandes
+    // arredondadas à frente dos ombros (externo exato em ±0,55 → x_c + w/2 = 0,55).
+    h.pair(0.43, 1.20, -0.08, 0.24, 0.32, 0.32, azul, 'body');
+    h.pair(0.43, 1.33, -0.22, 0.24, 0.28, 0.24, branco, 'body');
+
+    // Cabeça arredondada fundida em cúpula contínua até y = 1,78 (frente -0,38).
+    h.box(0, 1.40, -0.09, 0.86, 0.38, 0.58, azul, 'head');
+    h.box(0, 1.61, -0.07, 0.58, 0.34, 0.46, azul, 'head');
+
+    // Dois olhos brancos grandes redondos (cruz de 2 caixas) com pupila preta,
+    // bem visíveis de frente, acima da boca rosa pequena.
+    h.pair(0.15, 1.58, -0.39, 0.26, 0.20, 0.12, branco, 'head');
+    h.pair(0.15, 1.58, -0.40, 0.19, 0.26, 0.12, branco, 'head');
+    h.pair(0.15, 1.57, -0.47, 0.11, 0.13, 0.06, preto, 'head');
+    h.box(0, 1.32, -0.38, 0.14, 0.06, 0.08, rosa, 'head');
+  },
+};
+
+// #86 Seel — lote 22 (/tmp/opencode/refs-lote22/seel-official.jpg + seel-icon.png).
+// Filhote de foca branco-azulado deitado e curvado (sombreado azul-cinza para
+// volume real no motor Aurora): corpo baixo e comprido no chão, cabeça redonda
+// em cúpula projetada à frente (coroa tocando maxY = 1,21) com chifrinho creme
+// MINÚSCULO na testa, olhos pretos grandes e lisos, nariz rosa-acinzentado e
+// lábio creme fino com pontinha de língua. Remos dianteiros largos abertos nos
+// lados (±0,395 exato) e cauda bifurcada em leque horizontal chato atrás.
+// Sem 'limb'/'wing': barbatanas em 'body' e cauda em 'tail'. Porte 0,79×1,21.
+const SEEL: SpeciesArt = {
+  build(h) {
+    const pele = '#dce6ee';
+    const sombra = '#b8c9d8';
+    const creme = '#efe3bf';
+    const nariz = '#8a5d67';
+    const lingua = '#d88ea2';
+    const olho = '#1b2028';
+
+    // Corpo de foca baixo e comprido deitado no chão (base sombra minY = 0).
+    h.box(0, 0.11, 0.12, 0.64, 0.22, 0.88, sombra, 'body');
+    h.box(0, 0.26, 0.16, 0.62, 0.34, 0.80, pele, 'body');
+    h.box(0, 0.40, 0.22, 0.46, 0.24, 0.50, pele, 'body');
+    h.box(0, 0.26, -0.22, 0.56, 0.30, 0.36, pele, 'body');
+
+    // Remos dianteiros abertos para os lados e para a frente (±0,395 exato).
+    h.pair(0.30, 0.16, -0.26, 0.19, 0.20, 0.30, pele, 'body');
+    h.pair(0.30, 0.06, -0.30, 0.19, 0.12, 0.30, sombra, 'body');
+
+    // Cauda bifurcada em leque horizontal chato (pedúnculo conectado em X).
+    h.box(0, 0.38, 0.52, 0.26, 0.20, 0.30, pele, 'tail');
+    h.pair(0.22, 0.50, 0.62, 0.30, 0.12, 0.24, pele, 'tail');
+
+    // Cabeça redonda suave (cúpula 0,58 → 0,48 → 0,32, topo y = 1,21).
+    h.box(0, 0.68, -0.22, 0.58, 0.32, 0.48, pele, 'head');
+    h.box(0, 0.90, -0.21, 0.48, 0.28, 0.42, pele, 'head');
+    h.box(0, 1.10, -0.20, 0.32, 0.22, 0.32, pele, 'head');
+    // Chifrinho creme minúsculo integrado na frente da coroa (topo em 1,19).
+    h.box(0, 1.14, -0.36, 0.06, 0.10, 0.08, creme, 'head');
+    // Focinho curto com nariz pequeno e lábio creme fino.
+    h.box(0, 0.68, -0.47, 0.28, 0.16, 0.12, pele, 'head');
+    h.box(0, 0.75, -0.53, 0.08, 0.05, 0.06, nariz, 'head');
+    h.box(0, 0.65, -0.53, 0.24, 0.06, 0.06, creme, 'head');
+    h.box(0, 0.615, -0.54, 0.08, 0.04, 0.06, lingua, 'head');
+    // Olhos pretos grandes e lisos na face frontal, próximos.
+    h.pair(0.11, 0.89, -0.42, 0.11, 0.14, 0.12, olho, 'head');
+  },
+};
+
+// #87 Dewgong — lote 22 (/tmp/opencode/refs-lote22/dewgong-official.jpg + dewgong-icon.png).
+// Leão-marinho/narval branco-azulado esbelto e alongado (sombreado azul-cinza
+// para volume), pescoço curvo em arco avançando para a frente (degraus -Z) e
+// cabeça-cunha pequena projetada à frente do peito (menos vertical, mais foca),
+// olhos pretos grandes e lisos na face, nariz mínimo e presinhas finas, chifre
+// creme longo inclinado até maxY = 1,66 exato, barbatanas peitorais nos flancos
+// e cauda bifurcada em leque horizontal largo e fino cujos lobos chegam a
+// x = ±0,515 exato. Porte 1,03×1,66 (espaço normalizado: ±0,515, Y 0..1,66).
+const DEWGONG: SpeciesArt = {
+  build(h) {
+    const pele = '#dce7f1';
+    const sombra = '#b7ccdc';
+    const caudaSombra = '#a3bfd4';
+    const creme = '#e8d6a2';
+    const olho = '#1b1e28';
+    const nariz = '#7a626a';
+    const dente = '#ffffff';
+
+    // Tronco oval largo e arredondado com base azul-cinza no chão (minY = 0).
+    h.box(0, 0.11, 0.12, 0.68, 0.22, 0.86, sombra, 'body');
+    h.box(0, 0.29, 0.12, 0.68, 0.38, 0.80, pele, 'body');
+    h.box(0, 0.52, -0.18, 0.58, 0.36, 0.52, pele, 'body');
+
+    // Barbatanas peitorais nos flancos baixos.
+    h.pair(0.30, 0.40, -0.22, 0.20, 0.24, 0.30, pele, 'body');
+    h.pair(0.39, 0.16, -0.18, 0.25, 0.32, 0.36, sombra, 'body');
+
+    // Cauda bifurcada em leque horizontal largo e fino (pontas exatas ±0,515).
+    h.box(0, 0.34, 0.50, 0.30, 0.20, 0.30, pele, 'tail');
+    h.pair(0.30, 0.45, 0.60, 0.42, 0.12, 0.26, caudaSombra, 'tail');
+
+    // Pescoço curvo em arco avançando em Z (-0,26 → -0,38 → -0,50) e cabeça
+    // projetada bem à frente do peito com focinho pontiagudo (w 0,30 → 0,13).
+    h.box(0, 0.82, -0.26, 0.30, 0.30, 0.34, pele, 'head');
+    h.box(0, 1.08, -0.36, 0.24, 0.30, 0.28, pele, 'head');
+    h.box(0, 1.33, -0.46, 0.26, 0.28, 0.30, pele, 'head');
+    h.box(0, 1.48, -0.50, 0.30, 0.22, 0.32, pele, 'head');
+    h.box(0, 1.58, -0.50, 0.20, 0.10, 0.24, pele, 'head');
+    h.box(0, 1.43, -0.68, 0.20, 0.12, 0.16, pele, 'head');
+    h.box(0, 1.42, -0.76, 0.13, 0.09, 0.10, pele, 'head');
+    h.box(0, 1.44, -0.80, 0.05, 0.04, 0.04, nariz, 'head');
+    h.pair(0.04, 1.37, -0.70, 0.03, 0.05, 0.05, dente, 'head');
+    h.pair(0.08, 1.52, -0.64, 0.09, 0.12, 0.12, olho, 'head');
+
+    // Chifre creme longo inclinado para a frente até y = 1,66 exato.
+    h.box(0, 1.56, -0.54, 0.13, 0.14, 0.14, creme, 'head');
+    h.box(0, 1.62, -0.57, 0.08, 0.08, 0.10, creme, 'head');
+  },
+};
+
 export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
+  62: POLIWRATH,
   63: ABRA,
   64: KADABRA,
   65: ALAKAZAM,
@@ -1413,6 +1565,8 @@ export const ART_B03: Readonly<Record<number, SpeciesArt>> = {
   82: MAGNETON,
   84: DODUO,
   85: DODRIO,
+  86: SEEL,
+  87: DEWGONG,
   88: GRIMER,
   89: MUK,
   90: SHELLDER,

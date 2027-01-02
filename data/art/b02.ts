@@ -815,12 +815,198 @@ const GOLBAT: SpeciesArt = {
 };
 
 
+// #37 Vulpix — filhote de raposa castanho-alaranjada, 6 cachos na testa e cauda enrolada.
+const VULPIX: SpeciesArt = {
+  build(h) {
+    const pelo = '#b85c38';
+    const peloEscuro = '#964126';
+    const cacho = '#ef6a2c';
+    const cachoEscuro = '#cf4f1c';
+    const creme = '#f3dfbe';
+    const orelhaInt = '#4b2a20';
+    const olho = '#6f684d';
+    const pupila = '#221915';
+    const nariz = '#2b1d19';
+
+    // Tronco compacto castanho-avermelhado com peito e placa creme.
+    h.box(0, 0.38, 0.08, 0.46, 0.28, 0.64, pelo, 'body');
+    h.box(0, 0.48, -0.22, 0.30, 0.30, 0.24, pelo, 'body');
+    h.box(0, 0.41, -0.35, 0.26, 0.22, 0.08, creme, 'body');
+
+    // Quatro patas curtas castanhas separadas em X e Z.
+    h.pair(0.18, 0.15, -0.16, 0.14, 0.30, 0.17, peloEscuro, 'limb');
+    h.pair(0.19, 0.15, 0.28, 0.15, 0.30, 0.18, peloEscuro, 'limb');
+
+    // Cabeça de raposa com focinho curto projetado, nariz escuro e olhos verde-acinzentados grandes.
+    h.box(0, 0.67, -0.32, 0.40, 0.32, 0.34, pelo, 'head');
+    h.box(0, 0.59, -0.53, 0.20, 0.16, 0.20, pelo, 'head');
+    h.box(0, 0.64, -0.64, 0.08, 0.06, 0.08, nariz, 'head');
+    h.pair(0.13, 0.73, -0.50, 0.12, 0.14, 0.08, olho, 'head');
+    h.pair(0.13, 0.725, -0.54, 0.08, 0.09, 0.07, pupila, 'head');
+
+    // Orelhas grandes pontudas projetadas para os lados, com interior marrom-escuro na frente.
+    h.pair(0.25, 0.85, -0.26, 0.20, 0.26, 0.14, pelo, 'head');
+    h.pair(0.32, 1.01, -0.25, 0.12, 0.16, 0.10, peloEscuro, 'head');
+    h.pair(0.26, 0.87, -0.34, 0.13, 0.17, 0.07, orelhaInt, 'head');
+
+    // Seis cachos vermelho-alaranjados enrolados e escalonados no topo, deixando orelhas livres.
+    h.box(0, 1.03, -0.24, 0.18, 0.22, 0.20, cacho, 'head');
+    h.pair(0.12, 0.98, -0.30, 0.14, 0.20, 0.20, cacho, 'head');
+    h.box(0, 0.92, -0.45, 0.20, 0.14, 0.12, cachoEscuro, 'head');
+
+    // Cauda grande enrolada para trás e para cima: toca x = -0,47 e +0,47 (largura total = 0,94 = meta.width).
+    h.box(0, 0.58, 0.42, 0.34, 0.34, 0.26, cachoEscuro, 'tail');
+    h.box(0, 0.78, 0.56, 0.30, 0.38, 0.28, cacho, 'tail');
+    h.pair(0.19, 0.74, 0.62, 0.22, 0.36, 0.26, cacho, 'tail');
+    h.pair(0.36, 0.66, 0.60, 0.22, 0.28, 0.26, cachoEscuro, 'tail');
+  },
+};
+
+// #58 Growlithe — filhote laranja de listras escuras, topete e peito creme e cauda curta.
+const GROWLITHE: SpeciesArt = {
+  build(h) {
+    const laranja = '#e6843a';
+    const listra = '#26282c';
+    const creme = '#f2e2c4';
+    const cremeSombra = '#dec49a';
+    const orelhaInt = '#4a3c34';
+    const olho = '#26201e';
+    const nariz = '#26201e';
+
+    // Corpo laranja compacto com duas faixas pretas largas envolvendo dorso e flancos.
+    h.box(0, 0.47, 0.10, 0.64, 0.38, 0.72, laranja, 'body');
+    h.box(0, 0.53, -0.02, 0.72, 0.26, 0.12, listra, 'body');
+    h.box(0, 0.53, 0.30, 0.72, 0.24, 0.12, listra, 'body');
+
+    // Peito/juba fofos creme-bege só na frente do peito, sem cobrir os flancos laranjas listrados.
+    h.box(0, 0.53, -0.33, 0.38, 0.42, 0.24, creme, 'body');
+    h.box(0, 0.34, -0.37, 0.26, 0.20, 0.20, creme, 'body');
+
+    // Quatro patas laranjas com unhas creme (frontais com faixa preta), mantendo |x| máx em 0,49.
+    h.pair(0.19, 0.17, -0.20, 0.16, 0.34, 0.18, laranja, 'limb');
+    h.pair(0.19, 0.07, -0.21, 0.17, 0.14, 0.20, creme, 'limb');
+    h.pair(0.19, 0.24, -0.20, 0.18, 0.08, 0.20, listra, 'limb');
+    h.pair(0.21, 0.16, 0.34, 0.18, 0.32, 0.20, laranja, 'limb');
+
+    // Cabeça laranja com focinho creme curto, nariz escuro e olhos pequenos escuros.
+    h.box(0, 0.86, -0.32, 0.44, 0.34, 0.36, laranja, 'head');
+    h.box(0, 0.79, -0.55, 0.30, 0.20, 0.20, creme, 'head');
+    h.box(0, 0.85, -0.66, 0.10, 0.08, 0.08, nariz, 'head');
+    h.pair(0.13, 0.94, -0.52, 0.09, 0.10, 0.10, olho, 'head');
+
+    // Orelhas triangulares/caídas laterais com interior escuro.
+    h.pair(0.27, 0.90, -0.28, 0.18, 0.24, 0.18, laranja, 'head');
+    h.pair(0.275, 0.90, -0.38, 0.11, 0.16, 0.08, orelhaInt, 'head');
+
+    // Topete creme grande e ondulado na testa subindo até y = 1,28.
+    h.box(0, 1.05, -0.47, 0.32, 0.14, 0.20, creme, 'head');
+    h.box(-0.04, 1.18, -0.42, 0.20, 0.20, 0.18, creme, 'head');
+    h.box(0.11, 1.11, -0.43, 0.14, 0.14, 0.16, cremeSombra, 'head');
+
+    // Cauda creme curta enrolada para cima em leque fofo, abrindo exatamente ±0,52 (largura 1,04 = meta.width).
+    h.box(0, 0.56, 0.52, 0.26, 0.22, 0.28, cremeSombra, 'tail');
+    h.box(0, 0.76, 0.66, 0.32, 0.30, 0.24, creme, 'tail');
+    h.box(0, 0.93, 0.60, 0.24, 0.14, 0.22, creme, 'tail');
+    h.pair(0.32, 0.74, 0.64, 0.40, 0.30, 0.28, creme, 'tail');
+  },
+};
+
+// #60 Poliwag — girino azul redondo sem braços, barriga branca com espiral preta e cauda chata.
+const POLIWAG: SpeciesArt = {
+  build(h) {
+    const azul = '#5791d2';
+    const caudaAzul = '#93c6ee';
+    const branco = '#f7f5ee';
+    const preto = '#16161a';
+    const rosa = '#f08bb0';
+    const rosaEscura = '#d66b92';
+
+    // Corpo esférico azul arredondado em degraus: largura máx 0,75 (±0,375) para sx = sy = 1.
+    h.box(0, 0.34, 0.02, 0.60, 0.36, 0.48, azul, 'body');
+    h.box(0, 0.52, 0.02, 0.75, 0.42, 0.56, azul, 'body');
+    h.box(0, 0.82, 0.02, 0.68, 0.36, 0.52, azul, 'head');
+    h.box(0, 1.04, 0.02, 0.46, 0.20, 0.38, azul, 'head');
+
+    // Barriga branca enorme em disco octogonal ocupando a frente inferior.
+    h.box(0, 0.44, -0.26, 0.56, 0.56, 0.12, branco, 'body');
+    h.box(0, 0.44, -0.26, 0.64, 0.42, 0.12, branco, 'body');
+
+    // Espiral preta contínua em 6 barras de 0,06, canal branco único aberto até a borda (sem "G" fechado).
+    h.box(0, 0.58, -0.31, 0.46, 0.06, 0.12, preto, 'body');
+    h.box(0.2, 0.42, -0.31, 0.06, 0.38, 0.12, preto, 'body');
+    h.box(0.04, 0.26, -0.31, 0.38, 0.06, 0.12, preto, 'body');
+    h.box(-0.12, 0.36, -0.31, 0.06, 0.26, 0.12, preto, 'body');
+    h.box(-0.03, 0.46, -0.31, 0.24, 0.06, 0.12, preto, 'body');
+    h.box(0.06, 0.42, -0.31, 0.06, 0.14, 0.12, preto, 'body');
+
+    // Lábio/narizinho rosa discreto acima da barriga e olhos pretos grandes com brilho branco.
+    h.box(0, 0.77, -0.29, 0.17, 0.11, 0.10, rosa, 'head');
+    h.box(0, 0.77, -0.345, 0.09, 0.06, 0.05, rosaEscura, 'head');
+    h.pair(0.19, 0.87, -0.25, 0.14, 0.21, 0.08, preto, 'head');
+    h.pair(0.175, 0.92, -0.295, 0.05, 0.06, 0.05, branco, 'head');
+
+    // Duas patinhas azuis visíveis na base, sem braços.
+    h.pair(0.18, 0.13, -0.12, 0.16, 0.26, 0.22, azul, 'limb');
+
+    // Cauda chata oval azul-clara comprida atrás com nervura central azul.
+    h.box(0, 0.30, 0.38, 0.32, 0.10, 0.24, caudaAzul, 'tail');
+    h.box(0, 0.28, 0.64, 0.46, 0.09, 0.34, caudaAzul, 'tail');
+    h.box(0, 0.27, 0.89, 0.32, 0.08, 0.24, caudaAzul, 'tail');
+    h.box(0, 0.32, 0.64, 0.08, 0.05, 0.56, azul, 'tail');
+  },
+};
+
+// #61 Poliwhirl — corpo oval azul, braços com mãos brancas grandes, espiral e olhos salientes no topo.
+const POLIWHIRL: SpeciesArt = {
+  build(h) {
+    const azul = '#5791d2';
+    const branco = '#f7f5ee';
+    const preto = '#16161a';
+    const rosa = '#f08bb0';
+    const rosaEscura = '#d66b92';
+
+    // Corpo oval azul com base mais estreita sobre os tornozelos; cúpula da cabeça acima.
+    h.box(0, 0.56, 0.02, 0.60, 0.68, 0.50, azul, 'body');
+    h.box(0, 0.32, 0.02, 0.50, 0.26, 0.42, azul, 'body');
+    h.box(0, 1.00, -0.02, 0.56, 0.26, 0.46, azul, 'head');
+
+    // Braços levantados e afastados: mãos brancas grandes totalmente visíveis acima da linha da barriga.
+    h.pair(0.27, 0.70, -0.02, 0.20, 0.20, 0.20, azul, 'body');
+    h.pair(0.37, 0.80, -0.08, 0.14, 0.22, 0.22, branco, 'body');
+    h.pair(0.33, 0.92, -0.12, 0.10, 0.12, 0.12, branco, 'body');
+
+    // Pés azuis grandes e chatos apoiados no chão, com canela curta no mesmo cluster.
+    h.pair(0.20, 0.17, 0.0, 0.20, 0.26, 0.22, azul, 'limb');
+    h.pair(0.21, 0.07, -0.09, 0.28, 0.14, 0.38, azul, 'limb');
+
+    // Barriga branca com espiral preta de canal contínuo aberto, projetada 0,07 à frente da placa.
+    h.box(0, 0.47, -0.26, 0.48, 0.56, 0.16, branco, 'body');
+    h.box(0, 0.47, -0.26, 0.52, 0.40, 0.16, branco, 'body');
+    h.box(0, 0.59, -0.34, 0.39, 0.06, 0.12, preto, 'body');
+    h.box(0.16, 0.46, -0.34, 0.06, 0.33, 0.12, preto, 'body');
+    h.box(0.03, 0.32, -0.34, 0.32, 0.06, 0.12, preto, 'body');
+    h.box(-0.1, 0.41, -0.34, 0.06, 0.23, 0.12, preto, 'body');
+    h.box(-0.02, 0.49, -0.34, 0.21, 0.06, 0.12, preto, 'body');
+    h.box(0.05, 0.46, -0.34, 0.06, 0.12, 0.12, preto, 'body');
+
+    // Bocinha rosa pequena entre os olhos salientes e a barriga.
+    h.box(0, 0.91, -0.27, 0.16, 0.10, 0.10, rosa, 'head');
+    h.box(0, 0.91, -0.325, 0.08, 0.05, 0.05, rosaEscura, 'head');
+
+    // Olhos grandes salientes no topo da cabeça: pedúnculo azul, esclera branca e pupila preta (topo em 1,39).
+    h.pair(0.19, 1.25, -0.03, 0.23, 0.28, 0.26, azul, 'head');
+    h.pair(0.19, 1.25, -0.17, 0.20, 0.20, 0.10, branco, 'head');
+    h.pair(0.19, 1.25, -0.23, 0.13, 0.13, 0.08, preto, 'head');
+  },
+};
+
 export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   32: NIDORAN_M,
   33: NIDORINO,
   34: NIDOKING,
   35: CLEFAIRY,
   36: CLEFABLE,
+  37: VULPIX,
   38: NINETALES,
   39: JIGGLYPUFF,
   40: WIGGLYTUFF,
@@ -835,5 +1021,8 @@ export const ART_B02: Readonly<Record<number, SpeciesArt>> = {
   55: GOLDUCK,
   56: MANKEY,
   57: PRIMEAPE,
+  58: GROWLITHE,
   59: ARCANINE,
+  60: POLIWAG,
+  61: POLIWHIRL,
 };
