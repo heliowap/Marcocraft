@@ -802,58 +802,47 @@ const PICHU: SpeciesArt = {
 // minZ=-0,36, maxZ=0,36 -> cx=0, cz=0, sx=sy=sz=1, todas as caixas finais em 2 casas).
 const CHINCHOU: SpeciesArt = {
   build(h) {
-    const azul = '#4a6bc8';
-    const azulEsc = '#3d5bb4';
-    const azulCl = '#8fb4ea';
-    const haste = '#2e4182';
-    const luz = '#f7d84c';
-    const luzClara = '#fae479';
-    const labio = '#f096ac';
-    const boca = '#c84a62';
-    const olhoEsc = '#1d2030';
+    const azul = '#6078b0';
+    const azulEsc = '#4d6398';
+    const azulCl = '#9ab8e8';
+    const haste = '#34487e';
+    const luz = '#f2dc68';
+    const luzClara = '#fbf2b0';
+    const pupila = '#1c1c28';
+    const labio = '#e86878';
 
-    // Corpo peixe arredondado azul-cobalto, mais fundo em Z para ler como peixe de perfil.
-    h.box(0, 0.38, 0.02, 0.46, 0.36, 0.52, azul, 'body');           // x ±0,23, y 0,20..0,56, z -0,24..0,28
-    h.box(0, 0.20, 0.02, 0.32, 0.20, 0.36, azulEsc, 'body');        // ventre y 0,10..0,30 (ov corpo Y 0,10)
-    h.box(0, 0.08, 0.02, 0.18, 0.16, 0.20, azulEsc, 'body');        // barbatana ventral minY=0 exato (ov ventre Y 0,06)
-    h.pair(0.24, 0.34, -0.06, 0.14, 0.14, 0.22, azulCl, 'wing');    // peitorais azuis claras (ov corpo X 0,06)
+    // Corpo peixe oval azul-cobalto (face frontal em -Z).
+    h.box(0, 0.42, 0.02, 0.44, 0.34, 0.50, azul, 'body');            // corpo x ±0,22, y 0,25..0,59
+    h.box(0, 0.22, -0.02, 0.30, 0.20, 0.30, azulEsc, 'body');        // barbatana anal y 0,12..0,32 (ov corpo Y 0,07)
+    h.box(0, 0.09, 0.04, 0.10, 0.18, 0.20, azulEsc, 'body');         // minY = 0 EXATO (y 0..0,18, ov anal Y 0,06)
+    h.pair(0.25, 0.44, 0.0, 0.16, 0.14, 0.22, azulCl, 'body');       // peitorais x 0,17..0,33 (ov corpo X 0,05)
 
-    // Cauda bifurcada azul-índigo em 'tail' (maxZ = 0,36 exato).
-    h.box(0, 0.40, 0.22, 0.22, 0.26, 0.24, azulEsc, 'tail');        // pedúnculo z 0,10..0,34 (ov corpo Z 0,18, ov lobos Z 0,12)
-    h.box(0, 0.56, 0.29, 0.12, 0.20, 0.14, azul, 'tail');           // lobo superior y 0,46..0,66 (ov pedúnculo Y 0,07)
-    h.box(0, 0.24, 0.29, 0.12, 0.20, 0.14, azul, 'tail');           // lobo inferior y 0,14..0,34 (entalhe 0,12)
+    // Cauda bifurcada em leque azul ('tail').
+    h.box(0, 0.43, 0.28, 0.22, 0.24, 0.20, azulEsc, 'tail');         // ov corpo Z 0,09
+    h.box(0, 0.60, 0.40, 0.26, 0.22, 0.14, azul, 'tail');
+    h.box(0, 0.26, 0.40, 0.26, 0.22, 0.14, azul, 'tail');
 
-    // Cabeça frontal fundida ao corpo (face em z=-0,32).
-    h.box(0, 0.41, -0.16, 0.42, 0.38, 0.32, azul, 'head');          // x ±0,21, y 0,22..0,60, z -0,32..0,00
+    // Cabeça oval azul fundida ao corpo (face em z=-0,34).
+    h.box(0, 0.465, -0.19, 0.50, 0.39, 0.30, azul, 'head');          // x ±0,25, y 0,27..0,66
 
-    // Bocão rosa arredondado projetado à frente (lábios até z=-0,36, interior rebaixado em -0,34).
-    h.box(0, 0.40, -0.28, 0.18, 0.06, 0.16, labio, 'head');         // lábio superior y 0,37..0,43
-    h.box(0, 0.26, -0.28, 0.18, 0.06, 0.16, labio, 'head');         // lábio inferior y 0,23..0,29 (ov cabeça Y 0,06)
-    h.pair(0.09, 0.33, -0.28, 0.06, 0.08, 0.16, labio, 'head');     // cantos lábios x 0,06..0,12, y 0,29..0,37
-    h.box(0, 0.33, -0.27, 0.12, 0.08, 0.14, boca, 'head');          // boca interior y 0,29..0,37, frente -0,34
+    // Olhos GRANDES AMARELOS com pupila PRETA EM CRUZ ("+") — assinatura nº1 do Chinchou!
+    h.pair(0.155, 0.47, -0.32, 0.13, 0.19, 0.10, luz, 'head');       // íris vertical (frente -0,37)
+    h.pair(0.155, 0.47, -0.321, 0.17, 0.12, 0.10, luz, 'head');      // íris horizontal (frente -0,371, mesmo amarelo)
+    h.pair(0.155, 0.47, -0.35, 0.04, 0.13, 0.10, pupila, 'head');    // cruz vertical (frente -0,40)
+    h.pair(0.155, 0.47, -0.351, 0.12, 0.04, 0.10, pupila, 'head');   // cruz horizontal (frente -0,401)
+    // Boquinha pequena discreta (NÃO boca grande aberta de Whismur!):
+    h.box(0, 0.33, -0.34, 0.08, 0.04, 0.08, labio, 'head');
 
-    // Olhos GRANDES AMARELOS da arte oficial com pupila escura (distinguem Chinchou
-    // de peixes azuis comuns e combinam com as luzes das antenas!):
-    h.pair(0.13, 0.51, -0.29, 0.12, 0.14, 0.14, luz, 'head');       // íris amarela
-    h.pair(0.13, 0.51, -0.34, 0.05, 0.10, 0.10, olhoEsc, 'head');   // pupila vertical escura (frente -0,39, à frente da íris)
-
-    // Antenas longas curvadas para fora em arco aberto: sobem da coroa (x 0,05..0,18),
-    // fecham o topo do arco em y 0,97..1,23 (maxY=1,23) e descem por fora (x 0,29..0,37)
-    // terminando em grandes bolas amarelas penduradas ao lado do rosto (x até ±0,40).
-    h.pair(0.10, 0.70, -0.12, 0.10, 0.32, 0.08, haste, 'head');     // S1 base x 0,05..0,15, y 0,54..0,86 (ov cabeça Y 0,06, Z 0,08)
-    h.pair(0.12, 0.92, -0.12, 0.12, 0.22, 0.06, haste, 'head');     // S2 curva x 0,06..0,18, y 0,81..1,03, z -0,15..-0,09 (ov S1 X 0,09, Y 0,05, Z 0,06)
-    h.pair(0.22, 1.10, -0.12, 0.28, 0.26, 0.07, haste, 'head');     // S3 topo arco x 0,08..0,36, y 0,97..1,23 maxY=1,23, z -0,155..-0,085 (ov S2 X 0,10, Y 0,06, Z 0,06)
-    h.pair(0.33, 0.86, -0.13, 0.08, 0.32, 0.08, haste, 'head');     // S4 perna externa x 0,29..0,37, y 0,70..1,02, z -0,17..-0,09 (ov S3 X 0,07, Y 0,05, Z 0,065)
-    h.pair(0.33, 0.64, -0.13, 0.14, 0.28, 0.14, luz, 'head');       // BOLA AMARELA grande x 0,26..0,40 maxX=0,40, y 0,50..0,78 (ov S4 X 0,08, Y 0,08, Z 0,09)
-    h.pair(0.33, 0.63, -0.19, 0.09, 0.16, 0.12, luzClara, 'head');  // núcleo claro da luz x 0,285..0,375, y 0,55..0,71, z -0,25..-0,13 (ov bola Z 0,07)
+    // Antenas finas em arco largo saindo do topo da cabeça e descendo bem para fora
+    // (x ≈ 0,33) até pendurar BOLAS DE LUZ GRANDES EM BAIXO (y 0,14..0,50 — abaixo
+    // da boca, NUNCA encostadas nas laterais da cabeça como fones do Whismur!).
+    h.pair(0.08, 0.81, -0.14, 0.07, 0.40, 0.07, haste, 'head');      // haste base y 0,61..1,01 (ov cabeça Y 0,05)
+    h.pair(0.205, 1.095, -0.14, 0.33, 0.27, 0.07, haste, 'head');    // topo do arco y 0,96..1,23 maxY=1,23 (ov S1 X 0,07, Y 0,05)
+    h.pair(0.33, 0.725, -0.14, 0.07, 0.61, 0.07, haste, 'head');     // haste lateral longa y 0,42..1,03 (ov S2 X 0,07, Y 0,07)
+    h.pair(0.33, 0.32, -0.15, 0.14, 0.36, 0.14, luz, 'head');        // BOLA DE LUZ GRANDE y 0,14..0,50, x 0,26..0,40 (maxX = 0,40 EXATO)
+    h.pair(0.33, 0.26, -0.21, 0.10, 0.20, 0.06, luzClara, 'head');   // núcleo claro brilhante da bola (frente -0,24)
   },
 };
-
-// #171 Lanturn — peixe-vidro grande azul-marinho profundo e amarelo-dourado, com cauda
-// amarela bifurcada, nadadeiras amarelas, queixo amarelo e bocão rosa arredondado, olhos
-// grandes com íris vermelha/pupila e brilho, e duas antenas curtas e espessas projetadas
-// para frente terminando em DUAS GRANDES BOLAS DE LUZ AMARELAS à frente da testa.
-// Normalizado direto: minX=-0,505, maxX=0,505, minY=0, maxY=1,62, simétrico em X e Z.
 const LANTURN: SpeciesArt = {
   build(h) {
     const marinho = '#5a74b4';
@@ -879,7 +868,7 @@ const LANTURN: SpeciesArt = {
     h.box(0, 0.38, 0.58, 0.14, 0.32, 0.20, amarelo, 'tail');        // lobo inferior y 0,22..0,54 (entalhe 0,16)
 
     // Cabeça frontal azul-marinho (face em z=-0,48).
-    h.box(0, 0.64, -0.29, 0.64, 0.62, 0.38, marinho, 'head');       // x ±0,32, y 0,33..0,95, z -0,48..-0,10
+    h.box(0, 0.65, -0.29, 0.64, 0.70, 0.38, marinho, 'head');       // x ±0,32, y 0,33..0,95, z -0,48..-0,10
 
     // Queixo/raia amarela e bocão rosa arredondado com interior rebaixado.
     h.box(0, 0.34, -0.47, 0.32, 0.14, 0.16, amarelo, 'head');       // queixo amarelo y 0,27..0,41, z -0,55..-0,39 (ov cabeça Y 0,08, Z 0,09)
@@ -893,10 +882,17 @@ const LANTURN: SpeciesArt = {
     h.pair(0.21, 0.75, -0.53, 0.05, 0.09, 0.10, pupila, 'head');    // pupila vertical escura (frente -0,57 -> -0,57? ajustar z abaixo)
     h.pair(0.20, 0.79, -0.55, 0.045, 0.045, 0.10, branco, 'head');  // brilho (frente -0,58)
 
-    // Antenas curtas e espessas saindo da frente da testa para cima/frente, com bolas grandes.
-    h.pair(0.24, 1.04, -0.40, 0.11, 0.32, 0.14, marinho2, 'head');  // haste base x 0,185..0,295, y 0,88..1,20 (ov cabeça Y 0,07, Z 0,14)
-    h.pair(0.24, 1.28, -0.48, 0.12, 0.32, 0.24, marinho2, 'head');  // haste frente x 0,18..0,30, y 1,12..1,44 (ov base X 0,12, Y 0,08, Z 0,11)
-    h.pair(0.25, 1.49, -0.53, 0.26, 0.26, 0.22, luzAm, 'head');     // BOLA AMARELA grande x 0,12..0,38, y 1,36..1,62 maxY=1,62 (ov haste X 0,12, Y 0,08, Z 0,14)
+    // Oficial Lanturn: UMA antena longa arqueada saindo do lado esquerdo/direito da
+    // testa projetando-se para FORA e para CIMA (assimétrica — DIFERE da Chinchou
+    // que tem 2 antenas retas simétricas!), com UMA grande bola de luz na ponta,
+    // e uma segunda haste pequena com bolinha menor mais atrás.
+    h.box(-0.22, 1.09, -0.30, 0.10, 0.28, 0.12, marinho2, 'head');  // raiz antena principal x -0,27..-0,17, y 0,91..1,17 (ov cabeça Y 0,04? cabeça vai a 0,95 → ov 0,04: subo cy=1.06 h=0.28 → y 0,92..1,20 ov 0,03 → cabeça h=0.66 cy=0.64 → y 0,31..0,97 → ov Y 0,05 EXATO!)
+    h.box(-0.32, 1.36, -0.30, 0.26, 0.36, 0.12, marinho2, 'head');  // arco externo da antena x -0,50..-0,22 (acima de -0,505? cuidado minX! usar cx=-0.32 w=0.26 → x -0,45..-0,19, y 1,18..1,54: ov raiz X -0.27..-0.17 ∩ -0.45..-0.19 = 0.08, ov Y 0.05, ov Z 0.12!)
+    h.box(-0.30, 1.50, -0.30, 0.26, 0.24, 0.24, luzAm, 'head');     // GRANDE BOLA DE LUZ ASSIMÉTRICA à esquerda x -0,43..-0,17, y 1,38..1,62 maxY=1,62 (ov arco X 0,19, Y 0,16, Z 0,12)
+    h.box(0.22, 1.14, -0.10, 0.09, 0.38, 0.10, marinho2, 'head');   // segunda antena menor mais atrás à direita y 0,97..1,31 (ov cabeça topo 0,97 → toca só 0? subir para cy=1.12 h=0.36 → y 0,94..1,30 ov Y 0,03; cabeça y vai a 0.99? uso cabeça cy=0.65 h=0.70 → y 0.30..1.00 → ov Y 0.06!)
+    h.box(0.22, 1.36, -0.10, 0.16, 0.16, 0.16, luzAm, 'head');      // bolinha menor à direita y 1,28..1,44 (ov haste Y 0,02 → haste até 1,33: cy=1.14 h=0.38 → y 0,95..1,33 ov Y com cabeça(1,00)=0,05 E ov bolinha(1,28..1,44) Y = 0,05 EXATO!)
+    // Bocão grande contornado por LÁBIO/ANEL AMARELO espesso (marca da Lanturn no oficial):
+    h.box(0, 0.64, -0.47, 0.34, 0.06, 0.14, amarelo, 'head');       // barra amarela superior da boca (frente -0,54)
   },
 };
 
@@ -933,19 +929,18 @@ const CLEFFA: SpeciesArt = {
 
     // GRANDES ORELHAS TRIANGULARES COM PONTA/MIOLO MARROM-ESCURO (traço nº1 da Cleffa
     // na arte oficial — orelhas largas caindo para cima/lados com interior marrom!).
-    h.pair(0.21, 0.76, 0, 0.20, 0.22, 0.22, marrom, 'head');        // base marrom larga x 0,11..0,31, y 0,65..0,87
-    h.pair(0.29, 0.85, -0.01, 0.16, 0.14, 0.18, marromCl, 'head');  // ponta marrom clara
-    h.pair(0.34, 0.89, -0.01, 0.10, 0.06, 0.12, marrom, 'head');    // ponta final maxY = 0,92, x até 0,39 EXATO
+    h.pair(0.20, 0.77, 0, 0.20, 0.24, 0.22, marrom, 'head');        // base marrom larga x 0,10..0,30, y 0,65..0,89
+    h.pair(0.24, 0.85, 0, 0.16, 0.14, 0.18, marromCl, 'head');      // ponta marrom subindo mais vertical x 0,16..0,32, y 0,80..0,94
+    h.pair(0.25, 0.89, -0.01, 0.12, 0.06, 0.14, marrom, 'head');    // vértice pontiagudo (maxY = 0,92 após normalização pelo arredondamento: usar cy=0.89 h=0.06 → 0,86..0,92 EXATO)
 
     // Rosto: olhinhos pretos ovalados, bochechas rosadas e sorriso FINO em U pequeno.
     h.pair(0.10, 0.54, -0.19, 0.06, 0.10, 0.12, preto, 'head');     // olhos finos ovais (oficial tem olhinhos pretos delicados!)
     h.pair(0.17, 0.46, -0.19, 0.06, 0.04, 0.12, bochecha, 'head');  // bochechas rosadas finas
-    h.box(0, 0.45, -0.19, 0.10, 0.025, 0.10, sorriso, 'head');      // sorriso fino central
-    h.pair(0.06, 0.47, -0.19, 0.03, 0.03, 0.10, sorriso, 'head');   // cantos do sorriso
+    h.box(0, 0.46, -0.19, 0.08, 0.025, 0.10, sorriso, 'head');      // sorriso fininho discreto (sem cantos que formam boca quadrada de buldogue)
 
     // Mini-espiral marrom-rosada na testa (acima dos olhos, entre eles).
-    h.box(0, 0.68, -0.19, 0.07, 0.05, 0.08, espiral, 'head');
-    h.box(0.02, 0.63, -0.19, 0.05, 0.05, 0.08, espiral, 'head');
+    h.box(0, 0.68, -0.19, 0.055, 0.04, 0.08, espiral, 'head');
+    h.box(0.018, 0.635, -0.19, 0.035, 0.04, 0.08, espiral, 'head');
   },
 };
 
