@@ -870,55 +870,56 @@ const WEEZING: SpeciesArt = {
 // Porte 0,99 × 1,21 escrito direto no espaço final (sx = sy = 1).
 const EXEGGCUTE: SpeciesArt = {
   build(h) {
-    const rosa = '#e8b0a8';
-    const rosaLuz = '#f2c4ba';
-    const rosaSombra = '#cc8e88';
-    const rachadura = '#fff2ec';
-    const cavidade = '#5c4646';
-    const gema = '#f5d35c';
-    const rosto = '#2b1d22';
-    const rosaOlho = '#8a5c60';
+    const casca = '#efc2b8';
+    const cascaLuz = '#f7d8d0';
+    const cascaSombra = '#d49c92';
+    const sulco = '#9c645e';
+    const rachadura = '#fff6f0';
+    const gema = '#f7d84b';
+    const preto = '#241a1e';
 
-    // --- Ovo central da frente ('head'): casca em 3 faixas ovais ---
-    h.box(0, 0.26, -0.19, 0.27, 0.12, 0.38, rosaSombra, 'head', { name: 'ovoFrenteBase' });
-    h.box(0, 0.46, -0.19, 0.38, 0.36, 0.38, rosa, 'head', { name: 'ovoFrenteMeio' });
-    h.box(0, 0.67, -0.19, 0.27, 0.14, 0.38, rosaLuz, 'head', { name: 'ovoFrenteTopo' });
-    h.box(-0.07, 0.545, -0.40, 0.075, 0.03, 0.12, rosto, 'head', { name: 'sobrancelhaEsq' });
-    h.box(0.07, 0.545, -0.40, 0.075, 0.03, 0.12, rosto, 'head', { name: 'sobrancelhaDir' });
-    h.box(-0.066, 0.49, -0.40, 0.05, 0.06, 0.12, rosto, 'head', { name: 'olhoOvoEsq' });
-    h.box(0.066, 0.49, -0.40, 0.05, 0.06, 0.12, rosto, 'head', { name: 'olhoOvoDir' });
-    h.box(0, 0.40, -0.40, 0.12, 0.03, 0.12, rosto, 'head', { name: 'bocaOvo' });
+    // Fundo escuro fino atrás dos ovos apenas para separar as silhuetas entre
+    // um ovo e outro no retrato (fica escondido atrás do cacho, nunca vira focinho).
+    h.box(0, 0.62, 0.12, 0.74, 0.92, 0.30, sulco, 'body');
 
-    // --- Ovo do topo ('body'): coroa em y = 1,21 e olhinhos serenos ---
-    h.box(0.02, 0.71, -0.02, 0.30, 0.18, 0.34, rosaSombra, 'body', { name: 'ovoTopoBase' });
-    h.box(0.02, 0.90, -0.02, 0.40, 0.32, 0.34, rosa, 'body', { name: 'ovoTopoMeio' });
-    h.box(0.02, 1.11, -0.02, 0.28, 0.20, 0.34, rosaLuz, 'body', { name: 'ovoTopoCoroa' });
-    h.box(-0.04, 0.88, -0.20, 0.06, 0.03, 0.08, rosaOlho, 'body', { name: 'olhoSerenoEsq' });
-    h.box(0.08, 0.88, -0.20, 0.06, 0.03, 0.08, rosaOlho, 'body', { name: 'olhoSerenoDir' });
+    // Ovo A — frente inferior central (rosto principal): base toca y=0.
+    h.box(0, 0.10, -0.28, 0.28, 0.20, 0.26, cascaSombra, 'head');
+    h.box(0, 0.31, -0.28, 0.36, 0.32, 0.28, casca, 'head');
+    h.box(0, 0.52, -0.28, 0.26, 0.12, 0.24, cascaLuz, 'head');
+    h.pair(0.07, 0.34, -0.42, 0.05, 0.07, 0.04, preto, 'head');
+    h.box(0, 0.24, -0.42, 0.12, 0.025, 0.04, preto, 'head');
 
-    // --- Ovo inferior esquerdo no chão ('body'): minY = 0 ---
-    h.box(-0.23, 0.09, -0.05, 0.25, 0.18, 0.36, rosaSombra, 'body', { name: 'ovoBaixoEsqBase' });
-    h.box(-0.23, 0.32, -0.05, 0.34, 0.40, 0.36, rosa, 'body', { name: 'ovoBaixoEsqMeio' });
-    h.box(-0.23, 0.55, -0.05, 0.24, 0.22, 0.36, rosaLuz, 'body', { name: 'ovoBaixoEsqTopo' });
+    // Ovo B — superior central (mais alto, toca maxY=1,21 exato), com olhinhos pontuais.
+    h.box(0, 0.82, -0.02, 0.36, 0.36, 0.32, casca, 'body');
+    h.box(0, 1.06, -0.02, 0.26, 0.30, 0.26, cascaLuz, 'body');      // topo 1,21 EXATO
+    h.pair(0.07, 0.86, -0.19, 0.04, 0.05, 0.05, preto, 'body');
 
-    // --- Ovo inferior direito no chão ('body'): minY = 0 ---
-    h.box(0.23, 0.09, -0.05, 0.25, 0.18, 0.36, rosaSombra, 'body', { name: 'ovoBaixoDirBase' });
-    h.box(0.23, 0.32, -0.05, 0.34, 0.40, 0.36, rosaLuz, 'body', { name: 'ovoBaixoDirMeio' });
-    h.box(0.23, 0.55, -0.05, 0.24, 0.22, 0.36, rosa, 'body', { name: 'ovoBaixoDirTopo' });
+    // Ovo C — inferior esquerdo no chão (minY=0, toca minX=-0,495 EXATO: -0,335-0,16=-0,495).
+    h.box(-0.335, 0.09, -0.06, 0.28, 0.18, 0.30, cascaSombra, 'body');
+    h.box(-0.325, 0.28, -0.06, 0.34, 0.30, 0.32, casca, 'body');    // minX -0,495!
+    h.box(-0.31, 0.47, -0.06, 0.24, 0.12, 0.26, cascaLuz, 'body');
+    // Rachaduras claras na casca deste ovo.
+    h.box(-0.35, 0.28, -0.23, 0.09, 0.035, 0.04, rachadura, 'body');
+    h.box(-0.30, 0.33, -0.23, 0.08, 0.035, 0.04, rachadura, 'body');
 
-    // --- Ovo lateral esquerdo rachado ('body'): minX = -0,495 ---
-    h.box(-0.325, 0.61, -0.08, 0.24, 0.14, 0.32, rosaSombra, 'body', { name: 'ovoRachadoBase' });
-    h.box(-0.325, 0.74, -0.08, 0.34, 0.24, 0.32, rosa, 'body', { name: 'ovoRachadoMeio' });
-    h.box(-0.325, 0.92, -0.08, 0.25, 0.24, 0.32, rosa, 'body', { name: 'ovoRachadoTopo' });
-    h.box(-0.34, 0.93, -0.25, 0.15, 0.09, 0.10, cavidade, 'body', { name: 'aberturaRachadura' });
-    h.box(-0.34, 0.93, -0.27, 0.08, 0.06, 0.10, gema, 'body', { name: 'gemaAparecendo' });
+    // Ovo D — inferior direito (com pontinho de olho tranquilo).
+    h.box(0.325, 0.09, -0.06, 0.28, 0.18, 0.30, cascaSombra, 'body'); // maxX 0,325+0,17 = 0,495 EXATO
+    h.box(0.325, 0.28, -0.06, 0.34, 0.30, 0.32, casca, 'body');
+    h.box(0.31, 0.47, -0.06, 0.24, 0.12, 0.26, cascaLuz, 'body');
+    h.box(0.31, 0.33, -0.23, 0.05, 0.03, 0.04, preto, 'body');
 
-    // --- Ovo lateral direito com rachadura clara ('body'): maxX = +0,495 ---
-    h.box(0.325, 0.63, -0.08, 0.24, 0.14, 0.32, rosaSombra, 'body', { name: 'ovoDirBase' });
-    h.box(0.325, 0.76, -0.08, 0.34, 0.24, 0.32, rosaLuz, 'body', { name: 'ovoDirMeio' });
-    h.box(0.325, 0.94, -0.08, 0.25, 0.24, 0.32, rosa, 'body', { name: 'ovoDirTopo' });
-    h.box(0.35, 0.80, -0.25, 0.15, 0.03, 0.10, rachadura, 'body', { name: 'zigueZague1' });
-    h.box(0.33, 0.75, -0.25, 0.06, 0.08, 0.10, rachadura, 'body', { name: 'zigueZague2' });
+    // Ovo E — lateral esquerdo MÉDIO-ALTO rachado no topo mostrando gema amarela
+    // (espaço entre ele e o ovo B, visível de frente acima do ovo C).
+    h.box(-0.27, 0.68, -0.04, 0.30, 0.30, 0.30, cascaSombra, 'body');
+    h.box(-0.27, 0.84, -0.04, 0.34, 0.20, 0.32, casca, 'body');
+    h.box(-0.27, 0.98, -0.04, 0.24, 0.12, 0.26, cascaLuz, 'body');
+    h.box(-0.27, 1.00, -0.16, 0.18, 0.12, 0.08, '#5c3832', 'body'); // abertura escura do ovo rachado
+    h.box(-0.27, 1.01, -0.19, 0.12, 0.08, 0.08, gema, 'body');      // gema amarela brilhante!
+
+    // Ovo F — lateral direito médio-alto (fecha o hexágono sem buraco central).
+    h.box(0.27, 0.68, -0.04, 0.30, 0.30, 0.30, cascaSombra, 'body');
+    h.box(0.27, 0.84, -0.04, 0.34, 0.20, 0.32, casca, 'body');
+    h.box(0.27, 0.98, -0.04, 0.24, 0.12, 0.26, cascaLuz, 'body');
   },
 };
 
@@ -998,49 +999,41 @@ const LICKITUNG: SpeciesArt = {
 const RHYHORN: SpeciesArt = {
   build(h) {
     const pedra = '#a3a29e';
-    const pedraSombra = '#8d8b88';
-    const pedraClara = '#b8b7b2';
-    const carapaca = '#7c7a78';
-    const bordaEscura = '#5e5c5a';
-    const casco = '#63615f';
-    const chifre = '#efe8d8';
-    const chifreSombra = '#d8ceba';
-    const chifreLuz = '#f8f3e8';
-    const olho = '#242123';
+    const pedraSombra = '#8a8986';
+    const pedraClara = '#bab9b3';
+    const carapaca = '#777572';
+    const casco = '#545250';
+    const chifre = '#f4eee0';
+    const olho = '#c64e4e';
 
-    // Quatro pernas curtas e grossas com cascos e unhas — 4 clusters D exatos.
-    h.pair(0.38, 0.22, -0.32, 0.27, 0.44, 0.28, pedra, 'limb', { name: 'pernasDianteiras' });
-    h.pair(0.38, 0.22, 0.32, 0.27, 0.44, 0.28, pedraSombra, 'limb', { name: 'pernasTraseiras' });
-    h.pair(0.38, 0.06, -0.34, 0.27, 0.12, 0.30, casco, 'limb', { name: 'cascosDianteiras' });
-    h.pair(0.38, 0.06, 0.34, 0.27, 0.12, 0.30, casco, 'limb', { name: 'cascosTraseiras' });
-    h.pair(0.38, 0.04, -0.48, 0.20, 0.08, 0.08, chifre, 'limb', { name: 'unhasPesRhyhorn' });
+    // Quatro pernas fortes no chão (4 clusters D — cascos com minY = 0).
+    h.pair(0.36, 0.22, -0.30, 0.26, 0.40, 0.26, pedra, 'limb');
+    h.pair(0.36, 0.22, 0.32, 0.26, 0.40, 0.26, pedraSombra, 'limb');
+    h.pair(0.36, 0.06, -0.30, 0.28, 0.12, 0.30, casco, 'limb');     // minY = 0 exato
+    h.pair(0.36, 0.06, 0.32, 0.28, 0.12, 0.30, casco, 'limb');
 
-    // Corpo baixo alongado em Z, elevado para revelar as quatro pernas.
-    h.box(0, 0.48, 0.05, 0.64, 0.18, 0.88, pedraSombra, 'body', { name: 'ventreBloco' });
-    h.box(0, 0.64, 0.04, 0.78, 0.36, 0.96, pedra, 'body', { name: 'troncoRocha' });
+    // Corpo baixo e maciço de pedra, sem tampa quadrada artificial.
+    h.box(0, 0.50, 0.06, 0.98, 0.26, 0.96, pedraSombra, 'body');
+    h.box(0, 0.72, 0.08, 1.03, 0.34, 1.02, pedra, 'body');
+    // Placas da carapaça rochosa escura no dorso (na lateral e topo, não na testa!).
+    h.box(0, 0.98, 0.14, 0.82, 0.22, 0.86, carapaca, 'body');
+    h.box(-0.08, 1.14, 0.16, 0.54, 0.16, 0.62, pedra, 'body');      // topo da carapaça (y máx 1,22)
+    h.box(0, 1.23, 0.18, 0.30, 0.08, 0.40, pedraClara, 'body');     // crista lombo y 1,19..1,27 EXATO
 
-    // Carapaça rochosa escura facetada com borda escura e crista dorsal no lombo.
-    h.box(0, 0.88, 0.14, 0.86, 0.14, 0.82, bordaEscura, 'body', { name: 'bordaCarapaca' });
-    h.box(0, 1.00, 0.16, 0.72, 0.28, 0.76, carapaca, 'body', { name: 'carapacaPrincipal' });
-    h.pair(0.36, 0.96, 0.16, 0.16, 0.20, 0.56, pedraSombra, 'body', { name: 'placasLateraisCarapaca' });
-    h.box(0, 1.13, 0.18, 0.24, 0.18, 0.44, pedraClara, 'body', { name: 'cristaDorsalBase' });
-    h.box(0, 1.22, 0.18, 0.13, 0.10, 0.32, pedraClara, 'body', { name: 'cristaDorsalPonta' });
-    h.box(0, 1.06, -0.20, 0.16, 0.18, 0.20, pedraClara, 'body', { name: 'cristaPescoco' });
+    // Cabeça grande de rocha avançando em -Z (frente da cabeça em z = -0,66).
+    h.box(0, 0.66, -0.42, 0.62, 0.36, 0.48, pedra, 'head');
+    h.box(0, 0.84, -0.44, 0.56, 0.14, 0.40, pedraClara, 'head');    // testa lisa (sem T!)
+    h.box(0, 0.54, -0.66, 0.44, 0.22, 0.18, pedraSombra, 'head');   // focinho projetado
 
-    // Cabeça baixa em cunha avançando para a frente (-Z).
-    h.box(0, 0.70, -0.34, 0.58, 0.34, 0.44, pedra, 'head', { name: 'cabecaBloco' });
-    h.box(0, 0.80, -0.52, 0.48, 0.26, 0.20, pedraClara, 'head', { name: 'escudoTesta' });
-    h.box(0, 0.72, -0.62, 0.12, 0.20, 0.10, pedraSombra, 'head', { name: 'vincoNasal' });
-    h.box(0, 0.56, -0.60, 0.40, 0.24, 0.24, pedraSombra, 'head', { name: 'focinhoRhyhorn' });
+    // CHIFRE FRONTAL LONGO E NÍTIDO curvando para cima a partir do focinho:
+    // vai de z=-0,72 até -1,08 (muito para a frente!) e sobe até y = 1,06.
+    h.box(0, 0.54, -0.80, 0.22, 0.22, 0.24, chifre, 'head');        // base grossa
+    h.box(0, 0.66, -0.94, 0.16, 0.22, 0.22, chifre, 'head');        // meio subindo/avançando
+    h.box(0, 0.86, -1.04, 0.10, 0.26, 0.14, chifre, 'head');        // ponta fina erguida
+    h.box(0, 1.05, -1.08, 0.06, 0.12, 0.08, '#fbf8f0', 'head');     // ponta final
 
-    // Chifre curto-médio creme cônico curvado para cima na ponta do focinho.
-    h.box(0, 0.56, -0.72, 0.15, 0.14, 0.16, chifreSombra, 'head', { name: 'chifreBase' });
-    h.box(0, 0.63, -0.80, 0.11, 0.14, 0.14, chifre, 'head', { name: 'chifreMeio' });
-    h.box(0, 0.70, -0.86, 0.07, 0.12, 0.10, chifreLuz, 'head', { name: 'chifrePonta' });
-
-    // Olhos pequenos bravos e narinas.
-    h.pair(0.23, 0.74, -0.60, 0.075, 0.06, 0.12, olho, 'head', { name: 'olhosRhyhorn' });
-    h.pair(0.10, 0.50, -0.72, 0.04, 0.04, 0.06, '#4a4846', 'head', { name: 'narinasRhyhorn' });
+    // Olhos bravos vermelhos escuros sob aba da testa (pequenos, nas laterais).
+    h.pair(0.23, 0.80, -0.64, 0.09, 0.07, 0.06, olho, 'head');
   },
 };
 
@@ -1129,51 +1122,50 @@ const RHYDON: SpeciesArt = {
 const TANGELA: SpeciesArt = {
   build(h) {
     const vinha = '#4f86c6';
-    const vinhaLuz = '#6fa9dc';
-    const vinhaSombra = '#3b6ca6';
-    const fundoAzul = '#2d5688';
-    const buraco = '#10141d';
-    const branco = '#f8f8f5';
-    const pe = '#cf6b57';
-    const peSombra = '#b85445';
+    const vinhaLuz = '#7cb4e6';
+    const vinhaMedia = '#5f98d2';
+    const vinhaEsc = '#356aa8';
+    const branco = '#f7f8f4';
+    const preto = '#121419';
+    const pe = '#c9654b';
 
-    // Dois pés raízes terracota no chão (2 clusters D por lado).
-    h.pair(0.33, 0.11, -0.26, 0.26, 0.22, 0.34, pe, 'limb', { name: 'pesTangelaBase' });
-    h.pair(0.33, 0.22, -0.24, 0.20, 0.12, 0.28, peSombra, 'limb', { name: 'pesTangelaTopo' });
+    // Dois pés raízes terracota pequenos na base (minY=0 em todos, 'body' p/ não abrirem pernas).
+    h.pair(0.26, 0.08, -0.08, 0.28, 0.16, 0.34, pe, 'body');        // minY = 0 EXATO
+    h.pair(0.28, 0.20, -0.02, 0.22, 0.14, 0.28, vinhaEsc, 'body');  // raiz azul saindo do pé
 
-    // Massa azul central que sustenta todo o arbusto (nunca preta nas costas).
-    h.box(0, 0.74, 0.05, 0.94, 1.16, 0.72, fundoAzul, 'body', { name: 'massaAzulCentral' });
+    // Esfera volumosa de vinhas azuis: massa principal azul média em degraus
+    // arredondados (sem fundo preto e sem retângulo branco na cara!).
+    h.box(0, 0.46, 0.02, 0.94, 0.44, 0.76, vinha, 'body');
+    h.box(0, 0.86, 0.04, 1.10, 0.48, 0.84, vinha, 'body');
+    h.box(0, 1.24, 0.04, 0.98, 0.34, 0.76, vinhaMedia, 'body');
+    h.box(0, 1.44, 0.04, 0.66, 0.20, 0.56, vinhaLuz, 'body');       // topo coroa até 1,54 EXATO
 
-    // Trama azul cobrindo as costas em camadas desencontradas.
-    h.box(-0.12, 0.42, 0.40, 0.66, 0.24, 0.16, vinha, 'body', { name: 'dorsoVinha1' });
-    h.box(0.12, 0.66, 0.40, 0.70, 0.22, 0.16, vinhaLuz, 'body', { name: 'dorsoVinha2' });
-    h.box(-0.08, 0.90, 0.40, 0.68, 0.22, 0.16, vinhaSombra, 'body', { name: 'dorsoVinha3' });
-    h.box(0.06, 1.13, 0.38, 0.60, 0.22, 0.16, vinhaLuz, 'body', { name: 'dorsoVinha4' });
+    // Extremos laterais ±0,615 EXATO feitos de laços grossos de vinha (0,50+0,23/2? use 0.50 w=0.23 → 0.615).
+    h.pair(0.50, 0.90, 0.02, 0.23, 0.46, 0.64, vinhaMedia, 'body'); // 0.50 + 0.115 = 0,615 EXATO
 
-    // Laterais arredondadas com laços (definem minX = -0,615 e maxX = +0,615).
-    h.pair(0.46, 0.42, 0.04, 0.22, 0.28, 0.66, vinha, 'body', { name: 'lateraisBaixas' });
-    h.pair(0.51, 0.86, 0.04, 0.21, 0.44, 0.62, vinhaLuz, 'body', { name: 'lateraisAltas' });
+    // Trama frontal cheia de laços e ganchos azuis em TOM CLARO e ESCURO por
+    // toda a cara (cobre o núcleo azul para ler como arbusto de cordas!).
+    h.box(0, 1.24, -0.34, 0.78, 0.14, 0.18, vinhaLuz, 'body');      // franja superior
+    h.box(-0.24, 1.10, -0.36, 0.34, 0.12, 0.18, vinhaEsc, 'body');  // faixa curva diagonal 1
+    h.box(0.26, 1.06, -0.36, 0.30, 0.12, 0.18, vinhaLuz, 'body');
+    h.box(0, 0.58, -0.34, 0.72, 0.14, 0.18, vinhaLuz, 'body');      // laço inferior
+    h.box(-0.20, 0.46, -0.30, 0.36, 0.12, 0.18, vinhaEsc, 'body');
+    h.box(0.22, 0.42, -0.30, 0.34, 0.12, 0.18, vinhaMedia, 'body');
+    // Ganchos laterais enrolando para dentro (em "S"/espiral simples de 2 caixas).
+    h.box(-0.42, 0.78, -0.36, 0.12, 0.32, 0.16, vinhaLuz, 'body');
+    h.box(-0.32, 0.92, -0.40, 0.24, 0.10, 0.14, vinhaLuz, 'body');
+    h.box(0.42, 0.72, -0.36, 0.12, 0.30, 0.16, vinhaEsc, 'body');
+    h.box(0.33, 0.58, -0.40, 0.22, 0.10, 0.14, vinhaEsc, 'body');
+    // Dois tufos claros no alto (cachos de gavinha).
+    h.box(-0.18, 1.42, -0.22, 0.24, 0.16, 0.24, vinhaLuz, 'body');
+    h.box(0.20, 1.44, -0.20, 0.22, 0.14, 0.22, vinhaMedia, 'body');
 
-    // Coroa de gavinhas (topo em y = 1,54) e vinhas densas acima e abaixo da cara.
-    h.box(0, 1.30, -0.14, 0.76, 0.20, 0.38, vinha, 'body', { name: 'coroaFrente' });
-    h.box(-0.17, 1.44, -0.08, 0.32, 0.20, 0.30, vinhaLuz, 'body', { name: 'gavinhaTopoEsq' });
-    h.box(0.14, 1.42, -0.06, 0.30, 0.20, 0.28, vinha, 'body', { name: 'gavinhaTopoDir' });
-    h.box(0.38, 1.36, -0.12, 0.24, 0.16, 0.28, vinhaSombra, 'body', { name: 'enroladoCoroaDir' });
-    h.box(0.0, 1.07, -0.33, 0.62, 0.12, 0.20, vinhaSombra, 'body', { name: 'vinhaTesta' });
-    h.box(-0.08, 0.52, -0.34, 0.56, 0.16, 0.22, vinha, 'body', { name: 'vinhaSobCara' });
-    h.box(0.12, 0.37, -0.32, 0.48, 0.16, 0.20, vinhaLuz, 'body', { name: 'vinhaBaixaFronte' });
-
-    // Ganchos em L desencontrados nas laterais da cara.
-    h.box(-0.31, 0.67, -0.33, 0.13, 0.26, 0.20, vinhaLuz, 'body', { name: 'ganchoEsqVertical' });
-    h.box(-0.26, 0.86, -0.36, 0.24, 0.10, 0.22, vinha, 'body', { name: 'ganchoEsqDobra' });
-    h.box(0.33, 0.80, -0.33, 0.13, 0.28, 0.20, vinhaSombra, 'body', { name: 'ganchoDirVertical' });
-
-    // Niche preto compacto em 'head' só atrás dos olhos; pivô dentro do nicho
-    // (escondido pela própria placa preta e pela franja azul em qualquer rotação).
-    h.box(0, 0.80, -0.34, 0.48, 0.30, 0.24, buraco, 'head', { name: 'mioloCara' });
-    h.pair(0.095, 0.80, -0.45, 0.16, 0.22, 0.12, branco, 'head', { name: 'olhosTangela' });
-    h.pair(0.09, 0.82, -0.50, 0.045, 0.055, 0.06, '#151318', 'head', { name: 'pupilasTangela' });
-    h.box(0.02, 0.93, -0.41, 0.38, 0.08, 0.14, vinhaLuz, 'head', { name: 'franjaTangela' });
+    // Dois olhos brancos grandes ovais (cruz de 2 caixas cada) ENTRE as vinhas,
+    // em 'head' apenas os olhos + pequeno suporte azul rente (sem placa preta!).
+    h.pair(0.12, 0.82, -0.37, 0.22, 0.26, 0.18, vinhaEsc, 'head');  // nicho azul-escuro só sob cada olho
+    h.pair(0.12, 0.82, -0.46, 0.20, 0.20, 0.12, branco, 'head');    // esclera branca grande
+    h.pair(0.12, 0.82, -0.46, 0.14, 0.28, 0.12, branco, 'head');    // formato oval vertical
+    h.pair(0.12, 0.82, -0.52, 0.06, 0.08, 0.05, preto, 'head');     // pupilas pretas pequenas
   },
 };
 

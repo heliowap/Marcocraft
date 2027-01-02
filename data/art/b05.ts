@@ -1137,50 +1137,47 @@ const OMANYTE: SpeciesArt = {
 // abertos (externos curvando para cima). Contraste imediato com Omanyte.
 const OMASTAR: SpeciesArt = {
   build(h) {
-    const helmetMain = '#3b4a63';
-    const helmetDark = '#2e3a50';
-    const hornTip = '#4a5c7a';
-    const eyeYellow = '#f7c331';
-    const pupilDark = '#1a1624';
-    const mouthDark = '#1c1b28';
-    const beakPale = '#e9e4d8';
+    const shell = '#dfd3b4';
+    const shellLuz = '#efe6cc';
+    const shellStripe = '#9c8a68';
     const tentBlue = '#4e8ad8';
-    const tentDark = '#3f76c4';
+    const tentDark = '#3a6ab8';
+    const helmet = '#34435c';
+    const eyeYellow = '#f7c331';
+    const preto = '#181420';
 
-    // Manto azul-royal e tentáculos compridos abertos em cachos ('body'), até y=0 exato.
-    h.box(0, 0.72, -0.12, 0.60, 0.50, 0.50, tentBlue, 'body');
-    // Tentáculos externos longos varrendo para fora e curvando para cima nas pontas:
-    // x=0.46, w=0.15 → borda externa ±0.535 = meta.width/2 exato.
-    h.pair(0.46, 0.42, -0.08, 0.15, 0.56, 0.16, tentBlue, 'body');
-    h.pair(0.46, 0.74, -0.10, 0.12, 0.24, 0.14, tentBlue, 'body');
-    // Cachos laterais e dianteiros compridos descendo até y=0, escalonados em Z.
-    h.pair(0.34, 0.44, -0.10, 0.18, 0.40, 0.28, tentDark, 'body');
-    h.pair(0.24, 0.26, -0.24, 0.15, 0.52, 0.20, tentBlue, 'body');
-    h.pair(0.11, 0.27, -0.28, 0.14, 0.54, 0.20, tentDark, 'body');
+    // Tentáculos azuis compridos abrindo para fora e para cima nos lados e base
+    // (minY = 0 nas bases centrais; externo ±0,535 EXATO nos tentáculos laterais).
+    h.box(0, 0.46, -0.04, 0.50, 0.92, 0.44, tentBlue, 'body');     // corpo/tentáculos centrais y 0..0,72 (minY=0)
+    h.pair(0.34, 0.32, -0.10, 0.16, 0.64, 0.22, tentDark, 'body'); // tentáculos médios y 0..0,64
+    h.pair(0.45, 0.50, -0.10, 0.17, 0.56, 0.18, tentBlue, 'body'); // externos curvando p/ fora: 0,45+0,085=0,535 EXATO
+    h.pair(0.47, 0.80, -0.12, 0.11, 0.14, 0.14, tentBlue, 'body'); // pontas curvadas para cima
 
-    // Rosto/cabeça azul sob o capacete e boca escura aberta com bico claro em cruz.
-    h.box(0, 1.00, -0.22, 0.62, 0.36, 0.40, tentBlue, 'head');
-    h.box(0, 0.88, -0.40, 0.24, 0.22, 0.12, mouthDark, 'head');
-    h.box(0, 0.88, -0.45, 0.20, 0.05, 0.08, beakPale, 'head');
-    h.box(0, 0.88, -0.45, 0.05, 0.18, 0.08, beakPale, 'head');
+    // CONCHA CREAM GRANDE DE ESPIRAL COM ESPINHOS ATRÁS/ACIMA (em 'body' ou
+    // integrada atrás da cabeça — coloco as partes de concha em 'body' e
+    // também uma placa de concha acima na 'head'? Se concha ficar em 'body',
+    // ela não gira com a cabeça e fica visível nas laterais/acima do capacete):
+    h.box(0, 1.14, 0.18, 0.86, 0.56, 0.60, shell, 'body');         // massa da concha creme atrás
+    h.box(0, 1.52, 0.20, 0.68, 0.32, 0.52, shellLuz, 'body');      // topo da concha (até 1,68)
+    h.box(0, 1.16, -0.12, 0.90, 0.10, 0.14, shellStripe, 'body');  // listra marrom na curva da concha lateral (visível nas bordas)
+    h.pair(0.44, 1.24, 0.06, 0.06, 0.36, 0.36, shellStripe, 'body');// faixas laterais marrons na concha (x ±0,47)
+    h.pair(0.26, 1.60, 0.08, 0.10, 0.24, 0.10, shellLuz, 'body');  // espinhos creme da concha subindo
+    h.box(0, 1.64, 0.16, 0.10, 0.18, 0.12, shellLuz, 'body');      // espinho central da concha até 1,73 EXATO
 
-    // Olhos amarelos brilhantes com pupilas verticais sob a aba escura do capacete.
-    h.pair(0.15, 1.06, -0.42, 0.18, 0.16, 0.12, eyeYellow, 'head');
-    h.pair(0.15, 1.06, -0.46, 0.05, 0.11, 0.06, pupilDark, 'head');
+    // Cabeça frontal com capacete azul-marinho, chifre escuro na testa, olhos
+    // amarelos e boca com bico claro.
+    h.box(0, 1.04, -0.24, 0.66, 0.36, 0.40, tentBlue, 'head');     // rosto azul sob o capacete
+    h.box(0, 1.32, -0.26, 0.76, 0.24, 0.46, helmet, 'head');       // capacete largo cobrindo o topo
+    h.box(0, 1.48, -0.22, 0.52, 0.16, 0.38, helmet, 'head');       // topo do capacete
+    h.pair(0.18, 1.10, -0.45, 0.18, 0.15, 0.08, eyeYellow, 'head');// olhos amarelos grandes
+    h.pair(0.18, 1.10, -0.49, 0.05, 0.11, 0.05, preto, 'head');    // pupilas verticais
 
-    // Capacete/capuz azul-marinho: aba frontal saliente, guardas laterais e cúpula
-    // em degraus com crista dorsal e pequenos espinhos (topo y=1.73 exato).
-    h.box(0, 1.20, -0.30, 0.74, 0.12, 0.42, helmetDark, 'head');
-    h.pair(0.34, 1.14, -0.16, 0.10, 0.24, 0.34, helmetDark, 'head');
-    h.box(0, 1.40, -0.06, 0.74, 0.36, 0.62, helmetMain, 'head');
-    h.box(0, 1.62, -0.04, 0.52, 0.22, 0.48, helmetMain, 'head');
-    h.box(0, 1.70, 0.10, 0.12, 0.06, 0.30, helmetDark, 'head');
-    h.pair(0.33, 1.58, 0.04, 0.10, 0.14, 0.14, helmetDark, 'head');
-
-    // Longo chifre central pontiagudo avançando da testa para -Z (marca nº1).
-    h.box(0, 1.32, -0.46, 0.26, 0.26, 0.28, helmetDark, 'head');
-    h.box(0, 1.28, -0.66, 0.18, 0.18, 0.26, helmetMain, 'head');
-    h.box(0, 1.24, -0.82, 0.10, 0.10, 0.22, hornTip, 'head');
+    // CHIFRE FRONTAL PONTIAGUDO ESCURO avançando da testa para -Z em 3 degraus.
+    h.box(0, 1.36, -0.52, 0.24, 0.20, 0.22, helmet, 'head');
+    h.box(0, 1.32, -0.70, 0.16, 0.14, 0.18, helmet, 'head');
+    h.box(0, 1.28, -0.83, 0.09, 0.09, 0.12, helmet, 'head');
+    // Pequenos espinhos curtos na coroa do capacete (não centrais grandes).
+    h.pair(0.22, 1.56, -0.20, 0.08, 0.10, 0.08, helmet, 'head');
   },
 };
 
@@ -1190,47 +1187,41 @@ const OMASTAR: SpeciesArt = {
 // finas marrons e pequeno abdômen pontiagudo atrás. Sem braços-faca.
 const KABUTO: SpeciesArt = {
   build(h) {
-    const shellMain = '#a88256';
-    const shellDark = '#8f6a42';
-    const shellLight = '#b89468';
-    const shellShine = '#d0b088';
-    const grooveDark = '#6b4d2f';
-    const underDark = '#5a402b';
-    const legBrown = '#63472f';
-    const palpTan = '#c7a36a';
-    const eyeBlack = '#1a1410';
+    const shellMain = '#ab8456';
+    const shellLight = '#c29b6c';
+    const shellDark = '#8b653d';
+    const groove = '#6f4e2c';
+    const pretoFundo = '#171118';
+    const olhoRosa = '#ef6f90';
+    const brilho = '#ffc6d6';
+    const palpoAmarelo = '#f2d57e';
+    const pernaMarrom = '#6e4f30';
 
-    // Cúpula hemisférica de 5 degraus descendo baixo sobre o corpo (±0.36 e topo 1.05).
-    h.box(0, 0.34, 0.01, 0.72, 0.22, 0.76, shellDark, 'body');
-    h.box(0, 0.50, 0.04, 0.70, 0.22, 0.72, shellMain, 'body');
-    h.box(0, 0.66, 0.05, 0.62, 0.24, 0.66, shellMain, 'body');
-    h.box(0, 0.82, 0.05, 0.48, 0.24, 0.56, shellLight, 'body');
-    h.box(0, 0.96, 0.05, 0.32, 0.12, 0.38, shellLight, 'body');
+    // Perninhas marrom-escuras curtas saindo de baixo (minY = 0 EXATO).
+    h.pair(0.22, 0.09, 0.06, 0.10, 0.18, 0.14, pernaMarrom, 'body');
+    h.pair(0.10, 0.09, 0.08, 0.08, 0.18, 0.12, pernaMarrom, 'body');
 
-    // Quilha central sutil (topo y=1.05 exato) e dois sulcos finos escuros no dorso.
-    h.box(0, 1.01, 0.05, 0.06, 0.08, 0.34, shellLight, 'body');
-    h.pair(0.11, 1.01, 0.05, 0.05, 0.08, 0.34, grooveDark, 'body');
+    // Cúpula hemisférica marrom larga (ocupa metade superior: y 0,40..1,05).
+    h.box(0, 0.46, 0.04, 0.72, 0.22, 0.76, shellDark, 'body');
+    h.box(0, 0.62, 0.04, 0.70, 0.22, 0.74, shellMain, 'body');
+    h.box(0, 0.78, 0.04, 0.60, 0.20, 0.64, shellMain, 'body');
+    h.box(0, 0.92, 0.04, 0.44, 0.16, 0.50, shellLight, 'body');
+    h.box(0, 1.02, 0.04, 0.28, 0.06, 0.32, shellLight, 'body');     // topo y = 1,05 EXATO
+    h.pair(0.14, 0.96, 0.04, 0.04, 0.08, 0.42, groove, 'body');     // sulcos escuros dorsais
+    h.box(0, 0.99, 0.04, 0.04, 0.08, 0.36, groove, 'body');
 
-    // Brilho claro lateral na curva do capacete.
-    h.pair(0.30, 0.78, -0.06, 0.08, 0.10, 0.30, shellShine, 'body');
-
-    // Corpo inferior marrom muito escuro recuado sob a aba do capacete (sombra profunda).
-    h.box(0, 0.21, 0.0, 0.56, 0.24, 0.56, underDark, 'body');
-
-    // Perninhas finas marrons espalhadas pelas laterais (y=0 exato), em 'body'.
-    h.pair(0.26, 0.09, -0.06, 0.09, 0.18, 0.12, legBrown, 'body');
-    h.pair(0.26, 0.09, 0.16, 0.09, 0.18, 0.12, legBrown, 'body');
-
-    // Par de palpos/pinças tan-claros curtos na frente-inferior (como no Kabuto oficial).
-    h.pair(0.24, 0.10, -0.28, 0.09, 0.20, 0.14, palpTan, 'body');
-
-    // Abdômen/cauda pequeno espetado apontando para trás (+Z).
-    h.box(0, 0.26, 0.34, 0.18, 0.14, 0.24, underDark, 'body');
-    h.box(0, 0.25, 0.47, 0.10, 0.09, 0.16, legBrown, 'body');
-
-    // Dois olhos negros redondos rentes sob a aba frontal (z-d/2=-0.36 na frente do
-    // underDark -0.28 e abaixo da cúpula y=0.23 → 100% visíveis em vista frontal).
-    h.pair(0.11, 0.19, -0.29, 0.08, 0.09, 0.14, eyeBlack, 'head');
+    // SOB A ABA DO CAPACETE: região PRETA profunda (frente em z = -0,38) com
+    // dois OLHOS REDONDOS ROSA grandes e dois palpos amarelos curvos laterais.
+    h.box(0, 0.26, -0.08, 0.64, 0.34, 0.56, pretoFundo, 'body');   // bloco preto frontal/lateral sob a aba
+    // Dois olhos rosa grandes (oval em 2 caixas) à frente do preto (-0,38):
+    h.pair(0.13, 0.28, -0.38, 0.17, 0.22, 0.08, olhoRosa, 'head'); // olhos rosas grandes
+    h.pair(0.13, 0.29, -0.42, 0.12, 0.15, 0.05, '#f78aa5', 'head');
+    h.pair(0.11, 0.33, -0.45, 0.04, 0.04, 0.04, brilho, 'head');   // brilho dos olhos
+    // Dois palpos/garras amarelos curvos grandes curvando-se para baixo/fora nos cantos.
+    h.pair(0.27, 0.20, -0.40, 0.11, 0.22, 0.12, palpoAmarelo, 'body'); // parte vertical dos palpos
+    h.pair(0.24, 0.08, -0.42, 0.13, 0.10, 0.14, palpoAmarelo, 'body'); // ponta curvada para dentro/baixo
+    // Pequenas presas brancas no centro baixo (assim como o oficial do Kabuto).
+    h.pair(0.045, 0.13, -0.38, 0.04, 0.07, 0.08, '#f5efe0', 'head');
   },
 };
 
@@ -1240,50 +1231,44 @@ const KABUTO: SpeciesArt = {
 // até pontas claras (em 'body'), pernas fortes articuladas com garras e cauda curta.
 const KABUTOPS: SpeciesArt = {
   build(h) {
-    const torsoMain = '#8d6c49';
-    const torsoDark = '#75553a';
-    const bellyOlive = '#b5a27a';
-    const headBrown = '#96754e';
-    const headDark = '#6e5036';
-    const eyeRed = '#d9383a';
-    const scytheBrown = '#7b5b3e';
-    const scytheMid = '#cbbfa8';
-    const tipLight = '#ece4d0';
-    const clawLight = '#d8cdb8';
+    const torso = '#8f6d48';
+    const torsoDark = '#755436';
+    const belly = '#b9a67c';
+    const head = '#9c7a52';
+    const eyeRed = '#e63c3e';
+    const scytheBase = '#7a5939';
+    const scytheBlade = '#d8ccb4';
+    const scytheEdge = '#f2ebdc';
 
-    // Pernas bípedes com joelho dobrado em 2 clusters D (LDM/RDM), todas as 4 caixas
-    // de cada perna sobrepostas entre si em ≥0.06 nos 3 eixos e presas à pelve.
-    h.pair(0.19, 0.56, -0.04, 0.22, 0.38, 0.26, torsoMain, 'limb');
-    h.pair(0.21, 0.28, 0.02, 0.16, 0.34, 0.20, torsoDark, 'limb');
-    h.pair(0.21, 0.09, -0.04, 0.24, 0.18, 0.30, torsoDark, 'limb');
-    h.pair(0.21, 0.06, -0.20, 0.16, 0.12, 0.16, clawLight, 'limb');
+    // Pernas bípedes articuladas com garras (2 clusters D — minY = 0 nos pés).
+    h.pair(0.18, 0.54, -0.02, 0.20, 0.42, 0.24, torso, 'limb');    // coxa
+    h.pair(0.20, 0.26, 0.02, 0.16, 0.30, 0.20, torsoDark, 'limb'); // canela
+    h.pair(0.20, 0.07, -0.06, 0.22, 0.14, 0.32, torsoDark, 'limb'); // pé (minY=0)
 
-    // Cauda curta rígida atrás (minZ dentro da pelve para pivô estável).
-    h.box(0, 0.80, 0.22, 0.16, 0.16, 0.32, torsoDark, 'tail');
+    h.box(0, 0.88, 0.0, 0.32, 0.28, 0.28, torsoDark, 'body');       // pelve
+    h.box(0, 1.22, -0.02, 0.48, 0.44, 0.34, torso, 'body');         // peito
+    h.box(0, 1.14, -0.20, 0.28, 0.42, 0.08, belly, 'body');         // plastrão oliva
+    h.box(0, 0.72, 0.28, 0.14, 0.12, 0.30, torsoDark, 'tail');      // cauda curta atrás
 
-    // Tronco duro esbelto com peito mais largo, pelve firme sobre as coxas e barriga oliva.
-    h.box(0, 1.20, -0.02, 0.50, 0.42, 0.34, torsoMain, 'body');
-    h.box(0, 0.84, 0.00, 0.36, 0.30, 0.30, torsoDark, 'body');
-    h.box(0, 1.14, -0.18, 0.30, 0.40, 0.12, bellyOlive, 'body');
+    // FOICES/ESPINAS GRANDES EM ARCO DE FORA PARA BAIXO (parecem garras em
+    // crescente, NÃO braços com luvas!): saem dos ombros para fora (x até ±0,525
+    // EXATO), curvam para baixo e voltam finas e claras apontando para dentro/frente.
+    h.pair(0.34, 1.36, -0.02, 0.26, 0.18, 0.20, scytheBase, 'body'); // braço horizontal do ombro
+    h.pair(0.46, 1.22, -0.06, 0.15, 0.40, 0.14, scytheBlade, 'body'); // lâmina externa curva descendo (x .385..0,535)
+    h.pair(0.42, 0.92, -0.12, 0.14, 0.26, 0.14, scytheBlade, 'body'); // meio da lâmina convergindo
+    h.pair(0.32, 0.74, -0.20, 0.22, 0.12, 0.12, scytheEdge, 'body');  // ponta da foice voltada p/ frente (projetada!)
+    h.pair(0.22, 0.76, -0.26, 0.08, 0.08, 0.08, scytheEdge, 'body');  // ganchinho final da ponta
+    // Borda externa exata ±0,525 (= meta.width/2 de 1,05):
+    h.pair(0.47, 1.28, -0.06, 0.11, 0.22, 0.14, scytheEdge, 'body');  // 0.48+0.045 = 0,525 EXATO
 
-    // Longas foices em crescente arqueando dos ombros até o arco externo (y=1.53)
-    // e descendo em lâmina brilhante até ganchos afiados nos joelhos (y=0.70).
-    // Borda externa do arco: x=0.445 + w/2(0.16)/2 = 0.525 → largura 1.05 exata (sx=1).
-    h.pair(0.30, 1.26, -0.04, 0.26, 0.24, 0.24, torsoDark, 'body');
-    h.pair(0.42, 1.36, -0.08, 0.21, 0.34, 0.18, scytheBrown, 'body');
-    h.pair(0.42, 1.10, -0.12, 0.16, 0.36, 0.16, scytheMid, 'body');
-    h.pair(0.40, 0.88, -0.20, 0.16, 0.28, 0.15, tipLight, 'body');
-    h.pair(0.31, 0.78, -0.29, 0.16, 0.16, 0.16, tipLight, 'body');
-
-    // Cabeça triangular horizontal lâmina: larga atrás, afinando até ponta para
-    // baixo/frente, borda superior contínua subindo aos cantos (topo y=1.75 exato)
-    // e 2 olhos vermelho-coral grandes saltados à frente nas pontas laterais.
-    h.box(0, 1.52, 0.02, 0.62, 0.16, 0.22, headBrown, 'head');
-    h.box(0, 1.61, 0.02, 0.40, 0.14, 0.18, headBrown, 'head');
-    h.pair(0.26, 1.64, 0.02, 0.14, 0.22, 0.16, headBrown, 'head');
-    h.box(0, 1.44, -0.14, 0.46, 0.18, 0.24, headBrown, 'head');
-    h.box(0, 1.36, -0.30, 0.20, 0.14, 0.22, headDark, 'head');
-    h.pair(0.23, 1.44, -0.22, 0.14, 0.14, 0.18, eyeRed, 'head');
+    // Cabeça em meia-lua afilada de samurai: larga atrás (x até ±0,36), afinando
+    // para o focinho triangular na frente; dois olhos VERMELHOS grandes na face.
+    h.box(0, 1.56, 0.02, 0.70, 0.18, 0.24, head, 'head');           // aba larga
+    h.box(0, 1.68, 0.04, 0.50, 0.14, 0.20, head, 'head');           // topo até 1,75 EXATO
+    h.box(0, 1.48, -0.14, 0.54, 0.16, 0.24, head, 'head');          // meio da face
+    h.box(0, 1.38, -0.28, 0.28, 0.12, 0.20, torsoDark, 'head');     // focinho pontudo em V para -Z
+    // Olhos vermelhos GRANDES bem à frente na parte frontal visível (x ±0,20, sem aba cobrindo):
+    h.pair(0.20, 1.50, -0.30, 0.16, 0.12, 0.08, eyeRed, 'head');    // frente -0,34 (< -0,26 da face!)
   },
 };
 
@@ -1294,52 +1279,51 @@ const KABUTOPS: SpeciesArt = {
 // patas garrudas e cauda fina longa com ponta.
 const AERODACTYL: SpeciesArt = {
   build(h) {
-    const bodyGrey = '#a696b4';
-    const bodyGreyLight = '#c4b8d2';
-    const bodyGreyDark = '#9283a3';
-    const jawDark = '#5e4c70';
-    const manePurple = '#7d4699';
-    const maneDark = '#6b3487';
-    const membrane = '#c4a6e4';
-    const membraneDark = '#ae8bd0';
-    const wingArm = '#9a86ad';
-    const eyeYellow = '#f0c23e';
-    const toothWhite = '#f7f5fa';
+    const pele = '#a898b8';
+    const peleLuz = '#c2b4d0';
+    const penasNuca = '#7e4d9c';   // só tufos laterais finos na nuca (não colar redondo de Poipole!)
+    const membrane = '#b18ed4';
+    const membraneEsc = '#956ab8';
+    const borda = '#8e74a4';
+    const bocaEsc = '#3d2b4a';
+    const olho = '#f2c63d';
+    const dente = '#f7f5fa';
 
-    // Patas curtas de apoio no chão (minY = 0, 2 clusters D).
-    h.pair(0.20, 0.36, 0.06, 0.16, 0.44, 0.20, bodyGrey, 'limb');
-    h.pair(0.21, 0.10, -0.06, 0.20, 0.20, 0.32, bodyGreyDark, 'limb');
+    // Patas curtas de pterodátilo no chão (minY = 0, 2 clusters D).
+    h.pair(0.20, 0.30, 0.04, 0.16, 0.40, 0.20, pele, 'limb');
+    h.pair(0.21, 0.08, -0.06, 0.22, 0.16, 0.30, borda, 'limb');     // minY = 0 EXATO
 
-    // Cauda longa fina saindo para trás (+Z) com losango na ponta.
-    h.box(0, 0.58, 0.44, 0.12, 0.12, 0.50, bodyGreyDark, 'tail');
-    h.box(0, 0.60, 0.72, 0.20, 0.14, 0.20, bodyGreyDark, 'tail');
+    // Cauda fina longa para trás (+Z).
+    h.box(0, 0.48, 0.42, 0.10, 0.10, 0.50, borda, 'tail');
+    h.box(0, 0.50, 0.70, 0.16, 0.12, 0.16, borda, 'tail');
 
-    // Tronco compacto de pterodátilo + colar/juba roxa envolvendo o pescoço.
-    h.box(0, 0.80, 0.04, 0.44, 0.48, 0.48, bodyGrey, 'body');
-    h.box(0, 1.16, -0.06, 0.22, 0.28, 0.24, bodyGreyDark, 'body');
-    h.box(0, 1.12, -0.04, 0.50, 0.22, 0.36, manePurple, 'body');
-    h.box(0, 1.24, 0.06, 0.22, 0.10, 0.26, maneDark, 'body');
+    // Tronco cinza esbelto (sem colar roxo em volta! Apenas 2 pequenos tufos de
+    // penas na parte de trás do pescoço).
+    h.box(0, 0.72, 0.04, 0.36, 0.46, 0.44, pele, 'body');
+    h.box(0, 1.06, -0.08, 0.20, 0.26, 0.22, pele, 'body');          // pescoço
+    h.box(0, 1.10, 0.06, 0.34, 0.20, 0.14, penasNuca, 'body');      // tufa de penas só atrás
 
-    // Crânio pequeno, focinho fino avançando para -Z e mandíbula com dentes.
-    h.box(0, 1.44, -0.16, 0.30, 0.24, 0.32, bodyGrey, 'head');
-    h.box(0, 1.45, -0.40, 0.22, 0.13, 0.24, bodyGreyLight, 'head');
-    h.box(0, 1.44, -0.58, 0.12, 0.09, 0.16, bodyGreyLight, 'head');
-    h.box(0, 1.30, -0.40, 0.20, 0.12, 0.32, jawDark, 'head');     // boca aberta escura
-    h.box(0, 1.23, -0.40, 0.18, 0.06, 0.32, bodyGreyDark, 'head'); // mandíbula inferior
-    h.pair(0.06, 1.38, -0.44, 0.04, 0.08, 0.20, toothWhite, 'head');
-    h.pair(0.10, 1.48, -0.33, 0.07, 0.07, 0.08, eyeYellow, 'head');
-    // Crista pontiaguda para trás chegando exatamente a maxY = 1,79.
-    h.box(0, 1.60, 0.00, 0.14, 0.20, 0.28, bodyGreyDark, 'head');
-    h.box(0, 1.71, 0.14, 0.08, 0.16, 0.18, bodyGreyDark, 'head'); // topo 1,79 exato
+    // Cabeça alongada de pterodátilo com focinho longo fino e boca cheia de
+    // dentes, olhos amarelos laterais e crista grande para trás (até y = 1,79).
+    h.box(0, 1.34, -0.14, 0.30, 0.24, 0.34, pele, 'head');
+    h.box(0, 1.34, -0.42, 0.22, 0.13, 0.26, peleLuz, 'head');       // focinho longo
+    h.box(0, 1.34, -0.62, 0.14, 0.10, 0.16, peleLuz, 'head');       // ponta fina do focinho
+    h.box(0, 1.22, -0.44, 0.20, 0.10, 0.30, bocaEsc, 'head');       // boca aberta escura longa
+    h.box(0, 1.15, -0.44, 0.18, 0.06, 0.30, borda, 'head');         // mandíbula fina
+    h.pair(0.07, 1.27, -0.50, 0.04, 0.08, 0.24, dente, 'head');     // fileira de dentes brancos!
+    h.pair(0.13, 1.38, -0.28, 0.08, 0.09, 0.10, olho, 'head');      // olhos amarelos nas laterais
+    // Crista triangular longa subindo para trás (+Z) a partir do crânio até y = 1,79 EXATO.
+    h.box(0, 1.56, 0.06, 0.14, 0.22, 0.30, pele, 'head');
+    h.box(0, 1.73, 0.24, 0.07, 0.12, 0.16, borda, 'head');          // topo 1,79 EXATO
 
-    // ASAS GRANDES MEMBRANOSAS ABERTAS EM V SUBINDO DOS OMBROS ATÉ ±0,76
-    // (borda externa exata em ±0,76 = width 1,52 / 2): 4 colunas por lado
-    // sobrepostas em X, subindo em altura do ombro até a ponta alta, com
-    // profundidade de vela (d=0,20) para leitura em ¾ e perfil.
-    h.pair(0.24, 1.00, 0.06, 0.24, 0.52, 0.20, membrane, 'wing');    // col1: x .12...36, y .74..1,26
-    h.pair(0.42, 1.14, 0.08, 0.24, 0.66, 0.20, membrane, 'wing');    // col2: x .30...54, y .81..1,47
-    h.pair(0.58, 1.30, 0.10, 0.22, 0.62, 0.18, membraneDark, 'wing');// col3: x .47...69, y .99..1,61
-    h.pair(0.72, 1.44, 0.12, 0.08, 0.40, 0.14, wingArm, 'wing');     // ponta/falange clara: x .68...76 EXATO, y 1,24..1,64
+    // ASAS MEMBRANOSAS LARGAS E LONGAS EM "V" VARRENDO PARA FORA E PARA CIMA
+    // (com pontas finas apontadas — 5 colunas por lado! Borda externa ±0,76 EXATO).
+    h.pair(0.22, 0.96, 0.04, 0.22, 0.46, 0.20, membrane, 'wing');   // x .11...33, y .73..1,19
+    h.pair(0.39, 1.10, 0.06, 0.20, 0.56, 0.18, membrane, 'wing');   // x .29...49, y .82..1,38
+    h.pair(0.55, 1.26, 0.08, 0.18, 0.54, 0.16, membraneEsc, 'wing');// x .46...64, y .99..1,53
+    h.pair(0.69, 1.40, 0.10, 0.14, 0.40, 0.14, membrane, 'wing');   // x .62...76 EXATO, y 1,20..1,60
+    // Falanges claras dos dedos da asa no topo (também largas o bastante p/ parecer bordas de asa).
+    h.pair(0.42, 1.36, 0.06, 0.38, 0.08, 0.22, peleLuz, 'wing');    // falange ligando o topo do leque
   },
 };
 
