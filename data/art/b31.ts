@@ -63,7 +63,7 @@ const HOUNDSTONE: SpeciesArt = {
   },
 };
 
-const CETODDLE: SpeciesArt = : {
+const CETODDLE: SpeciesArt = {
     build(h) {
       const cream = '#f2eee8';
       const shade = '#d8cccc';
