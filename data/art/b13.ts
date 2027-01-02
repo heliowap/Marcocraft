@@ -539,7 +539,7 @@ const BIDOOF: SpeciesArt = {
 
     h.box(0, 0.53, -0.36, 0.40, 0.22, 0.16, focinhoEsc, 'head');
     h.box(0, 0.62, -0.42, 0.08, 0.06, 0.06, nariz, 'head');
-    h.pair(0.055, 0.40, -0.41, 0.10, 0.16, 0.10, creme, 'head');
+    h.pair(0.065, 0.40, -0.41, 0.095, 0.16, 0.10, creme, 'head');
 
     h.pair(0.15, 0.72, -0.36, 0.08, 0.10, 0.10, olho, 'head');
 
@@ -560,24 +560,26 @@ const BIBAREL: SpeciesArt = {
     h.pair(0.26, 0.20, -0.22, 0.22, 0.40, 0.24, marromEsc, 'limb');
     h.pair(0.26, 0.20, 0.22, 0.22, 0.40, 0.24, marromEsc, 'limb');
 
+    // Tronco marrom-escuro robusto com pequena garganta creme triangular (sem plastrão creme retangular grande de Bidoof!):
     h.box(0, 0.68, 0.04, 0.76, 0.80, 0.56, marrom, 'body');
-    h.box(0, 0.76, -0.22, 0.36, 0.38, 0.12, creme, 'body');
+    h.box(0, 0.92, -0.22, 0.26, 0.20, 0.10, creme, 'body');
 
     h.box(0, 0.46, 0.34, 0.56, 0.44, 0.24, marromEsc, 'tail');
     h.box(-0.26, 0.50, 0.34, 0.08, 0.16, 0.24, creme, 'tail');
 
-    // Cabeça marrom-escura com juba lateral marrom-clara grande e topete de duas orelhas:
-    h.box(0, 1.16, -0.08, 0.64, 0.44, 0.40, marromEsc, 'head');     // y 0,94..1,38, face zFront = -0,28
-    h.pair(0.36, 1.22, -0.06, 0.20, 0.32, 0.30, marromLuz, 'head'); // juba lateral x 0,26..0,46 (maxX=±0,46 EXATO!)
+    // Cabeça marrom-escura com juba lateral marrom clara e 2 orelhas no topo:
+    h.box(0, 1.16, -0.08, 0.64, 0.44, 0.40, marromEsc, 'head');
+    h.pair(0.36, 1.22, -0.06, 0.20, 0.32, 0.30, marromLuz, 'head');
     h.pair(0.15, 1.39, -0.08, 0.18, 0.14, 0.18, marromLuz, 'head');
 
-    // Olhinhos pretos redondos simples acima do focinho (y = 1,22, livres de tudo):
-    h.pair(0.13, 1.23, -0.27, 0.08, 0.09, 0.10, olho, 'head');
+    // OLHOS GRANDES CLAROS CREME COM PUPILA ESCURA (marca inconfundível do Bibarel oficial!):
+    h.pair(0.14, 1.24, -0.28, 0.13, 0.16, 0.10, creme, 'head');
+    h.pair(0.14, 1.23, -0.32, 0.06, 0.10, 0.08, olho, 'head');
 
-    // Focinho marrom-escuro saliente arredondado com narizinho rosado e 2 dentes brancos (abaixo dos olhos y<1,185!):
-    h.box(0, 1.09, -0.30, 0.36, 0.18, 0.16, focinhoEsc, 'head');
-    h.box(0, 1.155, -0.36, 0.08, 0.05, 0.08, nariz, 'head');
-    h.pair(0.045, 1.00, -0.34, 0.08, 0.14, 0.10, creme, 'head');
+    // Focinho escuro projetado com nariz vermelho e DOIS incisivos menores e discretos (em Bibarel os dentes são proporcionalmente menores que em Bidoof!):
+    h.box(0, 1.10, -0.29, 0.34, 0.16, 0.14, focinhoEsc, 'head');
+    h.box(0, 1.17, -0.35, 0.07, 0.04, 0.06, nariz, 'head');
+    h.box(0, 0.99, -0.33, 0.13, 0.09, 0.08, creme, 'head');         // 1 bloco central com 2 dentes juntos (w=0.13, bem menor que os dois grandes separados de Bidoof!)
   },
 };
 
@@ -586,26 +588,22 @@ const KRICKETOT: SpeciesArt = {
     const vermelho = '#cf5446';
     const vermelhoEsc = '#a83c34';
     const creme = '#efe0ac';
-    const carvao = '#484a50';
-    const carvaoCl = '#62646c';
+    const preto = '#2e2c34';
     const olho = '#201c22';
 
-    h.pair(0.14, 0.07, 0, 0.12, 0.14, 0.16, carvao, 'limb');
-    h.box(0, 0.28, 0.02, 0.44, 0.32, 0.38, vermelho, 'body');
-    h.box(0, 0.22, -0.18, 0.16, 0.20, 0.08, creme, 'body');
-    h.pair(0.17, 0.34, -0.18, 0.09, 0.09, 0.10, carvao, 'body');
+    h.pair(0.14, 0.07, 0, 0.12, 0.14, 0.16, preto, 'limb');
+    h.box(0, 0.30, 0.02, 0.44, 0.36, 0.38, vermelho, 'body');
+    h.box(0, 0.22, -0.18, 0.14, 0.20, 0.08, creme, 'body');
+    h.box(0, 0.34, 0.0, 0.48, 0.12, 0.34, creme, 'body');
+    h.pair(0.24, 0.24, 0.02, 0.26, 0.12, 0.20, vermelhoEsc, 'body');
+    h.pair(0.17, 0.26, -0.18, 0.09, 0.09, 0.10, preto, 'body');
 
-    h.box(0, 0.50, -0.06, 0.48, 0.36, 0.34, vermelho, 'head');
-    h.box(0, 0.33, -0.08, 0.56, 0.14, 0.34, creme, 'head');
-    h.pair(0.25, 0.45, -0.06, 0.12, 0.22, 0.32, creme, 'head');
+    h.box(0, 0.57, -0.04, 0.44, 0.34, 0.34, vermelho, 'head');
+    h.pair(0.12, 0.59, -0.21, 0.06, 0.10, 0.10, olho, 'head');
+    h.box(0, 0.48, -0.22, 0.14, 0.07, 0.10, vermelhoEsc, 'head');
 
-    h.pair(0.13, 0.53, -0.22, 0.05, 0.10, 0.08, olho, 'head');
-    h.box(0, 0.44, -0.23, 0.16, 0.07, 0.10, vermelhoEsc, 'head');
-
-    // Antenas grossas carvão curvando-se para fora (maxY = 0,86 EXATO e maxX = ±0,37 EXATO!):
-    h.pair(0.12, 0.72, -0.04, 0.10, 0.18, 0.12, carvao, 'head');      // base sobe y 0,63..0,81 (ov cabeça top 0,68 → ov Y = 0,05 EXATO!)
-    h.pair(0.22, 0.80, -0.04, 0.22, 0.12, 0.14, carvaoCl, 'head');    // arco sobe p/ fora x 0,11..0,33, y 0,74..0,86 maxY = 0,86 EXATO (ov base x 0,07..0,17 ∩ 0,11..0,33 = 0,06 EXATO, y base 0,63..0,81 ∩ 0,74..0,86 = 0,07 EXATO!)
-    h.pair(0.32, 0.78, -0.04, 0.10, 0.14, 0.14, carvao, 'head');      // ponta curva grossa carvão x 0,27..0,37 (maxX = 0,37 EXATO!) y 0,71..0,85 (ov arco x 0,11..0,33 ∩ 0,27..0,37 = 0,06 EXATO, y arco 0,74..0,86 ∩ 0,71..0,85 = 0,11 EXATO!)
+    h.pair(0.11, 0.76, -0.04, 0.07, 0.26, 0.07, preto, 'head');
+    h.pair(0.16, 0.83, -0.04, 0.16, 0.06, 0.07, preto, 'head');
   },
 };
 
@@ -614,31 +612,27 @@ const KRICKETUNE: SpeciesArt = {
     const vermelho = '#d85848';
     const vermelhoEsc = '#b43c30';
     const creme = '#f0e4b8';
-    const cinza = '#3e4652';
+    const preto = '#2a2830';
     const olho = '#1a1620';
 
-    h.pair(0.12, 0.12, 0, 0.14, 0.24, 0.18, cinza, 'limb');
-    h.box(0, 0.565, 0, 0.42, 0.65, 0.36, vermelho, 'body');
+    h.pair(0.12, 0.12, 0, 0.14, 0.24, 0.18, preto, 'limb');
+    h.box(0, 0.565, 0, 0.46, 0.65, 0.36, vermelho, 'body');
     h.box(0, 0.76, -0.18, 0.30, 0.20, 0.08, creme, 'body');
     h.box(0, 0.68, -0.22, 0.12, 0.30, 0.06, creme, 'body');
 
-    h.pair(0.28, 0.80, 0, 0.18, 0.12, 0.14, cinza, 'body');
-    h.pair(0.44, 0.92, 0, 0.18, 0.12, 0.12, vermelho, 'body');
-    h.pair(0.50, 1.00, 0, 0.11, 0.10, 0.11, vermelho, 'body');
+    h.pair(0.36, 0.86, -0.02, 0.39, 0.07, 0.08, vermelho, 'body');
 
     h.pair(0.34, 0.52, 0.12, 0.22, 0.50, 0.20, vermelhoEsc, 'wing');
 
     h.box(0, 1.05, -0.08, 0.36, 0.44, 0.32, vermelho, 'head');
     h.pair(0.16, 1.14, -0.24, 0.07, 0.14, 0.10, olho, 'head');
-    h.box(0, 1.04, -0.26, 0.09, 0.04, 0.10, vermelhoEsc, 'head');
+    h.box(0, 1.04, -0.25, 0.10, 0.05, 0.10, preto, 'head');
 
-    // Bigode longo curvo em degraus saindo da boca e descendo nos lados do pescoço:
-    h.pair(0.13, 0.99, -0.26, 0.14, 0.07, 0.08, cinza, 'head');
-    h.pair(0.22, 0.91, -0.26, 0.12, 0.14, 0.08, cinza, 'head');
-    h.pair(0.25, 0.80, -0.25, 0.09, 0.12, 0.08, cinza, 'head');
+    h.pair(0.11, 0.98, -0.24, 0.16, 0.08, 0.10, preto, 'head');
+    h.pair(0.19, 0.90, -0.24, 0.10, 0.14, 0.10, preto, 'head');
+    h.pair(0.21, 0.80, -0.24, 0.08, 0.12, 0.08, preto, 'head');
 
-    // Antenas pontiagudas subindo até maxY = 1,38 EXATO:
-    h.pair(0.13, 1.27, -0.04, 0.06, 0.22, 0.06, vermelho, 'head');
+    h.pair(0.12, 1.28, -0.04, 0.05, 0.20, 0.05, vermelho, 'head');
   },
 };
 
