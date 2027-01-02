@@ -440,6 +440,197 @@ const JELLICENT: SpeciesArt = {
   },
 };
 
+// #595 Joltik — bolinha-pompom amarela-dourada de pelo espetado com patas azul-escuras,
+// dois olhões azuis com fundo claro e brilho inferior e dois olhinhos azuis acima.
+const JOLTIK: SpeciesArt = {
+  build(h) {
+    const fur = '#f0d050';
+    const furLight = '#f8e070';
+    const blueLeg = '#4058a8';
+    const blueDark = '#2e4080';
+    const eyeWhite = '#f4f8ff';
+    const irisBlue = '#3858b8';
+    const mouthDark = '#3c3460';
+
+    // Duas patas dianteiras azuis no chão (LDM/RDM, minY = 0, centros baixos).
+    h.pair(0.19, 0.12, -0.13, 0.08, 0.24, 0.10, blueLeg, 'limb');
+    h.pair(0.20, 0.035, -0.16, 0.10, 0.07, 0.10, blueDark, 'limb');
+
+    // Patas laterais/traseiras azuis curtas saindo do pompom (em body).
+    h.pair(0.26, 0.13, 0.12, 0.08, 0.26, 0.10, blueLeg, 'body');
+    h.pair(0.27, 0.035, 0.13, 0.10, 0.07, 0.12, blueDark, 'body');
+
+    // Pompom amarelo-dourado espetado em estrela (sem aba nem casco).
+    h.box(0, 0.36, 0.02, 0.58, 0.40, 0.54, fur, 'body');
+    h.pair(0.30, 0.35, 0.02, 0.18, 0.18, 0.32, furLight, 'body');
+    h.box(0, 0.74, -0.05, 0.64, 0.52, 0.42, fur, 'head');
+    h.box(0, 1.06, -0.04, 0.16, 0.26, 0.22, furLight, 'head');
+    h.pair(0.20, 1.02, -0.04, 0.16, 0.18, 0.24, furLight, 'head');
+    h.pair(0.31, 0.94, -0.04, 0.18, 0.14, 0.24, fur, 'head');
+    h.pair(0.37, 0.74, -0.04, 0.24, 0.20, 0.28, furLight, 'head');
+
+    // Dois olhões azuis grandes com fundo claro e brilho na parte inferior.
+    h.pair(0.15, 0.72, -0.26, 0.16, 0.20, 0.14, eyeWhite, 'head');
+    h.pair(0.15, 0.72, -0.30, 0.11, 0.14, 0.12, irisBlue, 'head');
+    h.pair(0.15, 0.69, -0.34, 0.07, 0.07, 0.12, eyeWhite, 'head');
+
+    // Dois olhinhos azuis simples acima na testa e mandíbula pequena escura abaixo.
+    h.pair(0.09, 0.895, -0.26, 0.08, 0.08, 0.14, irisBlue, 'head');
+    h.box(0, 0.565, -0.25, 0.11, 0.06, 0.12, mouthDark, 'head');
+  },
+};
+
+// #596 Galvantula — aranha predadora de corpo roxo-escuro/cinza-índigo, máscara amarela
+// com seis olhos azuis, patas amarelas peludas grossas com garras azuis-escuras e duas
+// grandes cerdas azul-roxas pontudas erguendo-se nas costas.
+const GALVANTULA: SpeciesArt = {
+  build(h) {
+    const purpleDark = '#504868';
+    const purpleMid = '#606080';
+    const yellowMask = '#f0d070';
+    const yellowLeg = '#f0d070';
+    const yellowShade = '#d8b858';
+    const spikeBase = '#5c54a8';
+    const spikeTip = '#7068c8';
+    const clawBlue = '#34488c';
+    const eyeBlue = '#4ca8f0';
+    const eyeWhite = '#f0f8ff';
+
+    // Abdomen elevado e duas grandes cerdas azul-roxas pontudas no dorso (maxY = 1.66).
+    h.box(0, 0.98, 0.20, 0.76, 0.56, 0.68, purpleDark, 'body');
+    h.pair(0.22, 1.28, 0.20, 0.18, 0.32, 0.22, spikeBase, 'body');
+    h.pair(0.26, 1.51, 0.22, 0.11, 0.30, 0.14, spikeTip, 'body');
+
+    // Tórax baixo ligando cabeça, abdômen e patas; cabeça com máscara amarela frontal.
+    h.box(0, 0.66, -0.24, 0.60, 0.28, 0.44, purpleDark, 'body');
+    h.box(0, 0.88, -0.26, 0.58, 0.36, 0.40, purpleMid, 'head');
+    h.box(0, 0.79, -0.44, 0.56, 0.30, 0.16, yellowMask, 'head');
+
+    // Dois olhos grandes (fundo claro + íris azul) e quatro olhinhos azuis ao redor.
+    h.pair(0.14, 0.79, -0.52, 0.12, 0.14, 0.14, eyeWhite, 'head');
+    h.pair(0.14, 0.79, -0.58, 0.08, 0.10, 0.12, eyeBlue, 'head');
+    h.pair(0.24, 0.85, -0.50, 0.07, 0.07, 0.14, eyeBlue, 'head');
+    h.pair(0.06, 0.90, -0.50, 0.07, 0.07, 0.14, eyeBlue, 'head');
+
+    // Quelíceras azul-escuras abaixo de toda a linha dos olhos.
+    h.pair(0.09, 0.61, -0.46, 0.09, 0.12, 0.16, clawBlue, 'head');
+
+    // Pernas dianteiras grossas amarelas descendo até garras azuis no chão.
+    h.pair(0.35, 0.84, -0.30, 0.28, 0.22, 0.26, yellowLeg, 'body');
+    h.pair(0.45, 0.46, -0.30, 0.14, 0.72, 0.16, yellowLeg, 'limb');
+    h.pair(0.47, 0.09, -0.30, 0.16, 0.18, 0.20, clawBlue, 'limb');
+
+    // Segundo par de patas amarelas largas abrindo a silhueta até minX/maxX = ±0.66.
+    h.pair(0.46, 1.00, 0.06, 0.32, 0.18, 0.22, yellowLeg, 'body');
+    h.pair(0.59, 0.82, 0.06, 0.14, 0.34, 0.18, yellowShade, 'body');
+  },
+};
+
+// #613 Cubchoo — filhote de urso polar quadrúpede de corpo branco-gelo e cabeça
+// azul-celeste com grandes orelhas azuis, nariz preto projetado e longa gota de ranho.
+const CUBCHOO: SpeciesArt = {
+  build(h) {
+    const whiteIce = '#f0f8fc';
+    const whiteShade = '#dceef6';
+    const headBlue = '#a8d8f0';
+    const headBlueLight = '#b8e4f8';
+    const earBlue = '#88c8ec';
+    const earInner = '#6cb4e0';
+    const snoutBlue = '#98d0f0';
+    const noseBlack = '#384048';
+    const snotBlue = '#78c0e8';
+    const padBlue = '#405888';
+    const eyeBlack = '#1e2630';
+    const sparkle = '#ffffff';
+
+    // Corpo branco horizontal, quarto traseiro e cauda bolinha branca.
+    h.box(0, 0.34, 0.12, 0.46, 0.34, 0.50, whiteIce, 'body');
+    h.box(0, 0.35, 0.30, 0.44, 0.32, 0.26, whiteShade, 'body');
+    h.box(0, 0.40, 0.43, 0.16, 0.16, 0.16, whiteIce, 'tail');
+
+    // Patas dianteiras em limb (LDM/RDM, minY = 0, centro y < 0.437) com almofadas azuis.
+    h.pair(0.19, 0.12, -0.14, 0.16, 0.24, 0.18, whiteIce, 'limb');
+    h.pair(0.20, 0.035, -0.18, 0.16, 0.07, 0.12, padBlue, 'limb');
+
+    // Patas traseiras brancas com cascos azul-escuros (em body).
+    h.pair(0.20, 0.13, 0.26, 0.16, 0.26, 0.20, whiteIce, 'body');
+    h.pair(0.21, 0.035, 0.22, 0.16, 0.07, 0.12, padBlue, 'body');
+
+    // Cabeça grande azul-celeste: bochechas largas definem minX/maxX = ±0.475;
+    // orelhas redondas azuis no alto definem maxY = 1.15.
+    h.box(0, 0.69, -0.20, 0.58, 0.52, 0.44, headBlue, 'head');
+    h.box(0, 0.96, -0.19, 0.44, 0.18, 0.36, headBlueLight, 'head');
+    h.pair(0.34, 0.64, -0.20, 0.27, 0.24, 0.32, headBlue, 'head');
+    h.pair(0.31, 1.00, -0.18, 0.18, 0.30, 0.20, earBlue, 'head');
+    h.pair(0.31, 1.00, -0.27, 0.10, 0.18, 0.12, earInner, 'head');
+
+    // Olhinhos pretos ovais com brilho branco no alto externo (yMin = 0.73).
+    h.pair(0.17, 0.80, -0.41, 0.11, 0.14, 0.12, eyeBlack, 'head');
+    h.pair(0.19, 0.82, -0.45, 0.07, 0.07, 0.12, sparkle, 'head');
+
+    // Focinho azul abaixo dos olhos, nariz preto grande projetado e longa gota
+    // de ranho azul-celeste pendurada por baixo do nariz (nunca cobre os olhos).
+    h.box(0, 0.63, -0.45, 0.30, 0.18, 0.22, snoutBlue, 'head');
+    h.box(0, 0.65, -0.57, 0.18, 0.12, 0.16, noseBlack, 'head');
+    h.box(0, 0.56, -0.55, 0.11, 0.20, 0.18, snotBlue, 'head');
+    h.box(0, 0.43, -0.54, 0.07, 0.20, 0.14, snotBlue, 'head');
+  },
+};
+
+// #614 Beartic — urso polar adulto branco-gelo de corpo triangular e braços longos
+// abertos em V com garras pretas, rosto estreito feroz com presas e a longa barba
+// pontiaguda de gelaço azul-celeste pendurada do queixo.
+const BEARTIC: SpeciesArt = {
+  build(h) {
+    const furWhite = '#e8f8f8';
+    const furBright = '#f4fcfc';
+    const furShade = '#d4ecee';
+    const furPure = '#ffffff';
+    const clawBlack = '#404850';
+    const eyeDark = '#202830';
+    const noseDark = '#283038';
+    const mouthRed = '#d84848';
+    const toothWhite = '#ffffff';
+    const beardBlue = '#88d0f0';
+    const beardTip = '#a0e0f8';
+
+    // Pernas e pés brancos no chão (LDM/RDM em limb, centro y = 0.36 < 0.669, minY = 0).
+    h.pair(0.23, 0.36, 0.02, 0.26, 0.72, 0.30, furWhite, 'limb');
+
+    // Grande corpo branco triangular com peito largo (definem base da silhueta).
+    h.box(0, 0.95, 0.02, 0.88, 0.62, 0.50, furWhite, 'body');
+
+    // Braços compridos espessos descendo em V (nunca em T) com garras pretas.
+    h.pair(0.48, 1.06, -0.01, 0.24, 0.32, 0.28, furWhite, 'body');
+    h.pair(0.56, 0.79, -0.04, 0.20, 0.38, 0.24, furWhite, 'body');
+    h.pair(0.60, 0.58, -0.07, 0.19, 0.20, 0.22, furShade, 'body');
+    h.pair(0.55, 0.47, -0.17, 0.07, 0.16, 0.12, clawBlack, 'body');
+    h.pair(0.64, 0.47, -0.17, 0.07, 0.16, 0.12, clawBlack, 'body');
+
+    // Barba longa de gelaço azul-celeste em três degraus pontiagudos sob o queixo.
+    h.box(0, 1.14, -0.25, 0.30, 0.24, 0.24, beardBlue, 'body');
+    h.pair(0.13, 1.04, -0.26, 0.12, 0.22, 0.18, beardBlue, 'body');
+    h.box(0, 0.98, -0.30, 0.16, 0.24, 0.18, beardBlue, 'body');
+    h.box(0, 0.81, -0.32, 0.08, 0.24, 0.16, beardTip, 'body');
+
+    // Cabeça estreita e alta com orelhinhas pequenas no topo (maxY = 1.76).
+    h.box(0, 1.43, -0.12, 0.40, 0.50, 0.36, furBright, 'head');
+    h.pair(0.15, 1.68, -0.10, 0.12, 0.16, 0.14, furWhite, 'head');
+
+    // Olhos pequenos escuros sob sobrancelhas brancas bravas.
+    h.pair(0.11, 1.50, -0.29, 0.08, 0.09, 0.12, eyeDark, 'head');
+    h.pair(0.10, 1.59, -0.30, 0.12, 0.08, 0.14, furPure, 'head');
+
+    // Focinho estreito e nariz escuro abaixo da linha dos olhos.
+    h.box(0, 1.35, -0.31, 0.24, 0.20, 0.18, furWhite, 'head');
+    h.box(0, 1.41, -0.39, 0.10, 0.08, 0.12, noseDark, 'head');
+
+    // Boca aberta rubra com presas brancas logo acima da barba de gelaço.
+    h.box(0, 1.26, -0.34, 0.18, 0.12, 0.14, mouthRed, 'head');
+    h.pair(0.06, 1.28, -0.40, 0.08, 0.08, 0.12, toothWhite, 'head');
+  },
+};
+
 export const ART_B19: Readonly<Record<number, SpeciesArt>> = {
   607: LITWICK,
   608: LAMPENT,
@@ -451,4 +642,8 @@ export const ART_B19: Readonly<Record<number, SpeciesArt>> = {
   591: AMOONGUSS,
   592: FRILLISH,
   593: JELLICENT,
+  595: JOLTIK,
+  596: GALVANTULA,
+  613: CUBCHOO,
+  614: BEARTIC,
 };

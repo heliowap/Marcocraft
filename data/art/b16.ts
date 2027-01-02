@@ -625,6 +625,221 @@ const MUSHARNA: SpeciesArt = {
   },
 };
 
+// #504 Patrat — roedor sentinela caramelo (#b08050/#c09060), máscara preta em V
+// invertido com olhos VERMELHOS grandes, orelhas redondas castanhas de interior
+// escuro visível acima das patinhas, barriga creme, incisivo quadrado ÚNICO branco,
+// braços curtos erguidos para cima com pontas creme (pose "olhando") e cauda com
+// ponta creme felpuda.
+const PATRAT: SpeciesArt = {
+  build(h) {
+    const caramelo = '#b08050';
+    const carameloCl = '#c09060';
+    const carameloEsc = '#8f643c';
+    const creme = '#f0e8d8';
+    const preto = '#242024';
+    const vermelho = '#d83a28';
+    const branco = '#f8f8f0';
+
+    // Patas e garras ('limb' só LDM/RDM: y = 0,12 e 0,05 < 0,3876, z = 0 e -0,13 -> spread 0,13 < 0,2244, minY = 0).
+    h.pair(0.2, 0.12, 0, 0.2, 0.24, 0.26, carameloEsc, 'limb');
+    h.pair(0.2, 0.05, -0.13, 0.18, 0.1, 0.14, preto, 'limb');
+
+    // Corpo caramelo periforme e barriga creme oval.
+    h.box(0, 0.42, 0.02, 0.54, 0.56, 0.4, caramelo, 'body'); // x ±0,27, y 0,14..0,70, z -0,18..0,22
+    h.box(0, 0.4, -0.15, 0.34, 0.36, 0.12, creme, 'body');   // barriga creme (frente -0,21)
+
+    // Braços curtos erguidos para cima junto às bochechas, com patas branco-creme (abaixo das orelhas).
+    h.pair(0.28, 0.62, -0.1, 0.16, 0.28, 0.16, caramelo, 'body');  // y 0,48..0,76, x 0,20..0,36 (ov corpo X 0,07)
+    h.pair(0.28, 0.76, -0.11, 0.16, 0.18, 0.16, creme, 'body');    // y 0,67..0,85 (ov braço Y 0,09), maxY 0,85
+
+    // Cauda curta erguida em degraus com ponta creme felpuda.
+    h.box(0, 0.36, 0.25, 0.18, 0.3, 0.22, caramelo, 'tail');   // z 0,14..0,36 (ov corpo Z 0,08)
+    h.box(0, 0.52, 0.31, 0.2, 0.24, 0.2, carameloCl, 'tail');  // y 0,40..0,64 (ov Y 0,11), z 0,21..0,41 (ov Z 0,15)
+    h.box(0, 0.65, 0.35, 0.2, 0.16, 0.18, creme, 'tail');      // y 0,57..0,73 (ov Y 0,07), z 0,26..0,44 (ov Z 0,15)
+
+    // Cabeça simétrica em X (centerX = 0): minX/maxX = ±0,425 e maxY = 1,02 nas orelhas.
+    h.box(0, 0.79, -0.03, 0.6, 0.36, 0.44, carameloCl, 'head');  // y 0,61..0,97, z -0,25..0,19
+    h.pair(0.31, 0.89, -0.03, 0.23, 0.26, 0.22, caramelo, 'head'); // orelhas x 0,195..0,425, y 0,76..1,02
+    h.pair(0.29, 0.93, -0.13, 0.12, 0.14, 0.1, '#3a2a20', 'head'); // interior escuro y 0,86..1,00 (acima da pata 0,85!)
+
+    // Máscara preta + faixa em V invertido da testa ao focinho, olhos VERMELHOS grandes.
+    h.pair(0.15, 0.79, -0.25, 0.22, 0.22, 0.1, preto, 'head');     // máscara z -0,30..-0,20
+    h.box(0, 0.76, -0.25, 0.12, 0.24, 0.12, preto, 'head');        // V da testa
+    h.pair(0.15, 0.79, -0.28, 0.15, 0.15, 0.12, vermelho, 'head'); // olhos vermelhos (z-d/2 = -0,34; minY = 0,715)
+    h.pair(0.13, 0.83, -0.33, 0.06, 0.06, 0.1, '#ffffff', 'head'); // brilho (ov íris Z 0,02-> d 0,1 em -0,33 = -0,38..-0,28, ov 0,06)
+
+    // Focinho creme ABAIXO dos olhos (maxY = 0,70 < olho minY 0,715) e ÚNICO incisivo branco quadrado.
+    h.box(0, 0.63, -0.27, 0.32, 0.14, 0.16, creme, 'head');        // y 0,56..0,70, z -0,35..-0,19
+    h.box(0, 0.66, -0.33, 0.1, 0.08, 0.12, preto, 'head');          // nariz (ov focinho Z = 0,08)
+    h.box(0, 0.55, -0.34, 0.11, 0.16, 0.1, branco, 'head');        // incisivo y 0,47..0,63 (ov focinho Y 0,07)
+  },
+};
+
+// #505 Watchog — alto e elegante mogno (#804030/#985038) com 3 ANÉIS AMARELO-
+// DOURADOS horizontais vivos (#f0c040) abraçando a barriga e gola amarela no peito,
+// braços cruzados no peito, focinho e bochechas creme modestos, incisivo único,
+// olhos vermelhos em máscara escura, orelhas com tufos castanho-escuros e cauda
+// longa erguida acima da cabeça com anel amarelo e ponta branca.
+const WATCHOG: SpeciesArt = {
+  build(h) {
+    const mogno = '#804030';
+    const mognoCl = '#985038';
+    const amarelo = '#f0c040';
+    const escuro = '#2a2220';
+    const creme = '#f0e8d8';
+    const branco = '#f8f8f0';
+    const vermelho = '#d83a28';
+
+    // Pernas compridas ('limb' só LDM/RDM: y = 0,37 e 0,05 < 0,566, z = 0 e -0,11 -> spread 0,11, minY = 0).
+    h.pair(0.23, 0.37, 0, 0.22, 0.74, 0.26, mogno, 'limb');
+    h.pair(0.23, 0.05, -0.11, 0.24, 0.1, 0.14, escuro, 'limb');
+
+    // Tronco mogno e 3 anéis amarelos vivos abraçando a barriga (visíveis de frente e de lado!).
+    h.box(0, 0.92, 0, 0.66, 0.6, 0.46, mogno, 'body'); // x ±0,33, y 0,62..1,22, z -0,23..0,23
+    h.box(0, 0.7, 0, 0.7, 0.1, 0.5, amarelo, 'body');  // anel 1 (sobrepõe X 0,66, Y 0,1, Z 0,46)
+    h.box(0, 0.87, 0, 0.7, 0.1, 0.5, amarelo, 'body'); // anel 2
+    h.box(0, 1.04, 0, 0.7, 0.1, 0.5, amarelo, 'body'); // anel 3
+    h.box(0, 1.18, -0.22, 0.44, 0.12, 0.12, amarelo, 'body'); // gola amarela do peito (frente)
+
+    // Braços cruzados no peito ('body'): minX/maxX = ±0,595 exatos nos ombros/cotovelos.
+    h.pair(0.49, 1.04, -0.06, 0.21, 0.28, 0.26, mogno, 'body'); // x 0,385..0,595 (ov tronco X? 0,33 < 0,385!)
+    // Ligação de ombro para os braços cruzados (garante overlap >= 0,06 com tronco e cotovelo):
+    // (usa o próprio antebraço longo que vai do tronco até o cotovelo)
+    h.box(-0.24, 1.04, -0.2, 0.32, 0.14, 0.16, mognoCl, 'body'); // x -0,40..-0,08 -> liga tronco (-0,33) ao cotovelo (-0,385)
+    h.box(0.24, 1.04, -0.2, 0.32, 0.14, 0.16, mognoCl, 'body');  // x 0,08..0,40
+    h.box(-0.11, 0.99, -0.28, 0.36, 0.13, 0.14, mognoCl, 'body'); // antebraço cruzado 1 (z-d/2 = -0,35)
+    h.box(0.11, 1.05, -0.3, 0.36, 0.13, 0.12, mogno, 'body');     // antebraço cruzado 2 (z-d/2 = -0,36, y 0,985..1,115)
+
+    // Cauda longa erguida atrás e ligeiramente de lado (visível por cima do ombro), maxY = 1,49.
+    h.box(0.1, 0.78, 0.26, 0.24, 0.46, 0.24, mogno, 'tail');    // y 0,55..1,01, z 0,14..0,38 (ov tronco Z 0,09)
+    h.box(0.18, 1.1, 0.32, 0.24, 0.42, 0.24, mognoCl, 'tail');  // y 0,89..1,31 (ov Y 0,12), z 0,20..0,44 (ov Z 0,18)
+    h.box(0.2, 1.2, 0.33, 0.28, 0.1, 0.28, amarelo, 'tail');    // anel amarelo da cauda
+    h.box(0.22, 1.36, 0.36, 0.26, 0.26, 0.26, branco, 'tail');  // ponta branca y 1,23..1,49 (ov Y com base 1,31 = 0,08!)
+
+    // Cabeça ('head' simétrica em X, centerX = 0).
+    h.box(0, 1.3, -0.03, 0.64, 0.3, 0.5, mognoCl, 'head');      // x ±0,32, y 1,15..1,45, z -0,28..0,22
+    h.pair(0.26, 1.17, -0.16, 0.2, 0.14, 0.24, creme, 'head');  // bochechas creme modestas y 1,10..1,24 (< olho 1,25)
+    h.pair(0.26, 1.42, -0.02, 0.16, 0.14, 0.18, '#4a2c20', 'head'); // orelhas/tufos y 1,35..1,49 (maxY = 1,49)
+
+    h.pair(0.14, 1.33, -0.26, 0.2, 0.2, 0.12, escuro, 'head');  // máscara escura
+    h.pair(0.14, 1.33, -0.28, 0.14, 0.15, 0.12, vermelho, 'head'); // olhos VERMELHOS (y min = 1,255)
+
+    // Focinho creme abaixo da linha dos olhos (maxY = 1,25? usar 1,245) e incisivo único.
+    h.box(0, 1.17, -0.3, 0.28, 0.14, 0.16, creme, 'head');      // y 1,10..1,24 < olho min 1,255; frente -0,38
+    h.box(0, 1.1, -0.36, 0.1, 0.14, 0.12, branco, 'head');      // incisivo (y 1,03..1,17, ov focinho Y 0,07)
+  },
+};
+
+// #522 Blitzle — zebrito filhote cinza-ardósia/carvão (#505458/#404448) com listras
+// BRANCAS grossas no dorso, pescoço e flancos, olho azul-celeste vivo (#58c8f0) com
+// ARO AMARELO, orelhas pretas pontudas, crina elétrica branca em 3 picos desiguais
+// serrilhados, pernas nos 4 cantos do corpo com canelas brancas e cascos pretos e
+// cauda curta branca.
+const BLITZLE: SpeciesArt = {
+  build(h) {
+    const ardosia = '#505458';
+    const ardosiaEsc = '#404448';
+    const carvao = '#3c4044';
+    const branco = '#f4f6f8';
+    const preto = '#181a1c';
+    const amarelo = '#f0c840';
+    const azul = '#58c8f0';
+
+    // 4 pernas nos cantos do corpo ('limb' só LDM/RDM: centros y = 0,2 < 0,4294, z = -0,11 e +0,12 -> spread 0,23 < 0,2486).
+    // minX/maxX = ±0,465 exatos nas pernas (x = 0,36, w = 0,21 -> 0,255..0,465); corpo w = 0,76 cobre até ±0,38.
+    h.pair(0.36, 0.2, -0.11, 0.21, 0.4, 0.22, ardosiaEsc, 'limb'); // z -0,22..0,0
+    h.pair(0.36, 0.2, 0.12, 0.21, 0.4, 0.22, ardosiaEsc, 'limb');  // z +0,01..0,23
+    // Canelas brancas e cascos pretos ('body' rentes à perna, d = 0,24 > 0,22).
+    h.pair(0.36, 0.12, -0.11, 0.2, 0.14, 0.24, branco, 'body'); // y 0,05..0,19
+    h.pair(0.36, 0.12, 0.12, 0.2, 0.14, 0.24, branco, 'body');
+    h.pair(0.36, 0.05, -0.11, 0.21, 0.1, 0.24, preto, 'body');  // cascos pretos minY = 0
+    h.pair(0.36, 0.05, 0.12, 0.21, 0.1, 0.24, preto, 'body');
+
+    // Corpo arredondado ardósia com listras brancas no dorso, pescoço e flancos.
+    h.box(0, 0.5, 0, 0.76, 0.38, 0.5, ardosia, 'body'); // x ±0,38, y 0,31..0,69, z -0,25..0,25
+    h.box(0, 0.76, -0.2, 0.34, 0.34, 0.3, ardosia, 'body'); // pescoço y 0,59..0,93, z -0,35..-0,05
+    h.box(0, 0.77, -0.2, 0.38, 0.1, 0.34, branco, 'body');  // anel branco grosso no pescoço
+    h.box(0, 0.68, 0.03, 0.3, 0.12, 0.36, branco, 'body');  // listra do dorso
+    // Duas listras brancas nos flancos (protrudem 0,03 do flanco sem passar de ±0,41 < 0,465).
+    h.pair(0.36, 0.5, -0.12, 0.1, 0.26, 0.12, branco, 'body');
+    h.pair(0.36, 0.48, 0.13, 0.1, 0.26, 0.12, branco, 'body');
+
+    // Cauda curta branca.
+    h.box(0, 0.56, 0.3, 0.16, 0.16, 0.22, branco, 'tail'); // z 0,19..0,41 (ov corpo Z 0,25-0,19 = 0,06)
+
+    // Cabeça de filhote ('head' simétrica em X, centerX = 0).
+    h.box(0, 0.88, -0.3, 0.46, 0.34, 0.42, ardosia, 'head'); // x ±0,23, y 0,71..1,05, z -0,51..-0,09
+    h.box(0, 0.76, -0.5, 0.32, 0.16, 0.16, carvao, 'head');  // focinho y max 0,84 < íris min 0,855
+
+    // Olho azul-celeste vivo com ARO AMARELO maior por trás e íris azul na frente.
+    h.pair(0.17, 0.92, -0.47, 0.16, 0.2, 0.12, amarelo, 'head');
+    h.pair(0.17, 0.92, -0.51, 0.1, 0.13, 0.1, azul, 'head');
+
+    // Orelhas pretas pequenas (y max 1,12 < 1,13 da crina).
+    h.pair(0.21, 1.05, -0.2, 0.11, 0.14, 0.12, '#1c1e22', 'head');
+
+    // Crina elétrica branca: 3 picos DESIGUAIS em zigue-zague com overlap >= 0,06 em X,Y,Z.
+    h.box(0, 1.04, -0.36, 0.18, 0.18, 0.22, '#f8fafc', 'head'); // pico frontal: y 0,95..1,13 (maxY = 1,13 EXATO), z -0,47..-0,25
+    h.box(0, 1.0, -0.22, 0.18, 0.18, 0.22, '#f8fafc', 'head');  // pico médio: y 0,91..1,09 (ov Y 0,14, ov Z 0,08)
+    h.box(0, 0.94, -0.08, 0.2, 0.2, 0.22, '#f8fafc', 'body');   // pico da nuca: y 0,84..1,04 (ov Y 0,13, ov Z 0,08; ov pescoço!)
+  },
+};
+
+// #523 Zebstrika — cavalo zebra adulto esguio preto/cinza (#303030/#404040) com
+// listras BRANCAS largas no peito, dorso, pescoço, flancos e pernas, longa crina de
+// espinhos BRANCOS da coroa à cernelha, orelhas compridas pretas com INTERIOR
+// AZUL-CELESTE, olhos azuis vivos, focinho escuro projetado, cascos pretos e cauda
+// fina terminando numa estrela de raios branca-amarela.
+const ZEBSTRIKA: SpeciesArt = {
+  build(h) {
+    const corpoPreto = '#303030';
+    const corpoCinza = '#404040';
+    const preto = '#202020';
+    const branco = '#f4f4f4';
+    const azul = '#58c8f0';
+    const amareloCl = '#f0d848';
+
+    // Pernas compridas sob os quartos do corpo ('limb' só LDM/RDM: y = 0,38 < 0,661, z = -0,17 e +0,17 -> spread 0,34 < 0,3828).
+    // minX/maxX = ±0,685 EXATOS nas pernas largas (x = 0,52, w = 0,33 -> 0,355..0,685); corpo w = 1,3 cobre até ±0,65!
+    h.pair(0.52, 0.38, -0.17, 0.33, 0.76, 0.24, corpoPreto, 'limb');
+    h.pair(0.52, 0.38, 0.17, 0.33, 0.76, 0.24, corpoPreto, 'limb');
+    // Faixas brancas nos cascos (protrudem só em Z = 0,28 > 0,24; mesma X externa ±0,685).
+    h.pair(0.52, 0.44, -0.17, 0.33, 0.12, 0.28, branco, 'body');
+    h.pair(0.52, 0.44, 0.17, 0.33, 0.12, 0.28, branco, 'body');
+
+    // Corpo esguio largo o bastante para abraçar as pernas (x ±0,65) com listras brancas largas.
+    h.box(0, 0.94, 0, 1.3, 0.52, 1.12, corpoPreto, 'body'); // x ±0,65, y 0,68..1,20, z -0,56..0,56
+    h.box(0, 1.06, -0.55, 1.1, 0.14, 0.12, branco, 'body'); // listra peito 1
+    h.box(0, 0.88, -0.55, 0.9, 0.12, 0.12, branco, 'body'); // listra peito 2
+    h.box(0, 1.18, 0.06, 0.32, 0.12, 0.84, branco, 'body'); // listra do dorso
+    // Listras largas nos flancos (outer X = 0,685 exato, protrudem 0,035 do corpo 0,65).
+    h.pair(0.635, 0.98, -0.18, 0.1, 0.32, 0.16, branco, 'body');
+    h.pair(0.635, 0.92, 0.22, 0.1, 0.3, 0.16, branco, 'body');
+
+    // Pescoço erguido e crina longa de espinhos BRANCOS da coroa até a cernelha.
+    h.box(0, 1.32, -0.34, 0.46, 0.56, 0.46, corpoCinza, 'body'); // x ±0,23, y 1,04..1,60, z -0,57..-0,11
+    h.box(0, 1.2, -0.34, 0.5, 0.1, 0.5, branco, 'body');         // listra branca do pescoço
+    h.box(0, 1.64, -0.4, 0.2, 0.2, 0.2, '#f8f8f8', 'body');      // pico coroa y 1,54..1,74 EXATO, z -0,50..-0,30
+    h.box(0, 1.52, -0.22, 0.22, 0.22, 0.24, '#f8f8f8', 'body');  // espinho alto nuca y 1,41..1,63, z -0,34..-0,10 (ov Z 0,16)
+    h.box(0, 1.32, -0.06, 0.22, 0.24, 0.24, '#f8f8f8', 'body');   // espinho médio (ov Z com alto = 0,08)
+    h.box(0, 1.16, 0.1, 0.22, 0.24, 0.24, '#f8f8f8', 'body');    // espinho na cernelha (ov Z com médio = 0,08)
+
+    // Cabeça de cavalo alongada ('head' simétrica em X, centerX = 0).
+    h.box(0, 1.46, -0.44, 0.46, 0.3, 0.46, corpoPreto, 'head'); // x ±0,23, y 1,31..1,61, z -0,67..-0,21
+    h.box(0, 1.29, -0.68, 0.34, 0.2, 0.26, corpoCinza, 'head'); // focinho y max 1,39 < olho min 1,42
+    h.pair(0.16, 1.48, -0.63, 0.12, 0.12, 0.12, azul, 'head');  // olhos azuis vivos
+
+    // Orelhas compridas pretas (maxY = 1,74) com INTERIOR AZUL-CELESTE bem visível.
+    h.pair(0.22, 1.62, -0.36, 0.16, 0.24, 0.14, preto, 'head');
+    h.pair(0.22, 1.64, -0.41, 0.08, 0.18, 0.08, azul, 'head');
+
+    // Cauda fina longa saindo atrás e para cima, terminando numa estrela de raios branca-amarela.
+    h.box(0, 1.06, 0.64, 0.14, 0.14, 0.32, corpoPreto, 'tail');  // fio z 0,48..0,80 (ov corpo Z = 0,08)
+    h.box(0, 1.1, 0.82, 0.36, 0.16, 0.22, branco, 'tail');      // estrela horizontal z 0,71..0,93 (ov fio Z = 0,09)
+    h.box(0, 1.1, 0.82, 0.14, 0.34, 0.2, amareloCl, 'tail');    // estrela vertical (cruz de raios)
+  },
+};
+
 export const ART_B16: Readonly<Record<number, SpeciesArt>> = {
   494: VICTINI,
   495: SNIVY,
@@ -641,4 +856,8 @@ export const ART_B16: Readonly<Record<number, SpeciesArt>> = {
   510: LIEPARD,
   517: MUNNA,
   518: MUSHARNA,
+  504: PATRAT,
+  505: WATCHOG,
+  522: BLITZLE,
+  523: ZEBSTRIKA,
 };
