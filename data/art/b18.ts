@@ -247,7 +247,184 @@ const EMOLGA: SpeciesArt = {
   },
 };
 
+// #557 Dwebble — caranguejo eremita de casco de pedra cinza facetado, corpo e
+// pedúnculos oculares laranja-salmão com olhos pretos grandes e pinças desiguais.
+const DWEBBLE: SpeciesArt = {
+  build(h) {
+    const laranja = '#e88a48';
+    const laranjaClaro = '#ee9652';
+    const laranjaEscuro = '#c8642c';
+    const pedra = '#868686';
+    const pedraClara = '#9a9a9a';
+    const pedraEscura = '#6e6e6e';
+    const olho = '#1e1a20';
+
+    // Casa-pedra poligonal facetado ocupando a maior parte do corpo.
+    h.box(0, 0.78, 0.10, 0.88, 0.64, 0.72, pedra, 'body');
+    h.box(0, 1.13, 0.06, 0.64, 0.16, 0.56, pedraClara, 'body');
+    h.box(0, 1.05, 0.38, 0.72, 0.14, 0.20, pedra, 'body');
+    h.box(-0.44, 0.76, 0.10, 0.11, 0.48, 0.62, pedraEscura, 'body');
+    h.box(0.44, 0.76, 0.10, 0.11, 0.48, 0.62, '#7c7c7c', 'body');
+    h.box(0, 0.95, -0.24, 0.80, 0.12, 0.12, '#6a6a6a', 'body');
+    // Marcas claras lascadas e fendas escuras na pedra.
+    h.box(0.20, 1.04, -0.27, 0.10, 0.08, 0.06, '#bebeb6', 'body');
+    h.box(-0.26, 0.76, -0.27, 0.06, 0.18, 0.06, '#5a5a5a', 'body');
+    h.box(0.24, 0.66, -0.27, 0.12, 0.06, 0.06, '#b4b4b4', 'body');
+
+    // Cabeça laranja sob a borda da pedra, boca "o" e pedúnculos com olhões pretos.
+    h.box(0, 0.47, -0.30, 0.38, 0.24, 0.28, laranja, 'head');
+    h.pair(0.12, 0.73, -0.32, 0.12, 0.30, 0.12, laranja, 'head');
+    h.pair(0.12, 0.88, -0.34, 0.16, 0.22, 0.14, olho, 'head');
+    h.pair(0.10, 0.94, -0.42, 0.04, 0.06, 0.04, '#ffffff', 'head');
+    h.box(0, 0.42, -0.45, 0.06, 0.08, 0.06, '#4a2818', 'head');
+
+    // Pinças à frente apontando para baixo/frente e patinhas finas até o chão.
+    h.box(-0.26, 0.34, -0.36, 0.24, 0.28, 0.24, laranja, 'limb');
+    h.box(-0.24, 0.16, -0.42, 0.14, 0.24, 0.18, laranjaEscuro, 'limb');
+    h.box(0.26, 0.35, -0.35, 0.22, 0.26, 0.22, laranjaClaro, 'limb');
+    h.box(0.25, 0.17, -0.40, 0.12, 0.22, 0.16, '#dc7838', 'limb');
+    h.box(-0.39, 0.14, -0.20, 0.10, 0.28, 0.14, laranjaEscuro, 'limb');
+    h.box(-0.13, 0.12, -0.22, 0.08, 0.24, 0.12, laranjaEscuro, 'limb');
+    h.box(0.39, 0.14, -0.20, 0.10, 0.28, 0.14, laranjaEscuro, 'limb');
+    h.box(0.13, 0.12, -0.22, 0.08, 0.24, 0.12, laranjaEscuro, 'limb');
+  },
+};
+
+// #558 Crustle — monólito rochoso estratificado com veio ocre-laranja, flanco
+// direito escuro, olhos de anel amarelo sob o beiral e pinças de garras escuras.
+const CRUSTLE: SpeciesArt = {
+  build(h) {
+    const sulco = '#3d332c';
+
+    // Rocha imensa em lajes estratificadas; faixa laranja é a assinatura do casco.
+    h.box(0, 0.68, -0.06, 0.96, 0.20, 0.72, '#6b5c4e', 'body');
+    h.box(0, 0.84, -0.02, 1.12, 0.16, 0.84, '#574a3e', 'body');
+    h.box(0, 0.96, -0.04, 1.18, 0.08, 0.86, '#e89c3c', 'body');
+    h.box(0, 1.08, -0.02, 1.22, 0.20, 0.90, '#8d7d6b', 'body');
+    h.box(-0.01, 1.24, 0.0, 1.26, 0.16, 0.94, '#6f6152', 'body');
+    h.box(-0.02, 1.42, -0.02, 1.24, 0.22, 0.88, '#9c8c7a', 'body');
+    h.box(0.02, 1.60, -0.02, 0.96, 0.20, 0.76, '#8d7d6b', 'body');
+    h.box(0, 1.54, 0.38, 0.96, 0.14, 0.24, '#807161', 'body');
+    h.box(-0.30, 1.64, -0.40, 0.12, 0.08, 0.06, '#c4b494', 'body');
+    // Planos laterais angularados (direita muito mais escura como na arte oficial).
+    h.box(0.57, 1.04, -0.04, 0.20, 0.88, 0.90, '#4e4239', 'body');
+    h.box(-0.58, 1.06, -0.04, 0.18, 0.80, 0.88, '#7c6d5c', 'body');
+    // Fendas e lascas claras nos estratos.
+    h.box(-0.18, 1.44, -0.46, 0.28, 0.04, 0.05, sulco, 'body');
+    h.box(0.24, 1.22, -0.47, 0.20, 0.04, 0.05, sulco, 'body');
+    h.box(0.16, 1.38, -0.47, 0.10, 0.06, 0.05, '#cbbba0', 'body');
+    h.box(-0.24, 1.09, -0.475, 0.14, 0.04, 0.05, sulco, 'body');
+
+    // Face escura recuada sob a rocha com dois olhos amarelos de pupilas escuras.
+    h.box(0, 0.44, -0.34, 0.44, 0.30, 0.22, '#382620', 'head');
+    h.box(0, 0.36, -0.43, 0.30, 0.16, 0.12, '#a85038', 'head');
+    h.box(0, 0.36, -0.49, 0.16, 0.04, 0.04, '#2a1c18', 'head');
+    h.pair(0.11, 0.53, -0.46, 0.12, 0.12, 0.08, '#f0c040', 'head');
+    h.pair(0.11, 0.53, -0.50, 0.06, 0.06, 0.04, '#241c18', 'head');
+
+    // Pinças terracota com garras escuras pesadas e perninhas pontiagudas.
+    h.box(-0.36, 0.42, -0.38, 0.26, 0.32, 0.28, '#b85a3c', 'limb');
+    h.box(-0.35, 0.17, -0.42, 0.22, 0.34, 0.24, '#52453e', 'limb');
+    h.box(0.36, 0.42, -0.38, 0.26, 0.32, 0.28, '#b85a3c', 'limb');
+    h.box(0.35, 0.17, -0.42, 0.22, 0.34, 0.24, '#52453e', 'limb');
+    h.box(-0.52, 0.22, -0.22, 0.12, 0.26, 0.14, '#4a3c34', 'limb');
+    h.box(-0.21, 0.15, -0.24, 0.09, 0.30, 0.12, '#5a3e32', 'limb');
+    h.box(0.52, 0.22, -0.22, 0.12, 0.26, 0.14, '#4a3c34', 'limb');
+    h.box(0.21, 0.15, -0.24, 0.09, 0.30, 0.12, '#5a3e32', 'limb');
+  },
+};
+
+// #559 Scraggy — lagartixa amarela de cabeção redondo com carocinho vermelho,
+// olhos brancos grandes, sorriso de dentes brancos, peito vermelho listrado e
+// a famosa "calça" de pele morta folgada nos quadris.
+const SCRAGGY: SpeciesArt = {
+  build(h) {
+    const pele = '#f3c56c';
+    const amarelo = '#f0be62';
+    const calca = '#f6d078';
+    const calcaSombra = '#e8be62';
+    const vermelho = '#c83e34';
+
+    h.box(0, 0.94, -0.06, 0.76, 0.44, 0.56, pele, 'head');
+    h.box(0, 1.16, -0.03, 0.52, 0.12, 0.44, '#f6ce78', 'head');
+    h.box(0, 1.25, -0.16, 0.12, 0.06, 0.12, '#d84038', 'head');
+    // Olhos brancos largos com pupilas escuras bem à frente da íris.
+    h.pair(0.31, 0.98, -0.32, 0.16, 0.24, 0.08, '#fafaf2', 'head');
+    h.pair(0.32, 0.96, -0.38, 0.06, 0.14, 0.04, '#222028', 'head');
+    // Sorriso largo de dentes brancos riscados, lábio creme e queixo pálido.
+    h.box(0, 0.81, -0.33, 0.48, 0.14, 0.06, '#4a3220', 'head');
+    h.box(0, 0.82, -0.36, 0.40, 0.10, 0.04, '#fbfbf4', 'head');
+    h.pair(0.08, 0.82, -0.39, 0.04, 0.08, 0.04, '#6a5238', 'head');
+    h.box(0, 0.71, -0.30, 0.64, 0.10, 0.14, '#f7df9c', 'head');
+
+    // Peito vermelho segmentado, faixa da calça de pele e bracinhos na cintura.
+    h.box(0, 0.58, -0.04, 0.30, 0.28, 0.28, vermelho, 'body');
+    h.box(0, 0.61, -0.18, 0.26, 0.04, 0.04, '#8e2822', 'body');
+    h.box(0, 0.52, -0.18, 0.26, 0.04, 0.04, '#8e2822', 'body');
+    h.box(0, 0.40, 0.02, 0.68, 0.16, 0.48, calca, 'body');
+    h.box(0, 0.35, -0.23, 0.52, 0.04, 0.04, '#dfb458', 'body');
+    h.pair(0.24, 0.59, -0.04, 0.16, 0.22, 0.20, amarelo, 'body');
+    h.pair(0.23, 0.50, -0.17, 0.10, 0.08, 0.12, '#e8b458', 'body');
+
+    // Pernas de pele folgada alargando até a barra e pés curtos no chão.
+    h.pair(0.26, 0.28, -0.02, 0.32, 0.18, 0.34, calca, 'limb');
+    h.pair(0.33, 0.16, -0.02, 0.38, 0.12, 0.38, calcaSombra, 'limb');
+    h.pair(0.26, 0.06, -0.08, 0.20, 0.12, 0.26, amarelo, 'limb');
+
+    // Cauda curta cor de ocre saindo da garupa para trás.
+    h.box(0.12, 0.39, 0.22, 0.22, 0.14, 0.24, '#d8a848', 'tail');
+    h.box(0.18, 0.41, 0.27, 0.14, 0.12, 0.16, '#c8983c', 'tail');
+  },
+};
+
+// #560 Scrafty — lagarto de focinho laranja de olhar bravo, crista/capuz de pele
+// vermelha em três pontas, gola creme, peito cinza sob abas abertas da pele e
+// calça creme-amarelada larga com braços abertos para os lados.
+const SCRAFTY: SpeciesArt = {
+  build(h) {
+    const laranja = '#d47c3c';
+    const creme = '#f5d078';
+    const vermelho = '#c83838';
+    const cinza = '#585860';
+
+    // Cabeça/focinho laranja com sorriso de dentes e olhos bravos sob sobrancelha.
+    h.box(0, 1.19, -0.08, 0.54, 0.38, 0.50, laranja, 'head');
+    h.box(0, 1.12, -0.35, 0.38, 0.10, 0.06, '#fbfbf4', 'head');
+    h.pair(0.22, 1.28, -0.29, 0.12, 0.14, 0.08, '#f6f4ee', 'head');
+    h.pair(0.20, 1.27, -0.33, 0.06, 0.08, 0.04, '#201c24', 'head');
+    h.pair(0.15, 1.35, -0.31, 0.20, 0.08, 0.06, '#b86228', 'head');
+
+    // Capuz/crista de pele vermelha em três pontas (simétrica em X, topo 1.71).
+    h.box(0, 1.42, -0.06, 0.56, 0.12, 0.48, vermelho, 'head');
+    h.pair(0.16, 1.51, -0.04, 0.12, 0.12, 0.32, vermelho, 'head');
+    h.box(0, 1.58, -0.04, 0.16, 0.20, 0.30, '#d43c3c', 'head');
+    h.box(0, 1.68, -0.04, 0.12, 0.06, 0.24, '#e04848', 'head');
+
+    // Gola de pele clara, peito cinza emoldurado por abas laranja abertas.
+    h.box(0, 0.99, -0.04, 0.56, 0.12, 0.42, creme, 'body');
+    h.box(0, 0.82, -0.05, 0.32, 0.26, 0.28, cinza, 'body');
+    h.pair(0.23, 0.80, -0.08, 0.14, 0.32, 0.28, laranja, 'body');
+    h.box(0, 0.64, 0.02, 0.64, 0.16, 0.48, creme, 'body');
+    // Braços abertos para os lados com punhos creme (largura máx ±0.675).
+    h.pair(0.35, 0.84, -0.08, 0.26, 0.20, 0.22, laranja, 'body');
+    h.pair(0.55, 0.76, -0.10, 0.25, 0.18, 0.22, creme, 'body');
+
+    // Calça creme folgada nas coxas e pés laranja apoiados no chão.
+    h.pair(0.24, 0.43, -0.02, 0.32, 0.30, 0.34, creme, 'limb');
+    h.pair(0.25, 0.23, -0.03, 0.34, 0.20, 0.36, '#ecc468', 'limb');
+    h.pair(0.24, 0.08, -0.09, 0.22, 0.16, 0.28, laranja, 'limb');
+
+    // Cauda curta com ponta avermelhada, ligada à garupa.
+    h.box(0.10, 0.64, 0.22, 0.22, 0.14, 0.24, creme, 'tail');
+    h.box(0.18, 0.64, 0.28, 0.14, 0.12, 0.16, '#d8463c', 'tail');
+  },
+};
+
 export const ART_B18: Readonly<Record<number, SpeciesArt>> = {
+  557: DWEBBLE,
+  558: CRUSTLE,
+  559: SCRAGGY,
+  560: SCRAFTY,
   562: YAMASK,
   563: COFAGRIGUS,
   570: ZORUA,

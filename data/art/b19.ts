@@ -261,6 +261,186 @@ const HAXORUS: SpeciesArt = {
   },
 };
 
+// #590 Foongus — cogumelo com chapéu creme-rosado, aro marrom, anel no topo,
+// faixa vermelho-rosada lateral e corpinho creme com bochechas rosadas.
+const FOONGUS: SpeciesArt = {
+  build(h) {
+    const capWhite = '#f4ece6';
+    const stem = '#efe4da';
+    const stemShade = '#dccbbb';
+    const brownDark = '#584944';
+    const brownRing = '#706060';
+    const capRed = '#d86862';
+    const cheekPink = '#e29ab4';
+    const dark = '#2c2624';
+
+    // Dois pezinhos curtos ancoram o chão (minY = 0, clusters LDM/RDM).
+    h.pair(0.13, 0.05, -0.03, 0.15, 0.10, 0.20, stemShade, 'limb');
+
+    // Corpinho curto de caule e mãozinhas curtas laterais (em body).
+    h.box(0, 0.17, 0, 0.42, 0.22, 0.36, stem, 'body');
+    h.box(0, 0.33, 0.01, 0.48, 0.22, 0.40, stemShade, 'body');
+    h.pair(0.23, 0.25, -0.06, 0.15, 0.09, 0.15, stem, 'body');
+
+    // Rosto na face (-Z) com olhinhos pretos, bochechas rosadas e boca pequena.
+    h.box(0, 0.36, -0.03, 0.46, 0.28, 0.38, stem, 'head');
+    h.pair(0.10, 0.385, -0.21, 0.048, 0.11, 0.08, dark, 'head');
+    h.pair(0.165, 0.305, -0.205, 0.095, 0.10, 0.08, cheekPink, 'head');
+    h.box(0, 0.29, -0.20, 0.075, 0.028, 0.08, dark, 'head');
+
+    // Chapéu largo: aro marrom escuro, cúpula creme dominante com faixa
+    // vermelho-rosada no lado direito da tela (-X) e anel marrom no topo.
+    h.box(0, 0.51, 0, 0.93, 0.13, 0.80, brownDark, 'head');
+    h.box(0, 0.67, 0.01, 0.88, 0.23, 0.76, capWhite, 'head');
+    h.box(-0.335, 0.69, -0.02, 0.23, 0.23, 0.76, capRed, 'head');
+    h.box(0, 0.88, 0.02, 0.64, 0.24, 0.56, capWhite, 'head');
+    h.box(0, 1.055, 0.02, 0.34, 0.13, 0.30, brownRing, 'head');
+    h.box(0, 1.06, 0.02, 0.22, 0.12, 0.18, capWhite, 'head');
+  },
+};
+
+// #591 Amoonguss — cogumelo maior com chapéu rosa-avermelhado e setor creme,
+// nariz redondo rosa entre olhinhos com presinhas, corpo creme-oliva alto e
+// dois braços curvos terminando em grandes bolas-cogumelo Pokébola.
+const AMOONGUSS: SpeciesArt = {
+  build(h) {
+    const capPink = '#d06080';
+    const capCream = '#d4d4c4';
+    const capWhite = '#eeeae0';
+    const creamBody = '#c0c0b0';
+    const oliveArm = '#8a8c78';
+    const ballCream = '#b8b8a4';
+    const darkBrown = '#404030';
+    const gillBlue = '#506070';
+    const cheekPink = '#e098b4';
+    const dark = '#282820';
+
+    // Pés baixos na base escura (exatamente LDM e RDM, minY = 0).
+    h.pair(0.20, 0.055, -0.02, 0.26, 0.11, 0.32, darkBrown, 'limb');
+
+    // Tronco creme-oliva alto com faixa marrom-oliva na base.
+    h.box(0, 0.13, 0, 0.70, 0.14, 0.56, darkBrown, 'body');
+    h.box(0, 0.30, 0, 0.72, 0.28, 0.58, creamBody, 'body');
+    h.box(0, 0.55, 0, 0.62, 0.32, 0.52, creamBody, 'body');
+
+    // Braços e grandes bolas Pokébola nos pulsos — tudo em body. As bolas
+    // definem minX/maxX = ±0.645 com botão circular em relevo na frente.
+    h.pair(0.34, 0.64, -0.02, 0.26, 0.14, 0.20, oliveArm, 'body');
+    h.pair(0.47, 0.55, -0.17, 0.35, 0.20, 0.32, ballCream, 'body');
+    h.pair(0.47, 0.65, -0.17, 0.35, 0.12, 0.32, darkBrown, 'body');
+    h.pair(0.47, 0.76, -0.17, 0.35, 0.22, 0.32, capPink, 'body');
+    h.pair(0.47, 0.65, -0.30, 0.16, 0.14, 0.10, darkBrown, 'body');
+    h.pair(0.47, 0.65, -0.33, 0.09, 0.08, 0.08, capWhite, 'body');
+
+    // Cabeça/caule superior: olhinhos, presinhas brancas e nariz rosa central.
+    h.box(0, 0.87, -0.01, 0.50, 0.40, 0.46, creamBody, 'head');
+    h.pair(0.12, 1.00, -0.245, 0.04, 0.08, 0.06, dark, 'head');
+    h.pair(0.10, 0.925, -0.24, 0.032, 0.045, 0.06, capWhite, 'head');
+    h.box(0, 0.90, -0.245, 0.15, 0.14, 0.09, cheekPink, 'head');
+
+    // Chapéu grande rosa com brânquias azul-acinzentadas sob a aba marrom,
+    // setor creme à esquerda da tela (+X) e cúpula rosa arredondada no topo.
+    h.box(0, 1.09, 0.01, 1.06, 0.11, 0.86, gillBlue, 'head');
+    h.box(0, 1.15, 0.01, 1.16, 0.09, 0.94, darkBrown, 'head');
+    h.box(0, 1.285, 0.01, 1.10, 0.21, 0.88, capPink, 'head');
+    h.box(0.35, 1.285, 0.01, 0.40, 0.215, 0.89, capCream, 'head');
+    h.box(0, 1.495, 0.02, 0.86, 0.27, 0.68, capPink, 'head');
+  },
+};
+
+// #592 Frillish — medusa azul-gelo de conto de fadas: cabeça-sino com chifres
+// laterais e tufo de coroa, olhos ovais rosados, bigodinho azul, gola de
+// babados, braços-fita abertos e tentáculos ondulados de comprimentos variados.
+const FRILLISH: SpeciesArt = {
+  build(h) {
+    const ice = '#c8ecee';
+    const sky = '#a0d8e4';
+    const midBlue = '#70a8c8';
+    const ribbonBlue = '#5b98bd';
+    const lineBlue = '#5888a8';
+    const eyePink = '#d87080';
+    const eyeDark = '#3c586c';
+
+    // Saia/corpo sob a gola vitoriana e seu babado principal.
+    h.box(0, 0.59, 0.01, 0.28, 0.44, 0.26, sky, 'body');
+    h.box(0, 0.78, 0, 0.42, 0.10, 0.34, ice, 'body');
+    h.pair(0.22, 0.76, 0, 0.12, 0.10, 0.28, ice, 'body');
+
+    // Braços-fita ondulados abertos para os lados (minX/maxX = ±0.40).
+    h.pair(0.24, 0.74, 0, 0.22, 0.10, 0.16, ice, 'body');
+    h.pair(0.345, 0.70, 0, 0.11, 0.12, 0.16, ice, 'body');
+
+    // Tentáculos externos claros curvando para fora e tentáculo central azul.
+    h.pair(0.15, 0.38, 0.03, 0.13, 0.26, 0.11, ice, 'body');
+    h.pair(0.21, 0.19, 0.03, 0.11, 0.22, 0.11, ice, 'body');
+    h.box(0, 0.24, 0.06, 0.11, 0.34, 0.10, ribbonBlue, 'body');
+
+    // Dois tentáculos frontais em limb (LDM e RDM, centros y < 0.471, minY = 0).
+    h.pair(0.12, 0.36, -0.06, 0.10, 0.24, 0.11, midBlue, 'limb');
+    h.pair(0.145, 0.15, -0.06, 0.10, 0.30, 0.11, midBlue, 'limb');
+
+    // Cabeça-sino arredondada, dois chifrinhos laterais e tufo de coroa.
+    h.box(0, 0.965, -0.01, 0.44, 0.37, 0.38, ice, 'head');
+    h.pair(0.20, 1.10, 0, 0.10, 0.12, 0.20, sky, 'head');
+    h.box(0, 1.175, 0, 0.15, 0.09, 0.12, sky, 'head');
+    h.box(0, 1.20, 0, 0.05, 0.08, 0.06, ice, 'head');
+    h.pair(0.055, 1.19, 0, 0.04, 0.08, 0.05, ice, 'head');
+
+    // Olhos grandes ovais com íris rosa em relevo e bigodinho azul abaixo.
+    h.pair(0.095, 0.99, -0.19, 0.095, 0.155, 0.10, eyeDark, 'head');
+    h.pair(0.095, 0.99, -0.20, 0.06, 0.11, 0.11, eyePink, 'head');
+    h.box(0, 0.89, -0.19, 0.18, 0.045, 0.09, lineBlue, 'head');
+  },
+};
+
+// #593 Jellicent — medusa rei imponente: cúpula azul-celeste coroada por cinco
+// espigas finas, olhos avermelhados sobre um enorme bigode-nuvem branco-gelo
+// de babados e tentáculos largos azuis abrindo-se em ondas por baixo.
+const JELLICENT: SpeciesArt = {
+  build(h) {
+    const blue = '#60c0f0';
+    const blueDeep = '#40a0d0';
+    const blueLight = '#a0d0f0';
+    const blueSoft = '#90b0d0';
+    const paleIce = '#e0f0f0';
+    const cloudShade = '#d0e0f0';
+    const eyeRed = '#c8687c';
+    const dark = '#385468';
+
+    // Gola e corpo azul sob a nuvem de bigodes.
+    h.box(0, 0.735, -0.01, 0.62, 0.10, 0.48, paleIce, 'body');
+    h.box(0, 0.575, 0.01, 0.40, 0.28, 0.34, blue, 'body');
+
+    // Tentáculos largos laterais curvando para fora (em body) e central.
+    h.pair(0.26, 0.42, 0.02, 0.24, 0.16, 0.18, blue, 'body');
+    h.pair(0.36, 0.32, 0.02, 0.20, 0.14, 0.17, blueLight, 'body');
+    h.box(0, 0.28, 0.02, 0.12, 0.38, 0.12, blueDeep, 'body');
+
+    // Dois tentáculos frontais em limb (LDM e RDM, minY = 0 exato).
+    h.pair(0.12, 0.32, -0.08, 0.11, 0.32, 0.12, blue, 'limb');
+    h.pair(0.14, 0.105, -0.08, 0.11, 0.21, 0.12, blueDeep, 'limb');
+
+    // Enorme bigode-nuvem branco-gelo com lobos laterais largos que definem
+    // minX/maxX = ±0.52 e sombra azulada ondulada na borda inferior.
+    h.box(0, 0.97, -0.06, 0.68, 0.26, 0.64, paleIce, 'body');
+    h.pair(0.35, 0.98, -0.02, 0.34, 0.30, 0.66, paleIce, 'body');
+    h.box(0, 0.81, -0.03, 0.80, 0.10, 0.56, cloudShade, 'body');
+
+    // Cúpula azul-celeste em três andares com olhos logo acima do bigode.
+    h.box(0, 1.17, -0.02, 0.56, 0.22, 0.60, blue, 'head');
+    h.box(0, 1.32, 0.01, 0.84, 0.22, 0.70, blue, 'head');
+    h.box(0, 1.42, 0.02, 0.62, 0.10, 0.52, blue, 'head');
+    h.pair(0.125, 1.19, -0.355, 0.11, 0.12, 0.08, dark, 'head');
+    h.pair(0.125, 1.19, -0.365, 0.075, 0.09, 0.08, eyeRed, 'head');
+
+    // Coroa de cinco espigas finas azuis (maxY = 1.68 na espiga central).
+    h.box(0, 1.49, 0.02, 0.30, 0.08, 0.22, blueDeep, 'head');
+    h.box(0, 1.58, 0.02, 0.05, 0.20, 0.06, blue, 'head');
+    h.pair(0.065, 1.56, 0.02, 0.045, 0.17, 0.06, blue, 'head');
+    h.pair(0.125, 1.55, 0.02, 0.045, 0.15, 0.06, blueLight, 'head');
+  },
+};
+
 export const ART_B19: Readonly<Record<number, SpeciesArt>> = {
   607: LITWICK,
   608: LAMPENT,
@@ -268,4 +448,8 @@ export const ART_B19: Readonly<Record<number, SpeciesArt>> = {
   610: AXEW,
   611: FRAXURE,
   612: HAXORUS,
+  590: FOONGUS,
+  591: AMOONGUSS,
+  592: FRILLISH,
+  593: JELLICENT,
 };

@@ -139,9 +139,175 @@ const HYDREIGON: SpeciesArt = {
     h.pair(0.14, 1.65, -0.39, 0.085, 0.07, 0.055, olhos, 'head');
   },
 };
+// #619 Mienfoo — filhote de kung-fu: pelagem creme, mangas largas carmesim e gola de quimono.
+const MIENFOO: SpeciesArt = {
+  build(h) {
+    const pele = '#f0f0a0';
+    const peleEsc = '#d8ce82';
+    const manga = '#c96476';
+    const verm = '#a84c5e';
+    const vermEsc = '#86384a';
+    const marca = '#a89868';
+    const olho = '#38222c';
+
+    // Pernas curtas carmesim: somente LDM/RDM abaixo de 0.38*1.28, minY = 0.
+    h.pair(0.22, 0.11, 0.02, 0.24, 0.22, 0.3, verm, 'limb');
+    h.pair(0.22, 0.28, 0.02, 0.22, 0.24, 0.28, manga, 'limb');
+
+    // Barriga creme em pera, cintura carmesim e gola/capa carmesim do quimono.
+    h.box(0, 0.54, 0.02, 0.52, 0.42, 0.4, pele, 'body');
+    h.box(0, 0.39, 0.03, 0.54, 0.14, 0.46, verm, 'body');
+    h.box(0, 0.79, -0.03, 0.34, 0.28, 0.32, pele, 'body');
+    h.box(0, 0.87, 0.06, 0.58, 0.2, 0.44, verm, 'body');
+    h.box(0, 0.99, 0.2, 0.5, 0.27, 0.18, manga, 'body');
+
+    // Mangas largas estilo quimono com as patas creme avançando para fora.
+    h.pair(0.36, 0.7, 0, 0.32, 0.28, 0.28, manga, 'body');
+    h.pair(0.36, 0.67, -0.21, 0.28, 0.26, 0.26, verm, 'body');
+    h.pair(0.36, 0.67, -0.36, 0.18, 0.18, 0.16, pele, 'body');
+
+    // Cauda curta grossa presa ao dorso.
+    h.box(0, 0.54, 0.24, 0.2, 0.18, 0.24, pele, 'tail');
+    h.box(0, 0.6, 0.4, 0.14, 0.14, 0.2, manga, 'tail');
+
+    // Cabeça creme: marca na testa, olhos sob sobrancelhas, focinho, orelhas e tufos de bochecha.
+    h.box(0, 1.03, -0.02, 0.44, 0.34, 0.4, pele, 'head');
+    h.box(0, 0.96, -0.22, 0.28, 0.18, 0.14, pele, 'head');
+    h.box(0, 0.99, -0.29, 0.08, 0.06, 0.12, vermEsc, 'head');
+    h.box(0, 1.13, -0.21, 0.12, 0.12, 0.08, marca, 'head');
+    h.pair(0.13, 1.09, -0.2, 0.08, 0.1, 0.12, olho, 'head');
+    h.pair(0.14, 1.16, -0.2, 0.14, 0.06, 0.14, peleEsc, 'head');
+    h.pair(0.17, 1.21, -0.01, 0.12, 0.14, 0.14, pele, 'head');
+    h.pair(0.23, 0.99, -0.18, 0.14, 0.08, 0.12, pele, 'head');
+  },
+};
+
+// #620 Mienshao — mestra de kung-fu alta e esbelta, pelagem branco-creme e lilás, braços longos.
+const MIENSHAO: SpeciesArt = {
+  build(h) {
+    const pele = '#e8dce2';
+    const lilas = '#a890c0';
+    const olho = '#3c2848';
+    const gola = '#6a5e78';
+
+    // Pernas altas e finas: exatamente LDM/RDM abaixo de 0.38*1.78, minY = 0.
+    h.pair(0.22, 0.12, -0.03, 0.20, 0.24, 0.32, lilas, 'limb');
+    h.pair(0.22, 0.40, 0.00, 0.18, 0.44, 0.24, pele, 'limb');
+
+    // Tronco esbelto, cintura lilás, gola escura e pescoço fino.
+    h.box(0, 0.65, 0.00, 0.40, 0.23, 0.32, lilas, 'body');
+    h.box(0, 0.96, 0.01, 0.36, 0.52, 0.32, pele, 'body');
+    h.box(0, 1.23, 0.03, 0.38, 0.14, 0.34, gola, 'body');
+    h.box(0, 1.35, -0.01, 0.20, 0.22, 0.22, pele, 'body');
+
+    // Longos braços de kung-fu em curva contínua descendente até ±0.70 (bodyW = 1.40).
+    h.pair(0.20, 1.08, 0.00, 0.24, 0.30, 0.26, pele, 'body');
+    h.pair(0.35, 0.90, -0.04, 0.26, 0.30, 0.24, pele, 'body');
+    h.pair(0.56, 0.70, -0.07, 0.28, 0.34, 0.24, lilas, 'body');
+
+    // Cauda longa e fina erguendo-se atrás do corpo, com ponta lilás.
+    h.box(0, 0.76, 0.20, 0.14, 0.18, 0.26, pele, 'tail');
+    h.box(0, 0.89, 0.38, 0.12, 0.20, 0.22, pele, 'tail');
+    h.box(0, 1.02, 0.53, 0.10, 0.20, 0.18, lilas, 'tail');
+
+    // Cabeça estreita com focinho pontiagudo, crista dupla varrida e bigodes finos inclinados.
+    h.box(0, 1.53, -0.02, 0.30, 0.26, 0.32, pele, 'head');
+    h.box(0, 1.48, -0.22, 0.20, 0.14, 0.20, pele, 'head');
+    h.box(0, 1.50, -0.32, 0.10, 0.06, 0.12, lilas, 'head');
+    h.box(0, 1.65, 0.08, 0.20, 0.18, 0.24, lilas, 'head');
+    h.box(0, 1.72, 0.11, 0.12, 0.12, 0.20, pele, 'head');
+    h.pair(0.09, 1.58, -0.17, 0.07, 0.05, 0.13, olho, 'head');
+    h.pair(0.19, 1.47, -0.16, 0.22, 0.08, 0.10, pele, 'head');
+    h.pair(0.30, 1.44, -0.16, 0.14, 0.10, 0.12, lilas, 'head');
+  },
+};
+
+// #622 Golett — golem quadrado de argila turquesa, tiras marrons, runa no peito e olhos amarelos.
+const GOLETT: SpeciesArt = {
+  build(h) {
+    const argila = '#6eb2b0';
+    const argilaEsc = '#4f8a86';
+    const argilaCla = '#8cc8c4';
+    const escuro = '#2c5254';
+    const couro = '#705040';
+    const ouro = '#f2dc6c';
+
+    // Pernas curtas e grossas: exatamente LDM/RDM, minY = 0.
+    h.pair(0.20, 0.10, -0.05, 0.24, 0.20, 0.30, argila, 'limb');
+    h.pair(0.20, 0.26, 0.03, 0.22, 0.26, 0.26, argilaEsc, 'limb');
+
+    // Tronco quadrado, cinturão marrom na cintura e cantoneiras marrons em degrau (X do peito).
+    h.box(0, 0.55, 0.02, 0.50, 0.46, 0.40, argila, 'body');
+    h.box(0, 0.40, 0.02, 0.54, 0.12, 0.44, couro, 'body');
+    h.pair(0.19, 0.73, -0.18, 0.11, 0.14, 0.12, couro, 'body');
+    h.pair(0.19, 0.49, -0.18, 0.10, 0.11, 0.12, couro, 'body');
+    h.pair(0.21, 0.62, 0.23, 0.10, 0.28, 0.10, couro, 'body');
+
+    // Grande placa quadrada do peito com espiral/runa amarela em relevo concêntrico.
+    h.box(0, 0.60, -0.20, 0.32, 0.32, 0.12, argilaCla, 'body');
+    h.box(0, 0.60, -0.26, 0.22, 0.22, 0.12, ouro, 'body');
+    h.box(0, 0.60, -0.31, 0.12, 0.12, 0.12, argilaEsc, 'body');
+
+    // Braços e mãos quadradas grandes em body, atingindo maxX = ±0.475.
+    h.pair(0.29, 0.68, 0.02, 0.22, 0.24, 0.28, argila, 'body');
+    h.pair(0.35, 0.49, -0.02, 0.25, 0.28, 0.28, argila, 'body');
+    h.pair(0.35, 0.47, -0.17, 0.19, 0.18, 0.10, argilaEsc, 'body');
+
+    // Capacete com visor escuro, olhos amarelos verticais brilhantes e crista pontiaguda no topo.
+    h.box(0, 0.88, -0.01, 0.44, 0.32, 0.38, argila, 'head');
+    h.box(0, 0.87, -0.20, 0.34, 0.20, 0.10, escuro, 'head');
+    h.box(0, 1.05, 0.01, 0.22, 0.14, 0.24, argilaEsc, 'head');
+    h.box(0, 1.10, 0.02, 0.14, 0.10, 0.16, argila, 'head');
+    h.pair(0.10, 0.87, -0.25, 0.08, 0.14, 0.10, ouro, 'head');
+  },
+};
+
+// #623 Golurk — golem-canhão gigante de ombros largos, chifres, runas de ouro e faixas marrons.
+const GOLURK: SpeciesArt = {
+  build(h) {
+    const turq = '#70b0b0';
+    const turqEsc = '#4f8684';
+    const turqCla = '#8ec6c4';
+    const escuro = '#244648';
+    const couro = '#705040';
+    const ouro = '#f0dc68';
+
+    // Pés largos no chão, tornozeleiras marrons e canelas turquesa: LDM/RDM com minY = 0.
+    h.pair(0.28, 0.1, -0.03, 0.34, 0.2, 0.44, turq, 'limb');
+    h.pair(0.28, 0.21, -0.01, 0.32, 0.14, 0.38, couro, 'limb');
+    h.pair(0.28, 0.42, 0, 0.26, 0.4, 0.3, turq, 'limb');
+
+    // Saiote de placas claras, tronco largo e peitoral escuro com núcleo dourado.
+    h.box(0, 0.72, 0.05, 0.76, 0.3, 0.5, turqCla, 'body');
+    h.box(0, 1.05, 0.02, 0.78, 0.5, 0.52, turq, 'body');
+    h.box(0, 0.98, -0.24, 0.3, 0.24, 0.12, escuro, 'body');
+    h.box(0, 0.98, -0.3, 0.18, 0.14, 0.1, ouro, 'body');
+
+    // Ombros enormes com esporas superiores e runas quadradas amarelas.
+    h.pair(0.43, 1.2, 0.02, 0.34, 0.4, 0.46, turq, 'body');
+    h.pair(0.54, 1.46, 0.03, 0.16, 0.24, 0.22, turqEsc, 'body');
+    h.pair(0.45, 1.2, -0.22, 0.18, 0.18, 0.12, ouro, 'body');
+
+    // Braços colossais com faixas marrons no pulso e mãos-bocais quadradas até ±0.67.
+    h.pair(0.54, 0.92, -0.01, 0.24, 0.28, 0.36, couro, 'body');
+    h.pair(0.53, 0.66, -0.05, 0.28, 0.36, 0.36, turq, 'body');
+    h.pair(0.53, 0.66, -0.21, 0.16, 0.16, 0.1, escuro, 'body');
+
+    // Cabeça pequena entre os ombros com visor dourado e chifre central com ponta de ouro.
+    h.box(0, 1.39, 0, 0.4, 0.3, 0.36, turq, 'head');
+    h.box(0, 1.39, -0.18, 0.3, 0.14, 0.1, escuro, 'head');
+    h.box(0, 1.56, 0.01, 0.18, 0.16, 0.22, turqEsc, 'head');
+    h.box(0, 1.63, 0.01, 0.1, 0.12, 0.12, ouro, 'head');
+    h.pair(0.09, 1.4, -0.23, 0.08, 0.08, 0.1, ouro, 'head');
+  },
+};
 
 export const ART_B20: Readonly<Record<number, SpeciesArt>> = {
   633: DEINO,
   634: ZWEILOUS,
   635: HYDREIGON,
+  619: MIENFOO,
+  620: MIENSHAO,
+  622: GOLETT,
+  623: GOLURK,
 };
