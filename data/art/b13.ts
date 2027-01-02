@@ -518,6 +518,130 @@ const FLOATZEL: SpeciesArt = {
   },
 };
 
+const BIDOOF: SpeciesArt = {
+  build(h) {
+    const marrom = '#a67444';
+    const marromCl = '#ba8c5c';
+    const marromEsc = '#7a5230';
+    const focinhoEsc = '#4e3a32';
+    const creme = '#f4ecd4';
+    const olho = '#1c1614';
+    const nariz = '#c04a48';
+
+    h.pair(0.18, 0.14, -0.20, 0.14, 0.28, 0.16, marromEsc, 'limb');
+    h.pair(0.18, 0.14, 0.20, 0.14, 0.28, 0.16, marromEsc, 'limb');
+    h.box(0, 0.42, 0.04, 0.85, 0.42, 0.50, marrom, 'body');
+    h.box(0, 0.62, -0.02, 0.60, 0.22, 0.42, marromCl, 'body');
+
+    h.box(0, 0.60, -0.22, 0.58, 0.46, 0.32, marrom, 'head');
+    h.pair(0.25, 0.85, -0.18, 0.16, 0.18, 0.16, marromCl, 'head');
+    h.box(0, 0.895, -0.18, 0.32, 0.23, 0.26, marromCl, 'head');
+
+    h.box(0, 0.53, -0.36, 0.40, 0.22, 0.16, focinhoEsc, 'head');
+    h.box(0, 0.62, -0.42, 0.08, 0.06, 0.06, nariz, 'head');
+    h.pair(0.055, 0.40, -0.41, 0.10, 0.16, 0.10, creme, 'head');
+
+    h.pair(0.15, 0.72, -0.36, 0.08, 0.10, 0.10, olho, 'head');
+
+    h.box(0, 0.32, 0.32, 0.22, 0.10, 0.20, marromEsc, 'tail');
+  },
+};
+
+const BIBAREL: SpeciesArt = {
+  build(h) {
+    const marrom = '#b07c4c';
+    const marromEsc = '#6e4e3c';
+    const marromLuz = '#c49464';
+    const creme = '#f0e2b4';
+    const focinhoEsc = '#4a3630';
+    const olho = '#1a1414';
+    const nariz = '#b84444';
+
+    h.pair(0.26, 0.20, -0.22, 0.22, 0.40, 0.24, marromEsc, 'limb');
+    h.pair(0.26, 0.20, 0.22, 0.22, 0.40, 0.24, marromEsc, 'limb');
+
+    h.box(0, 0.68, 0.04, 0.76, 0.80, 0.56, marrom, 'body');
+    h.box(0, 0.76, -0.22, 0.36, 0.38, 0.12, creme, 'body');
+
+    h.box(0, 0.46, 0.34, 0.56, 0.44, 0.24, marromEsc, 'tail');
+    h.box(-0.26, 0.50, 0.34, 0.08, 0.16, 0.24, creme, 'tail');
+
+    // Cabeça marrom-escura com juba lateral marrom-clara grande e topete de duas orelhas:
+    h.box(0, 1.16, -0.08, 0.64, 0.44, 0.40, marromEsc, 'head');     // y 0,94..1,38, face zFront = -0,28
+    h.pair(0.36, 1.22, -0.06, 0.20, 0.32, 0.30, marromLuz, 'head'); // juba lateral x 0,26..0,46 (maxX=±0,46 EXATO!)
+    h.pair(0.15, 1.39, -0.08, 0.18, 0.14, 0.18, marromLuz, 'head');
+
+    // Olhinhos pretos redondos simples acima do focinho (y = 1,22, livres de tudo):
+    h.pair(0.13, 1.23, -0.27, 0.08, 0.09, 0.10, olho, 'head');
+
+    // Focinho marrom-escuro saliente arredondado com narizinho rosado e 2 dentes brancos (abaixo dos olhos y<1,185!):
+    h.box(0, 1.09, -0.30, 0.36, 0.18, 0.16, focinhoEsc, 'head');
+    h.box(0, 1.155, -0.36, 0.08, 0.05, 0.08, nariz, 'head');
+    h.pair(0.045, 1.00, -0.34, 0.08, 0.14, 0.10, creme, 'head');
+  },
+};
+
+const KRICKETOT: SpeciesArt = {
+  build(h) {
+    const vermelho = '#cf5446';
+    const vermelhoEsc = '#a83c34';
+    const creme = '#efe0ac';
+    const carvao = '#484a50';
+    const carvaoCl = '#62646c';
+    const olho = '#201c22';
+
+    h.pair(0.14, 0.07, 0, 0.12, 0.14, 0.16, carvao, 'limb');
+    h.box(0, 0.28, 0.02, 0.44, 0.32, 0.38, vermelho, 'body');
+    h.box(0, 0.22, -0.18, 0.16, 0.20, 0.08, creme, 'body');
+    h.pair(0.17, 0.34, -0.18, 0.09, 0.09, 0.10, carvao, 'body');
+
+    h.box(0, 0.50, -0.06, 0.48, 0.36, 0.34, vermelho, 'head');
+    h.box(0, 0.33, -0.08, 0.56, 0.14, 0.34, creme, 'head');
+    h.pair(0.25, 0.45, -0.06, 0.12, 0.22, 0.32, creme, 'head');
+
+    h.pair(0.13, 0.53, -0.22, 0.05, 0.10, 0.08, olho, 'head');
+    h.box(0, 0.44, -0.23, 0.16, 0.07, 0.10, vermelhoEsc, 'head');
+
+    // Antenas grossas carvão curvando-se para fora (maxY = 0,86 EXATO e maxX = ±0,37 EXATO!):
+    h.pair(0.12, 0.72, -0.04, 0.10, 0.18, 0.12, carvao, 'head');      // base sobe y 0,63..0,81 (ov cabeça top 0,68 → ov Y = 0,05 EXATO!)
+    h.pair(0.22, 0.80, -0.04, 0.22, 0.12, 0.14, carvaoCl, 'head');    // arco sobe p/ fora x 0,11..0,33, y 0,74..0,86 maxY = 0,86 EXATO (ov base x 0,07..0,17 ∩ 0,11..0,33 = 0,06 EXATO, y base 0,63..0,81 ∩ 0,74..0,86 = 0,07 EXATO!)
+    h.pair(0.32, 0.78, -0.04, 0.10, 0.14, 0.14, carvao, 'head');      // ponta curva grossa carvão x 0,27..0,37 (maxX = 0,37 EXATO!) y 0,71..0,85 (ov arco x 0,11..0,33 ∩ 0,27..0,37 = 0,06 EXATO, y arco 0,74..0,86 ∩ 0,71..0,85 = 0,11 EXATO!)
+  },
+};
+
+const KRICKETUNE: SpeciesArt = {
+  build(h) {
+    const vermelho = '#d85848';
+    const vermelhoEsc = '#b43c30';
+    const creme = '#f0e4b8';
+    const cinza = '#3e4652';
+    const olho = '#1a1620';
+
+    h.pair(0.12, 0.12, 0, 0.14, 0.24, 0.18, cinza, 'limb');
+    h.box(0, 0.565, 0, 0.42, 0.65, 0.36, vermelho, 'body');
+    h.box(0, 0.76, -0.18, 0.30, 0.20, 0.08, creme, 'body');
+    h.box(0, 0.68, -0.22, 0.12, 0.30, 0.06, creme, 'body');
+
+    h.pair(0.28, 0.80, 0, 0.18, 0.12, 0.14, cinza, 'body');
+    h.pair(0.44, 0.92, 0, 0.18, 0.12, 0.12, vermelho, 'body');
+    h.pair(0.50, 1.00, 0, 0.11, 0.10, 0.11, vermelho, 'body');
+
+    h.pair(0.34, 0.52, 0.12, 0.22, 0.50, 0.20, vermelhoEsc, 'wing');
+
+    h.box(0, 1.05, -0.08, 0.36, 0.44, 0.32, vermelho, 'head');
+    h.pair(0.16, 1.14, -0.24, 0.07, 0.14, 0.10, olho, 'head');
+    h.box(0, 1.04, -0.26, 0.09, 0.04, 0.10, vermelhoEsc, 'head');
+
+    // Bigode longo curvo em degraus saindo da boca e descendo nos lados do pescoço:
+    h.pair(0.13, 0.99, -0.26, 0.14, 0.07, 0.08, cinza, 'head');
+    h.pair(0.22, 0.91, -0.26, 0.12, 0.14, 0.08, cinza, 'head');
+    h.pair(0.25, 0.80, -0.25, 0.09, 0.12, 0.08, cinza, 'head');
+
+    // Antenas pontiagudas subindo até maxY = 1,38 EXATO:
+    h.pair(0.13, 1.27, -0.04, 0.06, 0.22, 0.06, vermelho, 'head');
+  },
+};
+
 export const ART_B13: Readonly<Record<number, SpeciesArt>> = {
   387: TURTWIG,
   388: GROTLE,
@@ -533,4 +657,8 @@ export const ART_B13: Readonly<Record<number, SpeciesArt>> = {
   405: LUXRAY,
   418: BUIZEL,
   419: FLOATZEL,
+  399: BIDOOF,
+  400: BIBAREL,
+  401: KRICKETOT,
+  402: KRICKETUNE,
 };
