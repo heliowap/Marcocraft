@@ -1259,8 +1259,8 @@ const FURRET: SpeciesArt = {
     h.pair(0.13, 1.12, -0.26, 0.09, 0.10, 0.14, marromEsc, 'head');
 
     // Duas orelhas triangulares pequenas marrom-escuras pontudas chegando a y = 1.48.
-    h.pair(0.11, 1.32, -0.10, 0.14, 0.14, 0.14, marromEsc, 'head');
-    h.pair(0.12, 1.41, -0.10, 0.08, 0.14, 0.10, marromEsc, 'head');
+    h.pair(0.11, 1.33, -0.10, 0.14, 0.16, 0.14, marromEsc, 'head');
+    h.pair(0.12, 1.40, -0.10, 0.08, 0.16, 0.10, marromEsc, 'head');
 
     // Cauda comprida e larga listrada marrom e creme curvada para cima atrás e para o lado.
     h.box(0.05, 0.20, 0.32, 0.30, 0.24, 0.26, marrom, 'tail');
@@ -1283,25 +1283,25 @@ const LEDYBA: SpeciesArt = {
     const branco = '#ffffff';
 
     // Carapaça laranja redonda em degraus e elytro superior.
-    h.box(0, 0.38, 0.04, 0.58, 0.44, 0.50, laranja, 'body');
+    h.box(0, 0.38, 0.04, 0.58, 0.46, 0.50, laranja, 'body');
     h.box(0, 0.58, 0.06, 0.46, 0.16, 0.42, laranjaEsc, 'body');
 
     // Dois pares inferiores de patinhas bolinha brancas em 'limb' (LDM/RDM, minY = 0, centro y < 0.36).
-    h.pair(0.28, 0.11, -0.08, 0.22, 0.22, 0.20, brancoBolinha, 'limb');
-    h.pair(0.30, 0.24, -0.02, 0.20, 0.20, 0.20, brancoBolinha, 'limb');
+    h.pair(0.30, 0.11, -0.08, 0.22, 0.22, 0.20, brancoBolinha, 'limb');
+    h.pair(0.31, 0.24, -0.02, 0.20, 0.20, 0.20, brancoBolinha, 'limb');
 
     // Três pares superiores de bolinhas brancas com bracinhos escuros finos nas laterais ('body'), escalonados.
     h.pair(0.27, 0.36, -0.12, 0.20, 0.09, 0.10, bracoPreto, 'body');
     h.pair(0.35, 0.37, -0.14, 0.11, 0.13, 0.13, brancoBolinha, 'body');
     h.pair(0.26, 0.47, -0.04, 0.20, 0.09, 0.10, bracoPreto, 'body');
     h.pair(0.35, 0.49, -0.04, 0.11, 0.13, 0.13, brancoBolinha, 'body');
-    h.pair(0.24, 0.58, 0.04, 0.18, 0.09, 0.10, bracoPreto, 'body');
-    h.pair(0.33, 0.60, 0.04, 0.11, 0.13, 0.13, brancoBolinha, 'body');
+    h.pair(0.23, 0.58, 0.04, 0.22, 0.09, 0.10, bracoPreto, 'body');
+    h.pair(0.32, 0.60, 0.04, 0.12, 0.13, 0.13, brancoBolinha, 'body');
 
     // Cabeça laranja-coral arredondada com máscara/boca amarelo-pálido oval abaixo dos olhões pretos.
     h.box(0, 0.56, -0.14, 0.54, 0.30, 0.40, laranja, 'head');
-    h.pair(0.125, 0.60, -0.34, 0.23, 0.24, 0.20, branco, 'head');
-    h.pair(0.125, 0.60, -0.40, 0.19, 0.20, 0.16, preto, 'head');
+    h.pair(0.13, 0.60, -0.34, 0.23, 0.24, 0.20, branco, 'head');
+    h.pair(0.13, 0.60, -0.40, 0.19, 0.20, 0.16, preto, 'head');
     h.pair(0.11, 0.64, -0.46, 0.06, 0.06, 0.12, branco, 'head');
     h.box(0, 0.42, -0.35, 0.42, 0.20, 0.20, amarelo, 'head');
     h.box(0, 0.34, -0.33, 0.30, 0.14, 0.20, amarelo, 'head');
