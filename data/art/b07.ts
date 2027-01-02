@@ -486,10 +486,12 @@ const HOPPIP: SpeciesArt = {
     h.pair(0.24, 0.58, -0.01, 0.09, 0.09, 0.15, peloClaro, 'head');
     h.pair(0.22, 0.53, -0.09, 0.07, 0.09, 0.05, '#3b3036', 'head');
 
-    // Dois grandes olhos amarelos redondos e boca aberta alegre.
+    // Dois grandes olhos amarelos redondos e SORRISO FINO CURVO em arco pequeno
+    // (três segmentos finos de 0,03 de espessura — nunca quadrado preto gigante!).
     h.pair(0.12, 0.38, -0.225, 0.1, 0.1, 0.07, olho, 'head');
     h.pair(0.12, 0.39, -0.262, 0.034, 0.036, 0.02, pupila, 'head');
-    h.box(0, 0.28, -0.23, 0.15, 0.12, 0.07, boca, 'head');
+    h.box(0, 0.255, -0.23, 0.12, 0.028, 0.05, boca, 'head');         // meio do sorriso baixo
+    h.pair(0.07, 0.275, -0.23, 0.035, 0.035, 0.05, boca, 'head');    // cantos do sorriso mais altos (curva U!)
 
     // Caule central e duas grandes frondes verdes em V aberto; lâminas terminais tocam ±0.39 e maxY=0.92 exatos.
     h.box(0, 0.6, 0.01, 0.1, 0.18, 0.11, folha, 'head');
