@@ -237,36 +237,32 @@ const CORPHISH: SpeciesArt = {
     const coralEsc = '#cc5840';
     const creme = '#efe2d0';
     const cremeSombra = '#d8c8b0';
-    const branco = '#f8fcff';
-    const azul = '#68b8e8';
+    const azul = '#7cd0f8';
     const preto = '#202028';
 
-    // Pernas inferiores finas na base (`limb` LDM/RDM, centro y < 0.38*1.16 = 0.441, minY = 0):
-    h.pair(0.20, 0.18, 0.02, 0.16, 0.36, 0.20, coral, 'limb');         // perninhas coral y 0..0,36 (centro y 0,18 < 0,441 OK, minY = 0!)
-    h.pair(0.24, 0.10, -0.04, 0.12, 0.20, 0.14, coralEsc, 'limb');     // patas extras pontudas (y 0..0,20 — ov 1º limb x: 1º x 0,12..0,28 e 2º x 0,18..0,30 → ov X = 0,10 EXATO, Y 0,20 EXATO, Z ok!)
+    h.pair(0.24, 0.15, -0.16, 0.12, 0.30, 0.12, coralEsc, 'limb');
+    h.pair(0.24, 0.14, -0.12, 0.12, 0.28, 0.12, coral, 'limb');
+    h.pair(0.24, 0.14, 0.12, 0.12, 0.28, 0.12, coral, 'limb');
 
-    // Corpo oval coral com plastrão BEGE-CREME segmentado (duas placas arredondadas creme na frente):
-    h.box(0, 0.52, 0.04, 0.52, 0.50, 0.42, coral, 'body');             // tronco x ±0,26, y 0,28..0,72 (ov limb y máx 0,36 = 0,08 EXATO!)
-    h.box(0, 0.55, -0.17, 0.40, 0.32, 0.14, creme, 'body');            // plastrão bege superior (y 0,39..0,69, z -0,26..-0,12 vs tronco z -0,17..0,25: ov Z = -0,12 - (-0,17) = 0,05... plastrão `z=-0.17 d=0.14` → z -0,24..-0,10: ov tronco (-0,17) = -0,10 - (-0,17) = 0,07 EXATO, frente -0,24!)
-    h.box(0, 0.37, -0.18, 0.36, 0.16, 0.14, cremeSombra, 'body');      // plastrão bege inferior (y 0,29..0,43 — sobrepõe plastrão sup (mín 0,39) Y = `0,04`... plastrão sup `cy=0.55 h=0.32` → y `0,39..0,71` e plastrão inf `cy=0.37 h=0.16` → y `0,29..0,45`: ov Y = `0,45-0,39 = 0,06` EXATO! E plastrão inf `z=-0.17 d=0.14` também — para não ficar coplanar com plastrão sup na cor, usa z=-0.18 d=0.14 → frente -0.25 < -0.24, avançado por 1 cm e cores diferentes `creme` vs `cremeSombra`!)
+    h.box(0, 0.44, 0.02, 0.50, 0.44, 0.42, coral, 'body');
+    h.box(0, 0.44, -0.18, 0.36, 0.26, 0.12, creme, 'body');
+    h.box(0, 0.32, -0.21, 0.28, 0.12, 0.10, cremeSombra, 'body');
 
-    // Cauda de lagostim curva subindo atrás (`tail` — segmentos coral crescentes):
-    h.box(0, 0.54, 0.30, 0.36, 0.26, 0.22, coralEsc, 'tail');
-    h.box(0, 0.76, 0.38, 0.30, 0.28, 0.22, coral, 'tail');
+    h.box(0, 0.54, 0.28, 0.34, 0.24, 0.22, coralEsc, 'tail');
+    h.box(0, 0.72, 0.38, 0.28, 0.24, 0.20, coral, 'tail');
+    h.pair(0.11, 0.80, 0.46, 0.12, 0.14, 0.12, coralEsc, 'tail');
 
-    // GRANDES PINÇAS arredondadas erguidas nas laterais (creme na parte interna/inferior e coral na carapaça de cima — chegando a maxX = ±0,38 EXATO para meta.width = 0,76!):
-    h.pair(0.28, 0.66, -0.10, 0.16, 0.34, 0.26, coral, 'body');        // antebraço coral (substituo linha acima)
-    h.pair(0.33, 0.76, -0.12, 0.10, 0.30, 0.28, creme, 'body');        // palma da pinça creme (x 0,28..0,38 EXATO)
-    h.pair(0.32, 0.92, -0.12, 0.12, 0.14, 0.26, coral, 'body');        // garra superior coral arredondada (y 0,85..0,99, x 0,27..0,39 — maxX seria 0,39 (width 0,78 vs 0,76 → sx = 0,76/0,78 = 0,974 → scaleWarn: false!). Para sx=1 exato uso `cx=0.32 w=0.12` → x `0,26..0,38` = ±0,38 EXATO e ov palma X (`0,28..0,38` ∩ `0,26..0,38` = `0,10`) e Y (`palma y 0,61..0,91` ∩ garra `0,85..0,99` = `0,06` EXATO!). E frente garra (`z=-0.12 d=0.26` → -0,25) vs frente palma (`z=-0.12 d=0.28` → -0,26) → garra 1 cm atrás de palma (cores coral e creme — aparece o capô coral em cima do creme!).
+    h.pair(0.26, 0.64, -0.16, 0.16, 0.26, 0.24, coral, 'body');
+    h.pair(0.28, 0.80, -0.22, 0.20, 0.26, 0.28, creme, 'body');
+    h.pair(0.28, 0.94, -0.20, 0.20, 0.14, 0.28, coral, 'body');
 
-    // Cabeça coral com chifres/espinhos pontudos para cima e OLHOS GRANDES CLAROS AZUIS/BRANCOS na frente:
-    h.box(0, 0.86, -0.14, 0.36, 0.32, 0.34, coral, 'head');            // cabeça y 0,70..1,02, x ±0,18, z -0,31..0,03 (ov corpo y máx 0,72 = 0,02... corpo `h=0.50 cy=0.52` → y `0,27..0,77` → ov cabeça (mín 0,70) Y = `0,07` EXATO!)
-    // Olhos grandes ovais branco-azulados com pupila escura/azul na parte frontal da cabeça (y 0,86):
-    h.pair(0.10, 0.88, -0.30, 0.12, 0.16, 0.10, branco, 'head');       // olho branco (y 0,80..0,96, z -0,35..-0,25: ov cabeça -0,31 = -0,25 - (-0,31) = 0,06 EXATO, frente -0,35!)
-    h.pair(0.10, 0.88, -0.33, 0.07, 0.11, 0.10, azul, 'head');         // íris azul (z -0,38..-0,28: ov olho -0,35 = 0,07 EXATO, frente -0,38!)
-    // Três chifres/espinhos pontudos do Corphish subindo das sobrancelhas (2 laterais longos e 1 central menor — ACIMA dos olhos máx 0,96):
-    h.pair(0.15, 1.04, -0.18, 0.10, 0.18, 0.12, coralEsc, 'head');     // chifres laterais y 0,95..1,13 (x 0,10..0,20 vs olho x `0,10±0,06` = `0,04..0,16` → overlap X [0,10..0,16] em Y [0,95..0,96] de 1 cm: chifre frente `z=-0.18 d=0.12` = `-0,24` > olho frente -0,38 → OLHO POR CIMA!)
-    h.box(0, 1.06, -0.20, 0.10, 0.20, 0.14, coral, 'head');            // chifre central (y 0,96..1,16 — maxY Corphish = 1,16 EXATO! Ov cabeça até 1,02 = `0,06` EXATO, maxY = 1,16 EXATO!)
+    h.box(0, 0.76, -0.12, 0.34, 0.32, 0.30, coral, 'head');
+    h.pair(0.12, 0.81, -0.26, 0.09, 0.10, 0.10, azul, 'head');
+    h.pair(0.12, 0.81, -0.29, 0.05, 0.06, 0.08, preto, 'head');
+
+    h.pair(0.12, 0.96, -0.14, 0.10, 0.18, 0.08, coralEsc, 'head');
+    h.pair(0.17, 1.07, -0.14, 0.10, 0.16, 0.08, coralEsc, 'head');
+    h.box(0, 1.01, -0.14, 0.08, 0.30, 0.08, coralEsc, 'head');
   },
 };
 
