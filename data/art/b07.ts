@@ -995,6 +995,220 @@ const FORRETRESS: SpeciesArt = {
   },
 };
 
+// #209 Snubbull — bulldog rosa-coral bípede de vestido rosa com manchas azuis, coleira azul-cinza, orelhas
+// grandes rosas inclinadas com pontas externas pretas, olhos brancos carrancudos, focinho rosa-escuro
+// achatado e duas presas brancas pequenas apontando para cima (sempre abaixo dos olhos). Fiel à folha oficial.
+// Porte meta: width=0.75, height=0.95 (minX=-0.375, maxX=0.375, minY=0, maxY=0.95 exatos).
+const SNUBBULL: SpeciesArt = {
+  build(h) {
+    const rosa = '#de7f92';
+    const rosaClaro = '#f290a0';
+    const rosaEsc = '#c06878';
+    const focinho = '#b56274';
+    const preto = '#26262c';
+    const branco = '#f2f2ea';
+    const azul = '#7fb0cc';
+    const coleira = '#7aa4bc';
+    const pataCreme = '#e8cea6';
+
+    // Patas traseiras e solas creme no chão ('limb' em LDM/RDM, minY=0 exato, centro y<0.361).
+    h.pair(0.12, 0.10, -0.01, 0.16, 0.20, 0.24, rosaEsc, 'limb'); // y[0,0.20] z[-0.13,0.11]
+    h.pair(0.12, 0.06, -0.13, 0.12, 0.12, 0.12, pataCreme, 'limb'); // y[0,0.12] z[-0.19,-0.07] (overlap z 0.06)
+
+    // Vestido rosa em sino com barra aberta e babados laterais ('body').
+    h.box(0, 0.25, 0.01, 0.54, 0.22, 0.38, rosa, 'body'); // saia y[0.14,0.36] x[-0.27,0.27] z[-0.18,0.20]
+    h.box(0, 0.40, 0.0, 0.42, 0.18, 0.34, rosa, 'body'); // corpinho y[0.31,0.49] z[-0.17,0.17]
+    h.pair(0.24, 0.22, 0.0, 0.12, 0.12, 0.30, rosaEsc, 'body'); // babados laterais da barra x[0.18,0.30] y[0.16,0.28]
+    h.pair(0.12, 0.39, -0.15, 0.08, 0.08, 0.08, azul, 'body'); // 2 manchas azuis do peito y[0.35,0.43] (separadas da coleira!)
+
+    // Mancha azul oval da saia (sem invadir os pés).
+    h.box(-0.12, 0.25, -0.165, 0.12, 0.12, 0.09, azul, 'body'); // mancha azul da saia y[0.19,0.31] z[-0.21,-0.12]
+
+    // Braços/patinhas dianteiras rosa curtas nas laterais do peito ('body').
+    h.pair(0.23, 0.43, -0.03, 0.14, 0.12, 0.16, rosaClaro, 'body'); // x[0.16,0.30] y[0.37,0.49]
+
+    // Coleira azul-cinza rente ao pescoço ('body' para não girar com a cabeça).
+    h.box(0, 0.50, -0.01, 0.38, 0.12, 0.36, coleira, 'body'); // y[0.44,0.56] z[-0.19,0.17]
+
+    // Cabeça larga de bulldog ('head', simétrica em X → pivô em x=0).
+    h.box(0, 0.66, -0.01, 0.54, 0.30, 0.40, rosa, 'head'); // y[0.51,0.81] frente z=-0.21
+
+    // Orelhas inclinadas: base rosa subindo do lado da cabeça e ponta preta na extremidade superior externa
+    // (a base rosa termina mais baixo que a ponta preta → sem chifrinhos rosa internos!).
+    h.pair(0.21, 0.80, 0.0, 0.20, 0.18, 0.20, rosaClaro, 'head'); // base rosa x[0.11,0.31] y[0.71,0.89] z[-0.10,0.10]
+    h.pair(0.30, 0.85, -0.01, 0.15, 0.20, 0.21, preto, 'head'); // ponta preta x[0.225,0.375] y[0.75,0.95] (overlap x 0.085, y 0.14, z 0.19)
+
+    // Olhos brancos, pupilas escuras e sobrancelhas franzidas (penetrações ≥0.05 em X, Y, Z).
+    h.pair(0.13, 0.70, -0.20, 0.13, 0.10, 0.10, branco, 'head'); // olho y[0.65,0.75] z[-0.25,-0.15]
+    h.pair(0.115, 0.70, -0.24, 0.06, 0.07, 0.09, preto, 'head'); // pupila z[-0.285,-0.195] (overlap olho z 0.055)
+    h.pair(0.13, 0.76, -0.21, 0.14, 0.05, 0.12, rosaEsc, 'head'); // sobrancelha y[0.735,0.785] z[-0.27,-0.15]
+
+    // Focinho achatado saliente (y máx 0.64 < olhos y min 0.65) e 2 presas brancas apontando para CIMA.
+    h.box(0, 0.595, -0.21, 0.26, 0.09, 0.12, focinho, 'head'); // focinho y[0.55,0.64] x[-0.13,0.13] z[-0.27,-0.15]
+    h.pair(0.12, 0.56, -0.24, 0.08, 0.10, 0.12, branco, 'head'); // presas y[0.51,0.61] (overlap focinho x 0.05, y 0.06, z 0.09)
+  },
+};
+
+// #210 Granbull — buldogue GRANDE lilás-lavanda de corpo encorpado, orelhas largas caídas nas laterais do
+// topo, coleira preta com pontas, punhos com faixas pretas, boca aberta escura com língua rosada e DUAS
+// PRESAS BRANCAS ENORMES curvadas para cima (sempre abaixo dos olhos). Fiel à arte oficial da folha.
+// Porte meta: width=1.2, height=1.55 (minX=-0.6, maxX=0.6, minY=0, maxY=1.55 exatos).
+const GRANBULL: SpeciesArt = {
+  build(h) {
+    const lilas = '#e0b0d0';
+    const lilasClaro = '#ebc4de';
+    const sombraLilas = '#b896b0';
+    const preto = '#202024';
+    const bocaEscura = '#452838';
+    const lingua = '#d97894';
+    const branco = '#f6f4f0';
+
+    // Pernas grossas e bem separadas no chão ('limb' em LDM/RDM, minY=0 exato, centro y<0.589).
+    h.pair(0.23, 0.22, 0.02, 0.22, 0.44, 0.30, lilas, 'limb'); // y[0,0.44] x[0.12,0.34] z[-0.13,0.17] (vão de 0.24 entre pernas)
+
+    // Corpo robusto lilás contínuo ('body').
+    h.box(0, 0.50, 0.02, 0.68, 0.30, 0.44, lilas, 'body'); // quadris y[0.35,0.65] x[-0.34,0.34] z[-0.20,0.24]
+    h.box(0, 0.78, 0.02, 0.66, 0.34, 0.44, lilas, 'body'); // tórax y[0.61,0.95] z[-0.20,0.24]
+    h.box(0, 1.00, 0.0, 0.58, 0.20, 0.40, lilasClaro, 'body'); // peito y[0.90,1.10] z[-0.20,0.20]
+
+    // Coleira preta larga com pontas em V na frente do pescoço ('body').
+    h.box(0, 1.07, 0.0, 0.56, 0.12, 0.42, preto, 'body'); // anel preto y[1.01,1.13] z[-0.21,0.21]
+    h.box(0, 1.03, -0.20, 0.32, 0.14, 0.10, preto, 'body'); // ponta média y[0.96,1.10] z[-0.25,-0.15] (overlap anel y 0.09, z 0.06)
+    h.box(0, 0.95, -0.21, 0.16, 0.12, 0.10, preto, 'body'); // ponta inferior y[0.89,1.01] z[-0.26,-0.16] (overlap V-mid y 0.05, z 0.06)
+
+    // Braços abertos com faixa preta no punho e mãos lilás (mãos até minX=-0.6, maxX=0.6).
+    h.pair(0.37, 1.00, 0.0, 0.24, 0.18, 0.24, lilas, 'body'); // braço x[0.25,0.49] y[0.91,1.09] z[-0.12,0.12]
+    h.pair(0.48, 1.08, -0.01, 0.12, 0.18, 0.26, preto, 'body'); // faixa preta x[0.42,0.54] y[0.99,1.17] z[-0.14,0.12]
+    h.pair(0.53, 1.15, -0.01, 0.14, 0.18, 0.22, lilasClaro, 'body'); // mão/pata x[0.46,0.60] y[1.06,1.24] z[-0.12,0.10]
+
+    // Cauda curta lilás na traseira ('tail', raiz bem dentro do quadril).
+    h.box(0, 0.62, 0.26, 0.14, 0.14, 0.18, lilas, 'tail'); // y[0.55,0.69] z[0.17,0.35] (overlap quadril z [0.17,0.24]=0.07)
+
+    // Cabeça lilás e orelhas largas caídas (descem até y=1.25 nas laterais do crânio, topo em maxY=1.55).
+    h.box(0, 1.25, 0.0, 0.48, 0.32, 0.36, lilasClaro, 'head'); // crânio y[1.09,1.41] x[-0.24,0.24] frente z=-0.18
+    h.pair(0.28, 1.40, 0.0, 0.26, 0.30, 0.24, sombraLilas, 'head'); // orelha caída x[0.15,0.41] y[1.25,1.55] (overlap crânio x 0.09, y 0.16)
+
+    // Olhinhos brancos com pupilas pretas (base y=1.275 — bem acima das presas).
+    h.pair(0.13, 1.32, -0.17, 0.11, 0.09, 0.08, branco, 'head'); // olho y[1.275,1.365] z[-0.21,-0.13]
+    h.pair(0.13, 1.32, -0.20, 0.06, 0.06, 0.08, preto, 'head'); // pupila z[-0.24,-0.16] (overlap olho z 0.05)
+
+    // Focinho/nariz, boca aberta escura larga com língua e 2 PRESAS GIGANTES curvadas (vão separado no meio).
+    h.box(0, 1.22, -0.19, 0.22, 0.08, 0.12, sombraLilas, 'head'); // focinho y[1.18,1.26] z[-0.25,-0.13]
+    h.box(0, 1.11, -0.19, 0.38, 0.15, 0.10, bocaEscura, 'head'); // boca escura y[1.035,1.185] x[-0.19,0.19] z[-0.24,-0.14]
+    h.box(0, 1.06, -0.235, 0.16, 0.06, 0.10, lingua, 'head'); // língua central y[1.03,1.09] z[-0.285,-0.185]
+    h.pair(0.15, 1.13, -0.235, 0.06, 0.22, 0.10, branco, 'head'); // presa vertical y[1.02,1.24] x[0.12,0.18] z[-0.285,-0.185]
+    h.pair(0.13, 1.22, -0.24, 0.08, 0.06, 0.10, branco, 'head'); // ponta curva para dentro y[1.19,1.25] (<1.275 olhos!)
+  },
+};
+
+// #211 Qwilfish — baiacu redondo inflado azul-petróleo (#407070) por cima e creme esverdeado (#d0e0a0)
+// por baixo, com espinhos cônicos em degraus saltados por todo o contorno (tamanhos e alturas variados,
+// silhueta de baiacu ouriço — nunca coroa simétrica), olhinhos escuros na máscara teal, boca redonda "O" de
+// lábios rosas salientes, nadadeiras peitorais laterais, barbatanas ventrais no chão ('limb', minY=0) e
+// grande cauda leque azul-petróleo com anel creme projetada para o lado-trás ('tail').
+// Porte meta: width=0.97, height=1.55 (minX=-0.485, maxX=0.485, minY=0, maxY=1.55 exatos).
+const QWILFISH: SpeciesArt = {
+  build(h) {
+    const teal = '#407070';
+    const tealEsc = '#2f5858';
+    const creme = '#d0e0a0';
+    const cremeOliva = '#b0b080';
+    const espinhoCreme = '#c4d494';
+    const labio = '#e08090';
+    const bocaInterior = '#5e2434';
+    const olhoBranco = '#f4f4ec';
+    const preto = '#1c2024';
+
+    // Corpo esférico inflado: teal por cima, creme por baixo, base creme-oliva ('body').
+    h.box(0, 0.86, 0.0, 0.80, 0.56, 0.80, teal, 'body'); // núcleo teal y[0.58,1.14] x[-0.40,0.40] z[-0.40,0.40]
+    h.box(0, 1.13, 0.0, 0.62, 0.24, 0.62, teal, 'body'); // calota teal y[1.01,1.25] x[-0.31,0.31] z[-0.31,0.31]
+    h.box(0, 0.55, -0.01, 0.82, 0.44, 0.82, creme, 'body'); // barriga creme y[0.33,0.77] x[-0.41,0.41] z[-0.42,0.40]
+    h.box(0, 0.25, 0.0, 0.62, 0.28, 0.62, cremeOliva, 'body'); // base creme-oliva y[0.11,0.39]
+
+    // Duas barbatanas ventrais no chão ('limb' em LDM/RDM, minY=0 exato, centro y=0.12<0.589).
+    h.pair(0.18, 0.12, -0.04, 0.14, 0.24, 0.22, cremeOliva, 'limb'); // y[0,0.24] x[0.11,0.25] z[-0.15,0.07]
+
+    // Espinhos e nadadeiras proeminentes que SALTAM do contorno (minX=-0.485 e maxX=+0.485 exatos nos espinhos).
+    // Nadadeiras peitorais laterais teal:
+    h.pair(0.38, 0.64, -0.12, 0.20, 0.12, 0.24, tealEsc, 'body'); // x[0.28,0.48] y[0.58,0.70] z[-0.24,0]
+    // Grandes espinhos horizontais em cone de 2 degraus nos lados (mesma y, comprimento lateral igual p/ X simétrico):
+    h.pair(0.36, 0.90, -0.02, 0.20, 0.18, 0.20, teal, 'body'); // base x[0.26,0.46] y[0.81,0.99] (overlap núcleo x 0.14, y 0.18)
+    h.pair(0.435, 0.90, -0.02, 0.10, 0.08, 0.10, tealEsc, 'body'); // ponta x[0.385,0.485] y[0.86,0.94] → ±0.485 exato!
+    // Espinhos superiores ASSIMÉTRICOS em altura e posição (espinho esquerdo mais alto e longo, direito mais baixo):
+    h.box(-0.33, 1.20, 0.0, 0.14, 0.26, 0.16, teal, 'body'); // base E sup x[-0.40,-0.26] y[1.07,1.33] (overlap calota x 0.05, y 0.18, z 0.16; núcleo y 0.07)
+    h.box(-0.35, 1.33, 0.0, 0.08, 0.14, 0.10, tealEsc, 'body'); // ponta E sup x[-0.39,-0.31] y[1.26,1.40] (overlap base y 0.07)
+    h.box(0.33, 1.16, 0.02, 0.14, 0.22, 0.16, teal, 'body'); // base D sup x[0.26,0.40] y[1.05,1.27] (overlap calota x 0.05, y 0.20)
+    h.box(0.35, 1.27, 0.02, 0.08, 0.10, 0.10, tealEsc, 'body'); // ponta D sup x[0.31,0.39] y[1.22,1.32] (overlap base y 0.05)
+    // Espinhos inferiores laterais creme-oliva em alturas diferentes (mais espinhos espalhados, sem coroa):
+    h.box(-0.415, 0.50, -0.06, 0.14, 0.10, 0.14, espinhoCreme, 'body'); // E creme x[-0.485,-0.345] y[0.45,0.55] (overlap barriga x 0.065)
+    h.box(0.41, 0.42, 0.04, 0.14, 0.10, 0.14, espinhoCreme, 'body'); // D creme x[0.34,0.48] y[0.37,0.47] (overlap barriga x 0.07)
+    // Espinho dorsal traseiro visível de lado e por trás:
+    h.box(0.10, 0.94, 0.38, 0.12, 0.12, 0.20, tealEsc, 'body'); // z[0.28,0.48] y[0.88,1.00] (overlap núcleo z 0.12, y 0.12)
+
+    // Espinho principal do topo (em 'head' com x=0 p/ pivô centralizado; os laterais assimétricos estão em 'body').
+    h.box(0, 1.31, -0.02, 0.18, 0.24, 0.20, teal, 'head'); // base y[1.19,1.43] (overlap calota y 0.06, x 0.18, z 0.20)
+    h.box(0, 1.46, -0.02, 0.08, 0.18, 0.10, tealEsc, 'head'); // ponta y[1.37,1.55] (overlap base y 0.06) → maxY=1.55 exato
+
+    // Olhinhos bravos na máscara teal (y[0.835,0.985], bem acima da boca).
+    h.pair(0.17, 0.91, -0.38, 0.13, 0.15, 0.10, olhoBranco, 'head'); // olho z[-0.43,-0.33] (overlap núcleo z 0.07)
+    h.pair(0.155, 0.90, -0.425, 0.06, 0.08, 0.10, preto, 'head'); // pupila z[-0.475,-0.375] (overlap olho z [-0.43,-0.375]=0.055)
+
+    // Boca redonda "O" de lábios rosas salientes na frente (topo y=0.785 < olhos y min 0.835).
+    h.box(0, 0.71, -0.43, 0.24, 0.15, 0.12, labio, 'head'); // lábios y[0.635,0.785] z[-0.49,-0.37] (overlap barriga z 0.05)
+    h.box(0, 0.715, -0.48, 0.11, 0.07, 0.10, bocaInterior, 'head'); // buraquinho "O" y[0.68,0.75] z[-0.53,-0.43] (overlap lábio z 0.06)
+
+    // Grande cauda leque azul-petróleo saindo para o lado-trás (+X, +Z) com anel creme ('tail').
+    h.box(0.14, 0.64, 0.34, 0.20, 0.20, 0.20, tealEsc, 'tail'); // pedúnculo x[0.04,0.24] y[0.54,0.74] z[0.24,0.44] (overlap núcleo/barriga z 0.16)
+    h.box(0.31, 0.62, 0.36, 0.34, 0.50, 0.12, teal, 'tail'); // leque x[0.14,0.48] y[0.37,0.87] z[0.30,0.42] (overlap pedúnculo x 0.10, y 0.20, z 0.12; maxX do corpo continua 0.485)
+    h.box(0.31, 0.62, 0.40, 0.20, 0.32, 0.08, creme, 'tail'); // anel creme da cauda x[0.21,0.41] y[0.46,0.78] z[0.36,0.44] (overlap leque z 0.06)
+  },
+};
+
+// #213 Shuckle — molusco amarelo-dourado saindo de uma concha-pedra VERMELHA arredondada com anéis CREMES,
+// com patinhas amarelas de borracha saindo DE DENTRO dos buracos anelados (2 pernas em 'limb' com minY=0,
+// 2 braços laterais ondulados curvados para baixo até ±0.375) e o pescoço longo amarelo erguido até a
+// cabecinha amarela de dois olhinhos pretos pequenos no topo. Segue rigorosamente a arte oficial da folha.
+// Porte meta: width=0.75, height=0.95 (minX=-0.375, maxX=0.375, minY=0, maxY=0.95 exatos).
+const SHUCKLE: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f0c050';
+    const amareloEsc = '#d8a838';
+    const vermelho = '#b83c34';
+    const vermelhoEsc = '#903030';
+    const creme = '#f0e0b8';
+    const cremeSombra = '#c0b090';
+    const furo = '#261a12';
+
+    // Pernas amarelas inferiores no chão ('limb' em LDM/RDM, minY=0, centro y<0.361).
+    h.pair(0.12, 0.11, -0.18, 0.12, 0.22, 0.20, amarelo, 'limb'); // y[0,0.22] x[0.06,0.18] z[-0.28,-0.08]
+
+    // Concha-pedra vermelha arredondada ('body').
+    h.box(0, 0.14, 0.01, 0.44, 0.20, 0.38, vermelhoEsc, 'body'); // base y[0.04,0.24] z[-0.18,0.20]
+    h.box(0, 0.29, 0.01, 0.56, 0.22, 0.50, vermelho, 'body'); // meio largo y[0.18,0.40] x[-0.28,0.28] z[-0.24,0.26]
+    h.box(0, 0.45, 0.02, 0.44, 0.20, 0.42, vermelho, 'body'); // topo y[0.35,0.55] x[-0.22,0.22] z[-0.19,0.23]
+    h.box(0, 0.54, 0.03, 0.32, 0.10, 0.30, vermelhoEsc, 'body'); // cúpula y[0.49,0.59] z[-0.12,0.18]
+
+    // Anéis cremes na concha (frentes e fundos escalonados, sobreposições ≥0.05 em X, Y e Z).
+    h.pair(0.12, 0.19, -0.22, 0.18, 0.16, 0.08, creme, 'body'); // anéis das pernas x[0.03,0.21] y[0.11,0.27] z[-0.26,-0.18]
+    h.box(-0.14, 0.42, -0.185, 0.12, 0.12, 0.09, creme, 'body'); // anel sup E x[-0.20,-0.08] y[0.36,0.48] z[-0.23,-0.14]
+    h.box(-0.14, 0.42, -0.215, 0.06, 0.06, 0.09, furo, 'body'); // furo do anel sup E z[-0.26,-0.17] (overlap anel z 0.06)
+    h.box(0.11, 0.43, -0.18, 0.11, 0.10, 0.08, cremeSombra, 'body'); // mancha creme sup D y[0.38,0.48] z[-0.22,-0.14]
+    h.box(-0.21, 0.28, -0.22, 0.10, 0.10, 0.08, creme, 'body'); // pequena mancha creme lateral E y[0.23,0.33] z[-0.26,-0.18]
+
+    // Braços laterais amarelos longos e ondulados saindo de anéis cremes, curvando-se para baixo até ±0.375.
+    h.pair(0.24, 0.28, -0.10, 0.12, 0.16, 0.18, creme, 'body'); // anéis laterais x[0.18,0.30] y[0.20,0.36] z[-0.19,-0.01]
+    h.pair(0.26, 0.26, -0.12, 0.18, 0.10, 0.14, amarelo, 'body'); // segmento externo x[0.17,0.35] y[0.21,0.31] z[-0.19,-0.05]
+    h.pair(0.335, 0.21, -0.13, 0.08, 0.12, 0.12, amareloEsc, 'body'); // ponta curva x[0.295,0.375] y[0.15,0.27] z[-0.19,-0.07] (overlap seg. y 0.06, x 0.055, z 0.12)
+
+    // Abertura superior creme, pescoço amarelo longo e cabecinha amarela com 2 olhinhos ('head').
+    h.box(0, 0.56, -0.02, 0.30, 0.10, 0.28, creme, 'head'); // anel da boca da concha y[0.51,0.61] z[-0.16,0.12]
+    h.box(0, 0.66, -0.04, 0.12, 0.24, 0.13, amarelo, 'head'); // pescoço base y[0.54,0.78] z[-0.105,0.025]
+    h.box(0, 0.79, -0.05, 0.11, 0.16, 0.12, amarelo, 'head'); // pescoço topo y[0.71,0.87] z[-0.11,0.01]
+    h.box(0, 0.88, -0.05, 0.23, 0.14, 0.21, amarelo, 'head'); // cabecinha y[0.81,0.95] z[-0.155,0.055] → maxY=0.95 exato
+    h.pair(0.06, 0.88, -0.145, 0.06, 0.05, 0.09, furo, 'head'); // olhinhos pretos x[0.03,0.09] z[-0.19,-0.10]
+  },
+};
+
 export const ART_B07: Record<number, SpeciesArt> = {
   196: ESPEON,
   197: UMBREON,
@@ -1018,4 +1232,8 @@ export const ART_B07: Record<number, SpeciesArt> = {
   195: QUAGSIRE,
   204: PINECO,
   205: FORRETRESS,
+  209: SNUBBULL,
+  210: GRANBULL,
+  211: QWILFISH,
+  213: SHUCKLE,
 };

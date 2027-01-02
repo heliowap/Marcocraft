@@ -450,6 +450,177 @@ const GARDEVOIR: SpeciesArt = {
   },
 };
 
+// #276 Taillow — andorinha azul-índigo com garganta e máscara rosa-carmim, ventre claro e cauda bifurcada em V.
+const TAILLOW: SpeciesArt = {
+  build(h) {
+    const azul = '#364668';
+    const asa = '#3b4a6c';
+    const ponta = '#2b3956';
+    const rosa = '#d07080';
+    const ventre = '#d8e0ea';
+    const bico = '#ecc678';
+    const bicoPonta = '#2e313c';
+    const olho = '#111520';
+    const brilho = '#f4f6fc';
+    const pe = '#c4a67c';
+
+    h.box(0, 0.43, 0.05, 0.34, 0.46, 0.32, azul, 'body');
+    h.box(0, 0.28, -0.05, 0.25, 0.16, 0.18, ventre, 'body');
+    h.box(0, 0.60, -0.09, 0.28, 0.24, 0.16, rosa, 'body');
+
+    // Cabeça arredondada azul-índigo com máscara rosa frontal, olhos separados e bico fino abaixo deles.
+    h.box(0, 0.78, -0.07, 0.34, 0.30, 0.28, azul, 'head');
+    h.box(0, 0.96, -0.06, 0.26, 0.20, 0.24, azul, 'head');
+    h.box(0, 0.68, -0.19, 0.24, 0.16, 0.12, rosa, 'head');
+    h.box(0, 0.90, -0.20, 0.09, 0.14, 0.12, rosa, 'head');
+    h.pair(0.115, 0.83, -0.28, 0.08, 0.11, 0.12, olho, 'head');
+    h.pair(0.112, 0.852, -0.325, 0.06, 0.06, 0.10, brilho, 'head');
+    h.box(0, 0.725, -0.27, 0.12, 0.07, 0.20, bico, 'head');
+    h.box(0, 0.72, -0.38, 0.07, 0.07, 0.14, bicoPonta, 'head');
+
+    // Asas pontiagudas varridas para fora e para cima até ±0,475.
+    h.pair(0.22, 0.59, 0.06, 0.22, 0.18, 0.28, asa, 'wing');
+    h.pair(0.34, 0.71, 0.12, 0.20, 0.17, 0.26, asa, 'wing');
+    h.pair(0.42, 0.80, 0.19, 0.11, 0.13, 0.22, ponta, 'wing');
+
+    // Cauda bifurcada em V abaixo das asas, com duas pontas bem separadas.
+    h.box(0, 0.40, 0.24, 0.22, 0.20, 0.24, azul, 'tail');
+    h.pair(0.12, 0.39, 0.40, 0.14, 0.14, 0.26, azul, 'tail');
+    h.pair(0.18, 0.36, 0.55, 0.12, 0.13, 0.22, ponta, 'tail');
+
+    h.pair(0.11, 0.16, 0.01, 0.06, 0.20, 0.07, pe, 'limb');
+    h.pair(0.115, 0.08, -0.03, 0.13, 0.16, 0.20, pe, 'limb');
+  },
+};
+
+// #277 Swellow — ave azul-marinho muito maior, peito vinho-carmim, ventre claro azulado e longa cauda em tesoura.
+const SWELLOW: SpeciesArt = {
+  build(h) {
+    const azul = '#2f3e5e';
+    const asa = '#344465';
+    const vinho = '#b84462';
+    const carmim = '#cc5c78';
+    const manto = '#c0c0e0';
+    const bico = '#eed28f';
+    const bicoPonta = '#343842';
+    const olho = '#0e121d';
+    const brilho = '#f2f4fa';
+    const pe = '#b8526e';
+
+    h.box(0, 0.64, 0.06, 0.46, 0.64, 0.44, azul, 'body');
+    h.box(0, 0.44, -0.10, 0.35, 0.26, 0.16, manto, 'body');
+    h.box(0, 0.75, -0.11, 0.37, 0.32, 0.16, vinho, 'body');
+
+    // Cabeça com peito/máscara vinho subindo entre os olhos escuros e bico cônico amarelo-ocre.
+    h.box(0, 1.32, -0.14, 0.40, 0.38, 0.34, azul, 'head');
+    h.box(0, 1.52, -0.10, 0.28, 0.16, 0.26, azul, 'head');
+    h.box(0, 1.16, -0.285, 0.28, 0.18, 0.12, vinho, 'head');
+    h.box(0, 1.33, -0.29, 0.09, 0.14, 0.12, vinho, 'head');
+    h.pair(0.12, 1.30, -0.29, 0.085, 0.095, 0.12, olho, 'head');
+    h.pair(0.115, 1.32, -0.335, 0.06, 0.06, 0.10, brilho, 'head');
+    h.box(0, 1.205, -0.36, 0.15, 0.07, 0.24, bico, 'head');
+    h.box(0, 1.20, -0.49, 0.09, 0.07, 0.14, bicoPonta, 'head');
+
+    // Asas largas varridas para fora até ±0,685 (largura definida pelas asas).
+    h.pair(0.31, 0.86, 0.08, 0.28, 0.28, 0.36, asa, 'wing');
+    h.pair(0.50, 0.98, 0.14, 0.26, 0.24, 0.30, asa, 'wing');
+    h.pair(0.62, 1.12, 0.20, 0.13, 0.24, 0.26, azul, 'wing');
+
+    // Cauda em tesoura longa com duas lâminas divergentes (pontas a maxY = 1,60) e filete carmim.
+    h.box(0, 0.62, 0.30, 0.32, 0.28, 0.28, azul, 'tail');
+    h.pair(0.16, 0.90, 0.50, 0.15, 0.54, 0.26, azul, 'tail');
+    h.pair(0.26, 1.18, 0.64, 0.13, 0.42, 0.22, azul, 'tail');
+    h.pair(0.19, 1.02, 0.36, 0.07, 0.48, 0.14, carmim, 'tail');
+
+    h.pair(0.14, 0.21, 0.02, 0.08, 0.26, 0.10, pe, 'limb');
+    h.pair(0.15, 0.08, -0.03, 0.20, 0.16, 0.24, pe, 'limb');
+  },
+};
+
+// #278 Wingull — gaivota branca esbelta com asas largas azul-celeste de pontas escuras e bico alaranjado de ponta preta.
+const WINGULL: SpeciesArt = {
+  build(h) {
+    const branco = '#f0f6fc';
+    const sombra = '#d6e2f0';
+    const celeste = '#90d0e0';
+    const ponta = '#3d485c';
+    const bico = '#eba66a';
+    const bicoPonta = '#2f323a';
+    const olho = '#151a24';
+    const brilho = '#ffffff';
+    const pe = '#eba66a';
+
+    h.box(0, 0.46, 0.06, 0.34, 0.40, 0.40, branco, 'body');
+    h.box(0, 0.35, -0.08, 0.26, 0.18, 0.16, sombra, 'body');
+
+    h.box(0, 0.76, -0.17, 0.30, 0.32, 0.28, branco, 'head');
+    h.box(0, 0.96, -0.15, 0.24, 0.20, 0.24, branco, 'head');
+    h.pair(0.095, 0.82, -0.28, 0.07, 0.09, 0.12, olho, 'head');
+    h.pair(0.092, 0.835, -0.33, 0.06, 0.06, 0.10, brilho, 'head');
+    // Bico longo e estreito projetado para -Z, bem abaixo da linha dos olhos.
+    h.box(0, 0.725, -0.36, 0.11, 0.07, 0.22, bico, 'head');
+    h.box(0, 0.72, -0.48, 0.07, 0.07, 0.14, bicoPonta, 'head');
+
+    // Asas largas esticadas na horizontal: borda de ataque branca, painel azul-celeste e pontas escuras até ±0,475.
+    h.pair(0.21, 0.58, 0.06, 0.24, 0.14, 0.30, celeste, 'wing');
+    h.pair(0.19, 0.64, 0.02, 0.18, 0.10, 0.28, branco, 'wing');
+    h.pair(0.35, 0.60, 0.08, 0.18, 0.13, 0.26, celeste, 'wing');
+    h.pair(0.43, 0.61, 0.10, 0.09, 0.12, 0.24, ponta, 'wing');
+
+    // Cauda curta branca e patinhas alaranjadas na base.
+    h.box(0, 0.50, 0.30, 0.24, 0.14, 0.24, branco, 'tail');
+    h.box(0, 0.51, 0.43, 0.22, 0.13, 0.14, celeste, 'tail');
+
+    h.pair(0.11, 0.21, 0.02, 0.06, 0.22, 0.07, pe, 'limb');
+    h.pair(0.12, 0.08, -0.03, 0.13, 0.16, 0.22, pe, 'limb');
+  },
+};
+
+// #279 Pelipper — pelicano branco de calota azul-celeste com bico e bolsa gulosa gigantes creme-amarelos.
+const PELIPPER: SpeciesArt = {
+  build(h) {
+    const creme = '#f0dc9c';
+    const cremeClaro = '#faeab6';
+    const cremeSombra = '#dfbd78';
+    const costura = '#b88e4e';
+    const branco = '#f0f0f8';
+    const azulAsa = '#74aec8';
+    const azulTopo = '#3ca6cc';
+    const azulEscuro = '#559ac0';
+    const olho = '#141a26';
+    const brilho = '#ffffff';
+
+    h.box(0, 0.68, 0.06, 0.58, 0.56, 0.54, branco, 'body');
+    h.box(0, 1.04, -0.12, 0.34, 0.44, 0.32, branco, 'body');
+
+    // Cabeça, calota azul, olhos, bico e bolsa juntos em 'head'. Olhos bem acima do bico e à frente da calota.
+    h.box(0, 1.30, -0.16, 0.40, 0.30, 0.32, branco, 'head');
+    h.box(0, 1.47, -0.14, 0.38, 0.16, 0.30, azulTopo, 'head');
+    h.pair(0.135, 1.325, -0.32, 0.11, 0.14, 0.12, olho, 'head');
+    h.pair(0.13, 1.345, -0.365, 0.06, 0.06, 0.10, brilho, 'head');
+
+    // Bolsa gulosa imensa pendurada sob o bico (volume fundo e arredondado).
+    h.box(0, 0.86, -0.40, 0.72, 0.60, 0.60, creme, 'head');
+    h.box(0, 0.53, -0.39, 0.54, 0.20, 0.50, cremeSombra, 'head');
+
+    // Bico superior longo projetado para -Z (maxY 1,24 < minY dos olhos 1,255) com linha de boca fina em ocre.
+    h.box(0, 1.20, -0.62, 0.54, 0.08, 0.80, cremeClaro, 'head');
+    h.box(0, 1.195, -1.05, 0.36, 0.08, 0.18, cremeClaro, 'head');
+    h.box(0, 1.13, -0.69, 0.52, 0.10, 0.12, costura, 'head');
+
+    // Asas grandes azul-celestes laterais até ±0,665.
+    h.pair(0.32, 0.70, 0.08, 0.24, 0.44, 0.40, azulAsa, 'wing');
+    h.pair(0.49, 0.58, 0.10, 0.24, 0.46, 0.34, azulAsa, 'wing');
+    h.pair(0.61, 0.48, 0.12, 0.11, 0.34, 0.28, azulEscuro, 'wing');
+
+    h.box(0, 0.50, 0.36, 0.30, 0.16, 0.28, branco, 'tail');
+    h.box(0, 0.50, 0.52, 0.26, 0.15, 0.18, azulAsa, 'tail');
+
+    h.pair(0.18, 0.31, 0.02, 0.10, 0.32, 0.12, azulAsa, 'limb');
+    h.pair(0.19, 0.11, -0.05, 0.24, 0.22, 0.28, azulAsa, 'limb');
+  },
+};
+
 export const ART_B09: Readonly<Record<number, SpeciesArt>> = {
   252: TREECKO,
   253: GROVYLE,
@@ -462,4 +633,8 @@ export const ART_B09: Readonly<Record<number, SpeciesArt>> = {
   260: SWAMPERT,
   281: KIRLIA,
   282: GARDEVOIR,
+  276: TAILLOW,
+  277: SWELLOW,
+  278: WINGULL,
+  279: PELIPPER,
 };
