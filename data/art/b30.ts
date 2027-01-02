@@ -146,8 +146,162 @@ const TINKATON: SpeciesArt = {
   },
 };
 
+
+// #938 Tadbulb — bolha de lâmpada amarela com faixa facial marrom-escura,
+// olhos ovais claros, bochechas luminosas, coleira âmbar e cauda com barbatana laranja.
+const TADBULB: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f0e020';
+    const amareloSombra = '#d8c418';
+    const faixa = '#6b5a4e';
+    const caudaEscura = '#54463c';
+    const olho = '#f8f0b8';
+    const bochecha = '#f8e838';
+    const coleira = '#c87840';
+    const laranja = '#f0a050';
+
+    h.box(0, 0.72, 0.02, 0.78, 0.52, 0.72, amarelo, 'body');
+    h.box(0, 0.40, 0.02, 0.54, 0.24, 0.50, amareloSombra, 'body');
+    h.box(0, 0.24, 0.03, 0.40, 0.20, 0.40, amarelo, 'body');
+    h.box(0, 0.12, 0.04, 0.30, 0.18, 0.30, coleira, 'body');
+    h.box(0, 0.05, 0.05, 0.22, 0.10, 0.22, '#b86838', 'body');
+
+    h.box(0, 0.96, 0.02, 0.62, 0.20, 0.60, amarelo, 'head');
+    h.box(0, 0.80, 0.02, 0.88, 0.26, 0.78, amarelo, 'head');
+    h.box(0, 0.72, -0.33, 0.68, 0.22, 0.14, faixa, 'head');
+    h.pair(0.15, 0.72, -0.39, 0.07, 0.13, 0.10, olho, 'head');
+    h.pair(0.27, 0.69, -0.38, 0.08, 0.08, 0.08, bochecha, 'head');
+
+    h.box(0, 0.12, 0.22, 0.22, 0.14, 0.24, faixa, 'tail');
+    h.box(0.08, 0.10, 0.39, 0.20, 0.14, 0.22, caudaEscura, 'tail');
+    h.box(0.16, 0.07, 0.55, 0.24, 0.14, 0.24, laranja, 'tail');
+  },
+};
+
+// #939 Bellibolt — sapão verde-esmeralda periforme com enorme disco abdominal
+// cinza-oliva e núcleo amarelo brilhante, olhões brancos saltados no topo,
+// sorriso alaranjado, pinta na coroa, braços curtos e pés âmbar.
+const BELLIBOLT: SpeciesArt = {
+  build(h) {
+    const verde = '#18a88e';
+    const verdeEsc = '#12947c';
+    const verdeClaro = '#20b498';
+    const verdeTopo = '#1cae92';
+    const barriga = '#5a5548';
+    const pes = '#d89848';
+    const boca = '#f0b040';
+
+    h.box(0, 0.26, 0.02, 1.24, 0.34, 0.92, verdeEsc, 'body');
+    h.box(0, 0.62, 0.02, 1.37, 0.52, 1.08, verde, 'body');
+    h.box(0, 1.05, 0.06, 1.14, 0.46, 0.94, verde, 'body');
+    h.box(0, 1.38, 0.04, 0.88, 0.34, 0.78, verdeTopo, 'body');
+
+    h.box(0, 0.70, -0.44, 1.06, 0.76, 0.24, barriga, 'body');
+    h.box(0, 0.38, -0.45, 0.80, 0.26, 0.24, barriga, 'body');        // barriga escura larga (x ±0,53, y 0,32..1,08, z -0,56..-0,32 — ov tronco z -0,52..0,56 = -0,32 - (-0,52) = 0,20!)
+    h.box(0, 0.38, -0.42, 0.80, 0.26, 0.20, barriga, 'body');        // base curva da barriga (y 0,25..0,51, z -0,52..-0,32: ov barriga 1 Y 0,19, Z ok, frente -0,52 < barriga 1 -0,56? Não: frente da base é -0,52 > -0,56 então fica recuada — melhor mesma z=-0.44 d=0.24 → frente -0.56 igual à principal, mas sem problema de coplanar? Coplanar com MESMA cor (`barriga`) não causa z-fighting visível! Só para garantir, uso z=-0.45 d=0.24 → frente -0.57 à frente por 1cm!)
+    h.box(0, 0.72, -0.52, 0.34, 0.34, 0.12, '#e8f840', 'body');      // botão amarelo vivo na barriga (z -0,58..-0,46: ov barriga 1 (-0,56) = -0,46 - (-0,56) = 0,10 EXATO, frente -0,58!)
+    h.box(0, 0.73, -0.56, 0.20, 0.20, 0.10, '#f8fcb8', 'body');      // núcleo claro do botão (z -0,61..-0,51: ov botão (-0,58) = -0,51 - (-0,58) = 0,07 EXATO, frente -0,61!)
+
+    h.pair(0.57, 1.00, -0.22, 0.23, 0.22, 0.34, '#149c84', 'body');
+    h.pair(0.46, 0.11, -0.31, 0.24, 0.22, 0.28, pes, 'limb');
+
+    h.box(0, 1.56, 0.02, 0.76, 0.26, 0.66, verdeClaro, 'head');
+    h.box(0, 1.61, 0.03, 0.56, 0.18, 0.50, verdeClaro, 'head');
+    h.pair(0.34, 1.56, -0.22, 0.24, 0.30, 0.28, '#f6fae8', 'head');
+    h.pair(0.35, 1.56, -0.34, 0.10, 0.16, 0.10, '#202820', 'head');
+    h.box(0, 1.68, 0, 0.24, 0.10, 0.24, '#e09c44', 'head');
+
+    h.box(0, 1.25, -0.33, 0.40, 0.08, 0.10, boca, 'head');
+    h.pair(0.20, 1.29, -0.32, 0.12, 0.08, 0.10, boca, 'head');
+    h.pair(0.30, 1.26, -0.33, 0.06, 0.06, 0.10, '#f0e040', 'head');
+    h.pair(0.07, 1.34, -0.33, 0.06, 0.06, 0.10, '#207060', 'head');
+  },
+};
+
+// #942 Maschiff — filhote de mastim salmão-avermelhado com juba/topete dourado
+// varrendo a testa, orelhões caídos, focinho marrom-escuro com nariz âmbar e
+// manchas brancas de presas, patas escuras e rabo dourado erguido.
+const MASCHIFF: SpeciesArt = {
+  build(h) {
+    const pelo = '#c4645c';
+    const peloClaro = '#d07468';
+    const escuro = '#4e3c40';
+    const pata = '#504048';
+    const ouro = '#f0b410';
+    const ouroClaro = '#f8c424';
+    const branco = '#f4f0e8';
+
+    h.box(0, 0.66, 0.08, 0.72, 0.42, 0.78, pelo, 'body');
+    h.box(0, 0.58, -0.26, 0.74, 0.46, 0.34, pelo, 'body');
+    h.box(0, 0.44, 0.08, 0.60, 0.14, 0.64, '#504040', 'body');
+    h.box(0, 0.68, 0.38, 0.80, 0.40, 0.30, peloClaro, 'body');
+
+    h.pair(0.19, 0.24, -0.15, 0.18, 0.44, 0.24, pelo, 'limb');
+    h.pair(0.21, 0.08, -0.17, 0.22, 0.16, 0.26, pata, 'limb');
+    h.pair(0.21, 0.24, 0.08, 0.18, 0.44, 0.24, pelo, 'limb');
+    h.pair(0.22, 0.08, 0.07, 0.22, 0.16, 0.26, pata, 'limb');
+
+    h.box(0, 0.84, 0.56, 0.18, 0.18, 0.20, ouro, 'tail');
+    h.box(0, 0.98, 0.68, 0.14, 0.18, 0.18, ouroClaro, 'tail');
+
+    h.box(0, 0.94, -0.38, 0.78, 0.40, 0.44, pelo, 'head');
+    h.box(0, 1.16, -0.40, 0.58, 0.18, 0.46, ouro, 'head');
+    h.box(0, 1.14, -0.62, 0.40, 0.12, 0.14, ouroClaro, 'head');
+    h.pair(0.20, 1.08, -0.12, 0.16, 0.16, 0.30, ouro, 'head');
+    h.pair(0.42, 0.92, -0.34, 0.18, 0.38, 0.30, '#b85852', 'head');
+
+    h.box(0, 0.82, -0.64, 0.52, 0.24, 0.22, escuro, 'head');
+    h.box(0, 0.87, -0.73, 0.16, 0.10, 0.10, '#d8742c', 'head');
+    h.pair(0.16, 0.78, -0.72, 0.12, 0.14, 0.10, branco, 'head');
+    h.pair(0.20, 1.02, -0.58, 0.14, 0.10, 0.08, branco, 'head');
+    h.pair(0.19, 1.02, -0.61, 0.07, 0.06, 0.09, '#181418', 'head');
+  },
+};
+
+// #943 Mabosstiff — mastim adulto taupe-escuro de manto e máscara carvão,
+// topete prateado varrido, sobrancelhas brancas espessas em olhos pequenos,
+// bigode e barba brancos compridos emoldurando nariz âmbar, orelhas caídas e cauda baixa.
+const MABOSSTIFF: SpeciesArt = {
+  build(h) {
+    const taupe = '#807060';
+    const escuro = '#403030';
+    const pata = '#605040';
+    const prata = '#b8b8b8';
+    const barba = '#b0b0b0';
+    const branco = '#c8c8c8';
+
+    h.box(0, 0.90, 0.10, 0.96, 0.74, 1.10, taupe, 'body');
+    h.box(0, 0.90, -0.44, 1.14, 0.72, 0.40, taupe, 'body');
+    h.pair(0.60, 1.06, -0.30, 0.19, 0.34, 0.48, escuro, 'body');
+
+    h.pair(0.38, 0.32, -0.22, 0.28, 0.56, 0.34, taupe, 'limb');
+    h.pair(0.39, 0.11, -0.25, 0.32, 0.22, 0.38, pata, 'limb');
+    h.pair(0.39, 0.32, 0.10, 0.28, 0.56, 0.34, taupe, 'limb');
+    h.pair(0.40, 0.11, 0.08, 0.32, 0.22, 0.38, pata, 'limb');
+
+    h.box(0, 0.86, 0.72, 0.24, 0.28, 0.30, taupe, 'tail');
+    h.box(0, 0.62, 0.90, 0.20, 0.34, 0.20, pata, 'tail');
+
+    h.box(0, 1.32, -0.66, 0.80, 0.48, 0.56, '#504040', 'head');
+    h.box(0, 1.22, -0.84, 0.72, 0.48, 0.32, escuro, 'head');
+    h.box(0, 1.63, -0.66, 0.66, 0.26, 0.60, prata, 'head');
+    h.box(0, 1.18, -0.99, 0.16, 0.10, 0.12, '#e8a838', 'head');
+    h.pair(0.21, 1.10, -0.98, 0.24, 0.16, 0.16, branco, 'head');
+    h.box(0, 0.94, -0.94, 0.56, 0.24, 0.18, barba, 'head');
+
+    h.pair(0.20, 1.34, -0.98, 0.12, 0.10, 0.08, '#e8d8b0', 'head');
+    h.pair(0.19, 1.34, -1.00, 0.06, 0.06, 0.08, '#101010', 'head');
+    h.pair(0.20, 1.46, -1.00, 0.28, 0.12, 0.16, branco, 'head');
+    h.pair(0.44, 1.28, -0.66, 0.20, 0.48, 0.32, '#504040', 'head');
+  },
+};
+
 export const ART_B30: Readonly<Record<number, SpeciesArt>> = {
   957: TINKATINK,
   958: TINKATUFF,
   959: TINKATON,
+  938: TADBULB,
+  939: BELLIBOLT,
+  942: MASCHIFF,
+  943: MABOSSTIFF,
 };

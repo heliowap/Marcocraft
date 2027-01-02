@@ -338,6 +338,152 @@ const QUAQUAVAL: SpeciesArt = {
   },
 };
 
+// #915 Lechonk — porquinho cinza-petróleo, franja marrom, olhos sonolentos, focinho rosa grande e rabinho enrolado.
+const LECHONK: SpeciesArt = {
+  build(h) {
+    const corpo = '#4a5a5e';
+    const corpoClaro = '#5c6e71';
+    const corpoEsc = '#384649';
+    const marrom = '#907050';
+    const rosa = '#e080a0';
+    const escuro = '#1e1c20';
+    const branco = '#f4f2ea';
+
+    h.box(0, 0.5, 0.02, 0.68, 0.56, 0.6, corpo, 'body');
+    h.box(0, 0.71, 0.05, 0.56, 0.2, 0.48, corpoClaro, 'body');
+
+    h.pair(0.19, 0.16, -0.14, 0.15, 0.28, 0.22, corpoEsc, 'limb');
+    h.pair(0.19, 0.16, 0.16, 0.15, 0.28, 0.22, corpoEsc, 'limb');
+    h.pair(0.19, 0.05, -0.16, 0.16, 0.1, 0.24, rosa, 'limb');
+    h.pair(0.19, 0.05, 0.12, 0.16, 0.1, 0.24, rosa, 'limb');
+
+    h.box(0, 0.78, 0.32, 0.12, 0.2, 0.12, corpoEsc, 'tail');
+    h.box(0, 0.9, 0.35, 0.14, 0.16, 0.12, corpo, 'tail');
+
+    h.box(0, 0.77, -0.22, 0.62, 0.46, 0.44, corpo, 'head');
+    h.box(0, 0.97, -0.21, 0.5, 0.1, 0.34, corpoClaro, 'head');
+    h.pair(0.34, 0.89, -0.22, 0.17, 0.2, 0.22, corpoEsc, 'head');
+    h.pair(0.34, 0.79, -0.26, 0.17, 0.14, 0.2, corpoEsc, 'head');
+
+    h.box(0, 0.83, -0.42, 0.3, 0.24, 0.1, marrom, 'head');
+    h.pair(0.22, 0.74, -0.45, 0.13, 0.12, 0.14, branco, 'head');
+    h.pair(0.2, 0.73, -0.51, 0.07, 0.08, 0.1, escuro, 'head');
+    h.pair(0.22, 0.82, -0.46, 0.15, 0.08, 0.14, corpoEsc, 'head');
+    h.box(0, 0.48, -0.47, 0.36, 0.28, 0.24, rosa, 'head');
+    h.pair(0.09, 0.48, -0.58, 0.08, 0.18, 0.12, escuro, 'head');
+  },
+};
+
+// #916 Oinkologne — porco elegante roxo-cinza, topete partido com mechas caídas, orelhas pontudas e tufo rosa.
+const OINKOLOGNE: SpeciesArt = {
+  build(h) {
+    const corpo = '#585266';
+    const corpoClaro = '#665e74';
+    const plum = '#47374f';
+    const pelo = '#31233b';
+    const rosa = '#d83878';
+    const escuro = '#1c1622';
+    const ambar = '#f0d26a';
+
+    h.box(0, 0.94, 0.14, 0.8, 0.72, 1.04, corpo, 'body');
+    h.box(0, 0.99, -0.31, 0.66, 0.68, 0.52, plum, 'body');
+
+    h.pair(0.23, 0.38, -0.27, 0.17, 0.68, 0.2, plum, 'limb');
+    h.pair(0.24, 0.38, 0.34, 0.18, 0.68, 0.22, corpo, 'limb');
+    h.pair(0.23, 0.06, -0.3, 0.19, 0.12, 0.24, rosa, 'limb');
+    h.pair(0.24, 0.06, 0.33, 0.2, 0.12, 0.25, rosa, 'limb');
+
+    h.box(0, 1.2, 0.64, 0.12, 0.16, 0.22, plum, 'tail');
+    h.box(0, 1.3, 0.67, 0.16, 0.16, 0.14, corpoClaro, 'tail');
+    h.box(0, 1.21, 0.76, 0.24, 0.24, 0.22, rosa, 'tail');
+
+    h.box(0, 1.46, -0.46, 0.58, 0.46, 0.5, plum, 'head');
+    h.box(0, 1.61, -0.43, 0.6, 0.2, 0.52, pelo, 'head');
+    h.pair(0.16, 1.51, -0.63, 0.28, 0.28, 0.22, pelo, 'head');
+    h.pair(0.24, 1.27, -0.64, 0.16, 0.34, 0.18, pelo, 'head');
+    h.pair(0.37, 1.52, -0.46, 0.28, 0.24, 0.26, plum, 'head');
+    h.pair(0.56, 1.42, -0.46, 0.23, 0.16, 0.2, pelo, 'head');
+    h.pair(0.09, 1.33, -0.71, 0.1, 0.08, 0.12, ambar, 'head');
+    h.pair(0.09, 1.33, -0.75, 0.06, 0.05, 0.12, escuro, 'head');
+    h.box(0, 1.16, -0.76, 0.32, 0.24, 0.24, rosa, 'head');
+    h.pair(0.08, 1.16, -0.87, 0.06, 0.16, 0.12, escuro, 'head');
+  },
+};
+
+// #926 Fidough — filhote de massa creme, pontos dourados na testa, orelhas de brioche douradas e gola amarela.
+const FIDOUGH: SpeciesArt = {
+  build(h) {
+    const creme = '#f0f0d0';
+    const cremeClaro = '#f6f6e8';
+    const ouro = '#f0d060';
+    const ouroClaro = '#f7e28c';
+    const escuro = '#2b241e';
+
+    h.box(0, 0.42, 0.06, 0.56, 0.48, 0.62, creme, 'body');
+    h.box(0, 0.65, -0.17, 0.64, 0.18, 0.48, ouro, 'body');
+    h.box(0, 0.56, -0.4, 0.2, 0.14, 0.12, ouro, 'body');
+    h.pair(0.22, 0.56, -0.35, 0.16, 0.14, 0.14, ouro, 'body');
+
+    h.pair(0.19, 0.18, -0.14, 0.16, 0.28, 0.2, creme, 'limb');
+    h.pair(0.19, 0.18, 0.18, 0.16, 0.28, 0.2, creme, 'limb');
+    h.pair(0.19, 0.05, -0.15, 0.17, 0.1, 0.23, ouro, 'limb');
+    h.pair(0.19, 0.05, 0.17, 0.17, 0.1, 0.23, ouro, 'limb');
+
+    h.box(0, 0.68, 0.38, 0.2, 0.2, 0.2, creme, 'tail');
+    h.box(0, 0.77, 0.39, 0.14, 0.12, 0.16, ouro, 'tail');
+
+    h.box(0, 0.89, -0.24, 0.62, 0.44, 0.46, creme, 'head');
+    h.box(0, 1.09, -0.23, 0.48, 0.16, 0.38, creme, 'head');
+    h.box(0, 1.06, -0.44, 0.1, 0.09, 0.08, ouro, 'head');
+    h.pair(0.13, 1.04, -0.45, 0.08, 0.08, 0.08, ouro, 'head');
+    h.pair(0.36, 0.89, -0.24, 0.24, 0.34, 0.34, ouro, 'head');
+    h.pair(0.35, 0.92, -0.4, 0.12, 0.2, 0.1, ouroClaro, 'head');
+    h.box(0, 0.79, -0.5, 0.28, 0.18, 0.18, cremeClaro, 'head');
+    h.box(0, 0.82, -0.57, 0.09, 0.06, 0.1, escuro, 'head');
+    h.pair(0.18, 0.95, -0.46, 0.11, 0.12, 0.1, escuro, 'head');
+  },
+};
+
+// #927 Dachsbun — dachshund alongado de crosta tostada, babados de massa creme, orelhas de rosca e rabo dourado.
+const DACHSBUN: SpeciesArt = {
+  build(h) {
+    const torrada = '#c05020';
+    const torradaClara = '#d06828';
+    const bun = '#a8441c';
+    const crosta = '#6e2c12';
+    const ouro = '#eab04c';
+    const creme = '#f0dc88';
+    const cremeClaro = '#f6e8a8';
+    const escuro = '#261812';
+    const branco = '#f8f4e8';
+
+    h.box(0, 0.7, 0.18, 0.6, 0.52, 1.24, torrada, 'body');
+    h.box(0, 0.95, 0.22, 0.48, 0.1, 1.08, crosta, 'body');
+    h.box(0, 1.08, -0.32, 0.5, 0.38, 0.46, torrada, 'body');
+    h.box(0, 0.88, -0.56, 0.5, 0.26, 0.2, creme, 'body');
+    h.box(0, 0.73, -0.58, 0.2, 0.16, 0.18, cremeClaro, 'body');
+    h.pair(0.18, 0.74, -0.6, 0.14, 0.16, 0.16, cremeClaro, 'body');
+
+    h.pair(0.25, 0.27, -0.22, 0.18, 0.46, 0.24, torrada, 'limb');
+    h.pair(0.25, 0.27, 0.48, 0.18, 0.46, 0.24, torrada, 'limb');
+    h.pair(0.25, 0.05, -0.24, 0.19, 0.1, 0.26, ouro, 'limb');
+    h.pair(0.25, 0.05, 0.46, 0.19, 0.1, 0.26, ouro, 'limb');
+
+    h.box(0, 1.02, 0.8, 0.16, 0.32, 0.2, torrada, 'tail');
+    h.box(0, 1.28, 0.84, 0.22, 0.3, 0.22, creme, 'tail');
+
+    h.box(0, 1.32, -0.46, 0.58, 0.44, 0.48, torrada, 'head');
+    h.box(0, 1.56, -0.45, 0.46, 0.22, 0.4, torradaClara, 'head');
+    h.pair(0.44, 1.28, -0.45, 0.44, 0.44, 0.38, bun, 'head');
+    h.pair(0.45, 1.28, -0.62, 0.2, 0.26, 0.1, crosta, 'head');
+    h.box(0, 1.24, -0.73, 0.34, 0.24, 0.26, torradaClara, 'head');
+    h.box(0, 1.13, -0.73, 0.3, 0.12, 0.24, ouro, 'head');
+    h.box(0, 1.28, -0.85, 0.16, 0.1, 0.1, escuro, 'head');
+    h.pair(0.18, 1.44, -0.69, 0.12, 0.11, 0.1, branco, 'head');
+    h.pair(0.18, 1.44, -0.73, 0.07, 0.07, 0.1, escuro, 'head');
+  },
+};
+
 export const ART_B29: Readonly<Record<number, SpeciesArt>> = {
   906: SPRIGATITO,
   907: FLORAGATO,
@@ -348,4 +494,8 @@ export const ART_B29: Readonly<Record<number, SpeciesArt>> = {
   912: QUAXLY,
   913: QUAXWELL,
   914: QUAQUAVAL,
+  915: LECHONK,
+  916: OINKOLOGNE,
+  926: FIDOUGH,
+  927: DACHSBUN,
 };
