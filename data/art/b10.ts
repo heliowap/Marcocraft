@@ -311,12 +311,11 @@ const VOLBEAT: SpeciesArt = {
     h.box(0, 0.28, 0.27, 0.56, 0.10, 0.38, amarelo, 'body');
     h.box(0, 0.48, 0.29, 0.56, 0.10, 0.34, amarelo, 'body');
 
-    h.pair(0.20, 0.50, -0.21, 0.10, 0.12, 0.10, vermelho, 'body');
-    h.box(0, 0.32, -0.24, 0.22, 0.18, 0.10, luz, 'body');            // luz amarela central na parte inferior da barriga
+    h.pair(0.24, 0.34, -0.10, 0.12, 0.14, 0.14, luz, 'body');        // luzes amarelas laterais na base da barriga
 
     // Asas claras subindo nas costas (em 'wing', largura maxX = ±0,60):
-    h.pair(0.24, 0.52, 0.30, 0.24, 0.12, 0.22, '#c4d0ea', 'wing');
-    h.pair(0.45, 0.52, 0.30, 0.30, 0.12, 0.18, '#d8e2f8', 'wing');
+    h.pair(0.30, 0.60, 0.38, 0.24, 0.14, 0.22, '#c4d0ea', 'body');
+    h.pair(0.48, 0.60, 0.38, 0.24, 0.14, 0.22, '#d4def4', 'body');
 
     // CABEÇA ARREDONDADA em forma de gola/manto vermelho curvo (não caixa retangular!):
     // A cabeça prateada é o OVAL INTERNO visível, envolvida por gola vermelha curva atrás e
@@ -331,10 +330,10 @@ const VOLBEAT: SpeciesArt = {
     h.pair(0.13, 1.08, -0.24, 0.10, 0.12, 0.10, olhoAm, 'head');     // olho amarelo (z -0,29..-0,19, frente -0,29 < face prateada -0,25, ov Z com prata (-0,25) = 0,06 EXATO!)
     h.pair(0.13, 1.06, -0.27, 0.04, 0.06, 0.08, carvao, 'head');
 
-    // Antenas amarelas longas curvas em gancho aberto (curvas suaves, não pontas retas retas!):
-    h.pair(0.11, 1.34, -0.06, 0.07, 0.20, 0.05, amarelo, 'head');
-    h.pair(0.20, 1.44, -0.06, 0.22, 0.06, 0.05, amarelo, 'head');
-    h.pair(0.29, 1.48, -0.06, 0.06, 0.08, 0.06, carvao, 'head');
+    // Antenas amarelas curvas em gancho (pontas amarelas pequenas, sem bloco preto de pinça de Bisharp):
+    h.pair(0.11, 1.35, -0.06, 0.07, 0.24, 0.05, amarelo, 'head');
+    h.pair(0.19, 1.45, -0.06, 0.20, 0.06, 0.05, amarelo, 'head');
+    h.pair(0.27, 1.48, -0.06, 0.07, 0.08, 0.06, amarelo, 'head');
   },
 };
 const ILLUMISE: SpeciesArt = {

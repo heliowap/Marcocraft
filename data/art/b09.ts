@@ -456,7 +456,7 @@ const TAILLOW: SpeciesArt = {
     const azul = '#364668';
     const asa = '#3b4a6c';
     const ponta = '#2b3956';
-    const rosa = '#d07080';
+    const rosa = '#e07890';
     const ventre = '#d8e0ea';
     const bico = '#ecc678';
     const bicoPonta = '#2e313c';
@@ -469,8 +469,8 @@ const TAILLOW: SpeciesArt = {
     h.box(0, 0.60, -0.09, 0.28, 0.24, 0.16, rosa, 'body');
 
     // Cabeça arredondada azul-índigo com máscara rosa frontal, olhos separados e bico fino abaixo deles.
-    h.box(0, 0.78, -0.07, 0.34, 0.30, 0.28, azul, 'head');
-    h.box(0, 0.96, -0.06, 0.26, 0.20, 0.24, azul, 'head');
+    h.box(0, 0.80, -0.07, 0.34, 0.36, 0.28, azul, 'head');
+    h.box(0, 0.99, -0.06, 0.26, 0.14, 0.24, azul, 'head');
     h.box(0, 0.68, -0.19, 0.24, 0.16, 0.12, rosa, 'head');
     h.pair(0.11, 0.83, -0.28, 0.075, 0.10, 0.12, olho, 'head');
     h.pair(0.105, 0.845, -0.33, 0.035, 0.05, 0.08, brilho, 'head');
