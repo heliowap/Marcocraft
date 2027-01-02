@@ -1196,22 +1196,18 @@ const SENTRET: SpeciesArt = {
     const nariz = '#4a2e2a';
 
     // Grande cauda felpuda listrada em marrom-escuro e claro, apoiada no chão atrás.
-    h.box(0, 0.09, 0.35, 0.48, 0.18, 0.28, caudaClara, 'tail');
-    h.box(0, 0.19, 0.35, 0.64, 0.18, 0.28, caudaEscura, 'tail');
-    h.box(0, 0.29, 0.35, 0.78, 0.18, 0.28, caudaClara, 'tail');
-    h.box(0, 0.39, 0.35, 0.76, 0.18, 0.28, caudaEscura, 'tail');
-    h.box(0, 0.49, 0.35, 0.62, 0.18, 0.28, caudaClara, 'tail');
-    h.box(0, 0.59, 0.35, 0.44, 0.18, 0.28, caudaEscura, 'tail');
+    h.box(0, 0.12, 0.34, 0.50, 0.24, 0.28, caudaEscura, 'tail');
+    h.box(0, 0.30, 0.40, 0.62, 0.24, 0.26, caudaClara, 'tail');
+    h.box(0, 0.46, 0.44, 0.48, 0.20, 0.24, caudaEscura, 'tail');
+    h.box(0, 0.58, 0.44, 0.32, 0.14, 0.20, caudaClara, 'tail');
 
     // Corpo pequeno marrom com peito creme redondo e bracinhos curtos nas laterais.
     h.box(0, 0.30, 0.08, 0.44, 0.38, 0.44, pelo, 'body');
-    h.box(0, 0.47, 0.02, 0.38, 0.22, 0.36, pelo, 'body');
     h.box(0, 0.34, -0.14, 0.28, 0.28, 0.16, creme, 'body');
     h.pair(0.22, 0.32, -0.10, 0.13, 0.22, 0.16, peloClaro, 'body');
 
     // Quatro patinhas curtas no chão (clusters LDM/RDM, minY = 0).
     h.pair(0.15, 0.10, -0.06, 0.16, 0.20, 0.16, pelo, 'limb');
-    h.pair(0.16, 0.10, 0.06, 0.16, 0.20, 0.16, pelo, 'limb');
 
     // Cabeça redonda com dois anéis creme de óculos e olhinhos escuros no centro.
     h.box(0, 0.62, -0.10, 0.48, 0.32, 0.40, pelo, 'head');
