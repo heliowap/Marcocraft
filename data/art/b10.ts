@@ -298,7 +298,6 @@ const VOLBEAT: SpeciesArt = {
     const carvao = '#38383e';
     const prata = '#a8b0c8';
     const vermelho = '#d84c4c';
-    const vermelhoEsc = '#b83838';
     const amarelo = '#f4d858';
     const luz = '#faf0a8';
     const olhoAm = '#f4c830';
@@ -306,34 +305,31 @@ const VOLBEAT: SpeciesArt = {
     h.pair(0.20, 0.18, 0.04, 0.18, 0.36, 0.22, carvao, 'limb');
     h.pair(0.24, 0.10, -0.08, 0.22, 0.20, 0.24, carvao, 'limb');
 
-    h.box(0, 0.56, -0.04, 0.48, 0.40, 0.40, carvao, 'body');
+    h.box(0, 0.58, -0.04, 0.48, 0.48, 0.40, carvao, 'body');
     h.box(0, 0.42, 0.24, 0.56, 0.48, 0.34, prata, 'body');
     h.box(0, 0.28, 0.27, 0.56, 0.10, 0.38, amarelo, 'body');
     h.box(0, 0.48, 0.29, 0.56, 0.10, 0.34, amarelo, 'body');
 
-    h.pair(0.24, 0.34, -0.10, 0.12, 0.14, 0.14, luz, 'body');        // luzes amarelas laterais na base da barriga
+    h.pair(0.24, 0.34, -0.10, 0.12, 0.14, 0.14, luz, 'body');
 
-    // Asas claras subindo nas costas (em 'wing', largura maxX = ±0,60):
     h.pair(0.30, 0.60, 0.38, 0.24, 0.14, 0.22, '#c4d0ea', 'body');
     h.pair(0.48, 0.60, 0.38, 0.24, 0.14, 0.22, '#d4def4', 'body');
 
-    // CABEÇA ARREDONDADA em forma de gola/manto vermelho curvo (não caixa retangular!):
-    // A cabeça prateada é o OVAL INTERNO visível, envolvida por gola vermelha curva atrás e
-    // nos lados (mais recuada em Z para não virar caixa vermelha na frente!).
-    h.box(0, 1.04, -0.10, 0.48, 0.40, 0.30, prata, 'head');          // rosto prateado x ±0,24, y 0,84..1,24, zFront = -0,25 (projetado para frente!)
-    // Gola vermelha curva ATRÁS do rosto (z = -0,04 → zFront = -0,17, ATRÁS da face prateada -0,25 para não cobrir o rosto!):
-    h.box(0, 1.22, -0.04, 0.58, 0.26, 0.26, vermelho, 'head');       // arco superior da gola vermelha (atrás da face, y 1,09..1,35)
-    h.box(0, 1.38, -0.04, 0.36, 0.12, 0.24, vermelhoEsc, 'head');    // topo arredondado da gola (y 1,32..1,44)
-    h.pair(0.27, 1.10, -0.06, 0.10, 0.28, 0.26, vermelho, 'head');   // laterais curvas finas da gola x 0,22..0,32, zFront = -0,19 (atrás do rosto -0,25!)
+    // Capa vermelha de vagalume atrás da cabeça (part body, NÃO envolve o rosto!):
+    h.box(0, 0.96, 0.16, 0.60, 0.56, 0.16, vermelho, 'body');        // y 0,68..1,24, z 0,08..0,24 (ov tronco y 0,34..0,82 → ov Y = 0,14 EXATO, Z tronco -0,24..0,16 ∩ capa 0,08..0,24 = 0,08 EXATO, X 0,48! E zFront = 0,08 MUITO atrás da cabeça -0,25 → zero "capacete" na face!)
 
-    // Olhos amarelos grandes ovais com pupila escura (mais brilhantes e orgânicos):
-    h.pair(0.13, 1.08, -0.24, 0.10, 0.12, 0.10, olhoAm, 'head');     // olho amarelo (z -0,29..-0,19, frente -0,29 < face prateada -0,25, ov Z com prata (-0,25) = 0,06 EXATO!)
-    h.pair(0.13, 1.06, -0.27, 0.04, 0.06, 0.08, carvao, 'head');
+    // CABEÇA PRATEADA ARREDONDADA LISA (sem abas vermelhas nos lados da face — fim da leitura de Pawniard!):
+    h.box(0, 1.04, -0.10, 0.46, 0.38, 0.30, prata, 'head');          // x ±0,23, y 0,85..1,23, z -0,25..0,05
+    h.box(0, 1.22, -0.08, 0.36, 0.12, 0.26, prata, 'head');
 
-    // Antenas amarelas curvas em gancho (pontas amarelas pequenas, sem bloco preto de pinça de Bisharp):
-    h.pair(0.11, 1.35, -0.06, 0.07, 0.24, 0.05, amarelo, 'head');
-    h.pair(0.19, 1.45, -0.06, 0.20, 0.06, 0.05, amarelo, 'head');
-    h.pair(0.27, 1.48, -0.06, 0.07, 0.08, 0.06, amarelo, 'head');
+    // Olhos amarelos ovais grandes com pupila escura (expressão fofa de vagalume):
+    h.pair(0.12, 1.08, -0.25, 0.10, 0.12, 0.10, olhoAm, 'head');     // íris amarela (frente -0,30 < prata -0,25, ov Z com prata (-0,25) = -0,20 - (-0,25) = 0,05 EXATO: olho z=-0.25 d=0.10 → z -0,30..-0,20)
+    h.pair(0.12, 1.07, -0.29, 0.04, 0.06, 0.08, carvao, 'head');     // pupila (z -0,33..-0,25 vs olho -0,30..-0,20 → ov Z = 0,05 EXATO: -0,25 - (-0,30) = 0,05, frente -0,33 < -0,30!)
+
+    // Antenas amarelas finas curvas com laço aberto no topo (sem ponta preta — o laço amarelo curvo é o oficial!):
+    h.pair(0.11, 1.35, -0.06, 0.06, 0.24, 0.06, amarelo, 'head');
+    h.pair(0.20, 1.44, -0.06, 0.22, 0.10, 0.06, amarelo, 'head');
+    h.pair(0.28, 1.48, -0.06, 0.06, 0.08, 0.06, amarelo, 'head');
   },
 };
 const ILLUMISE: SpeciesArt = {
