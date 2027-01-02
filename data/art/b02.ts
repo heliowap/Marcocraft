@@ -960,43 +960,43 @@ const POLIWAG: SpeciesArt = {
 const POLIWHIRL: SpeciesArt = {
   build(h) {
     const azul = '#5791d2';
-    const branco = '#f7f5ee';
+    const branco = '#f4f5f2';
     const preto = '#16161a';
-    const rosa = '#f08bb0';
-    const rosaEscura = '#d66b92';
+    const rosa = '#e8799a';
+    const rosaEscura = '#c2597e';
 
-    // Corpo oval azul com base mais estreita sobre os tornozelos; cúpula da cabeça acima.
-    h.box(0, 0.56, 0.02, 0.60, 0.68, 0.50, azul, 'body');
-    h.box(0, 0.32, 0.02, 0.50, 0.26, 0.42, azul, 'body');
-    h.box(0, 1.00, -0.02, 0.56, 0.26, 0.46, azul, 'head');
+    // Pés azuis firmes no chão (minY = 0) e pernas curtas no mesmo nível D.
+    h.pair(0.21, 0.08, -0.08, 0.28, 0.16, 0.40, azul, 'limb');
+    h.pair(0.21, 0.26, -0.02, 0.20, 0.24, 0.24, azul, 'limb');
 
-    // Braços levantados e afastados: mãos brancas grandes totalmente visíveis acima da linha da barriga.
-    h.pair(0.27, 0.70, -0.02, 0.20, 0.20, 0.20, azul, 'body');
-    h.pair(0.37, 0.80, -0.08, 0.14, 0.22, 0.22, branco, 'body');
-    h.pair(0.33, 0.92, -0.12, 0.10, 0.12, 0.12, branco, 'body');
+    // Tronco oval azul vertical de bípede (frente azul em z = -0,24).
+    h.box(0, 0.74, 0.03, 0.64, 0.88, 0.54, azul, 'body');
 
-    // Pés azuis grandes e chatos apoiados no chão, com canela curta no mesmo cluster.
-    h.pair(0.20, 0.17, 0.0, 0.20, 0.26, 0.22, azul, 'limb');
-    h.pair(0.21, 0.07, -0.09, 0.28, 0.14, 0.38, azul, 'limb');
+    // Barriga branca oval média com espiral preta clara.
+    h.box(0, 0.62, -0.22, 0.44, 0.54, 0.14, branco, 'body');
+    h.box(0, 0.62, -0.22, 0.54, 0.40, 0.14, branco, 'body');
+    h.box(0, 0.80, -0.29, 0.34, 0.05, 0.08, preto, 'body');
+    h.box(0.15, 0.64, -0.29, 0.05, 0.32, 0.08, preto, 'body');
+    h.box(0.02, 0.48, -0.29, 0.30, 0.05, 0.08, preto, 'body');
+    h.box(-0.11, 0.60, -0.29, 0.05, 0.26, 0.08, preto, 'body');
+    h.box(0.0, 0.70, -0.29, 0.20, 0.05, 0.08, preto, 'body');
+    h.box(-0.04, 0.60, -0.29, 0.08, 0.12, 0.08, preto, 'body');
 
-    // Barriga branca com espiral preta de canal contínuo aberto, projetada 0,07 à frente da placa.
-    h.box(0, 0.47, -0.26, 0.48, 0.56, 0.16, branco, 'body');
-    h.box(0, 0.47, -0.26, 0.52, 0.40, 0.16, branco, 'body');
-    h.box(0, 0.59, -0.34, 0.39, 0.06, 0.12, preto, 'body');
-    h.box(0.16, 0.46, -0.34, 0.06, 0.33, 0.12, preto, 'body');
-    h.box(0.03, 0.32, -0.34, 0.32, 0.06, 0.12, preto, 'body');
-    h.box(-0.1, 0.41, -0.34, 0.06, 0.23, 0.12, preto, 'body');
-    h.box(-0.02, 0.49, -0.34, 0.21, 0.06, 0.12, preto, 'body');
-    h.box(0.05, 0.46, -0.34, 0.06, 0.12, 0.12, preto, 'body');
+    // Braços azuis e luvas brancas globulares nos flancos (externo = ±0,44).
+    h.pair(0.30, 1.00, -0.06, 0.22, 0.18, 0.22, azul, 'body');
+    h.pair(0.34, 0.98, -0.18, 0.20, 0.24, 0.22, branco, 'body');   // 0,34+0,10 = 0,44 exato!
 
-    // Bocinha rosa pequena entre os olhos salientes e a barriga.
-    h.box(0, 0.91, -0.27, 0.16, 0.10, 0.10, rosa, 'head');
-    h.box(0, 0.91, -0.325, 0.08, 0.05, 0.05, rosaEscura, 'head');
+    // Cabeça azul larga e arredondada, testa azul abaixo dos olhos.
+    h.box(0, 1.20, 0.0, 0.66, 0.34, 0.48, azul, 'head');
+    h.box(0, 1.08, -0.24, 0.17, 0.13, 0.10, rosa, 'head');
+    h.box(0, 1.07, -0.29, 0.09, 0.07, 0.04, rosaEscura, 'head');
 
-    // Olhos grandes salientes no topo da cabeça: pedúnculo azul, esclera branca e pupila preta (topo em 1,39).
-    h.pair(0.19, 1.25, -0.03, 0.23, 0.28, 0.26, azul, 'head');
-    h.pair(0.19, 1.25, -0.17, 0.20, 0.20, 0.10, branco, 'head');
-    h.pair(0.19, 1.25, -0.23, 0.13, 0.13, 0.08, preto, 'head');
+    // Dois globos oculares grandes no TOPO da cabeça: bolas brancas com
+    // pupila preta GRANDE ocupando 70% da frente (não olhos finos com óculos).
+    h.pair(0.18, 1.29, -0.02, 0.22, 0.20, 0.26, azul, 'head');     // globo azul atrás (y 1,19..1,39 → topo 1,39!)
+    h.pair(0.18, 1.29, -0.16, 0.20, 0.20, 0.10, branco, 'head');   // esclera branca (topo 1,39)
+    h.pair(0.17, 1.28, -0.22, 0.15, 0.16, 0.06, preto, 'head');    // pupila preta GRANDE centralizada
+    h.pair(0.14, 1.33, -0.26, 0.05, 0.05, 0.04, branco, 'head');   // brilho pontual no canto
   },
 };
 
