@@ -305,18 +305,18 @@ const VOLBEAT: SpeciesArt = {
     h.pair(0.20, 0.18, 0.04, 0.18, 0.36, 0.22, carvao, 'limb');
     h.pair(0.24, 0.10, -0.08, 0.22, 0.20, 0.24, carvao, 'limb');
 
-    h.box(0, 0.58, -0.04, 0.48, 0.48, 0.40, carvao, 'body');
+    h.box(0, 0.58, -0.04, 0.50, 0.48, 0.40, carvao, 'body');
     h.box(0, 0.42, 0.24, 0.56, 0.48, 0.34, prata, 'body');
     h.box(0, 0.28, 0.27, 0.56, 0.10, 0.38, amarelo, 'body');
     h.box(0, 0.48, 0.29, 0.56, 0.10, 0.34, amarelo, 'body');
 
     h.pair(0.24, 0.34, -0.10, 0.12, 0.14, 0.14, luz, 'body');
 
-    h.pair(0.30, 0.60, 0.38, 0.24, 0.14, 0.22, '#c4d0ea', 'body');
-    h.pair(0.48, 0.60, 0.38, 0.24, 0.14, 0.22, '#d4def4', 'body');
+    h.pair(0.31, 0.56, -0.04, 0.26, 0.20, 0.20, carvao, 'body');
+    h.pair(0.49, 0.50, -0.04, 0.22, 0.18, 0.18, prata, 'body');
 
     // Capa vermelha de vagalume atrás da cabeça (part body, NÃO envolve o rosto!):
-    h.box(0, 0.96, 0.16, 0.60, 0.56, 0.16, vermelho, 'body');        // y 0,68..1,24, z 0,08..0,24 (ov tronco y 0,34..0,82 → ov Y = 0,14 EXATO, Z tronco -0,24..0,16 ∩ capa 0,08..0,24 = 0,08 EXATO, X 0,48! E zFront = 0,08 MUITO atrás da cabeça -0,25 → zero "capacete" na face!)
+    h.box(0, 0.92, 0.16, 0.40, 0.44, 0.16, vermelho, 'body');
 
     // CABEÇA PRATEADA ARREDONDADA LISA (sem abas vermelhas nos lados da face — fim da leitura de Pawniard!):
     h.box(0, 1.04, -0.10, 0.46, 0.38, 0.30, prata, 'head');          // x ±0,23, y 0,85..1,23, z -0,25..0,05
