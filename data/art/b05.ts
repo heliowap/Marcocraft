@@ -1081,6 +1081,268 @@ const TAUROS: SpeciesArt = {
   },
 };
 
+// #138 Omanyte — lote 24. Molusco fóssil de concha espiral azul-clara arredondada
+// com faixas azuis mais escuras envolvendo o corpo da concha, espiral em redemoinho
+// nas laterais, dois grandes olhos pretos arredondados e tentáculos curtos azuis
+// abertos (dois curvando para cima emoldurando o rosto). SEM chifre (≠ Omastar).
+const OMANYTE: SpeciesArt = {
+  build(h) {
+    const shellBlue = '#dfd3b4';
+    const shellLight = '#ece2c8';
+    const shellBright = '#f5eed8';
+    const stripeBlue = '#a89472';
+    const tentBlue = '#4e8ad8';
+    const tentDark = '#3f76c4';
+    const eyeWhite = '#eef6ff';
+    const eyeBlack = '#141821';
+
+    // Concha caracol em cúpula arredondada de 5 degraus (topo y=1.30 exato).
+    h.box(0, 0.54, 0.08, 0.64, 0.24, 0.60, shellBlue, 'body');
+    h.box(0, 0.72, 0.08, 0.76, 0.26, 0.72, shellLight, 'body');
+    h.box(0, 0.93, 0.10, 0.70, 0.28, 0.68, shellBlue, 'body');
+    h.box(0, 1.12, 0.12, 0.50, 0.22, 0.54, shellLight, 'body');
+    h.box(0, 1.24, 0.12, 0.30, 0.12, 0.36, shellBright, 'body');
+
+    // Faixas azuis médias envolvendo a concha (listras de crescimento/radiais) e topo.
+    h.box(0, 0.80, 0.08, 0.78, 0.07, 0.74, stripeBlue, 'body');
+    h.box(0, 1.04, 0.10, 0.72, 0.06, 0.70, stripeBlue, 'body');
+    h.box(0, 1.27, 0.12, 0.08, 0.06, 0.40, stripeBlue, 'body');
+
+    // Redemoinho/espiral nas laterais da concha (disco claro em cruz + miolo azul).
+    h.pair(0.35, 0.92, 0.10, 0.12, 0.36, 0.22, shellBright, 'body');
+    h.pair(0.35, 0.92, 0.10, 0.12, 0.22, 0.36, shellBright, 'body');
+    h.pair(0.39, 0.95, 0.07, 0.06, 0.14, 0.14, stripeBlue, 'body'); // maxX = ±0.42 exato
+
+    // Listras radiais verticais descendo pela frente da concha (cruzam as faixas).
+    h.pair(0.19, 0.88, -0.25, 0.10, 0.36, 0.14, stripeBlue, 'body');
+
+    // Corpo azul e tentáculos curtos em 'body': saia azul, 2 braços laterais curvando
+    // para cima e 4 tentáculos dianteiros curtos até o chão (y=0 exato).
+    h.box(0, 0.32, -0.20, 0.58, 0.32, 0.36, tentBlue, 'body');
+    h.pair(0.32, 0.38, -0.24, 0.16, 0.36, 0.22, tentBlue, 'body');
+    h.pair(0.35, 0.60, -0.24, 0.11, 0.20, 0.16, tentBlue, 'body');
+    h.pair(0.24, 0.14, -0.32, 0.15, 0.28, 0.16, tentDark, 'body');
+    h.pair(0.10, 0.15, -0.36, 0.13, 0.30, 0.16, tentBlue, 'body');
+
+    // Cabecinha frontal azul-royal com dois grandes olhos pretos arredondados de contorno claro.
+    h.box(0, 0.44, -0.34, 0.50, 0.24, 0.20, tentDark, 'head');
+    h.pair(0.14, 0.45, -0.43, 0.19, 0.20, 0.10, eyeWhite, 'head');
+    h.pair(0.14, 0.45, -0.46, 0.14, 0.15, 0.08, eyeBlack, 'head');
+  },
+};
+
+// #139 Omastar — lote 24. Capacete azul-marinho escuro com longo chifre pontiagudo
+// projetado para frente e espinhos/crista, olhos amarelos brilhantes sob a testa
+// escura, boca escura aberta com bico claro e cortina longa de tentáculos azuis
+// abertos (externos curvando para cima). Contraste imediato com Omanyte.
+const OMASTAR: SpeciesArt = {
+  build(h) {
+    const helmetMain = '#3b4a63';
+    const helmetDark = '#2e3a50';
+    const hornTip = '#4a5c7a';
+    const eyeYellow = '#f7c331';
+    const pupilDark = '#1a1624';
+    const mouthDark = '#1c1b28';
+    const beakPale = '#e9e4d8';
+    const tentBlue = '#4e8ad8';
+    const tentDark = '#3f76c4';
+
+    // Manto azul-royal e tentáculos compridos abertos em cachos ('body'), até y=0 exato.
+    h.box(0, 0.72, -0.12, 0.60, 0.50, 0.50, tentBlue, 'body');
+    // Tentáculos externos longos varrendo para fora e curvando para cima nas pontas:
+    // x=0.46, w=0.15 → borda externa ±0.535 = meta.width/2 exato.
+    h.pair(0.46, 0.42, -0.08, 0.15, 0.56, 0.16, tentBlue, 'body');
+    h.pair(0.46, 0.74, -0.10, 0.12, 0.24, 0.14, tentBlue, 'body');
+    // Cachos laterais e dianteiros compridos descendo até y=0, escalonados em Z.
+    h.pair(0.34, 0.44, -0.10, 0.18, 0.40, 0.28, tentDark, 'body');
+    h.pair(0.24, 0.26, -0.24, 0.15, 0.52, 0.20, tentBlue, 'body');
+    h.pair(0.11, 0.27, -0.28, 0.14, 0.54, 0.20, tentDark, 'body');
+
+    // Rosto/cabeça azul sob o capacete e boca escura aberta com bico claro em cruz.
+    h.box(0, 1.00, -0.22, 0.62, 0.36, 0.40, tentBlue, 'head');
+    h.box(0, 0.88, -0.40, 0.24, 0.22, 0.12, mouthDark, 'head');
+    h.box(0, 0.88, -0.45, 0.20, 0.05, 0.08, beakPale, 'head');
+    h.box(0, 0.88, -0.45, 0.05, 0.18, 0.08, beakPale, 'head');
+
+    // Olhos amarelos brilhantes com pupilas verticais sob a aba escura do capacete.
+    h.pair(0.15, 1.06, -0.42, 0.18, 0.16, 0.12, eyeYellow, 'head');
+    h.pair(0.15, 1.06, -0.46, 0.05, 0.11, 0.06, pupilDark, 'head');
+
+    // Capacete/capuz azul-marinho: aba frontal saliente, guardas laterais e cúpula
+    // em degraus com crista dorsal e pequenos espinhos (topo y=1.73 exato).
+    h.box(0, 1.20, -0.30, 0.74, 0.12, 0.42, helmetDark, 'head');
+    h.pair(0.34, 1.14, -0.16, 0.10, 0.24, 0.34, helmetDark, 'head');
+    h.box(0, 1.40, -0.06, 0.74, 0.36, 0.62, helmetMain, 'head');
+    h.box(0, 1.62, -0.04, 0.52, 0.22, 0.48, helmetMain, 'head');
+    h.box(0, 1.70, 0.10, 0.12, 0.06, 0.30, helmetDark, 'head');
+    h.pair(0.33, 1.58, 0.04, 0.10, 0.14, 0.14, helmetDark, 'head');
+
+    // Longo chifre central pontiagudo avançando da testa para -Z (marca nº1).
+    h.box(0, 1.32, -0.46, 0.26, 0.26, 0.28, helmetDark, 'head');
+    h.box(0, 1.28, -0.66, 0.18, 0.18, 0.26, helmetMain, 'head');
+    h.box(0, 1.24, -0.82, 0.10, 0.10, 0.22, hornTip, 'head');
+  },
+};
+
+// #140 Kabuto — lote 24. Caranguejo-ferradura com cúpula hemisférica marrom baixa
+// e arredondada cobrindo o corpo como escudo, dois sulcos escuros no dorso e brilho
+// lateral, dois olhos negros minúsculos escondidos sob a aba frontal, perninhas
+// finas marrons e pequeno abdômen pontiagudo atrás. Sem braços-faca.
+const KABUTO: SpeciesArt = {
+  build(h) {
+    const shellMain = '#a88256';
+    const shellDark = '#8f6a42';
+    const shellLight = '#b89468';
+    const shellShine = '#d0b088';
+    const grooveDark = '#6b4d2f';
+    const underDark = '#5a402b';
+    const legBrown = '#63472f';
+    const palpTan = '#c7a36a';
+    const eyeBlack = '#1a1410';
+
+    // Cúpula hemisférica de 5 degraus descendo baixo sobre o corpo (±0.36 e topo 1.05).
+    h.box(0, 0.34, 0.01, 0.72, 0.22, 0.76, shellDark, 'body');
+    h.box(0, 0.50, 0.04, 0.70, 0.22, 0.72, shellMain, 'body');
+    h.box(0, 0.66, 0.05, 0.62, 0.24, 0.66, shellMain, 'body');
+    h.box(0, 0.82, 0.05, 0.48, 0.24, 0.56, shellLight, 'body');
+    h.box(0, 0.96, 0.05, 0.32, 0.12, 0.38, shellLight, 'body');
+
+    // Quilha central sutil (topo y=1.05 exato) e dois sulcos finos escuros no dorso.
+    h.box(0, 1.01, 0.05, 0.06, 0.08, 0.34, shellLight, 'body');
+    h.pair(0.11, 1.01, 0.05, 0.05, 0.08, 0.34, grooveDark, 'body');
+
+    // Brilho claro lateral na curva do capacete.
+    h.pair(0.30, 0.78, -0.06, 0.08, 0.10, 0.30, shellShine, 'body');
+
+    // Corpo inferior marrom muito escuro recuado sob a aba do capacete (sombra profunda).
+    h.box(0, 0.21, 0.0, 0.56, 0.24, 0.56, underDark, 'body');
+
+    // Perninhas finas marrons espalhadas pelas laterais (y=0 exato), em 'body'.
+    h.pair(0.26, 0.09, -0.06, 0.09, 0.18, 0.12, legBrown, 'body');
+    h.pair(0.26, 0.09, 0.16, 0.09, 0.18, 0.12, legBrown, 'body');
+
+    // Par de palpos/pinças tan-claros curtos na frente-inferior (como no Kabuto oficial).
+    h.pair(0.24, 0.10, -0.28, 0.09, 0.20, 0.14, palpTan, 'body');
+
+    // Abdômen/cauda pequeno espetado apontando para trás (+Z).
+    h.box(0, 0.26, 0.34, 0.18, 0.14, 0.24, underDark, 'body');
+    h.box(0, 0.25, 0.47, 0.10, 0.09, 0.16, legBrown, 'body');
+
+    // Dois olhos negros redondos rentes sob a aba frontal (z-d/2=-0.36 na frente do
+    // underDark -0.28 e abaixo da cúpula y=0.23 → 100% visíveis em vista frontal).
+    h.pair(0.11, 0.19, -0.29, 0.08, 0.09, 0.14, eyeBlack, 'head');
+  },
+};
+
+// #141 Kabutops — lote 24. Predador bípede marrom-avermelhado com cabeça lâmina
+// triangular de pontas superiores varridas e dois olhos vermelhos-coral brilhantes
+// saltados nos cantos laterais, grandes braços-foice curvos arqueando dos ombros
+// até pontas claras (em 'body'), pernas fortes articuladas com garras e cauda curta.
+const KABUTOPS: SpeciesArt = {
+  build(h) {
+    const torsoMain = '#8d6c49';
+    const torsoDark = '#75553a';
+    const bellyOlive = '#b5a27a';
+    const headBrown = '#96754e';
+    const headDark = '#6e5036';
+    const eyeRed = '#d9383a';
+    const scytheBrown = '#7b5b3e';
+    const scytheMid = '#cbbfa8';
+    const tipLight = '#ece4d0';
+    const clawLight = '#d8cdb8';
+
+    // Pernas bípedes com joelho dobrado em 2 clusters D (LDM/RDM), todas as 4 caixas
+    // de cada perna sobrepostas entre si em ≥0.06 nos 3 eixos e presas à pelve.
+    h.pair(0.19, 0.56, -0.04, 0.22, 0.38, 0.26, torsoMain, 'limb');
+    h.pair(0.21, 0.28, 0.02, 0.16, 0.34, 0.20, torsoDark, 'limb');
+    h.pair(0.21, 0.09, -0.04, 0.24, 0.18, 0.30, torsoDark, 'limb');
+    h.pair(0.21, 0.06, -0.20, 0.16, 0.12, 0.16, clawLight, 'limb');
+
+    // Cauda curta rígida atrás (minZ dentro da pelve para pivô estável).
+    h.box(0, 0.80, 0.22, 0.16, 0.16, 0.32, torsoDark, 'tail');
+
+    // Tronco duro esbelto com peito mais largo, pelve firme sobre as coxas e barriga oliva.
+    h.box(0, 1.20, -0.02, 0.50, 0.42, 0.34, torsoMain, 'body');
+    h.box(0, 0.84, 0.00, 0.36, 0.30, 0.30, torsoDark, 'body');
+    h.box(0, 1.14, -0.18, 0.30, 0.40, 0.12, bellyOlive, 'body');
+
+    // Longas foices em crescente arqueando dos ombros até o arco externo (y=1.53)
+    // e descendo em lâmina brilhante até ganchos afiados nos joelhos (y=0.70).
+    // Borda externa do arco: x=0.445 + w/2(0.16)/2 = 0.525 → largura 1.05 exata (sx=1).
+    h.pair(0.30, 1.26, -0.04, 0.26, 0.24, 0.24, torsoDark, 'body');
+    h.pair(0.42, 1.36, -0.08, 0.21, 0.34, 0.18, scytheBrown, 'body');
+    h.pair(0.42, 1.10, -0.12, 0.16, 0.36, 0.16, scytheMid, 'body');
+    h.pair(0.40, 0.88, -0.20, 0.16, 0.28, 0.15, tipLight, 'body');
+    h.pair(0.31, 0.78, -0.29, 0.16, 0.16, 0.16, tipLight, 'body');
+
+    // Cabeça triangular horizontal lâmina: larga atrás, afinando até ponta para
+    // baixo/frente, borda superior contínua subindo aos cantos (topo y=1.75 exato)
+    // e 2 olhos vermelho-coral grandes saltados à frente nas pontas laterais.
+    h.box(0, 1.52, 0.02, 0.62, 0.16, 0.22, headBrown, 'head');
+    h.box(0, 1.61, 0.02, 0.40, 0.14, 0.18, headBrown, 'head');
+    h.pair(0.26, 1.64, 0.02, 0.14, 0.22, 0.16, headBrown, 'head');
+    h.box(0, 1.44, -0.14, 0.46, 0.18, 0.24, headBrown, 'head');
+    h.box(0, 1.36, -0.30, 0.20, 0.14, 0.22, headDark, 'head');
+    h.pair(0.23, 1.44, -0.22, 0.14, 0.14, 0.18, eyeRed, 'head');
+  },
+};
+
+// #142 Aerodactyl — lote 24. Pterodátilo cinza-lavanda com juba/colar roxo-violeta
+// escuro espetada no pescoço, focinho longo afunilando de w=0.30 a 0.12 com linha de
+// boca escura e dentes brancos, olhos amarelos ferazes e crista grande para trás,
+// asas membranosas largas roxo-pardas com borda/braço mais claro subindo em V alto,
+// patas garrudas e cauda fina longa com ponta.
+const AERODACTYL: SpeciesArt = {
+  build(h) {
+    const bodyGrey = '#a696b4';
+    const bodyGreyLight = '#c4b8d2';
+    const bodyGreyDark = '#9283a3';
+    const jawDark = '#5e4c70';
+    const manePurple = '#7d4699';
+    const maneDark = '#6b3487';
+    const membrane = '#c4a6e4';
+    const membraneDark = '#ae8bd0';
+    const wingArm = '#9a86ad';
+    const eyeYellow = '#f0c23e';
+    const toothWhite = '#f7f5fa';
+
+    // Patas curtas de apoio no chão (minY = 0, 2 clusters D).
+    h.pair(0.20, 0.36, 0.06, 0.16, 0.44, 0.20, bodyGrey, 'limb');
+    h.pair(0.21, 0.10, -0.06, 0.20, 0.20, 0.32, bodyGreyDark, 'limb');
+
+    // Cauda longa fina saindo para trás (+Z) com losango na ponta.
+    h.box(0, 0.58, 0.44, 0.12, 0.12, 0.50, bodyGreyDark, 'tail');
+    h.box(0, 0.60, 0.72, 0.20, 0.14, 0.20, bodyGreyDark, 'tail');
+
+    // Tronco compacto de pterodátilo + colar/juba roxa envolvendo o pescoço.
+    h.box(0, 0.80, 0.04, 0.44, 0.48, 0.48, bodyGrey, 'body');
+    h.box(0, 1.16, -0.06, 0.22, 0.28, 0.24, bodyGreyDark, 'body');
+    h.box(0, 1.12, -0.04, 0.50, 0.22, 0.36, manePurple, 'body');
+    h.box(0, 1.24, 0.06, 0.22, 0.10, 0.26, maneDark, 'body');
+
+    // Crânio pequeno, focinho fino avançando para -Z e mandíbula com dentes.
+    h.box(0, 1.44, -0.16, 0.30, 0.24, 0.32, bodyGrey, 'head');
+    h.box(0, 1.45, -0.40, 0.22, 0.13, 0.24, bodyGreyLight, 'head');
+    h.box(0, 1.44, -0.58, 0.12, 0.09, 0.16, bodyGreyLight, 'head');
+    h.box(0, 1.30, -0.40, 0.20, 0.12, 0.32, jawDark, 'head');     // boca aberta escura
+    h.box(0, 1.23, -0.40, 0.18, 0.06, 0.32, bodyGreyDark, 'head'); // mandíbula inferior
+    h.pair(0.06, 1.38, -0.44, 0.04, 0.08, 0.20, toothWhite, 'head');
+    h.pair(0.10, 1.48, -0.33, 0.07, 0.07, 0.08, eyeYellow, 'head');
+    // Crista pontiaguda para trás chegando exatamente a maxY = 1,79.
+    h.box(0, 1.60, 0.00, 0.14, 0.20, 0.28, bodyGreyDark, 'head');
+    h.box(0, 1.71, 0.14, 0.08, 0.16, 0.18, bodyGreyDark, 'head'); // topo 1,79 exato
+
+    // ASAS GRANDES MEMBRANOSAS ABERTAS EM V SUBINDO DOS OMBROS ATÉ ±0,76
+    // (borda externa exata em ±0,76 = width 1,52 / 2): 4 colunas por lado
+    // sobrepostas em X, subindo em altura do ombro até a ponta alta, com
+    // profundidade de vela (d=0,20) para leitura em ¾ e perfil.
+    h.pair(0.24, 1.00, 0.06, 0.24, 0.52, 0.20, membrane, 'wing');    // col1: x .12...36, y .74..1,26
+    h.pair(0.42, 1.14, 0.08, 0.24, 0.66, 0.20, membrane, 'wing');    // col2: x .30...54, y .81..1,47
+    h.pair(0.58, 1.30, 0.10, 0.22, 0.62, 0.18, membraneDark, 'wing');// col3: x .47...69, y .99..1,61
+    h.pair(0.72, 1.44, 0.12, 0.08, 0.40, 0.14, wingArm, 'wing');     // ponta/falange clara: x .68...76 EXATO, y 1,24..1,64
+  },
+};
+
 export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   122: MR_MIME,
   123: SCYTHER,
@@ -1095,6 +1357,11 @@ export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   135: JOLTEON,
   136: FLAREON,
   137: PORYGON,
+  138: OMANYTE,
+  139: OMASTAR,
+  140: KABUTO,
+  141: KABUTOPS,
+  142: AERODACTYL,
   143: SNORLAX,
   144: ARTICUNO,
   145: ZAPDOS,

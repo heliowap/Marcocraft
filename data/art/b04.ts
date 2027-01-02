@@ -839,6 +839,344 @@ const WEEZING: SpeciesArt = {
   },
 };
 
+// #102 Exeggcute — aglomerado de seis ovos rosa-salmão/pêssego pálido em cacho
+// compacto com sulcos e tons alternados, sem fundo roxo, pernas ou braços.
+// Ovo da frente com cara brava em 'head' (casca e rosto giram juntos), ovo
+// superior esquerdo rachado com gema amarela aparecendo, e rachaduras claras.
+// Porte 0,99 × 1,21 escrito direto no espaço final (sx = sy = 1).
+// #102 Exeggcute — cacho compacto de seis ovos rosa-salmão/pêssego pálido com
+// sulcos de contato sombreados e tons alternados, sem fundo roxo, pernas ou
+// braços. Dois ovos frontais em 'head' giram juntos no miolo do aglomerado:
+// o esquerdo com cara brava (olhos pretos e boca fina) e o direito com
+// rachadura clara em zigue-zague. Os quatro ovos de 'body' cercam o par frontal
+// sem deixar buraco central: ovo do topo com olhinhos serenos, ovo superior
+// esquerdo aberto com gema amarela, e dois ovos laterais.
+// Porte 0,99 × 1,21 escrito direto no espaço final (sx = sy = 1).
+// #102 Exeggcute — cacho compacto de seis ovos rosa-salmão/pêssego pálido
+// dispostos em hexágono sem buraco central, sem fundo roxo, pernas ou braços.
+// Um ovo da frente (casca oval em 3 faixas + cara brava) fica inteiro em
+// 'head' com o pivô no miolo do cacho para girar junto sem se soltar; os
+// outros cinco ovos ficam em 'body': ovo do topo com olhinhos serenos, ovo
+// superior esquerdo rachado com gema amarela, ovo esquerdo com rachadura
+// clara em zigue-zague, ovo direito com rachadura e o ovo traseiro de base.
+// Porte 0,99 × 1,21 escrito direto no espaço final (sx = sy = 1).
+// #102 Exeggcute — cacho compacto de seis ovos ovais rosa-salmão/pêssego pálido
+// dispostos em hexágono sem buraco central, sem fundo roxo, pernas ou braços.
+// O ovo central frontal (casca em 3 faixas + cara brava) fica inteiro em 'head'
+// com o pivô dentro de si para girar com a face; os outros cinco ovos em 'body'
+// cercam o cacho: dois ovos de base no chão (minY = 0), ovo lateral esquerdo
+// rachado com gema amarela, ovo lateral direito com rachadura clara e ovo do
+// topo (maxY = 1,21) com olhinhos serenos fechados.
+// Porte 0,99 × 1,21 escrito direto no espaço final (sx = sy = 1).
+const EXEGGCUTE: SpeciesArt = {
+  build(h) {
+    const rosa = '#e8b0a8';
+    const rosaLuz = '#f2c4ba';
+    const rosaSombra = '#cc8e88';
+    const rachadura = '#fff2ec';
+    const cavidade = '#5c4646';
+    const gema = '#f5d35c';
+    const rosto = '#2b1d22';
+    const rosaOlho = '#8a5c60';
+
+    // --- Ovo central da frente ('head'): casca em 3 faixas ovais ---
+    h.box(0, 0.26, -0.19, 0.27, 0.12, 0.38, rosaSombra, 'head', { name: 'ovoFrenteBase' });
+    h.box(0, 0.46, -0.19, 0.38, 0.36, 0.38, rosa, 'head', { name: 'ovoFrenteMeio' });
+    h.box(0, 0.67, -0.19, 0.27, 0.14, 0.38, rosaLuz, 'head', { name: 'ovoFrenteTopo' });
+    h.box(-0.07, 0.545, -0.40, 0.075, 0.03, 0.12, rosto, 'head', { name: 'sobrancelhaEsq' });
+    h.box(0.07, 0.545, -0.40, 0.075, 0.03, 0.12, rosto, 'head', { name: 'sobrancelhaDir' });
+    h.box(-0.066, 0.49, -0.40, 0.05, 0.06, 0.12, rosto, 'head', { name: 'olhoOvoEsq' });
+    h.box(0.066, 0.49, -0.40, 0.05, 0.06, 0.12, rosto, 'head', { name: 'olhoOvoDir' });
+    h.box(0, 0.40, -0.40, 0.12, 0.03, 0.12, rosto, 'head', { name: 'bocaOvo' });
+
+    // --- Ovo do topo ('body'): coroa em y = 1,21 e olhinhos serenos ---
+    h.box(0.02, 0.71, -0.02, 0.30, 0.18, 0.34, rosaSombra, 'body', { name: 'ovoTopoBase' });
+    h.box(0.02, 0.90, -0.02, 0.40, 0.32, 0.34, rosa, 'body', { name: 'ovoTopoMeio' });
+    h.box(0.02, 1.11, -0.02, 0.28, 0.20, 0.34, rosaLuz, 'body', { name: 'ovoTopoCoroa' });
+    h.box(-0.04, 0.88, -0.20, 0.06, 0.03, 0.08, rosaOlho, 'body', { name: 'olhoSerenoEsq' });
+    h.box(0.08, 0.88, -0.20, 0.06, 0.03, 0.08, rosaOlho, 'body', { name: 'olhoSerenoDir' });
+
+    // --- Ovo inferior esquerdo no chão ('body'): minY = 0 ---
+    h.box(-0.23, 0.09, -0.05, 0.25, 0.18, 0.36, rosaSombra, 'body', { name: 'ovoBaixoEsqBase' });
+    h.box(-0.23, 0.32, -0.05, 0.34, 0.40, 0.36, rosa, 'body', { name: 'ovoBaixoEsqMeio' });
+    h.box(-0.23, 0.55, -0.05, 0.24, 0.22, 0.36, rosaLuz, 'body', { name: 'ovoBaixoEsqTopo' });
+
+    // --- Ovo inferior direito no chão ('body'): minY = 0 ---
+    h.box(0.23, 0.09, -0.05, 0.25, 0.18, 0.36, rosaSombra, 'body', { name: 'ovoBaixoDirBase' });
+    h.box(0.23, 0.32, -0.05, 0.34, 0.40, 0.36, rosaLuz, 'body', { name: 'ovoBaixoDirMeio' });
+    h.box(0.23, 0.55, -0.05, 0.24, 0.22, 0.36, rosa, 'body', { name: 'ovoBaixoDirTopo' });
+
+    // --- Ovo lateral esquerdo rachado ('body'): minX = -0,495 ---
+    h.box(-0.325, 0.61, -0.08, 0.24, 0.14, 0.32, rosaSombra, 'body', { name: 'ovoRachadoBase' });
+    h.box(-0.325, 0.74, -0.08, 0.34, 0.24, 0.32, rosa, 'body', { name: 'ovoRachadoMeio' });
+    h.box(-0.325, 0.92, -0.08, 0.25, 0.24, 0.32, rosa, 'body', { name: 'ovoRachadoTopo' });
+    h.box(-0.34, 0.93, -0.25, 0.15, 0.09, 0.10, cavidade, 'body', { name: 'aberturaRachadura' });
+    h.box(-0.34, 0.93, -0.27, 0.08, 0.06, 0.10, gema, 'body', { name: 'gemaAparecendo' });
+
+    // --- Ovo lateral direito com rachadura clara ('body'): maxX = +0,495 ---
+    h.box(0.325, 0.63, -0.08, 0.24, 0.14, 0.32, rosaSombra, 'body', { name: 'ovoDirBase' });
+    h.box(0.325, 0.76, -0.08, 0.34, 0.24, 0.32, rosaLuz, 'body', { name: 'ovoDirMeio' });
+    h.box(0.325, 0.94, -0.08, 0.25, 0.24, 0.32, rosa, 'body', { name: 'ovoDirTopo' });
+    h.box(0.35, 0.80, -0.25, 0.15, 0.03, 0.10, rachadura, 'body', { name: 'zigueZague1' });
+    h.box(0.33, 0.75, -0.25, 0.06, 0.08, 0.10, rachadura, 'body', { name: 'zigueZague2' });
+  },
+};
+
+// #108 Lickitung — lagartixa rosa gordinha com barriga creme listrada, língua
+// rosa-salmão longa e grossa caindo da boca até quase o chão ('body' com raiz
+// penetrando na boca 'head'), braços minúsculos laterais, pernas curtas (2
+// clusters D) e cauda grossa curta atrás. Porte 1,12 × 1,39 (sx = sy = 1).
+// #108 Lickitung — lagartixa rosa gordinha com barriga creme listrada, língua
+// rosa-salmão longa, grossa e arredondada caindo da boca até quase o chão
+// ('body' com raiz penetrando na boca 'head'), braços minúsculos laterais,
+// pernas curtas (2 clusters D) e cauda grossa curva para trás e para baixo.
+// Porte 1,12 × 1,39 escrito direto no espaço final (sx = sy = 1).
+const LICKITUNG: SpeciesArt = {
+  build(h) {
+    const rosa = '#e89ab4';
+    const rosaClaro = '#f2abc3';
+    const rosaSombra = '#de8aa8';
+    const creme = '#f7e6c8';
+    const linhaBarriga = '#b98d7e';
+    const lingua = '#ea6f8e';
+    const linguaLuz = '#f48aa5';
+    const linguaSombra = '#d65d7d';
+    const bocaEscura = '#4a2330';
+    const olho = '#241820';
+
+    // Pernas curtas gordinhas e unhas creme (exatamente 2 clusters D: LDM/RDM).
+    h.pair(0.28, 0.19, 0.01, 0.28, 0.38, 0.38, rosaSombra, 'limb', { name: 'pernas' });
+    h.pair(0.28, 0.04, -0.18, 0.16, 0.08, 0.10, creme, 'limb', { name: 'unhasPes' });
+
+    // Tronco periforme rosa e barriga creme macia com linhas curvas marrons.
+    h.box(0, 0.28, 0.03, 0.58, 0.36, 0.48, rosaSombra, 'body', { name: 'quadris' });
+    h.box(0, 0.56, 0.02, 0.76, 0.44, 0.54, rosa, 'body', { name: 'barrigaRosa' });
+    h.box(0, 0.86, 0.01, 0.70, 0.32, 0.50, rosa, 'body', { name: 'peito' });
+    h.box(0, 0.53, -0.23, 0.58, 0.50, 0.16, creme, 'body', { name: 'barrigaCreme' });
+    h.box(0.15, 0.65, -0.30, 0.22, 0.04, 0.08, linhaBarriga, 'body', { name: 'linhaBarrigaAlta' });
+    h.box(0.15, 0.47, -0.30, 0.22, 0.04, 0.08, linhaBarriga, 'body', { name: 'linhaBarrigaBaixa' });
+
+    // Braços minúsculos gordinhos em 'body' (não viram clusters de perna).
+    h.pair(0.40, 0.82, -0.02, 0.20, 0.16, 0.22, rosa, 'body', { name: 'bracos' });
+    h.pair(0.50, 0.79, -0.09, 0.12, 0.12, 0.18, rosaClaro, 'body', { name: 'maozinhas' });
+
+    // Cauda grossa curva para trás e para baixo (raiz funda no dorso).
+    h.chain(0.10, 0.84, 0.24, 0.08, -0.28, 0.15, 2,
+      [[0.34, 0.34, 0.28], [0.26, 0.30, 0.26]], ['#d487a0', '#b86988'], 'tail', { name: 'caudaLickitung' });
+
+    // A RAINHA: língua longa, carnuda e larga (w = 0,25) descendo da boca até
+    // y = 0,08, com ponta arredondada e sulco curto sutil no terço inferior.
+    h.box(-0.02, 0.99, -0.26, 0.24, 0.20, 0.24, lingua, 'body', { name: 'linguaRaiz' });
+    h.box(-0.06, 0.65, -0.32, 0.24, 0.56, 0.15, lingua, 'body', { name: 'linguaMeio' });
+    h.box(-0.09, 0.28, -0.33, 0.26, 0.26, 0.15, lingua, 'body', { name: 'linguaBaixa' });
+    h.box(-0.10, 0.14, -0.335, 0.22, 0.12, 0.14, linguaLuz, 'body', { name: 'linguaPonta' });
+    h.box(-0.07, 0.45, -0.39, 0.026, 0.36, 0.08, linguaSombra, 'body', { name: 'sulcoLingua' });
+
+    // Cabeça oval lisa sem orelhas grandes, compacta em Y para pivô centrado.
+    h.box(0, 1.04, -0.03, 0.54, 0.26, 0.44, rosa, 'head', { name: 'cabecaBase' });
+    h.box(0, 1.23, 0, 0.46, 0.24, 0.38, rosa, 'head', { name: 'cabecaCupula' });
+    h.box(0, 1.33, 0.01, 0.32, 0.12, 0.28, rosaClaro, 'head', { name: 'cabecaTopo' });
+
+    // Boca aberta escura larga (arco em volta da língua), olhos redondos com tampa colada.
+    h.box(0, 1.02, -0.19, 0.38, 0.14, 0.28, bocaEscura, 'head', { name: 'bocaAberta' });
+    h.pair(0.165, 1.115, -0.23, 0.075, 0.08, 0.12, olho, 'head', { name: 'olhosLickitung' });
+    h.pair(0.165, 1.15, -0.23, 0.085, 0.04, 0.12, rosaSombra, 'head', { name: 'tampasOlhos' });
+  },
+};
+
+// #111 Rhyhorn — quadrúpede baixo e robusto de pedra cinza-quente com carapaça
+// rochosa escura segmentada nas costas (borda escura), 4 pernas curtas com
+// cascos em 4 clusters D (LDF/RDF/LDB/RDB), cabeça baixa avançando em -Z com
+// chifre curto curvado para cima, olhos bravos e fileira de picos no dorso.
+// Porte 1,03 × 1,27 escrito direto no espaço final (sx = sy = 1).
+// #111 Rhyhorn — quadrúpede baixo e robusto de pedra cinza-quente com carapaça
+// rochosa escura facetada (borda escura) e grande crista dorsal pontuda no lombo
+// (marca do topo em y = 1,27), 4 pernas curtas com cascos e unhas claras em
+// 4 clusters D (LDF/RDF/LDB/RDB), cabeça baixa em cunha avançando em -Z com
+// chifre curto curvo para cima, olhos bravos e crista de pescoço.
+// Porte 1,03 × 1,27 escrito direto no espaço final (sx = sy = 1).
+const RHYHORN: SpeciesArt = {
+  build(h) {
+    const pedra = '#a3a29e';
+    const pedraSombra = '#8d8b88';
+    const pedraClara = '#b8b7b2';
+    const carapaca = '#7c7a78';
+    const bordaEscura = '#5e5c5a';
+    const casco = '#63615f';
+    const chifre = '#efe8d8';
+    const chifreSombra = '#d8ceba';
+    const chifreLuz = '#f8f3e8';
+    const olho = '#242123';
+
+    // Quatro pernas curtas e grossas com cascos e unhas — 4 clusters D exatos.
+    h.pair(0.38, 0.22, -0.32, 0.27, 0.44, 0.28, pedra, 'limb', { name: 'pernasDianteiras' });
+    h.pair(0.38, 0.22, 0.32, 0.27, 0.44, 0.28, pedraSombra, 'limb', { name: 'pernasTraseiras' });
+    h.pair(0.38, 0.06, -0.34, 0.27, 0.12, 0.30, casco, 'limb', { name: 'cascosDianteiras' });
+    h.pair(0.38, 0.06, 0.34, 0.27, 0.12, 0.30, casco, 'limb', { name: 'cascosTraseiras' });
+    h.pair(0.38, 0.04, -0.48, 0.20, 0.08, 0.08, chifre, 'limb', { name: 'unhasPesRhyhorn' });
+
+    // Corpo baixo alongado em Z, elevado para revelar as quatro pernas.
+    h.box(0, 0.48, 0.05, 0.64, 0.18, 0.88, pedraSombra, 'body', { name: 'ventreBloco' });
+    h.box(0, 0.64, 0.04, 0.78, 0.36, 0.96, pedra, 'body', { name: 'troncoRocha' });
+
+    // Carapaça rochosa escura facetada com borda escura e crista dorsal no lombo.
+    h.box(0, 0.88, 0.14, 0.86, 0.14, 0.82, bordaEscura, 'body', { name: 'bordaCarapaca' });
+    h.box(0, 1.00, 0.16, 0.72, 0.28, 0.76, carapaca, 'body', { name: 'carapacaPrincipal' });
+    h.pair(0.36, 0.96, 0.16, 0.16, 0.20, 0.56, pedraSombra, 'body', { name: 'placasLateraisCarapaca' });
+    h.box(0, 1.13, 0.18, 0.24, 0.18, 0.44, pedraClara, 'body', { name: 'cristaDorsalBase' });
+    h.box(0, 1.22, 0.18, 0.13, 0.10, 0.32, pedraClara, 'body', { name: 'cristaDorsalPonta' });
+    h.box(0, 1.06, -0.20, 0.16, 0.18, 0.20, pedraClara, 'body', { name: 'cristaPescoco' });
+
+    // Cabeça baixa em cunha avançando para a frente (-Z).
+    h.box(0, 0.70, -0.34, 0.58, 0.34, 0.44, pedra, 'head', { name: 'cabecaBloco' });
+    h.box(0, 0.80, -0.52, 0.48, 0.26, 0.20, pedraClara, 'head', { name: 'escudoTesta' });
+    h.box(0, 0.72, -0.62, 0.12, 0.20, 0.10, pedraSombra, 'head', { name: 'vincoNasal' });
+    h.box(0, 0.56, -0.60, 0.40, 0.24, 0.24, pedraSombra, 'head', { name: 'focinhoRhyhorn' });
+
+    // Chifre curto-médio creme cônico curvado para cima na ponta do focinho.
+    h.box(0, 0.56, -0.72, 0.15, 0.14, 0.16, chifreSombra, 'head', { name: 'chifreBase' });
+    h.box(0, 0.63, -0.80, 0.11, 0.14, 0.14, chifre, 'head', { name: 'chifreMeio' });
+    h.box(0, 0.70, -0.86, 0.07, 0.12, 0.10, chifreLuz, 'head', { name: 'chifrePonta' });
+
+    // Olhos pequenos bravos e narinas.
+    h.pair(0.23, 0.74, -0.60, 0.075, 0.06, 0.12, olho, 'head', { name: 'olhosRhyhorn' });
+    h.pair(0.10, 0.50, -0.72, 0.04, 0.04, 0.06, '#4a4846', 'head', { name: 'narinasRhyhorn' });
+  },
+};
+
+// #112 Rhydon — bípede pesado e musculoso de armadura cinza, barriga clara
+// segmentada em placas, ombros armados e placa dorsal, cauda grossa longa
+// rígida para trás ('tail'), orelhas laterais espetadas, boca aberta e CHIFRE
+// muito longo e cônico avançando para frente e para cima. Pernas em 2 clusters
+// D e braços musculosos em 'body'. Porte 1,34 × 1,70 (sx = sy = 1).
+// #112 Rhydon — bípede pesado e musculoso de armadura cinza, barriga clara
+// segmentada em placas, braços com mãos de garras creme, cauda grossa longa
+// pontuda para trás ('tail'), orelhas espetadas para cima e para fora, boca
+// aberta e CHIFRE muito longo e cônico avançando para frente e para cima.
+// Pernas em 2 clusters D e braços em 'body'. Porte 1,34 × 1,70 (sx = sy = 1).
+const RHYDON: SpeciesArt = {
+  build(h) {
+    const cinza = '#a8a49e';
+    const cinzaClaro = '#bdb8b0';
+    const cinzaSombra = '#8f8b85';
+    const ventre = '#ddd0b4';
+    const ventreLinha = '#8f8472';
+    const chifre = '#efe8d8';
+    const chifreSombra = '#d6cbb6';
+    const chifreLuz = '#f8f3e8';
+    const boca = '#7a2e3a';
+    const olho = '#221f22';
+
+    // Duas pernas grossas e garras creme no chão — exatamente 2 clusters D.
+    h.pair(0.30, 0.29, -0.02, 0.32, 0.58, 0.46, cinzaSombra, 'limb', { name: 'pernasRhydon' });
+    h.pair(0.31, 0.05, -0.25, 0.24, 0.10, 0.10, chifre, 'limb', { name: 'garrasPesRhydon' });
+
+    // Cauda grossa longa e pontuda saindo para trás (pivô na raiz dentro do quadril).
+    h.chain(0, 0.62, 0.30, 0.05, -0.07, 0.26, 3,
+      [[0.34, 0.32, 0.38], [0.24, 0.24, 0.34], [0.14, 0.14, 0.28]],
+      [cinza, cinzaSombra, cinzaClaro], 'tail', { name: 'caudaRhydon' });
+
+    // Tronco em armadura cinza (quadril, barriga, peito/ombros).
+    h.box(0, 0.64, 0.04, 0.70, 0.36, 0.50, cinzaSombra, 'body', { name: 'quadrilRhydon' });
+    h.box(0, 0.98, 0.02, 0.78, 0.44, 0.54, cinza, 'body', { name: 'troncoRhydon' });
+    h.box(0, 1.24, 0.03, 0.86, 0.24, 0.50, cinza, 'body', { name: 'peitoRhydon' });
+
+    // Barriga segmentada em placas claras com linhas escuras.
+    h.box(0, 0.86, -0.24, 0.46, 0.58, 0.16, ventre, 'body', { name: 'placasAbdominais' });
+    h.box(0, 0.78, -0.31, 0.44, 0.03, 0.08, ventreLinha, 'body', { name: 'linhaAbd1' });
+    h.box(0, 0.93, -0.31, 0.44, 0.03, 0.08, ventreLinha, 'body', { name: 'linhaAbd2' });
+
+    // Braços musculosos descendo dos ombros com mãos de garras creme (±0,67).
+    h.pair(0.54, 1.16, -0.06, 0.26, 0.30, 0.30, cinzaSombra, 'body', { name: 'bracosRhydon' });
+    h.pair(0.59, 1.04, -0.20, 0.14, 0.12, 0.12, chifre, 'body', { name: 'maosGarrasRhydon' });
+
+    // Cabeça triangular com focinho projetado, mandíbula e boca escura aberta.
+    h.box(0, 1.55, -0.06, 0.48, 0.30, 0.42, cinza, 'head', { name: 'cranioRhydon' });
+    h.box(0, 1.37, -0.30, 0.36, 0.20, 0.30, cinzaClaro, 'head', { name: 'focinhoRhydon' });
+    h.box(0, 1.13, -0.27, 0.32, 0.12, 0.28, cinzaSombra, 'head', { name: 'mandibulaRhydon' });
+    h.box(0, 1.23, -0.26, 0.28, 0.12, 0.24, boca, 'head', { name: 'bocaRhydon' });
+    h.pair(0.18, 1.52, -0.26, 0.085, 0.065, 0.10, olho, 'head', { name: 'olhosRhydon' });
+
+    // Orelhas espigadas em dois degraus subindo para fora (topo máximo y = 1,70).
+    h.pair(0.27, 1.58, -0.04, 0.16, 0.16, 0.16, cinza, 'head', { name: 'orelhasRhydon' });
+    h.pair(0.34, 1.65, -0.04, 0.08, 0.10, 0.12, cinzaClaro, 'head', { name: 'pontasOrelhas' });
+
+    // CHIFRE longo e esbelto cônico em três degraus (z até -1,08).
+    h.box(0, 1.43, -0.42, 0.20, 0.20, 0.28, chifreSombra, 'head', { name: 'chifreRhy1' });
+    h.box(0, 1.49, -0.68, 0.14, 0.15, 0.28, chifre, 'head', { name: 'chifreRhy2' });
+    h.box(0, 1.55, -0.91, 0.07, 0.09, 0.28, chifreLuz, 'head', { name: 'chifreRhy3' });
+  },
+};
+
+// #114 Tangela — arbusto esférico de vinhas azuis grossas emaranhadas com laços
+// e gavinhas desiguais sobre interior escuro, cara preta funda com dois olhos
+// brancos grandes e pupilas pretas minúsculas (cara e vinha da testa em 'head'),
+// e dois pés raízes terracota avermelhados na base. Sem braços.
+// Porte 1,23 × 1,54 escrito direto no espaço final (sx = sy = 1).
+// #114 Tangela — arbusto de vinhas azuis grossas emaranhadas cobrindo toda a
+// esfera (frente, laterais, trama azul nas costas e coroa de gavinhas), com
+// ganchos curvos desencontrados em profundidades variadas sobre fundo escuro
+// que só aparece nos vãos; dois olhos brancos grandes quase encostados com
+// pupilas pretas e franja de vinha azul na testa em 'head' (giram no nicho da
+// cara); dois pés raízes terracota arredondados no chão. Sem braços.
+// Porte 1,23 × 1,54 escrito direto no espaço final (sx = sy = 1).
+// #114 Tangela — arbusto esférico de vinhas azuis grossas emaranhadas cobrindo
+// frente, laterais, topo e costas (azul-médio e azul-sombra entre as tramas),
+// com um único nicho escuro atrás dos dois olhos brancos grandes quase juntos
+// (olhos, pupilas e franja azul da testa em 'head', girando dentro do arbusto)
+// e dois pés raízes terracota arredondados no chão. Sem braços.
+// Porte 1,23 × 1,54 escrito direto no espaço final (sx = sy = 1).
+const TANGELA: SpeciesArt = {
+  build(h) {
+    const vinha = '#4f86c6';
+    const vinhaLuz = '#6fa9dc';
+    const vinhaSombra = '#3b6ca6';
+    const fundoAzul = '#2d5688';
+    const buraco = '#10141d';
+    const branco = '#f8f8f5';
+    const pe = '#cf6b57';
+    const peSombra = '#b85445';
+
+    // Dois pés raízes terracota no chão (2 clusters D por lado).
+    h.pair(0.33, 0.11, -0.26, 0.26, 0.22, 0.34, pe, 'limb', { name: 'pesTangelaBase' });
+    h.pair(0.33, 0.22, -0.24, 0.20, 0.12, 0.28, peSombra, 'limb', { name: 'pesTangelaTopo' });
+
+    // Massa azul central que sustenta todo o arbusto (nunca preta nas costas).
+    h.box(0, 0.74, 0.05, 0.94, 1.16, 0.72, fundoAzul, 'body', { name: 'massaAzulCentral' });
+
+    // Trama azul cobrindo as costas em camadas desencontradas.
+    h.box(-0.12, 0.42, 0.40, 0.66, 0.24, 0.16, vinha, 'body', { name: 'dorsoVinha1' });
+    h.box(0.12, 0.66, 0.40, 0.70, 0.22, 0.16, vinhaLuz, 'body', { name: 'dorsoVinha2' });
+    h.box(-0.08, 0.90, 0.40, 0.68, 0.22, 0.16, vinhaSombra, 'body', { name: 'dorsoVinha3' });
+    h.box(0.06, 1.13, 0.38, 0.60, 0.22, 0.16, vinhaLuz, 'body', { name: 'dorsoVinha4' });
+
+    // Laterais arredondadas com laços (definem minX = -0,615 e maxX = +0,615).
+    h.pair(0.46, 0.42, 0.04, 0.22, 0.28, 0.66, vinha, 'body', { name: 'lateraisBaixas' });
+    h.pair(0.51, 0.86, 0.04, 0.21, 0.44, 0.62, vinhaLuz, 'body', { name: 'lateraisAltas' });
+
+    // Coroa de gavinhas (topo em y = 1,54) e vinhas densas acima e abaixo da cara.
+    h.box(0, 1.30, -0.14, 0.76, 0.20, 0.38, vinha, 'body', { name: 'coroaFrente' });
+    h.box(-0.17, 1.44, -0.08, 0.32, 0.20, 0.30, vinhaLuz, 'body', { name: 'gavinhaTopoEsq' });
+    h.box(0.14, 1.42, -0.06, 0.30, 0.20, 0.28, vinha, 'body', { name: 'gavinhaTopoDir' });
+    h.box(0.38, 1.36, -0.12, 0.24, 0.16, 0.28, vinhaSombra, 'body', { name: 'enroladoCoroaDir' });
+    h.box(0.0, 1.07, -0.33, 0.62, 0.12, 0.20, vinhaSombra, 'body', { name: 'vinhaTesta' });
+    h.box(-0.08, 0.52, -0.34, 0.56, 0.16, 0.22, vinha, 'body', { name: 'vinhaSobCara' });
+    h.box(0.12, 0.37, -0.32, 0.48, 0.16, 0.20, vinhaLuz, 'body', { name: 'vinhaBaixaFronte' });
+
+    // Ganchos em L desencontrados nas laterais da cara.
+    h.box(-0.31, 0.67, -0.33, 0.13, 0.26, 0.20, vinhaLuz, 'body', { name: 'ganchoEsqVertical' });
+    h.box(-0.26, 0.86, -0.36, 0.24, 0.10, 0.22, vinha, 'body', { name: 'ganchoEsqDobra' });
+    h.box(0.33, 0.80, -0.33, 0.13, 0.28, 0.20, vinhaSombra, 'body', { name: 'ganchoDirVertical' });
+
+    // Niche preto compacto em 'head' só atrás dos olhos; pivô dentro do nicho
+    // (escondido pela própria placa preta e pela franja azul em qualquer rotação).
+    h.box(0, 0.80, -0.34, 0.48, 0.30, 0.24, buraco, 'head', { name: 'mioloCara' });
+    h.pair(0.095, 0.80, -0.45, 0.16, 0.22, 0.12, branco, 'head', { name: 'olhosTangela' });
+    h.pair(0.09, 0.82, -0.50, 0.045, 0.055, 0.06, '#151318', 'head', { name: 'pupilasTangela' });
+    h.box(0.02, 0.93, -0.41, 0.38, 0.08, 0.14, vinhaLuz, 'head', { name: 'franjaTangela' });
+  },
+};
+
 export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   92: GASTLY,
   93: HAUNTER,
@@ -859,4 +1197,9 @@ export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   115: KANGASKHAN,
   120: STARYU,
   121: STARMIE,
+  102: EXEGGCUTE,
+  108: LICKITUNG,
+  111: RHYHORN,
+  112: RHYDON,
+  114: TANGELA,
 };

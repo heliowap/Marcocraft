@@ -685,6 +685,110 @@ const AMPHAROS: SpeciesArt = {
   },
 };
 
+// #169 Crobat — morcego violeta de QUATRO asas separadas por ampla janela de céu:
+// par superior grande ('wing') em leque largo de membrana com 5 colunas sobrepostas
+// (borda de ataque subindo 1,46 -> 1,86 e borda de fuga serrilhada com 2 pontas e
+// 2 entalhes, falange clara só na ponta externa fina) e SEGUNDO PAR inferior menor
+// abrindo horizontalmente para (±0,65; 0,32..0,65) em 'body'. Corpo violeta oval
+// compacto sem pernas azuis de Golbat, boca menor com 2 presas e língua rosa, olhos
+// amarelos e orelhas finas de 3 degraus no vão central de céu.
+// Coordenadas finais (minX=-0,785, maxX=0,785, minY=0, maxY=1,86), todas com x, y,
+// z múltiplos de 0,01 (simetria exata após ×100).
+const CROBAT: SpeciesArt = {
+  build(h) {
+    const pele = '#7e46a3';
+    const peleClara = '#8e53b5';
+    const peleSombra = '#653488';
+    const asaEscura = '#5d3a8c';
+    const asaMedia = '#6b459c';
+    const falange = '#7c72c4';
+    const olho = '#f2d14b';
+    const boca = '#241326';
+    const presa = '#f7f5fc';
+    const lingua = '#e06798';
+
+    // Tronco violeta oval compacto terminando em tufo curto de pelugem (minY=0
+    // exato e sobreposição >=0,05 em todos os eixos entre as 3 caixas do corpo).
+    h.box(0, 0.92, 0, 0.50, 0.56, 0.42, pele, 'body');               // y 0,64..1,20, x ±0,25
+    h.box(0, 0.40, 0.01, 0.42, 0.58, 0.36, pele, 'body');            // y 0,11..0,69, x ±0,21
+    h.box(0, 0.08, 0.01, 0.16, 0.16, 0.24, peleSombra, 'body');      // ponta curta do tufo y 0..0,16 (overlap 0,05)
+
+    // Par inferior de asas ('body'): leque menor abrindo para os lados logo abaixo
+    // das superiores, com 2 pontas/falanges inferiores (sem tocar o tronco).
+    h.pair(0.34, 0.52, 0.10, 0.34, 0.28, 0.14, asaMedia, 'body');    // x 0,17..0,51, y 0,38..0,66
+    h.pair(0.54, 0.38, 0.10, 0.26, 0.22, 0.14, asaEscura, 'body');   // x 0,41..0,67, y 0,27..0,49
+
+    // Par superior de asas ('wing'): 5 colunas sobrepostas formando membrana cheia
+    // com borda de fuga serrilhada (pontas em C1=1,00 e C3=0,95; entalhes C2=1,15 e C4=1,19).
+    h.pair(0.27, 1.23, 0.14, 0.24, 0.46, 0.14, asaMedia, 'wing');    // C1 x 0,15..0,39, y 1,00..1,46
+    h.pair(0.39, 1.39, 0.14, 0.22, 0.48, 0.14, asaEscura, 'wing');   // C2 x 0,28..0,50, y 1,15..1,63
+    h.pair(0.52, 1.32, 0.14, 0.24, 0.74, 0.14, asaEscura, 'wing');   // C3 x 0,40..0,64, y 0,95..1,69
+    h.pair(0.65, 1.50, 0.14, 0.24, 0.62, 0.14, asaMedia, 'wing');    // C4 x 0,53..0,77, y 1,19..1,81
+    h.pair(0.74, 1.64, 0.14, 0.09, 0.44, 0.14, falange, 'wing');     // C5 x 0,695..0,785, y 1,42..1,86
+
+    // Cabeça violeta clara e orelhas finas laterais saindo em V (3 degraus cada).
+    h.box(0, 1.43, -0.03, 0.52, 0.36, 0.36, peleClara, 'head');      // x ±0,26, y 1,25..1,61, face z=-0,21
+    h.pair(0.27, 1.58, -0.02, 0.12, 0.14, 0.14, pele, 'head');       // base orelha lateral x 0,21..0,33, y 1,51..1,65
+    h.pair(0.32, 1.68, -0.02, 0.10, 0.12, 0.14, pele, 'head');       // meio orelha x 0,27..0,37, y 1,62..1,74
+    h.pair(0.35, 1.75, -0.02, 0.06, 0.08, 0.14, peleClara, 'head');  // ponta orelha x 0,32..0,38, y 1,71..1,79
+
+    // Olhos amarelos pequenos e boca menor com 2 presas brancas e língua rosa.
+    h.pair(0.14, 1.44, -0.20, 0.11, 0.08, 0.10, olho, 'head');       // frente -0,25
+    h.box(0, 1.30, -0.20, 0.22, 0.14, 0.10, boca, 'head');           // frente -0,25
+    h.pair(0.08, 1.33, -0.23, 0.04, 0.07, 0.08, presa, 'head');      // frente -0,27
+    h.box(0, 1.25, -0.23, 0.10, 0.06, 0.08, lingua, 'head');         // frente -0,27
+  },
+};
+
+// #172 Pichu — filhote bípede roliço amarelo-claro de orelhas gigantescas triangulares
+// em V (pretas na ponta e bordas, com triângulo interno amarelo pequeno só na base,
+// chegando a ±0,275 e y=0,68), olhos pretos grandes com glints brancos, bochechas
+// ROSA pêssego (não vermelhas), nariz preto minúsculo, pelugem escura da nuca e gola
+// e cauda PRETA de raio fina e angular em 4 segmentos ('tail', sem cauda marrom).
+// Coordenadas finais (minX=-0,275, maxX=0,275, minY=0, maxY=0,68), todas com x, y,
+// z múltiplos de 0,01 (simetria exata de pair após ×100).
+const PICHU: SpeciesArt = {
+  build(h) {
+    const pele = '#f5dc5b';
+    const peleLuz = '#fbe670';
+    const bochecha = '#f09aa4';
+    const olho = '#1f1b22';
+    const brilho = '#ffffff';
+    const orelhaPreta = '#2d2830';
+    const escuro = '#332c2c';
+
+    // Corpo roliço, bracinhos curtos e pelugem escura da nuca/gola serrilhada.
+    h.box(0, 0.25, 0, 0.30, 0.24, 0.24, pele, 'body');               // x ±0,15, y 0,13..0,37
+    h.pair(0.16, 0.28, -0.05, 0.12, 0.07, 0.10, pele, 'body');       // braços curtos esticados
+    h.box(0, 0.36, 0.09, 0.30, 0.12, 0.12, escuro, 'body');          // mancha escura da nuca (atrás)
+    h.pair(0.16, 0.35, -0.01, 0.10, 0.08, 0.14, escuro, 'body');     // tufos escuros laterais do pescoço
+
+    // Pés/pernas curtos (1 par -> 2 clusters LDM/RDM, minY=0 exato).
+    h.pair(0.09, 0.09, -0.04, 0.11, 0.18, 0.16, pele, 'limb');       // y 0..0,18
+
+    // Cauda PRETA de raio FINA projetada bem para trás (+Z até 0,50) em 4 segmentos
+    // em zigue-zague (fica longa e angular de perfil, como na arte oficial).
+    h.box(0.05, 0.16, 0.16, 0.10, 0.08, 0.18, escuro, 'tail');       // seg1 raiz z 0,07..0,25
+    h.box(0.09, 0.21, 0.29, 0.10, 0.12, 0.16, escuro, 'tail');       // seg2 sobe atrás z 0,21..0,37
+    h.box(0.12, 0.29, 0.37, 0.14, 0.12, 0.10, escuro, 'tail');       // seg3 zigue largo x 0,05..0,19, y 0,23..0,35
+    h.box(0.14, 0.37, 0.41, 0.12, 0.12, 0.10, escuro, 'tail');       // seg4 ponta do raio x 0,08..0,20, y 0,31..0,43
+
+    // Cabeça redonda grande (x ±0,18, topo y=0,58, face frontal em z=-0,16).
+    h.box(0, 0.47, -0.03, 0.36, 0.22, 0.26, pele, 'head');
+    h.pair(0.11, 0.49, -0.15, 0.09, 0.10, 0.10, olho, 'head');       // olhos grandes, frente -0,20
+    h.pair(0.10, 0.51, -0.18, 0.03, 0.03, 0.08, brilho, 'head');     // brilhos brancos, frente -0,22
+    h.pair(0.14, 0.40, -0.15, 0.08, 0.07, 0.10, bochecha, 'head');   // bochechas rosa, frente -0,20
+    h.box(0, 0.45, -0.15, 0.04, 0.03, 0.10, olho, 'head');           // nariz minúsculo, frente -0,20
+
+    // Orelhas GIGANTESCAS triangulares em V: 3 degraus pretos afunilando até a ponta
+    // (±0,275; 0,68) saindo ACIMA da testa + triângulo amarelo interno largo na base.
+    h.pair(0.14, 0.59, -0.01, 0.12, 0.10, 0.10, orelhaPreta, 'head'); // B1 x 0,08..0,20, y 0,54..0,64
+    h.pair(0.20, 0.62, -0.01, 0.12, 0.12, 0.10, orelhaPreta, 'head'); // B2 x 0,14..0,26, y 0,56..0,68
+    h.pair(0.24, 0.65, -0.01, 0.07, 0.06, 0.10, orelhaPreta, 'head'); // B3 x 0,205..0,275, y 0,62..0,68
+    h.pair(0.12, 0.58, -0.03, 0.09, 0.08, 0.08, peleLuz, 'head');     // Y1 amarelo base interno (frente -0,07)
+  },
+};
+
 export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   152: CHIKORITA,
   153: BAYLEEF,
@@ -703,4 +807,6 @@ export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   180: FLAAFFY,
   181: AMPHAROS,
   185: SUDOWOODO,
+  169: CROBAT,
+  172: PICHU,
 };
