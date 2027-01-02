@@ -1414,30 +1414,29 @@ const GOLDEEN: SpeciesArt = {
     // Cauda dupla em VÉU LARGO ESVOAÇANTE (largura lateral alargando até x=±0,30
     // por lobo — fluida e maior que o corpo, nunca curta de Magikarp!):
     h.box(0, 0.62, 0.24, 0.22, 0.24, 0.22, vermelho, 'tail'); // raiz minZ_tail = 0,13
-    h.box(0, 0.74, 0.40, 0.32, 0.20, 0.24, creme, 'tail');
-    h.box(0, 0.88, 0.58, 0.44, 0.22, 0.24, creme, 'tail');
-    h.box(0, 0.98, 0.74, 0.52, 0.18, 0.18, rosaPale, 'tail');
-    h.box(0, 0.50, 0.40, 0.32, 0.20, 0.24, creme, 'tail');
-    h.box(0, 0.36, 0.58, 0.44, 0.22, 0.24, creme, 'tail');
-    h.box(0, 0.26, 0.74, 0.52, 0.18, 0.18, rosaPale, 'tail');
+    h.box(0, 0.58, 0.34, 0.28, 0.22, 0.24, vermelho, 'tail');    // pedúnculo caudal
+    h.pair(0.20, 0.62, 0.50, 0.28, 0.18, 0.24, creme, 'tail');   // dois lóbulos superiores laterais
+    h.pair(0.20, 0.44, 0.50, 0.28, 0.18, 0.24, creme, 'tail');   // dois lóbulos inferiores laterais
+    h.pair(0.30, 0.58, 0.66, 0.16, 0.24, 0.18, rosaPale, 'tail');// pontas laterais externas largas (x até 0,40, y máx 0,70 << cabeça!)
 
     // Cabeça oval laranja, boca/focinho creme discreto e lábios rosados na frente.
     h.box(0, 0.75, -0.20, 0.40, 0.34, 0.26, laranja, 'head');
     h.box(0, 0.66, -0.32, 0.22, 0.10, 0.12, creme, 'head');
     h.box(0, 0.65, -0.37, 0.12, 0.06, 0.10, labio, 'head');
 
-    // Olhos grandes redondos escuros com brilho (separados, acima do focinho).
-    h.pair(0.11, 0.80, -0.33, 0.12, 0.13, 0.12, olhoEsc, 'head');
-    h.pair(0.10, 0.82, -0.38, 0.05, 0.05, 0.07, brilho, 'head');
+    // Olhos GRANDES ESCUROS SÓLIDOS de peixe (2 caixas por olho para formato
+    // oval cheio escuro, sem barra branca horizontal cortando) e um ponto de
+    // brilho MINÚSCULO no canto superior — sem faixa de "máscara"!
+    h.pair(0.13, 0.78, -0.33, 0.14, 0.16, 0.12, olhoEsc, 'head');
+    h.pair(0.13, 0.78, -0.34, 0.11, 0.20, 0.12, olhoEsc, 'head');
+    h.pair(0.11, 0.83, -0.41, 0.035, 0.035, 0.04, brilho, 'head'); // ponto de luz minúsculo no topo do olho
 
-    // CHIFRE LONGO BRANCO-CREME NACENDO NA TESTA ENTRE OS OLHOS E PROJETANDO-SE
-    // PARA A FRENTE (-Z) E PARA CIMA — sua frente fica à frente dos olhos (-0,41)
-    // para a cabeça NUNCA desenhar por cima dele no retrato da Pokédex!
-    // E os extremos X continuam ±0,39 vindos das nadadeiras (nadadeiras estão em
-    // ±0,39 e a barbatana anal toca minY=0 — minY da cauda é y=0,17, não muda minY!).
-    h.box(0, 0.90, -0.42, 0.15, 0.16, 0.18, chifre, 'head');      // base na testa (frente -0,51!)
-    h.box(0, 1.03, -0.45, 0.11, 0.18, 0.16, chifre, 'head');      // meio subindo (frente -0,53)
-    h.box(0, 1.14, -0.46, 0.07, 0.12, 0.12, chifreLuz, 'head');   // ponta até y = 1,20 EXATO
+    // CHIFRE BRANCO-CREME NACENDO NA TESTA ACIMA DA LINHA DOS OLHOS (base em
+    // y = 0,92 > topo dos olhos em 0,88 — NUNCA corta os olhos!) e projetando-se
+    // para frente (-Z) à frente da cabeça, afilando até maxY = 1,20 EXATO:
+    h.box(0, 0.98, -0.40, 0.14, 0.14, 0.16, chifre, 'head');       // base y 0,91..1,05 (acima dos olhos!)
+    h.box(0, 1.08, -0.43, 0.10, 0.14, 0.14, chifre, 'head');       // meio afilado
+    h.box(0, 1.15, -0.45, 0.06, 0.10, 0.10, chifreLuz, 'head');    // ponta fina y 1,10..1,20 EXATO
   },
 };
 
