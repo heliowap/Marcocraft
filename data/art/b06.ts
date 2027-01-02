@@ -699,38 +699,38 @@ const CROBAT: SpeciesArt = {
     const roxo = '#8b59b2';
     const roxoClaro = '#a678cc';
     const mauve = '#a67ec9';
-    const petroleo = '#5f9aa8';
+    const mauveClaro = '#bd98dc';
     const olho = '#f2d94c';
     const boca = '#2b1533';
     const presa = '#fbf9ff';
     const lingua = '#e46d9a';
 
-    // Corpo oval único sem tufos laterais que pareciam pés extras (só 1 tufinho
-    // central baixo ao meio, minY=0!):
     h.box(0, 0.50, 0, 0.52, 0.64, 0.46, roxo, 'body');
-    h.box(0, 0.10, 0, 0.42, 0.20, 0.38, roxoClaro, 'body');         // base arredondada larga (minY = 0, sem ponta central!)
+    h.box(0, 0.10, 0, 0.42, 0.20, 0.38, roxoClaro, 'body');        // base larga minY=0 sem ponta
 
-    // Segundo par de asas (inferiores) abrindo NA MESMA FAIXA VERTICAL das asas
-    // principais — assim leem como extensão inferior da asa, NÃO pés de lado!
-    h.pair(0.36, 0.88, 0.08, 0.32, 0.22, 0.14, mauve, 'body');      // x .20...52, y .77...99 (junta-se ao corpo em X e à asa principal em Y)
-    h.pair(0.52, 0.80, 0.08, 0.20, 0.16, 0.14, mauve, 'body');      // ponta inferior da asa inferior (x .42...62)
+    // Asas inferiores (2ª par) abrindo BAIXAS E HORIZONTAIS em leque contínuo com as superiores
+    h.pair(0.36, 0.74, 0.08, 0.32, 0.20, 0.14, mauve, 'body');
+    h.pair(0.54, 0.66, 0.08, 0.22, 0.16, 0.14, mauveClaro, 'body');
 
-    // Asas principais grandes ('wing') ligadas em Y e X às inferiores — um
-    // contorno de asa dupla contínuo e cheio (4 asas sem parecer braços soltos):
-    h.pair(0.32, 1.22, 0.10, 0.30, 0.62, 0.14, mauve, 'wing');      // C1 y .91..1,53 (toca asa inferior em y .91...99!)
-    h.pair(0.48, 1.26, 0.10, 0.28, 0.52, 0.16, petroleo, 'wing');
-    h.pair(0.67, 1.44, 0.10, 0.23, 0.44, 0.14, mauve, 'wing');
-    h.pair(0.46, 1.54, 0.10, 0.36, 0.08, 0.15, roxo, 'wing');
+    // Asas principais em leque HORIZONTAL LARGO (bordas mauve/roxo — SEM faixa
+    // petróleo/teal vertical que lia como "orelha de Noibat"!). Desenhos de
+    // asa com dedos espalhados: 3 colunas abrindo em V raso para os lados.
+    h.pair(0.32, 1.06, 0.10, 0.32, 0.56, 0.14, mauve, 'wing');     // C1 x .16...48, y .78..1,34
+    h.pair(0.50, 1.38, 0.10, 0.26, 0.96, 0.14, mauveClaro, 'wing');// C2 ponta alta: y 0,90..1,86 EXATO
+    h.pair(0.67, 1.42, 0.10, 0.23, 0.72, 0.14, mauve, 'wing');     // C3 ponta x .555..0,785 EXATO, y 1,06..1,78
 
-    // Cabeça redonda com 2 orelhas limpas em V até maxY = 1,86 EXATO:
-    h.box(0, 1.28, -0.06, 0.54, 0.34, 0.38, roxoClaro, 'head');
-    h.box(0, 1.52, -0.04, 0.36, 0.16, 0.30, roxoClaro, 'head');
-    h.pair(0.22, 1.60, -0.04, 0.14, 0.26, 0.14, roxo, 'head');
-    h.pair(0.25, 1.78, -0.04, 0.09, 0.16, 0.10, roxoClaro, 'head'); // ponta exata 1,86!
-    h.pair(0.14, 1.32, -0.25, 0.11, 0.10, 0.08, olho, 'head');
-    h.box(0, 1.16, -0.26, 0.20, 0.12, 0.08, boca, 'head');
-    h.pair(0.06, 1.19, -0.30, 0.04, 0.06, 0.04, presa, 'head');
-    h.box(0, 1.13, -0.30, 0.08, 0.04, 0.04, lingua, 'head');
+    // Cabeça roxa redonda e baixa com 2 orelhas curtas laterais (não altas como Noibat):
+    h.box(0, 1.20, -0.06, 0.58, 0.36, 0.38, roxoClaro, 'head');    // cabeça larga (frente -0,25)
+    h.pair(0.24, 1.46, -0.04, 0.14, 0.22, 0.14, roxo, 'head');     // orelha curta
+    h.pair(0.27, 1.62, -0.04, 0.08, 0.14, 0.12, roxoClaro, 'head');// ponta da orelha (y 1,55..1,69)
+    // Uma pequena crista central discreta no topo chegando a maxY = 1,86? Não — maxY tem que
+    // vir de algo natural: as pontas das ASAS superiores chegam a maxY = 1,86 EXATO!
+    // Ajuste: faço a C2 das asas chegar a 1,86 em vez de 1,51:
+    h.box(0, 1.48, -0.04, 0.36, 0.14, 0.28, roxoClaro, 'head');    // coroa da cabeça (até 1,55)
+    h.pair(0.13, 1.26, -0.26, 0.11, 0.09, 0.08, olho, 'head');     // olhos
+    h.box(0, 1.10, -0.26, 0.24, 0.13, 0.08, boca, 'head');         // boca escura com presas
+    h.pair(0.08, 1.14, -0.30, 0.045, 0.08, 0.04, presa, 'head');
+    h.box(0, 1.06, -0.30, 0.09, 0.04, 0.04, lingua, 'head');
   },
 };
 
