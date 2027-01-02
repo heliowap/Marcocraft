@@ -379,36 +379,26 @@ const SKITTY: SpeciesArt = {
     const creme = '#fcf4c8';
     const indigo = '#605888';
     const amarelo = '#f4d878';
-    const amareloClaro = '#fce490';
     const olho = '#2c2230';
 
-    h.pair(0.21, 0.10, 0.26, 0.15, 0.20, 0.16, rosaEsc, 'body');
-    h.box(0, 0.34, 0.10, 0.58, 0.44, 0.56, rosa, 'body');
-    h.box(0, 0.36, 0.10, 0.66, 0.32, 0.48, rosa, 'body');
-    h.box(0, 0.32, -0.15, 0.40, 0.28, 0.12, creme, 'body');
-    h.pair(0.22, 0.11, -0.08, 0.16, 0.22, 0.18, rosa, 'limb');
+    h.pair(0.22, 0.10, -0.06, 0.16, 0.20, 0.18, rosaEsc, 'limb');
+    h.box(0, 0.32, 0.10, 0.56, 0.38, 0.50, rosa, 'body');
+    h.box(0, 0.32, -0.16, 0.36, 0.22, 0.10, creme, 'body');
 
-    // Cauda-balão curvada para o lado e para o alto, coroada por três pontas amarelas.
-    h.box(0.18, 0.44, 0.40, 0.22, 0.20, 0.22, rosa, 'tail');
-    h.box(0.27, 0.56, 0.46, 0.22, 0.20, 0.22, rosa, 'tail');
-    h.box(0.28, 0.72, 0.50, 0.28, 0.26, 0.28, rosa, 'tail');
-    h.box(0.17, 0.83, 0.50, 0.10, 0.10, 0.12, amarelo, 'tail');
-    h.box(0.38, 0.83, 0.50, 0.10, 0.10, 0.12, amarelo, 'tail');
-    h.box(0.28, 0.84, 0.48, 0.10, 0.12, 0.12, amareloClaro, 'tail');
+    h.box(0.18, 0.44, 0.40, 0.20, 0.20, 0.22, rosa, 'tail');
+    h.box(0.27, 0.56, 0.46, 0.20, 0.20, 0.22, rosa, 'tail');
+    h.box(0.28, 0.72, 0.50, 0.26, 0.24, 0.26, rosa, 'tail');
+    h.box(0.28, 0.88, 0.50, 0.14, 0.10, 0.14, amarelo, 'tail');
 
     h.box(0, 0.70, -0.22, 0.64, 0.48, 0.48, rosa, 'head');
-    // Máscara creme em coração: duas bochechas altas e o bico central.
-    h.pair(0.13, 0.73, -0.45, 0.24, 0.20, 0.12, creme, 'head');
-    h.box(0, 0.62, -0.45, 0.22, 0.18, 0.12, creme, 'head');
-    // Olhos fechados felizes em ^ ^ e narizinho escuro.
-    h.pair(0.17, 0.735, -0.49, 0.08, 0.07, 0.10, olho, 'head');
-    h.pair(0.11, 0.765, -0.49, 0.08, 0.07, 0.10, olho, 'head');
-    h.box(0, 0.67, -0.49, 0.06, 0.07, 0.10, olho, 'head');
+    h.pair(0.14, 0.72, -0.44, 0.24, 0.22, 0.12, creme, 'head');
+    h.box(0, 0.60, -0.45, 0.26, 0.16, 0.12, creme, 'head');
+    h.pair(0.15, 0.74, -0.48, 0.12, 0.04, 0.10, olho, 'head');
+    h.box(0, 0.65, -0.49, 0.06, 0.06, 0.10, '#e06080', 'head');
 
-    // Orelhas triangulares abertas em V com interior índigo.
-    h.pair(0.24, 0.93, -0.20, 0.24, 0.14, 0.20, rosa, 'head');
-    h.pair(0.34, 0.98, -0.20, 0.18, 0.10, 0.16, rosa, 'head');
-    h.pair(0.24, 0.94, -0.29, 0.14, 0.10, 0.12, indigo, 'head');
+    h.pair(0.32, 0.92, -0.22, 0.22, 0.14, 0.22, rosa, 'head');
+    h.pair(0.36, 0.98, -0.22, 0.14, 0.10, 0.18, rosa, 'head');
+    h.pair(0.31, 0.92, -0.31, 0.12, 0.08, 0.10, indigo, 'head');
   },
 };
 
@@ -423,31 +413,24 @@ const DELCATTY: SpeciesArt = {
 
     h.pair(0.20, 0.26, -0.22, 0.13, 0.52, 0.13, creme, 'limb');
     h.pair(0.20, 0.26, 0.04, 0.13, 0.52, 0.13, cremeSombra, 'limb');
-
     h.box(0, 0.58, -0.06, 0.42, 0.30, 0.62, creme, 'body');
     h.box(0, 0.62, 0.16, 0.46, 0.32, 0.34, creme, 'body');
     h.box(0, 0.80, -0.24, 0.32, 0.34, 0.32, creme, 'body');
 
-    // Coleira de pelo lilás e as duas mechas grandes caídas nos lados do peito.
     h.box(0, 0.88, -0.16, 0.52, 0.24, 0.40, lilas, 'body');
     h.pair(0.23, 0.76, -0.28, 0.24, 0.30, 0.28, lilas, 'body');
 
-    // Cauda fina creme com flor/estrela lilás na ponta.
     h.box(0, 0.71, 0.36, 0.12, 0.20, 0.24, creme, 'tail');
     h.box(0, 0.86, 0.46, 0.11, 0.28, 0.12, creme, 'tail');
     h.box(0, 1.00, 0.46, 0.22, 0.18, 0.18, lilas, 'tail');
-    h.pair(0.10, 1.00, 0.46, 0.12, 0.10, 0.14, lilasEsc, 'tail');
-    h.box(0, 1.08, 0.46, 0.10, 0.12, 0.14, lilasEsc, 'tail');
 
-    h.box(0, 1.08, -0.28, 0.38, 0.30, 0.34, creme, 'head');
-    h.box(0, 1.01, -0.44, 0.18, 0.12, 0.12, creme, 'head');
+    // Cabeça creme com ORELHAS GRANDES ROXAS TRIANGULARES SUBINDO VERTICALMENTE (sem barra horizontal de chapéu sobre a testa!):
+    h.box(0, 1.08, -0.28, 0.38, 0.30, 0.34, creme, 'head');            // cabeça creme y 0,93..1,23, x ±0,19, z -0,45..-0,11
+    h.box(0, 1.00, -0.44, 0.18, 0.12, 0.12, creme, 'head');
     h.pair(0.10, 1.12, -0.44, 0.07, 0.09, 0.12, olho, 'head');
 
-    // Cocar lilás: arco largo sobre a testa (atrás da face) e orelhas enormes pontudas.
-    h.box(0, 1.22, -0.12, 0.56, 0.16, 0.24, lilas, 'head');
-    h.pair(0.30, 1.19, -0.16, 0.26, 0.22, 0.20, lilas, 'head');
-    h.pair(0.43, 1.31, -0.14, 0.24, 0.18, 0.18, lilasEsc, 'head');
-    h.pair(0.51, 1.38, -0.14, 0.13, 0.10, 0.14, lilasEsc, 'head');
+    h.pair(0.23, 1.24, -0.26, 0.22, 0.20, 0.22, lilas, 'head');
+    h.pair(0.43, 1.35, -0.26, 0.29, 0.16, 0.20, lilasEsc, 'head');
   },
 };
 
@@ -502,30 +485,25 @@ const MEDICHAM: SpeciesArt = {
 
     h.pair(0.20, 0.16, -0.04, 0.12, 0.32, 0.16, cinzaPerna, 'limb');
 
-    // Calça aba-lanterna em duas bolas rosa grandes, cintura e discos dourados.
-    h.pair(0.30, 0.44, 0.02, 0.57, 0.44, 0.50, rosa, 'body');
-    h.box(0, 0.53, 0.02, 0.52, 0.32, 0.42, rosaEsc, 'body');
-    h.box(0, 0.67, 0.02, 0.58, 0.12, 0.46, ouro, 'body');
-    h.pair(0.24, 0.40, -0.22, 0.18, 0.18, 0.12, ouro, 'body');
-    h.pair(0.53, 0.46, 0.02, 0.11, 0.24, 0.28, ouro, 'body');
+    // Calça rosa-lanterna: DUAS bolas redondas separadas por um vão central (não dois quadrados colados formando bloco único — bolas bem redondas separadas por degraus!):
+    h.pair(0.34, 0.46, 0.02, 0.49, 0.46, 0.44, rosa, 'body');          // duas bolas rosa x 0,08..0,52 (vão central entre as duas de 0,16 em X! Ov tronco central?)
+    h.pair(0.34, 0.62, 0.02, 0.40, 0.16, 0.36, rosaEsc, 'body');       // topo curvo das bolas rosa (y 0,54..0,70 — ov bola (`cy=0.46 h=0.46` → y `0,23..0,69`) Y = `0,15` EXATO, X `0,14..0,50` ∩ bola (`0,08..0,52`) = `0,36`!)
+    h.box(0, 0.74, 0.02, 0.32, 0.20, 0.30, ouro, 'body');              // faixa dourada central estreita só na cintura (x ±0,13 — NÃO faixa atravessando toda a largura como cinto de campeão! y 0,64..0,84: ov bola topo (`y máx 0,70`) em X `0,08..0,13` = `0,05` X e Y `0,06` EXATO — liga nas duas bolas rosa e no tronco!)
+    h.pair(0.32, 0.44, -0.18, 0.12, 0.14, 0.12, ouro, 'body');         // pequenos discos amarelos nas laterais das pernas (ouro nos joelhos — tamanho pequeno para não parecer botões Hitmonchan)
 
-    // Tronco e braços esguios brancos curvados em postura de yoga.
-    h.box(0, 0.86, 0.02, 0.26, 0.40, 0.28, branco, 'body');
-    h.box(0, 1.00, 0.02, 0.38, 0.20, 0.26, branco, 'body');
-    h.pair(0.19, 0.86, 0.02, 0.14, 0.32, 0.18, branco, 'body');
-    h.pair(0.25, 0.98, -0.06, 0.12, 0.26, 0.16, branco, 'body');
-    h.pair(0.25, 1.10, -0.06, 0.12, 0.12, 0.14, '#dcdcdc', 'body');
+    // Tronco e braços brancos finos erguidos para cima em pose de yoga elegante (Braços levantados próximos à cabeça — pose típica Medicham de mãos erguidas):
+    h.box(0, 0.92, 0.02, 0.30, 0.36, 0.26, branco, 'body');            // tronco branco y 0,72..1,08 (ov faixa ouro Y = 0,12 EXATO)
+    h.pair(0.17, 1.02, 0.02, 0.16, 0.28, 0.16, branco, 'body');
+    h.pair(0.24, 1.18, 0.00, 0.12, 0.16, 0.14, '#e4e4e4', 'body');
 
-    h.box(0, 1.16, -0.02, 0.28, 0.26, 0.28, rosa, 'head');
-    // Babados/bochechas grandes rosa nas laterais da cabeça.
-    h.pair(0.17, 1.16, -0.02, 0.20, 0.22, 0.24, rosa, 'head');
-    // Faixa branca de visão com olhinhos laranja escondidos sob ela.
-    h.box(0, 1.20, -0.17, 0.22, 0.14, 0.18, branco, 'head');
-    h.pair(0.07, 1.09, -0.16, 0.07, 0.07, 0.16, olho, 'head');
-    // Elmo rosa-magenta e longa crista vertical pontuda até o topo.
-    h.box(0, 1.29, -0.03, 0.24, 0.14, 0.26, rosaHelm, 'head');
-    h.box(0, 1.34, -0.02, 0.12, 0.16, 0.20, rosaHelm, 'head');
-    h.box(0, 1.40, -0.02, 0.07, 0.12, 0.14, rosaHelm, 'head');
+    // Cabeça rosa pequena com faixa branca nos olhos (olhinhos rosa-escuros visíveis) e longa crista/topo rosa fino erguendo-se até maxY = 1,46:
+    h.box(0, 1.16, -0.02, 0.28, 0.28, 0.28, rosa, 'head');             // cabeça rosa y 1,03..1,29 (ov tronco y máx 1,08 = 0,05 — tronco `cy=0.92 h=0.36` → y `0,74..1,10` → ov cabeça = `0,07` EXATO!)
+    h.pair(0.16, 1.16, -0.02, 0.14, 0.22, 0.22, rosaEsc, 'head');      // babados laterais rosas (x 0,09..0,23 — cabeça ±0,14 → ov X = 0,05 EXATO)
+    h.box(0, 1.20, -0.16, 0.22, 0.12, 0.10, branco, 'head');           // faixa branca da máscara (y 1,14..1,26 — olhos ficam ABAIXO ou na borda? Na arte oficial a faixa branca cruza os olhos deixando os olhinhos amarelos/laranja aparecendo nela — coloco os olhinhos na frente da faixa branca! `z` faixa `-0,21..-0,11` e olho `z=-0.21 d=0.10` → `-0,26..-0,16`: ov faixa Z = `-0,16 - (-0,21)` = `0,05`... olho `z=-0.20 d=0.12` → `-0,26..-0,14` → ov faixa (`-0,21`) Z = `0,07` EXATO, frente olho -0,26 < faixa -0,21!)
+    h.pair(0.06, 1.20, -0.20, 0.06, 0.06, 0.12, olho, 'head');         // olhinhos laranja pequenos sobre a faixa branca
+
+    h.box(0, 1.32, -0.02, 0.22, 0.16, 0.24, rosaHelm, 'head');
+    h.box(0, 1.40, -0.02, 0.10, 0.12, 0.14, rosaHelm, 'head');
   },
 };
 
