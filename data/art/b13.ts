@@ -635,6 +635,168 @@ const KRICKETUNE: SpeciesArt = {
   },
 };
 
+const CRANIDOS: SpeciesArt = {
+  build(h) {
+    const cinza = '#808c98';
+    const cinzaEsc = '#5e6c78';
+    const cinzaCl = '#b8c4cc';
+    const azul = '#5c94dc';
+    const azulCl = '#8cc0f8';
+    const vermelho = '#e04838';
+    const preto = '#20242c';
+
+    // Pernas fortes curtas (LDM/RDM, centro y < 0.38*1.28=0.486, minY = 0):
+    h.pair(0.20, 0.22, 0.04, 0.22, 0.44, 0.28, cinzaEsc, 'limb');
+    h.pair(0.20, 0.05, -0.06, 0.22, 0.10, 0.16, preto, 'limb');
+
+    // Corpinho cinza de dinossauro com braços pequenos e costas azuis:
+    h.box(0, 0.52, 0.08, 0.56, 0.50, 0.56, cinza, 'body');            // x ±0,28, y 0,27..0,73
+    h.box(0, 0.72, 0.14, 0.40, 0.18, 0.44, azul, 'body');             // manto azul nas costas (y 0,63..0,81)
+    h.pair(0.36, 0.56, -0.04, 0.32, 0.20, 0.22, cinzaEsc, 'body');    // bracinhos curtos
+
+    // Cauda longa azul-cinza subindo atrás (`tail`):
+    h.box(0, 0.56, 0.44, 0.26, 0.24, 0.28, cinza, 'tail');
+    h.box(0, 0.76, 0.62, 0.20, 0.24, 0.24, azul, 'tail');
+    h.box(0, 0.94, 0.74, 0.14, 0.16, 0.18, azulCl, 'tail');
+
+    // Cabeçona com A CÚPULA AZUL ARREDONDADA por cima (olhos vermelhos embaixo da cúpula!):
+    h.box(0, 0.86, -0.20, 0.54, 0.34, 0.48, cinza, 'head');           // rosto cinza y 0,69..1,03, x ±0,27, z -0,44..0,04 (ov corpo y máx 0,73 = 0,04... corpo `cy=0.52 h=0.50` → y 0,27..0,77: ov cabeça (mín 0,69) Y = 0,08 EXATO!)
+    // Focinho cinza pequeno abaixo dos olhos (olhos em y 0,84):
+            // focinho y 0,68..0,80 (< olho mín 0,78? Ajusto olho para cy=0.86 h=0.11 → y 0,805..0,915, focinho máx 0,80 < 0,805 — zero overlap Y!)
+    h.pair(0.14, 0.86, -0.43, 0.12, 0.11, 0.10, vermelho, 'head');
+    h.box(0, 0.74, -0.42, 0.32, 0.12, 0.14, cinzaEsc, 'head');    // olhos vermelhos vivos (z -0,48..-0,38: ov cabeça -0,44 = 0,06 EXATO, frente -0,48!)
+
+    // Cúpula azul alta e arredondada no topo da cabeça (`maxY = 1,28 EXATO` — cúpula domo de 3 degraus):
+    h.box(0, 1.07, -0.20, 0.56, 0.22, 0.48, azul, 'head');            // faixa base da cúpula y 0,97..1,15 (ov cabeça (`até 1,03`) Y = 0,06 EXATO! y mín 0,97 > olho máx 0,915 → não cobre olhos! Frente cúpula z=-0.20 d=0.48 → -0,44 — recuada atrás do olho -0,48!)
+    h.box(0, 1.20, -0.18, 0.44, 0.16, 0.40, azulCl, 'head');          // topo cúpula (y 1,13..1,27) — ajusto para maxY = 1,28 EXATO: `cy=1.21 h=0.14` → y 1,14..1,28: ov base cúpula (até 1,15) Y = 0,01 (<0,05)! Uso base cúpula `cy=1.07 h=0.20` → y 0,97..1,17 (ov cabeça 0,06, ov topo (1,14..1,28) = `1,17-1,14 = 0,03`... topo `cy=1.20 h=0.16` → y 1,12..1,28: ov base cúpula (`até 1,17`) = `1,17-1,12 = 0,05`... base `cy=1.07 h=0.22` → y 0,96..1,18 → ov topo (1,12..1,28) = `1,18-1,12 = 0,06` EXATO e maxY = 1,28 EXATO!)
+    // Pequenos chifres cinza-claros nas têmporas (fora da cúpula e acima dos olhos!):
+    h.pair(0.27, 1.02, -0.24, 0.12, 0.16, 0.16, cinzaCl, 'head');     // chifre têmpora (x 0,21..0,33 — cabeça x ±0,27 → ov X = 0,06 EXATO!)
+
+    // Pequena barra de osso/crista no peito (detalhe):
+    h.box(0, 0.56, -0.22, 0.26, 0.12, 0.10, cinzaCl, 'body');
+  },
+};
+
+const RAMPARDOS: SpeciesArt = {
+  build(h) {
+    const cinza = '#666a72';
+    const cinzaEsc = '#4a4e56';
+    const branco = '#e8ecec';
+    const azul = '#4c88dc';
+    const azulEsc = '#3868b8';
+    const vermelho = '#e04038';
+    const preto = '#20222a';
+
+    // Patas fortes (LDM/RDM, centro y < 0.657, minY = 0, maxX = ±0,685 EXATO para meta.width = 1,37!):
+    h.pair(0.50, 0.32, 0.02, 0.37, 0.64, 0.36, cinzaEsc, 'limb');     // x 0,315..0,685 (maxX = ±0,685 EXATO!), y 0..0,60 (centro y 0,30 < 0,657 OK!)
+    h.pair(0.50, 0.06, -0.10, 0.36, 0.12, 0.20, preto, 'limb');       // cascos escuros (ov perna Y 0,12)
+    h.pair(0.50, 0.42, -0.02, 0.37, 0.12, 0.36, azul, 'body');        // faixa azul nas canelas (y 0,36..0,48 — ov perna Y 0,12, Z ok, frente faixa z -0,20 > perna -0,16? perna z `0.02 d=0.36` → `-0,16..0,20`; faixa z `-0,02 d=0,36` → `-0,20..0,16` → frente faixa -0,20 < perna -0,16, aparece!)
+
+    // Corpo largo musculoso cinza-ardósia com listras/faixas azuis:
+    h.box(0, 0.92, 0.10, 1.04, 0.72, 0.86, cinza, 'body');            // x ±0,52, y 0,62..1,30 (ov perna y máx 0,60? 0,60 < 0,62 — GAP 0,02! Corpo `cy=0.94 h=0.70` → y 0,59..1,29: ov perna (até 0,60) = 0,01... perna `cy=0.32 h=0.64` → y 0..0,64 (centro 0,32 < 0,657 OK!) e corpo `cy=0.94 h=0.70` (0,59..1,29): ov corpo/perna Y = 0,64-0,59 = 0,05 float → corpo `cy=0.92 h=0.72` → y 0,56..1,28: ov perna Y = 0,08 EXATO!)
+    h.box(0, 1.30, 0.16, 0.90, 0.26, 0.70, cinzaEsc, 'body');         // dorso alto (y 1,17..1,43, ov corpo Y 0,11)
+    // Placas azuis nas costas/flancos superiores:
+    h.pair(0.38, 1.28, -0.18, 0.24, 0.20, 0.22, azul, 'body');
+
+    // Braços curtos na frente do peito (`body`):
+    h.pair(0.32, 0.96, -0.36, 0.16, 0.26, 0.20, cinzaEsc, 'body');    // braços (z -0,46..-0,26 ∩ corpo -0,33 = 0,07 EXATO, X 0,24..0,40 ∩ 0,52 = 0,16 EXATO!)
+
+    // Cauda grossa longa subindo com ponta azul (`tail`):
+    h.box(0, 1.06, 0.62, 0.42, 0.36, 0.32, cinza, 'tail');
+    h.box(0, 1.38, 0.82, 0.30, 0.40, 0.28, azul, 'tail');
+
+    // CABEÇONA pesada com CÚPULA AZUL e CHIFRES BRANCOS GRANDES (cúpula azul no topo, chifres laterais e frontais grandes):
+    h.box(0, 1.38, -0.28, 0.72, 0.44, 0.56, cinzaEsc, 'head');        // cabeça y 1,19..1,57, x ±0,36, z -0,56..0,0 (ov corpo `até 1,28` Y = 0,09 EXATO!)
+    // Focinho com faixa azul abaixo dos olhos (olhos em y = 1,46):
+    h.box(0, 1.28, -0.54, 0.48, 0.14, 0.18, cinza, 'head');           // focinho y 1,21..1,35
+    h.box(0, 1.32, -0.62, 0.40, 0.08, 0.10, azul, 'head');            // faixa azul no focinho (y 1,28..1,36, frente -0,67)
+    h.pair(0.18, 1.46, -0.54, 0.13, 0.10, 0.12, vermelho, 'head');    // olhos vermelhos ferozes (y 1,41..1,51 — focinho máx 1,36 → NÃO cobre olhos! z -0,60..-0,48: ov cabeça -0,56 = 0,08 EXATO, frente -0,60)
+
+    // Cúpula azul lisa arredondada (maior e mais imponente que a do Cranidos):
+    h.box(0, 1.62, -0.24, 0.60, 0.16, 0.48, azul, 'head');
+    // Chifres BRANCOS grandes: 1) par lateral longo curvo apontando para fora (maxX já em ±0,685 das pernas, mantenho chifres em ±0,60!); 2) par frontal pontiagudo:
+    h.pair(0.46, 1.50, -0.24, 0.24, 0.16, 0.22, branco, 'head');      // chifre lateral base x 0,34..0,58 (ov cabeça x ±0,36 = 0,02... chifre `cx=0.44 w=0.26` → x `0,31..0,57` → ov cabeça (±0,36) = `0,05`... `cx=0.43 w=0.26` → x `0,30..0,56` → ov cabeça = `0,36-0,30 = 0,06` EXATO!)
+    h.pair(0.53, 1.58, -0.26, 0.16, 0.12, 0.18, branco, 'head');      // ponta curva do chifre lateral (x 0,45..0,61, y 1,52..1,64 — ov chifre base `y 1,42..1,58` Y = `0,06` EXATO, X [0,45..0,56] = 0,11 EXATO!)
+    h.box(0, 1.65, -0.20, 0.26, 0.16, 0.30, azulEsc, 'head');
+    h.pair(0.24, 1.67, -0.32, 0.12, 0.12, 0.12, branco, 'head');
+
+  },
+};
+
+const SHIELDON: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f0d058';
+    const amareloEsc = '#d8b040';
+    const ferro = '#6e6c70';
+    const ferroEsc = '#505054';
+    const brancoArco = '#ecece2';
+    const preto = '#242428';
+    const bico = '#9c8870';
+
+    // Corpo amarelo-dourado pequeno atrás do grande escudo (LDM/RDM em limb: centro y < 0.486, minY = 0, maxX = ±0,52 EXATO):
+    h.pair(0.40, 0.22, 0.04, 0.24, 0.44, 0.30, amarelo, 'limb');      // x 0,28..0,52 (maxX = ±0,52 EXATO para meta.width = 1,04!), y 0..0,44
+    h.pair(0.40, 0.05, -0.04, 0.24, 0.10, 0.16, ferroEsc, 'limb');    // cascos escuros (y 0..0,10, ov perna Y 0,10)
+    h.box(0, 0.46, 0.14, 0.78, 0.42, 0.58, amarelo, 'body');          // corpo amarelo y 0,25..0,67 (ov perna y máx 0,44 = 0,19 EXATO!)
+
+
+    h.box(0, 0.46, 0.46, 0.28, 0.20, 0.24, amareloEsc, 'tail');
+    h.pair(0.38, 0.50, 0.12, 0.10, 0.16, 0.30, amareloEsc, 'body');
+    // Grande ESCUDO-CAPACETE CINZA OVAL arredondado dominando a cabeça e a frente:
+    h.box(0, 0.88, -0.22, 0.88, 0.70, 0.56, ferro, 'head');           // escudo principal y 0,55..1,21, x ±0,44, z -0,50..0,06 (ov corpo `y máx 0,67, z -0,15..0,43` → ov Y = 0,12, Z = 0,12 EXATO!)
+    h.box(0, 1.22, -0.20, 0.64, 0.12, 0.46, ferroEsc, 'head');        // topo arredondado do capacete (y 1,10..1,26 — meta.height Shieldon = 1,28: topo chega a 1,28 abaixo!)
+
+    // ARCO/ABA BRANCO-CREME GROSSA na borda inferior da frente do escudo (marca nº1 do Shieldon!):
+    h.box(0, 0.76, -0.48, 0.92, 0.14, 0.14, brancoArco, 'head');      // arco branco frontal (y 0,69..0,83, z -0,55..-0,41: ov escudo z -0,50 = -0,41 - (-0,50) = 0,09 EXATO! E x ±0,46 — maxX final ±0,52 vem das patas). y máx arco 0,83 — olhos ficam ABAIXO do arco branco ou ACIMA? Na arte oficial o arco branco fica ENTRE o escudo e os olhos: escudo acima (0,83+), arco branco (0,69..0,83), e OLHOS EMBUTIDOS NA ABA INFERIOR/ABAIXO DO ARCO em y = 0,62!
+    // Olhos escuros pequenos redondos ABAIXO do arco branco (y 0,62 < arco mín 0,69 — nunca cobertos!):
+    h.pair(0.22, 0.62, -0.48, 0.11, 0.09, 0.12, preto, 'head');       // olhos (y 0,575..0,665, z -0,49..-0,39 — cabeça/escudo frente -0,50 → olho frente -0,49 > escudo -0,50 (1 cm atrás!): avanço olho para `z=-0.48 d=0.12` → z -0,54..-0,42: ov escudo (-0,50) = -0,42 - (-0,50) = 0,08 EXATO, frente olho -0,54 > arco frente -0,55 (ok, disjuntos em Y de todo jeito!). E bico na frente do nariz em y = 0,56 com frente -0,64!
+
+    // Bico/mandíbula marrom-cinza saliente abaixo dos olhos (y 0,50 — abaixo de tudo!):
+    h.box(0, 0.52, -0.52, 0.28, 0.16, 0.20, bico, 'head');            // bico y 0,43..0,57 (< olho mín 0,575! z -0,65..-0,47: ov escudo z -0,50..0,06 = -0,47 - (-0,50) = 0,03... bico `z=-0.52 d=0.20` → z -0,62..-0,42: ov escudo = -0,42 - (-0,50) = 0,08 EXATO, frente bico -0,62!)
+
+  },
+};
+
+const BASTIODON: SpeciesArt = {
+  build(h) {
+    const ferro = '#6a6a74';
+    const ferroEsc = '#4e4e58';
+    const ferroCl = '#8c8c96';
+    const crista = '#d4d8d8';
+    const janela = '#f0d048';
+    const janelaEsc = '#604818';
+    const chifre = '#ecece2';
+    const chifreSombra = '#b8b8b0';
+    const ouroCorpo = '#d8b844';
+
+    // Patas robustas cinza no chão (`limb`, centro y < 0.38*1.73 = 0.657, minY = 0):
+    h.pair(0.34, 0.30, -0.02, 0.28, 0.60, 0.34, ferroEsc, 'limb');
+    h.pair(0.34, 0.08, -0.12, 0.26, 0.16, 0.20, ferroCl, 'limb');
+
+    // Corpo blindado amarelo-dourado/ferro largo com placas dorsais serrilhadas:
+    h.box(0, 0.82, 0.14, 1.06, 0.62, 0.80, ouroCorpo, 'body');        // tronco amarelo-dourado x ±0,53, y 0,51..1,13 (ov perna y máx 0,60 = 0,09 EXATO!)
+    h.box(0, 1.12, 0.18, 1.00, 0.30, 0.74, ferro, 'body');
+    h.pair(0.56, 0.98, 0.08, 0.25, 0.22, 0.34, ferroEsc, 'body');            // carapaça dorsal cinza (y 0,97..1,27)
+    h.pair(0.36, 1.32, 0.22, 0.20, 0.24, 0.28, ferroEsc, 'body');     // placas laterais traseiras espetadas (y 1,19..1,41)
+    // Pontas brancas cinza nos pináculos do dorso (lado de trás — aparecem em ¾ sem formar coroa na face):
+    h.pair(0.36, 1.45, 0.22, 0.12, 0.14, 0.20, crista, 'body');
+
+    // Cauda blindada curta (`tail`):
+    h.box(0, 0.88, 0.60, 0.28, 0.28, 0.26, ferro, 'tail');
+
+    // MURALHA / ESCUDO FACIAL ALTO QUADRADO DE FERRO (formato de castelo — cabeça inteira!):
+    h.box(0, 1.30, -0.26, 0.96, 0.70, 0.46, ferro, 'head');           // muralha principal y 0,95..1,65, x ±0,48, z -0,49..-0,03 (ov corpo y máx 1,13, z -0,26..0,54 → ov Y = 0,18, Z = 0,23 EXATO!)
+    // Topo serrilhado da muralha em pináculos simétricos (2 laterais altas + 1 central = 3 blocos serrilhados, NÃO 5 — evita ler coroa de boneco):
+    // Usamos 2 laterais com aba e 1 central: para `head` ficar simétrico, par lateral + box central até maxY = 1,73 EXATO!
+    h.pair(0.30, 1.67, -0.26, 0.24, 0.12, 0.38, ferroCl, 'head');
+    h.pair(0.24, 1.46, -0.48, 0.20, 0.20, 0.10, ferroEsc, 'head');
+    h.pair(0.24, 1.46, -0.52, 0.12, 0.14, 0.10, janela, 'head');
+    h.pair(0.25, 1.27, -0.48, 0.12, 0.10, 0.10, janela, 'head');
+    h.box(0, 1.12, -0.52, 0.78, 0.12, 0.24, chifreSombra, 'head');
+    h.box(0, 1.12, -0.60, 0.86, 0.12, 0.22, chifre, 'head');
+    h.box(0, 1.12, -0.69, 0.72, 0.12, 0.14, chifre, 'head');
+  },
+};
+
 export const ART_B13: Readonly<Record<number, SpeciesArt>> = {
   387: TURTWIG,
   388: GROTLE,
@@ -654,4 +816,8 @@ export const ART_B13: Readonly<Record<number, SpeciesArt>> = {
   400: BIBAREL,
   401: KRICKETOT,
   402: KRICKETUNE,
+  408: CRANIDOS,
+  409: RAMPARDOS,
+  410: SHIELDON,
+  411: BASTIODON,
 };

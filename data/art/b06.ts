@@ -1183,6 +1183,178 @@ const AZUMARILL: SpeciesArt = {
   },
 };
 
+// #161 Sentret — cachorrinho-esquilo canela, anéis creme de óculos nos olhos, orelhas longas de coelho rosadas e cauda listrada enorme.
+const SENTRET: SpeciesArt = {
+  build(h) {
+    const pelo = '#b08060';
+    const peloClaro = '#c89878';
+    const creme = '#f0e8d8';
+    const rosa = '#e888a0';
+    const caudaClara = '#c0a080';
+    const caudaEscura = '#804040';
+    const olho = '#241c20';
+    const nariz = '#4a2e2a';
+
+    // Grande cauda felpuda listrada em marrom-escuro e claro, apoiada no chão atrás.
+    h.box(0, 0.09, 0.35, 0.48, 0.18, 0.28, caudaClara, 'tail');
+    h.box(0, 0.19, 0.35, 0.64, 0.18, 0.28, caudaEscura, 'tail');
+    h.box(0, 0.29, 0.35, 0.78, 0.18, 0.28, caudaClara, 'tail');
+    h.box(0, 0.39, 0.35, 0.76, 0.18, 0.28, caudaEscura, 'tail');
+    h.box(0, 0.49, 0.35, 0.62, 0.18, 0.28, caudaClara, 'tail');
+    h.box(0, 0.59, 0.35, 0.44, 0.18, 0.28, caudaEscura, 'tail');
+
+    // Corpo pequeno marrom com peito creme redondo e bracinhos curtos nas laterais.
+    h.box(0, 0.30, 0.08, 0.44, 0.38, 0.44, pelo, 'body');
+    h.box(0, 0.47, 0.02, 0.38, 0.22, 0.36, pelo, 'body');
+    h.box(0, 0.34, -0.14, 0.28, 0.28, 0.16, creme, 'body');
+    h.pair(0.22, 0.32, -0.10, 0.13, 0.22, 0.16, peloClaro, 'body');
+
+    // Quatro patinhas curtas no chão (clusters LDM/RDM, minY = 0).
+    h.pair(0.15, 0.10, -0.06, 0.16, 0.20, 0.16, pelo, 'limb');
+    h.pair(0.16, 0.10, 0.06, 0.16, 0.20, 0.16, pelo, 'limb');
+
+    // Cabeça redonda com dois anéis creme de óculos e olhinhos escuros no centro.
+    h.box(0, 0.62, -0.10, 0.48, 0.32, 0.40, pelo, 'head');
+    h.pair(0.13, 0.63, -0.30, 0.16, 0.24, 0.20, creme, 'head');
+    h.pair(0.13, 0.63, -0.30, 0.21, 0.16, 0.20, creme, 'head');
+    h.pair(0.13, 0.64, -0.34, 0.09, 0.10, 0.22, olho, 'head');
+    h.box(0, 0.53, -0.31, 0.14, 0.13, 0.22, creme, 'head');
+    h.box(0, 0.56, -0.39, 0.08, 0.07, 0.14, nariz, 'head');
+
+    // Duas longas orelhas de coelho com interior rosa erguidas até y = 0.92.
+    h.pair(0.12, 0.76, -0.06, 0.14, 0.20, 0.14, pelo, 'head');
+    h.pair(0.14, 0.85, -0.06, 0.12, 0.14, 0.12, peloClaro, 'head');
+    h.pair(0.13, 0.83, -0.11, 0.08, 0.17, 0.12, rosa, 'head');
+  },
+};
+
+// #162 Furret — furão esbelto creme e castanho erguido curvado, orelhas triangulares e cauda longa listrada curvada para cima.
+const FURRET: SpeciesArt = {
+  build(h) {
+    const creme = '#f4dcb8';
+    const marrom = '#8a5840';
+    const marromEsc = '#704838';
+    const braco = '#b87c64';
+    const pe = '#d8b894';
+    const olho = '#241c20';
+
+    // Duas patas dianteiras e duas traseiras finas no chão (clusters LDM/RDM, minY = 0).
+    h.pair(0.15, 0.15, -0.08, 0.14, 0.30, 0.15, pe, 'limb');
+    h.pair(0.16, 0.15, 0.08, 0.14, 0.30, 0.15, marrom, 'limb');
+
+    // Corpo alongado elegante creme com base marrom de furão sentado e dorso castanho em curva.
+    h.pair(0.37, 0.22, 0.08, 0.45, 0.28, 0.50, marrom, 'body');
+    h.box(0, 0.40, 0.04, 0.50, 0.38, 0.46, creme, 'body');
+    h.box(0, 0.64, -0.04, 0.40, 0.38, 0.38, creme, 'body');
+    h.box(0, 0.90, -0.10, 0.32, 0.34, 0.32, creme, 'body');
+    h.box(0, 0.60, 0.18, 0.34, 0.52, 0.20, marrom, 'body');
+    h.box(0, 0.98, 0.04, 0.30, 0.32, 0.22, marrom, 'body');
+    h.pair(0.19, 0.84, -0.22, 0.12, 0.18, 0.14, braco, 'body');
+
+    // Cabeça marrom arredondada com focinho creme horizontal afilado para a frente, olhos escuros e riscas.
+    h.box(0, 1.19, -0.14, 0.32, 0.24, 0.32, marrom, 'head');
+    h.box(0, 1.15, -0.30, 0.20, 0.16, 0.24, creme, 'head');
+    h.box(0, 1.16, -0.41, 0.09, 0.09, 0.12, '#1e1820', 'head');
+    h.pair(0.11, 1.22, -0.27, 0.08, 0.08, 0.18, olho, 'head');
+    h.pair(0.13, 1.12, -0.26, 0.09, 0.10, 0.14, marromEsc, 'head');
+
+    // Duas orelhas triangulares pequenas marrom-escuras pontudas chegando a y = 1.48.
+    h.pair(0.11, 1.32, -0.10, 0.14, 0.14, 0.14, marromEsc, 'head');
+    h.pair(0.12, 1.41, -0.10, 0.08, 0.14, 0.10, marromEsc, 'head');
+
+    // Cauda comprida e larga listrada marrom e creme curvada para cima atrás e para o lado.
+    h.box(0.05, 0.20, 0.32, 0.30, 0.24, 0.26, marrom, 'tail');
+    h.box(0.22, 0.30, 0.40, 0.30, 0.24, 0.26, creme, 'tail');
+    h.box(0.36, 0.46, 0.44, 0.28, 0.26, 0.26, marrom, 'tail');
+    h.box(0.44, 0.64, 0.44, 0.26, 0.26, 0.26, creme, 'tail');
+    h.box(0.44, 0.82, 0.40, 0.22, 0.24, 0.24, marromEsc, 'tail');
+  },
+};
+
+// #165 Ledyba — joaninha redonda laranja-coral, antenas pretas retas, olhões pretos de fundo branco e cinco pares de patinhas bolinha brancas.
+const LEDYBA: SpeciesArt = {
+  build(h) {
+    const laranja = '#f08038';
+    const laranjaEsc = '#e86830';
+    const amarelo = '#f8ec98';
+    const brancoBolinha = '#f0f4f0';
+    const bracoPreto = '#2a2434';
+    const preto = '#1c1822';
+    const branco = '#ffffff';
+
+    // Carapaça laranja redonda em degraus e elytro superior.
+    h.box(0, 0.38, 0.04, 0.58, 0.44, 0.50, laranja, 'body');
+    h.box(0, 0.58, 0.06, 0.46, 0.16, 0.42, laranjaEsc, 'body');
+
+    // Dois pares inferiores de patinhas bolinha brancas em 'limb' (LDM/RDM, minY = 0, centro y < 0.36).
+    h.pair(0.28, 0.11, -0.08, 0.22, 0.22, 0.20, brancoBolinha, 'limb');
+    h.pair(0.30, 0.24, -0.02, 0.20, 0.20, 0.20, brancoBolinha, 'limb');
+
+    // Três pares superiores de bolinhas brancas com bracinhos escuros finos nas laterais ('body'), escalonados.
+    h.pair(0.27, 0.36, -0.12, 0.20, 0.09, 0.10, bracoPreto, 'body');
+    h.pair(0.35, 0.37, -0.14, 0.11, 0.13, 0.13, brancoBolinha, 'body');
+    h.pair(0.26, 0.47, -0.04, 0.20, 0.09, 0.10, bracoPreto, 'body');
+    h.pair(0.35, 0.49, -0.04, 0.11, 0.13, 0.13, brancoBolinha, 'body');
+    h.pair(0.24, 0.58, 0.04, 0.18, 0.09, 0.10, bracoPreto, 'body');
+    h.pair(0.33, 0.60, 0.04, 0.11, 0.13, 0.13, brancoBolinha, 'body');
+
+    // Cabeça laranja-coral arredondada com máscara/boca amarelo-pálido oval abaixo dos olhões pretos.
+    h.box(0, 0.56, -0.14, 0.54, 0.30, 0.40, laranja, 'head');
+    h.pair(0.125, 0.60, -0.34, 0.23, 0.24, 0.20, branco, 'head');
+    h.pair(0.125, 0.60, -0.40, 0.19, 0.20, 0.16, preto, 'head');
+    h.pair(0.11, 0.64, -0.46, 0.06, 0.06, 0.12, branco, 'head');
+    h.box(0, 0.42, -0.35, 0.42, 0.20, 0.20, amarelo, 'head');
+    h.box(0, 0.34, -0.33, 0.30, 0.14, 0.20, amarelo, 'head');
+
+    // Duas antenas pretas longas e retas subindo do topo da cabeça até y = 0.95.
+    h.pair(0.15, 0.80, -0.10, 0.09, 0.30, 0.09, preto, 'head');
+  },
+};
+
+// #166 Ledian — joaninha alienígena bípede bordô, visor azul-índigo duplo, antenas pretas em V, quatro braços pretos com mãos brancas e asas vermelhas.
+const LEDIAN: SpeciesArt = {
+  build(h) {
+    const bordo = '#c83850';
+    const vermelho = '#d83a52';
+    const creme = '#f0dc90';
+    const preto = '#28202c';
+    const pontaAsa = '#f4e6c8';
+    const branco = '#f4f8f4';
+    const visor = '#1e3278';
+    const iris = '#284898';
+    const brilho = '#58c8f0';
+
+    // Sapatos vermelhos ovais no chão em 'limb' e pernas pretas finas em 'body'.
+    h.pair(0.14, 0.08, -0.05, 0.18, 0.16, 0.28, vermelho, 'limb');
+    h.pair(0.13, 0.24, 0.02, 0.11, 0.36, 0.14, preto, 'body');
+
+    // Corpo fino amarelo-creme.
+    h.box(0, 0.56, 0.00, 0.38, 0.44, 0.26, creme, 'body');
+    h.box(0, 0.72, -0.01, 0.44, 0.20, 0.28, creme, 'body');
+
+    // Duas asas vermelhas com pontas claras saindo para os lados atrás das costas até x = ±0.55.
+    h.pair(0.28, 0.86, 0.11, 0.28, 0.24, 0.16, vermelho, 'wing');
+    h.pair(0.44, 0.92, 0.11, 0.22, 0.18, 0.16, pontaAsa, 'wing');
+
+    // Quatro braços finos pretos com mãos brancas esféricas (superiores abertos para cima, inferiores para baixo no quadril).
+    h.pair(0.25, 0.80, -0.02, 0.18, 0.20, 0.11, preto, 'body');
+    h.pair(0.37, 0.88, -0.03, 0.20, 0.19, 0.19, branco, 'body');
+    h.pair(0.19, 0.50, 0.00, 0.14, 0.28, 0.12, preto, 'body');
+    h.pair(0.28, 0.36, -0.02, 0.19, 0.19, 0.19, branco, 'body');
+
+    // Cabeça máscara vermelho-bordô em escudo com queixo bege saliente abaixo do visor azul-índigo duplo.
+    h.box(0, 0.97, -0.02, 0.54, 0.28, 0.38, bordo, 'head');
+    h.box(0, 0.84, -0.21, 0.30, 0.14, 0.18, creme, 'head');
+    h.box(0, 0.99, -0.20, 0.50, 0.18, 0.18, visor, 'head');
+    h.pair(0.12, 0.99, -0.25, 0.19, 0.20, 0.16, iris, 'head');
+    h.pair(0.13, 1.03, -0.30, 0.07, 0.07, 0.14, brilho, 'head');
+
+    // Longas antenas pretas em V bem aberto chegando a y = 1.32.
+    h.pair(0.13, 1.13, -0.05, 0.13, 0.20, 0.12, '#1e1824', 'head');
+    h.pair(0.19, 1.24, -0.05, 0.12, 0.16, 0.12, '#1e1824', 'head');
+  },
+};
+
 export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   152: CHIKORITA,
   153: BAYLEEF,
@@ -1193,8 +1365,12 @@ export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   158: TOTODILE,
   159: CROCONAW,
   160: FERALIGATR,
+  161: SENTRET,
+  162: FURRET,
   163: HOOTHOOT,
   164: NOCTOWL,
+  165: LEDYBA,
+  166: LEDIAN,
   175: TOGEPI,
   176: TOGETIC,
   179: MAREEP,

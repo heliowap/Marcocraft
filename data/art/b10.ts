@@ -371,13 +371,175 @@ const ILLUMISE: SpeciesArt = {
   },
 };
 
+// #300 Skitty — gatinho rosa de máscara coração creme e cauda-cacho com três pontas.
+const SKITTY: SpeciesArt = {
+  build(h) {
+    const rosa = '#f4a8b8';
+    const rosaEsc = '#e898ac';
+    const creme = '#fcf4c8';
+    const indigo = '#605888';
+    const amarelo = '#f4d878';
+    const amareloClaro = '#fce490';
+    const olho = '#2c2230';
+
+    h.pair(0.21, 0.10, 0.26, 0.15, 0.20, 0.16, rosaEsc, 'body');
+    h.box(0, 0.34, 0.10, 0.58, 0.44, 0.56, rosa, 'body');
+    h.box(0, 0.36, 0.10, 0.66, 0.32, 0.48, rosa, 'body');
+    h.box(0, 0.32, -0.15, 0.40, 0.28, 0.12, creme, 'body');
+    h.pair(0.22, 0.11, -0.08, 0.16, 0.22, 0.18, rosa, 'limb');
+
+    // Cauda-balão curvada para o lado e para o alto, coroada por três pontas amarelas.
+    h.box(0.18, 0.44, 0.40, 0.22, 0.20, 0.22, rosa, 'tail');
+    h.box(0.27, 0.56, 0.46, 0.22, 0.20, 0.22, rosa, 'tail');
+    h.box(0.28, 0.72, 0.50, 0.28, 0.26, 0.28, rosa, 'tail');
+    h.box(0.17, 0.83, 0.50, 0.10, 0.10, 0.12, amarelo, 'tail');
+    h.box(0.38, 0.83, 0.50, 0.10, 0.10, 0.12, amarelo, 'tail');
+    h.box(0.28, 0.84, 0.48, 0.10, 0.12, 0.12, amareloClaro, 'tail');
+
+    h.box(0, 0.70, -0.22, 0.64, 0.48, 0.48, rosa, 'head');
+    // Máscara creme em coração: duas bochechas altas e o bico central.
+    h.pair(0.13, 0.73, -0.45, 0.24, 0.20, 0.12, creme, 'head');
+    h.box(0, 0.62, -0.45, 0.22, 0.18, 0.12, creme, 'head');
+    // Olhos fechados felizes em ^ ^ e narizinho escuro.
+    h.pair(0.17, 0.735, -0.49, 0.08, 0.07, 0.10, olho, 'head');
+    h.pair(0.11, 0.765, -0.49, 0.08, 0.07, 0.10, olho, 'head');
+    h.box(0, 0.67, -0.49, 0.06, 0.07, 0.10, olho, 'head');
+
+    // Orelhas triangulares abertas em V com interior índigo.
+    h.pair(0.24, 0.93, -0.20, 0.24, 0.14, 0.20, rosa, 'head');
+    h.pair(0.34, 0.98, -0.20, 0.18, 0.10, 0.16, rosa, 'head');
+    h.pair(0.24, 0.94, -0.29, 0.14, 0.10, 0.12, indigo, 'head');
+  },
+};
+
+// #301 Delcatty — gata creme esguia com juba e cocar de orelhas lilás e cauda em flor.
+const DELCATTY: SpeciesArt = {
+  build(h) {
+    const creme = '#f8e8a8';
+    const cremeSombra = '#ecd894';
+    const lilas = '#b888b8';
+    const lilasEsc = '#a87cb8';
+    const olho = '#241c28';
+
+    h.pair(0.20, 0.26, -0.22, 0.13, 0.52, 0.13, creme, 'limb');
+    h.pair(0.20, 0.26, 0.04, 0.13, 0.52, 0.13, cremeSombra, 'limb');
+
+    h.box(0, 0.58, -0.06, 0.42, 0.30, 0.62, creme, 'body');
+    h.box(0, 0.62, 0.16, 0.46, 0.32, 0.34, creme, 'body');
+    h.box(0, 0.80, -0.24, 0.32, 0.34, 0.32, creme, 'body');
+
+    // Coleira de pelo lilás e as duas mechas grandes caídas nos lados do peito.
+    h.box(0, 0.88, -0.16, 0.52, 0.24, 0.40, lilas, 'body');
+    h.pair(0.23, 0.76, -0.28, 0.24, 0.30, 0.28, lilas, 'body');
+
+    // Cauda fina creme com flor/estrela lilás na ponta.
+    h.box(0, 0.71, 0.36, 0.12, 0.20, 0.24, creme, 'tail');
+    h.box(0, 0.86, 0.46, 0.11, 0.28, 0.12, creme, 'tail');
+    h.box(0, 1.00, 0.46, 0.22, 0.18, 0.18, lilas, 'tail');
+    h.pair(0.10, 1.00, 0.46, 0.12, 0.10, 0.14, lilasEsc, 'tail');
+    h.box(0, 1.08, 0.46, 0.10, 0.12, 0.14, lilasEsc, 'tail');
+
+    h.box(0, 1.08, -0.28, 0.38, 0.30, 0.34, creme, 'head');
+    h.box(0, 1.01, -0.44, 0.18, 0.12, 0.12, creme, 'head');
+    h.pair(0.10, 1.12, -0.44, 0.07, 0.09, 0.12, olho, 'head');
+
+    // Cocar lilás: arco largo sobre a testa (atrás da face) e orelhas enormes pontudas.
+    h.box(0, 1.22, -0.12, 0.56, 0.16, 0.24, lilas, 'head');
+    h.pair(0.30, 1.19, -0.16, 0.26, 0.22, 0.20, lilas, 'head');
+    h.pair(0.43, 1.31, -0.14, 0.24, 0.18, 0.18, lilasEsc, 'head');
+    h.pair(0.51, 1.38, -0.14, 0.13, 0.10, 0.14, lilasEsc, 'head');
+  },
+};
+
+// #307 Meditite — pequeno iogue azul-celeste de pernas cruzadas e cabeça branca em gota.
+const MEDITITE: SpeciesArt = {
+  build(h) {
+    const azul = '#80c0e0';
+    const azulEsc = '#50b0d0';
+    const branco = '#f4f4ec';
+    const mecha = '#e8dce8';
+    const olho = '#201824';
+    const boca = '#a86890';
+    const mao = '#d8dce0';
+
+    // Pernas cruzadas em lótus: uma caixa por lado (LDM/RDM), apoiadas no chão.
+    h.box(-0.16, 0.11, -0.08, 0.36, 0.22, 0.28, azul, 'limb');
+    h.box(0.16, 0.11, -0.14, 0.36, 0.22, 0.28, azulEsc, 'limb');
+
+    h.box(0, 0.31, -0.04, 0.40, 0.32, 0.32, azul, 'body');
+    h.box(0, 0.51, -0.06, 0.28, 0.22, 0.28, azulEsc, 'body');
+
+    // Braços azuis finos curvados para frente com mãos cinza-claro.
+    h.pair(0.20, 0.38, -0.05, 0.14, 0.20, 0.16, azul, 'body');
+    h.pair(0.23, 0.30, -0.15, 0.12, 0.12, 0.22, azul, 'body');
+    h.pair(0.19, 0.29, -0.25, 0.11, 0.10, 0.12, mao, 'body');
+
+    h.box(0, 0.71, -0.06, 0.42, 0.36, 0.34, branco, 'head');
+    // Gorro branco em gota com ponta inclinada.
+    h.box(0.02, 0.92, -0.05, 0.30, 0.20, 0.28, branco, 'head');
+    h.box(0.08, 1.02, -0.05, 0.16, 0.14, 0.20, branco, 'head');
+    // Grandes mechas ovais claras nas têmporas.
+    h.pair(0.29, 0.70, -0.06, 0.32, 0.30, 0.28, mecha, 'head');
+
+    h.pair(0.11, 0.73, -0.23, 0.11, 0.13, 0.16, olho, 'head');
+    h.pair(0.12, 0.83, -0.24, 0.13, 0.07, 0.16, olho, 'head');
+    // Boca em losango violeta-rosado.
+    h.box(0, 0.595, -0.24, 0.12, 0.07, 0.16, boca, 'head');
+    h.box(0, 0.63, -0.24, 0.06, 0.07, 0.16, boca, 'head');
+  },
+};
+
+// #308 Medicham — iogue alto branco com calça balonê rosa de discos dourados e crista vertical.
+const MEDICHAM: SpeciesArt = {
+  build(h) {
+    const branco = '#f0f0f0';
+    const cinzaPerna = '#b8c0cc';
+    const rosa = '#e07090';
+    const rosaEsc = '#c85070';
+    const rosaHelm = '#e06888';
+    const ouro = '#f0c840';
+    const olho = '#f09038';
+
+    h.pair(0.20, 0.16, -0.04, 0.12, 0.32, 0.16, cinzaPerna, 'limb');
+
+    // Calça aba-lanterna em duas bolas rosa grandes, cintura e discos dourados.
+    h.pair(0.30, 0.44, 0.02, 0.57, 0.44, 0.50, rosa, 'body');
+    h.box(0, 0.53, 0.02, 0.52, 0.32, 0.42, rosaEsc, 'body');
+    h.box(0, 0.67, 0.02, 0.58, 0.12, 0.46, ouro, 'body');
+    h.pair(0.24, 0.40, -0.22, 0.18, 0.18, 0.12, ouro, 'body');
+    h.pair(0.53, 0.46, 0.02, 0.11, 0.24, 0.28, ouro, 'body');
+
+    // Tronco e braços esguios brancos curvados em postura de yoga.
+    h.box(0, 0.86, 0.02, 0.26, 0.40, 0.28, branco, 'body');
+    h.box(0, 1.00, 0.02, 0.38, 0.20, 0.26, branco, 'body');
+    h.pair(0.19, 0.86, 0.02, 0.14, 0.32, 0.18, branco, 'body');
+    h.pair(0.25, 0.98, -0.06, 0.12, 0.26, 0.16, branco, 'body');
+    h.pair(0.25, 1.10, -0.06, 0.12, 0.12, 0.14, '#dcdcdc', 'body');
+
+    h.box(0, 1.16, -0.02, 0.28, 0.26, 0.28, rosa, 'head');
+    // Babados/bochechas grandes rosa nas laterais da cabeça.
+    h.pair(0.17, 1.16, -0.02, 0.20, 0.22, 0.24, rosa, 'head');
+    // Faixa branca de visão com olhinhos laranja escondidos sob ela.
+    h.box(0, 1.20, -0.17, 0.22, 0.14, 0.18, branco, 'head');
+    h.pair(0.07, 1.09, -0.16, 0.07, 0.07, 0.16, olho, 'head');
+    // Elmo rosa-magenta e longa crista vertical pontuda até o topo.
+    h.box(0, 1.29, -0.03, 0.24, 0.14, 0.26, rosaHelm, 'head');
+    h.box(0, 1.34, -0.02, 0.12, 0.16, 0.20, rosaHelm, 'head');
+    h.box(0, 1.40, -0.02, 0.07, 0.12, 0.14, rosaHelm, 'head');
+  },
+};
+
 export const ART_B10: Readonly<Record<number, SpeciesArt>> = {
   297: HARIYAMA,
+  300: SKITTY,
+  301: DELCATTY,
   302: SABLEYE,
   303: MAWILE,
   304: ARON,
   305: LAIRON,
   306: AGGRON,
+  307: MEDITITE,
+  308: MEDICHAM,
   311: PLUSLE,
   312: MINUN,
   313: VOLBEAT,
