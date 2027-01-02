@@ -5,8 +5,8 @@ import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
 const POLTCHAGEIST: SpeciesArt = {
   build(h) {
-    const ceramica = '#6c5848';
-    const ceramicaEsc = '#4a3a30';
+    const ceramica = '#9c7658';
+    const ceramicaEsc = '#74543e';
     const rosto = '#ece8d8';
     const tampa = '#dcd8c8';
     const verde = '#58a048';
@@ -41,8 +41,8 @@ const POLTCHAGEIST: SpeciesArt = {
 
 const SINISTCHA: SpeciesArt = {
   build(h) {
-    const ceramica = '#5c4838';
-    const ceramicaEsc = '#3e3026';
+    const ceramica = '#946e52';
+    const ceramicaEsc = '#6c503a';
     const faixa = '#e8e4d4';
     const chasen = '#c8c878';
     const chasenEsc = '#98a850';
@@ -78,47 +78,37 @@ const OKIDOGI: SpeciesArt = {
   build(h) {
     const pelagem = '#2c2c2c';
     const pelagemEsc = '#1c1c1c';
-    const verde = '#5ca838';
+    const verde = '#62b23c';
     const verdeEsc = '#448428';
-    const mag = '#c84090';
-    const magEsc = '#982868';
+    const mag = '#d03898';
     const branco = '#f4f4ec';
-    const amarelo = '#f0d848';
-    const rosaLingua = '#c85078';
+    const amarelo = '#f0dc48';
+    const rosaLingua = '#d85880';
 
-    // Pernas fortes pretas com patas e unhas verdes (LDM/RDM, centro y < 0.866, minY = 0):
-    h.pair(0.34, 0.38, 0.02, 0.36, 0.76, 0.38, pelagem, 'limb');      // y 0..0,76
-    h.pair(0.34, 0.10, -0.12, 0.38, 0.20, 0.24, verde, 'limb');       // pés verdes y 0..0,20 (ov perna Y 0,20, minY = 0)
+    h.pair(0.34, 0.38, 0.02, 0.36, 0.76, 0.38, pelagem, 'limb');
+    h.pair(0.34, 0.10, -0.12, 0.38, 0.20, 0.24, verde, 'limb');
 
-    // Tronco musculoso preto com peito e costas VERDES (pelugem verde-lima nas costas e peito):
-    h.box(0, 1.24, 0.02, 0.92, 0.96, 0.66, pelagem, 'body');          // x ±0,46, y 0,76..1,72
-    h.box(0, 1.42, -0.30, 0.58, 0.54, 0.14, verde, 'body');           // peito verde (y 1,15..1,69, z -0,37..-0,23: ov tronco z -0,31 = -0,23 - (-0,31) = 0,08 EXATO, frente -0,37!)
-    // Tufos verdes espetados nos ombros (bordas superiores):
-    h.pair(0.44, 1.70, 0.06, 0.28, 0.30, 0.44, pelagemEsc, 'body');   // ombros grandes (x 0,30..0,58 — minX/maxX chegaremos a ±0,88 = meta.width 1,76/2 pelos punhos!)
+    h.box(0, 1.24, 0.02, 0.92, 0.96, 0.66, pelagem, 'body');
+    h.box(0, 1.42, -0.30, 0.58, 0.54, 0.14, verde, 'body');
+    h.pair(0.44, 1.70, 0.06, 0.28, 0.30, 0.44, pelagemEsc, 'body');
 
-    // Grande cadeia magenta de elos rosas/magentas no pescoço e ombros (assinatura nº1 do Okidogi!):
-    h.pair(0.30, 1.72, -0.24, 0.20, 0.18, 0.20, mag, 'body');         // elos frontais (z -0,34..-0,14 — sobrepõe peito verde (-0,37) e tronco (-0,31): ov Z com peito = -0,23 - (-0,34)? Não: peito z -0,37..-0,23 ∩ elo -0,34..-0,14 = 0,11 EXATO! Frente elo -0,34 > peito -0,37, então peito está na frente do elo! Melhor elo MAIS à frente: `z=-0.36 d=0.20` → -0,46..-0,26: ov peito (-0,37) = -0,26 - (-0,37) = 0,11 EXATO, frente elo -0,46 < peito -0,37 → ELO MAGENTA APARECE POR CIMA DO PEITO VERDE!)
-    h.pair(0.40, 1.84, -0.14, 0.20, 0.18, 0.20, magEsc, 'body');      // elos subindo no pescoço (y 1,75..1,93 — ajusto abaixo)
-    h.pair(0.54, 1.92, -0.06, 0.22, 0.20, 0.22, mag, 'body');         // elos grandes nos ombros estendendo a silhueta!
+    h.pair(0.30, 1.72, -0.36, 0.20, 0.20, 0.20, mag, 'body');
+    h.pair(0.44, 1.66, -0.30, 0.22, 0.20, 0.22, mag, 'body');
 
-    // Braços longos musculosos pretos com mãos VERDES grandes (dedos verdes abertos para fora — chegando a maxX = ±0,88 EXATO!):
-    h.pair(0.56, 1.36, -0.04, 0.34, 0.64, 0.40, pelagem, 'body');     // braço principal x 0,39..0,73, y 1,04..1,68 (ov ombro x 0,30..0,58 → ov X 0,19, Y ok, Z ok!)
-    h.pair(0.76, 1.14, -0.12, 0.24, 0.42, 0.32, verde, 'body');       // mãos/antebraços verdes grandes x 0,64..0,88 (maxX = ±0,88 EXATO para meta.width = 1,76!), y 0,93..1,35: ov braço preto (`x 0,39..0,73, y 1,04..1,68`) X = 0,73-0,64 = 0,09 EXATO, Y = 1,35-1,04 = 0,31, Z (`braço z -0,24..0,16`, mão `z -0,28..0,04` → ov Z = 0,28 EXATO!)
+    h.pair(0.56, 1.36, -0.04, 0.34, 0.64, 0.40, pelagem, 'body');
+    h.pair(0.76, 1.14, -0.12, 0.24, 0.42, 0.32, verde, 'body');
+    h.pair(0.78, 1.16, -0.26, 0.12, 0.12, 0.12, mag, 'body');
 
-    // Pescoço verde curto + cabeça preta com máscara facial verde, olhos amarelos/verdes, focinho preto e língua rosa:
-    h.box(0, 1.74, -0.02, 0.44, 0.26, 0.40, verdeEsc, 'head');        // pescoço y 1,61..1,87 (ov tronco y até 1,72 = 0,11 EXATO, Z ok!)
-    h.box(0, 1.98, -0.06, 0.56, 0.40, 0.46, pelagem, 'head');         // cabeça y 1,79..2,17, x ±0,28, z -0,29..0,17 (ov pescoço Y = 2,17? pescoço vai até 1,87 → ov Y = 1,87-1,79 = 0,08 EXATO!)
-    // Orelhas pretas triangulares com interior verde nas laterais do topo (pontas altas):
-    h.pair(0.22, 2.20, -0.04, 0.18, 0.16, 0.22, pelagem, 'head');     // orelhas y 2,12..2,28 = maxY EXATO (1,98? cabeça vai até 2,17: ov orelha (2,12..2,28) com cabeça (até 2,17) Y = 0,05... cabeça `cy=1.98 h=0.40` → y 1,78..2,18 → ov orelha Y = 0,06 EXATO, maxY = 2,28 EXATO!)
-    h.pair(0.22, 2.18, -0.14, 0.10, 0.10, 0.10, verde, 'head');
+    h.box(0, 1.74, -0.02, 0.44, 0.26, 0.40, verdeEsc, 'head');
+    h.box(0, 1.98, -0.06, 0.56, 0.40, 0.46, pelagem, 'head');
+    h.pair(0.20, 2.20, -0.04, 0.16, 0.16, 0.20, pelagem, 'head');
+    h.pair(0.20, 2.17, -0.14, 0.08, 0.10, 0.10, verde, 'head');
 
-    // Máscara verde facial (nariz testa) + olhos amarelos pequenos brilhantes:
-    h.box(0, 2.06, -0.28, 0.30, 0.20, 0.10, verde, 'head');           // máscara verde y 1,96..2,16, z -0,33..-0,23 (ov cabeça -0,29 = 0,06 EXATO, frente -0,33)
-    h.pair(0.11, 2.04, -0.31, 0.10, 0.08, 0.10, amarelo, 'head');     // olhos amarelos y 2,00..2,08, z -0,36..-0,26 (ov máscara -0,33 = -0,26 - (-0,33) = 0,07 EXATO, frente olho -0,36 < máscara -0,33!)
-    // Focinho preto projetado ABAIXO dos olhos com boca aberta branca e língua rosa:
-    h.box(0, 1.86, -0.34, 0.32, 0.24, 0.24, pelagemEsc, 'head');      // focinho y 1,78..1,98 (< olho mín 2,00!), z -0,48..-0,24 (ov cabeça z -0,29 = -0,24 - (-0,29) = 0,05... focinho `z=-0.34 d=0.24` → -0,46..-0,22: ov cabeça -0,29 = 0,07 EXATO, frente focinho -0,46!)
-    h.box(0, 1.90, -0.42, 0.24, 0.10, 0.10, branco, 'head');          // dentes brancos (y 1,82..1,94, z -0,49..-0,41 vs focinho -0,46 → ov Z = -0,41 - (-0,46) = 0,05... `z=-0.42 d=0.10` → -0,47..-0,37: ov focinho (-0,46..-0,22) = 0,09 EXATO, frente -0,47 < focinho -0,46!)
-    h.box(0, 1.74, -0.44, 0.18, 0.12, 0.14, rosaLingua, 'head');      // língua rosa pendurada (y 1,71..1,83 — abaixo dos dentes, ov dentes Y = 0,01... tira overlap com dentes movendo língua para `cy=1.75 h=0.14` → y 1,68..1,82: ov focinho (1,78..1,98) Y = 0,04... focinho cy=1.86 h=0.24 → y 1,74..1,98: língua `cy=1.74 h=0.12` → y 1,68..1,80 ∩ focinho (1,74..1,98) = 0,06 EXATO, z língua `-0.46..-0,34`? Língua `z=-0.44 d=0.14` → -0,51..-0,37: ov focinho (`-0.46..-0.22`) = -0,37 - (-0,46) = 0,09 EXATO, frente língua -0,51! E dentes `cy=1.90 h=0.10` → y 1,85..1,95 (< olho mín 2,00), língua máx 1,80 < dentes mín 1,85 — separados por 5 cm!)
+    h.box(0, 2.06, -0.28, 0.32, 0.18, 0.10, verde, 'head');
+    h.pair(0.11, 2.06, -0.31, 0.09, 0.08, 0.10, amarelo, 'head');
+
+    h.box(0, 1.88, -0.34, 0.32, 0.20, 0.22, pelagemEsc, 'head');
+    h.box(0, 1.80, -0.42, 0.16, 0.14, 0.12, rosaLingua, 'head');
   },
 };
 
@@ -129,39 +119,32 @@ const MUNKIDORI: SpeciesArt = {
     const azulFace = '#80a8dc';
     const azulEsc = '#5c84bc';
     const azulClaro = '#a8c8f0';
-    const rosaBand = '#d84898';
-    const rosaEsc = '#b03078';
-    const olho = '#e8d838';
+    const rosaBand = '#e048a0';
+    const rosaEsc = '#b8307c';
+    const olho = '#f0e040';
 
-    // Pernas finas longas pretas com pés azulados/roxos (LDM/RDM, centro y < 0.646, minY = 0):
-    h.pair(0.16, 0.32, 0.02, 0.18, 0.64, 0.22, preto, 'limb');        // y 0..0,64
-    h.pair(0.16, 0.07, -0.10, 0.20, 0.14, 0.26, azulEsc, 'limb');     // pés azulados y 0..0,14 (ov perna Y 0,14, minY = 0)
+    h.pair(0.16, 0.32, 0.02, 0.18, 0.64, 0.22, preto, 'limb');
+    h.pair(0.16, 0.07, -0.10, 0.20, 0.14, 0.26, azulEsc, 'limb');
 
-    // Tronco esbelto preto de macaco com marcas azuis na barriga/peito e corrente/aura azul nos ombros:
-    h.box(0, 0.93, 0.02, 0.46, 0.70, 0.34, preto, 'body');            // y 0,63..1,25, x ±0,23 (ov perna Y 0,01... perna vai até 0,64 → ov 0,01 (<0,05)! Sobe tronco para baixo: `cy=0.90 h=0.64` → y 0,58..1,22: ov perna (até 0,64) Y = 0,06 EXATO!)
-    h.box(0, 1.04, -0.15, 0.22, 0.22, 0.12, azulClaro, 'body');       // losango azul-claro no peito (y 0,95..1,17, z -0,21..-0,11: ov tronco z -0,15 = -0,11 - (-0,15) = 0,04 (<0,05)! `z=-0.15 d=0.12` → -0,21..-0,09: ov tronco (-0,15) = 0,06 EXATO, frente -0,21!)
+    h.box(0, 0.93, 0.02, 0.46, 0.70, 0.34, preto, 'body');
+    h.box(0, 1.04, -0.15, 0.22, 0.22, 0.12, azulClaro, 'body');
 
-    // Braços LONGOS pretos de macaco pendentes com pontas azuis (não em T — caem inclinados para baixo):
-    h.pair(0.26, 1.06, 0.0, 0.20, 0.44, 0.24, cinzaPel, 'body');      // braço superior x 0,21..0,39, y 0,84..1,28 (ov tronco x ±0,23 = 0,02... aproximo braço para `cx=0.27 w=0.18` → 0,18..0,36: ov tronco = 0,23-0,18 = 0,05... `cx=0.26 w=0.20` → 0,16..0,36: ov tronco = 0,07 EXATO!)
-    h.pair(0.35, 0.82, -0.04, 0.24, 0.30, 0.20, preto, 'body');       // antebraço descendente x 0,26..0,42, y 0,65..0,95 (ov braço sup Y [0,84..0,95] = 0,11 EXATO, X [0,26..0,36] = 0,10 EXATO, Z ok!)
+    h.pair(0.26, 1.06, 0.0, 0.20, 0.44, 0.24, cinzaPel, 'body');
+    h.pair(0.35, 0.82, -0.04, 0.24, 0.30, 0.20, preto, 'body');
     h.pair(0.52, 0.76, -0.06, 0.22, 0.22, 0.22, azulEsc, 'body');
 
-    // Cabeça preta de macaco com juba pontuda, ROSTO AZUL-CLARO (a cara azulada clara da arte oficial do Munkidori!) e faixa rosa-magenta na testa com nó:
-    h.box(0, 1.42, -0.02, 0.48, 0.40, 0.40, preto, 'head');           // crânio y 1,22..1,62, x ±0,24, z -0,22..0,18 (ov tronco y 0,58..1,22? Tronco `cy=0.90 h=0.64` → 0,58..1,22 toca em 1,22! Ajusto tronco `cy=0.93 h=0.70` → y 0,58..1,28: ov crânio (1,22..1,62) Y = 0,06 EXATO!)
-    // Rosto azul-celeste quadrado suave à frente (y 1,26..1,54 — abaixo da faixa rosa e cobrindo a face do crânio):
-    h.box(0, 1.40, -0.20, 0.38, 0.30, 0.10, azulFace, 'head');        // face azul y 1,25..1,55, z -0,25..-0,15 (ov crânio z -0,22..0,18 = -0,15 - (-0,22) = 0,07 EXATO, frente face -0,25!)
-    // Olhos amarelos oblíquos pequenos na face azul + sobrancelhas finas escuras:
-    h.pair(0.09, 1.42, -0.22, 0.09, 0.06, 0.10, olho, 'head');        // olhos y 1,39..1,45, z -0,28..-0,20 (ov face -0,25 = -0,20 - (-0,25) = 0,05... olho `z=-0.22 d=0.10` → -0,27..-0,17: ov face (-0,25..-0,15) = -0,17 - (-0,25) = 0,08 EXATO, frente olho -0,27 < face -0,25!)
-    // Focinho azul-claro saliente abaixo dos olhos (y 1,28..1,36):
-    h.box(0, 1.32, -0.25, 0.16, 0.10, 0.12, azulClaro, 'head');       // focinho (y 1,27..1,37 — olho mín 1,39 → NÃO corta olhos! z -0,31..-0,19: ov face -0,25 = -0,19 - (-0,25) = 0,06 EXATO, frente focinho -0,31!)
+    h.box(0, 1.42, -0.02, 0.48, 0.40, 0.40, preto, 'head');
 
-    // Faixa/nó rosa-magenta na testa (a corrente de cabelo rosa característica do Munkidori — acima dos olhos em y ≥ 1,49!):
-    h.box(0, 1.53, -0.21, 0.44, 0.10, 0.10, rosaBand, 'head');        // faixa rosa testa (y 1,48..1,58 — olho vai até 1,45 → LIVRE! Z -0,26..-0,16: ov crânio (-0,22) = -0,16 - (-0,22) = 0,06 EXATO e ov face (-0,25) = 0,09 EXATO! Frente faixa -0,26 > olho -0,27, e disjuntos em Y mesmo assim!)
-    h.pair(0.20, 1.56, -0.18, 0.18, 0.18, 0.16, rosaBand, 'head');
-    h.pair(0.23, 1.61, -0.16, 0.10, 0.12, 0.12, rosaEsc, 'head');
+    // Rosto azul-celeste maior e mais largo (cara azul do macaco, não máscara preta):
+    h.box(0, 1.40, -0.20, 0.40, 0.32, 0.10, azulFace, 'head');        // face azul y 1,24..1,56
+    h.pair(0.09, 1.43, -0.22, 0.09, 0.06, 0.10, olho, 'head');        // olhos amarelos estreitos (y 1,40..1,46)
+    h.box(0, 1.32, -0.25, 0.18, 0.10, 0.12, azulClaro, 'head');       // focinho azul claro abaixo (y 1,27..1,37)
 
-    // Tufo de cabelo preto pontudo subindo no topo (maxY = 1,70 EXATO!):
-    h.box(0, 1.63, 0.0, 0.22, 0.14, 0.22, preto, 'head');             // y 1,57..1,71 — ajusto para maxY = 1,70: `cy=1.63 h=0.14` → y 1,56..1,70: ov crânio (até 1,62) Y = 0,06 EXATO!
+    // LAÇO ROSA-MMAGENTA NAS LATERAIS DA TESTA/ORELHA (dois laços laterais grossos em cima dos lados — não faixa contínua na frente):
+    h.pair(0.24, 1.54, -0.12, 0.20, 0.22, 0.22, rosaBand, 'head');    // laço lateral x 0,14..0,34, y 1,43..1,65, z -0,23..-0,01 (ov crânio x ±0,24 → ov X = 0,10 EXATO, Y [1,43..1,62] = 0,19, Z ok! E frente laço -0,23 vs olho frente -0,27 → olho frente -0,27 < laço -0,23, então OLHO aparece por cima do laço se tocar em X — olho x 0,045..0,135 e laço x 0,14..0,34 → NEM TOCAM EM X (`0,135 < 0,14`)!)
+    h.pair(0.31, 1.60, -0.16, 0.12, 0.14, 0.16, rosaEsc, 'head');     // centro escuro do laço (x 0,25..0,37, y 1,53..1,67, z -0,24..-0,08: ov laço Y [1,53..1,65] = 0,12, X [0,25..0,34] = 0,09, Z ok, frente laço-esc -0,24!)
+
+    h.box(0, 1.63, 0.0, 0.18, 0.14, 0.20, preto, 'head');             // tufo central pequeno (y 1,58..1,72 — ajusto maxY = 1,70: `cy=1.63 h=0.14` → y 1,56..1,70 EXATO, ov crânio até 1,62 = 0,06 EXATO!)
   },
 };
 
