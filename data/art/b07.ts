@@ -600,6 +600,202 @@ const JUMPLUFF: SpeciesArt = {
   },
 };
 
+// #191 Sunkern — semente de girassol redonda marrom-quase-preta com faixa amarelo-alaranjada,
+// dois grandes olhos brancos de pupilas pretas, boquinha clara e duas folhinhas verdes em V no topo.
+// Porte meta: width=0.5, height=0.62 (minX=-0.25, maxX=0.25, minY=0, maxY=0.62 exatos).
+const SUNKERN: SpeciesArt = {
+  build(h) {
+    const escuro = '#2c2624';
+    const marrom = '#3d332e';
+    const brilho = '#5e4e42';
+    const faixa = '#e8a828';
+    const faixaClara = '#f5c238';
+    const folha = '#62b23a';
+    const folhaClara = '#86d455';
+    const caule = '#4c9630';
+    const branco = '#f6f2e8';
+    const pupila = '#141114';
+    const boca = '#f4b8a8';
+    const pezinho = '#e09c28';
+
+    // Corpo-semente oval arredondado preto-marrom em degraus suaves, sem pescoço.
+    h.box(0, 0.10, 0, 0.34, 0.12, 0.32, escuro, 'body');
+    h.box(0, 0.22, 0, 0.44, 0.18, 0.38, marrom, 'body');
+    h.box(0, 0.09, -0.03, 0.38, 0.08, 0.34, faixa, 'body'); // faixa/base amarelo-alaranjada
+    h.pair(0.20, 0.17, -0.03, 0.08, 0.18, 0.24, faixa, 'body'); // listras laterais da semente
+
+    // Cúpula superior arredondada da semente com FRANJA DE PONTAS AMARELAS douradas
+    // na testa (coroa de triângulos amarelos da arte oficial — sinal nº1 do Sunkern!).
+    h.box(0, 0.33, 0, 0.40, 0.20, 0.40, escuro, 'head');
+    h.box(0, 0.44, 0, 0.32, 0.14, 0.32, faixa, 'head'); // anel/coroa amarela na coroa da semente
+    h.box(0, 0.46, -0.02, 0.26, 0.10, 0.26, marrom, 'head');
+    h.pair(0.19, 0.42, -0.05, 0.10, 0.14, 0.20, faixaClara, 'head'); // pontas amarelas laterais (x até 0.24)
+    // Pontas amarelas na testa (acima dos olhos, projetadas em -Z para aparecer no frontal)
+    h.box(0, 0.45, -0.16, 0.07, 0.11, 0.08, faixaClara, 'head');    // ponta central frontal
+    h.pair(0.11, 0.44, -0.16, 0.07, 0.10, 0.08, faixaClara, 'head');// par de pontas frontais
+
+    // Olhos GRANDES PRETOS de brilho branco (oficial: olhões escuros sobre a semente marrom!).
+    h.pair(0.11, 0.31, -0.19, 0.12, 0.15, 0.08, pupila, 'head');
+    h.pair(0.10, 0.34, -0.23, 0.04, 0.04, 0.03, branco, 'head'); // brilho no canto superior do olho
+    h.box(0, 0.22, -0.19, 0.12, 0.07, 0.06, boca, 'head');
+
+    // Broto com duas grandes folhinhas verdes em V no topo (minX/maxX=±0.25, maxY=0.62).
+    h.box(0, 0.52, 0, 0.12, 0.10, 0.14, caule, 'head');
+    h.pair(0.09, 0.53, 0, 0.17, 0.09, 0.12, folha, 'head');
+    h.pair(0.18, 0.575, -0.01, 0.14, 0.09, 0.12, folhaClara, 'head'); // maxY = 0.62 EXATO, x até 0.25
+
+    // Dois pezinhos minúsculos na base (2 clusters D: LDM/RDM, minY=0 exato).
+    h.pair(0.10, 0.05, -0.03, 0.12, 0.10, 0.18, pezinho, 'limb');
+  },
+};
+
+// #192 Sunflora — planta girassol bípede esbelta de tronco fino verde, coroa de pétalas amarelas
+// ao redor do disco facial amarelo-ouro, duas folhas longas nos ombros, braços finos e pernas finas.
+// Porte meta: width=1.05, height=1.4 (minX=-0.525, maxX=0.525, minY=0, maxY=1.4 exatos).
+const SUNFLORA: SpeciesArt = {
+  build(h) {
+    const caule = '#6cb83e';
+    const folha = '#62b23a';
+    const folhaClara = '#8ad456';
+    const folhaEscura = '#4f9a2f';
+    const petala = '#f6be24';
+    const petalaClara = '#fbd444';
+    const petalaSombra = '#e59b18';
+    const disco = '#f5cb2e';
+    const discoClaro = '#f8dc58';
+    const iris = '#8cc63a';
+    const pupila = '#261e14';
+    const boca = '#d45244';
+
+    // Pernas finas verdes com pés folhados ('limb' em exatamente 2 clusters D: LDM/RDM, minY=0).
+    h.pair(0.17, 0.31, 0.02, 0.11, 0.60, 0.11, caule, 'limb');
+    h.pair(0.18, 0.05, -0.07, 0.16, 0.10, 0.28, folhaEscura, 'limb');
+
+    // Tronco fino verde + duas folhas compridas caídas dos ombros logo sob a flor ('body').
+    h.box(0, 0.73, 0.02, 0.34, 0.42, 0.24, caule, 'body');
+    h.pair(0.25, 0.93, 0.11, 0.40, 0.12, 0.10, folha, 'body');
+    h.pair(0.45, 0.86, 0.11, 0.15, 0.12, 0.09, folhaClara, 'body'); // maxX/minX = ±0.525 exatos
+
+    // Braços finos esticados mais abaixo terminando em pequenas folhas/mãos ('body').
+    h.pair(0.23, 0.71, -0.02, 0.30, 0.07, 0.07, caule, 'body');
+    h.pair(0.38, 0.68, -0.04, 0.12, 0.12, 0.08, folhaClara, 'body');
+
+    // Pescoço fino ligado ao grande disco floral (minY de head=0.86; pivô equilibrado em X=0).
+    h.box(0, 0.96, 0.01, 0.13, 0.20, 0.14, caule, 'head');
+    h.box(0, 1.16, -0.02, 0.40, 0.36, 0.16, disco, 'head');
+    h.box(0, 1.16, -0.11, 0.32, 0.28, 0.14, discoClaro, 'head');
+
+    // Coroa de pétalas amarelas/laranja brilhantes ao redor da face (8 direções da flor vista de frente).
+    h.box(0, 1.34, 0.01, 0.16, 0.12, 0.14, petalaClara, 'head'); // maxY = 1.40 exato
+    h.box(0, 0.97, 0.04, 0.16, 0.14, 0.14, petalaSombra, 'head');
+    h.pair(0.23, 1.16, 0.0, 0.18, 0.14, 0.14, petala, 'head');
+    h.pair(0.18, 1.30, 0.02, 0.15, 0.14, 0.12, petalaClara, 'head');
+    h.pair(0.19, 1.01, 0.02, 0.15, 0.14, 0.14, petala, 'head');
+
+    // Olhos grandes verdes/amarelos rentes à face com pupilas escuras e sorriso aberto.
+    h.pair(0.08, 1.18, -0.16, 0.10, 0.12, 0.10, iris, 'head');
+    h.pair(0.08, 1.18, -0.19, 0.06, 0.08, 0.08, pupila, 'head');
+    h.box(0, 1.05, -0.16, 0.13, 0.08, 0.08, boca, 'head');
+  },
+};
+
+// #216 Teddiursa — ursinho bípede pequeno castanho-avermelhado, rechonchudo, com focinho e patas
+// creme, orelhas redondas e marca amarelo-clara em crescente na testa (sem anel na barriga!).
+// Porte meta: width=1.01, height=1.23 (minX=-0.505, maxX=0.505, minY=0, maxY=1.23 exatos).
+const TEDDIURSA: SpeciesArt = {
+  build(h) {
+    const pelo = '#b57440';
+    const peloEsc = '#a36335';
+    const peloClaro = '#c4844c';
+    const creme = '#efd9b4';
+    const orelhaInt = '#4a2e1c';
+    const marca = '#f9dc5c';
+    const olho = '#1e1512';
+    const nariz = '#241814';
+    const boca = '#5a3324';
+
+    // Patas curtas castanhas com patas largas creme ('limb' em LDM/RDM, minY=0 exato).
+    h.pair(0.20, 0.20, 0, 0.20, 0.36, 0.24, peloEsc, 'limb');
+    h.pair(0.21, 0.07, -0.05, 0.24, 0.14, 0.30, creme, 'limb');
+
+    // Tronco rechonchudo castanho (barriga lisa sem anel amarelo) e braços curtos abertos com patas creme.
+    h.box(0, 0.46, 0.02, 0.58, 0.46, 0.46, pelo, 'body');
+    h.box(0, 0.30, 0.03, 0.50, 0.22, 0.42, peloEsc, 'body');
+    h.box(0, 0.68, -0.02, 0.46, 0.22, 0.40, pelo, 'body');
+    h.pair(0.35, 0.57, -0.03, 0.26, 0.20, 0.24, pelo, 'body');
+    h.pair(0.45, 0.54, -0.05, 0.11, 0.16, 0.22, creme, 'body'); // maxX/minX = ±0.505 exatos
+
+    // Cabeça grande e redonda (pivô centrado em X=0).
+    h.box(0, 0.92, -0.01, 0.64, 0.44, 0.50, pelo, 'head');
+    h.box(0, 1.13, 0, 0.50, 0.12, 0.44, peloClaro, 'head');
+    h.pair(0.38, 1.13, -0.01, 0.25, 0.20, 0.20, peloEsc, 'head'); // maxY = 1.23 exato
+    h.pair(0.38, 1.13, -0.09, 0.12, 0.12, 0.08, orelhaInt, 'head');
+    h.pair(0.27, 0.85, -0.05, 0.14, 0.22, 0.38, pelo, 'head');
+
+    // Cara/focinho creme-bege em camadas suaves: bochechas creme, focinho, nariz e boquinha.
+    h.pair(0.14, 1.01, -0.23, 0.10, 0.11, 0.10, olho, 'head');
+    h.box(0, 0.86, -0.24, 0.50, 0.16, 0.10, creme, 'head');
+    h.box(0, 0.85, -0.27, 0.32, 0.16, 0.12, creme, 'head');
+    h.box(0, 0.89, -0.30, 0.11, 0.06, 0.10, nariz, 'head');
+    h.box(0, 0.82, -0.29, 0.12, 0.06, 0.10, boca, 'head');
+
+    // Marca amarelo-clara na testa (disco redondo de mel entre os olhos, sem coplanaridade).
+    h.box(0, 1.11, -0.24, 0.16, 0.12, 0.10, marca, 'head');
+    h.box(0, 1.11, -0.23, 0.10, 0.18, 0.10, marca, 'head');
+  },
+};
+
+// #217 Ursaring — urso grande e imponente marrom-escuro de floresta, ombros largos, anel amarelo-dourado
+// enorme no centro da barriga/peito ('body'), focinho bege com presas, olhos bravos e patas com garras.
+// Porte meta: width=1.42, height=1.88 (minX=-0.71, maxX=0.71, minY=0, maxY=1.88 exatos).
+const URSARING: SpeciesArt = {
+  build(h) {
+    const pelo = '#7c4e2d';
+    const peloEsc = '#684026';
+    const anel = '#e8c44a';
+    const anelClaro = '#f0d268';
+    const focinho = '#dfc38e';
+    const nariz = '#1c1410';
+    const olho = '#1a120e';
+    const sobrancelha = '#3d2415';
+    const dente = '#f4efe0';
+    const garra = '#d4c7ae';
+    const bocaEscura = '#2e1a12';
+
+    // Pernas fortes com garras claras nos dedos ('limb' em exatamente LDM/RDM, minY=0).
+    h.pair(0.27, 0.31, 0.0, 0.28, 0.62, 0.36, peloEsc, 'limb');
+    h.pair(0.27, 0.05, -0.19, 0.22, 0.08, 0.14, garra, 'limb');
+
+    // Tronco largo marrom-escuro de ombros musculosos (peito 1.04 de largura dá a gola de ombros).
+    h.box(0, 0.86, 0.02, 0.86, 0.62, 0.62, pelo, 'body');
+    h.box(0, 1.24, 0.02, 1.04, 0.46, 0.60, pelo, 'body');
+
+    // GRANDE ANEL AMARELO-DOURADO VAZADO NO CENTRO DA BARRIGA/PEITO (em 'body'):
+    // 4 barras formam o aro e o miolo mostra a própria pelagem marrom do tronco ao fundo.
+    h.box(0, 1.31, -0.29, 0.58, 0.14, 0.18, anel, 'body');
+    h.box(0, 0.81, -0.29, 0.58, 0.14, 0.18, anel, 'body');
+    h.pair(0.22, 1.06, -0.28, 0.12, 0.38, 0.18, anelClaro, 'body');
+
+    // Braços fortes caídos para fora com garras claras (em 'body', nunca em 'limb') e juba dos ombros.
+    h.pair(0.53, 1.12, -0.01, 0.26, 0.56, 0.34, peloEsc, 'body');
+    h.pair(0.62, 0.78, -0.06, 0.18, 0.44, 0.30, pelo, 'body'); // maxX/minX = ±0.71 exatos
+    h.pair(0.62, 0.57, -0.21, 0.13, 0.11, 0.12, garra, 'body');
+    h.pair(0.42, 1.40, 0.0, 0.22, 0.18, 0.48, peloEsc, 'body'); // pelugem áspera dos ombros
+
+    // Cabeça relativamente menor que os ombros largos; orelhas arredondadas atingem maxY=1.88 exato.
+    h.box(0, 1.61, -0.04, 0.52, 0.38, 0.44, pelo, 'head');
+    h.pair(0.23, 1.78, -0.02, 0.18, 0.20, 0.18, peloEsc, 'head');
+
+    // Focinho bege em camadas suaves com nariz preto, olhos bravos e presas pequenas para baixo.
+    h.box(0, 1.54, -0.25, 0.34, 0.20, 0.14, focinho, 'head');
+    h.box(0, 1.59, -0.29, 0.12, 0.06, 0.10, nariz, 'head');
+    h.pair(0.14, 1.68, -0.22, 0.09, 0.07, 0.10, olho, 'head');
+    h.pair(0.12, 1.73, -0.24, 0.17, 0.07, 0.12, sobrancelha, 'head');
+    h.box(0, 1.48, -0.30, 0.24, 0.06, 0.10, bocaEscura, 'head');
+    h.pair(0.06, 1.46, -0.30, 0.06, 0.08, 0.08, dente, 'head');
+  },
+};
+
 export const ART_B07: Record<number, SpeciesArt> = {
   196: ESPEON,
   197: UMBREON,
@@ -615,4 +811,8 @@ export const ART_B07: Record<number, SpeciesArt> = {
   187: HOPPIP,
   188: SKIPLOOM,
   189: JUMPLUFF,
+  191: SUNKERN,
+  192: SUNFLORA,
+  216: TEDDIURSA,
+  217: URSARING,
 };

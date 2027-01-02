@@ -794,6 +794,217 @@ const PICHU: SpeciesArt = {
   },
 };
 
+// #170 Chinchou — peixe-lanterninha azul-cobalto/índigo com bocão rosa arredondado
+// projetado e rebaixado no centro, olhos grandes redondos escuros, nadadeiras azuis
+// claras, cauda bifurcada índigo e duas antenas longas curvadas para fora em arco
+// terminando em bolas de luz amarelas brilhantes penduradas nas laterais externas.
+// Coordenadas já normalizadas (minX=-0,40, maxX=0,40, minY=0, maxY=1,23,
+// minZ=-0,36, maxZ=0,36 -> cx=0, cz=0, sx=sy=sz=1, todas as caixas finais em 2 casas).
+const CHINCHOU: SpeciesArt = {
+  build(h) {
+    const azul = '#4a6bc8';
+    const azulEsc = '#3d5bb4';
+    const azulCl = '#8fb4ea';
+    const haste = '#2e4182';
+    const luz = '#f7d84c';
+    const luzClara = '#fae479';
+    const labio = '#f096ac';
+    const boca = '#c84a62';
+    const olhoEsc = '#1d2030';
+
+    // Corpo peixe arredondado azul-cobalto, mais fundo em Z para ler como peixe de perfil.
+    h.box(0, 0.38, 0.02, 0.46, 0.36, 0.52, azul, 'body');           // x ±0,23, y 0,20..0,56, z -0,24..0,28
+    h.box(0, 0.20, 0.02, 0.32, 0.20, 0.36, azulEsc, 'body');        // ventre y 0,10..0,30 (ov corpo Y 0,10)
+    h.box(0, 0.08, 0.02, 0.18, 0.16, 0.20, azulEsc, 'body');        // barbatana ventral minY=0 exato (ov ventre Y 0,06)
+    h.pair(0.24, 0.34, -0.06, 0.14, 0.14, 0.22, azulCl, 'wing');    // peitorais azuis claras (ov corpo X 0,06)
+
+    // Cauda bifurcada azul-índigo em 'tail' (maxZ = 0,36 exato).
+    h.box(0, 0.40, 0.22, 0.22, 0.26, 0.24, azulEsc, 'tail');        // pedúnculo z 0,10..0,34 (ov corpo Z 0,18, ov lobos Z 0,12)
+    h.box(0, 0.56, 0.29, 0.12, 0.20, 0.14, azul, 'tail');           // lobo superior y 0,46..0,66 (ov pedúnculo Y 0,07)
+    h.box(0, 0.24, 0.29, 0.12, 0.20, 0.14, azul, 'tail');           // lobo inferior y 0,14..0,34 (entalhe 0,12)
+
+    // Cabeça frontal fundida ao corpo (face em z=-0,32).
+    h.box(0, 0.41, -0.16, 0.42, 0.38, 0.32, azul, 'head');          // x ±0,21, y 0,22..0,60, z -0,32..0,00
+
+    // Bocão rosa arredondado projetado à frente (lábios até z=-0,36, interior rebaixado em -0,34).
+    h.box(0, 0.40, -0.28, 0.18, 0.06, 0.16, labio, 'head');         // lábio superior y 0,37..0,43
+    h.box(0, 0.26, -0.28, 0.18, 0.06, 0.16, labio, 'head');         // lábio inferior y 0,23..0,29 (ov cabeça Y 0,06)
+    h.pair(0.09, 0.33, -0.28, 0.06, 0.08, 0.16, labio, 'head');     // cantos lábios x 0,06..0,12, y 0,29..0,37
+    h.box(0, 0.33, -0.27, 0.12, 0.08, 0.14, boca, 'head');          // boca interior y 0,29..0,37, frente -0,34
+
+    // Olhos GRANDES AMARELOS da arte oficial com pupila escura (distinguem Chinchou
+    // de peixes azuis comuns e combinam com as luzes das antenas!):
+    h.pair(0.13, 0.51, -0.29, 0.12, 0.14, 0.14, luz, 'head');       // íris amarela
+    h.pair(0.13, 0.51, -0.34, 0.05, 0.10, 0.10, olhoEsc, 'head');   // pupila vertical escura (frente -0,39, à frente da íris)
+
+    // Antenas longas curvadas para fora em arco aberto: sobem da coroa (x 0,05..0,18),
+    // fecham o topo do arco em y 0,97..1,23 (maxY=1,23) e descem por fora (x 0,29..0,37)
+    // terminando em grandes bolas amarelas penduradas ao lado do rosto (x até ±0,40).
+    h.pair(0.10, 0.70, -0.12, 0.10, 0.32, 0.08, haste, 'head');     // S1 base x 0,05..0,15, y 0,54..0,86 (ov cabeça Y 0,06, Z 0,08)
+    h.pair(0.12, 0.92, -0.12, 0.12, 0.22, 0.06, haste, 'head');     // S2 curva x 0,06..0,18, y 0,81..1,03, z -0,15..-0,09 (ov S1 X 0,09, Y 0,05, Z 0,06)
+    h.pair(0.22, 1.10, -0.12, 0.28, 0.26, 0.07, haste, 'head');     // S3 topo arco x 0,08..0,36, y 0,97..1,23 maxY=1,23, z -0,155..-0,085 (ov S2 X 0,10, Y 0,06, Z 0,06)
+    h.pair(0.33, 0.86, -0.13, 0.08, 0.32, 0.08, haste, 'head');     // S4 perna externa x 0,29..0,37, y 0,70..1,02, z -0,17..-0,09 (ov S3 X 0,07, Y 0,05, Z 0,065)
+    h.pair(0.33, 0.64, -0.13, 0.14, 0.28, 0.14, luz, 'head');       // BOLA AMARELA grande x 0,26..0,40 maxX=0,40, y 0,50..0,78 (ov S4 X 0,08, Y 0,08, Z 0,09)
+    h.pair(0.33, 0.63, -0.19, 0.09, 0.16, 0.12, luzClara, 'head');  // núcleo claro da luz x 0,285..0,375, y 0,55..0,71, z -0,25..-0,13 (ov bola Z 0,07)
+  },
+};
+
+// #171 Lanturn — peixe-vidro grande azul-marinho profundo e amarelo-dourado, com cauda
+// amarela bifurcada, nadadeiras amarelas, queixo amarelo e bocão rosa arredondado, olhos
+// grandes com íris vermelha/pupila e brilho, e duas antenas curtas e espessas projetadas
+// para frente terminando em DUAS GRANDES BOLAS DE LUZ AMARELAS à frente da testa.
+// Normalizado direto: minX=-0,505, maxX=0,505, minY=0, maxY=1,62, simétrico em X e Z.
+const LANTURN: SpeciesArt = {
+  build(h) {
+    const marinho = '#5a74b4';
+    const marinho2 = '#4a62a0';
+    const amarelo = '#f2c038';
+    const luzAm = '#f7d84c';
+    const labio = '#ec88a0';
+    const boca = '#c44864';
+    const iris = '#b8303c';
+    const pupila = '#1b1624';
+    const branco = '#ffffff';
+
+    // Corpo peixe redondo grande azul-marinho com barbatana anal e dorsal amarelas.
+    h.box(0, 0.62, 0.02, 0.72, 0.74, 0.66, marinho, 'body');        // x ±0,36, y 0,25..0,99, z -0,31..0,35
+    h.box(0, 1.02, 0.02, 0.52, 0.20, 0.48, marinho2, 'body');       // coroa superior y 0,92..1,12 (ov corpo Y 0,07)
+    h.box(0, 0.15, 0.08, 0.28, 0.30, 0.30, amarelo, 'body');        // barbatana anal amarela minY=0 (ov corpo Y 0,05)
+    h.box(0, 1.10, 0.20, 0.14, 0.20, 0.32, marinho2, 'body');       // barbatana dorsal azul-marinho atrás das luzes y 1,00..1,20 (ov coroa Y 0,12, Z 0,24)
+    h.pair(0.40, 0.56, -0.04, 0.21, 0.22, 0.30, amarelo, 'wing');   // peitorais amarelas x±w/2 = ±0,505 exato (ov corpo X 0,065)
+
+    // Cauda amarela bifurcada larga ('tail', maxZ = 0,68 exato).
+    h.box(0, 0.62, 0.42, 0.32, 0.36, 0.28, amarelo, 'tail');        // pedúnculo amarelo z 0,28..0,56 (ov corpo Z 0,07)
+    h.box(0, 0.86, 0.58, 0.14, 0.32, 0.20, amarelo, 'tail');        // lobo superior z 0,48..0,68 (ov pedúnculo Y 0,12, Z 0,08)
+    h.box(0, 0.38, 0.58, 0.14, 0.32, 0.20, amarelo, 'tail');        // lobo inferior y 0,22..0,54 (entalhe 0,16)
+
+    // Cabeça frontal azul-marinho (face em z=-0,48).
+    h.box(0, 0.64, -0.29, 0.64, 0.62, 0.38, marinho, 'head');       // x ±0,32, y 0,33..0,95, z -0,48..-0,10
+
+    // Queixo/raia amarela e bocão rosa arredondado com interior rebaixado.
+    h.box(0, 0.34, -0.47, 0.32, 0.14, 0.16, amarelo, 'head');       // queixo amarelo y 0,27..0,41, z -0,55..-0,39 (ov cabeça Y 0,08, Z 0,09)
+    h.box(0, 0.60, -0.49, 0.28, 0.06, 0.18, labio, 'head');         // lábio superior y 0,57..0,63
+    h.box(0, 0.44, -0.49, 0.28, 0.06, 0.18, labio, 'head');         // lábio inferior y 0,41..0,47 (toca queixo sem sobrepor)
+    h.pair(0.11, 0.52, -0.49, 0.06, 0.10, 0.18, labio, 'head');     // cantos lábios x 0,08..0,14, y 0,47..0,57
+    h.box(0, 0.52, -0.48, 0.16, 0.10, 0.18, boca, 'head');          // interior boca y 0,47..0,57, frente -0,57 (rebaixado)
+
+    // Olhos GRANDES vermelhos expressivos do oficial (sem moldura quadrada amarela):
+    h.pair(0.21, 0.75, -0.49, 0.14, 0.17, 0.16, iris, 'head');      // íris vermelha grande (frente -0,57)
+    h.pair(0.21, 0.75, -0.53, 0.05, 0.09, 0.10, pupila, 'head');    // pupila vertical escura (frente -0,57 -> -0,57? ajustar z abaixo)
+    h.pair(0.20, 0.79, -0.55, 0.045, 0.045, 0.10, branco, 'head');  // brilho (frente -0,58)
+
+    // Antenas curtas e espessas saindo da frente da testa para cima/frente, com bolas grandes.
+    h.pair(0.24, 1.04, -0.40, 0.11, 0.32, 0.14, marinho2, 'head');  // haste base x 0,185..0,295, y 0,88..1,20 (ov cabeça Y 0,07, Z 0,14)
+    h.pair(0.24, 1.28, -0.48, 0.12, 0.32, 0.24, marinho2, 'head');  // haste frente x 0,18..0,30, y 1,12..1,44 (ov base X 0,12, Y 0,08, Z 0,11)
+    h.pair(0.25, 1.49, -0.53, 0.26, 0.26, 0.22, luzAm, 'head');     // BOLA AMARELA grande x 0,12..0,38, y 1,36..1,62 maxY=1,62 (ov haste X 0,12, Y 0,08, Z 0,14)
+  },
+};
+
+// #173 Cleffa — bebê fada rosa-claro com silhueta de ESTRELA DE CINCO PONTAS: duas orelhas
+// grandes pontudas em V apontando para cima/fora, dois braços pontudos saindo para os
+// lados e duas pernas/pés pontudos abertos para baixo/fora em 'limb' (LDM/RDM), com
+// entalhes fundos entre as pontas, mini-espiral marrom-rosada discreta na testa, olhos
+// pretos grandes ovais, bochechas rosadas e sorriso pequeno. Sem cachimbo de Jigglypuff.
+// Normalizado direto: minX=-0,39, maxX=0,39, minY=0, maxY=0,92, minZ=-0,25, maxZ=0,25.
+const CLEFFA: SpeciesArt = {
+  build(h) {
+    const rosa = '#f9dbe6';
+    const rosaSombra = '#f2c8d8';
+    const marrom = '#5e4738';
+    const marromCl = '#7a5e4a';
+    const bochecha = '#f2a0b8';
+    const espiral = '#b87a8e';
+    const preto = '#241e26';
+    const sorriso = '#7a4456';
+
+    // Núcleo do corpo em estrela de cinco pontas arredondadas ('body').
+    h.box(0, 0.42, 0, 0.36, 0.34, 0.32, rosa, 'body');              // tronco x ±0,18, y 0,25..0,59
+    h.pair(0.21, 0.46, 0, 0.16, 0.16, 0.20, rosa, 'body');          // braço base
+    h.pair(0.29, 0.44, 0, 0.12, 0.12, 0.16, rosa, 'body');
+    h.pair(0.34, 0.42, 0, 0.10, 0.08, 0.12, rosaSombra, 'body');    // ponta braço maxX = 0,39
+
+    // Pernas/pontas inferiores abertas em 'limb' (minY=0 exato).
+    h.pair(0.12, 0.21, 0, 0.14, 0.20, 0.20, rosa, 'limb');
+    h.pair(0.17, 0.08, -0.01, 0.12, 0.16, 0.16, rosaSombra, 'limb');
+
+    // Cabeça arredondada macia na parte superior (pivô centrado).
+    h.box(0, 0.56, 0, 0.42, 0.34, 0.36, rosa, 'head');
+    h.box(0, 0.72, -0.01, 0.28, 0.08, 0.28, rosa, 'head');          // topo entre as orelhas y até 0,76
+
+    // GRANDES ORELHAS TRIANGULARES COM PONTA/MIOLO MARROM-ESCURO (traço nº1 da Cleffa
+    // na arte oficial — orelhas largas caindo para cima/lados com interior marrom!).
+    h.pair(0.21, 0.76, 0, 0.20, 0.22, 0.22, marrom, 'head');        // base marrom larga x 0,11..0,31, y 0,65..0,87
+    h.pair(0.29, 0.85, -0.01, 0.16, 0.14, 0.18, marromCl, 'head');  // ponta marrom clara
+    h.pair(0.34, 0.89, -0.01, 0.10, 0.06, 0.12, marrom, 'head');    // ponta final maxY = 0,92, x até 0,39 EXATO
+
+    // Rosto: olhinhos pretos ovalados, bochechas rosadas e sorriso FINO em U pequeno.
+    h.pair(0.10, 0.54, -0.19, 0.06, 0.10, 0.12, preto, 'head');     // olhos finos ovais (oficial tem olhinhos pretos delicados!)
+    h.pair(0.17, 0.46, -0.19, 0.06, 0.04, 0.12, bochecha, 'head');  // bochechas rosadas finas
+    h.box(0, 0.45, -0.19, 0.10, 0.025, 0.10, sorriso, 'head');      // sorriso fino central
+    h.pair(0.06, 0.47, -0.19, 0.03, 0.03, 0.10, sorriso, 'head');   // cantos do sorriso
+
+    // Mini-espiral marrom-rosada na testa (acima dos olhos, entre eles).
+    h.box(0, 0.68, -0.19, 0.07, 0.05, 0.08, espiral, 'head');
+    h.box(0.02, 0.63, -0.19, 0.05, 0.05, 0.08, espiral, 'head');
+  },
+};
+
+// #174 Igglybuff — bolinha bebê rosa bem clara e macia (#f9d4e0), quase esférica também
+// de perfil, com orelhas curtas arredondadas de interior rosa-escuro nas laterais do
+// topo, olhos pequenos vermelho-escuros arredondados na metade superior do rosto (NÃO
+// olhos gigantes cianos de Jigglypuff), boca aberta fofa com língua rosa bem abaixo
+// dos olhos e pequeno cachinho rosa em espiral na testa e no topo.
+// Normalizado direto: minX=-0,385, maxX=0,385, minY=0, maxY=0,9, minZ=-0,35, maxZ=0,35.
+const IGGYBUFF: SpeciesArt = {
+  build(h) {
+    const rosaBebe = '#f9d4e0';
+    const rosaBase = '#f8c4d8';
+    const orelhaEsc = '#e596b4';
+    const curl = '#f2b8cc';
+    const curlLinha = '#eaa4be';
+    const olhoVerm = '#d8385c';
+    const olhoEsc = '#3e1020';
+    const boca = '#b04364';
+    const lingua = '#f57fa4';
+
+    // Corpo-esfera em degraus arredondados (mais estreito embaixo e no pescoço, largo no meio).
+    h.box(0, 0.36, 0.04, 0.62, 0.32, 0.62, rosaBebe, 'body');       // barriga redonda x ±0,31, y 0,20..0,52, z -0,27..0,35 maxZ=0,35
+    h.box(0, 0.17, 0.03, 0.46, 0.22, 0.46, rosaBase, 'body');       // base inferior y 0,06..0,28 (ov barriga Y 0,08)
+    h.box(0, 0.54, 0, 0.54, 0.22, 0.50, rosaBebe, 'body');          // ponte pescoço x ±0,27, y 0,43..0,65 (ov barriga Y 0,09)
+    h.pair(0.30, 0.38, -0.02, 0.12, 0.12, 0.16, rosaBebe, 'body');  // bracinhos curtos x 0,24..0,36, y 0,32..0,44 (ov barriga X 0,07, Y 0,12, Z 0,13)
+
+    // Pezinhos bebês em 'limb' (2 clusters LDM/RDM, minY=0 exato).
+    h.pair(0.12, 0.08, -0.02, 0.14, 0.16, 0.18, rosaBase, 'limb');  // pés x 0,05..0,19, y 0..0,16 (ov base Y 0,10)
+
+    // Cabeça bola fundida ao corpo (face frontal em z=-0,26, aninhada em X/Z dentro da barriga).
+    h.box(0, 0.63, 0, 0.64, 0.30, 0.52, rosaBebe, 'head');          // cabeça x ±0,32, y 0,48..0,78, z -0,26..0,26 (ov ponte X 0,54, Y 0,16, Z 0,50)
+    h.box(0, 0.79, -0.01, 0.44, 0.12, 0.38, rosaBebe, 'head');      // coroa x ±0,22, y 0,73..0,85 (ov cabeça Y 0,05)
+
+    // Orelhas curtas arredondadas nas laterais do topo com miolo rosa-escuro (maxX=±0,385).
+    h.pair(0.30, 0.73, -0.05, 0.14, 0.16, 0.24, rosaBebe, 'head');  // orelha base x 0,23..0,37, y 0,65..0,81, z -0,17..0,07 (ov cabeça X 0,08, Y 0,13)
+    h.pair(0.34, 0.77, -0.04, 0.09, 0.12, 0.16, rosaBebe, 'head');  // orelha topo arredondada x 0,295..0,385 maxX=0,385, y 0,71..0,83 (ov base X 0,075, Y 0,10)
+    h.pair(0.30, 0.72, -0.18, 0.08, 0.10, 0.12, orelhaEsc, 'head'); // miolo rosa-escuro x 0,26..0,34, y 0,67..0,77, z -0,24..-0,12 (ov base Z 0,05, frente -0,24)
+
+    // Cachinho pequeno e fofo no topo (maxY=0,9 exato).
+    h.box(0, 0.84, -0.04, 0.18, 0.10, 0.14, curl, 'head');          // cachimbo base x -0,09..0,09, y 0,79..0,89 (ov coroa Y 0,06)
+    h.box(0.02, 0.86, -0.05, 0.10, 0.08, 0.10, curl, 'head');       // cachimbo topo y 0,82..0,90 maxY=0,9 (ov base X 0,10, Y 0,07, Z 0,08)
+
+    // Espiral pequena rosa na testa acima dos olhos (2 segmentos em L tocando em Y=0,62).
+    h.box(-0.02, 0.65, -0.27, 0.10, 0.06, 0.12, curlLinha, 'head'); // S1 x -0,07..0,03, y 0,62..0,68, z -0,33..-0,21 (ov cabeça Z 0,05)
+    h.box(0.03, 0.59, -0.27, 0.06, 0.06, 0.12, curlLinha, 'head');  // S2 x 0..0,06, y 0,56..0,62, z -0,33..-0,21 (toca S1 em 0,62)
+
+    // OLHÕES GRANDES VERMELHO-ROSADOS BRILHANTES (oficial do Igglybuff: grandes olhos
+    // carmim/rosa com pupila escura e brilho branco — cor de olho diferente do ciano de Jigglypuff!):
+    h.pair(0.16, 0.54, -0.28, 0.13, 0.17, 0.14, olhoVerm, 'head');  // olho rosa-vermelho grande
+    h.pair(0.16, 0.53, -0.31, 0.06, 0.10, 0.10, olhoEsc, 'head');   // pupila escura (frente -0,36)
+    h.pair(0.14, 0.59, -0.33, 0.024, 0.028, 0.06, '#ffffff', 'head'); // brilho branco delicado no topo do olho
+
+    // Boca aberta fofa e língua rosa bem abaixo dos olhos (sobre a barriga rosa).
+    h.box(0, 0.41, -0.28, 0.12, 0.08, 0.12, boca, 'head');          // boca x -0,06..0,06, y 0,37..0,45, z -0,34..-0,22 (ov barriga X 0,12, Y 0,08, Z 0,05)
+    h.box(0, 0.39, -0.30, 0.08, 0.06, 0.10, lingua, 'head');        // língua x -0,04..0,04, y 0,36..0,42, z -0,35..-0,25 (ov boca X 0,08, Y 0,05, Z 0,09)
+  },
+};
+
 export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   152: CHIKORITA,
   153: BAYLEEF,
@@ -814,4 +1025,8 @@ export const ART_B06: Readonly<Record<number, SpeciesArt>> = {
   185: SUDOWOODO,
   169: CROBAT,
   172: PICHU,
+  170: CHINCHOU,
+  171: LANTURN,
+  173: CLEFFA,
+  174: IGGYBUFF,
 };

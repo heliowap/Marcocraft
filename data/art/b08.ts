@@ -2,6 +2,166 @@
 // Referências por espécie em /tmp/opencode/refs/<slug>.json.
 import type { SpeciesArt } from '../../packages/shared/src/species/art.js';
 
+// #236 Tyrogue — bebê de luta marrom-rosado, de shorts azul-acinzentados com pernas
+// separadas, pés largos no chão e braços flexionados com faixas claras nos punhos.
+const TYROGUE: SpeciesArt = {
+  build(h) {
+    const pele = '#c98a72';
+    const peleClara = '#d89b82';
+    const peleSombra = '#b97a62';
+    const shorts = '#5a6f9c';
+    const pe = '#5e4032';
+    const topete = '#6e4234';
+    const olho = '#241e26';
+    const branco = '#f5efe8';
+    const boca = '#5e352e';
+    const faixa = '#ece5da';
+
+    h.box(0, 0.36, 0, 0.44, 0.14, 0.32, shorts, 'body');
+    h.pair(0.12, 0.27, 0, 0.2, 0.14, 0.32, shorts, 'body');
+    h.box(0, 0.49, 0, 0.38, 0.18, 0.28, pele, 'body');
+    h.box(0, 0.53, -0.01, 0.4, 0.12, 0.3, peleClara, 'body');
+    h.box(0, 0.6, -0.01, 0.24, 0.12, 0.24, peleSombra, 'body');
+
+    h.pair(0.12, 0.18, 0, 0.14, 0.18, 0.2, pele, 'limb');
+    h.pair(0.16, 0.07, -0.02, 0.24, 0.14, 0.32, pe, 'limb');
+
+    h.pair(0.23, 0.5, 0, 0.16, 0.16, 0.2, pele, 'body');
+    h.pair(0.27, 0.52, -0.12, 0.14, 0.14, 0.22, pele, 'body');
+    h.pair(0.28, 0.54, -0.18, 0.14, 0.1, 0.08, faixa, 'body');
+    h.pair(0.3, 0.55, -0.23, 0.12, 0.12, 0.12, peleClara, 'body');
+
+    h.box(0, 0.67, -0.02, 0.48, 0.26, 0.4, pele, 'head');
+    h.pair(0.24, 0.66, -0.01, 0.1, 0.1, 0.12, peleSombra, 'head');
+    h.box(0, 0.8, 0, 0.18, 0.1, 0.18, topete, 'head');
+    h.pair(0.12, 0.68, -0.22, 0.11, 0.12, 0.12, olho, 'head');
+    h.pair(0.1, 0.7, -0.27, 0.05, 0.05, 0.08, branco, 'head');
+    h.pair(0.12, 0.75, -0.22, 0.14, 0.06, 0.12, topete, 'head');
+    h.box(0, 0.57, -0.22, 0.12, 0.05, 0.12, boca, 'head');
+  },
+};
+
+// #237 Hitmontop — pião azul-ardoise com corpo esférico, coroa-anel horizontal de
+// bordas pontiagudas e cone na cabeça, pernas-lâmina em A e mãos curtas.
+const HITMONTOP: SpeciesArt = {
+  build(h) {
+    const azul = '#6b8fc4';
+    const azulEsc = '#4f76ad';
+    const azulCla = '#8fb2e0';
+    const pele = '#d8b088';
+    const olho = '#1e1c26';
+    const branco = '#f4f6fb';
+
+    h.box(0, 0.66, 0, 0.74, 0.5, 0.68, azul, 'body');
+    h.box(0, 0.88, 0.02, 0.58, 0.22, 0.56, azulCla, 'body');
+    h.box(0, 0.44, 0, 0.56, 0.2, 0.56, azulEsc, 'body');
+    h.box(0, 0.56, 0, 0.78, 0.12, 0.72, azulEsc, 'body');
+
+    h.pair(0.36, 0.68, 0, 0.2, 0.2, 0.24, azul, 'body');
+    h.pair(0.46, 0.62, -0.05, 0.18, 0.18, 0.22, pele, 'body');
+
+    h.box(0, 0.88, -0.14, 0.54, 0.3, 0.44, pele, 'head');
+    h.pair(0.12, 0.86, -0.37, 0.12, 0.12, 0.12, olho, 'head');
+    h.pair(0.1, 0.88, -0.42, 0.06, 0.06, 0.08, branco, 'head');
+    h.pair(0.12, 0.92, -0.37, 0.14, 0.06, 0.12, azulEsc, 'head');
+    h.box(0, 0.77, -0.37, 0.12, 0.06, 0.12, olho, 'head');
+
+    // Anel-coroa horizontal de bordas pontiagudas em cruz octogonal + cone achatado.
+    h.box(0, 1.04, 0, 1.1, 0.12, 0.72, azulEsc, 'head');
+    h.box(0, 1.04, 0, 0.72, 0.12, 1.1, azulEsc, 'head');
+    h.box(0, 1.08, 0, 0.92, 0.1, 0.92, azulCla, 'head');
+    h.box(0, 1.18, 0, 0.8, 0.2, 0.8, azul, 'head');
+    h.box(0, 1.3, 0, 0.56, 0.16, 0.56, azulCla, 'head');
+    h.box(0, 1.39, 0, 0.26, 0.12, 0.26, azul, 'head');
+
+    h.pair(0.24, 0.38, 0, 0.32, 0.24, 0.34, azulCla, 'limb');
+    h.pair(0.33, 0.22, -0.01, 0.24, 0.24, 0.3, azul, 'limb');
+    h.pair(0.4, 0.08, -0.02, 0.16, 0.16, 0.26, azulEsc, 'limb');
+  },
+};
+
+// #239 Elekid — bebê elétrico amarelo com duas listras pretas (a inferior em
+// zigue-zague), tomadas pretas de duas pontas paralelas em gancho na cabeça.
+const ELEKID: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f4d84e';
+    const preto = '#1e1c22';
+    const branco = '#f8f4e8';
+    const boca = '#6e2434';
+
+    h.box(0, 0.34, 0.01, 0.48, 0.28, 0.42, amarelo, 'body');
+    h.box(0, 0.47, 0.01, 0.42, 0.14, 0.38, amarelo, 'body');
+    h.box(0, 0.44, 0.01, 0.52, 0.08, 0.46, preto, 'body');
+    h.pair(0.18, 0.32, 0, 0.16, 0.08, 0.44, preto, 'body');
+    h.box(0, 0.29, 0, 0.3, 0.08, 0.44, preto, 'body');
+
+    h.pair(0.27, 0.43, -0.01, 0.16, 0.12, 0.16, amarelo, 'body');
+    h.pair(0.31, 0.42, -0.06, 0.1, 0.1, 0.12, preto, 'body');
+
+    h.pair(0.12, 0.16, 0, 0.14, 0.2, 0.2, amarelo, 'limb');
+    h.pair(0.13, 0.06, -0.03, 0.18, 0.12, 0.24, preto, 'limb');
+
+    h.box(0, 0.6, 0, 0.5, 0.24, 0.44, amarelo, 'head');
+
+    // Tomadas laterais: soquete preto na lateral da cabeça, duas pontas paralelas
+    // pretas por lado e bico externo em gancho (topo maxY = 0,90).
+    h.pair(0.25, 0.68, 0, 0.18, 0.12, 0.2, preto, 'head');
+    h.pair(0.2, 0.79, 0, 0.06, 0.22, 0.1, preto, 'head');
+    h.pair(0.3, 0.79, 0, 0.06, 0.22, 0.1, preto, 'head');
+    h.pair(0.31, 0.87, 0, 0.1, 0.06, 0.1, preto, 'head');
+
+    h.pair(0.11, 0.61, -0.22, 0.12, 0.14, 0.12, preto, 'head');
+    h.pair(0.1, 0.64, -0.27, 0.06, 0.06, 0.08, branco, 'head');
+    h.box(0, 0.52, -0.22, 0.14, 0.06, 0.12, boca, 'head');
+  },
+};
+
+// #240 Magby — patinho de fogo vermelho-fogo com mancha de chama amarela em
+// línguas na barriga, gola preta fina, bico pontiagudo projetado, chama única na
+// coroa e cauda curta com chama na ponta.
+const MAGBY: SpeciesArt = {
+  build(h) {
+    const vermelho = '#ea4936';
+    const vermelhoEsc = '#c93426';
+    const chama = '#f7c838';
+    const laranja = '#f58828';
+    const bico = '#e8c894';
+    const bicoEsc = '#cfa870';
+    const coleira = '#26222a';
+    const iris = '#2f6fd0';
+    const garra = '#f4efe4';
+
+    h.box(0, 0.24, 0.02, 0.42, 0.24, 0.38, vermelho, 'body');
+    h.box(0, 0.38, 0.01, 0.5, 0.24, 0.44, vermelho, 'body');
+    h.box(0, 0.5, 0, 0.46, 0.1, 0.42, coleira, 'body');
+
+    h.box(0, 0.27, -0.18, 0.3, 0.18, 0.12, chama, 'body');
+    h.box(0, 0.38, -0.19, 0.12, 0.14, 0.1, chama, 'body');
+    h.pair(0.1, 0.34, -0.19, 0.08, 0.1, 0.1, chama, 'body');
+
+    h.pair(0.28, 0.4, -0.02, 0.16, 0.14, 0.18, vermelho, 'body');
+
+    h.pair(0.13, 0.15, 0, 0.16, 0.2, 0.2, vermelho, 'limb');
+    h.pair(0.14, 0.06, -0.03, 0.2, 0.12, 0.24, vermelhoEsc, 'limb');
+    h.pair(0.14, 0.04, -0.13, 0.14, 0.08, 0.1, garra, 'limb');
+
+    h.box(0, 0.34, 0.42, 0.18, 0.22, 0.18, laranja, 'tail');
+    h.box(0, 0.27, 0.28, 0.2, 0.2, 0.24, vermelho, 'tail');
+    h.box(0, 0.44, 0.44, 0.12, 0.12, 0.12, chama, 'tail');
+
+    h.box(0, 0.62, -0.01, 0.46, 0.28, 0.42, vermelho, 'head');
+    h.box(0, 0.58, -0.24, 0.24, 0.12, 0.2, bico, 'head');
+    h.box(0, 0.57, -0.35, 0.14, 0.08, 0.12, bicoEsc, 'head');
+    h.pair(0.13, 0.7, -0.22, 0.12, 0.1, 0.12, iris, 'head');
+    h.pair(0.13, 0.74, -0.22, 0.14, 0.06, 0.12, vermelhoEsc, 'head');
+
+    // Crista única de chama curva: base laranja e língua amarela inclinada (maxY = 0,90).
+    h.box(0, 0.77, 0, 0.24, 0.12, 0.22, laranja, 'head');
+    h.box(0.04, 0.82, 0.01, 0.16, 0.12, 0.16, laranja, 'head');
+    h.box(0.08, 0.86, 0.02, 0.1, 0.08, 0.1, chama, 'head');
+  },
+};
+
 export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
   // Swinub: cúpula baixa rajada e focinho rente ao chão.
   220: {
@@ -584,4 +744,8 @@ export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
       h.pair(0.40, 0.60, 0.298, 0.23, 0.16, 0.13, asa, 'wing');
     },
   },
+  236: TYROGUE,
+  237: HITMONTOP,
+  239: ELEKID,
+  240: MAGBY,
 };
