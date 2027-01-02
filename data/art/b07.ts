@@ -461,6 +461,145 @@ const SNEASEL: SpeciesArt = {
   },
 };
 
+// #187 Hoppip — bolinha vegetal rosada oficial com olhos amarelos, orelhas pontudas e duas frondes verdes em V.
+// Segue a arte oficial e o ícone da folha de referência (corpo rosa #f093b1, olhos #f7d93b, folhas #86bd49).
+// Coordenadas direto no porte meta (width=0.78, height=0.92): minY=0, maxY=0.92, minX=-0.39, maxX=0.39 exatos.
+const HOPPIP: SpeciesArt = {
+  build(h) {
+    const pelo = '#f093b1';
+    const peloClaro = '#f7b5c8';
+    const peloSombra = '#d67a99';
+    const folha = '#86bd49';
+    const folhaClara = '#a3d66c';
+    const olho = '#f7d93b';
+    const pupila = '#6b5520';
+    const boca = '#5a2436';
+
+    // Corpo-bolinha redondo baixo e bracinhos curtos laterais em 'body'.
+    h.box(0, 0.32, 0, 0.54, 0.4, 0.46, pelo, 'body');
+    h.box(0, 0.18, 0.01, 0.4, 0.18, 0.37, peloSombra, 'body');
+    h.pair(0.26, 0.25, -0.04, 0.11, 0.16, 0.14, pelo, 'body');
+
+    // Dôme da cabeça e orelhas triangulares pontudas (com interior escuro) nos cantos.
+    h.box(0, 0.42, -0.01, 0.55, 0.24, 0.41, peloClaro, 'head');
+    h.pair(0.21, 0.5, -0.01, 0.18, 0.14, 0.18, pelo, 'head');
+    h.pair(0.24, 0.58, -0.01, 0.09, 0.09, 0.15, peloClaro, 'head');
+    h.pair(0.22, 0.53, -0.09, 0.07, 0.09, 0.05, '#3b3036', 'head');
+
+    // Dois grandes olhos amarelos redondos e boca aberta alegre.
+    h.pair(0.12, 0.38, -0.225, 0.1, 0.1, 0.07, olho, 'head');
+    h.pair(0.12, 0.39, -0.262, 0.034, 0.036, 0.02, pupila, 'head');
+    h.box(0, 0.28, -0.23, 0.15, 0.12, 0.07, boca, 'head');
+
+    // Caule central e duas grandes frondes verdes em V aberto; lâminas terminais tocam ±0.39 e maxY=0.92 exatos.
+    h.box(0, 0.6, 0.01, 0.1, 0.18, 0.11, folha, 'head');
+    h.pair(0.09, 0.66, 0.01, 0.17, 0.15, 0.12, folha, 'head');
+    h.pair(0.2, 0.76, 0.01, 0.19, 0.14, 0.13, folha, 'head');
+    h.pair(0.28, 0.87, 0.01, 0.22, 0.1, 0.15, folhaClara, 'head');
+
+    // Duas perninhas curtas com pés no chão (2 clusters LDM/RDM; minY=0 exato nos pés).
+    h.pair(0.11, 0.13, -0.01, 0.11, 0.24, 0.14, peloSombra, 'limb');
+    h.pair(0.12, 0.06, -0.045, 0.12, 0.12, 0.17, pelo, 'limb');
+  },
+};
+
+// #188 Skiploom — planta verde redonda com grandes folhas laterais abertas e corola amarelo-creme com miolo claro no topo.
+// Segue a arte oficial e o ícone (corpo verde #88c34b, olhos vermelho-coral #dc5248, pétalas #f9e27c, miolo #fff8dc).
+// Coordenadas no porte meta (width=0.92, height=1.10): minY=0, maxY=1.10, minX=-0.46, maxX=0.46 exatos.
+const SKIPLOOM: SpeciesArt = {
+  build(h) {
+    const pele = '#88c34b';
+    const peleClara = '#9cd05f';
+    const folha = '#7ab53e';
+    const folhaClara = '#94cc52';
+    const folhaEscura = '#5f9331';
+    const petala = '#f9e27c';
+    const petalaClara = '#fcee9e';
+    const petalaSombra = '#e6cd60';
+    const miolo = '#fff8dc';
+    const olho = '#dc5248';
+    const boca = '#3f5c24';
+
+    // Corpo verde redondo mais alto que Hoppip e bracinhos laterais finos em 'body'.
+    h.box(0, 0.32, 0, 0.54, 0.34, 0.42, pele, 'body');
+    h.box(0, 0.5, -0.01, 0.58, 0.28, 0.46, peleClara, 'body');
+    h.pair(0.3, 0.39, -0.05, 0.1, 0.16, 0.12, pele, 'body');
+
+    // Cabeça arredondada verde com olhos vermelho-coral grandes e sorriso alegre.
+    h.box(0, 0.68, -0.01, 0.6, 0.26, 0.47, pele, 'head');
+    h.pair(0.16, 0.69, -0.235, 0.08, 0.11, 0.06, olho, 'head');
+    h.box(0, 0.61, -0.232, 0.11, 0.04, 0.05, boca, 'head');
+    h.pair(0.08, 0.63, -0.234, 0.05, 0.04, 0.05, boca, 'head');
+
+    // Duas GRANDES folhas laterais abertas sob a flor; ponta externa em x=±0.32, w=0.28 → ±0.46 exato.
+    h.pair(0.24, 0.76, 0.02, 0.28, 0.16, 0.39, folha, 'head');
+    h.pair(0.32, 0.7, 0.02, 0.28, 0.18, 0.37, folhaClara, 'head');
+    h.pair(0.32, 0.62, 0.02, 0.24, 0.1, 0.31, folhaEscura, 'head');
+
+    // Grande flor amarelo-creme no topo: anel de pétalas amarelas em taça e miolo creme visível de frente.
+    h.box(0, 0.85, 0.01, 0.44, 0.14, 0.4, petalaSombra, 'head');
+    h.box(0, 0.87, -0.19, 0.26, 0.14, 0.16, petala, 'head');
+    h.pair(0.2, 0.91, -0.06, 0.19, 0.2, 0.24, petala, 'head');
+    h.pair(0.12, 1.01, 0.0, 0.17, 0.16, 0.2, petalaClara, 'head');
+    h.box(0, 1.02, 0.06, 0.18, 0.16, 0.16, petalaClara, 'head'); // maxY = 1.02 + 0.08 = 1.10 exato
+    h.box(0, 0.94, -0.145, 0.2, 0.18, 0.18, miolo, 'head'); // miolo creme frontal
+
+    // Duas perninhas finas com pés em 'limb' (centros y < 0.418 = 0.38*H; minY=0 exato nos pés).
+    h.pair(0.12, 0.16, 0.0, 0.09, 0.3, 0.11, folhaEscura, 'limb');
+    h.pair(0.12, 0.06, -0.04, 0.12, 0.12, 0.17, pele, 'limb');
+  },
+};
+
+// #189 Jumpluff — corpo esférico índigo-azulado com três grandes pompons brancos de algodão (1 na cabeça, 2 nas mãos).
+// Segue a arte oficial (corpo índigo-azul #7b8cc9, pompons creme-branco #fcf7e6, olhinhos vermelhos pequenos).
+// Coordenadas no porte meta (width=1.15, height=1.38): minY=0, maxY=1.38, minX=-0.575, maxX=0.575 exatos.
+const JUMPLUFF: SpeciesArt = {
+  build(h) {
+    const corpo = '#7b8cc9';
+    const corpoClaro = '#8c9cd6';
+    const corpoSombra = '#6172ad';
+    const algodao = '#fcf7e6';
+    const algodaoClaro = '#fffdf4';
+    const algodaoSombra = '#e8dfc8';
+    const folha = '#7fae3e';
+    const olho = '#c94c62';
+    const brilho = '#fff5f5';
+    const boca = '#3b2c40';
+
+    // Corpo-bolinha índigo arredondado em dois volumes principais.
+    h.box(0, 0.38, 0, 0.52, 0.48, 0.45, corpo, 'body');
+    h.box(0, 0.22, 0.01, 0.38, 0.22, 0.37, corpoSombra, 'body');
+
+    // Dôme superior da cabeça/corpo em 'head' (minY de head=0.4 → pivô no centro do corpo esférico).
+    h.box(0, 0.58, -0.01, 0.5, 0.36, 0.46, corpoClaro, 'head');
+    // Olhinhos vermelhos pequenos brilhantes e boquinha aberta simples (arte oficial).
+    h.pair(0.1, 0.57, -0.23, 0.06, 0.075, 0.06, olho, 'head');
+    h.pair(0.1, 0.59, -0.265, 0.022, 0.025, 0.02, brilho, 'head');
+    h.box(0, 0.485, -0.235, 0.065, 0.085, 0.06, boca, 'head');
+
+    // Caule curto verde e par de folhinhas verdes na base do pompon superior.
+    h.box(0, 0.79, 0.01, 0.11, 0.14, 0.11, folha, 'head');
+    h.pair(0.08, 0.81, -0.01, 0.12, 0.07, 0.11, folha, 'head');
+
+    // POMPON 1: grande bola branca de algodão no topo da cabeça (em 'head'; maxY=1.26+0.12=1.38 exato).
+    h.box(0, 1.06, 0, 0.42, 0.36, 0.42, algodao, 'head');
+    h.box(0, 1.26, 0, 0.28, 0.24, 0.28, algodaoClaro, 'head');
+    h.box(0, 1.06, -0.17, 0.3, 0.26, 0.14, algodaoClaro, 'head');
+    h.box(0, 0.89, 0.01, 0.26, 0.14, 0.26, algodaoSombra, 'head');
+
+    // Braços azuis estendidos (em 'body', firmes) e os dois POMPONS BRANCOS grandes nas mãos (maxX=±0.575 exato).
+    h.pair(0.29, 0.33, -0.01, 0.2, 0.12, 0.14, corpo, 'body');
+    h.pair(0.4, 0.35, -0.01, 0.35, 0.3, 0.3, algodao, 'body');
+    h.pair(0.4, 0.36, -0.005, 0.26, 0.34, 0.33, algodao, 'body');
+    h.pair(0.4, 0.42, -0.09, 0.24, 0.2, 0.2, algodaoClaro, 'body');
+    h.pair(0.4, 0.2, -0.01, 0.24, 0.1, 0.24, algodaoSombra, 'body');
+
+    // Dois pés curtos azuis no chão (2 clusters LDM/RDM, minY=0 exato nos pés).
+    h.pair(0.12, 0.08, -0.01, 0.12, 0.14, 0.17, corpoSombra, 'limb');
+    h.pair(0.12, 0.06, -0.03, 0.11, 0.12, 0.2, corpo, 'limb');
+  },
+};
+
 export const ART_B07: Record<number, SpeciesArt> = {
   196: ESPEON,
   197: UMBREON,
@@ -473,4 +612,7 @@ export const ART_B07: Record<number, SpeciesArt> = {
   212: SCIZOR,
   214: HERACROSS,
   215: SNEASEL,
+  187: HOPPIP,
+  188: SKIPLOOM,
+  189: JUMPLUFF,
 };

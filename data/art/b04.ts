@@ -1155,6 +1155,352 @@ const TANGELA: SpeciesArt = {
   },
 };
 
+// #106 Hitmonlee — lutador de pernas compridíssimas e finas em mola/zigue-zague
+// com anéis claros de faixa na canela, pés bege-claros com ponta vermelho-salmão,
+// coxas na junção e braços curtos em 'body', cabeça oval lisa sem crista com
+// fenda escura e dois olhos brancos de pupilas pretas centradas.
+// Porte 1,27 × 1,60 no espaço final (sx = sy = 1); pernas todas em D (LDM/RDM).
+const HITMONLEE: SpeciesArt = {
+  build(h) {
+    const tan = '#b88d5a';
+    const tanDark = '#a87b4c';
+    const tanLuz = '#caa070';
+    const faixa = '#e2d0aa';
+    const peCreme = '#eadbb8';
+    const tiraVerm = '#b85c4e';
+    const fenda = '#3a2c20';
+    const branco = '#f7f4ee';
+    const preto = '#181410';
+
+    // Pés bege-claros (minY = 0 EXATO) com tira/sola vermelho-salmão discreta na ponta.
+    h.pair(0.25, 0.08, -0.05, 0.26, 0.16, 0.30, peCreme, 'limb');
+    h.pair(0.25, 0.05, -0.17, 0.18, 0.09, 0.08, tiraVerm, 'limb');
+
+    // Pernas compridas finas em curva suave com faixas claras: TODOS centros y < 0.608.
+    h.pair(0.23, 0.25, -0.02, 0.14, 0.26, 0.16, tan, 'limb');
+    h.pair(0.23, 0.24, -0.02, 0.18, 0.05, 0.20, faixa, 'limb');
+    h.pair(0.19, 0.44, 0, 0.14, 0.28, 0.17, tan, 'limb');
+    h.pair(0.19, 0.43, 0, 0.18, 0.05, 0.21, faixa, 'limb');
+
+    // Coxas na junção do quadril e tronco pera curto em 'body' (sem pescoço).
+    h.pair(0.14, 0.69, 0.01, 0.18, 0.34, 0.20, tanDark, 'body');
+    h.box(0, 0.88, 0.01, 0.36, 0.24, 0.26, tanDark, 'body');
+    h.box(0, 1.10, 0, 0.44, 0.28, 0.30, tan, 'body');
+    h.box(0, 1.28, -0.01, 0.38, 0.20, 0.28, tanLuz, 'body');
+
+    // Braços baixos dobrados em pose de chute (descem dos ombros e avançam para
+    // -Z à frente do tronco — nunca em T aberto horizontal!):
+    // Braço direito (X positivo) mais baixo esticando-se em chute de braço:
+    h.box(0.22, 1.18, -0.04, 0.15, 0.20, 0.16, tan, 'body');
+    h.box(0.40, 1.10, -0.18, 0.26, 0.13, 0.16, tanDark, 'body');   // antebraço avançando à frente (z -0.10..-0.26)
+    h.box(0.56, 1.10, -0.28, 0.15, 0.15, 0.16, tanLuz, 'body');    // punho (x 0.485..0.635 EXATO)
+    // Braço esquerdo (X negativo) guarda a guarda perto do peito à frente:
+    h.box(-0.22, 1.18, -0.04, 0.15, 0.20, 0.16, tan, 'body');
+    h.box(-0.38, 1.12, -0.20, 0.22, 0.13, 0.16, tanDark, 'body');
+    h.box(-0.56, 1.20, -0.30, 0.15, 0.15, 0.16, tanLuz, 'body');   // punho guardado (x -0.485..-0.635 EXATO)
+
+    // Cabeça oval maior e mais redonda (maxY = 1.60 EXATO) com fenda maior e olhos focados.
+    h.box(0, 1.45, 0, 0.46, 0.26, 0.40, tan, 'head');
+    h.box(0, 1.55, 0.01, 0.34, 0.10, 0.30, tanLuz, 'head');
+    h.box(0, 1.44, -0.20, 0.30, 0.10, 0.08, fenda, 'head');
+    h.pair(0.09, 1.44, -0.24, 0.11, 0.08, 0.08, branco, 'head');
+    h.pair(0.09, 1.44, -0.27, 0.045, 0.06, 0.05, preto, 'head');
+  },
+};
+
+// #107 Hitmonchan — boxeador de peito marrom-tan largo, túnica cinza-lavanda com
+// cinto escuro, DUAS luvas de boxe globulares vermelho-salmão enormes à frente e
+// fora do peito, cabeça com rosto escuro estreito, topete de 3 pontas e abas
+// laterais, pernas curtas grossas e sapatos avermelhados. Porte 1,27 × 1,60.
+const HITMONCHAN: SpeciesArt = {
+  build(h) {
+    const tan = '#b88d5a';
+    const pernaTan = '#a88258';
+    const pele = '#c4a47c';
+    const topete = '#c7ad76';
+    const topeteLuz = '#dec78e';
+    const aba = '#b28e84';
+    const tunica = '#d2cedd';
+    const cinto = '#3c3642';
+    const luva = '#d15b6b';
+    const luvaLuz = '#eb8390';
+    const sapato = '#a8585e';
+    const branco = '#f7f5ef';
+    const preto = '#171412';
+
+    // Pernas curtas grossas (minY = 0 EXATO) e sapatos avermelhados: 2 clusters D.
+    h.pair(0.20, 0.08, -0.05, 0.30, 0.16, 0.38, sapato, 'limb');
+    h.pair(0.20, 0.28, 0, 0.24, 0.36, 0.26, pernaTan, 'limb');
+
+    // Túnica-lavanda na cintura/quadril, cinto escuro e peito marrom-tan largo.
+    h.box(0, 0.52, 0, 0.62, 0.26, 0.42, tunica, 'body');
+    h.box(0, 0.67, 0, 0.56, 0.12, 0.40, cinto, 'body');
+    h.box(0, 0.92, 0.01, 0.58, 0.48, 0.40, tan, 'body');
+
+    // Braços, munhequeiras claras e luvas ENORMES globulares em 'body' (maxX = 0.635).
+    h.pair(0.35, 1.00, -0.05, 0.22, 0.24, 0.26, tan, 'body');
+    h.pair(0.40, 0.93, -0.20, 0.20, 0.22, 0.18, tunica, 'body');
+    h.pair(0.44, 0.97, -0.36, 0.39, 0.32, 0.36, luva, 'body'); // 0.44+0.195 = 0.635 EXATO
+    h.pair(0.44, 0.97, -0.37, 0.29, 0.40, 0.32, luva, 'body');
+    h.pair(0.44, 1.03, -0.53, 0.22, 0.18, 0.08, luvaLuz, 'body');
+
+    // Cabecinha: capacete/base do topete unida (maxY = 1.60 EXATO nas 3 pontas),
+    // abas finas em ponta nas têmporas e olhar severo de olhos brancos grandes.
+    h.box(0, 1.28, -0.01, 0.36, 0.32, 0.34, pele, 'head');
+    h.box(0, 1.43, 0, 0.35, 0.09, 0.33, topete, 'head');
+    h.box(0, 1.515, 0.01, 0.12, 0.17, 0.16, topeteLuz, 'head'); // 1.515+0.085 = 1.60
+    h.pair(0.12, 1.50, 0.01, 0.10, 0.14, 0.14, topeteLuz, 'head');
+    h.pair(0.225, 1.32, 0, 0.11, 0.11, 0.16, aba, 'head');
+    h.box(0, 1.36, -0.17, 0.30, 0.06, 0.10, tan, 'head');
+    h.pair(0.08, 1.30, -0.18, 0.12, 0.10, 0.10, branco, 'head');
+    h.pair(0.07, 1.30, -0.23, 0.04, 0.08, 0.06, preto, 'head');
+  },
+};
+
+// #116 Horsea — cavalo-marinho azul-cobalto em curva "C", focinho tubular longo
+// com boca escura, olhos vermelhos grandes com brilho, crista creme e espinhas
+// na cabeça, placas ventrais claras horizontais, barbatana dorsal azul-clara nas
+// costas e cauda enrolada em espiral oca firme ('tail', minY = 0 EXATO).
+// Aquático (palco de água). Porte 0,74 × 1,13 no espaço final (sx = sy = 1).
+const HORSEA: SpeciesArt = {
+  build(h) {
+    const azul = '#4d86d8';
+    const azulEsc = '#3b72c4';
+    const azulLuz = '#7cb4ea';
+    const barbatana = '#9fd2f2';
+    const barbatanaLuz = '#bfe8ff';
+    const ventre = '#cbe6fa';
+    const creme = '#efe5b2';
+    const olhoVerm = '#d84858';
+    const pupila = '#261c26';
+    const branco = '#ffffff';
+    const boca = '#1c3252';
+
+    // Curva do corpo em 'body' (barriga e pescoço arqueados para frente em -Z).
+    h.box(0, 0.42, 0.04, 0.28, 0.24, 0.26, azulEsc, 'body');
+    h.box(0, 0.58, 0.02, 0.34, 0.24, 0.32, azul, 'body');
+    h.box(0, 0.77, -0.04, 0.30, 0.24, 0.30, azul, 'body');
+
+    // Placas ventrais horizontais claras rentes à face frontal do ventre.
+    h.box(0, 0.77, -0.20, 0.25, 0.06, 0.10, ventre, 'body');
+    h.box(0, 0.65, -0.16, 0.30, 0.06, 0.10, ventre, 'body');
+    h.box(0, 0.53, -0.14, 0.28, 0.06, 0.10, ventre, 'body');
+
+    // Barbatana dorsal em leque nas costas (+Z) encostada ao corpo.
+    h.box(0, 0.64, 0.21, 0.08, 0.22, 0.22, barbatana, 'body');
+    h.box(0, 0.65, 0.30, 0.08, 0.30, 0.16, barbatanaLuz, 'body');
+
+    // Cauda enrolada em espiral em X-Y ('tail') com miolo aberto e minY = 0 EXATO.
+    h.box(0.14, 0.07, 0.06, 0.34, 0.14, 0.20, azul, 'tail'); // minY = 0 EXATO
+    h.box(-0.01, 0.19, 0.06, 0.14, 0.26, 0.18, azul, 'tail');
+    h.box(0.28, 0.19, 0.06, 0.14, 0.26, 0.18, azul, 'tail'); // x1 = 0.35 < 0.37
+    h.box(0.14, 0.31, 0.06, 0.32, 0.12, 0.18, azulEsc, 'tail');
+    h.box(0.05, 0.23, 0.06, 0.12, 0.12, 0.14, azulLuz, 'tail'); // ponta para dentro/cima
+
+    // Cabeça no alto (maxY = 1.13 EXATO, maxX/minX = ±0.37 EXATO) com espinhas.
+    h.box(0, 0.97, -0.08, 0.36, 0.28, 0.32, azul, 'head');
+    h.box(0, 1.06, -0.07, 0.26, 0.14, 0.26, azulLuz, 'head');
+    h.box(0, 1.08, 0.08, 0.10, 0.10, 0.16, creme, 'head');
+    h.box(0, 1.00, 0.11, 0.12, 0.08, 0.20, azulLuz, 'head');
+    // Espinhas/barbatanas laterais em diagonal "V" para cima e fora (±0.37 EXATO).
+    h.pair(0.23, 1.00, -0.01, 0.18, 0.11, 0.16, azul, 'head');
+    h.pair(0.32, 1.05, 0.02, 0.10, 0.10, 0.14, azulLuz, 'head'); // 0.32+0.05 = 0.37
+
+    // Focinho tubular de canudo projetado em -Z com boca escura na ponta.
+    h.box(0, 0.90, -0.33, 0.20, 0.18, 0.26, azul, 'head');
+    h.box(0, 0.90, -0.47, 0.22, 0.20, 0.12, azulLuz, 'head');
+    h.box(0, 0.90, -0.52, 0.10, 0.10, 0.06, boca, 'head');
+
+    // Olhos redondos grandes vermelhos alinhados com o focinho e pupila escura.
+    h.pair(0.12, 1.00, -0.23, 0.12, 0.12, 0.10, olhoVerm, 'head');
+    h.pair(0.12, 1.00, -0.27, 0.06, 0.08, 0.08, pupila, 'head');
+  },
+};
+
+// #117 Seadra — cavalo-marinho azul-petróleo acinzentado escuro e espinhoso:
+// coroa de espinhas grandes para cima/trás e espinho frontal na testa ('head'),
+// focinho tubular longo e fino com ponta escura, olhos pequenos escuros, placas
+// ventrais creme, barbatanas peitorais laterais (±0,485 EXATO) e espinhas dorsais
+// em 'body', cauda espiral longa em 'tail' com janela aberta (minY = 0 EXATO).
+// Aquático (palco de água). Porte 0,97 × 1,55 no espaço final (sx = sy = 1).
+const SEADRA: SpeciesArt = {
+  build(h) {
+    const petroleo = '#5d738f';
+    const azulClaro = '#7a90a8';
+    const azulEscuro = '#465974';
+    const espinho = '#9fb4cc';
+    const espinhoLuz = '#d5e3f0';
+    const ventre = '#e8dc9e';
+    const barbatana = '#d9e2c8';
+    const olho = '#1c2432';
+    const anelBoca = '#3d506b';
+
+    // Curva corporal em "C" escura ('body'): peito/barriga saliente à frente (-Z).
+    h.box(0, 0.94, -0.08, 0.28, 0.24, 0.28, petroleo, 'body'); // pescoço
+    h.box(0, 0.74, -0.12, 0.36, 0.26, 0.34, petroleo, 'body'); // peito/barriga convexa
+    h.box(0, 0.55, -0.05, 0.34, 0.22, 0.30, azulEscuro, 'body'); // curva inferior
+
+    // Placas ventrais creme horizontais na frente convexa (à frente da pele azul).
+    h.box(0, 0.86, -0.21, 0.28, 0.06, 0.12, ventre, 'body');
+    h.box(0, 0.74, -0.26, 0.34, 0.06, 0.14, ventre, 'body');
+    h.box(0, 0.62, -0.24, 0.32, 0.06, 0.14, ventre, 'body');
+
+    // Peitorais pequenas espetadas em ±0.485 EXATO e espinhas dorsais/nuca em 'body'.
+    h.pair(0.30, 0.84, -0.04, 0.37, 0.11, 0.20, azulClaro, 'body'); // x1 = 0.485 EXATO
+    h.pair(0.25, 0.89, -0.02, 0.24, 0.09, 0.16, espinho, 'body');
+    h.box(0, 0.86, 0.15, 0.12, 0.26, 0.22, barbatana, 'body'); // leque dorsal creme
+    h.box(0, 1.04, 0.13, 0.11, 0.16, 0.20, espinho, 'body'); // espinha da nuca
+
+    // Cauda em espiral Y–Z ('tail') com miolo aberto; minY = 0 EXATO na base.
+    h.box(0, 0.42, 0.11, 0.20, 0.20, 0.20, petroleo, 'tail'); // raiz: minZ_tail = 0.01
+    h.box(0, 0.25, 0.15, 0.16, 0.28, 0.18, petroleo, 'tail'); // lado da frente do laço
+    h.box(0, 0.08, 0.29, 0.15, 0.16, 0.34, petroleo, 'tail'); // base minY = 0 EXATO
+    h.box(0, 0.25, 0.44, 0.14, 0.28, 0.14, azulClaro, 'tail'); // lado de trás do laço
+    h.box(0, 0.40, 0.31, 0.13, 0.12, 0.24, azulClaro, 'tail'); // topo voltando p/ frente
+    h.box(0, 0.33, 0.25, 0.11, 0.12, 0.12, espinho, 'tail'); // ponta enrolando no miolo
+
+    // Cabeça no alto + focinho tubular comprido e fino com anel da mesma largura.
+    h.box(0, 1.13, -0.08, 0.36, 0.30, 0.30, petroleo, 'head'); // z_max head = 0.07
+    h.box(0, 1.05, -0.33, 0.12, 0.12, 0.28, petroleo, 'head');
+    h.box(0, 1.05, -0.54, 0.11, 0.11, 0.18, azulClaro, 'head');
+    h.box(0, 1.05, -0.62, 0.11, 0.11, 0.08, anelBoca, 'head'); // boca na ponta (-0.66)
+
+    // Olhos pequenos escuros nas têmporas, afastados do focinho central.
+    h.pair(0.14, 1.16, -0.22, 0.08, 0.09, 0.12, olho, 'head');
+
+    // Coroa de espinhas em z compacto (não desloca maxZ do pivô de head para trás):
+    // espinho curto da testa + crista central (maxY = 1.55 EXATO) + par em V.
+    h.box(0, 1.30, -0.16, 0.11, 0.12, 0.20, espinhoLuz, 'head'); // espinho frontal da testa
+    h.box(0, 1.33, 0.0, 0.14, 0.24, 0.14, espinho, 'head');
+    h.box(0, 1.49, 0.0, 0.09, 0.12, 0.10, espinhoLuz, 'head'); // maxY = 1.55 EXATO
+    h.pair(0.15, 1.33, 0.02, 0.12, 0.22, 0.12, espinhoLuz, 'head'); // par lateral em V
+  },
+};
+
+// #118 Goldeen — peixe dourado laranja-avermelhado vivo com ventre/focinho creme,
+// lábios rosados à frente, olhos grandes escuros com brilho, chifre curto-médio
+// branco-creme na testa ('head'), grandes nadadeiras peitorais espalhadas em
+// branco-creme (±0.39 EXATO), dorsal alta e duas fitas ventrais até minY = 0,
+// e longa cauda dupla em véu esvoaçante branco-creme/rosado ('tail').
+// Aquático. Porte 0,78 × 1,20 no espaço final (sx = sy = 1).
+const GOLDEEN: SpeciesArt = {
+  build(h) {
+    const vermelho = '#e85032';
+    const laranja = '#f06a44';
+    const creme = '#f7f2ea';
+    const rosaPale = '#f5d5cf';
+    const labio = '#f0a8a0';
+    const chifre = '#f6eed4';
+    const chifreLuz = '#fffaf0';
+    const olhoEsc = '#261e2a';
+    const brilho = '#ffffff';
+
+    // Corpo oval laranja-avermelhado vivo com ventre creme na parte baixa.
+    h.box(0, 0.64, 0.02, 0.46, 0.44, 0.44, laranja, 'body');
+    h.box(0, 0.49, 0.03, 0.34, 0.18, 0.34, vermelho, 'body');
+    h.box(0, 0.52, -0.18, 0.26, 0.14, 0.12, creme, 'body'); // mancha branca do ventre
+
+    // Grandes nadadeiras peitorais fluidas em véu branco-creme (±0.39 EXATO).
+    h.pair(0.25, 0.63, 0.01, 0.20, 0.20, 0.22, creme, 'body');
+    h.pair(0.33, 0.56, 0.08, 0.12, 0.16, 0.20, rosaPale, 'body'); // x1 = 0.39 EXATO
+
+    // Barbatana dorsal baixa e espalhada nas costas (bem abaixo do chifre).
+    h.box(0, 0.91, 0.14, 0.09, 0.18, 0.22, creme, 'body');
+
+    // Barbatana anal única mediana (x = 0, não forma "pernas") curvando p/ trás.
+    h.box(0, 0.35, 0.10, 0.13, 0.30, 0.18, rosaPale, 'body');
+    h.box(0, 0.14, 0.20, 0.12, 0.28, 0.18, creme, 'body'); // minY = 0 EXATO
+
+    // Cauda dupla em véu ('tail') bifurcada EM Y (fitas superior e inferior em V
+    // com entalhe aberto no meio): lê como véu fluido de frente, 3/4 e perfil!
+    h.box(0, 0.62, 0.24, 0.22, 0.24, 0.22, vermelho, 'tail'); // raiz minZ_tail = 0.13
+    // Fita superior (sobe e se abre para trás)
+    h.box(0, 0.72, 0.40, 0.20, 0.18, 0.24, creme, 'tail');
+    h.box(0, 0.80, 0.58, 0.26, 0.18, 0.26, creme, 'tail');
+    h.box(0, 0.86, 0.73, 0.30, 0.16, 0.18, rosaPale, 'tail');
+    // Fita inferior (desce e se abre para trás, simétrica em Y)
+    h.box(0, 0.52, 0.40, 0.20, 0.18, 0.24, creme, 'tail');
+    h.box(0, 0.44, 0.58, 0.26, 0.18, 0.26, creme, 'tail');
+    h.box(0, 0.38, 0.73, 0.30, 0.16, 0.18, rosaPale, 'tail');
+
+    // Cabeça oval laranja, boca/focinho creme discreto e lábios rosados na frente.
+    h.box(0, 0.75, -0.20, 0.40, 0.34, 0.26, laranja, 'head');
+    h.box(0, 0.66, -0.32, 0.22, 0.10, 0.12, creme, 'head');
+    h.box(0, 0.65, -0.37, 0.12, 0.06, 0.10, labio, 'head');
+
+    // Olhos grandes redondos escuros com brilho (separados, acima do focinho).
+    h.pair(0.11, 0.80, -0.33, 0.12, 0.13, 0.12, olhoEsc, 'head');
+    h.pair(0.10, 0.82, -0.38, 0.05, 0.05, 0.07, brilho, 'head');
+
+    // Chifre único branco-creme pontiagudo no TOPO (maxY = 1.20 EXATO).
+    h.box(0, 0.96, -0.24, 0.13, 0.18, 0.14, chifre, 'head');
+    h.box(0, 1.07, -0.25, 0.10, 0.16, 0.11, chifre, 'head');
+    h.box(0, 1.15, -0.26, 0.06, 0.10, 0.07, chifreLuz, 'head'); // maxY = 1.20 EXATO
+  },
+};
+
+// #119 Seaking — peixe robusto e encorpado laranja-vermelho com marca escura no
+// dorso e bochecha branca, GRANDE chifre de rinoceronte marinho na testa chegando
+// a maxY = 1.59 EXATO e avançando em -Z ('head'), olhos escuros grandes, barbatana
+// dorsal alta e serrilhada em leque e nadadeiras peitorais em ±0.495 EXATO ('body'),
+// ventrais até minY = 0 EXATO e cauda em leque largo e arredondado escamosa
+// vermelho-laranja/branca ('tail'). Distingue-se de Goldeen pelo chifre enorme,
+// corpo musculoso, dorsal rígida e cauda em leque curto e largo.
+// Aquático. Porte 0,99 × 1,59 no espaço final (sx = sy = 1).
+const SEAKING: SpeciesArt = {
+  build(h) {
+    const laranja = '#e85032';
+    const vermelho = '#cf3b24';
+    const creme = '#f7f2ea';
+    const chifre = '#f3e6cc';
+    const chifreLuz = '#fff9ee';
+    const nadVerm = '#e8563a';
+    const nadClara = '#f7e8dc';
+    const olhoEsc = '#1f1a1e';
+    const brilho = '#ffffff';
+
+    // Tronco musculoso arredondado laranja-vermelho (2 degraus encorpados).
+    h.box(0, 0.78, 0.04, 0.60, 0.68, 0.54, laranja, 'body');
+    h.box(0, 1.12, 0.06, 0.46, 0.18, 0.44, vermelho, 'body');
+
+    // Nadadeiras peitorais largas laranja e creme até ±0.495 EXATO.
+    h.pair(0.34, 0.82, 0.02, 0.28, 0.26, 0.32, nadVerm, 'body');
+    h.pair(0.41, 0.75, 0.08, 0.17, 0.18, 0.26, creme, 'body'); // x1 = 0.495 EXATO
+
+    // Barbatana dorsal alta rígida serrilhada nas costas (bem abaixo do chifre).
+    h.box(0, 1.28, 0.24, 0.11, 0.24, 0.34, nadVerm, 'body');
+    h.box(0, 1.38, 0.20, 0.09, 0.12, 0.14, nadClara, 'body'); // ponta clara 1
+    h.box(0, 1.36, 0.35, 0.09, 0.12, 0.12, creme, 'body'); // ponta clara 2
+
+    // Barbatana anal única mediana (x = 0, não forma "pernas") curvando p/ trás.
+    h.box(0, 0.40, 0.12, 0.14, 0.34, 0.20, nadVerm, 'body');
+    h.box(0, 0.14, 0.22, 0.13, 0.28, 0.20, creme, 'body'); // minY = 0 EXATO
+
+    // Cauda em leque Y–Z arredondado com raios/faixas corrugadas ('tail'):
+    // estreita no pedúnculo, alargando-se e curvando-se nos cantos arredondados.
+    h.box(0, 0.80, 0.32, 0.28, 0.30, 0.24, laranja, 'tail'); // raiz minZ_tail = 0.20
+    h.box(0, 0.81, 0.48, 0.34, 0.56, 0.22, nadVerm, 'tail'); // miolo do leque
+    h.box(0, 1.08, 0.56, 0.40, 0.18, 0.22, nadClara, 'tail'); // raio superior
+    h.box(0, 0.80, 0.62, 0.42, 0.18, 0.20, nadVerm, 'tail'); // raio central
+    h.box(0, 0.54, 0.56, 0.40, 0.16, 0.22, nadClara, 'tail'); // raio inferior
+
+    // Cabeça larga com focinho creme discreto e lábios pequenos.
+    h.box(0, 1.02, -0.24, 0.52, 0.42, 0.34, laranja, 'head');
+    h.box(0, 0.90, -0.40, 0.30, 0.16, 0.14, creme, 'head');
+    h.box(0, 0.89, -0.46, 0.16, 0.10, 0.10, vermelho, 'head');
+
+    // Olhos grandes escuros com brilho (laterais, acima do focinho creme).
+    h.pair(0.18, 1.08, -0.40, 0.13, 0.14, 0.12, olhoEsc, 'head');
+    h.pair(0.17, 1.10, -0.45, 0.05, 0.05, 0.08, brilho, 'head');
+
+    // CHIFRE ENORME de rinoceronte marinho em 3 degraus afilados avançando para
+    // cima e para a frente (maxY = 1.59 EXATO, sobreposição > 50% entre degraus).
+    h.box(0, 1.25, -0.20, 0.22, 0.24, 0.24, chifre, 'head'); // Y[1.13,1.37] Z[-0.32,-0.08]
+    h.box(0, 1.36, -0.31, 0.16, 0.20, 0.22, chifre, 'head'); // Y[1.26,1.46] Z[-0.42,-0.20]
+    h.box(0, 1.47, -0.38, 0.10, 0.24, 0.12, chifreLuz, 'head'); // Y[1.35,1.59] EXATO
+  },
+};
+
 export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   92: GASTLY,
   93: HAUNTER,
@@ -1180,4 +1526,10 @@ export const ART_B04: Readonly<Record<number, SpeciesArt>> = {
   111: RHYHORN,
   112: RHYDON,
   114: TANGELA,
+  106: HITMONLEE,
+  107: HITMONCHAN,
+  116: HORSEA,
+  117: SEADRA,
+  118: GOLDEEN,
+  119: SEAKING,
 };

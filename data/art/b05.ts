@@ -1322,6 +1322,162 @@ const AERODACTYL: SpeciesArt = {
   },
 };
 
+// #125 Electabuzz — lote 25. Bípede elétrico amarelo-vivo com listras pretas grossas
+// (cinto torácico, faixas nas coxas, anel nos braços e máscara facial preta),
+// duas antenas em V amarelas com pontas pretas, boca vinho aberta com presas brancas,
+// punhos de garras brancas e cauda curta amarela de ponta preta.
+const ELECTABUZZ: SpeciesArt = {
+  build(h) {
+    const yellow = '#f2d442';
+    const yellowDeep = '#e5c532';
+    const black = '#1e1c22';
+    const mouthWine = '#6e2c38';
+    const white = '#f5f2e8';
+    const eyeCream = '#fff4c8';
+
+    // Tronco amarelo cortado por um largo cinto preto contínuo que se projeta
+    // à frente das placas amarelas de cima e de baixo.
+    h.box(0, 0.50, 0.02, 0.48, 0.30, 0.40, yellow, 'body');
+    h.box(0, 0.69, 0.0, 0.56, 0.14, 0.46, black, 'body');
+    h.box(0, 0.90, 0.01, 0.60, 0.32, 0.42, yellow, 'body');
+
+    // Braços fortes abertos em 'body' (não balançam como pernas), faixa preta grossa
+    // no braço superior e punhos de garras brancas avançando em -Z. x máx = ±0,675.
+    h.pair(0.38, 0.90, -0.01, 0.26, 0.30, 0.28, yellow, 'body');
+    h.pair(0.41, 0.86, -0.02, 0.28, 0.12, 0.30, black, 'body');
+    h.pair(0.55, 0.80, -0.06, 0.25, 0.26, 0.26, yellowDeep, 'body');
+    h.pair(0.58, 0.64, -0.14, 0.18, 0.16, 0.18, white, 'body');
+
+    // Pernas em 2 clusters D (todos os centros y < 0,65): faixa preta larga na coxa
+    // entre pelve e canela amarela, pés com minY = 0 e garras brancas à frente.
+    h.pair(0.23, 0.46, -0.03, 0.26, 0.34, 0.34, black, 'limb');
+    h.pair(0.23, 0.17, -0.04, 0.22, 0.34, 0.34, yellow, 'limb');
+    h.pair(0.23, 0.05, -0.22, 0.20, 0.10, 0.12, white, 'limb');
+
+    // Cabeça arredondada amarela com máscara preta larga envolvendo os olhos
+    // claros, boca vinho aberta projetada à frente e faixa de dentes/presas.
+    h.box(0, 1.23, -0.03, 0.56, 0.36, 0.44, yellow, 'head');
+    h.box(0, 1.28, -0.03, 0.58, 0.11, 0.46, black, 'head');
+    h.pair(0.13, 1.28, -0.25, 0.11, 0.07, 0.10, eyeCream, 'head');
+    h.box(0, 1.11, -0.26, 0.38, 0.16, 0.14, mouthWine, 'head');
+    h.box(0, 1.15, -0.32, 0.28, 0.08, 0.10, white, 'head');
+
+    // Duas antenas em V: haste amarela e ponta preta afunilada (teto y = 1,71 exato).
+    h.pair(0.22, 1.44, -0.02, 0.16, 0.24, 0.14, yellow, 'head');
+    h.pair(0.29, 1.59, -0.02, 0.12, 0.24, 0.14, black, 'head');
+
+    // Cauda curta erguendo-se atrás (+Z) com ponta preta em ângulo.
+    h.box(0, 0.68, 0.32, 0.12, 0.14, 0.36, yellowDeep, 'tail');
+    h.box(0, 0.82, 0.50, 0.10, 0.24, 0.14, black, 'tail');
+  },
+};
+
+// #126 Magmar — lote 25. Lagarto/ave de fogo vermelho-fogo vivo com faixas de
+// chama amarela/dourada no peito e na barriga, gola preta curta, bico de ave de
+// rapina bege pontiagudo, olhos dourados bravos, duas chamas pontudas na cabeça
+// (base laranja, ponta amarela), garras de 3 dedos brancos e cauda de chama amarela.
+const MAGMAR: SpeciesArt = {
+  build(h) {
+    const redFire = '#e84838';
+    const redDeep = '#d93828';
+    const flameYellow = '#f8cc34';
+    const flameGold = '#f5b824';
+    const flameOrange = '#f58828';
+    const beakLight = '#d6c2a0';
+    const beakDark = '#ab9270';
+    const eyeWhite = '#fbf7ea';
+    const pupilDark = '#1c1820';
+    const clawWhite = '#f6f4ee';
+
+    // Corpo vermelho-fogo com duas largas listras de chama amarela na frente.
+    h.box(0, 0.54, 0.03, 0.54, 0.38, 0.44, redFire, 'body');
+    h.box(0, 0.87, 0.0, 0.66, 0.38, 0.48, redFire, 'body');
+    h.box(0, 0.52, -0.18, 0.46, 0.12, 0.12, flameYellow, 'body');
+    h.box(0, 0.80, -0.22, 0.50, 0.12, 0.10, flameGold, 'body');
+
+    // Antebraços vermelhos fortes em 'body' com 3 dedos de garra branca separados
+    // por vãos de ar e projetados para frente; extremo x = ±0,685 exato.
+    h.pair(0.46, 0.84, -0.10, 0.45, 0.28, 0.38, redFire, 'body');
+    h.pair(0.47, 0.77, -0.32, 0.06, 0.12, 0.20, clawWhite, 'body');
+    h.pair(0.56, 0.77, -0.32, 0.06, 0.12, 0.20, clawWhite, 'body');
+    h.pair(0.65, 0.77, -0.32, 0.06, 0.12, 0.20, clawWhite, 'body');
+
+    // Pernas vermelhas grossas em 2 clusters D (centros y < 0,657), minY = 0
+    // nos pés e garras brancas frontais.
+    h.pair(0.22, 0.26, -0.01, 0.26, 0.52, 0.34, redFire, 'limb');
+    h.pair(0.22, 0.05, -0.19, 0.24, 0.10, 0.16, clawWhite, 'limb');
+
+    // Cauda grossa de fogo subindo atrás com grande chama amarela na ponta.
+    h.box(0, 0.56, 0.36, 0.22, 0.24, 0.44, redFire, 'tail');
+    h.box(0, 0.80, 0.60, 0.24, 0.42, 0.26, flameYellow, 'tail');
+
+    // Cabeça vermelha com focinho de ave pontiagudo em duas peças até z = -0,53,
+    // olhos brancos com pupila escura acima do bico e chamas na coroa (maxY = 1,73).
+    h.box(0, 1.23, -0.02, 0.52, 0.36, 0.46, redFire, 'head');
+    h.box(0, 1.20, -0.28, 0.32, 0.14, 0.26, beakLight, 'head');
+    h.box(0, 1.15, -0.43, 0.20, 0.12, 0.20, beakDark, 'head');
+    h.pair(0.15, 1.33, -0.23, 0.14, 0.10, 0.10, eyeWhite, 'head');
+    h.pair(0.15, 1.33, -0.26, 0.06, 0.06, 0.08, pupilDark, 'head');
+    h.pair(0.19, 1.47, 0.0, 0.20, 0.24, 0.20, flameOrange, 'head');
+    h.pair(0.24, 1.63, 0.0, 0.16, 0.20, 0.16, flameYellow, 'head');
+  },
+};
+
+// #127 Pinsir — lote 25. Besouro marrom-castanho escuro com caparço fechado,
+// tórax mais claro e abdômen segmentado, coroado por DUAS grandes pinças curvas
+// creme-bege muito mais claras que o corpo (até y = 1,74 e x = ±0,685 exatos)
+// com dois dentes internos em cada arco; boca escura rugindo com duas presas
+// brancas, olhos claros sob a base das pinças e braços laterais com ganchos.
+const PINSIR: SpeciesArt = {
+  build(h) {
+    const bodyBrown = '#8c5d34';
+    const shellLight = '#a87745';
+    const bodyDark = '#754a28';
+    const grooveDark = '#5c371d';
+    const hornMain = '#d8c29e';
+    const hornRoot = '#c4a878';
+    const white = '#f6f2e8';
+    const eyeWhite = '#f4f0e4';
+    const mouthDark = '#632834';
+
+    // Três segmentos principais por pinça em arco C largo: ponte na lateral da
+    // cabeça, parede externa subindo até x = ±0,685 e gancho superior curvando
+    // para dentro até y = 1,74. Sobreposições >= 0,05 em X, Y e Z em cada emenda.
+    h.pair(0.35, 1.00, -0.03, 0.32, 0.32, 0.20, hornRoot, 'head');
+    h.pair(0.56, 1.35, -0.03, 0.25, 0.48, 0.18, hornMain, 'head');
+    h.pair(0.33, 1.63, -0.03, 0.36, 0.22, 0.18, hornMain, 'head');
+    // Dois espinhos/dentes internos por pinça salientes para dentro do vão.
+    h.pair(0.37, 1.31, -0.03, 0.24, 0.08, 0.14, hornRoot, 'head');
+    h.pair(0.39, 1.46, -0.03, 0.20, 0.08, 0.14, hornRoot, 'head');
+
+    // Caparço dorsal fechado marrom-escuro, placa de tórax marrom-clara e sulcos
+    // escuros segmentando o abdômen frontal.
+    h.box(0, 0.58, 0.08, 0.78, 0.50, 0.64, bodyBrown, 'body');
+    h.box(0, 0.86, -0.08, 0.68, 0.34, 0.46, shellLight, 'body');
+    h.box(0, 0.48, -0.22, 0.62, 0.06, 0.08, grooveDark, 'body');
+    h.box(0, 0.60, -0.22, 0.66, 0.06, 0.08, grooveDark, 'body');
+
+    // Braços laterais erguidos em 'body' com ganchos curvos claros, posicionados
+    // abaixo das pinças para nunca tampar as hastes claras de frente.
+    h.pair(0.45, 0.75, -0.02, 0.24, 0.28, 0.26, bodyDark, 'body');
+    h.pair(0.56, 0.92, -0.04, 0.20, 0.26, 0.22, bodyBrown, 'body');
+    h.pair(0.58, 1.03, -0.06, 0.18, 0.12, 0.20, hornMain, 'body');
+
+    // Pernas curtas grossas em 2 clusters D (centros y < 0,66), minY = 0 nos
+    // pés e garras frontais claras.
+    h.pair(0.25, 0.22, 0.0, 0.24, 0.44, 0.30, bodyDark, 'limb');
+    h.pair(0.25, 0.05, -0.17, 0.22, 0.10, 0.14, hornRoot, 'limb');
+
+    // Cabeça marrom escura entre as bases das pinças: olhos claros bem sob os
+    // chifres, boca escancarada marrom-vinho à frente de tudo e duas grandes
+    // presas brancas pontudas subindo dos cantos da boca.
+    h.box(0, 1.02, -0.12, 0.56, 0.36, 0.44, bodyBrown, 'head');
+    h.box(0, 0.89, -0.34, 0.42, 0.20, 0.12, mouthDark, 'head');
+    h.pair(0.16, 0.90, -0.39, 0.09, 0.22, 0.10, white, 'head');
+    h.pair(0.17, 1.12, -0.33, 0.11, 0.08, 0.10, eyeWhite, 'head');
+  },
+};
+
 export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   122: MR_MIME,
   123: SCYTHER,
@@ -1350,4 +1506,7 @@ export const ART_B05: Readonly<Record<number, SpeciesArt>> = {
   149: DRAGONITE,
   150: MEWTWO,
   151: MEW,
+  125: ELECTABUZZ,
+  126: MAGMAR,
+  127: PINSIR,
 };
