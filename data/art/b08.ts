@@ -243,92 +243,89 @@ const PHANPY: SpeciesArt = {
   build(h) {
     const azul = '#8cd5de';
     const azulClaro = '#a4dfe4';
-    const azulSombra = '#7bbcc4';
+    const azulSombra = '#72b8c4';
     const coral = '#e26649';
     const creme = '#f0ead6';
     const preto = '#121a1c';
-    const boca = '#d85858';
-    const focinho = '#4f7e8a';
 
-    // Quatro patas azuis com patas inferiores creme (minY = 0 exato, 2 clusters LDM/RDM).
-    h.pair(0.2, 0.18, -0.2, 0.16, 0.32, 0.16, azul, 'limb');
-    h.pair(0.2, 0.06, -0.2, 0.18, 0.12, 0.2, creme, 'limb');
-    h.pair(0.2, 0.18, 0.22, 0.16, 0.32, 0.16, azulSombra, 'limb');
-    h.pair(0.2, 0.06, 0.22, 0.18, 0.12, 0.2, creme, 'limb');
+    // Quatro patas frontais/traseiras separadas para os lados (x = ±0,2) deixando
+    // o VÃO CENTRAL LIVRE entre elas para a TROMBA descer (minY=0 nos pés creme).
+    h.pair(0.2, 0.18, -0.2, 0.15, 0.32, 0.16, azul, 'limb');
+    h.pair(0.2, 0.06, -0.2, 0.17, 0.12, 0.20, creme, 'limb');
+    h.pair(0.2, 0.18, 0.22, 0.15, 0.32, 0.16, azulSombra, 'limb');
+    h.pair(0.2, 0.06, 0.22, 0.17, 0.12, 0.20, creme, 'limb');
 
-    // Tronco arredondado azul-celeste (largura total ±0,375 vem do corpo/tronco).
-    h.box(0, 0.48, 0.04, 0.75, 0.26, 0.44, azul, 'body');
-    h.box(0, 0.46, 0.02, 0.46, 0.36, 0.52, azul, 'body');
-    h.box(0, 0.62, 0.02, 0.4, 0.12, 0.44, azulClaro, 'body');
-    h.box(0, 0.28, 0.02, 0.34, 0.08, 0.4, azulSombra, 'body');
+    // Corpo azul-celeste arredondado (um pouco mais recuado em Z frontal para tromba destacar).
+    h.box(0, 0.50, 0.06, 0.75, 0.28, 0.42, azul, 'body');
+    h.box(0, 0.48, 0.04, 0.46, 0.36, 0.48, azul, 'body');
+    h.box(0, 0.30, 0.04, 0.30, 0.10, 0.34, azulSombra, 'body');
 
-    // Cabeça arredondada (face em z = -0,40) e bochechas/lado.
-    h.box(0, 0.72, -0.22, 0.48, 0.36, 0.36, azul, 'head');          // face zFront = -0,40
-    h.box(0, 0.88, -0.20, 0.36, 0.14, 0.28, azulClaro, 'head');
+    // Cabeça arredondada azul-celeste (face zFront = -0,38).
+    h.box(0, 0.74, -0.20, 0.50, 0.34, 0.36, azul, 'head');          // y 0,57..0,91, z -0,38..-0,02
 
-    // Orelhas GRANDES azuis saindo das laterais da cabeça com GRANDES MANCHAS CORAIS
-    // projetadas à frente da face (zFront ≈ -0,43 — visíveis de frente, não escondidas!):
-    h.pair(0.29, 0.78, -0.18, 0.16, 0.34, 0.26, azulClaro, 'head');
-    h.pair(0.27, 0.78, -0.34, 0.16, 0.20, 0.16, coral, 'head');    // placa coral na face externa da orelha (zFront=-0,42 < cabeça -0,40 → visível de frente!)
+    // Orelhas laterais grandes com manchas corais projetadas à frente:
+    h.pair(0.28, 0.79, -0.18, 0.18, 0.32, 0.26, azulClaro, 'head');
+    h.pair(0.27, 0.80, -0.34, 0.15, 0.20, 0.16, coral, 'head');      // coral frente -0,42 (abaixo/tampando nada: y 0,70..0,90, olhos estão em x ±0,12 — coral em x 0,195..0,345 fora dos olhos!)
 
-    // Olhinhos pretos pequenos (NÃO brilho branco gigante que vira olho branco!) + sorriso aberto:
-    h.pair(0.11, 0.76, -0.40, 0.06, 0.09, 0.08, preto, 'head');      // olho preto oval (frente -0,44)
-    h.pair(0.10, 0.79, -0.43, 0.022, 0.024, 0.06, '#ffffff', 'head');// pontinho de luz minúsculo (frente -0,46)
-    h.box(0, 0.64, -0.40, 0.14, 0.06, 0.08, boca, 'head');           // boca aberta rosa curva
+    // Olhinhos pretos redondos grandes de bebê elefante com brilho:
+    h.pair(0.11, 0.77, -0.38, 0.075, 0.10, 0.10, preto, 'head');     // olho preto (frente -0,43 < cabeça -0,38)
+    h.pair(0.10, 0.80, -0.42, 0.025, 0.025, 0.07, '#ffffff', 'head');// brilho (frente -0,455 < -0,43, ov Z com olho = 0,05)
 
-    // Tromba grossa azul projetada para baixo e para a frente (-Z) abaixo da boca:
-    h.box(0, 0.52, -0.42, 0.18, 0.16, 0.20, azul, 'head');           // tromba 1 y 0,44..0,60 (frente -0,52)
-    h.box(0, 0.50, -0.54, 0.16, 0.14, 0.14, azulSombra, 'head');     // tromba 2 y 0,43..0,57 (frente -0,61)
-    h.box(0, 0.50, -0.60, 0.12, 0.10, 0.08, focinho, 'head');        // ponta da tromba (frente -0,64)
+    // TROMBA LONGA DE ELEFANTE DESCENDO DO MEIO DA FACE ATÉ ABAIXO DO QUEIXO (y até
+    // 0,30!) no vão central entre as patas frontais — tom azul-sombra para ter contorno
+    // contra o corpo azul-claro atrás, terminando em ponta curva arredondada (sem
+    // placa quadrada de nariz!):
+    h.box(0, 0.615, -0.41, 0.19, 0.17, 0.20, azulSombra, 'head');     // raiz da tromba y 0,53..0,70 (frente -0,51, abaixo dos olhos 0,72!)
+    h.box(0, 0.48, -0.45, 0.16, 0.20, 0.18, azulSombra, 'head');     // haste da tromba descendo y 0,38..0,58 (ultrapassa queixo 0,57 para fora da cabeça!)
+    h.box(0, 0.36, -0.48, 0.15, 0.14, 0.16, azul, 'head');           // ponta curva da tromba y 0,29..0,43 no vão central
 
-    // Cauda curta com ponta coral.
     h.box(0, 0.48, 0.3, 0.1, 0.1, 0.18, azul, 'tail');
     h.box(0, 0.5, 0.38, 0.08, 0.08, 0.14, coral, 'tail');
   },
 };
 const DONPHAN: SpeciesArt = {
   build(h) {
-    const peleClara = '#bccad6';
-    const pata = '#6a747e';
+    const pele = '#bccad6';
+    const peleClara = '#d4e0e8';
+    const pata = '#68727c';
     const carapaca = '#3c414a';
-    const carapacaEscura = '#2f343c';
-    const carapacaClara = '#4d535e';
-    const sulco = '#87919d';
-    const unha = '#d8e0e4';
-    const marfim = '#f2f5ee';
-    const marfimLuz = '#fbfcf6';
-    const preto = '#1a1a20';
+    const carapacaClara = '#545c66';
+    const marfim = '#f4f6f0';
+    const olho = '#1c2026';
 
-    h.pair(0.36, 0.34, -0.34, 0.30, 0.56, 0.30, peleClara, 'limb');   // canelas frontais cinza-claras (y 0,06..0,62)
-    h.pair(0.36, 0.06, -0.35, 0.32, 0.12, 0.32, pata, 'limb');        // casco/pé cinza-escuro minY=0 EXATO
-    h.pair(0.36, 0.34, 0.4, 0.30, 0.56, 0.30, peleClara, 'limb');     // canelas traseiras cinza-claras
+    // Quatro patas grossas cinza-claras com cascos escuros (minY = 0 exato).
+    h.pair(0.36, 0.34, -0.34, 0.30, 0.64, 0.30, pele, 'limb');
+    h.pair(0.36, 0.06, -0.35, 0.32, 0.12, 0.32, pata, 'limb');
+    h.pair(0.36, 0.34, 0.4, 0.30, 0.64, 0.30, pele, 'limb');
     h.pair(0.36, 0.06, 0.39, 0.32, 0.12, 0.32, pata, 'limb');
 
-    h.box(0, 0.96, 0.16, 0.88, 0.68, 1.32, peleClara, 'body');
-    h.pair(0.51, 1.32, 0.14, 0.43, 0.5, 1.32, carapaca, 'body');
-    h.box(0, 1.68, 0.14, 0.72, 0.34, 1.24, carapacaClara, 'body');
+    // Ombros/corpo LARGOS cinza-claro definindo a largura máxima ±0,725 (meta.width = 1,45):
+    h.box(0, 0.98, 0.14, 1.45, 0.68, 1.24, pele, 'body');            // x ±0,725 (minX/maxX EXATOS!), y 0,64..1,32
 
-    h.box(0, 1.06, -0.44, 0.66, 0.52, 0.46, peleClara, 'head');
-    h.box(0, 1.36, -0.5, 0.96, 0.22, 0.56, carapaca, 'head');
-    h.pair(0.52, 1.22, -0.32, 0.22, 0.22, 0.44, carapacaEscura, 'head');
+    // Carapaça de pneu escura SEGMENTADA no centro do dorso (mais estreita que os ombros:
+    // w = 0,88 — NÃO passa nas laterais do corpo, então NUNCA parece "chapéu/fone" de frente!)
+    // e alta em Z atrás da cabeça (z de 0,08 a 0,86):
+    h.box(0, 1.38, 0.62, 0.88, 0.48, 0.80, carapaca, 'body');        // y 1,14..1,62 (ov corpo y 0,64..1,32 Y = 0,18, X 0,88, Z corpo -0,48..0,76 ∩ 0,06..0,86 = 0,70!)
+    h.box(0, 1.66, 0.64, 0.64, 0.24, 0.66, carapacaClara, 'body');   // topo da couraça y 1,54..1,78 (ov carapaça base Y 0,08, X 0,64, Z 0,66)
 
-    h.pair(0.2, 1.1, -0.64, 0.12, 0.1, 0.08, preto, 'head');
-    h.pair(0.2, 1.18, -0.64, 0.16, 0.08, 0.1, carapacaEscura, 'head');
+    // Cabeça CINZA-CLARA à frente (mais alta que a couraça! maxY = 1,85 EXATO):
+    h.box(0, 1.48, -0.44, 0.74, 0.74, 0.48, pele, 'head');           // x ±0,37, y 1,11..1,85 maxY=1,85 EXATO, z -0,68..-0,20
 
-    // Tromba grossa cinza-clara segmentada com faixas escuras nos sulcos (não preta inteira!):
-    h.box(0, 1.08, -0.68, 0.26, 0.42, 0.26, peleClara, 'head');
-    h.box(0, 1.12, -0.80, 0.20, 0.07, 0.06, carapacaClara, 'head');
-    h.box(0, 0.98, -0.80, 0.20, 0.06, 0.06, carapacaClara, 'head');
-    h.box(0, 0.75, -0.74, 0.22, 0.38, 0.24, peleClara, 'head');
-    h.box(0, 0.62, -0.74, 0.23, 0.06, 0.25, carapacaClara, 'head');
+    // Olhos escuros na face cinza-clara:
+    h.pair(0.21, 1.54, -0.67, 0.11, 0.10, 0.10, olho, 'head');       // olho (frente -0,72 < cabeça -0,68, ov Z com cabeça 0,05 EXATO: -0,72..-0,62 ∩ -0,68..-0,20 = 0,06)
 
-    h.pair(0.32, 0.82, -0.66, 0.20, 0.16, 0.20, marfim, 'head');      // raiz das presas na lateral da tromba (frente -0,76 < cabeça -0,67!)
-    h.pair(0.46, 0.94, -0.68, 0.20, 0.12, 0.16, marfimLuz, 'head');   // pontas das presas curvando para cima e fora (x até 0,56)
+    // Tromba longa cinza-clara com faixa escura na ponta:
+    h.box(0, 1.24, -0.66, 0.26, 0.44, 0.22, peleClara, 'head');      // y 1,02..1,46 (abaixo dos olhos em X: olhos x 0,155..0,265 vs tromba ±0,13)
+    h.box(0, 0.88, -0.72, 0.22, 0.38, 0.22, peleClara, 'head');      // y 0,69..1,07
+    h.box(0, 0.74, -0.76, 0.24, 0.08, 0.20, carapacaClara, 'head');  // ponta da tromba com faixa cinza
 
-    h.box(0, 1.12, 0.88, 0.14, 0.14, 0.28, carapaca, 'tail');
+    // Presas brancas curvas grandes abaixo dos olhos:
+    h.pair(0.26, 1.17, -0.64, 0.20, 0.16, 0.20, marfim, 'head');     // base presa (ov cabeça X 0,20, Y 0,11, Z 0,14; olhos em y≥1,49 — muito longe!)
+    h.pair(0.41, 1.25, -0.66, 0.22, 0.12, 0.16, marfim, 'head');
+
+    h.box(0, 1.06, 1.04, 0.16, 0.16, 0.26, carapacaClara, 'tail');   // cauda curta (ov carapaca base z 0,06..0,86 ∩ 0,73..0,99 = 0,13, Y 0,12, X 0,16)
   },
 };
-
 export const ART_B08: Readonly<Record<number, SpeciesArt>> = {
   // Swinub: cúpula baixa rajada e focinho rente ao chão.
   220: {
