@@ -518,9 +518,215 @@ const ARCEUS: SpeciesArt = {
   },
 };
 
+// #459 Snover — pequeno pinheiro vivo: barrete cônico de neve branca sobre faixa
+// clara do rosto com olhinhos escuros e sorriso fino, saia de casca marrom-oliva
+// em zigue-zague (#7c7058/#a89880), ramos de abeto verde-azulado em V nas laterais
+// (#60a090/#508070) e pés de toco com cascos ('limb' exatamente LDM/RDM).
+const SNOVER: SpeciesArt = {
+  build(h) {
+    const neve = '#f4f6f8';
+    const neveSombra = '#d8dce4';
+    const rosto = '#eef2f0';
+    const casca = '#7c7058';
+    const cascaEscura = '#6c604c';
+    const cascaClara = '#a89880';
+    const folha = '#60a090';
+    const folhaEscura = '#508070';
+    const folhaClara = '#70b0a0';
+    const iris = '#4c6862';
+    const pupila = '#1e2c2a';
+    const boca = '#3c4848';
+
+    // Saia de casca marrom com faixa de zigue-zague mais clara e carvões na casca.
+    h.box(0, 0.28, 0, 0.62, 0.28, 0.54, casca, 'body');
+    h.box(0, 0.44, 0, 0.56, 0.14, 0.50, cascaClara, 'body');
+    h.pair(0.17, 0.44, -0.21, 0.12, 0.10, 0.14, cascaEscura, 'body');
+    h.pair(0.15, 0.34, -0.24, 0.10, 0.10, 0.10, cascaClara, 'body');
+
+    // Braços em ramos de abeto em V (extremo x = ±0,505 exato → largura 1,01).
+    h.pair(0.30, 0.62, -0.02, 0.20, 0.18, 0.20, folhaEscura, 'body');
+    h.pair(0.42, 0.72, -0.02, 0.17, 0.20, 0.18, folha, 'body');
+    h.pair(0.45, 0.81, -0.02, 0.11, 0.12, 0.16, folhaClara, 'body');
+
+    // Pés-toco de casca com cascos frontais no chão (minY = 0 exato).
+    h.pair(0.22, 0.13, 0.0, 0.22, 0.26, 0.32, cascaEscura, 'limb');
+    h.pair(0.22, 0.04, -0.16, 0.24, 0.08, 0.12, cascaClara, 'limb');
+
+    // Folha de rabo atrás.
+    h.box(0, 0.30, 0.30, 0.18, 0.16, 0.24, folhaEscura, 'tail');
+
+    // Faixa do rosto clara sob o barrete de neve cônico (maxY = 1,24 exato).
+    h.box(0, 0.57, -0.01, 0.56, 0.34, 0.48, rosto, 'head');
+    h.pair(0.11, 0.63, -0.22, 0.09, 0.10, 0.10, iris, 'head');
+    h.pair(0.11, 0.63, -0.24, 0.05, 0.06, 0.08, pupila, 'head');
+    h.box(0, 0.53, -0.22, 0.14, 0.05, 0.10, boca, 'head');
+    h.box(0, 0.75, -0.01, 0.64, 0.14, 0.56, neve, 'head');
+    h.pair(0.21, 0.71, -0.22, 0.10, 0.10, 0.12, neveSombra, 'head');
+    h.box(0, 0.85, 0, 0.52, 0.18, 0.48, neve, 'head');
+    h.box(0, 0.98, 0, 0.36, 0.18, 0.36, neve, 'head');
+    h.box(0, 1.13, 0, 0.20, 0.22, 0.20, neve, 'head');
+  },
+};
+
+// #460 Abomasnow — yeti-abeto coberto de neve branca (#f2f4f8) e sombra azul-lilás
+// (#b0b0c0), olhos roxos/lilás ferozes sob sobrancelhas duras, barba de tufos de
+// neve no peito, folhagem verde-azulada (#60a090/#507070) na cintura, mãos-folha
+// erguidas e pés-folha verdes no chão ('limb' exatamente LDM/RDM, minY = 0).
+const ABOMASNOW: SpeciesArt = {
+  build(h) {
+    const neve = '#f2f4f8';
+    const neveMedia = '#e2e6ee';
+    const sombraNeve = '#b0b0c0';
+    const folha = '#60a090';
+    const folhaEscura = '#507070';
+    const iris = '#b08cd0';
+    const pupila = '#2e2040';
+    const boca = '#4a3044';
+
+    // Tronco piriforme de neve com manto de ombros e franja de neve no peito.
+    h.box(0, 0.72, 0.03, 0.92, 0.68, 0.80, neve, 'body');
+    h.box(0, 1.14, 0.02, 1.04, 0.36, 0.80, neveMedia, 'body');
+    h.box(0, 0.97, -0.36, 0.16, 0.34, 0.14, sombraNeve, 'body');
+    h.pair(0.19, 1.02, -0.36, 0.16, 0.28, 0.14, neve, 'body');
+    h.box(0, 1.08, -0.37, 0.12, 0.20, 0.12, neve, 'body');
+
+    // Folhagem verde de pinheiro nas laterais da cintura.
+    h.pair(0.48, 0.78, 0.04, 0.18, 0.20, 0.30, folha, 'body');
+
+    // Braços grossos erguidos para fora em 'body' com grandes mãos-folha verdes
+    // (extremos x = ±0,685 exatos → largura 1,37).
+    h.pair(0.52, 1.24, 0.0, 0.28, 0.34, 0.36, neveMedia, 'body');
+    h.pair(0.57, 1.45, -0.02, 0.23, 0.32, 0.34, folha, 'body');
+
+    // Pernas grossas de neve com pés-folha verdes no chão (minY = 0 exato).
+    h.pair(0.27, 0.23, 0.02, 0.28, 0.42, 0.34, sombraNeve, 'limb');
+    h.pair(0.27, 0.08, -0.08, 0.38, 0.16, 0.44, folha, 'limb');
+    h.pair(0.27, 0.05, -0.28, 0.30, 0.10, 0.12, folhaEscura, 'limb');
+
+    // Tufos de folhas verdes atrás na base do dorso.
+    h.box(0, 0.72, 0.44, 0.24, 0.22, 0.22, folhaEscura, 'tail');
+    h.box(0, 0.84, 0.56, 0.20, 0.18, 0.16, folha, 'tail');
+
+    // Cabeça branca com duas pontas de neve no topo (maxY = 1,73 exato).
+    h.box(0, 1.43, -0.03, 0.58, 0.36, 0.50, neve, 'head');
+    h.pair(0.22, 1.63, -0.02, 0.16, 0.20, 0.28, neve, 'head');
+    h.pair(0.12, 1.44, -0.27, 0.12, 0.09, 0.08, iris, 'head');
+    h.pair(0.12, 1.43, -0.29, 0.05, 0.05, 0.08, pupila, 'head');
+    h.pair(0.12, 1.51, -0.27, 0.16, 0.05, 0.10, sombraNeve, 'head');
+    h.box(0, 1.32, -0.26, 0.16, 0.09, 0.10, boca, 'head');
+  },
+};
+
+// #466 Electivire — monstro elétrico pesado amarelo-ocre (#e0c070/#f0d080) com
+// faixa preta larga no peito e punhos, máscara preta nos olhos vermelhos, nariz
+// negro e sorriso de dentes brancos, antenas de botão amarelas na cabeça, dois
+// longos cabos pretos curvados para fora com pontas vermelhas no ponto mais alto
+// (maxY = 1,88) e cauda amarela listrada de preto com ponta vermelha ('tail').
+const ELECTIVIRE: SpeciesArt = {
+  build(h) {
+    const ouro = '#e0c070';
+    const ouroClaro = '#f0d080';
+    const preto = '#26262c';
+    const pretoFosco = '#1a1a1e';
+    const vermelho = '#d83838';
+    const olhoVerm = '#e02838';
+    const dentes = '#f4f0e0';
+
+    // Tronco largo amarelo-ocre cortado por faixa vertical preta no peito.
+    h.box(0, 0.69, 0.03, 0.70, 0.54, 0.58, ouro, 'body');
+    h.box(0, 1.12, 0.02, 0.90, 0.48, 0.66, ouroClaro, 'body');
+    h.box(0, 1.05, -0.29, 0.16, 0.58, 0.12, preto, 'body');
+
+    // Braços grossos abertos em 'body' com largas faixas pretas e mãos grandes
+    // (extremo x = ±0,735 exato → largura 1,47).
+    h.pair(0.52, 1.12, 0.0, 0.28, 0.32, 0.38, ouro, 'body');
+    h.pair(0.60, 0.98, -0.04, 0.24, 0.16, 0.40, preto, 'body');
+    h.pair(0.63, 0.82, -0.10, 0.21, 0.28, 0.30, ouroClaro, 'body');
+
+    // Dois longos cabos pretos curvados das costas para fora com pontas vermelhas
+    // (teto maxY = 1,88 exato nos pares de pontas vermelhas, fora da cabeça).
+    h.pair(0.38, 1.44, 0.24, 0.20, 0.34, 0.16, preto, 'body');
+    h.pair(0.50, 1.66, 0.24, 0.18, 0.24, 0.16, preto, 'body');
+    h.pair(0.56, 1.80, 0.24, 0.14, 0.16, 0.14, vermelho, 'body');
+
+    // Pernas curtas grossas amarelas com botas/pés escuros (minY = 0 exato).
+    h.pair(0.26, 0.28, 0.0, 0.28, 0.44, 0.34, ouro, 'limb');
+    h.pair(0.26, 0.09, -0.04, 0.30, 0.18, 0.38, '#38383e', 'limb');
+
+    // Cauda amarela listrada de preto com ponta vermelha.
+    h.box(0, 0.70, 0.36, 0.22, 0.22, 0.32, preto, 'tail');
+    h.box(0, 0.78, 0.54, 0.20, 0.20, 0.30, ouro, 'tail');
+    h.box(0, 0.88, 0.72, 0.18, 0.20, 0.22, vermelho, 'tail');
+
+    // Cabeça amarela com máscara preta, olhos vermelhos, nariz negro, boca de
+    // dentes e duas antenas curtas de botão amarelo.
+    h.box(0, 1.49, -0.03, 0.56, 0.38, 0.48, ouro, 'head');
+    h.box(0, 1.53, -0.06, 0.58, 0.12, 0.50, preto, 'head');
+    h.pair(0.13, 1.53, -0.29, 0.10, 0.08, 0.10, olhoVerm, 'head');
+    h.box(0, 1.44, -0.27, 0.10, 0.09, 0.14, pretoFosco, 'head');
+    h.box(0, 1.34, -0.24, 0.36, 0.08, 0.14, dentes, 'head');
+    h.pair(0.16, 1.70, -0.02, 0.14, 0.18, 0.14, ouroClaro, 'head');
+  },
+};
+
+// #467 Magmortar — monstro de fogo amarelo-mostarda/ouro (#f0b040/#e0b040) com
+// manchas vermelho-tomate (#d05030), mancha rosada (#e08080), gola preta curta,
+// braços em canhões tubulares com 4 paredes de lábios amarelos separadas e alma
+// retangular escura (#202020) rebaixada, crista de chama na cabeça e grandes
+// labaredas vermelhas/laranjas subindo pelos ombros e na cauda curta.
+const MAGMORTAR: SpeciesArt = {
+  build(h) {
+    const amarelo = '#f0b040';
+    const amareloEscuro = '#e0b040';
+    const vermelho = '#d05030';
+    const laranjaChama = '#f07828';
+    const rosa = '#e08080';
+    const carvao = '#3c3a40';
+    const bocaCanhao = '#202020';
+    const olho = '#4a1e18';
+
+    // Corpo amarelo-ouro com manto de chama vermelha, mancha rosada e gola preta.
+    h.box(0, 0.84, 0.04, 0.80, 0.80, 0.62, amarelo, 'body');
+    h.box(0, 1.02, -0.24, 0.44, 0.24, 0.12, vermelho, 'body');
+    h.pair(0.26, 0.64, -0.27, 0.22, 0.24, 0.12, rosa, 'body');
+    h.box(0, 1.30, 0.0, 0.62, 0.24, 0.56, carvao, 'body');
+
+    // Dois canhões de mão em 'body': barril vermelho atrás, boca escura retangular
+    // rebaixada (frente -0,34) e moldura de 4 paredes amarelas na frente (-0,40).
+    // Inner wall: x=0,35±0,05 → 0,30..0,40; outer wall: 0,585..0,735 (maxX exato!).
+    h.pair(0.49, 1.00, -0.24, 0.34, 0.18, 0.16, bocaCanhao, 'body');
+    h.pair(0.50, 1.14, -0.29, 0.46, 0.12, 0.22, amarelo, 'body');
+    h.pair(0.50, 0.86, -0.29, 0.46, 0.12, 0.22, amarelo, 'body');
+    h.pair(0.32, 1.00, -0.29, 0.12, 0.32, 0.22, amareloEscuro, 'body');
+    h.pair(0.66, 1.00, -0.29, 0.15, 0.32, 0.22, amareloEscuro, 'body');
+
+    // Pernas amarelas fortes com pés vermelhos no chão ('limb' LDM/RDM, minY = 0).
+    h.pair(0.23, 0.34, 0.0, 0.26, 0.36, 0.32, amareloEscuro, 'limb');
+    h.pair(0.23, 0.11, -0.05, 0.28, 0.22, 0.34, vermelho, 'limb');
+
+    // Labaredas vermelhas/laranjas subindo bem por fora da cabeça nos ombros e
+    // pequena chama de rabo atrás ('tail').
+    h.pair(0.40, 1.44, 0.26, 0.24, 0.56, 0.24, vermelho, 'tail');
+    h.pair(0.42, 1.74, 0.26, 0.16, 0.20, 0.18, laranjaChama, 'tail');
+
+    // Cabeça amarela com sobrancelha vermelha brava, olhos escuros, focinho curto
+    // e crista de chama amarela/laranja (maxY = 1,88 exato).
+    h.box(0, 1.53, -0.02, 0.50, 0.38, 0.44, amarelo, 'head');
+    h.box(0, 1.63, -0.03, 0.52, 0.10, 0.46, vermelho, 'head');
+    h.pair(0.11, 1.52, -0.23, 0.12, 0.10, 0.10, olho, 'head');
+    h.box(0, 1.42, -0.26, 0.24, 0.10, 0.16, amareloEscuro, 'head');
+    h.box(0, 1.73, -0.01, 0.24, 0.26, 0.22, laranjaChama, 'head');
+    h.box(0, 1.82, -0.04, 0.16, 0.12, 0.16, amarelo, 'head');
+  },
+};
+
 export const ART_B15: Readonly<Record<number, SpeciesArt>> = {
+  459: SNOVER,
+  460: ABOMASNOW,
   461: WEAVILE,
   462: MAGNEZONE,
+  466: ELECTIVIRE,
+  467: MAGMORTAR,
   468: TOGEKISS,
   470: LEAFEON,
   471: GLACEON,

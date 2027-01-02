@@ -321,9 +321,191 @@ const LUCARIO: SpeciesArt = {
   },
 };
 
+// #425 Drifloon — balão malva arredondado, cruz amarela entre olhos pretos, nuvem fofa e duas cordas curvas com pesos.
+const DRIFLOON: SpeciesArt = {
+  build(h) {
+    const roxo = '#806080';
+    const roxoClaro = '#907098';
+    const roxoBaixo = '#8a688c';
+    const roxoEscuro = '#5e4460';
+    const amarelo = '#e0c050';
+    const corda = '#3a3040';
+    const olho = '#221828';
+    const nuvem = '#e4e8f0';
+    const nuvemClara = '#f2f5fa';
+    const branco = '#ffffff';
+
+    // Balão de seção octogonal, arredondado embaixo, posicionado na metade superior.
+    h.box(0, 0.82, 0.02, 0.80, 0.46, 0.62, roxo, 'body');
+    h.box(0, 0.82, 0.02, 0.62, 0.46, 0.80, roxo, 'body');
+    h.box(0, 1.06, 0.02, 0.62, 0.14, 0.58, roxoClaro, 'body');
+    h.box(0, 0.56, 0.02, 0.58, 0.14, 0.52, roxoBaixo, 'body');
+    h.box(0, 0.47, 0.02, 0.26, 0.14, 0.26, roxoEscuro, 'body');
+    h.pair(0.15, 0.48, 0.02, 0.14, 0.18, 0.16, roxoEscuro, 'body');
+
+    // Cruz amarela central e dois olhos pretos ovais acima/dos lados dela.
+    h.box(0, 0.80, -0.40, 0.16, 0.30, 0.10, amarelo, 'body');
+    h.box(0, 0.78, -0.39, 0.34, 0.14, 0.10, amarelo, 'body');
+    h.pair(0.25, 0.86, -0.38, 0.13, 0.18, 0.12, olho, 'body');
+
+    // Nuvem fofa no topo ocupando ~18% da altura total (maxY = 1,28 exato).
+    h.box(0, 1.14, 0.02, 0.56, 0.16, 0.50, nuvem, 'head');
+    h.pair(0.19, 1.17, 0.03, 0.24, 0.14, 0.40, nuvemClara, 'head');
+    h.box(0, 1.22, 0.02, 0.32, 0.12, 0.32, branco, 'head');
+
+    // Duas cordas finas curvas para fora terminando em pesos amarelos (minY = 0, maxX = ±0,56 exatos).
+    h.pair(0.20, 0.43, 0.02, 0.14, 0.14, 0.10, corda, 'limb');
+    h.pair(0.27, 0.35, 0.01, 0.14, 0.14, 0.10, corda, 'limb');
+    h.pair(0.34, 0.27, 0.00, 0.14, 0.14, 0.10, corda, 'limb');
+    h.pair(0.42, 0.19, -0.01, 0.14, 0.14, 0.10, corda, 'limb');
+    h.pair(0.49, 0.09, -0.01, 0.14, 0.18, 0.14, amarelo, 'limb');
+  },
+};
+
+// #426 Drifblim — zepelim oval roxo-cinza, cruz amarela lateral, pintas vermelhas, gola cinza, boca estrela e 4 barbatanas em leque.
+const DRIFBLIM: SpeciesArt = {
+  build(h) {
+    const roxo = '#807090';
+    const roxoClaro = '#9080a0';
+    const roxoBaixo = '#786888';
+    const amarelo = '#e0c050';
+    const amareloBarb = '#e0d070';
+    const vermelho = '#d83838';
+    const vermelhoEsc = '#c02828';
+    const pinta = '#d84848';
+    const nuvem = '#e4e8f0';
+    const nuvemClara = '#f4f6fa';
+    const branco = '#ffffff';
+    const nuvemSombra = '#c8d0dc';
+    const baba = '#a8a0b4';
+    const babaFrente = '#c0b8cc';
+    const haste = '#9c94ac';
+    const hasteEsc = '#8c849c';
+
+    // Balão de zepelim oval vertical mais esbelto e vertical que Drifloon.
+    h.box(0, 1.12, 0.04, 0.92, 0.56, 0.76, roxo, 'body');
+    h.box(0, 1.12, 0.04, 0.66, 0.56, 0.94, roxo, 'body');
+    h.box(0, 1.44, 0.04, 0.72, 0.22, 0.72, roxoClaro, 'body');
+    h.box(0, 0.78, 0.04, 0.70, 0.24, 0.70, roxoBaixo, 'body');
+    h.box(0, 1.54, 0.04, 0.46, 0.10, 0.50, roxoClaro, 'body');
+
+    // Cruz amarela deslocada e as duas pintas vermelhas características.
+    h.box(-0.16, 1.13, -0.41, 0.18, 0.38, 0.10, amarelo, 'body');
+    h.box(-0.16, 1.10, -0.39, 0.38, 0.16, 0.10, amarelo, 'body');
+    h.box(-0.44, 1.30, -0.22, 0.12, 0.16, 0.14, pinta, 'body');
+    h.box(0.18, 1.22, -0.43, 0.12, 0.16, 0.12, pinta, 'body');
+
+    // Gola cinza arrodiada na base do balão e boca vermelha em estrela abaixo dela.
+    h.box(0, 0.66, 0.04, 0.76, 0.20, 0.88, baba, 'body');
+    h.box(0, 0.69, -0.41, 0.34, 0.24, 0.18, babaFrente, 'body');
+    h.box(0, 0.51, -0.26, 0.26, 0.22, 0.22, vermelho, 'body');
+    h.pair(0.14, 0.52, -0.24, 0.16, 0.14, 0.20, vermelhoEsc, 'body');
+
+    // Penacho branco no topo (maxY = 1,74 exato, simétrico em X).
+    h.box(0, 1.61, 0.04, 0.64, 0.16, 0.52, nuvemSombra, 'head');
+    h.pair(0.22, 1.63, 0.04, 0.32, 0.16, 0.46, nuvemClara, 'head');
+    h.box(0, 1.68, 0.04, 0.36, 0.12, 0.36, branco, 'head');
+
+    // Quatro apêndices em leque: par frontal longo até o chão e par lateral aberto (maxX = 0,74).
+    h.pair(0.24, 0.48, -0.12, 0.20, 0.28, 0.18, haste, 'limb');
+    h.pair(0.26, 0.20, -0.12, 0.34, 0.40, 0.22, amareloBarb, 'limb');
+    h.pair(0.46, 0.58, 0.06, 0.30, 0.20, 0.16, hasteEsc, 'limb');
+    h.pair(0.62, 0.46, 0.06, 0.24, 0.24, 0.20, amarelo, 'limb');
+  },
+};
+
+// #434 Stunky — gambá pequeno roxo, máscara creme com anéis âmbar, bigodes claros e cauda espetada com listra creme.
+const STUNKY: SpeciesArt = {
+  build(h) {
+    const roxo = '#504060';
+    const roxoClaro = '#604060';
+    const roxoEscuro = '#403050';
+    const creme = '#f0e0c0';
+    const cremeSombra = '#dccaa8';
+    const focinho = '#b8a8b8';
+    const ambar = '#c87a3a';
+    const olho = '#1e1426';
+    const nariz = '#1a1420';
+    const marfim = '#fff8e8';
+
+    h.box(0, 0.48, 0.06, 0.64, 0.34, 0.56, roxo, 'body');
+    h.box(0, 0.66, 0.12, 0.20, 0.12, 0.44, creme, 'body');
+
+    // Cauda ereta e espigada com faixa creme frontal (maxY = 1,22 e maxX = 0,50).
+    h.box(0, 0.58, 0.36, 0.40, 0.28, 0.26, roxo, 'tail');
+    h.box(0, 0.84, 0.48, 0.68, 0.36, 0.30, roxoClaro, 'tail');
+    h.box(0, 1.08, 0.54, 0.50, 0.28, 0.26, roxo, 'tail');
+    h.box(0, 1.06, 0.39, 0.22, 0.32, 0.20, creme, 'tail');
+    h.pair(0.38, 0.88, 0.50, 0.24, 0.22, 0.24, roxoEscuro, 'tail');
+    h.box(0, 1.17, 0.52, 0.20, 0.10, 0.20, creme, 'tail');
+
+    h.pair(0.20, 0.19, -0.11, 0.20, 0.38, 0.20, roxo, 'limb');
+    h.pair(0.20, 0.06, -0.14, 0.22, 0.12, 0.18, creme, 'limb');
+    h.pair(0.21, 0.20, 0.11, 0.22, 0.40, 0.22, roxoEscuro, 'limb');
+    h.pair(0.21, 0.06, 0.09, 0.22, 0.12, 0.20, cremeSombra, 'limb');
+
+    h.box(0, 0.58, -0.26, 0.52, 0.30, 0.34, roxo, 'head');
+    h.box(0, 0.72, -0.29, 0.46, 0.14, 0.30, creme, 'head');
+    h.box(0, 0.61, -0.43, 0.12, 0.16, 0.10, creme, 'head');
+    h.pair(0.22, 0.82, -0.27, 0.15, 0.24, 0.15, roxoEscuro, 'head');
+    h.pair(0.15, 0.63, -0.42, 0.15, 0.13, 0.10, ambar, 'head');
+    h.pair(0.15, 0.63, -0.45, 0.08, 0.09, 0.10, olho, 'head');
+    h.box(0, 0.47, -0.44, 0.28, 0.14, 0.14, focinho, 'head');
+    h.box(0, 0.49, -0.50, 0.10, 0.08, 0.10, nariz, 'head');
+    h.pair(0.28, 0.48, -0.36, 0.24, 0.08, 0.08, marfim, 'head');
+  },
+};
+
+// #435 Skuntank — mofeta grande e robusta, crista creme longa projetada, focinho bege com presas e cauda em pluma.
+const SKUNTANK: SpeciesArt = {
+  build(h) {
+    const roxo = '#604060';
+    const roxoClaro = '#6a4a68';
+    const roxoEscuro = '#503850';
+    const roxoOrelha = '#4a3448';
+    const creme = '#f0e0c0';
+    const focinho = '#c0b090';
+    const cremePata = '#d8c8a8';
+    const olho = '#201620';
+    const nariz = '#1a141c';
+    const marfim = '#fff8e8';
+
+    h.box(0, 0.76, 0.06, 0.96, 0.54, 0.94, roxo, 'body');
+    h.box(0, 0.92, -0.18, 0.88, 0.30, 0.56, roxoClaro, 'body');
+    h.box(0, 1.05, 0.14, 0.28, 0.14, 0.84, creme, 'body');
+    h.box(0, 1.00, 0.48, 0.26, 0.16, 0.24, creme, 'body');
+
+    // Grande pluma caudal em leque sobre as costas (maxY = 1,68 exato).
+    h.box(0, 0.96, 0.62, 0.58, 0.36, 0.32, roxoEscuro, 'tail');
+    h.box(0, 1.30, 0.72, 1.00, 0.44, 0.36, roxo, 'tail');
+    h.box(0, 1.56, 0.80, 0.56, 0.24, 0.28, roxoEscuro, 'tail');
+    h.pair(0.54, 1.30, 0.72, 0.25, 0.30, 0.28, roxoEscuro, 'tail');
+    h.box(0, 1.20, 0.50, 0.64, 0.20, 0.24, creme, 'tail');
+
+    h.pair(0.34, 0.32, -0.14, 0.26, 0.64, 0.28, roxo, 'limb');
+    h.pair(0.35, 0.08, -0.16, 0.28, 0.16, 0.30, focinho, 'limb');
+    h.pair(0.34, 0.32, 0.14, 0.28, 0.64, 0.30, roxoEscuro, 'limb');
+    h.pair(0.35, 0.08, 0.16, 0.28, 0.16, 0.30, cremePata, 'limb');
+
+    h.box(0, 1.00, -0.46, 0.74, 0.44, 0.44, roxo, 'head');
+    h.box(0, 1.24, -0.46, 0.56, 0.14, 0.38, creme, 'head');
+    h.box(0, 1.14, -0.74, 0.38, 0.16, 0.32, creme, 'head');
+    h.box(0, 1.16, -0.94, 0.24, 0.12, 0.22, creme, 'head');
+    h.pair(0.32, 1.28, -0.42, 0.18, 0.24, 0.20, roxoOrelha, 'head');
+    h.pair(0.24, 1.01, -0.66, 0.14, 0.12, 0.10, olho, 'head');
+    h.box(0, 0.83, -0.74, 0.44, 0.26, 0.26, focinho, 'head');
+    h.box(0, 0.89, -0.86, 0.20, 0.12, 0.10, nariz, 'head');
+    h.pair(0.15, 0.69, -0.82, 0.12, 0.16, 0.14, marfim, 'head');
+  },
+};
+
 export const ART_B14: Readonly<Record<number, SpeciesArt>> = {
+  425: DRIFLOON,
+  426: DRIFBLIM,
   427: BUNEARY,
   428: LOPUNNY,
+  434: STUNKY,
+  435: SKUNTANK,
   438: BONSLY,
   443: GIBLE,
   444: GABITE,

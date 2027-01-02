@@ -499,6 +499,128 @@ const ROGGENROLA: SpeciesArt = {
   },
 };
 
+const PURRLOIN: SpeciesArt = {
+  build(h) {
+    const roxo = '#705080';
+    const roxoCl = '#866698';
+    const rosa = '#d878a8';
+    const creme = '#f0ecc0';
+    const verdeOlho = '#4cd060';
+    const olhoEsc = '#1a2020';
+
+    h.pair(0.15, 0.14, -0.14, 0.10, 0.28, 0.12, roxo, 'limb');
+    h.pair(0.15, 0.14, 0.16, 0.10, 0.28, 0.12, roxo, 'limb');
+
+    h.box(0, 0.38, 0.04, 0.44, 0.40, 0.34, roxo, 'body');
+    h.box(0, 0.42, -0.12, 0.20, 0.30, 0.10, creme, 'body');
+
+    h.box(0.18, 0.42, 0.24, 0.09, 0.10, 0.22, roxo, 'tail');
+    h.box(0.22, 0.55, 0.26, 0.12, 0.28, 0.16, roxo, 'tail');
+    h.box(0.26, 0.68, 0.28, 0.12, 0.10, 0.12, roxoCl, 'tail');
+
+    h.box(0, 0.66, -0.12, 0.46, 0.32, 0.32, roxo, 'head');
+    h.pair(0.30, 0.89, -0.12, 0.24, 0.26, 0.16, roxo, 'head');
+    h.pair(0.38, 1.03, -0.12, 0.14, 0.12, 0.14, roxo, 'head');
+    h.pair(0.26, 0.88, -0.19, 0.09, 0.16, 0.10, rosa, 'head');
+
+    h.pair(0.11, 0.59, -0.27, 0.14, 0.10, 0.08, creme, 'head');
+    h.box(0, 0.56, -0.27, 0.16, 0.08, 0.08, creme, 'head');
+
+    h.pair(0.11, 0.72, -0.27, 0.10, 0.10, 0.10, verdeOlho, 'head');
+    h.pair(0.11, 0.71, -0.31, 0.04, 0.07, 0.08, olhoEsc, 'head');
+  },
+};
+
+const LIEPARD: SpeciesArt = {
+  build(h) {
+    const roxo = '#705080';
+    const roxoEsc = '#5a406a';
+    const rosa = '#d878a8';
+    const amarelo = '#f0c860';
+    const verdeOlho = '#4cd060';
+
+    h.pair(0.22, 0.36, -0.20, 0.14, 0.72, 0.16, roxo, 'limb');
+    h.pair(0.22, 0.12, -0.20, 0.13, 0.24, 0.15, amarelo, 'limb');
+    h.pair(0.22, 0.36, 0.24, 0.14, 0.72, 0.16, roxo, 'limb');
+    h.pair(0.22, 0.12, 0.24, 0.13, 0.24, 0.15, amarelo, 'limb');
+
+    h.box(0, 0.84, 0.04, 0.62, 0.36, 0.80, roxo, 'body');
+    h.box(0, 0.68, -0.24, 0.24, 0.16, 0.28, amarelo, 'body');
+    h.pair(0.22, 0.86, -0.10, 0.08, 0.12, 0.10, amarelo, 'body');
+    h.pair(0.22, 0.88, 0.14, 0.08, 0.12, 0.10, amarelo, 'body');
+    h.pair(0.44, 0.82, 0.06, 0.38, 0.24, 0.34, roxo, 'body');
+
+    h.box(0, 0.94, 0.44, 0.10, 0.14, 0.22, roxoEsc, 'tail');
+    h.box(0.04, 1.10, 0.46, 0.14, 0.30, 0.22, roxo, 'tail');
+    h.box(0.06, 1.24, 0.46, 0.22, 0.14, 0.22, roxo, 'tail');
+
+    h.box(0, 1.12, -0.36, 0.42, 0.32, 0.32, roxo, 'head');
+    h.pair(0.16, 1.40, -0.34, 0.14, 0.24, 0.16, roxo, 'head');
+    h.pair(0.20, 1.50, -0.34, 0.10, 0.14, 0.12, roxo, 'head');
+    h.pair(0.16, 1.34, -0.42, 0.08, 0.14, 0.08, rosa, 'head');
+
+    h.box(0, 1.06, -0.52, 0.30, 0.14, 0.10, amarelo, 'head');
+    h.pair(0.12, 1.20, -0.51, 0.09, 0.09, 0.08, verdeOlho, 'head');
+  },
+};
+
+const MUNNA: SpeciesArt = {
+  build(h) {
+    const rosa = '#f4c2d4';
+    const rosaCl = '#f8d4e0';
+    const roxo = '#9c789c';
+    const florRosa = '#f0a0bc';
+    const olho = '#a83054';
+
+    h.pair(0.22, 0.12, 0.0, 0.12, 0.24, 0.16, roxo, 'limb');
+
+    h.box(0, 0.44, 0.02, 0.76, 0.52, 0.74, rosa, 'body');
+    h.box(0, 0.68, -0.02, 0.93, 0.44, 0.80, rosaCl, 'body');
+
+    h.pair(0.385, 0.62, -0.10, 0.16, 0.30, 0.30, roxo, 'body');
+    h.pair(0.38, 0.62, -0.23, 0.10, 0.18, 0.08, florRosa, 'body');
+
+    h.box(0, 0.87, -0.28, 0.50, 0.50, 0.28, rosaCl, 'head');
+    h.pair(0.11, 0.78, -0.41, 0.07, 0.11, 0.10, olho, 'head');
+    h.box(0, 0.66, -0.44, 0.14, 0.12, 0.14, rosa, 'head');
+    h.box(0, 0.65, -0.50, 0.10, 0.08, 0.10, roxo, 'head');
+  },
+};
+
+const MUSHARNA: SpeciesArt = {
+  build(h) {
+    const rosa = '#f4c2c8';
+    const rosaEsc = '#e4a0a8';
+    const lilasCorpo = '#9484c4';
+    const nuvem = '#f2a8bc';
+    const nuvemCl = '#f8c0d0';
+    const olho = '#6a4048';
+
+    h.pair(0.24, 0.20, -0.18, 0.16, 0.40, 0.18, lilasCorpo, 'limb');
+    h.pair(0.24, 0.20, 0.24, 0.16, 0.40, 0.18, lilasCorpo, 'limb');
+
+    // Corpo traseiro arredondado em degraus (não cubo reto!):
+    h.box(0, 0.70, 0.22, 1.12, 0.72, 0.86, lilasCorpo, 'body');
+    h.box(0, 1.04, 0.24, 0.90, 0.30, 0.70, lilasCorpo, 'body');
+    h.box(0, 0.40, 0.22, 0.94, 0.24, 0.74, lilasCorpo, 'body');
+    h.box(0, 0.78, -0.28, 0.84, 0.90, 0.64, rosa, 'body');
+    h.pair(0.59, 0.84, 0.20, 0.16, 0.24, 0.24, rosaEsc, 'body');
+
+    h.box(0, 1.04, -0.46, 0.68, 0.66, 0.44, rosa, 'head');
+    h.box(0, 1.30, -0.42, 0.52, 0.34, 0.38, rosa, 'head');
+    h.pair(0.16, 1.06, -0.68, 0.10, 0.035, 0.08, olho, 'head');
+    h.box(0, 0.96, -0.68, 0.18, 0.14, 0.14, rosaEsc, 'head');
+
+    // Grande nuvem espiral rosa grande e marcante saindo da tromba em arco alto e sinuoso ('body', maxY=1,70 e minX=-0,67!):
+    h.box(-0.06, 0.98, -0.76, 0.22, 0.18, 0.20, nuvem, 'body');      // ligação com tromba (ov tromba X 0.13, Y 0.10, Z 0.09)
+    h.box(-0.24, 1.10, -0.74, 0.30, 0.24, 0.22, nuvem, 'body');      // curva esquerda larga x -0,39..-0,09, y 0,98..1,22 (ov base x -0,12..0,08 ∩ -0,39..-0,09 = 0,03 <0.05 → base cx=-0.06 w=0.22 → x -0,17..0,05 ∩ curva -0,39..-0,09 = 0,08 EXATO!)
+    h.box(-0.40, 1.32, -0.70, 0.30, 0.32, 0.20, nuvemCl, 'body');    // espinha larga da nuvem subindo x -0,55..-0,25, y 1,17..1,43 (ov curva x -0,39..-0,09 ∩ -0,55..-0,25 = 0,14 EXATO, y curva 0,98..1,22 ∩ 1,17..1,43 = 0,05 EXATO!)
+    h.box(-0.44, 1.56, -0.64, 0.30, 0.28, 0.20, nuvem, 'body');      // topo arqueado alto x -0,59..-0,29, y 1,42..1,70 maxY = 1,70 EXATO (ov espinha y 1,17..1,43 ∩ 1,42..1,70 = 0,01 <0.05! Sobe espinha h=0.32 cy=1.32 → y 1,16..1,48: ov curva (0,98..1,22) Y = 0,06 EXATO e ov topo (1,42..1,70) Y = 0,06 EXATO!)
+    h.box(-0.59, 1.62, -0.62, 0.16, 0.16, 0.16, nuvemCl, 'body');
+
+  },
+};
+
 export const ART_B16: Readonly<Record<number, SpeciesArt>> = {
   494: VICTINI,
   495: SNIVY,
@@ -511,4 +633,8 @@ export const ART_B16: Readonly<Record<number, SpeciesArt>> = {
   502: DEWOTT,
   503: SAMUROTT,
   524: ROGGENROLA,
+  509: PURRLOIN,
+  510: LIEPARD,
+  517: MUNNA,
+  518: MUSHARNA,
 };
