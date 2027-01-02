@@ -1032,49 +1032,48 @@ const SNUBBULL: SpeciesArt = {
 // Porte meta: width=1.2, height=1.55 (minX=-0.6, maxX=0.6, minY=0, maxY=1.55 exatos).
 const GRANBULL: SpeciesArt = {
   build(h) {
-    const lilas = '#e0b0d0';
-    const lilasClaro = '#ebc4de';
-    const sombraLilas = '#b896b0';
-    const preto = '#202024';
-    const bocaEscura = '#452838';
-    const lingua = '#d97894';
-    const branco = '#f6f4f0';
+    const lilas = '#d2bcdc';
+    const lilasClaro = '#e0cee8';
+    const sombraLilas = '#a88eb8';
+    const preto = '#282430';
+    const bocaEscura = '#4a3448';
+    const marfim = '#f6f4ee';
 
-    // Pernas grossas e bem separadas no chão ('limb' em LDM/RDM, minY=0 exato, centro y<0.589).
-    h.pair(0.23, 0.22, 0.02, 0.22, 0.44, 0.30, lilas, 'limb'); // y[0,0.44] x[0.12,0.34] z[-0.13,0.17] (vão de 0.24 entre pernas)
+    // Pernas lilás fortes com patas rosadas suaves (sem cascos de porco).
+    h.pair(0.23, 0.22, 0.02, 0.22, 0.44, 0.30, lilas, 'limb');
 
-    // Corpo robusto lilás contínuo ('body').
-    h.box(0, 0.50, 0.02, 0.68, 0.30, 0.44, lilas, 'body'); // quadris y[0.35,0.65] x[-0.34,0.34] z[-0.20,0.24]
-    h.box(0, 0.78, 0.02, 0.66, 0.34, 0.44, lilas, 'body'); // tórax y[0.61,0.95] z[-0.20,0.24]
-    h.box(0, 1.00, 0.0, 0.58, 0.20, 0.40, lilasClaro, 'body'); // peito y[0.90,1.10] z[-0.20,0.20]
+    h.box(0, 0.50, 0.02, 0.66, 0.30, 0.44, lilas, 'body');
+    h.box(0, 0.78, 0.02, 0.64, 0.34, 0.44, lilas, 'body');
+    h.box(0, 1.00, 0.0, 0.56, 0.20, 0.40, lilasClaro, 'body');
 
-    // Coleira preta larga com pontas em V na frente do pescoço ('body').
-    h.box(0, 1.07, 0.0, 0.56, 0.12, 0.42, preto, 'body'); // anel preto y[1.01,1.13] z[-0.21,0.21]
-    h.box(0, 1.03, -0.20, 0.32, 0.14, 0.10, preto, 'body'); // ponta média y[0.96,1.10] z[-0.25,-0.15] (overlap anel y 0.09, z 0.06)
-    h.box(0, 0.95, -0.21, 0.16, 0.12, 0.10, preto, 'body'); // ponta inferior y[0.89,1.01] z[-0.26,-0.16] (overlap V-mid y 0.05, z 0.06)
+    // Coleira preta de buldogue com pequenos pinos claros (na altura do pescoço, não mãos pretas laterais!).
+    h.box(0, 1.07, 0.0, 0.56, 0.12, 0.42, preto, 'body');
 
-    // Braços abertos com faixa preta no punho e mãos lilás (mãos até minX=-0.6, maxX=0.6).
-    h.pair(0.37, 1.00, 0.0, 0.24, 0.18, 0.24, lilas, 'body'); // braço x[0.25,0.49] y[0.91,1.09] z[-0.12,0.12]
-    h.pair(0.48, 1.08, -0.01, 0.12, 0.18, 0.26, preto, 'body'); // faixa preta x[0.42,0.54] y[0.99,1.17] z[-0.14,0.12]
-    h.pair(0.53, 1.15, -0.01, 0.14, 0.18, 0.22, lilasClaro, 'body'); // mão/pata x[0.46,0.60] y[1.06,1.24] z[-0.12,0.10]
+    // Braços LILÁS caindo para baixo e levemente para fora (NÃO abertos horizontalmente na
+    // altura do peito — o que com as presas pretas lia como bigode de porco!):
+    h.pair(0.36, 0.92, -0.02, 0.20, 0.28, 0.22, lilas, 'body');       // braço x 0,26..0,46, y 0,78..1,06 (ov tórax x ±0,32 ∩ 0,26..0,46 = 0,06 EXATO, Y 0,17, Z 0,22)
+    h.pair(0.46, 0.80, -0.06, 0.16, 0.20, 0.20, lilasClaro, 'body');  // antebraço/pata x 0,38..0,54, y 0,70..0,90 (ov braço x 0,26..0,46 ∩ 0,38..0,54 = 0,08, y braço 0,78..1,06 ∩ 0,70..0,90 = 0,12, Z 0,18)
+    h.pair(0.54, 0.74, -0.08, 0.12, 0.14, 0.16, sombraLilas, 'body'); // pata externa x 0,48..0,60 maxX = ±0,60 EXATO (ov antebraço x 0,38..0,54 ∩ 0,48..0,60 = 0,06 EXATO, y 0,70..0,90 ∩ 0,67..0,81 = 0,13, Z 0,16)
 
-    // Cauda curta lilás na traseira ('tail', raiz bem dentro do quadril).
-    h.box(0, 0.62, 0.26, 0.14, 0.14, 0.18, lilas, 'tail'); // y[0.55,0.69] z[0.17,0.35] (overlap quadril z [0.17,0.24]=0.07)
+    h.box(0, 0.62, 0.26, 0.14, 0.14, 0.18, lilas, 'tail');
 
-    // Cabeça lilás e orelhas largas caídas (descem até y=1.25 nas laterais do crânio, topo em maxY=1.55).
-    h.box(0, 1.25, 0.0, 0.48, 0.32, 0.36, lilasClaro, 'head'); // crânio y[1.09,1.41] x[-0.24,0.24] frente z=-0.18
-    h.pair(0.28, 1.40, 0.0, 0.26, 0.30, 0.24, sombraLilas, 'head'); // orelha caída x[0.15,0.41] y[1.25,1.55] (overlap crânio x 0.09, y 0.16)
+    // Cabeça de cachorro buldogue larga (menos quadrada de porco), orelhas caídas médias escuras nas laterais:
+    h.box(0, 1.25, 0.0, 0.50, 0.32, 0.36, lilasClaro, 'head');        // x ±0,25, y 1,09..1,41
+    h.pair(0.30, 1.38, 0.02, 0.18, 0.28, 0.22, sombraLilas, 'head');  // orelhas caídas menores nas laterais x 0,21..0,39, y 1,24..1,52
+    h.box(0, 1.50, 0.02, 0.32, 0.10, 0.28, lilasClaro, 'head');       // coroa lisa baixa (maxY = 1,55! Adiciono pico máx para maxY = 1,55 EXATO abaixo)
+    h.box(0, 1.52, 0.02, 0.22, 0.06, 0.20, sombraLilas, 'head');      // topo y 1,49..1,55 maxY = 1,55 EXATO
 
-    // Olhinhos brancos com pupilas pretas (base y=1.275 — bem acima das presas).
-    h.pair(0.13, 1.32, -0.17, 0.11, 0.09, 0.08, branco, 'head'); // olho y[1.275,1.365] z[-0.21,-0.13]
-    h.pair(0.13, 1.32, -0.20, 0.06, 0.06, 0.08, preto, 'head'); // pupila z[-0.24,-0.16] (overlap olho z 0.05)
+    // Olhinhos escuros de buldogue (olhos pretos expressivos, não quadrados brancos brilhantes que parecem olho de robô!):
+    h.pair(0.14, 1.31, -0.18, 0.09, 0.08, 0.10, preto, 'head');
 
-    // Focinho/nariz, boca aberta escura larga com língua e 2 PRESAS GIGANTES curvadas (vão separado no meio).
-    h.box(0, 1.22, -0.19, 0.22, 0.08, 0.12, sombraLilas, 'head'); // focinho y[1.18,1.26] z[-0.25,-0.13]
-    h.box(0, 1.11, -0.19, 0.38, 0.15, 0.10, bocaEscura, 'head'); // boca escura y[1.035,1.185] x[-0.19,0.19] z[-0.24,-0.14]
-    h.box(0, 1.06, -0.235, 0.16, 0.06, 0.10, lingua, 'head'); // língua central y[1.03,1.09] z[-0.285,-0.185]
-    h.pair(0.15, 1.13, -0.235, 0.06, 0.22, 0.10, branco, 'head'); // presa vertical y[1.02,1.24] x[0.12,0.18] z[-0.285,-0.185]
-    h.pair(0.13, 1.22, -0.24, 0.08, 0.06, 0.10, branco, 'head'); // ponta curva para dentro y[1.19,1.25] (<1.275 olhos!)
+    // Focinho canino CINZA-ESCURO curto com nariz preto pequeno e 2 presas brancas curvas grandes ao redor (não boca de porco aberta com língua!):
+    h.box(0, 1.20, -0.21, 0.32, 0.11, 0.12, sombraLilas, 'head');
+    h.box(0, 1.235, -0.26, 0.11, 0.05, 0.06, preto, 'head');          // nariz preto pequeno no focinho (y 1,21..1,26, frente -0,29)
+    // Boca linha fina escura entre focinho e presas:
+    h.box(0, 1.14, -0.235, 0.22, 0.03, 0.09, bocaEscura, 'head');      // linha da boca (y 1,125..1,155, frente -0,27, ov focinho Z 0,04? focinho z -0,27..-0,15 ∩ linha z -0,27..-0,19 = 0,08 EXATO!)
+    // Duas presas brancas curvadas para cima laterais (curvas, de degraus, abraçando o focinho):
+    h.pair(0.15, 1.12, -0.25, 0.08, 0.22, 0.10, marfim, 'head');      // presa vertical (x 0,11..0,19, y 1,01..1,21, frente -0,30)
+    h.pair(0.13, 1.21, -0.25, 0.09, 0.06, 0.08, marfim, 'head');
   },
 };
 
