@@ -378,35 +378,45 @@ const LECHONK: SpeciesArt = {
 const OINKOLOGNE: SpeciesArt = {
   build(h) {
     const corpo = '#585266';
-    const corpoClaro = '#665e74';
     const plum = '#47374f';
     const pelo = '#31233b';
-    const rosa = '#d83878';
+    const rosa = '#e04888';
+    const rosaCl = '#f880b8';
     const escuro = '#1c1622';
-    const ambar = '#f0d26a';
+    const branco = '#f8f4f8';
 
-    h.box(0, 0.94, 0.14, 0.8, 0.72, 1.04, corpo, 'body');
+    // Corpo comprido roxo-cinza e peito arredondado:
+    h.box(0, 0.94, 0.14, 0.80, 0.72, 1.04, corpo, 'body');
     h.box(0, 0.99, -0.31, 0.66, 0.68, 0.52, plum, 'body');
 
-    h.pair(0.23, 0.38, -0.27, 0.17, 0.68, 0.2, plum, 'limb');
+    // Patas finas com cascos rosa-vivo (LDM/RDM, centro y < 0.650, minY = 0):
+    h.pair(0.23, 0.38, -0.27, 0.17, 0.68, 0.20, plum, 'limb');
     h.pair(0.24, 0.38, 0.34, 0.18, 0.68, 0.22, corpo, 'limb');
-    h.pair(0.23, 0.06, -0.3, 0.19, 0.12, 0.24, rosa, 'limb');
-    h.pair(0.24, 0.06, 0.33, 0.2, 0.12, 0.25, rosa, 'limb');
+    h.pair(0.23, 0.06, -0.30, 0.19, 0.12, 0.24, rosa, 'limb');
+    h.pair(0.24, 0.06, 0.33, 0.20, 0.12, 0.25, rosa, 'limb');
 
-    h.box(0, 1.2, 0.64, 0.12, 0.16, 0.22, plum, 'tail');
-    h.box(0, 1.3, 0.67, 0.16, 0.16, 0.14, corpoClaro, 'tail');
-    h.box(0, 1.21, 0.76, 0.24, 0.24, 0.22, rosa, 'tail');
+    // Cauda espiral com ponta em bola rosa grande (marca oficial Oinkologne — esfera rosa na ponta do rabo!):
+    h.box(0, 1.20, 0.64, 0.12, 0.16, 0.22, plum, 'tail');
+    h.box(0, 1.30, 0.67, 0.12, 0.16, 0.14, corpo, 'tail');
+    h.box(0, 1.26, 0.78, 0.28, 0.28, 0.22, rosa, 'tail');
 
-    h.box(0, 1.46, -0.46, 0.58, 0.46, 0.5, plum, 'head');
-    h.box(0, 1.61, -0.43, 0.6, 0.2, 0.52, pelo, 'head');
-    h.pair(0.16, 1.51, -0.63, 0.28, 0.28, 0.22, pelo, 'head');
-    h.pair(0.24, 1.27, -0.64, 0.16, 0.34, 0.18, pelo, 'head');
-    h.pair(0.37, 1.52, -0.46, 0.28, 0.24, 0.26, plum, 'head');
-    h.pair(0.56, 1.42, -0.46, 0.23, 0.16, 0.2, pelo, 'head');
-    h.pair(0.09, 1.33, -0.71, 0.1, 0.08, 0.12, ambar, 'head');
-    h.pair(0.09, 1.33, -0.75, 0.06, 0.05, 0.12, escuro, 'head');
-    h.box(0, 1.16, -0.76, 0.32, 0.24, 0.24, rosa, 'head');
-    h.pair(0.08, 1.16, -0.87, 0.06, 0.16, 0.12, escuro, 'head');
+    // Cabeça roxa com orelhas largas escovadas para os lados e TOPETE MENOR só no alto da cabeça (sem cabelo cobrindo os olhos!):
+    h.box(0, 1.46, -0.46, 0.58, 0.46, 0.50, plum, 'head');            // cabeça y 1,23..1,69, x ±0,29, z -0,71..-0,21
+    // Duas mechas simétricas de topete penteado para cima nos cantos do topo (não descem sobre a testa!):
+    h.pair(0.14, 1.65, -0.48, 0.26, 0.12, 0.40, pelo, 'head');        // topete mechas y 1,60..1,76 (ov cabeça Y 0,09, maxY = 1,71? 1,76 passa! meta.height Oinkologne = 1,71 — ajusto mechas para `cy=1.65 h=0.12` → y 1,59..1,71 = maxY EXATO, ov cabeça (até 1,69) = 0,10 EXATO!)
+
+    // Orelhas grandes triangulares caídas roxo-escuras nas laterais (com borda escura):
+    h.pair(0.38, 1.54, -0.46, 0.28, 0.26, 0.30, plum, 'head');        // orelha x 0,24..0,52 (ov cabeça x ±0,29 = 0,05 EXATO)
+    h.pair(0.57, 1.42, -0.48, 0.21, 0.20, 0.24, pelo, 'head');        // ponta da orelha x 0,41..0,59 (maxX = ±0,675 vem do corpo? corpo x ±0,40 e cauda 0,29; meta.width = 1,35 → ±0,675! Ajusto ponta orelha até `0,675`: `cx=0.57 w=0.21` → x `0,465..0,675` — ov orelha (`0,24..0,52`) X = `0,52-0,465 = 0,055` EXATO! `cx=0.57` múltiplo de 0,01 sem `.5`, `w=0.21` também!)
+
+    // Olhos GRANDES esclera branca com íris rosa magenta e pupila escura (cara de porco elegante — NÃO olhinhos amarelos!):
+    h.pair(0.14, 1.42, -0.70, 0.16, 0.16, 0.10, branco, 'head');      // esclera y 1,34..1,50 (z -0,75..-0,65: ov cabeça -0,71 = -0,65 - (-0,71) = 0,06 EXATO!)
+    h.pair(0.14, 1.42, -0.72, 0.10, 0.12, 0.10, rosa, 'head');        // íris rosa (z -0,77..-0,67: ov esclera -0,75 = 0,08 EXATO, frente -0,77!)
+    h.pair(0.14, 1.42, -0.75, 0.05, 0.08, 0.10, escuro, 'head');      // pupila (z -0,80..-0,70: ov íris -0,77 = 0,07 EXATO, frente -0,80!)
+
+    // Focinho rosa redondo circular centralizado ABAIXO dos olhos (olho mín 1,34; focinho y 1,12..1,30 — separado por 4 cm de Y!):
+    h.box(0, 1.21, -0.76, 0.32, 0.22, 0.22, rosa, 'head');            // focinho y 1,10..1,32 (< olho mín 1,34!), z -0,87..-0,65 (ov cabeça z -0,71 = -0,65 - (-0,71) = 0,06 EXATO, frente -0,87!)
+    h.pair(0.07, 1.21, -0.86, 0.06, 0.14, 0.10, escuro, 'head');      // narinas rosa-escuras ovais na frente do focinho (z -0,91..-0,81: ov brilho -0,88 = -0,81 - (-0,88) = 0,07 EXATO, frente -0,91!)
   },
 };
 
