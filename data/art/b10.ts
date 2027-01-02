@@ -296,70 +296,78 @@ const MINUN: SpeciesArt = {
 const VOLBEAT: SpeciesArt = {
   build(h) {
     const carvao = '#38383e';
-    const prata = '#a0a8c8';
-    const vermelho = '#d05050';
+    const prata = '#a8b0c8';
+    const vermelho = '#d84c4c';
     const amarelo = '#f4d858';
     const luz = '#faf0a8';
-    const olhoAm = '#f0c040';
+    const olhoAm = '#f4c830';
 
     h.pair(0.20, 0.18, 0.04, 0.18, 0.36, 0.22, carvao, 'limb');
     h.pair(0.24, 0.10, -0.08, 0.22, 0.20, 0.24, carvao, 'limb');
 
-    h.box(0, 0.56, -0.04, 0.48, 0.40, 0.40, carvao, 'body');
+    h.box(0, 0.58, -0.04, 0.50, 0.48, 0.40, carvao, 'body');
     h.box(0, 0.42, 0.24, 0.56, 0.48, 0.34, prata, 'body');
     h.box(0, 0.28, 0.27, 0.56, 0.10, 0.38, amarelo, 'body');
     h.box(0, 0.48, 0.29, 0.56, 0.10, 0.34, amarelo, 'body');
 
-    h.pair(0.20, 0.50, -0.21, 0.10, 0.12, 0.10, vermelho, 'body');
-    h.box(0.14, 0.36, -0.20, 0.16, 0.14, 0.12, luz, 'body');   // luz amarela oval lateral-inferior (lado da barriga, como no oficial!)
-    h.box(0.14, 0.36, -0.21, 0.12, 0.18, 0.10, luz, 'body');
+    h.pair(0.24, 0.34, -0.10, 0.12, 0.14, 0.14, luz, 'body');
 
-    h.pair(0.40, 0.66, 0.28, 0.26, 0.12, 0.26, '#c4d0ea', 'wing');
-    h.pair(0.48, 0.78, 0.32, 0.24, 0.14, 0.24, '#d4def4', 'wing');   // asas subindo nas costas, x até ±0,60
+    h.pair(0.31, 0.56, -0.04, 0.26, 0.20, 0.20, carvao, 'body');
+    h.pair(0.49, 0.50, -0.04, 0.22, 0.18, 0.18, prata, 'body');
 
-    h.box(0, 1.06, -0.08, 0.52, 0.40, 0.38, prata, 'head');
-    h.box(0, 1.26, -0.02, 0.68, 0.20, 0.42, vermelho, 'head');
-    h.pair(0.28, 1.06, -0.04, 0.16, 0.34, 0.40, vermelho, 'head');
+    // Capa vermelha de vagalume atrás da cabeça (part body, NÃO envolve o rosto!):
+    h.box(0, 0.92, 0.16, 0.40, 0.44, 0.16, vermelho, 'body');
 
-    h.pair(0.13, 1.10, -0.25, 0.08, 0.10, 0.08, olhoAm, 'head');
+    // CABEÇA PRATEADA ARREDONDADA LISA (sem abas vermelhas nos lados da face — fim da leitura de Pawniard!):
+    h.box(0, 1.04, -0.10, 0.46, 0.38, 0.30, prata, 'head');          // x ±0,23, y 0,85..1,23, z -0,25..0,05
+    h.box(0, 1.22, -0.08, 0.36, 0.12, 0.26, prata, 'head');
 
-    h.pair(0.10, 1.36, -0.06, 0.05, 0.22, 0.05, amarelo, 'head');
-    h.pair(0.18, 1.44, -0.06, 0.18, 0.07, 0.05, amarelo, 'head');
-    h.pair(0.27, 1.48, -0.06, 0.07, 0.08, 0.06, carvao, 'head');
+    // Olhos amarelos ovais grandes com pupila escura (expressão fofa de vagalume):
+    h.pair(0.12, 1.08, -0.25, 0.10, 0.12, 0.10, olhoAm, 'head');     // íris amarela (frente -0,30 < prata -0,25, ov Z com prata (-0,25) = -0,20 - (-0,25) = 0,05 EXATO: olho z=-0.25 d=0.10 → z -0,30..-0,20)
+    h.pair(0.12, 1.07, -0.29, 0.04, 0.06, 0.08, carvao, 'head');     // pupila (z -0,33..-0,25 vs olho -0,30..-0,20 → ov Z = 0,05 EXATO: -0,25 - (-0,30) = 0,05, frente -0,33 < -0,30!)
+
+    // Antenas amarelas finas curvas com laço aberto no topo (sem ponta preta — o laço amarelo curvo é o oficial!):
+    h.pair(0.11, 1.35, -0.06, 0.06, 0.24, 0.06, amarelo, 'head');
+    h.pair(0.20, 1.44, -0.06, 0.22, 0.10, 0.06, amarelo, 'head');
+    h.pair(0.28, 1.48, -0.06, 0.06, 0.08, 0.06, amarelo, 'head');
   },
 };
-
 const ILLUMISE: SpeciesArt = {
   build(h) {
     const azulCl = '#90c8e8';
-    const lilas = '#b090c8';
+    const lilas = '#b898d0';
     const amarelo = '#f4dc8c';
     const preto = '#38383e';
-    const iris = '#2898c8';
+    const iris = '#2494d0';
+    const pupila = '#142838';
 
-    h.pair(0.20, 0.18, 0, 0.20, 0.36, 0.24, preto, 'limb');
+    h.pair(0.20, 0.20, 0, 0.20, 0.40, 0.24, preto, 'limb');
+    h.pair(0.20, 0.05, 0, 0.21, 0.10, 0.25, lilas, 'limb');
 
-    h.box(0, 0.54, 0, 0.50, 0.42, 0.40, preto, 'body');
-    h.box(0, 0.58, -0.20, 0.30, 0.30, 0.08, azulCl, 'body');
-    h.box(0, 0.32, 0, 0.66, 0.20, 0.46, preto, 'body');
-    h.pair(0.34, 0.32, 0, 0.08, 0.14, 0.40, lilas, 'body');
+    h.box(0, 0.54, 0, 0.58, 0.42, 0.40, preto, 'body');
+    h.box(0, 0.56, -0.20, 0.30, 0.32, 0.10, azulCl, 'body');
+    h.box(0, 0.32, 0, 0.64, 0.22, 0.46, preto, 'body');
+    h.pair(0.33, 0.32, -0.02, 0.08, 0.14, 0.40, lilas, 'body');
 
-    h.box(0, 0.80, -0.04, 0.48, 0.18, 0.40, amarelo, 'body');
+    h.box(0, 0.80, -0.06, 0.38, 0.20, 0.34, amarelo, 'body');
 
-    h.pair(0.36, 0.86, -0.02, 0.18, 0.28, 0.24, lilas, 'body');
-    h.pair(0.50, 0.78, -0.02, 0.20, 0.22, 0.22, preto, 'body');
+    h.pair(0.36, 0.88, -0.04, 0.20, 0.26, 0.22, lilas, 'body');
+    h.pair(0.50, 0.76, -0.04, 0.20, 0.20, 0.20, preto, 'body');
 
-    h.pair(0.42, 0.92, 0.24, 0.26, 0.12, 0.22, '#d8f0fc', 'wing');
-    h.pair(0.50, 1.02, 0.28, 0.20, 0.12, 0.20, '#eaf8ff', 'wing');
+    h.pair(0.36, 0.72, 0.24, 0.26, 0.12, 0.22, '#e0f6ff', 'wing');
 
-    h.box(0, 1.06, -0.10, 0.54, 0.46, 0.40, azulCl, 'head');
-    h.pair(0.29, 1.12, -0.04, 0.14, 0.38, 0.32, lilas, 'head');
-    h.box(0, 1.30, -0.04, 0.60, 0.12, 0.32, lilas, 'head');
+    h.box(0, 1.06, -0.10, 0.62, 0.50, 0.40, azulCl, 'head');
 
-    h.pair(0.13, 1.10, -0.29, 0.11, 0.14, 0.10, iris, 'head');
-    h.pair(0.12, 1.13, -0.33, 0.04, 0.05, 0.06, '#ffffff', 'head');
+    h.pair(0.32, 1.10, 0.04, 0.14, 0.36, 0.24, lilas, 'head');
 
-    h.pair(0.18, 1.42, -0.06, 0.09, 0.20, 0.08, amarelo, 'head');
+    h.pair(0.14, 1.06, -0.30, 0.13, 0.17, 0.10, '#ffffff', 'head');
+    h.pair(0.14, 1.05, -0.34, 0.09, 0.13, 0.08, iris, 'head');
+    h.pair(0.14, 1.05, -0.365, 0.04, 0.08, 0.07, pupila, 'head');
+
+    h.box(0, 0.93, -0.30, 0.10, 0.025, 0.10, pupila, 'head');
+
+    h.pair(0.18, 1.35, -0.06, 0.10, 0.20, 0.07, amarelo, 'head');
+    h.pair(0.22, 1.46, -0.06, 0.10, 0.12, 0.07, amarelo, 'head');
   },
 };
 
