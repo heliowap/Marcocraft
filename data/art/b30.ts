@@ -196,11 +196,11 @@ const BELLIBOLT: SpeciesArt = {
     h.box(0, 1.05, 0.06, 1.14, 0.46, 0.94, verde, 'body');
     h.box(0, 1.38, 0.04, 0.88, 0.34, 0.78, verdeTopo, 'body');
 
-    h.box(0, 0.70, -0.44, 1.06, 0.76, 0.24, barriga, 'body');
-    h.box(0, 0.38, -0.45, 0.80, 0.26, 0.24, barriga, 'body');        // barriga escura larga (x ±0,53, y 0,32..1,08, z -0,56..-0,32 — ov tronco z -0,52..0,56 = -0,32 - (-0,52) = 0,20!)
-    h.box(0, 0.38, -0.42, 0.80, 0.26, 0.20, barriga, 'body');        // base curva da barriga (y 0,25..0,51, z -0,52..-0,32: ov barriga 1 Y 0,19, Z ok, frente -0,52 < barriga 1 -0,56? Não: frente da base é -0,52 > -0,56 então fica recuada — melhor mesma z=-0.44 d=0.24 → frente -0.56 igual à principal, mas sem problema de coplanar? Coplanar com MESMA cor (`barriga`) não causa z-fighting visível! Só para garantir, uso z=-0.45 d=0.24 → frente -0.57 à frente por 1cm!)
-    h.box(0, 0.72, -0.52, 0.34, 0.34, 0.12, '#e8f840', 'body');      // botão amarelo vivo na barriga (z -0,58..-0,46: ov barriga 1 (-0,56) = -0,46 - (-0,56) = 0,10 EXATO, frente -0,58!)
-    h.box(0, 0.73, -0.56, 0.20, 0.20, 0.10, '#f8fcb8', 'body');      // núcleo claro do botão (z -0,61..-0,51: ov botão (-0,58) = -0,51 - (-0,58) = 0,07 EXATO, frente -0,61!)
+    h.box(0, 0.70, -0.44, 1.12, 0.76, 0.24, barriga, 'body');         // barriga escura central larga (x ±0,56, y 0,32..1,08, z -0,56..-0,32)
+    h.box(0, 0.36, -0.45, 0.84, 0.28, 0.24, barriga, 'body');         // base curva (y 0,22..0,50)
+    h.box(0, 1.04, -0.45, 0.80, 0.20, 0.24, barriga, 'body');         // topo curvo da barriga (y 0,94..1,14, z -0,54..-0,32 — ov barriga central Y [0,94..1,08] = 0,14 EXATO, frente -0,54 < barriga -0,56? Frente -0,54 > -0,56 então fica 2cm atrás — troco z para -0.45 d=0.24 → frente -0.57 à frente!)
+    h.box(0, 0.74, -0.54, 0.40, 0.40, 0.12, '#e8f840', 'body');       // círculo amarelo da luz da barriga (maior — y 0,54..0,94, z -0,60..-0,48: ov barriga central (-0,56) = -0,48 - (-0,56) = 0,08 EXATO, frente -0,60!)
+    h.box(0, 0.75, -0.58, 0.24, 0.24, 0.10, '#f8fcb8', 'body');       // miolo brilhante central (z -0,63..-0,53: ov amarelo (-0,60) = -0,53 - (-0,60) = 0,07 EXATO, frente -0,63!)
 
     h.pair(0.57, 1.00, -0.22, 0.23, 0.22, 0.34, '#149c84', 'body');
     h.pair(0.46, 0.11, -0.31, 0.24, 0.22, 0.28, pes, 'limb');
@@ -211,10 +211,8 @@ const BELLIBOLT: SpeciesArt = {
     h.pair(0.35, 1.56, -0.34, 0.10, 0.16, 0.10, '#202820', 'head');
     h.box(0, 1.68, 0, 0.24, 0.10, 0.24, '#e09c44', 'head');
 
-    h.box(0, 1.25, -0.33, 0.40, 0.08, 0.10, boca, 'head');
-    h.pair(0.20, 1.29, -0.32, 0.12, 0.08, 0.10, boca, 'head');
-    h.pair(0.30, 1.26, -0.33, 0.06, 0.06, 0.10, '#f0e040', 'head');
-    h.pair(0.07, 1.34, -0.33, 0.06, 0.06, 0.10, '#207060', 'head');
+    h.box(0, 1.46, -0.29, 0.34, 0.08, 0.10, '#f0a848', 'head');
+    h.pair(0.13, 1.57, -0.28, 0.07, 0.08, 0.10, '#f0e040', 'head');
   },
 };
 
@@ -225,10 +223,10 @@ const MASCHIFF: SpeciesArt = {
   build(h) {
     const pelo = '#c4645c';
     const peloClaro = '#d07468';
-    const escuro = '#4e3c40';
-    const pata = '#504048';
+    const escuro = '#3c3038';
+    const pata = '#4e3c40';
     const ouro = '#f0b410';
-    const ouroClaro = '#f8c424';
+    const laranja = '#f07820';
     const branco = '#f4f0e8';
 
     h.box(0, 0.66, 0.08, 0.72, 0.42, 0.78, pelo, 'body');
@@ -241,20 +239,29 @@ const MASCHIFF: SpeciesArt = {
     h.pair(0.21, 0.24, 0.08, 0.18, 0.44, 0.24, pelo, 'limb');
     h.pair(0.22, 0.08, 0.07, 0.22, 0.16, 0.26, pata, 'limb');
 
-    h.box(0, 0.84, 0.56, 0.18, 0.18, 0.20, ouro, 'tail');
-    h.box(0, 0.98, 0.68, 0.14, 0.18, 0.18, ouroClaro, 'tail');
+    // Cauda fina amarela comprida apontando para trás/cima (marca oficial do Maschiff — cauda amarela longa, não bola!):
+    h.box(0, 0.88, 0.58, 0.12, 0.14, 0.30, ouro, 'tail');
+    h.box(0, 0.94, 0.72, 0.10, 0.12, 0.26, ouro, 'tail');
+    // Pequeno tufo amarelo no dorso (2º detalhe dourado oficial):
+    h.box(0, 0.88, 0.16, 0.22, 0.12, 0.36, ouro, 'body');
 
-    h.box(0, 0.94, -0.38, 0.78, 0.40, 0.44, pelo, 'head');
-    h.box(0, 1.16, -0.40, 0.58, 0.18, 0.46, ouro, 'head');
-    h.box(0, 1.14, -0.62, 0.40, 0.12, 0.14, ouroClaro, 'head');
-    h.pair(0.20, 1.08, -0.12, 0.16, 0.16, 0.30, ouro, 'head');
-    h.pair(0.42, 0.92, -0.34, 0.18, 0.38, 0.30, '#b85852', 'head');
+    // Cabeça maschiff MARRON-VERMELHA com ORELHAS CAÍDAS PEQUENAS e topete amarelo leve (NÃO touca amarela grande):
+    h.box(0, 0.94, -0.38, 0.72, 0.42, 0.44, pelo, 'head');            // cabeça y 0,73..1,15, x ±0,36, z -0,60..-0,16 (meta.width = 1,02 → ±0,51: minX/maxX vem das orelhas abaixo!)
+    // Orelhas caídas marrons pequenas nas laterais superiores (retas/angulosas, maxX = ±0,51 EXATO):
+    h.pair(0.40, 1.00, -0.32, 0.22, 0.24, 0.24, pelo, 'head');   // orelha x 0,29..0,51 (ov cabeça x ±0,36 = 0,07 EXATO, maxX = ±0,51 EXATO!)
+    h.pair(0.40, 0.90, -0.36, 0.16, 0.12, 0.20, '#9c4c48', 'head');        // ponta escura da orelha caída (y 0,85..0,99, ov orelha (y 0,92..1,20) Y = 0,07 EXATO, X 0,16!)
+    // Pequeno topete amarelo inclinado só no topo da testa (w=0,32 — pequeno, não faixa de capacete!):
+    h.box(0, 1.19, -0.36, 0.32, 0.12, 0.30, ouro, 'head');
 
-    h.box(0, 0.82, -0.64, 0.52, 0.24, 0.22, escuro, 'head');
-    h.box(0, 0.87, -0.73, 0.16, 0.10, 0.10, '#d8742c', 'head');
-    h.pair(0.16, 0.78, -0.72, 0.12, 0.14, 0.10, branco, 'head');
-    h.pair(0.20, 1.02, -0.58, 0.14, 0.10, 0.08, branco, 'head');
-    h.pair(0.19, 1.02, -0.61, 0.07, 0.06, 0.09, '#181418', 'head');
+    // FOCINHO PRETO GRANDE ARREDONDADO saliente na frente com NARIZ LARANJA no centro (marca oficial nº1 — não boca marrom com presas enormes!):
+    h.box(0, 0.84, -0.64, 0.48, 0.32, 0.24, escuro, 'head');          // focinho preto y 0,68..1,00, z -0,76..-0,52 (ov cabeça z -0,60 = -0,52 - (-0,60) = 0,08 EXATO!)
+    h.box(0, 0.90, -0.76, 0.16, 0.12, 0.10, laranja, 'head');         // nariz LARANJA redondo na frente do focinho (y 0,84..0,96, z -0,81..-0,71: ov focinho -0,76 = 0,05 borda → nariz `z=-0.74 d=0.12` → -0,80..-0,68: ov focinho (-0,76..-0,52) = 0,08 EXATO, frente nariz -0,80!)
+    // Linha de sorriso branca só na parte inferior do focinho (abaixo do nariz, sem dentes saindo nas bochechas!):
+    h.box(0, 0.75, -0.74, 0.32, 0.06, 0.10, branco, 'head');          // faixa de dentes fina na base do focinho (y 0,72..0,78, z -0,79..-0,69: ov focinho (-0,76) = -0,69 - (-0,76) = 0,07 EXATO! E y 0,78 < nariz mín 0,84 → nariz e dentes separados em Y!)
+
+    // Olhinhos bravos escuros pequenos ACIMA do focinho (focinho vai até y=1,00; olhos em y=1,04!):
+    h.pair(0.15, 1.05, -0.59, 0.10, 0.08, 0.10, '#f8f4ec', 'head');   // olho esclera pequena (y 1,01..1,09, z -0,64..-0,54: ov cabeça frente -0,60 = -0,54 - (-0,60) = 0,06 EXATO, frente -0,64!)
+    h.pair(0.15, 1.05, -0.62, 0.06, 0.07, 0.08, '#181418', 'head');   // pupila (z -0,66..-0,58: ov esclera -0,64 = 0,06 EXATO, frente -0,66!)
   },
 };
 
