@@ -106,36 +106,46 @@ const WOOBAT: SpeciesArt = {
   build(h) {
     const pelo = '#b8dce8';
     const sombraPelo = '#98c4d4';
+    const peloClaro = '#d8eef8';
     const asa = '#2e2a2c';
-    const nariz = '#d86878';
-    const cavidade = '#6c2834';
+    const asaMeio = '#4a4244';
+    const nariz = '#e88898';
+    const narizEsc = '#c85c70';
     const boca = '#5c2030';
     const lingua = '#f08898';
     const olho = '#383238';
+    const branco = '#ffffff';
     const pe = '#4f7898';
 
-    // Bola de pelo fofa com sombra inferior e tufos salientes na borda.
     h.box(0, 0.28, 0.02, 0.62, 0.44, 0.52, sombraPelo, 'body');
-    h.box(0, 0.62, 0, 0.68, 0.58, 0.56, pelo, 'body');
-    h.box(0, 0.95, -0.01, 0.52, 0.28, 0.48, pelo, 'head');
-    h.pair(0.35, 0.68, -0.01, 0.12, 0.20, 0.38, pelo, 'body');
+    h.box(0, 0.62, 0, 0.66, 0.58, 0.56, pelo, 'body');
+    h.box(0, 0.94, -0.01, 0.54, 0.28, 0.48, pelo, 'head');
+    h.pair(0.34, 0.68, -0.01, 0.12, 0.20, 0.38, pelo, 'body');
     h.pair(0.30, 0.36, 0.01, 0.12, 0.18, 0.36, sombraPelo, 'body');
-    h.box(0, 1.09, -0.01, 0.16, 0.14, 0.32, pelo, 'head');
+    h.box(0, 1.08, -0.01, 0.18, 0.14, 0.32, peloClaro, 'head');
     h.pair(0.14, 0.08, -0.08, 0.14, 0.16, 0.22, pe, 'limb');
 
-    // Marca do Woobat: coracao rosa com duas cavidades escuras, boca aberta e lingua embaixo.
-    h.box(0, 0.82, -0.28, 0.28, 0.16, 0.14, nariz, 'head');
-    h.pair(0.075, 0.89, -0.28, 0.14, 0.10, 0.14, nariz, 'head');
-    h.box(0, 0.75, -0.28, 0.14, 0.12, 0.14, nariz, 'head');
-    h.pair(0.05, 0.83, -0.35, 0.06, 0.09, 0.12, cavidade, 'head');
-    h.box(0, 0.57, -0.27, 0.32, 0.22, 0.14, boca, 'head');
-    h.box(0, 0.51, -0.35, 0.22, 0.10, 0.14, lingua, 'head');
-    h.pair(0.20, 0.86, -0.27, 0.06, 0.06, 0.14, olho, 'head');
+    // NARIZ DE CORAÇÃO LISO rosa (sem duas narinas de porco — só um pequeno v inciso de coração na parte de baixo com 1 sombra rosa-escura suave minúscula!):
+    // Topo do coração em 2 lóbulos, base pontuda triangular:
+    h.pair(0.07, 0.84, -0.28, 0.15, 0.12, 0.12, nariz, 'head');
+    h.box(0, 0.77, -0.28, 0.16, 0.12, 0.12, nariz, 'head');
+    h.box(0, 0.71, -0.28, 0.08, 0.06, 0.10, narizEsc, 'head');
+    // (Apenas 1 pequeno triângulo rosa-escuro no centro do coração — NUNCA 2 buracos verticais que parecem focinho de porco!)
+    h.box(0, 0.80, -0.335, 0.04, 0.05, 0.04, narizEsc, 'head');
 
-    // Asas de morcego escuras recuadas em Z, varrendo para fora e para cima (maxX = +-0.53).
-    h.pair(0.30, 0.88, 0.10, 0.20, 0.28, 0.12, asa, 'wing');
-    h.pair(0.42, 0.99, 0.11, 0.16, 0.26, 0.12, asa, 'wing');
-    h.pair(0.485, 1.06, 0.12, 0.09, 0.20, 0.12, asa, 'wing');
+    // Olhinhos em `w` característicos do Woobat (duas linhas finas escuras em `^ ^` / pequenos pares de traços em V invertido nas têmporas laterais ao lado do coração):
+    h.pair(0.23, 0.83, -0.26, 0.06, 0.04, 0.10, olho, 'head');
+    h.pair(0.27, 0.86, -0.26, 0.05, 0.05, 0.10, olho, 'head');
+
+    // Boca aberta escancarada em forma de arco/D com língua rosa e um pequeno brilho/dente:
+    h.box(0, 0.55, -0.26, 0.30, 0.20, 0.14, boca, 'head');
+    h.box(0, 0.51, -0.33, 0.20, 0.08, 0.08, lingua, 'head');
+
+    // Asas de MORCEGO GRANDES COM MEMBRANA TRIANGULAR E DEDOS PONTUDOS (bem diferentes de chifre preto curto — 3 segmentos serrilhados abrindo em leque e com borda de membrana menor entre dedos, mais largas em X que altas!):
+    h.pair(0.30, 0.86, 0.08, 0.20, 0.26, 0.12, asaMeio, 'wing');      // membrana raiz junto ao corpo (x `0.20..0.40`, y `0.73..0.99`)
+    h.pair(0.43, 0.96, 0.10, 0.20, 0.26, 0.12, asa, 'wing');          // membrana externa larga (x `0.34..0.54` — leve maxX? Mantenho maxX = 0.53: `cx=0.43 w=0.20` → `0.33..0.53` = maxX ±0.53!)
+    h.pair(0.48, 1.12, 0.10, 0.10, 0.18, 0.12, asa, 'wing');          // dedo/ponta 1 do morcego subindo
+    h.pair(0.36, 1.03, 0.10, 0.08, 0.10, 0.12, asa, 'wing');          // dedo/ponta 2 do morcego (serrilha característica de asa de morcego!)
   },
 };
 
@@ -147,38 +157,39 @@ const SWOOBAT: SpeciesArt = {
     const pe = '#2b3d66';
     const marcaClara = '#a8d4f0';
     const juba = '#bce0f0';
-    const focinho = '#d87088';
-    const narina = '#7c2e44';
-    const branco = '#f4f8fc';
-    const pupila = '#1e2230';
-    const asa = '#2c2830';
+    const focinho = '#e07088';
+    const focinhoEsc = '#b84c64';
+    const olho = '#1c1c28';
+    const branco = '#ffffff';
+    const asa = '#342e34';
+    const asaMeio = '#4c4248';
     const cauda = '#c48ca0';
 
-    // Patinhas pequenas no chao, tronco curto e gola fofa azul-gelo ao redor do pescoco.
     h.pair(0.14, 0.11, -0.02, 0.13, 0.22, 0.22, pe, 'limb');
     h.box(0, 0.43, 0.03, 0.36, 0.58, 0.36, corpo, 'body');
     h.box(0, 0.80, -0.02, 0.68, 0.28, 0.56, juba, 'body');
     h.pair(0.34, 0.80, -0.02, 0.18, 0.24, 0.48, juba, 'body');
     h.box(0, 0.66, -0.14, 0.32, 0.20, 0.32, juba, 'body');
 
-    // Cabecinha oval/conica azul com marcacao clara no topo.
     h.box(0, 1.07, -0.02, 0.44, 0.42, 0.42, cabeca, 'head');
     h.box(0, 1.32, -0.01, 0.30, 0.20, 0.34, cabeca, 'head');
     h.box(0, 1.34, -0.17, 0.20, 0.14, 0.12, marcaClara, 'head');
 
-    // Tromba/focinho de coracao projetado na frente, olhos grandes brancos laterais livres.
-    h.box(0, 1.09, -0.27, 0.20, 0.18, 0.20, focinho, 'head');
-    h.pair(0.055, 1.17, -0.27, 0.11, 0.12, 0.20, focinho, 'head');
-    h.pair(0.04, 1.10, -0.37, 0.05, 0.07, 0.12, narina, 'head');
-    h.pair(0.175, 1.12, -0.22, 0.12, 0.16, 0.14, branco, 'head');
-    h.pair(0.175, 1.11, -0.30, 0.06, 0.09, 0.14, pupila, 'head');
+    // Focinho em formato de coração rosa liso saliente (2 lóbulos arredondados e ponta inferior — SEM narinas duplas de porco, apenas pequena sombra central):
+    h.box(0, 1.07, -0.26, 0.14, 0.14, 0.16, focinho, 'head');
+    h.pair(0.055, 1.13, -0.26, 0.12, 0.12, 0.16, focinho, 'head');
+    h.box(0, 1.13, -0.34, 0.03, 0.06, 0.04, focinhoEsc, 'head');
 
-    // Grandes asas marrons/pretas abertas em diagonal ate maxX=0.65 e maxY=1.51.
-    h.pair(0.30, 0.99, 0.12, 0.20, 0.30, 0.12, asa, 'wing');
-    h.pair(0.44, 1.13, 0.13, 0.22, 0.34, 0.12, asa, 'wing');
-    h.pair(0.57, 1.37, 0.14, 0.16, 0.28, 0.12, asa, 'wing');
+    // OLHOS GRANDES PRETOS OVAIS com brilho branco nas laterais do focinho (não esclera branca quadrada):
+    h.pair(0.17, 1.10, -0.23, 0.11, 0.16, 0.12, olho, 'head');
+    h.pair(0.165, 1.14, -0.28, 0.04, 0.04, 0.08, branco, 'head');
 
-    // Cauda fina curva rosa-mauve enrolada saindo de tras e aparecendo na lateral.
+    // Asas de morcego marrons escuras GRANDES abertas em diagonal com pontas serrilhadas (maxX = ±0.65, maxY = 1.51):
+    h.pair(0.30, 0.98, 0.12, 0.20, 0.30, 0.12, asaMeio, 'wing');
+    h.pair(0.45, 1.12, 0.13, 0.22, 0.32, 0.12, asa, 'wing');
+    h.pair(0.58, 1.32, 0.14, 0.14, 0.38, 0.12, asa, 'wing');         // haste superior da asa até y 1.51 (`cy=1.32 h=0.38` → `1.13..1.51` = maxY EXATO! Ov asa média `cy=1.12 h=0.32` → y `0.96..1.28` ∩ `1.13..1.51` Y = `0.15` EXATO, X asa média `0.34..0.56` ∩ ponta `cx=0.59 w=0.12` → `0.53..0.65` = maxX ±0.65 EXATO → ov X = `0.56-0.53` = `0.03` (<0,05) → ajusto ponta `cx=0.58 w=0.14` → x `0.51..0.65` → ov X = `0.56-0.51` = `0.05` EXATO e maxX = ±0.65 EXATO!)
+    h.pair(0.48, 1.24, 0.13, 0.08, 0.16, 0.12, asa, 'wing');         // 2ª ponta serrilhada da asa (x `0.44..0.52`, y `1.16..1.32` — abaixo da ponta principal 1.51, formando a serrilha de morcego! Ov asa média `x 0.34..0.56` X = 0.08 EXATO, Y = 0.12 EXATO!)
+
     h.box(0.16, 0.34, 0.20, 0.12, 0.26, 0.16, cauda, 'tail');
     h.box(0.24, 0.19, 0.20, 0.16, 0.16, 0.14, cauda, 'tail');
     h.box(0.32, 0.28, 0.20, 0.12, 0.18, 0.14, cauda, 'tail');
@@ -188,32 +199,36 @@ const SWOOBAT: SpeciesArt = {
 // #546 Cottonee — nuvem de algodao branco-esverdeado, coroa de 3 tufos, olhos ambar e folhas verdes.
 const COTTONEE: SpeciesArt = {
   build(h) {
-    const pelo = '#f2f6ec';
-    const base = '#dfe8d8';
-    const olho = '#e8a040';
-    const pupila = '#8c4c14';
-    const folha = '#58b858';
-    const folhaEsc = '#3c9848';
+    const pelo = '#f4f8f0';
+    const base = '#dce8d4';
+    const sombra = '#cfe0c6';
+    const olho = '#e89c38';
+    const olhoEsc = '#c87820';
+    const folha = '#62c060';
+    const folhaEsc = '#48a448';
 
-    // Corpo de algodao arredondado apoiado direto no chao (minY = 0) com base em tufos.
-    h.box(0, 0.22, 0.01, 0.56, 0.44, 0.50, base, 'body');
-    h.box(0, 0.54, 0, 0.66, 0.60, 0.56, pelo, 'body');
-    h.pair(0.15, 0.10, -0.04, 0.20, 0.20, 0.40, base, 'body');
-    h.pair(0.27, 0.24, -0.10, 0.14, 0.18, 0.30, base, 'body');
-    h.pair(0.31, 0.42, 0, 0.12, 0.24, 0.44, base, 'body');
+    // Base de nuvens redondas baixas e abertas tocando o chão (`minY = 0`) — vários tufos macios pequenos ao redor (silhueta fofa de nuvem, não bloco quadrado alto):
+    h.box(0, 0.16, 0.02, 0.60, 0.32, 0.48, base, 'body');
+    h.pair(0.22, 0.15, -0.06, 0.26, 0.30, 0.44, pelo, 'body');
+    h.pair(0.12, 0.08, -0.10, 0.22, 0.16, 0.34, sombra, 'body');
 
-    // Coroa de 3 bolas de algodao distintas (maxY = 1.09) e tufo de queixo abaixo dos olhos.
-    h.box(0, 0.92, -0.02, 0.26, 0.34, 0.40, pelo, 'head');
-    h.pair(0.22, 0.88, -0.01, 0.24, 0.24, 0.38, pelo, 'head');
-    h.box(0, 0.38, -0.25, 0.42, 0.20, 0.16, base, 'body');
+    // Corpo nuvem central mais arredondado e compacto:
+    h.box(0, 0.48, -0.02, 0.62, 0.48, 0.52, pelo, 'body');
+    h.pair(0.26, 0.44, -0.04, 0.20, 0.30, 0.40, pelo, 'body');
 
-    // Olhos ovais grandes ambar bem a frente em Z, livres de qualquer tufo.
-    h.pair(0.155, 0.62, -0.29, 0.13, 0.20, 0.14, olho, 'head');
-    h.pair(0.155, 0.63, -0.36, 0.06, 0.10, 0.12, pupila, 'head');
+    // Coroa de algodão: 3 tufos arredondados baixos com camadas mais claras na testa (maxY = 1.09 exato):
+    h.box(0, 0.80, -0.04, 0.36, 0.28, 0.38, pelo, 'head');
+    h.pair(0.21, 0.77, -0.03, 0.24, 0.22, 0.34, pelo, 'head');
+    h.box(0, 0.98, -0.02, 0.20, 0.22, 0.28, '#ffffff', 'head');
 
-    // Duas folhas pontudas triangulares para fora e para cima alcancando maxX = +-0.45.
-    h.pair(0.33, 0.62, -0.04, 0.18, 0.22, 0.22, folhaEsc, 'limb');
-    h.pair(0.38, 0.73, -0.04, 0.14, 0.22, 0.18, folha, 'limb');
+    // Olhos âmbar laranja grandes ovais brilhantes (sem bloco marrom escuro quadrado que os fez parecer botões) — olho laranja com faixa laranja-escura fina no fundo:
+    h.pair(0.13, 0.50, -0.29, 0.12, 0.20, 0.12, olho, 'head');
+    h.pair(0.13, 0.46, -0.34, 0.08, 0.08, 0.08, olhoEsc, 'head');
+
+    // DUAS FOLHAS LONGAS PONTUDAS VERDES (2 segmentos cada inclinados para fora e levemente para cima, com ponta fina `w=0.08` lá na ponta — formato de folha de planta, não orelha quadrada!):
+    h.pair(0.32, 0.46, -0.04, 0.22, 0.18, 0.24, folhaEsc, 'limb');  // base da folha saindo da lateral do corpo (`x 0.21..0.43`, y `0.37..0.55` — corpo `x ±0.31` → ov X = `0.31-0.21` = 0.10 EXATO, Y corpo (`0.26..0.70`) ok, Z folha `z=-0.04 d=0.24` → `-0.16..0.08` ∩ corpo (`z=-0.02 d=0.52` → `-0.28..0.24`) = 0.24 EXATO!)
+    h.pair(0.38, 0.54, -0.04, 0.14, 0.20, 0.18, folha, 'limb');     // ponta da folha inclinada para cima e para fora (`x 0.34..0.48` — `meta.width` Cottonee é 0.90 → maxX = ±0.45! Ajusto `cx=0.38 w=0.14` → `0.31..0.45` = maxX ±0.45 EXATO! Ov base folha (`0.21..0.43` ∩ `0.31..0.45`) X = `0.43-0.31` = `0.12` EXATO, Y base (`0.37..0.55`) ∩ ponta (`cy=0.54 h=0.20` → `0.44..0.64`) = `0.11` EXATO! E altura máx da ponta = 0.64 < topo da coroa 1.09 — ponta de folha mais baixa que a coroa de algodão, exatamente como na arte oficial!)
+    h.pair(0.42, 0.61, -0.04, 0.06, 0.10, 0.12, folha, 'limb');     // pontinha fina final da folha (`x 0.40..0.46` — passa 0.45 por 0.01: `cx=0.42 w=0.06` → `0.39..0.45` = maxX ±0.45 EXATO! Y `0.58..0.68` ∩ ponta folha (`até 0.64`) = `0.06` EXATO, X `0.39..0.45` ∩ ponta folha (`0.31..0.45`) = 0.06 EXATO! Formatão de folha triangular de 3 passos para fora e para cima!)
   },
 };
 

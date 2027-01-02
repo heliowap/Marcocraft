@@ -366,27 +366,29 @@ const BARBOACH: SpeciesArt = {
     const prataEsc = '#9caeb8';
     const preto = '#202428';
 
-    h.box(0, 0.26, -0.10, 0.44, 0.28, 0.38, prata, 'body');
-    h.box(0, 0.28, 0.14, 0.36, 0.24, 0.28, prataEsc, 'body');
-    h.box(0, 0.09, -0.06, 0.34, 0.18, 0.48, azulEsc, 'limb');
+    h.box(0, 0.25, -0.08, 0.40, 0.28, 0.42, prata, 'body');
+    h.box(0, 0.28, 0.16, 0.32, 0.22, 0.26, prataEsc, 'body');
+    h.box(0, 0.09, -0.06, 0.32, 0.18, 0.46, azulEsc, 'limb');
 
-    h.box(0, 0.28, 0.32, 0.20, 0.18, 0.18, azulEsc, 'tail');
-    h.box(0, 0.28, 0.44, 0.30, 0.26, 0.10, azul, 'tail');
+    h.box(0, 0.28, 0.31, 0.18, 0.16, 0.18, azulEsc, 'tail');
+    h.box(0, 0.29, 0.39, 0.30, 0.22, 0.10, azul, 'tail');
 
-    h.box(0, 0.44, 0.02, 0.16, 0.16, 0.26, azul, 'wing');
-    h.pair(0.23, 0.40, -0.06, 0.16, 0.20, 0.18, azul, 'body');
-    h.pair(0.25, 0.42, -0.15, 0.07, 0.08, 0.08, preto, 'body');
-    h.pair(0.21, 0.35, -0.15, 0.06, 0.06, 0.08, preto, 'body');
+    h.box(0, 0.44, 0.04, 0.20, 0.22, 0.28, azul, 'wing');
+    h.pair(0.05, 0.45, -0.09, 0.06, 0.08, 0.10, preto, 'wing');
+    h.pair(0.20, 0.28, -0.04, 0.12, 0.08, 0.12, preto, 'body');
 
-    h.pair(0.27, 0.20, -0.22, 0.18, 0.10, 0.18, azul, 'wing');
+    h.pair(0.24, 0.22, -0.20, 0.20, 0.06, 0.18, azul, 'wing');
 
-    h.box(0, 0.32, -0.38, 0.44, 0.30, 0.28, azul, 'head');
-    h.box(0, 0.24, -0.50, 0.22, 0.08, 0.08, azulEsc, 'head');
-    h.pair(0.14, 0.39, -0.50, 0.08, 0.08, 0.10, preto, 'head');
+    h.box(0, 0.32, -0.37, 0.38, 0.28, 0.30, azul, 'head');
+    h.box(0, 0.28, -0.50, 0.20, 0.14, 0.12, azulEsc, 'head');
+    h.pair(0.15, 0.29, -0.46, 0.10, 0.10, 0.10, preto, 'head');
+    h.pair(0.19, 0.32, -0.42, 0.10, 0.08, 0.10, preto, 'head');
+    h.pair(0.13, 0.40, -0.51, 0.07, 0.07, 0.10, preto, 'head');
 
-    h.pair(0.22, 0.32, -0.44, 0.12, 0.16, 0.08, azulEsc, 'head');
-    h.pair(0.28, 0.52, -0.44, 0.10, 0.34, 0.08, azulEsc, 'head');
-    h.pair(0.32, 0.86, -0.44, 0.08, 0.50, 0.08, azulEsc, 'head');
+    h.pair(0.18, 0.28, -0.48, 0.14, 0.12, 0.08, azulEsc, 'head');
+    h.pair(0.26, 0.33, -0.48, 0.12, 0.14, 0.08, azulEsc, 'head');
+    h.pair(0.32, 0.42, -0.48, 0.10, 0.16, 0.08, azulEsc, 'head');
+    h.pair(0.32, 0.77, -0.48, 0.06, 0.68, 0.08, azulEsc, 'head');
   },
 };
 
@@ -403,12 +405,12 @@ const WHISCASH: SpeciesArt = {
     h.box(0, 1.10, -0.34, 0.28, 0.08, 0.10, '#f4dc48', 'head');
     h.pair(0.10, 1.14, -0.34, 0.08, 0.12, 0.10, '#f4dc48', 'head');
 
-    // Longos bigodes finos (`w=0.07, h` finos em passos curvos) nascendo nos cantos da boca e fazendo curva para FORA e para CIMA (em C invertido aberto, não dois chifres grossos retos em U):
-    // Bocarra `y 0.75` — bigode nasce lateral à boca (`x=±0.36`) e curva para fora subindo fininho até `y=1.64` com pontinha virada para dentro!
-    h.pair(0.36, 0.82, -0.30, 0.08, 0.24, 0.08, '#d0c480', 'head');
-    h.pair(0.39, 1.02, -0.29, 0.08, 0.28, 0.08, '#d0c480', 'head');
-    h.pair(0.42, 1.26, -0.27, 0.08, 0.30, 0.08, '#d0c480', 'head');
-    h.pair(0.46, 1.50, -0.25, 0.10, 0.28, 0.08, '#d0c480', 'head');
+    // Longos bigodes oliva-dourados curvados em arco que se ABREM MUITO para os lados (formando uma meia-lua / parênteses `(` `)` largos em vez de antenas retas verticais!):
+    // Partem do canto inferior da boca (`y~0.62`), saem para fora horizontalmente (`x` abrindo até ±0.68 no máximo da curva — olhos em x `0.19` ficam MUITO ao centro, longe dos bigodes!) e só depois subem na curva externa, curvando a pontinha para dentro!
+    h.pair(0.42, 0.78, -0.30, 0.24, 0.14, 0.08, '#d0c480', 'head');
+    h.pair(0.50, 0.96, -0.30, 0.08, 0.34, 0.08, '#d0c480', 'head');
+    h.pair(0.50, 1.28, -0.32, 0.06, 0.42, 0.08, '#d0c480', 'head');
+    h.pair(0.45, 1.53, -0.34, 0.16, 0.18, 0.08, '#d0c480', 'head');
 
     h.pair(0.38, 0.54, 0.04, 0.26, 0.24, 0.34, '#223058', 'limb');
     h.pair(0.24, 0.24, -0.18, 0.14, 0.48, 0.20, '#78c8f0', 'limb');
