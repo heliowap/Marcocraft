@@ -207,33 +207,31 @@ const KUBFU: SpeciesArt = {
     const cinzaCorpo = '#b0b0a0';
     const cinzaCabeca = '#808080';
     const cinzaTufos = '#b0b0b0';
-    const branco = '#e8ecec';
-    const preto = '#202020';
-    const cremeFace = '#d0d0c0';
-    const amareloFocinho = '#f0e8a8';
+    const branco = '#eceee8';
+    const preto = '#202024';
 
     h.box(0, 0.56, 0.02, 0.44, 0.40, 0.34, cinzaCorpo, 'body');
     h.box(0, 0.74, -0.01, 0.50, 0.12, 0.38, branco, 'body');
     h.box(0, 0.66, -0.17, 0.26, 0.16, 0.08, branco, 'body');
-    h.pair(0.24, 0.78, 0.18, 0.14, 0.08, 0.22, branco, 'body');
     h.pair(0.25, 0.60, 0.00, 0.18, 0.24, 0.18, cinzaCorpo, 'body');
     h.pair(0.27, 0.65, -0.12, 0.14, 0.14, 0.18, preto, 'body');
 
     h.pair(0.17, 0.21, 0.02, 0.20, 0.42, 0.24, cinzaCorpo, 'limb');
     h.pair(0.17, 0.06, -0.09, 0.20, 0.12, 0.10, preto, 'limb');
-
     h.box(0, 0.44, 0.21, 0.14, 0.12, 0.16, cinzaCabeca, 'tail');
 
-    h.box(0, 0.93, -0.02, 0.54, 0.38, 0.38, cinzaCabeca, 'head');
+    h.box(0, 0.93, -0.02, 0.54, 0.40, 0.38, cinzaCabeca, 'head');
     h.pair(0.33, 1.02, 0.00, 0.26, 0.10, 0.24, cinzaTufos, 'head');
     h.pair(0.33, 0.91, -0.02, 0.26, 0.10, 0.24, cinzaCabeca, 'head');
     h.pair(0.31, 0.81, -0.03, 0.24, 0.10, 0.24, cinzaTufos, 'head');
-    h.box(0, 1.06, -0.20, 0.50, 0.14, 0.12, branco, 'head');
-    h.box(0, 1.13, -0.10, 0.44, 0.14, 0.28, branco, 'head');
-    h.box(0, 1.17, 0.06, 0.30, 0.10, 0.22, branco, 'head');
-    h.pair(0.14, 0.91, -0.20, 0.16, 0.12, 0.12, cremeFace, 'head');
-    h.pair(0.14, 0.91, -0.25, 0.08, 0.08, 0.10, preto, 'head');
-    h.box(0, 0.81, -0.22, 0.14, 0.08, 0.14, amareloFocinho, 'head');
+
+    h.box(0, 1.06, -0.20, 0.48, 0.12, 0.12, branco, 'head');
+    h.box(0, 1.13, -0.12, 0.34, 0.12, 0.24, branco, 'head');
+    h.box(0, 1.17, 0.04, 0.20, 0.10, 0.18, branco, 'head');
+
+    h.pair(0.13, 0.92, -0.20, 0.12, 0.13, 0.12, branco, 'head');
+    h.pair(0.13, 0.92, -0.25, 0.07, 0.09, 0.10, preto, 'head');
+    h.box(0, 0.81, -0.20, 0.16, 0.09, 0.12, '#e8dc88', 'head');
   },
 };
 
@@ -246,28 +244,29 @@ const URSHIFU: SpeciesArt = {
     const braco = '#404050';
     const perna = '#606060';
     const branco = '#f0f0f0';
-    const unha = '#e8c848';
+    const vermelhoOlho = '#d83830';
+    const ouro = '#e8c848';
 
     h.pair(0.34, 0.36, 0.04, 0.34, 0.72, 0.40, perna, 'limb');
     h.pair(0.52, 0.62, 0.04, 0.18, 0.34, 0.34, preto, 'limb');
-    h.pair(0.34, 0.07, -0.15, 0.30, 0.14, 0.12, unha, 'limb');
+    h.pair(0.34, 0.07, -0.15, 0.30, 0.14, 0.12, ouro, 'limb');
 
     h.box(0, 1.17, 0.02, 0.96, 1.06, 0.68, carvao, 'body');
-    h.box(0, 1.60, -0.32, 0.78, 0.20, 0.12, branco, 'body');
+    h.box(0, 1.60, -0.32, 0.64, 0.20, 0.12, branco, 'body');
     h.pair(0.14, 1.42, -0.32, 0.14, 0.20, 0.14, branco, 'body');
     h.box(0, 1.06, -0.33, 0.22, 0.64, 0.14, preto, 'body');
     h.pair(0.59, 1.46, 0.00, 0.34, 0.48, 0.42, '#606060', 'body');
     h.pair(0.73, 1.24, -0.24, 0.30, 0.56, 0.42, braco, 'body');
-    h.pair(0.73, 1.14, -0.44, 0.28, 0.22, 0.14, '#e8c848', 'body');
+    h.pair(0.73, 1.14, -0.44, 0.28, 0.22, 0.14, ouro, 'body');
 
     h.box(0, 1.84, -0.04, 0.62, 0.44, 0.48, carvao, 'head');
-    h.box(0, 1.78, -0.30, 0.28, 0.20, 0.16, '#e8c848', 'head');
-    h.pair(0.16, 1.93, -0.28, 0.16, 0.08, 0.12, branco, 'head');
+    h.box(0, 1.78, -0.30, 0.26, 0.20, 0.16, ouro, 'head');
+    h.pair(0.16, 1.93, -0.28, 0.14, 0.09, 0.12, vermelhoOlho, 'head');
     h.pair(0.16, 1.93, -0.33, 0.06, 0.06, 0.10, preto, 'head');
     h.pair(0.28, 2.08, -0.02, 0.18, 0.24, 0.34, preto, 'head');
-    h.box(0, 2.08, 0.14, 0.30, 0.20, 0.22, branco, 'head');
-    h.box(0, 2.19, 0.22, 0.22, 0.14, 0.18, branco, 'head');
-    h.pair(0.10, 2.21, 0.26, 0.10, 0.10, 0.16, branco, 'head');
+    h.box(0, 2.10, 0.12, 0.28, 0.22, 0.24, preto, 'head');
+    h.box(0, 2.20, 0.20, 0.20, 0.12, 0.20, carvao, 'head');
+    h.pair(0.10, 2.18, 0.26, 0.10, 0.10, 0.16, carvao, 'head');
   },
 };
 
