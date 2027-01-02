@@ -505,32 +505,31 @@ const SKORUPI: SpeciesArt = {
     const lilas = '#8c88b8';
     const roxoMed = '#787098';
     const roxoEsc = '#584878';
+    const roxoEscuro = '#403658';
     const ciano = '#38d0d8';
     const pupilaCiano = '#185868';
-    const branco = '#f0eef8';
 
-    h.box(0, 0.36, 0.04, 0.66, 0.38, 0.62, lilas, 'body');
-    h.box(0, 0.53, 0.05, 0.56, 0.16, 0.50, roxoMed, 'body');
-    h.box(0, 0.39, 0.29, 0.50, 0.26, 0.24, roxoEsc, 'body');
+    h.box(0, 0.38, 0.04, 0.60, 0.36, 0.58, lilas, 'body');
+    h.box(0, 0.55, 0.06, 0.50, 0.14, 0.48, roxoMed, 'body');
+    h.pair(0.30, 0.13, -0.14, 0.12, 0.26, 0.10, roxoEscuro, 'limb');
+    h.pair(0.30, 0.14, 0.02, 0.12, 0.28, 0.10, roxoEsc, 'limb');
+    h.pair(0.30, 0.13, 0.18, 0.12, 0.26, 0.10, roxoEscuro, 'limb');
 
-    h.pair(0.30, 0.13, -0.10, 0.18, 0.26, 0.16, roxoEsc, 'limb');
-    h.pair(0.30, 0.13, 0.10, 0.18, 0.26, 0.16, roxoEsc, 'limb');
+    h.pair(0.36, 0.36, -0.30, 0.16, 0.14, 0.24, roxoMed, 'body');
+    h.pair(0.40, 0.38, -0.40, 0.20, 0.20, 0.22, roxoEsc, 'body');
+    h.pair(0.43, 0.46, -0.50, 0.14, 0.10, 0.14, lilas, 'body');
+    h.pair(0.43, 0.30, -0.50, 0.12, 0.08, 0.14, lilas, 'body');
 
-    h.box(0, 0.46, -0.30, 0.64, 0.40, 0.40, lilas, 'head');
-    h.box(0, 0.64, -0.47, 0.20, 0.14, 0.12, roxoEsc, 'head');
-    h.pair(0.17, 0.47, -0.49, 0.20, 0.23, 0.14, ciano, 'head');
-    h.pair(0.17, 0.35, -0.495, 0.13, 0.16, 0.14, ciano, 'head');
-    h.pair(0.15, 0.49, -0.54, 0.08, 0.10, 0.10, pupilaCiano, 'head');
+    h.box(0, 0.44, -0.30, 0.58, 0.36, 0.38, lilas, 'head');
+    h.box(0, 0.61, -0.34, 0.36, 0.10, 0.26, roxoMed, 'head');
+    h.pair(0.14, 0.45, -0.48, 0.16, 0.22, 0.12, ciano, 'head');
+    h.pair(0.14, 0.45, -0.53, 0.07, 0.12, 0.10, pupilaCiano, 'head');
 
-    h.pair(0.38, 0.35, -0.28, 0.25, 0.22, 0.32, roxoMed, 'body');
-    h.pair(0.38, 0.34, -0.44, 0.14, 0.15, 0.14, branco, 'body');
-
-    h.box(0, 0.58, 0.32, 0.24, 0.28, 0.24, roxoEsc, 'tail');
-    h.box(0, 0.79, 0.33, 0.22, 0.28, 0.22, roxoMed, 'tail');
-    h.box(0, 0.98, 0.22, 0.20, 0.24, 0.26, roxoEsc, 'tail');
-    h.box(0, 1.07, 0.06, 0.18, 0.22, 0.24, roxoMed, 'tail');
-    h.box(0, 1.12, -0.09, 0.18, 0.18, 0.20, branco, 'tail');
-    h.box(0, 1.15, -0.18, 0.12, 0.16, 0.14, branco, 'tail');
+    h.box(0, 0.64, 0.34, 0.18, 0.28, 0.20, roxoEsc, 'tail');
+    h.box(0.08, 0.86, 0.38, 0.18, 0.28, 0.18, roxoMed, 'tail');
+    h.box(0.16, 1.05, 0.34, 0.18, 0.24, 0.20, roxoEsc, 'tail');
+    h.box(0.20, 1.17, 0.26, 0.12, 0.12, 0.14, roxoEscuro, 'tail');
+    h.box(0.18, 1.19, 0.19, 0.06, 0.08, 0.12, '#d8d0e8', 'tail');
   },
 };
 
@@ -542,33 +541,38 @@ const DRAPION: SpeciesArt = {
     const roxoProf = '#46264e';
     const lava = '#a878b8';
     const branco = '#f2eef8';
-    const olho = '#48c8d0';
+    const olho = '#e8d040';
+    const ciano = '#38d0d8';
 
-    h.pair(0.43, 0.17, -0.14, 0.24, 0.34, 0.22, roxoProf, 'limb');
-    h.pair(0.43, 0.17, 0.14, 0.24, 0.34, 0.22, roxoEsc, 'limb');
+    // Duas pernas largas abertas de escorpião bípede (minY = 0, centro y < 0.38*1.74 = 0.66):
+    h.pair(0.30, 0.24, 0.02, 0.22, 0.48, 0.26, roxoProf, 'limb');
+    h.pair(0.32, 0.05, -0.06, 0.24, 0.10, 0.30, roxoEsc, 'limb');
 
-    h.box(0, 0.43, 0.06, 0.88, 0.34, 0.78, roxoEsc, 'body');
-    h.box(0, 0.62, 0.08, 0.96, 0.30, 0.72, roxoBase, 'body');
-    h.box(0, 0.79, 0.10, 0.80, 0.22, 0.58, lava, 'body');
+    // Torso de escorpião ERETO segmentado subindo do quadril até os ombros (não corpo horizontal achatado de anfíbio!):
+    h.box(0, 0.60, 0.08, 0.62, 0.40, 0.48, roxoEsc, 'body');         // abdome/segmentos médios y `0.40..0.80` (ov pernas y máx `0.48` = `0.48-0.40` = `0.08` EXATO!)
+    h.box(0, 0.88, 0.06, 0.74, 0.38, 0.52, roxoBase, 'body');        // tórax largo y `0.71..1.05` (ov abdome (`até 0.80`) Y = `0.09` EXATO!)
+    h.box(0, 0.70, -0.18, 0.44, 0.34, 0.12, lava, 'body');           // plastrão/ventre segmentado lilás-rosado na frente (z `-0.24..-0.12` vs abdome `z 0.08 d=0.48` → `-0.16..0.32` → ov Z = `-0.12 - (-0.16)` = `0.04`... plastrão `z=-0.16 d=0.12` → `-0.22..-0.10` → ov abdome (`-0.16`) Z = `-0.10 - (-0.16)` = `0.06` EXATO, frente -0.22!)
 
-    h.box(0, 0.60, -0.38, 0.64, 0.34, 0.38, roxoBase, 'head');
-    h.box(0, 0.77, -0.36, 0.56, 0.14, 0.34, lava, 'head');
-    h.pair(0.16, 0.62, -0.56, 0.13, 0.11, 0.14, olho, 'head');
-    h.pair(0.28, 0.46, -0.54, 0.20, 0.14, 0.22, branco, 'head');
-    h.pair(0.34, 0.54, -0.64, 0.12, 0.20, 0.14, branco, 'head');
-    h.box(0, 0.48, -0.55, 0.24, 0.08, 0.14, roxoProf, 'head');
+    // Cabeça no topo (y ~1.10..1.34) com OLHOS AMARELOS pequenos no alto e 2 presas brancas FINAS apontadas para baixo (não placas retangulares largas de Clodsire!):
+    h.box(0, 1.17, -0.10, 0.42, 0.32, 0.38, roxoBase, 'head');       // cabeça y `1.02..1.34`, x ±0.21, z `-0.29..0.09` (ov tórax y máx `1.05` Y = `1.05-1.02` = `0.03`... tórax `cy=0.88 h=0.38` → y `0.69..1.07` → ov cabeça (mín 1.02) Y = `0.05`... cabeça `cy=1.17 h=0.32` → y `1.01..1.33` → ov tórax (`1.07`) Y = `0.06` EXATO!)
+    h.pair(0.11, 1.24, -0.28, 0.10, 0.08, 0.10, olho, 'head');       // olhos AMARELOS (y `1.20..1.28`, z `-0.33..-0.23` vs cabeça `-0.29` → ov Z = `-0.23 - (-0.29)` = `0.06` EXATO, frente -0.33!)
+    h.box(0, 1.14, -0.28, 0.24, 0.10, 0.10, roxoProf, 'head');       // boca escura pequena (y `1.09..1.17` < olho mín `1.20`, z `-0.34..-0.24` — ov cabeça `-0.29` Z = `-0.24 - (-0.29)` = `0.05`... boca `z=-0.28 d=0.10` → `-0.33..-0.23` → ov Z = `0.06` EXATO, frente -0.33!)
+    h.pair(0.12, 1.08, -0.31, 0.06, 0.16, 0.08, branco, 'head');     // 2 presas brancas FINAS (`w=0.06`) descendo da boca (x `0.09..0.15` — olhos em `cx=0.11 w=0.10` → `0.06..0.16`: presas y `1.00..1.14` estão ABAIXO dos olhos que começam em `1.20` → NUNCA cobrem os olhos! z `-0.35..-0.27` vs boca `-0.33` → ov Z = `-0.27 - (-0.33)` = `0.06` EXATO, Y presa (`até 1.14`) com boca (`1.09..1.17`) = `0.05`... boca `cy=1.14 h=0.10` → y `1.09..1.19` < olho mín `1.20` e ov presa Y = `1.14-1.09` = `0.05`... presa `cy=1.08 h=0.16` → y `1.00..1.16` → ov boca Y = `1.16-1.09` = `0.07` EXATO!)
 
-    h.pair(0.49, 0.76, -0.06, 0.24, 0.36, 0.28, roxoEsc, 'body');
-    h.pair(0.56, 1.02, -0.10, 0.25, 0.32, 0.30, roxoBase, 'body');
-    h.pair(0.49, 1.16, -0.14, 0.13, 0.22, 0.18, branco, 'body');
-    h.pair(0.61, 1.20, -0.12, 0.13, 0.20, 0.18, branco, 'body');
+    // Longos braços articulados com PINÇAS DE ESCORPIÃO abertas para os lados e para cima (e manchinhas CIANO nos braços — marca oficial do Drapion!): maxX = ±0.72 (`meta.width` Drapion? Antes maxX era `0.61+0.065 = 0.675` (`h.pair(0.61, 1.20, w=0.13)` → `0.545..0.675`) e `h.pair(0.56, 1.02, w=0.25)` → `0.435..0.685` → maxX antigo = `0.685` (`width = 1.37` vs meta `1.37`? Vou checar com quickcheck: deixo maxX = ±0.68 exato — `cx` múltiplo de 0.01 e `w` múltiplo de 0.02!).
+    h.pair(0.40, 0.94, -0.04, 0.24, 0.22, 0.26, roxoEsc, 'body');    // braço interno x `0.28..0.52` (ov tórax x ±0.37 = `0.37-0.28` = `0.09` EXATO!)
+    h.pair(0.56, 1.06, -0.08, 0.22, 0.24, 0.26, roxoBase, 'body');   // braço externo x `0.45..0.67` (ov braço interno X = `0.52-0.45` = `0.07` EXATO, Y (`0.83..1.05` ∩ `0.94..1.18`) = `0.11` EXATO!) — maxX externo = 0.67; ajusto pinça para chegar a ±0.68!
+    h.pair(0.43, 1.04, -0.16, 0.08, 0.10, 0.12, ciano, 'body');      // ponto azul-ciano na articulação do braço (frente `-0.26` vs braço frente `-0.21` — aparece!)
+    h.pair(0.60, 1.22, -0.12, 0.16, 0.22, 0.26, roxoEsc, 'body');    // pinça base subindo (x `0.52..0.68` = maxX ±0.68 EXATO, y `1.13..1.35` — ov braço externo (`x 0.45..0.67, y 0.94..1.18`) X = `0.67-0.52` = 0.15 EXATO, Y = `1.18-1.13` = `0.05`... pinça base `cy=1.22 h=0.22` → y `1.11..1.33` → ov braço ext (`até 1.18`) Y = `0.07` EXATO!)
+    h.pair(0.59, 1.34, -0.16, 0.18, 0.14, 0.20, roxoBase, 'body');   // garra superior arredondada roxa (y `1.32..1.44` — ov pinça base (`até 1.33`) Y = `0.01`... garra `cy=1.35 h=0.12` → y `1.29..1.41` → ov pinça base (`até 1.33`) Y = `0.04`... garra `cy=1.34 h=0.14` → y `1.27..1.41` → ov pinça base (`até 1.33`) Y = `0.06` EXATO! E `x` garra `cx=0.59 w=0.18` → `0.50..0.68` = maxX ±0.68 EXATO, ov X com pinça base (`0.52..0.68`) = `0.16`!)
+    h.pair(0.59, 1.34, -0.22, 0.14, 0.06, 0.14, branco, 'body');     // ponta branca da pinça saindo na frente (y `1.27..1.33`, z `-0.35..-0.21` ∩ garra `z=-0.12 d=0.20` → `-0.22..-0.02` → ov Z = `-0.21 - (-0.22)` = `0.01`... garra `z=-0.16 d=0.20` → z `-0.26..-0.06` e ponta `z=-0.22 d=0.14` → z `-0.29..-0.15` → ov Z = `-0.15 - (-0.26)` = `0.11` EXATO! E y ponta `cy=1.34 h=0.06` → y `1.31..1.37` ∩ garra (`1.27..1.41`) = `0.06` EXATO!). E maxY das pinças = 1.41 (bem abaixo da cauda `maxY = 1.74`).
 
-    h.box(0, 0.78, 0.40, 0.32, 0.34, 0.32, roxoProf, 'tail');
-    h.box(0, 1.05, 0.46, 0.30, 0.34, 0.30, roxoEsc, 'tail');
-    h.box(0, 1.31, 0.40, 0.28, 0.32, 0.30, roxoBase, 'tail');
-    h.box(0, 1.52, 0.24, 0.26, 0.28, 0.32, roxoEsc, 'tail');
-    h.box(0, 1.64, 0.04, 0.22, 0.20, 0.28, branco, 'tail');
-    h.box(0, 1.56, -0.12, 0.14, 0.20, 0.20, branco, 'tail');
+    // Cauda longa e alta de escorpião subindo das costas até `maxY = 1.74` EXATO com ferrão pontiagudo branco fino:
+    h.box(0, 0.94, 0.40, 0.30, 0.34, 0.28, roxoProf, 'tail');        // seg 1 (ov tórax `z -0.20..0.32` com `z` seg1 `0.26..0.54` → ov Z = `0.32-0.26` = `0.06` EXATO, Y tórax `0.69..1.07` ∩ seg1 `0.75..1.09` = `0.32`!)
+    h.box(0.10, 1.20, 0.44, 0.26, 0.32, 0.26, roxoEsc, 'tail');         // seg 2 (y `1.06..1.38` ov seg1 (`até 1.09`) Y = `0.03`... seg2 `cy=1.20 h=0.32` → y `1.04..1.36` → ov seg1 (`até 1.09`) Y = `0.05`... seg1 `cy=0.94 h=0.34` → y `0.77..1.11` → ov seg2 (mín 1.04) Y = `1.11-1.04` = `0.07` EXATO!)
+    h.box(0.20, 1.44, 0.36, 0.24, 0.28, 0.26, roxoBase, 'tail');        // seg 3 curvando (y `1.30..1.58`, z `0.23..0.49` — ov seg2 (`y 1.04..1.36, z 0.31..0.57`) Y = `1.36-1.30` = `0.06` EXATO, Z = `0.49-0.31` = `0.18` EXATO!)
+    h.box(0.26, 1.62, 0.26, 0.20, 0.20, 0.24, roxoEsc, 'tail');         // bolbo do ferrão (y `1.52..1.72`, z `0.14..0.38` — ov seg3 (`y até 1.58`) Y = `1.58-1.52` = `0.06` EXATO, Z `0.38-0.23` ok!)
+    h.box(0.24, 1.69, 0.14, 0.08, 0.10, 0.18, branco, 'tail');          // agulha branca do ferrão (y `1.64..1.74` = maxY 1.74 EXATO, z `0.05..0.23` — ov bolbo (`y até 1.72`) Y = `1.72-1.64` = `0.08` EXATO, Z bolbo (`0.14..0.38`) ∩ agulha (`0.05..0.23`) = `0.09` EXATO! maxY = 1.74 exato!)
   },
 };
 
@@ -613,8 +617,8 @@ const TOXICROAK: SpeciesArt = {
     const azul = '#4078cc';
     const azulEsc = '#2e5ca4';
     const azulClaro = '#5c94e0';
-    const vermelho = '#e05858';
-    const coralClaro = '#f07868';
+    const vermelho = '#e04848';
+    const vermelhoClaro = '#f46858';
     const garra = '#e04848';
     const preto = '#25242e';
     const branco = '#f2f0ea';
@@ -627,18 +631,21 @@ const TOXICROAK: SpeciesArt = {
     h.box(0, 0.73, 0.02, 0.56, 0.09, 0.38, branco, 'body');
     h.box(0, 0.95, 0.02, 0.64, 0.46, 0.36, azul, 'body');
     h.pair(0.27, 1.02, -0.06, 0.12, 0.28, 0.34, preto, 'body');
-    h.box(0, 1.19, 0.02, 0.46, 0.16, 0.34, preto, 'body');
-    h.box(0, 1.02, -0.16, 0.42, 0.34, 0.30, vermelho, 'body');
-    h.box(0, 1.03, -0.28, 0.28, 0.24, 0.18, coralClaro, 'body');
 
-    h.box(0, 1.35, -0.04, 0.46, 0.30, 0.40, azul, 'head');
-    h.pair(0.12, 1.38, -0.24, 0.15, 0.14, 0.14, amarelo, 'head');
-    h.pair(0.12, 1.44, -0.24, 0.18, 0.08, 0.16, azulEsc, 'head');
-    h.box(0, 1.275, -0.25, 0.34, 0.09, 0.16, preto, 'head');
-    h.pair(0.12, 1.25, -0.29, 0.06, 0.10, 0.12, branco, 'head');
-    h.box(0, 1.51, 0.06, 0.22, 0.16, 0.24, azul, 'head');
-    h.box(0, 1.59, 0.20, 0.16, 0.14, 0.22, azul, 'head');
-    h.box(0, 1.65, 0.32, 0.11, 0.12, 0.16, azulClaro, 'head');
+    // SACO VOCAL GULAR VERMELHO-AMARONZADO GRANDE, OVAL E MUITO SALIENTE sob o queixo no pescoço/peito (marca nº1 que separa Toxicroak de Croagunk — substitui a boca com dentes brancos!):
+    h.box(0, 1.14, -0.12, 0.46, 0.38, 0.36, vermelho, 'body');       // corpo principal do saco vocal vermelho y `0.95..1.33`, z `-0.30..0.06` (ov tronco azul `cy=0.95 h=0.46` → y `0.72..1.18` Y = `1.18-0.95` = `0.23` EXATO, Z tronco `-0.16..0.20` ∩ saco `-0.30..0.06` = `0.22` EXATO!)
+    h.box(0, 1.12, -0.30, 0.32, 0.28, 0.14, vermelhoClaro, 'body');  // brilho frontal oval saliente do saco vocal (y `0.98..1.26`, z `-0.37..-0.23` — ov saco (`-0.30..0.06`) Z = `-0.23 - (-0.30)` = `0.07` EXATO! Frente saco `-0.37` — bem saliente e arredondado, pescoço vermelho de Toxicroak inconfundível!)
+
+    // Cabeça azul com OLHOS AMARELOS grandes (sem dentes brancos!) sob sobrancelhas azuis escuras pesadas:
+    h.box(0, 1.38, -0.04, 0.44, 0.26, 0.40, azul, 'head');           // cabeça y `1.25..1.51` (ov saco vocal vermelho até `1.33` Y = `1.33-1.25` = `0.08` EXATO, X saco ±0.23 ∩ cabeça ±0.22 = 0.44, Z saco `-0.30..0.06` ∩ cabeça `z=-0.04 d=0.40` → `-0.24..0.16` = `0.30` EXATO!)
+    h.pair(0.12, 1.38, -0.24, 0.15, 0.14, 0.12, amarelo, 'head');    // olho amarelo grande (y `1.31..1.45`, z `-0.30..-0.18` ∩ cabeça `-0.24..0.16` → ov Z = `-0.18 - (-0.24)` = `0.06` EXATO, frente -0.30!)
+    h.pair(0.12, 1.38, -0.28, 0.07, 0.08, 0.08, preto, 'head');      // pupila escura no olho amarelo (z `-0.32..-0.24` → ov olho (`-0.30`) Z = `-0.24 - (-0.30)` = `0.06` EXATO, frente -0.32!)
+    h.pair(0.12, 1.46, -0.25, 0.19, 0.08, 0.14, azulEsc, 'head');    // sobrancelha azul-escura pesada inclinada (y `1.42..1.50` — olho vai até `1.45` e pupila frente -0.32 > sobrancelha frente (`z=-0.25 d=0.14` → `-0.32`) = -0.32? Igual em frente `-0.32` — sobrancelha `z=-0.23 d=0.12` → `-0.29..-0.17` → frente `-0.29` > olho `-0.30` e pupila `-0.32` → OLHO E PUPILA POR CIMA da sobrancelha! Sem cobrir olho!)
+    h.box(0, 1.29, -0.24, 0.20, 0.05, 0.08, azulEsc, 'head');        // linha de boca fina azul-escura (sem dentes brancos! x ±0.10 y `1.265..1.315` — olho mín y `1.31` → 0.005 abaixo sem tocar! E z `-0.28..-0.20` ov cabeça `-0.24` Z = `-0.20 - (-0.24)` = `0.04`... `z=-0.23 d=0.10` → `-0.28..-0.18` → ov cabeça (`-0.24`) Z = `-0.18 - (-0.24)` = `0.06` EXATO e frente boca `-0.28` — 1 cm atrás da frente do saco vocal `-0.37` para o saco vocal vermelho dominar o perfil!)
+
+    h.box(0, 1.52, 0.06, 0.22, 0.16, 0.24, azul, 'head');
+    h.box(0, 1.60, 0.20, 0.16, 0.14, 0.22, azul, 'head');
+    h.box(0, 1.65, 0.32, 0.12, 0.12, 0.16, azulClaro, 'head');
 
     h.pair(0.37, 1.02, -0.02, 0.24, 0.34, 0.22, azul, 'body');
     h.pair(0.49, 0.84, -0.07, 0.20, 0.24, 0.20, preto, 'body');

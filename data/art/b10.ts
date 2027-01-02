@@ -512,40 +512,38 @@ const ELECTRIKE: SpeciesArt = {
   build(h) {
     const verde = '#a8d8a8';
     const verdeClaro = '#b4e2b4';
-    const verdeEsc = '#98d098';
+    const verdeEsc = '#90c890';
     const amarelo = '#f0c840';
     const amareloClaro = '#f8d858';
-    const creme = '#f0e0a0';
     const casco = '#3a4048';
     const olho = '#282430';
-    const bocaRosa = '#8c4454';
-    const dente = '#f8f8f0';
+    const branco = '#ffffff';
 
-    // Patas dianteiras em limb (LDM/RDM, minY = 0) e traseiras afastadas em body.
     h.pair(0.19, 0.17, -0.25, 0.15, 0.34, 0.17, verde, 'limb');
     h.pair(0.19, 0.045, -0.26, 0.17, 0.09, 0.20, casco, 'limb');
     h.pair(0.31, 0.18, 0.24, 0.17, 0.36, 0.19, verdeEsc, 'body');
     h.pair(0.31, 0.05, 0.25, 0.19, 0.10, 0.22, casco, 'body');
     h.box(0, 0.46, 0.04, 0.56, 0.40, 0.72, verde, 'body');
     h.box(0, 0.70, -0.10, 0.44, 0.32, 0.38, verdeEsc, 'body');
-    h.pair(0.27, 0.50, 0.20, 0.10, 0.16, 0.30, amarelo, 'body');
+    h.pair(0.28, 0.50, 0.16, 0.12, 0.18, 0.28, amarelo, 'body');
 
-    // Cauda amarela em raio apontando para cima e para trás.
     h.box(0, 0.68, 0.44, 0.16, 0.26, 0.22, amarelo, 'tail');
     h.box(0, 0.85, 0.53, 0.11, 0.26, 0.18, amareloClaro, 'tail');
 
-    // Cabeça verde-menta com longa crista lisa varrida para trás e faixas amarelas laterais.
-    h.box(0, 0.78, -0.34, 0.50, 0.38, 0.40, verde, 'head');
-    h.box(0, 1.00, -0.24, 0.32, 0.20, 0.38, verdeClaro, 'head');
-    h.box(0, 1.05, 0.04, 0.28, 0.16, 0.42, verde, 'head');
-    h.box(0, 1.00, 0.30, 0.20, 0.12, 0.34, verdeClaro, 'head');
-    h.pair(0.25, 0.78, -0.35, 0.16, 0.18, 0.30, amarelo, 'head');
-    h.pair(0.31, 0.88, -0.22, 0.16, 0.22, 0.26, amareloClaro, 'head');
-    h.pair(0.39, 0.92, -0.18, 0.15, 0.16, 0.24, amarelo, 'head');
-    h.pair(0.105, 0.79, -0.54, 0.10, 0.11, 0.14, olho, 'head');
-    h.box(0, 0.65, -0.56, 0.28, 0.12, 0.22, creme, 'head');
-    h.box(0, 0.565, -0.59, 0.26, 0.14, 0.22, bocaRosa, 'head');
-    h.pair(0.085, 0.59, -0.68, 0.07, 0.08, 0.12, dente, 'head');
+    h.box(0, 0.79, -0.34, 0.48, 0.38, 0.38, verde, 'head');
+    h.box(0, 1.03, -0.20, 0.30, 0.20, 0.38, verdeClaro, 'head');
+
+    h.pair(0.24, 0.74, -0.36, 0.14, 0.18, 0.34, amarelo, 'head');
+    h.pair(0.32, 0.84, -0.16, 0.14, 0.18, 0.34, amareloClaro, 'head');
+    h.pair(0.38, 0.88, -0.10, 0.16, 0.18, 0.26, amarelo, 'head');
+
+    h.pair(0.11, 0.80, -0.53, 0.12, 0.13, 0.12, olho, 'head');
+    h.pair(0.10, 0.83, -0.57, 0.05, 0.05, 0.08, branco, 'head');
+
+    // Focinho curto VERDE (não creme de vaca!) com narizinho escuro pequeno e 2 presinhas pontudas:
+    h.box(0, 0.64, -0.53, 0.20, 0.16, 0.14, verdeClaro, 'head');
+    h.box(0, 0.68, -0.59, 0.10, 0.06, 0.10, casco, 'head');
+    h.pair(0.07, 0.58, -0.57, 0.06, 0.10, 0.10, branco, 'head');
   },
 };
 
@@ -560,33 +558,29 @@ const MANECTRIC: SpeciesArt = {
     const olhoVerm = '#d83838';
     const bocaEscura = '#2a2834';
 
-    // Quatro pernas azuis com patas amarelas bem visíveis em leque (limb só LDM/RDM, minY = 0).
     h.pair(0.31, 0.26, -0.32, 0.18, 0.52, 0.20, azul, 'limb');
     h.pair(0.31, 0.07, -0.33, 0.22, 0.14, 0.26, amarelo, 'limb');
     h.pair(0.39, 0.26, 0.30, 0.18, 0.52, 0.22, azulEsc, 'body');
     h.pair(0.39, 0.07, 0.30, 0.22, 0.14, 0.26, amarelo, 'body');
     h.box(0, 0.68, 0.04, 0.72, 0.52, 0.98, azul, 'body');
-    h.pair(0.35, 0.72, -0.02, 0.12, 0.30, 0.54, azulClaro, 'body');
 
-    // Espinhos elétricos amarelos pontudos nos ombros (pontas externas em x = ±0.66).
     h.pair(0.43, 0.90, -0.24, 0.28, 0.28, 0.30, amarelo, 'body');
     h.pair(0.58, 1.06, -0.24, 0.16, 0.22, 0.22, amareloClaro, 'body');
 
-    // Cauda amarela em raio.
     h.box(0, 0.86, 0.56, 0.18, 0.30, 0.22, amarelo, 'tail');
     h.box(0, 1.06, 0.65, 0.13, 0.26, 0.16, amareloClaro, 'tail');
 
-    // Focinho azul projetado, tufos amarelos nas bochechas, olhos vermelhos e crista pontiaguda (topo 1.66).
-    h.box(0, 0.99, -0.44, 0.60, 0.40, 0.56, azul, 'head');
-    h.box(0, 0.92, -0.80, 0.38, 0.24, 0.30, azulEsc, 'head');
-    h.box(0, 0.83, -0.94, 0.30, 0.10, 0.12, bocaEscura, 'head');
-    h.pair(0.155, 1.11, -0.72, 0.11, 0.11, 0.14, olhoVerm, 'head');
-    h.pair(0.33, 1.00, -0.52, 0.16, 0.22, 0.24, amarelo, 'head');
-    h.box(0, 1.13, -0.42, 0.78, 0.18, 0.58, amarelo, 'head');
-    h.box(0, 1.25, -0.40, 0.56, 0.20, 0.48, amarelo, 'head');
-    h.box(0, 1.37, -0.38, 0.36, 0.20, 0.38, amarelo, 'head');
-    h.box(0, 1.49, -0.36, 0.20, 0.20, 0.28, amareloClaro, 'head');
-    h.box(0, 1.58, -0.34, 0.10, 0.16, 0.20, amareloClaro, 'head');
+    h.box(0, 1.00, -0.44, 0.60, 0.40, 0.54, azul, 'head');
+    h.box(0, 0.94, -0.76, 0.34, 0.20, 0.24, azulEsc, 'head');
+    h.box(0, 0.86, -0.86, 0.26, 0.08, 0.10, bocaEscura, 'head');
+    h.pair(0.15, 1.11, -0.71, 0.11, 0.11, 0.14, olhoVerm, 'head');
+
+    // Tufos amarelos nas bochechas em pontas para fora + juba amarela lateral grande (cascatas amarelas dos dois lados da cabeça — sem chifre central de unicórnio/Keldeo!):
+    h.pair(0.33, 1.00, -0.52, 0.18, 0.24, 0.26, amarelo, 'head');
+    h.pair(0.45, 0.92, -0.44, 0.18, 0.18, 0.24, amareloClaro, 'head');
+    h.pair(0.34, 1.22, -0.38, 0.26, 0.24, 0.32, amarelo, 'head');
+    h.pair(0.52, 1.36, -0.34, 0.24, 0.24, 0.28, amarelo, 'head');
+    h.pair(0.59, 1.53, -0.30, 0.14, 0.26, 0.22, amareloClaro, 'head');
   },
 };
 
