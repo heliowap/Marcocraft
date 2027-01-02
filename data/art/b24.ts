@@ -65,28 +65,31 @@ const MIMIKYU: SpeciesArt = {
 // olhos coral, barriga salmão, braços-folha verdes; pés em 'limb'.
 const FOMANTIS: SpeciesArt = {
   build(h) {
-    h.box(0.14, 0.2, 0.02, 0.12, 0.26, 0.18, '#609060', 'limb');
-    h.box(-0.14, 0.2, 0.02, 0.12, 0.26, 0.18, '#609060', 'limb');
-    h.box(0.14, 0.06, 0.01, 0.16, 0.12, 0.22, '#509060', 'limb');
-    h.box(-0.14, 0.06, 0.01, 0.16, 0.12, 0.22, '#509060', 'limb');
-    h.box(0, 0.32, 0.02, 0.28, 0.34, 0.28, '#f0c0d0', 'body');
-    h.box(0, 0.3, -0.1, 0.16, 0.24, 0.1, '#e06070', 'body');
-    h.box(0, 0.5, 0, 0.36, 0.16, 0.3, '#509060', 'body');
-    h.box(0.18, 0.35, 0.05, 0.22, 0.16, 0.16, '#70b0a0', 'body');
-    h.box(-0.18, 0.35, 0.05, 0.22, 0.16, 0.16, '#70b0a0', 'body');
-    h.box(0.31, 0.28, 0.06, 0.23, 0.14, 0.22, '#70c0a0', 'body');
-    h.box(-0.31, 0.28, 0.06, 0.23, 0.14, 0.22, '#70c0a0', 'body');
-    h.box(0, 0.66, -0.03, 0.44, 0.26, 0.34, '#f0c0d0', 'head');
-    h.box(0, 0.82, 0.06, 0.56, 0.24, 0.32, '#509060', 'head');
-    h.box(0, 0.91, 0, 0.3, 0.2, 0.28, '#70b0a0', 'head');
-    h.box(0.2, 0.87, 0.05, 0.2, 0.22, 0.26, '#70b0a0', 'head');
-    h.box(-0.2, 0.87, 0.05, 0.2, 0.22, 0.26, '#70b0a0', 'head');
-    h.box(0.12, 0.8, -0.16, 0.18, 0.16, 0.12, '#70c0a0', 'head');
-    h.box(-0.12, 0.8, -0.16, 0.18, 0.16, 0.12, '#70c0a0', 'head');
-    h.box(0.12, 0.64, -0.17, 0.11, 0.13, 0.12, '#e06070', 'head');
-    h.box(-0.12, 0.64, -0.17, 0.11, 0.13, 0.12, '#e06070', 'head');
-    h.box(0.12, 0.64, -0.21, 0.06, 0.08, 0.1, '#501020', 'head');
-    h.box(-0.12, 0.64, -0.21, 0.06, 0.08, 0.1, '#501020', 'head');
+    // Perninhas-folha verdes na base (2 clusters LDM/RDM, centro y < 0.38*1.01=0.384, minY = 0):
+    h.pair(0.13, 0.12, 0, 0.14, 0.24, 0.20, '#58a888', 'limb');
+    h.pair(0.13, 0.04, -0.06, 0.14, 0.08, 0.12, '#f4f8f4', 'limb');
+
+    // Corpinho pétala ROSA-CLARO com faixa central coral (sem formato de laço!):
+    h.box(0, 0.32, -0.02, 0.34, 0.32, 0.28, '#f4c8d0', 'body');       // y 0,16..0,48
+    h.box(0, 0.32, -0.14, 0.14, 0.26, 0.10, '#ec7888', 'body');       // listra coral central (z -0,19..-0,11 vs corpo z -0,16..0,12 → ov Z = 0,05... corpo `z=-0.02 d=0.28` → -0,16..0,12: listra z=-0.14 d=0.10 → -0,19..-0,09: ov Z = -0,09 - (-0,16) = 0,07 EXATO, frente -0,19!)
+
+    // Duas grandes folhas-pétalas verdes descendo dos ombros com PONTA BRANCA na base (marca oficial do Fomantis — em 'body' abaixo da cabeça, não flores de laço!):
+    h.pair(0.23, 0.36, -0.04, 0.22, 0.30, 0.22, '#6ab89c', 'body');   // folha verde larga y 0,21..0,51, x 0,14..0,34 (ov corpo x ±0,16 = 0,02... corpo w=0,34 → x ±0,17: folha `cx=0.23 w=0.22` → x 0,12..0,34: ov corpo = 0,05 EXATO, Y ok, Z folha -0,15..0,07 ∩ corpo -0,16..0,12 = 0,22 EXATO!)
+    h.pair(0.34, 0.20, -0.06, 0.17, 0.16, 0.20, '#f6fcf8', 'body');   // ponta BRANCA da folha pétala y 0,12..0,28 (ov folha verde Y [0,21..0,28] = 0,07 EXATO, X [0,23..0,34] ∩ 0,23..0,37 = 0,11 EXATO, Z ok! maxX = ±0,37? meta.width Fomantis = 0,85 → ±0,425! Alargo folha para maxX = ±0,425 abaixo)
+
+    // Pescoço/colarinho de folhas pequenas verdes logo sob a cabeça:
+    h.pair(0.14, 0.50, -0.04, 0.14, 0.10, 0.24, '#4c9878', 'body');
+
+    // Rosto pêssego-rosa claro redondo sob o gorro de folhas, com OLHÕES VERMELHO-CORAL GRANDES:
+    h.box(0, 0.58, -0.06, 0.46, 0.40, 0.38, '#f6ccd2', 'head');       // cabeça y 0,48..0,76, x ±0,23, z -0,25..0,13
+    h.pair(0.13, 0.62, -0.23, 0.13, 0.17, 0.10, '#e85864', 'head');   // olho vermelho-coral grande (z -0,28..-0,18: ov cabeça frente -0,25 = -0,18 - (-0,25) = 0,07 EXATO, frente olho -0,28!)
+    h.pair(0.13, 0.62, -0.26, 0.06, 0.10, 0.10, '#982830', 'head');   // pupila escura (z -0,31..-0,21: ov olho (-0,28) = -0,21 - (-0,28) = 0,07 EXATO, frente -0,31 < olho -0,28!)
+    h.pair(0.11, 0.67, -0.29, 0.04, 0.05, 0.10, '#ffffff', 'head');   // brilho branco (z -0,34..-0,24 vs pupila -0,31: ov Z = -0,24 - (-0,31) = 0,07 EXATO, frente -0,34!)
+
+    // COROA DE FOLHAS VERDES EM FORMA DE GOTA/FLOR REDONDA NO TOPO (miolo verde-menta + folhas laterais escuras):
+    h.box(0, 0.84, 0.04, 0.54, 0.26, 0.34, '#6cbca0', 'head');        // coroa menta principal y 0,73..0,99 (z -0,13..0,21 — frente -0,13 bem atrás do olho -0,28!)
+    h.box(0, 0.95, 0.08, 0.32, 0.12, 0.26, '#4e9878', 'head');        // cume verde-folha da coroa y 0,89..1,01 = maxY EXATO (ov coroa (até 0,99) Y = 0,10 EXATO!)
+    h.pair(0.24, 0.84, 0.06, 0.18, 0.22, 0.28, '#5cae8c', 'head');    // pétalas-orelha laterais da coroa (x 0,15..0,33, y 0,73..0,95 — ov coroa X 0,12, Y ok, Z ok!)
   },
 };
 
@@ -94,36 +97,32 @@ const FOMANTIS: SpeciesArt = {
 // salmão em camadas, grandes foices coral (body), folhas verdes, olhos amarelos.
 const LURANTIS: SpeciesArt = {
   build(h) {
-    h.box(0.16, 0.35, 0.02, 0.12, 0.5, 0.16, '#509060', 'limb');
-    h.box(-0.16, 0.35, 0.02, 0.12, 0.5, 0.16, '#509060', 'limb');
-    h.box(0.18, 0.08, -0.02, 0.14, 0.16, 0.2, '#509060', 'limb');
-    h.box(-0.18, 0.08, -0.02, 0.14, 0.16, 0.2, '#509060', 'limb');
-    h.box(0, 0.86, 0.02, 0.3, 0.68, 0.28, '#f0c0d0', 'body');
-    h.box(0, 1.2, 0, 0.58, 0.14, 0.36, '#f0d0d0', 'body');
-    h.box(0, 0.74, -0.08, 0.22, 0.46, 0.2, '#e06070', 'body');
-    h.box(0.17, 0.76, 0.04, 0.22, 0.52, 0.26, '#e07070', 'body');
-    h.box(-0.17, 0.76, 0.04, 0.22, 0.52, 0.26, '#e07070', 'body');
-    h.box(0.3, 1.06, 0, 0.28, 0.2, 0.24, '#e07070', 'body');
-    h.box(-0.3, 1.06, 0, 0.28, 0.2, 0.24, '#e07070', 'body');
-    h.box(0.5, 0.86, -0.06, 0.33, 0.5, 0.2, '#e06070', 'body');
-    h.box(-0.5, 0.86, -0.06, 0.33, 0.5, 0.2, '#e06070', 'body');
-    h.box(0.56, 0.86, -0.15, 0.17, 0.36, 0.12, '#f0d0d0', 'body');
-    h.box(-0.56, 0.86, -0.15, 0.17, 0.36, 0.12, '#f0d0d0', 'body');
-    h.box(0.24, 1.04, 0.2, 0.24, 0.38, 0.18, '#509060', 'wing');
-    h.box(-0.24, 1.04, 0.2, 0.24, 0.38, 0.18, '#509060', 'wing');
-    h.box(0, 1.34, -0.01, 0.32, 0.3, 0.28, '#f0c0d0', 'head');
-    h.box(0.17, 1.33, 0, 0.14, 0.2, 0.24, '#f0d0d0', 'head');
-    h.box(-0.17, 1.33, 0, 0.14, 0.2, 0.24, '#f0d0d0', 'head');
-    h.box(0, 1.4, -0.13, 0.08, 0.14, 0.1, '#509060', 'head');
-    h.box(0, 1.54, 0, 0.12, 0.22, 0.2, '#e07070', 'head');
-    h.box(0.12, 1.53, 0.02, 0.12, 0.24, 0.18, '#e07070', 'head');
-    h.box(-0.12, 1.53, 0.02, 0.12, 0.24, 0.18, '#e07070', 'head');
-    h.box(0.14, 1.6, 0.02, 0.1, 0.16, 0.14, '#509060', 'head');
-    h.box(-0.14, 1.6, 0.02, 0.1, 0.16, 0.14, '#509060', 'head');
-    h.box(0.1, 1.32, -0.15, 0.1, 0.13, 0.1, '#f0d840', 'head');
-    h.box(-0.1, 1.32, -0.15, 0.1, 0.13, 0.1, '#f0d840', 'head');
-    h.box(0.1, 1.32, -0.18, 0.05, 0.08, 0.1, '#401018', 'head');
-    h.box(-0.1, 1.32, -0.18, 0.05, 0.08, 0.1, '#401018', 'head');
+    const coral = '#ec6874';
+    const pétala = '#f6ccd2';
+    const cremeCl = '#fceef0';
+    const verde = '#58a884';
+    const olhoRosa = '#e85870';
+
+    // Longas pernas verdes finas (LDM/RDM, centro y < 0.638, minY = 0):
+    h.pair(0.14, 0.36, 0, 0.13, 0.72, 0.16, verde, 'limb');
+    h.pair(0.14, 0.06, -0.06, 0.15, 0.12, 0.20, '#3c805e', 'limb');
+
+    // Tronco esbelto rosa-claro + saia coral afunilada (forma de orquídea):
+    h.box(0, 0.90, 0.02, 0.28, 0.72, 0.26, pétala, 'body');           // y 0,54..1,26 (ov perna y ≤0,72 = 0,18)
+    h.box(0, 0.78, -0.08, 0.42, 0.48, 0.22, coral, 'body');           // saia coral y 0,54..1,02 (ov tronco Y 0,48, Z ok, frente saia -0,19)
+    h.box(0, 1.24, -0.06, 0.42, 0.16, 0.30, cremeCl, 'body');         // gola clara y 1,16..1,32
+
+    // Duas grandes LÂMINAS-FOLHA VERTICAIS (superior no ombro + lâmina longa descendente até ±0,665 EXATO — sem T horizontal!):
+    h.pair(0.28, 1.12, -0.06, 0.22, 0.46, 0.24, coral, 'body');       // lâmina ombro y 0,89..1,35 (ov saia x ±0,21 → X 0,21-0,17 = 0,04... saia w=0,42 → ±0,21; lâmina x 0,17..0,39: ov saia X = 0,04 (<0,05)! Lâmina `cx=0.27 w=0.22` → x 0,16..0,38: ov saia (±0,21) = 0,05 EXATO, ov tronco x ±0,14 = 0!)
+    h.pair(0.48, 0.74, -0.06, 0.37, 0.78, 0.22, coral, 'body');       // lâmina longa x 0,295..0,665 EXATO, y 0,35..1,13 (ov lâmina ombro X = 0,38-0,295 = 0,085 EXATO, Y [0,89..1,13] = 0,24!)
+    h.pair(0.46, 0.78, -0.15, 0.12, 0.56, 0.12, cremeCl, 'body');     // faixa clara vertical da lâmina (y 0,50..1,06, z -0,21..-0,09: ov lâmina longa z (-0,17..0,05) Z = -0,09 - (-0,17) = 0,08 EXATO, X faixa 0,40..0,52 ∩ lâmina longa (0,295..0,665) = 0,12 EXATO, frente faixa -0,21 < lâmina -0,17!)
+
+    // Cabeça rosa-pálida com olhos rosa grandes, antenas verdes e pétala central (maxY = 1,68 EXATO):
+    h.box(0, 1.40, -0.06, 0.34, 0.36, 0.32, pétala, 'head');          // y 1,22..1,58 (ov gola y 1,16..1,32 = 0,10 EXATO)
+    h.pair(0.10, 1.40, -0.21, 0.11, 0.15, 0.10, olhoRosa, 'head');
+    h.pair(0.10, 1.41, -0.24, 0.05, 0.10, 0.10, '#401828', 'head');
+    h.pair(0.08, 1.58, -0.02, 0.08, 0.18, 0.12, verde, 'head');       // antenas verdes y 1,49..1,67 (ov cabeça Y 0,09)
+    h.box(0, 1.60, 0.02, 0.10, 0.16, 0.16, coral, 'head');            // pétala central maxY = 1,68 EXATO (ov cabeça Y 0,06)
   },
 };
 
@@ -131,31 +130,28 @@ const LURANTIS: SpeciesArt = {
 // creme, caule e rostinho creme de olhos pretos, raízes e bracinhos violetas.
 const MORELULL: SpeciesArt = {
   build(h) {
-    h.box(0.14, 0.13, 0.01, 0.12, 0.16, 0.14, '#f0d0d0', 'limb');
-    h.box(-0.14, 0.13, 0.01, 0.12, 0.16, 0.14, '#f0d0d0', 'limb');
-    h.box(0.16, 0.05, -0.03, 0.14, 0.1, 0.18, '#b0a0c0', 'limb');
-    h.box(-0.16, 0.05, -0.03, 0.14, 0.1, 0.18, '#b0a0c0', 'limb');
-    h.box(0, 0.2, 0.02, 0.36, 0.22, 0.24, '#f0d0d0', 'body');
-    h.box(0, 0.33, 0.01, 0.18, 0.24, 0.18, '#f0d0d0', 'body');
-    h.box(0.17, 0.24, -0.01, 0.14, 0.1, 0.14, '#b0a0c0', 'body');
-    h.box(-0.17, 0.24, -0.01, 0.14, 0.1, 0.14, '#b0a0c0', 'body');
-    h.box(0.22, 0.4, 0.02, 0.12, 0.34, 0.12, '#f0d0d0', 'body');
-    h.box(-0.22, 0.4, 0.02, 0.12, 0.34, 0.12, '#f0d0d0', 'body');
-    h.box(0, 0.53, -0.03, 0.38, 0.28, 0.3, '#f0d0d0', 'head');
-    h.box(0.09, 0.51, -0.18, 0.1, 0.16, 0.12, '#000000', 'head');
-    h.box(-0.09, 0.51, -0.18, 0.1, 0.16, 0.12, '#000000', 'head');
-    h.box(0, 0.68, 0.01, 0.66, 0.14, 0.48, '#c090c0', 'head');
-    h.box(0, 0.79, 0.02, 0.64, 0.2, 0.44, '#e0a8b8', 'head');
-    h.box(0, 0.92, 0.03, 0.48, 0.2, 0.34, '#e0a8b8', 'head');
-    h.box(0, 1.03, 0.04, 0.3, 0.14, 0.24, '#f0d0d0', 'head');
-    h.box(0, 0.8, -0.19, 0.12, 0.1, 0.12, '#f7f2ea', 'head');
-    h.box(0.21, 0.81, -0.19, 0.1, 0.1, 0.12, '#f7f2ea', 'head');
-    h.box(-0.21, 0.81, -0.19, 0.1, 0.1, 0.12, '#f7f2ea', 'head');
-    h.box(0, 0.94, -0.13, 0.12, 0.1, 0.12, '#f7f2ea', 'head');
-    h.box(0.34, 0.56, 0.02, 0.23, 0.14, 0.26, '#c090c0', 'head');
-    h.box(-0.34, 0.56, 0.02, 0.23, 0.14, 0.26, '#c090c0', 'head');
-    h.box(0.35, 0.65, 0.03, 0.19, 0.14, 0.22, '#e0a8b8', 'head');
-    h.box(-0.35, 0.65, 0.03, 0.19, 0.14, 0.22, '#e0a8b8', 'head');
+    const creme = '#fcf4e8';
+    const lilas = '#b494c4';
+    const rosaCl = '#f6ccd8';
+    const preto = '#201c24';
+    const verdeRaiz = '#a8c888';
+
+    h.pair(0.14, 0.08, 0, 0.12, 0.16, 0.16, verdeRaiz, 'limb');
+    h.pair(0.18, 0.04, -0.06, 0.10, 0.08, 0.18, verdeRaiz, 'limb');
+    h.box(0, 0.19, 0.02, 0.14, 0.36, 0.14, creme, 'body');            // caule y 0,01..0,37 (ov raiz y ≤0,16 = 0,15, ov cabeça mín 0,26 = 0,11!)
+
+    // Minú-chapéus laterais claros nos ombros (marca oficial do Morelull!):
+    h.pair(0.31, 0.62, 0.02, 0.24, 0.24, 0.28, '#e4dcea', 'body');    // x 0,19..0,43, y 0,50..0,74 (ov cabeça x ±0,25 = 0,06 EXATO, Y ok!)
+
+    // Cabeça-corpo redonda creme com dois olhões pretos ovais verticais:
+    h.box(0, 0.47, -0.02, 0.50, 0.42, 0.44, creme, 'head');           // y 0,26..0,68, x ±0,25, z -0,24..0,20
+    h.pair(0.11, 0.45, -0.22, 0.10, 0.18, 0.10, preto, 'head');       // olhos pretos ovais y 0,36..0,54 (< aba do chapéu mín 0,61!)
+
+    // Chapéu-alongado: aba/base lilás larga + babado roxo + cúpula rosa-clara até maxY = 1,10 EXATO:
+    h.box(0, 0.68, -0.02, 0.91, 0.14, 0.46, lilas, 'head');           // aba base lilás y 0,61..0,75, x ±0,455 EXATO (ov cabeça y 0,26..0,68 = 0,07 EXATO!)
+    h.box(0, 0.76, 0.0, 0.74, 0.16, 0.40, '#c8a8d4', 'head');         // babado claro y 0,68..0,84 (ov aba base (até 0,75) Y = 0,07 EXATO!)
+    h.box(0, 0.90, 0.0, 0.62, 0.28, 0.34, rosaCl, 'head');
+    h.box(0, 1.04, 0.0, 0.40, 0.12, 0.24, rosaCl, 'head');
   },
 };
 

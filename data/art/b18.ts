@@ -251,42 +251,36 @@ const EMOLGA: SpeciesArt = {
 // pedúnculos oculares laranja-salmão com olhos pretos grandes e pinças desiguais.
 const DWEBBLE: SpeciesArt = {
   build(h) {
-    const laranja = '#e88a48';
-    const laranjaClaro = '#ee9652';
+    const laranja = '#ee9248';
+    const laranjaClaro = '#f4a660';
     const laranjaEscuro = '#c8642c';
-    const pedra = '#868686';
-    const pedraClara = '#9a9a9a';
-    const pedraEscura = '#6e6e6e';
-    const olho = '#1e1a20';
+    const pedra = '#828282';
+    const pedraClara = '#969696';
+    const pedraEscura = '#666666';
+    const olho = '#1c1820';
 
-    // Casa-pedra poligonal facetado ocupando a maior parte do corpo.
-    h.box(0, 0.78, 0.10, 0.88, 0.64, 0.72, pedra, 'body');
-    h.box(0, 1.13, 0.06, 0.64, 0.16, 0.56, pedraClara, 'body');
-    h.box(0, 1.05, 0.38, 0.72, 0.14, 0.20, pedra, 'body');
-    h.box(-0.44, 0.76, 0.10, 0.11, 0.48, 0.62, pedraEscura, 'body');
-    h.box(0.44, 0.76, 0.10, 0.11, 0.48, 0.62, '#7c7c7c', 'body');
-    h.box(0, 0.95, -0.24, 0.80, 0.12, 0.12, '#6a6a6a', 'body');
-    // Marcas claras lascadas e fendas escuras na pedra.
-    h.box(0.20, 1.04, -0.27, 0.10, 0.08, 0.06, '#bebeb6', 'body');
-    h.box(-0.26, 0.76, -0.27, 0.06, 0.18, 0.06, '#5a5a5a', 'body');
-    h.box(0.24, 0.66, -0.27, 0.12, 0.06, 0.06, '#b4b4b4', 'body');
+    // Casa-pedra mais compacta e inclinada no topo das costas (deixa a laranja dominar a frente):
+    h.box(0, 0.85, 0.20, 0.82, 0.50, 0.56, pedra, 'body');            // x ±0,41, y 0,60..1,10, z -0,08..0,48
+    h.box(0, 1.12, 0.26, 0.52, 0.18, 0.40, pedraClara, 'body');       // cume da rocha maxY = 1,21 EXATO (ov rocha Y 0,07, Z 0,34)
+    h.box(0, 0.66, -0.06, 0.78, 0.12, 0.14, pedraEscura, 'body');     // borda escura inferior da rocha
+    h.box(0.22, 0.92, -0.06, 0.10, 0.08, 0.08, '#c4c4bc', 'body');    // lasca mineral clara
 
-    // Cabeça laranja sob a borda da pedra, boca "o" e pedúnculos com olhões pretos.
-    h.box(0, 0.47, -0.30, 0.38, 0.24, 0.28, laranja, 'head');
-    h.pair(0.12, 0.73, -0.32, 0.12, 0.30, 0.12, laranja, 'head');
-    h.pair(0.12, 0.88, -0.34, 0.16, 0.22, 0.14, olho, 'head');
-    h.pair(0.10, 0.94, -0.42, 0.04, 0.06, 0.04, '#ffffff', 'head');
-    h.box(0, 0.42, -0.45, 0.06, 0.08, 0.06, '#4a2818', 'head');
+    // Cabeça laranja redonda AVANÇADA na frente da rocha:
+    h.box(0, 0.62, -0.16, 0.48, 0.30, 0.34, laranja, 'head');         // x ±0,24, y 0,47..0,77, z -0,33..0,01
 
-    // Pinças à frente apontando para baixo/frente e patinhas finas até o chão.
-    h.box(-0.26, 0.34, -0.36, 0.24, 0.28, 0.24, laranja, 'limb');
-    h.box(-0.24, 0.16, -0.42, 0.14, 0.24, 0.18, laranjaEscuro, 'limb');
-    h.box(0.26, 0.35, -0.35, 0.22, 0.26, 0.22, laranjaClaro, 'limb');
-    h.box(0.25, 0.17, -0.40, 0.12, 0.22, 0.16, '#dc7838', 'limb');
-    h.box(-0.39, 0.14, -0.20, 0.10, 0.28, 0.14, laranjaEscuro, 'limb');
-    h.box(-0.13, 0.12, -0.22, 0.08, 0.24, 0.12, laranjaEscuro, 'limb');
-    h.box(0.39, 0.14, -0.20, 0.10, 0.28, 0.14, laranjaEscuro, 'limb');
-    h.box(0.13, 0.12, -0.22, 0.08, 0.24, 0.12, laranjaEscuro, 'limb');
+    // Pedúnculos oculares laranja longos e separados com olhões pretos grandes e brilho:
+    h.pair(0.13, 0.86, -0.24, 0.11, 0.32, 0.12, laranja, 'head');     // y 0,70..1,02 (ov head Y 0,07, Z 0,12)
+    h.pair(0.13, 1.03, -0.25, 0.18, 0.24, 0.14, olho, 'head');        // olho z -0,32..-0,18 (frente -0,32 > pedra -0,08 → aparece por cima da rocha!)
+    h.pair(0.11, 1.08, -0.30, 0.05, 0.07, 0.10, '#ffffff', 'head');   // brilho z -0,35..-0,25 (ov olho Z 0,07, frente -0,35)
+    h.box(0, 0.56, -0.31, 0.06, 0.09, 0.10, '#5a2c18', 'head');       // boquinha "o" (y 0,515..0,605, abaixo dos olhos 0,91+)
+
+    // Duas GRANDES PINÇAS À FRENTE projetadas para -Z (não braços laterais!) com garras pontiagudas para baixo:
+    h.box(-0.32, 0.38, -0.38, 0.30, 0.30, 0.28, laranja, 'limb');     // palma da pinça x -0,47..-0,17, y 0,23..0,53 (ov head X 0,07, Y 0,06, Z 0,09!), z -0,52..-0,24
+    h.box(0.32, 0.38, -0.38, 0.30, 0.30, 0.28, laranjaClaro, 'limb');
+    h.box(-0.34, 0.15, -0.46, 0.16, 0.30, 0.18, laranjaEscuro, 'limb'); // ponta/garra da pinça minY = 0 (ov palma Y 0,07, Z 0,15)
+    h.box(0.34, 0.15, -0.46, 0.16, 0.30, 0.18, laranjaEscuro, 'limb');
+    h.box(-0.43, 0.22, -0.24, 0.13, 0.28, 0.18, laranjaEscuro, 'limb'); // patinha lateral externa até minX = -0,495 EXATO (ov palma X 0,105, Y 0,13, Z 0,09!)
+    h.box(0.43, 0.22, -0.24, 0.13, 0.28, 0.18, laranjaEscuro, 'limb');  // maxX = +0,495 EXATO!
   },
 };
 
@@ -357,19 +351,19 @@ const SCRAGGY: SpeciesArt = {
     h.pair(0.08, 0.82, -0.39, 0.04, 0.08, 0.04, '#6a5238', 'head');
     h.box(0, 0.71, -0.30, 0.64, 0.10, 0.14, '#f7df9c', 'head');
 
-    // Peito vermelho segmentado, faixa da calça de pele e bracinhos na cintura.
-    h.box(0, 0.58, -0.04, 0.30, 0.28, 0.28, vermelho, 'body');
-    h.box(0, 0.61, -0.18, 0.26, 0.04, 0.04, '#8e2822', 'body');
-    h.box(0, 0.52, -0.18, 0.26, 0.04, 0.04, '#8e2822', 'body');
-    h.box(0, 0.40, 0.02, 0.68, 0.16, 0.48, calca, 'body');
-    h.box(0, 0.35, -0.23, 0.52, 0.04, 0.04, '#dfb458', 'body');
-    h.pair(0.24, 0.59, -0.04, 0.16, 0.22, 0.20, amarelo, 'body');
-    h.pair(0.23, 0.50, -0.17, 0.10, 0.08, 0.12, '#e8b458', 'body');
+    // Peito VERMELHO CORAL largo e bem exposto à frente (Scraggy não usa casaco — tem a barriga vermelha listrada!):
+    h.box(0, 0.57, -0.08, 0.36, 0.28, 0.30, '#e25444', 'body');        // z -0,23..0,07 (frente -0,23)
+    h.box(0, 0.61, -0.21, 0.32, 0.05, 0.08, '#9e2e24', 'body');        // listra superior
+    h.box(0, 0.51, -0.21, 0.32, 0.05, 0.08, '#9e2e24', 'body');        // listra inferior
+    // Cós curto e escuro da "calça" baixa só na garupa (NÃO calça comprida!) deixando coxas/pernas amarelas nuas:
+    h.box(0, 0.38, 0.04, 0.64, 0.14, 0.44, '#d9a648', 'body');         // cós y 0,31..0,45
+    h.pair(0.20, 0.58, -0.02, 0.16, 0.20, 0.20, amarelo, 'body');      // bracinhos curtos puxando a calça
+    h.pair(0.32, 0.50, -0.04, 0.20, 0.14, 0.20, amarelo, 'body');
+    h.pair(0.44, 0.46, -0.06, 0.16, 0.14, 0.16, amarelo, 'body');    // mãozinhas na cintura
 
-    // Pernas de pele folgada alargando até a barra e pés curtos no chão.
-    h.pair(0.26, 0.28, -0.02, 0.32, 0.18, 0.34, calca, 'limb');
-    h.pair(0.33, 0.16, -0.02, 0.38, 0.12, 0.38, calcaSombra, 'limb');
-    h.pair(0.26, 0.06, -0.08, 0.20, 0.12, 0.26, amarelo, 'limb');
+    // Perninhas nuas amarelas curtas (sem barra larga de calça!):
+    h.pair(0.20, 0.22, -0.02, 0.20, 0.30, 0.24, amarelo, 'limb');      // perna única por lado y 0,06..0,32 (ov cós y 0,31..0,45 = 0,01! Ajusto cy=0.21 h=0.28 → 0,07..0,35... minY dos pés será 0 pelo pé abaixo, limb centro y 0.21 < 0.486 OK! ov cós (0,31..0,45) = 0,35-0,31 = 0,04... cy=0.22 h=0.30 → y 0,07..0,37 → ov cós = 0,06 EXATO!)
+    h.pair(0.20, 0.065, -0.06, 0.22, 0.13, 0.28, '#f0be62', 'limb');    // pés no chão minY=0 (y 0..0,12, ov perna (0,07..0,37) Y = 0,05... pé cy=0.065 h=0.13 → y 0..0,13 → ov Y = 0,06 EXATO!)
 
     // Cauda curta cor de ocre saindo da garupa para trás.
     h.box(0.12, 0.39, 0.22, 0.22, 0.14, 0.24, '#d8a848', 'tail');
@@ -385,38 +379,40 @@ const SCRAFTY: SpeciesArt = {
     const laranja = '#d47c3c';
     const creme = '#f5d078';
     const vermelho = '#c83838';
+    const vermelhoEsc = '#a82828';
     const cinza = '#585860';
 
-    // Cabeça/focinho laranja com sorriso de dentes e olhos bravos sob sobrancelha.
-    h.box(0, 1.19, -0.08, 0.54, 0.38, 0.50, laranja, 'head');
-    h.box(0, 1.12, -0.35, 0.38, 0.10, 0.06, '#fbfbf4', 'head');
-    h.pair(0.22, 1.28, -0.29, 0.12, 0.14, 0.08, '#f6f4ee', 'head');
-    h.pair(0.20, 1.27, -0.33, 0.06, 0.08, 0.04, '#201c24', 'head');
-    h.pair(0.15, 1.35, -0.31, 0.20, 0.08, 0.06, '#b86228', 'head');
+    // Cabeça laranja redonda larga com sorriso fechado de dentes brancos e olhos grandes brancos nas laterais:
+    h.box(0, 1.20, -0.06, 0.56, 0.38, 0.48, laranja, 'head');
+    h.box(0, 1.10, -0.28, 0.36, 0.09, 0.10, '#fbfbf4', 'head');        // sorriso dentado
+    h.pair(0.24, 1.24, -0.22, 0.10, 0.20, 0.14, '#f6f4ee', 'head');    // olhos grandes laterais estilo Scrafty
+    h.pair(0.25, 1.26, -0.26, 0.04, 0.06, 0.08, '#201c24', 'head');
 
-    // Capuz/crista de pele vermelha em três pontas (simétrica em X, topo 1.71).
-    h.box(0, 1.42, -0.06, 0.56, 0.12, 0.48, vermelho, 'head');
-    h.pair(0.16, 1.51, -0.04, 0.12, 0.12, 0.32, vermelho, 'head');
-    h.box(0, 1.58, -0.04, 0.16, 0.20, 0.30, '#d43c3c', 'head');
-    h.box(0, 1.68, -0.04, 0.12, 0.06, 0.24, '#e04848', 'head');
+    // CRISTA VERMELHA TRIANGULAR VARRIDA PARA TRÁS (não coque quadrado!): base larga na testa inclinando para trás:
+    h.box(0, 1.40, -0.02, 0.52, 0.14, 0.46, vermelho, 'head');         // base da crista y 1,36..1,50
+    h.box(0, 1.51, 0.05, 0.36, 0.20, 0.34, vermelho, 'head');          // degrau diagonal recuando em Z (y 1,47..1,63)
+    h.box(0, 1.63, 0.12, 0.20, 0.16, 0.24, '#d43c3c', 'head');         // ponta varrida para trás (y 1,59..1,71 = maxY!)
 
-    // Gola de pele clara, peito cinza emoldurado por abas laranja abertas.
-    h.box(0, 0.99, -0.04, 0.56, 0.12, 0.42, creme, 'body');
-    h.box(0, 0.82, -0.05, 0.32, 0.26, 0.28, cinza, 'body');
-    h.pair(0.23, 0.80, -0.08, 0.14, 0.32, 0.28, laranja, 'body');
-    h.box(0, 0.64, 0.02, 0.64, 0.16, 0.48, creme, 'body');
-    // Braços abertos para os lados com punhos creme (largura máx ±0.675).
-    h.pair(0.35, 0.84, -0.08, 0.26, 0.20, 0.22, laranja, 'body');
-    h.pair(0.55, 0.76, -0.10, 0.25, 0.18, 0.22, creme, 'body');
+    // Gola cachecol amarela pontiaguda + peito cinza listrado escuro entre abas amarelas do casaco:
+    h.box(0, 0.98, -0.04, 0.54, 0.12, 0.40, creme, 'body');            // gola
+    h.box(0, 0.80, -0.05, 0.26, 0.30, 0.28, cinza, 'body');            // barriga cinza escuro (listras)
+    h.box(0, 0.84, -0.20, 0.24, 0.04, 0.06, '#3a3a40', 'body');        // listra 1
+    h.pair(0.22, 0.82, -0.08, 0.14, 0.34, 0.28, '#e0b048', 'body');    // abas amarelas do moletom aberto
+    h.box(0, 0.60, 0.02, 0.66, 0.16, 0.48, creme, 'body');             // cintura da calça larga
 
-    // Calça creme folgada nas coxas e pés laranja apoiados no chão.
-    h.pair(0.24, 0.43, -0.02, 0.32, 0.30, 0.34, creme, 'limb');
-    h.pair(0.25, 0.23, -0.03, 0.34, 0.20, 0.36, '#ecc468', 'limb');
-    h.pair(0.24, 0.08, -0.09, 0.22, 0.16, 0.28, laranja, 'limb');
+    // Braços finos curvados com punhos laranja (Scrafty tem braços finos laranja com mãos no quadril — NÃO mangas creme!):
+    h.pair(0.28, 0.85, -0.06, 0.18, 0.22, 0.20, laranja, 'body');
+    h.pair(0.43, 0.84, -0.06, 0.32, 0.16, 0.20, laranja, 'body');
+    h.pair(0.60, 0.80, -0.10, 0.15, 0.14, 0.18, '#c86c30', 'body');    // mãos laranja na cintura
 
-    // Cauda curta com ponta avermelhada, ligada à garupa.
-    h.box(0.10, 0.64, 0.22, 0.22, 0.14, 0.24, creme, 'tail');
-    h.box(0.18, 0.64, 0.28, 0.14, 0.12, 0.16, '#d8463c', 'tail');
+    // Calça amarela BEM folgada e balonê (marca nº2 do Scrafty) e pés laranja:
+    h.pair(0.23, 0.42, -0.02, 0.36, 0.32, 0.36, creme, 'limb');
+    h.pair(0.25, 0.20, -0.03, 0.36, 0.22, 0.36, '#ecc468', 'limb');
+    h.pair(0.23, 0.08, -0.09, 0.24, 0.16, 0.28, laranja, 'limb');
+
+    // Cauda amarela com ponta vermelha:
+    h.box(0.10, 0.62, 0.24, 0.22, 0.16, 0.26, creme, 'tail');
+    h.box(0.16, 0.72, 0.32, 0.10, 0.22, 0.10, vermelhoEsc, 'tail');
   },
 };
 

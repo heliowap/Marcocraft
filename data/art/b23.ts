@@ -423,82 +423,80 @@ const LYCANROC_DIURNO: SpeciesArt = {
 // #739 Crabrawler — caranguejo boxeador: casco ciano vibrante, pinças violetas e ciano com pontas claras e chifre creme.
 const CRABRAWLER: SpeciesArt = {
   build(h) {
-    const azulCiano = '#00b0d0';
-    const azulPerna = '#10a8cc';
-    const azulEscuro = '#207080';
+    const azulCiano = '#10b4d6';
+    const azulEsc = '#0b8cb0';
     const roxo = '#604888';
-    const roxoClaro = '#8060a0';
-    const roxoEscuro = '#403060';
-    const pontaClara = '#eef4f8';
-    const creme = '#e8dc96';
+    const roxoClaro = '#7858a0';
+    const roxoEsc = '#403060';
+    const creme = '#dcd898';
     const cremeClaro = '#f4ecb0';
     const olhoBranco = '#f4f8ff';
     const pupila = '#1c2434';
 
-    // Carapaça ciano vibrante, peito creme e ombreiras violetas.
-    h.box(0, 0.49, 0, 0.64, 0.54, 0.56, azulCiano, 'body');
-    h.box(0, 0.46, -0.27, 0.2, 0.28, 0.12, creme, 'body');
-    h.box(0, 0.64, -0.28, 0.34, 0.12, 0.1, azulEscuro, 'body');
-    h.pair(0.3, 0.54, -0.04, 0.2, 0.26, 0.32, roxoEscuro, 'body');
+    // Perninhas roxas com pontas ciano no chão (LDM/RDM, minY = 0, centro y < 0.475):
+    h.pair(0.22, 0.22, 0, 0.16, 0.44, 0.20, roxo, 'limb');
+    h.pair(0.22, 0.06, -0.05, 0.16, 0.12, 0.24, azulCiano, 'limb');
 
-    // Perninhas azuis curtas na base (2 clusters LDM/RDM, minY = 0).
-    h.pair(0.19, 0.14, -0.1, 0.18, 0.28, 0.18, azulPerna, 'limb');
-    h.pair(0.19, 0.14, 0.1, 0.18, 0.28, 0.18, azulCiano, 'limb');
+    // Carapaça do tórax ROXA (Crabrawler tem tórax roxo, não azul!) com plastrão amarelo-oliva segmentado:
+    h.box(0, 0.58, 0, 0.56, 0.44, 0.46, roxo, 'body');
+    h.box(0, 0.54, -0.22, 0.32, 0.36, 0.12, creme, 'body');
 
-    // Pinças grandes de boxe erguidas nas laterais (minX/maxX = ±0.51): palma roxa, luva ciano e ponta clara.
-    h.pair(0.36, 0.78, -0.12, 0.3, 0.38, 0.4, roxo, 'body');
-    h.pair(0.36, 0.98, -0.2, 0.3, 0.3, 0.36, azulCiano, 'body');
-    h.pair(0.36, 1.11, -0.2, 0.22, 0.06, 0.3, azulEscuro, 'body');
-    h.pair(0.24, 0.98, -0.31, 0.12, 0.2, 0.12, pontaClara, 'body');
+    // Pinças ENORMES arredondadas AZUL-CIANO nas laterais/altas (marca nº1 do Crabrawler!):
+    h.pair(0.30, 0.58, -0.10, 0.22, 0.20, 0.24, roxoClaro, 'body');   // antebraço roxo articulado
+    h.pair(0.35, 0.82, -0.14, 0.32, 0.42, 0.36, azulCiano, 'body');   // pinça ciano gigante maxX = ±0,51 EXATO!
+    h.pair(0.35, 0.78, -0.31, 0.24, 0.28, 0.10, azulEsc, 'body');     // sulco escuro interno da pinça
+    h.pair(0.20, 0.84, -0.18, 0.14, 0.16, 0.12, creme, 'body');       // esporas creme amareladas nos braços
 
-    // Cabeça violeta com olhinhos esbugalhados em talos e o chifre creme até y = 1.25.
-    h.box(0, 0.86, -0.1, 0.36, 0.34, 0.34, roxoEscuro, 'head');
-    h.box(0, 1.05, -0.22, 0.14, 0.2, 0.14, creme, 'head');
-    h.box(0, 1.17, -0.22, 0.1, 0.16, 0.12, cremeClaro, 'head');
-    h.pair(0.1, 1.02, -0.22, 0.08, 0.12, 0.12, roxoEscuro, 'head');
-    h.pair(0.1, 1.04, -0.26, 0.12, 0.14, 0.12, olhoBranco, 'head');
-    h.pair(0.1, 1.04, -0.3, 0.06, 0.08, 0.08, pupila, 'head');
+    // Cabeça roxa-escura pequena com olhos brancos esbugalhados e franja de pelos roxos:
+    h.box(0, 0.90, -0.16, 0.34, 0.32, 0.30, roxoEsc, 'head');
+    h.pair(0.09, 0.92, -0.30, 0.13, 0.15, 0.10, olhoBranco, 'head');
+    h.pair(0.09, 0.92, -0.33, 0.07, 0.09, 0.10, pupila, 'head');
+    h.pair(0.10, 0.80, -0.30, 0.10, 0.08, 0.10, roxoClaro, 'head');
+
+    // Longo chifre amarelo-creme no topo da cabeça até maxY = 1,25 EXATO:
+    h.box(0, 1.10, -0.18, 0.14, 0.20, 0.14, creme, 'head');
+    h.box(0, 1.19, -0.18, 0.08, 0.12, 0.12, cremeClaro, 'head');
   },
 };
 
 // #740 Crabominable — yeti das neves de pelugem branco-gelo, pinças azul-escuras gigantes e crista amarela em V.
 const CRABOMINABLE: SpeciesArt = {
   build(h) {
-    const gelo = '#dce8f0';
-    const geloClaro = '#eef6fa';
-    const geloSombra = '#b8ccd6';
-    const azulEscuro = '#305070';
-    const azulMedio = '#405880';
-    const cianoGelo = '#70c0e0';
-    const roxoMascara = '#403060';
-    const narizRoxo = '#382858';
-    const amareloCrista = '#ece49c';
-    const olhoBranco = '#e8f8ff';
-    const pupila = '#182430';
+    const gelo = '#e4eef4';
+    const geloClaro = '#f4fafc';
+    const geloSombra = '#bed2de';
+    const azulEscuro = '#2c4468';
+    const cianoPalma = '#58b8d8';
+    const azulClaro = '#88d0ec';
+    const roxoMascara = '#583878';
+    const amareloCrista = '#f0e89a';
+    const olhoAzul = '#58c8f0';
+    const pupila = '#142028';
 
-    // Tronco e saia de pelugem branco-gelo sobre patas fortes com garras de gelo (minY = 0).
-    h.box(0, 0.7, 0.04, 0.8, 0.64, 0.7, gelo, 'body');
-    h.box(0, 0.5, 0.04, 0.94, 0.24, 0.8, geloSombra, 'body');
-    h.box(0, 0.68, -0.31, 0.44, 0.12, 0.12, azulEscuro, 'body');
+    // Tronco e saia de pelugem branco-gelo sobre patas com pontas ciano (LDM/RDM, minY = 0):
+    h.box(0, 0.70, 0.04, 0.80, 0.64, 0.70, gelo, 'body');
+    h.box(0, 0.50, 0.04, 0.94, 0.24, 0.80, geloSombra, 'body');       // saia de pelo (x ±0,47)
     h.pair(0.28, 0.23, -0.12, 0.28, 0.46, 0.22, gelo, 'limb');
     h.pair(0.28, 0.23, 0.12, 0.28, 0.46, 0.22, gelo, 'limb');
-    h.pair(0.28, 0.06, -0.16, 0.2, 0.12, 0.14, cianoGelo, 'limb');
+    h.pair(0.28, 0.06, -0.16, 0.20, 0.12, 0.14, cianoPalma, 'limb');
 
-    // Pinças gigantes roxo-azuis erguidas (minX/maxX = ±0.66) com punhos brancos e luvas ciano-gelo.
-    h.pair(0.46, 0.86, 0, 0.3, 0.48, 0.5, geloClaro, 'body');
-    h.pair(0.46, 1.08, -0.1, 0.4, 0.6, 0.58, azulEscuro, 'body');
-    h.pair(0.46, 1.38, -0.1, 0.34, 0.12, 0.5, azulMedio, 'body');
-    h.pair(0.46, 1.08, -0.39, 0.3, 0.38, 0.12, cianoGelo, 'body');
+    // Pinças grandes com pelos brancos ao redor e PALMA CIANO com DEDOS ROXO-ESCUROS (não caixas escuras sólidas!):
+    h.pair(0.46, 0.88, 0.02, 0.30, 0.48, 0.46, geloClaro, 'body');    // pelos brancos em volta da pinça
+    h.pair(0.46, 1.10, -0.08, 0.40, 0.54, 0.50, gelo, 'body');        // carapaça branca da pinça gigante
+    h.pair(0.46, 1.10, -0.31, 0.30, 0.42, 0.14, cianoPalma, 'body');  // palma AZUL-CIANO projetada na frente! (z -0,38..-0,24: ov pinça carapaça (-0,33..0,17) Z = -0,24 - (-0,33) = 0,09 EXATO, frente palma -0,38!)
+    h.pair(0.46, 1.30, -0.34, 0.26, 0.12, 0.12, roxoMascara, 'body'); // garras/dedos roxos no topo da palma ciano (y 1,24..1,36: ov palma (-0,38..-0,24) Z = -0,28 - (-0,38)? dedo z=-0.34 d=0.12 → -0,40..-0,28 → ov palma Z = -0,28 - (-0,38) = 0,10 EXATO, frente dedo -0,40!)
+    h.pair(0.38, 1.10, -0.34, 0.06, 0.18, 0.10, geloClaro, 'body');   // fenda clara dividindo a garra ciano (detalhe visual de pinça!)
 
-    // Capuz de neve com máscara roxa, nariz grande, crista amarela em V até y = 1.67 e olhos firmes.
-    h.box(0, 1.16, -0.12, 0.68, 0.44, 0.54, geloClaro, 'head');
-    h.pair(0.35, 1.16, -0.12, 0.14, 0.3, 0.42, gelo, 'head');
-    h.box(0, 1.14, -0.4, 0.46, 0.28, 0.12, roxoMascara, 'head');
-    h.box(0, 1.1, -0.47, 0.26, 0.12, 0.12, narizRoxo, 'head');
-    h.box(0, 1.38, -0.28, 0.32, 0.18, 0.18, amareloCrista, 'head');
-    h.pair(0.11, 1.54, -0.28, 0.12, 0.26, 0.16, amareloCrista, 'head');
-    h.pair(0.13, 1.21, -0.44, 0.12, 0.09, 0.08, olhoBranco, 'head');
-    h.pair(0.13, 1.21, -0.47, 0.06, 0.06, 0.08, pupila, 'head');
+    // Cabeça branca grande de neve (SEM máscara quadrada inteira — rosto BRANCO com bigode de bigode-boca!):
+    h.box(0, 1.20, -0.14, 0.64, 0.42, 0.52, geloClaro, 'head');       // cabeça branca y 0,99..1,41
+    // Sobrancelhas amarelas finas em V sobre olhinhos azuis bravos:
+    h.box(0, 1.36, -0.22, 0.28, 0.14, 0.20, amareloCrista, 'head');   // base amarela da crista (y 1,29..1,43 — olhos ficam abaixo 1,15..1,25)
+    h.pair(0.12, 1.52, -0.22, 0.10, 0.30, 0.14, amareloCrista, 'head'); // chifrinhos amarelos em V até maxY = 1,67 EXATO (y 1,37..1,67)
+    h.pair(0.11, 1.20, -0.38, 0.12, 0.10, 0.10, olhoAzul, 'head');    // olhos azuis brilhantes (z -0,43..-0,33 vs cabeça frente -0,40 → ov Z 0,07 EXATO, frente -0,43; y 1,15..1,25 < crista mínima 1,29!)
+    h.pair(0.11, 1.20, -0.40, 0.05, 0.07, 0.10, pupila, 'head');
+    // Bigode-boca ROXO ondulado na parte inferior da face (y 0,96..1,08) com pelos brancos pontudos caindo:
+    h.box(0, 1.02, -0.38, 0.42, 0.12, 0.12, roxoMascara, 'head');     // bigode roxo largo mas baixo (z -0,44..-0,32, ov cabeça Z = 0,08 EXATO; y 0,96..1,08 — NÃO cobre olhos 1,15+!)
+    h.pair(0.11, 0.98, -0.42, 0.08, 0.16, 0.10, geloClaro, 'head');   // dois grandes pelos brancos pontudos caindo do bigode (y 0,90..1,06 — dão o sorriso de presas brancas da arte!)
   },
 };
 
@@ -506,8 +504,9 @@ const CRABOMINABLE: SpeciesArt = {
 const MUDBRAY: SpeciesArt = {
   build(h) {
     const marrom = '#907060';
-    const marromClaro = '#a07060';
+    const marromClaro = '#a07868';
     const marromOrelha = '#846252';
+    const rosaInt = '#e8a88e';
     const creme = '#e0c0b0';
     const preto = '#2c2c32';
     const casco = '#303030';
@@ -515,32 +514,34 @@ const MUDBRAY: SpeciesArt = {
     const olhoBranco = '#f4eee8';
     const pupila = '#241e1c';
 
-    // Corpo marrom-rosado com manchas creme nos flancos e crina preta curta na nuca.
+    // Corpo marrom-rosado com manchas creme nos flancos e crina preta curta só no pescoço/cernelha:
     h.box(0, 0.63, 0.02, 0.84, 0.46, 0.84, marrom, 'body');
     h.box(0, 0.76, -0.3, 0.68, 0.48, 0.36, marromClaro, 'body');
-    h.pair(0.4, 0.58, 0.06, 0.08, 0.18, 0.52, creme, 'body');
-    h.box(0, 1.02, -0.24, 0.2, 0.24, 0.36, preto, 'body');
+    h.pair(0.40, 0.58, 0.06, 0.08, 0.18, 0.52, creme, 'body');
+    h.box(0, 1.00, -0.14, 0.22, 0.16, 0.32, preto, 'body');
 
-    // Quatro patas com meias creme e cascos pretos (2 clusters LDM/RDM, minY = 0).
+    // Quatro patas com meias creme e cascos pretos (2 clusters LDM/RDM, minY = 0):
     h.pair(0.43, 0.26, -0.12, 0.26, 0.42, 0.22, creme, 'limb');
     h.pair(0.43, 0.26, 0.12, 0.26, 0.42, 0.22, creme, 'limb');
     h.pair(0.43, 0.08, -0.12, 0.26, 0.16, 0.24, casco, 'limb');
     h.pair(0.43, 0.08, 0.12, 0.26, 0.16, 0.24, casco, 'limb');
 
-    // Cauda curta e preta presa ao quadril.
-    h.box(0, 0.76, 0.48, 0.2, 0.18, 0.3, preto, 'tail');
-    h.box(0, 0.62, 0.6, 0.24, 0.28, 0.24, preto, 'tail');
+    // Cauda curta e preta presa ao quadril:
+    h.box(0, 0.76, 0.48, 0.20, 0.18, 0.30, preto, 'tail');
+    h.box(0, 0.62, 0.60, 0.24, 0.28, 0.24, preto, 'tail');
 
-    // Cabeça com orelhas compridas eretas, topete preto, olhos grandes e focinho creme com narina escura.
-    h.box(0, 1, -0.52, 0.56, 0.38, 0.4, marromClaro, 'head');
-    h.box(0, 1.18, -0.54, 0.3, 0.16, 0.38, preto, 'head');
-    h.pair(0.19, 1.22, -0.5, 0.18, 0.2, 0.2, marromOrelha, 'head');
-    h.pair(0.19, 1.33, -0.5, 0.14, 0.12, 0.16, marromOrelha, 'head');
-    h.pair(0.19, 1.21, -0.59, 0.1, 0.1, 0.08, creme, 'head');
-    h.pair(0.16, 1.03, -0.71, 0.14, 0.14, 0.08, olhoBranco, 'head');
-    h.pair(0.16, 1.03, -0.73, 0.08, 0.09, 0.08, pupila, 'head');
-    h.box(0, 0.85, -0.74, 0.38, 0.2, 0.24, creme, 'head');
-    h.box(0, 0.87, -0.84, 0.18, 0.09, 0.1, nariz, 'head');
+    // Cabeça marrom limpa na testa (SEM faixa preta de touro!):
+    h.box(0, 0.98, -0.50, 0.52, 0.36, 0.40, marromClaro, 'head');
+    h.box(0, 1.06, -0.32, 0.22, 0.20, 0.22, '#383840', 'head');      // crina preta atrás da testa
+    // Orelhas COMPRIDAS e finas de burrinho com interior rosado (maxY = 1,39 EXATO!):
+    h.pair(0.19, 1.23, -0.50, 0.16, 0.32, 0.16, marromOrelha, 'head');
+    h.pair(0.19, 1.23, -0.57, 0.10, 0.22, 0.10, rosaInt, 'head');
+    // Olhos grandes escuros acima do focinho:
+    h.pair(0.15, 1.06, -0.68, 0.13, 0.12, 0.10, olhoBranco, 'head');
+    h.pair(0.15, 1.06, -0.71, 0.08, 0.09, 0.08, pupila, 'head');
+    // Focinho creme redondo pequeno abaixo dos olhos (y 0,76..0,94 < olhos 1,00..1,12):
+    h.box(0, 0.85, -0.72, 0.32, 0.18, 0.16, creme, 'head');
+    h.box(0, 0.85, -0.78, 0.14, 0.08, 0.10, nariz, 'head');
   },
 };
 

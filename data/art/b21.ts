@@ -168,41 +168,37 @@ const PANGORO: SpeciesArt = {
 const ESPURR: SpeciesArt = {
   build(h) {
     const cinza = '#b0b0c0';
-    const cinzaEsc = '#a0a0b2';
-    const cinzaClaro = '#bcbcc8';
-    const cremePelo = '#e8e4dc';
-    const socket = '#3e3648';
-    const vazio = '#201c24';
-    const brilho = '#f0f0f6';
-    const boca = '#3a3440';
+    const cinzaEsc = '#9c98ac';
+    const cinzaClaro = '#c0c0ce';
+    const cremePelo = '#ece8dc';
 
-    // Patinhas no chão (2 clusters LDM/RDM, minY = 0).
-    h.pair(0.11, 0.1, -0.02, 0.13, 0.2, 0.2, cinzaEsc, 'limb', { name: 'pernas' });
-    // Rabinho curto preso ao corpo.
-    h.box(0, 0.24, 0.16, 0.14, 0.14, 0.18, cinzaEsc, 'tail', { name: 'rabo' });
+    // Patinhas cinza-escuras com barra creme (2 clusters LDM/RDM, minY = 0).
+    h.pair(0.12, 0.09, 0, 0.14, 0.18, 0.20, cinzaEsc, 'limb');
+    h.pair(0.12, 0.20, -0.01, 0.15, 0.16, 0.22, cremePelo, 'limb');
+    h.box(0, 0.24, 0.16, 0.14, 0.14, 0.18, cinzaEsc, 'tail');
 
-    // Corpinho compacto cinza uniforme, rufa creme no pescoço e bracinhos.
-    h.box(0, 0.32, 0, 0.34, 0.44, 0.26, cinza, 'body', { name: 'corpo' });
-    h.box(0, 0.48, -0.15, 0.32, 0.14, 0.18, cremePelo, 'body', { name: 'gola' });
-    h.pair(0.17, 0.3, -0.07, 0.12, 0.22, 0.14, cinza, 'body', { name: 'bracos' });
-    h.pair(0.17, 0.22, -0.11, 0.1, 0.1, 0.1, cremePelo, 'body', { name: 'maozinhas' });
+    // Corpinho compacto cinza-lilás com gola creme de pelo macio e bracinhos.
+    h.box(0, 0.38, 0, 0.38, 0.34, 0.30, cinza, 'body');
+    h.box(0, 0.52, 0.01, 0.44, 0.12, 0.32, cremePelo, 'body');
+    h.pair(0.19, 0.37, -0.04, 0.12, 0.24, 0.16, cinza, 'body');
 
-    // Cabeça grande redonda cinza simétrica.
-    h.box(0, 0.78, -0.02, 0.68, 0.64, 0.54, cinza, 'head', { name: 'cabeca' });
-    // Topete enrolado no topo (maxY = 1,30).
-    h.box(0, 1.1, 0, 0.22, 0.16, 0.22, cinza, 'head', { name: 'tufoBase' });
-    h.box(0, 1.21, -0.02, 0.12, 0.18, 0.16, cinzaClaro, 'head', { name: 'tufoPonta' });
-    // Grandes abas de orelhas dobradas (maxX = ±0,53) e fios creme por baixo.
-    h.pair(0.4, 1.0, -0.02, 0.26, 0.26, 0.34, cinzaClaro, 'head', { name: 'orelhas' });
-    h.pair(0.41, 0.88, -0.19, 0.16, 0.12, 0.14, cremePelo, 'head', { name: 'peloOrelha' });
-    // Tufos de pelo nas bochechas.
-    h.pair(0.34, 0.65, -0.1, 0.14, 0.18, 0.24, cinzaClaro, 'head', { name: 'bochechas' });
-    // Olhos GRANDES ESCUROS de olhar vazio com um pequeno ponto branco.
-    h.pair(0.15, 0.78, -0.27, 0.2, 0.23, 0.08, socket, 'head', { name: 'orbita' });
-    h.pair(0.15, 0.78, -0.29, 0.15, 0.18, 0.08, vazio, 'head', { name: 'olhos' });
-    h.pair(0.17, 0.83, -0.31, 0.06, 0.06, 0.1, brilho, 'head', { name: 'brilhos' });
-    // Boca minúscula reta fina bem abaixo dos olhos.
-    h.box(0, 0.62, -0.28, 0.07, 0.06, 0.1, boca, 'head', { name: 'boca' });
+    // Cabeça larga e arredondada em degraus com duas enormes abas de orelha de pelo cinza.
+    h.box(0, 0.80, -0.02, 0.70, 0.56, 0.52, cinza, 'head');
+    h.pair(0.39, 0.96, -0.02, 0.28, 0.26, 0.36, cinzaClaro, 'head');
+    h.pair(0.40, 0.82, -0.03, 0.26, 0.16, 0.34, cinzaEsc, 'head');
+    h.pair(0.37, 0.84, -0.17, 0.18, 0.12, 0.12, cremePelo, 'head');
+
+    // Topete triplo enrolado para cima (maxY = 1,30).
+    h.box(0, 1.10, -0.04, 0.24, 0.16, 0.26, cinzaClaro, 'head');
+    h.box(0, 1.21, -0.08, 0.10, 0.18, 0.12, cinzaClaro, 'head');
+    h.pair(0.10, 1.18, -0.06, 0.10, 0.14, 0.14, cinzaClaro, 'head');
+
+    // OLHOS GRANDES ROSA-LILÁS COM ÍRIS VIOLETA (cores reais da arte oficial do Espurr!):
+    h.pair(0.15, 0.78, -0.26, 0.18, 0.20, 0.10, '#f4b6e2', 'head');
+    h.pair(0.15, 0.78, -0.28, 0.12, 0.15, 0.10, '#7850b8', 'head');
+    h.pair(0.15, 0.77, -0.30, 0.07, 0.10, 0.08, '#3a2458', 'head');
+    h.pair(0.13, 0.82, -0.32, 0.04, 0.05, 0.08, '#ffffff', 'head');
+    h.box(0, 0.63, -0.27, 0.06, 0.04, 0.10, '#5a5264', 'head');
   },
 };
 
