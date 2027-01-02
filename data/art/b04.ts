@@ -572,51 +572,48 @@ const HYPNO: SpeciesArt = {
   build(h) {
     const amarelo = '#ecd33c';
     const amareloLuz = '#f4de52';
+    const amareloSombra = '#d4b82c';
     const juba = '#f4efe2';
-    const jubaSombra = '#e3d9c3';
-    const garras = '#f6edd2';
+    const jubaSombra = '#dfd4bc';
     const olho = '#2a241c';
-    const corda = '#6e665a';
-    const prata = '#c9ced6';
-    const prataEscura = '#555a63';
+    const corda = '#7a7062';
+    const prata = '#d5dae2';
+    const prataClara = '#f2f5f8';
 
-    // Pernas longas abertas com pés e garras claras (cluster D por lado).
-    h.pair(0.31, 0.39, 0.02, 0.24, 0.78, 0.30, amarelo, 'limb', { name: 'pernasHypno' });
-    h.pair(0.31, 0.05, -0.14, 0.20, 0.10, 0.12, garras, 'limb', { name: 'garrasPes' });
+    h.pair(0.29, 0.30, 0.04, 0.22, 0.56, 0.26, amarelo, 'limb');
+    h.pair(0.29, 0.06, -0.06, 0.22, 0.12, 0.34, amareloSombra, 'limb');
 
-    // Tronco amarelo único subindo até dentro da gola.
-    h.box(0, 0.94, 0.01, 0.54, 0.58, 0.40, amarelo, 'body', { name: 'troncoHypno' });
+    h.box(0, 0.90, 0.04, 0.56, 0.62, 0.44, amarelo, 'body');
 
-    // Braços erguidos em V com punhos altos (extremos X em ±0.67).
-    h.pair(0.37, 1.06, -0.02, 0.32, 0.20, 0.24, amarelo, 'body', { name: 'bracosHypno' });
-    h.pair(0.57, 1.20, -0.10, 0.20, 0.28, 0.24, amareloLuz, 'body', { name: 'punhosHypno' });
+    // Braços com punhos (externo exato em ±0,67: x=0,56, w=0,22 → 0,67).
+    h.pair(0.38, 1.06, -0.02, 0.26, 0.20, 0.24, amarelo, 'body');
+    h.pair(0.56, 1.22, -0.06, 0.22, 0.28, 0.26, amareloLuz, 'body');
 
-    // Pêndulo preso ao punho -X: dedo conector + corda fina + disco prateado
-    // em cruz com centro escuro, à frente da juba para nunca ficar escondido.
-    h.box(-0.55, 1.10, -0.21, 0.12, 0.12, 0.24, amareloLuz, 'body', { name: 'dedoSuportePendulo' });
-    h.box(-0.54, 0.96, -0.31, 0.04, 0.36, 0.06, corda, 'body', { name: 'cordaPendulo' });
-    h.box(-0.54, 0.73, -0.33, 0.24, 0.17, 0.08, prata, 'body', { name: 'penduloHorizontal' });
-    h.box(-0.54, 0.73, -0.33, 0.17, 0.25, 0.08, prata, 'body', { name: 'penduloVertical' });
-    h.box(-0.54, 0.73, -0.35, 0.11, 0.11, 0.07, prataEscura, 'body', { name: 'centroPendulo' });
+    // Pêndulo redondo prateado claro com corda curta presa à mão.
+    h.box(-0.54, 1.14, -0.22, 0.16, 0.12, 0.20, amareloLuz, 'body');
+    h.box(-0.54, 1.04, -0.32, 0.04, 0.22, 0.06, corda, 'body');
+    h.box(-0.54, 0.85, -0.35, 0.22, 0.18, 0.08, prata, 'body');
+    h.box(-0.54, 0.85, -0.35, 0.18, 0.24, 0.08, prata, 'body');
+    h.box(-0.54, 0.85, -0.39, 0.15, 0.15, 0.04, prataClara, 'body'); // centro claro brilhante
 
-    // Gola/juba branco-creme volumosa e fofa em volta do pescoço.
-    h.box(0, 1.14, -0.04, 0.78, 0.28, 0.60, juba, 'head', { name: 'jubaNucleo' });
-    h.pair(0.43, 1.14, -0.04, 0.22, 0.28, 0.50, juba, 'head', { name: 'jubaLaterais' });
-    h.box(0, 0.97, -0.16, 0.46, 0.18, 0.36, jubaSombra, 'head', { name: 'jubaBabadoFrontal' });
+    // Gola/juba branco-creme volumosa.
+    h.box(0, 1.18, -0.02, 0.86, 0.30, 0.62, juba, 'head');
+    h.pair(0.46, 1.18, -0.02, 0.20, 0.26, 0.54, juba, 'head');
+    h.box(0, 1.00, -0.12, 0.62, 0.16, 0.52, jubaSombra, 'head');
 
-    // Crânio amarelo e orelhas grandes pontudas com interior escuro (topo em 1.69).
-    h.box(0, 1.36, 0.00, 0.52, 0.38, 0.46, amarelo, 'head', { name: 'craniumHypno' });
-    h.pair(0.22, 1.57, -0.13, 0.20, 0.20, 0.22, amarelo, 'head', { name: 'orelhaHypnoBase' });
-    h.pair(0.25, 1.64, -0.12, 0.10, 0.10, 0.16, amarelo, 'head', { name: 'orelhaHypnoPonta' });
-    h.pair(0.22, 1.58, -0.23, 0.11, 0.13, 0.08, '#6b5038', 'head', { name: 'orelhaHypnoInterior' });
+    // Crânio amarelo e orelhas pontudas com interior escuro (topo exato 1,69).
+    h.box(0, 1.44, 0.02, 0.56, 0.36, 0.48, amarelo, 'head');
+    h.pair(0.21, 1.60, -0.06, 0.22, 0.18, 0.24, amarelo, 'head');
+    h.pair(0.24, 1.65, -0.06, 0.12, 0.08, 0.18, amareloLuz, 'head'); // topo 1,69
+    h.pair(0.21, 1.59, -0.18, 0.12, 0.12, 0.06, '#6b5038', 'head');
 
-    // Olhos serenos semicerrados (linhas horizontais escuras) livres do focinho.
-    h.pair(0.19, 1.40, -0.23, 0.11, 0.04, 0.08, olho, 'head', { name: 'olhosHypno' });
+    // Olhos serenos finos (não olhos grandes de Kadabra).
+    h.pair(0.18, 1.49, -0.23, 0.10, 0.04, 0.05, olho, 'head');
 
-    // Focinho longo cônico avançando para frente (-Z) e afunilando em 3 degraus.
-    h.box(0, 1.34, -0.31, 0.24, 0.22, 0.26, amarelo, 'head', { name: 'focinhoBase' });
-    h.box(0, 1.30, -0.50, 0.18, 0.16, 0.24, amarelo, 'head', { name: 'focinhoMeio' });
-    h.box(0, 1.25, -0.67, 0.11, 0.10, 0.20, amareloLuz, 'head', { name: 'focinhoPonta' });
+    // Focinho longo e fino avançando para frente em 3 degraus.
+    h.box(0, 1.38, -0.33, 0.24, 0.24, 0.26, amarelo, 'head');
+    h.box(0, 1.35, -0.54, 0.17, 0.17, 0.22, amarelo, 'head');
+    h.box(0, 1.32, -0.72, 0.10, 0.10, 0.18, amareloLuz, 'head');
   },
 };
 
@@ -627,42 +624,42 @@ const HYPNO: SpeciesArt = {
 const KRABBY: SpeciesArt = {
   build(h) {
     const laranja = '#dc7b45';
-    const laranjaClaro = '#ea9058';
-    const laranjaEscuro = '#b95f31';
+    const laranjaClaro = '#ee945d';
     const creme = '#f3e9dc';
     const cinzaPerna = '#8b8985';
-    const cinzaBraco = '#b2b0ab';
-    const branco = '#fbfbf8';
+    const cinzaBraco = '#aaa8a3';
+    const branco = '#f5f5f2';
     const preto = '#1f1d22';
     const bocaEscura = '#5a3424';
 
-    // Três perninhas cinza laterais por lado, rentes ao chão (extremos em ±0.395).
-    h.pair(0.32, 0.09, -0.15, 0.15, 0.18, 0.08, cinzaPerna, 'body', { name: 'pernas1' });
-    h.pair(0.32, 0.075, -0.01, 0.15, 0.15, 0.08, cinzaPerna, 'body', { name: 'pernas2' });
-    h.pair(0.32, 0.09, 0.12, 0.15, 0.18, 0.08, cinzaPerna, 'body', { name: 'pernas3' });
+    // Perninhas cinza nos flancos (minY = 0, externo ±0,395).
+    h.pair(0.26, 0.20, -0.18, 0.24, 0.12, 0.12, cinzaBraco, 'body'); // x até 0,38 < 0,395 exato!
+    h.pair(0.335, 0.08, -0.18, 0.12, 0.16, 0.12, cinzaPerna, 'body');
+    h.pair(0.26, 0.20, 0.10, 0.24, 0.12, 0.12, cinzaBraco, 'body');
+    h.pair(0.335, 0.08, 0.10, 0.12, 0.16, 0.12, cinzaPerna, 'body');
 
-    // Corpo achatado: metade de baixo branca/creme e carapaça laranja em cima.
-    h.box(0, 0.25, -0.02, 0.58, 0.30, 0.42, creme, 'body', { name: 'mandibulaBranca' });
-    h.box(0, 0.50, 0.02, 0.56, 0.34, 0.44, laranja, 'body', { name: 'carapaca' });
-    h.box(0, 0.68, 0.01, 0.46, 0.14, 0.38, laranjaClaro, 'body', { name: 'domoCarapaca' });
+    // Carapaça laranja arredondada sobre base creme (menor em X).
+    h.box(0, 0.28, 0.0, 0.50, 0.28, 0.48, creme, 'body');
+    h.box(0, 0.52, 0.02, 0.58, 0.28, 0.56, laranja, 'body');
+    h.box(0, 0.74, 0.04, 0.46, 0.20, 0.48, laranjaClaro, 'body');
 
-    // Pinças simétricas em C aberto: antebraço claro, dorso grosso, dedo
-    // superior alto (topo em 1.21) com dente interno, polegar inferior e
-    // parede escura recuada no fundo da abertura para leitura da mandíbula.
-    h.pair(0.23, 0.52, -0.06, 0.16, 0.16, 0.18, cinzaBraco, 'body', { name: 'antebracoPinça' });
-    h.pair(0.31, 0.82, -0.06, 0.12, 0.56, 0.16, laranja, 'body', { name: 'dorsoPinca' });
-    h.pair(0.23, 1.13, -0.06, 0.24, 0.16, 0.16, laranjaClaro, 'body', { name: 'dedoSuperiorPinca' });
-    h.pair(0.15, 1.08, -0.06, 0.08, 0.10, 0.14, laranja, 'body', { name: 'dentePinca' });
-    h.pair(0.21, 0.76, -0.06, 0.20, 0.12, 0.14, laranja, 'body', { name: 'polegarPinca' });
-    h.pair(0.20, 0.925, 0.02, 0.18, 0.22, 0.08, bocaEscura, 'body', { name: 'interiorPinca' });
+    // PINÇAS EM "C" ABERTAS EM FORMA DE GARRA DE CARANGUEJO (abertura voltada
+    // para frente, laterais afastadas dos olhos que estão ao centro).
+    // As pinças definem maxY = 1,21 com o dedo superior arqueado — sem chifre!
+    h.pair(0.25, 0.50, -0.18, 0.16, 0.18, 0.20, cinzaBraco, 'body');
+    h.pair(0.28, 0.72, -0.28, 0.20, 0.42, 0.24, laranja, 'body');     // corpo da pinça (y 0,51..0,93)
+    h.pair(0.26, 1.10, -0.28, 0.22, 0.22, 0.24, laranjaClaro, 'body'); // lâmina superior curva (y 0,99..1,21 EXATO)
+    h.pair(0.20, 1.02, -0.40, 0.10, 0.12, 0.10, laranja, 'body');    // ponta interna do dedo
+    h.pair(0.26, 0.58, -0.30, 0.18, 0.10, 0.20, laranjaClaro, 'body'); // polegar inferior
+    h.pair(0.27, 0.82, -0.41, 0.12, 0.24, 0.05, bocaEscura, 'body');  // abertura escura voltada à frente
 
-    // Placa facial rente à frente da carapaça, olhos salientes e cristas.
-    h.box(0, 0.52, -0.18, 0.50, 0.22, 0.16, laranja, 'head', { name: 'placaFacial' });
-    h.box(0, 0.43, -0.24, 0.32, 0.06, 0.08, bocaEscura, 'head', { name: 'linhaBoca' });
-    h.pair(0.13, 0.78, -0.20, 0.15, 0.18, 0.14, branco, 'head', { name: 'olhosKrabby' });
-    h.pair(0.12, 0.81, -0.26, 0.06, 0.06, 0.07, preto, 'head', { name: 'pupilasKrabby' });
-    h.box(0, 0.78, -0.20, 0.03, 0.16, 0.16, laranjaEscuro, 'head', { name: 'cristaCentral' });
-    h.pair(0.065, 0.765, -0.20, 0.03, 0.13, 0.16, laranjaEscuro, 'head', { name: 'cristasLaterais' });
+    // OLHOS GRANDES brancos de caranguejo na linha da testa ENTRE as pinças
+    // (bem grandes e nítidos, x = ±0,085, sem nada cobrindo!).
+    h.pair(0.085, 0.96, -0.20, 0.13, 0.18, 0.16, branco, 'head');
+    h.pair(0.085, 0.96, -0.29, 0.07, 0.09, 0.06, preto, 'head');
+
+    // Boca horizontal escura simples na frente (sem chifre na testa!).
+    h.box(0, 0.34, -0.26, 0.30, 0.05, 0.05, bocaEscura, 'head');
   },
 };
 
@@ -675,47 +672,46 @@ const KINGLER: SpeciesArt = {
     const laranja = '#e07b3a';
     const laranjaVivo = '#ee8c42';
     const laranjaClaro = '#f49c56';
-    const laranjaEscuro = '#b95827';
-    const coroa = '#e87f36';
+    const coroa = '#f18b36';
     const interior = '#3d1d14';
     const creme = '#f1e5d2';
     const cinzaPerna = '#878582';
-    const branco = '#fbfbf7';
+    const branco = '#f5f5f2';
     const preto = '#1e1c20';
 
-    // Três pares de patas finas cinza laterais no chão (±0.515).
-    h.pair(0.42, 0.10, -0.15, 0.19, 0.20, 0.09, cinzaPerna, 'body', { name: 'patasKingler1' });
-    h.pair(0.42, 0.10, -0.01, 0.19, 0.20, 0.09, cinzaPerna, 'body', { name: 'patasKingler2' });
-    h.pair(0.42, 0.10, 0.13, 0.19, 0.20, 0.09, cinzaPerna, 'body', { name: 'patasKingler3' });
+    // Pernas cinza laterais (minY = 0).
+    h.pair(0.38, 0.12, -0.24, 0.27, 0.24, 0.14, cinzaPerna, 'body'); // perna única: y 0..0,24 (minY=0, maxX=0,515 exato)
+    h.pair(0.38, 0.12, 0.08, 0.27, 0.24, 0.14, cinzaPerna, 'body');  // x 0,245..0,515 (penetra carapaça em 0,245 < 0,33)
 
-    // Carapaça robusta: base creme e dorso laranja vivo.
-    h.box(0, 0.32, -0.03, 0.74, 0.34, 0.44, creme, 'body', { name: 'baseCreme' });
-    h.box(0, 0.61, 0.02, 0.72, 0.34, 0.44, laranja, 'body', { name: 'carapacaKingler' });
-    h.box(0, 0.80, 0.00, 0.58, 0.14, 0.40, laranjaVivo, 'body', { name: 'topoCarapaca' });
+    // Carapaça laranja oval e larga sobre mandíbula creme.
+    h.box(0, 0.28, 0.0, 0.66, 0.30, 0.62, creme, 'body');
+    h.box(0, 0.60, 0.02, 0.78, 0.36, 0.74, laranja, 'body');
+    h.box(0, 0.88, 0.04, 0.64, 0.24, 0.62, laranjaVivo, 'body');
+    h.box(0, 0.32, -0.34, 0.52, 0.20, 0.20, creme, 'body');
 
-    // PINÇA GIGANTE em -X: antebraço pesado, dorso enorme, garra superior alta,
-    // ponta interna, mandíbula inferior e parede escura no fundo da boca aberta.
-    h.box(-0.36, 0.50, -0.04, 0.24, 0.24, 0.28, laranja, 'body', { name: 'bracoGigante' });
-    h.box(-0.41, 1.01, -0.04, 0.21, 0.94, 0.32, laranja, 'body', { name: 'dorsoGigante' });
-    h.box(-0.29, 1.54, -0.04, 0.38, 0.24, 0.32, laranjaVivo, 'body', { name: 'garraSupGigante' });
-    h.box(-0.14, 1.40, -0.04, 0.10, 0.20, 0.28, laranjaEscuro, 'body', { name: 'pontaGarraGigante' });
-    h.box(-0.33, 0.82, -0.04, 0.30, 0.22, 0.30, laranja, 'body', { name: 'mandibulaGigante' });
-    h.box(-0.23, 1.16, -0.05, 0.18, 0.56, 0.12, interior, 'body', { name: 'interiorPinçaGigante' });
+    // PINÇA GIGANTE em -X (lado direito da tela): bloco grande de garra
+    // curvada para frente com abertura escura — define maxY = 1,66 NO TOPO
+    // DA PINÇA GIGANTE (não um chifre isolado no meio da cabeça!).
+    h.box(-0.30, 0.56, -0.18, 0.24, 0.24, 0.26, laranja, 'body');
+    h.box(-0.38, 1.04, -0.24, 0.27, 0.64, 0.36, laranjaVivo, 'body'); // corpo da pinça (-0,515..-0,245)
+    h.box(-0.36, 1.44, -0.24, 0.30, 0.24, 0.34, laranjaClaro, 'body');// lâmina superior curva (topo 1,56)
+    h.box(-0.32, 1.60, -0.24, 0.26, 0.12, 0.28, laranjaClaro, 'body');// topo da lâmina curvando p/ dentro = 1,66 EXATO
+    h.box(-0.34, 1.02, -0.43, 0.18, 0.36, 0.05, interior, 'body');   // boca escura da pinça
 
-    // PINÇA PEQUENA em +X: bem menor e mais baixa (topo em ~1.05).
-    h.box(0.34, 0.48, -0.06, 0.18, 0.18, 0.20, laranja, 'body', { name: 'bracoPequeno' });
-    h.box(0.42, 0.75, -0.06, 0.13, 0.46, 0.20, laranja, 'body', { name: 'dorsoPequeno' });
-    h.box(0.36, 0.99, -0.06, 0.20, 0.12, 0.18, laranjaVivo, 'body', { name: 'garraPequena' });
-    h.box(0.36, 0.81, -0.06, 0.12, 0.12, 0.16, laranja, 'body', { name: 'polegarPequeno' });
+    // PINÇA PEQUENA em +X (muito menor).
+    h.box(0.40, 0.56, -0.22, 0.18, 0.18, 0.22, laranja, 'body');
+    h.box(0.40, 0.74, -0.30, 0.18, 0.20, 0.22, laranjaVivo, 'body');
 
-    // Placa frontal da testa, olhos brancos com pupilas e coroa de 5 pontas.
-    h.box(0, 0.64, -0.17, 0.58, 0.22, 0.16, laranja, 'head', { name: 'testaKingler' });
-    h.pair(0.14, 0.79, -0.22, 0.16, 0.17, 0.14, branco, 'head', { name: 'olhosKingler' });
-    h.pair(0.13, 0.80, -0.28, 0.06, 0.07, 0.07, preto, 'head', { name: 'pupilasKingler' });
-    h.box(0, 0.96, -0.19, 0.09, 0.32, 0.12, coroa, 'head', { name: 'coroaCentral' });
-    h.pair(0.12, 0.95, -0.20, 0.09, 0.28, 0.12, coroa, 'head', { name: 'coroaInterna' });
-    h.pair(0.23, 0.92, -0.19, 0.08, 0.24, 0.12, coroa, 'head', { name: 'coroaExterna' });
-    h.box(0, 1.14, -0.19, 0.05, 0.14, 0.08, laranjaClaro, 'head', { name: 'coroaPontaTopo' });
+    // Olhos brancos grandes no CENTRO da carapaça (x ±0,09, bem longe das
+    // pinças!), pupilas pretas e COROA DE ESPINHOS curta acima (até 1,40,
+    // sempre abaixo do topo da pinça gigante em 1,66 — assim não parece chifre!).
+    h.box(0, 0.98, -0.32, 0.34, 0.20, 0.18, laranja, 'head');
+    h.pair(0.09, 1.10, -0.36, 0.14, 0.18, 0.16, branco, 'head');
+    h.pair(0.09, 1.10, -0.45, 0.075, 0.09, 0.05, preto, 'head');
+    h.box(0, 0.32, -0.44, 0.28, 0.05, 0.05, interior, 'head');
+    h.box(0, 1.28, -0.20, 0.12, 0.28, 0.14, coroa, 'head');          // 3 pontas curtas: topo 1,43
+    h.pair(0.09, 1.28, -0.20, 0.07, 0.22, 0.12, coroa, 'head');
+    h.pair(0.15, 1.24, -0.20, 0.07, 0.18, 0.12, coroa, 'head');
   },
 };
 
@@ -791,51 +787,44 @@ const WEEZING: SpeciesArt = {
   build(h) {
     const roxo = '#8d66a8';
     const metal = '#7a7088';
-    const metalLuz = '#ada3ba';
+    const metalLuz = '#b8aec4';
     const canal = '#251e30';
     const creme = '#efe6d2';
     const escuro = '#2a2133';
     const branco = '#f6f3fa';
     const bocaEsc = '#2b1525';
 
-    // Duas esferas fundidas lado a lado (centros x = -0,25 e +0,25, frentes de equador
-    // coplanares em z = -0,37) com degraus arredondados e decote central de 0,08 entre
-    // as coroas (bola esquerda ligeiramente mais alta, direita ligeiramente menor).
-    h.box(-0.25, 0.12, -0.03, 0.50, 0.24, 0.54, roxo, 'body', { name: 'esqBase' });
-    h.box(-0.25, 0.40, -0.03, 0.74, 0.40, 0.68, roxo, 'body', { name: 'esqEquador' });
-    h.box(-0.25, 0.70, -0.03, 0.62, 0.28, 0.60, roxo, 'body', { name: 'esqOmbro' });
-    h.box(-0.25, 1.03, -0.03, 0.44, 0.44, 0.46, roxo, 'body', { name: 'esqCoroa' });
-    h.box(0.25, 0.13, -0.03, 0.48, 0.26, 0.54, roxo, 'body', { name: 'dirBase' });
-    h.box(0.25, 0.50, -0.03, 0.70, 0.42, 0.68, roxo, 'body', { name: 'dirEquador' });
-    h.box(0.25, 0.93, -0.03, 0.40, 0.50, 0.46, roxo, 'body', { name: 'dirCoroa' });
+    // Duas bolas arredondadas iguais de x em ±0,34, coroas até y=1,50.
+    h.box(-0.34, 0.12, -0.02, 0.54, 0.24, 0.58, roxo, 'body');     // minY = 0 exato
+    h.box(-0.34, 0.45, -0.02, 0.68, 0.44, 0.72, roxo, 'body');
+    h.box(-0.34, 0.86, -0.02, 0.66, 0.40, 0.66, roxo, 'body');
+    h.box(-0.34, 1.24, -0.02, 0.56, 0.38, 0.56, roxo, 'body');
+    h.box(-0.34, 1.46, -0.02, 0.42, 0.08, 0.44, roxo, 'body');     // coroa esquerda até 1,50
+    h.box(0.34, 0.12, -0.02, 0.54, 0.24, 0.58, roxo, 'body');
+    h.box(0.34, 0.45, -0.02, 0.68, 0.44, 0.72, roxo, 'body');
+    h.box(0.34, 0.86, -0.02, 0.66, 0.40, 0.66, roxo, 'body');
+    h.box(0.34, 1.24, -0.02, 0.56, 0.38, 0.56, roxo, 'body');
+    h.box(0.34, 1.46, -0.02, 0.42, 0.08, 0.44, roxo, 'body');      // coroa direita até 1,50
 
-    // Bocais de metal: chaminé principal grossa com lábio claro e boca escura em y = 1,71,
-    // chaminé secundária mais baixa na segunda bola e bocais laterais tocando x = ±0,675.
-    // minY = 0 fica nas bases roxas arredondadas das duas bolas (sem pernas nem pés).
-    h.box(-0.25, 1.43, -0.03, 0.26, 0.44, 0.26, metal, 'body', { name: 'canoTopo' });
-    h.box(-0.25, 1.65, -0.03, 0.34, 0.10, 0.34, metalLuz, 'body', { name: 'labioTopo' });
-    h.box(-0.25, 1.70, -0.03, 0.20, 0.02, 0.20, canal, 'body', { name: 'bocaCanoTopo' });
-    h.box(0.25, 1.29, -0.03, 0.26, 0.22, 0.26, metalLuz, 'body', { name: 'canoSegundaBola' });
-    h.pair(0.61, 0.44, -0.03, 0.13, 0.16, 0.16, metal, 'body', { name: 'bocaisLaterais' });
+    // DOIS bocais curtos idênticos no topo de cada bola (não chaminé única de chifre).
+    h.pair(0.34, 1.60, -0.02, 0.26, 0.22, 0.26, metal, 'body');     // haste curta: y 1,49..1,71
+    h.pair(0.34, 1.69, -0.02, 0.32, 0.04, 0.32, metalLuz, 'body');  // aro: topo 1,71 EXATO
 
-    // Duas caras na frente coplanar (frentes de equador em -0,37): dois olhos por bola
-    // com vão roxo de 0,12 dentro de cada cara e vão maior (0,20) entre as duas caras,
-    // para ler imediatamente "duas caras com dois olhos" e não 4 quadrados ou 2 barras.
-    h.pair(0.37, 0.56, -0.39, 0.10, 0.11, 0.12, branco, 'body', { name: 'olhosExternos' });
-    h.pair(0.15, 0.54, -0.39, 0.10, 0.11, 0.12, branco, 'body', { name: 'olhosInternos' });
-    h.pair(0.25, 0.385, -0.40, 0.22, 0.10, 0.12, bocaEsc, 'body', { name: 'bocas' });
-    h.pair(0.31, 0.365, -0.465, 0.05, 0.11, 0.06, branco, 'body', { name: 'presas' });
+    // Bocais laterais tocando ±0,675 exato (0,62 + 0,055 = 0,675).
+    h.pair(0.62, 0.56, -0.02, 0.11, 0.16, 0.16, metal, 'body');
 
-    // Duas caveiras na barriga (frente -0,45) com dois olhinhos escuros cada e barra
-    // de osso creme abaixo separada por vão roxo de 0,028, bem acima da base roxa.
-    h.pair(0.25, 0.205, -0.36, 0.14, 0.10, 0.18, creme, 'body', { name: 'cranios' });
-    h.pair(0.215, 0.21, -0.46, 0.034, 0.034, 0.06, escuro, 'body', { name: 'olhosCrâniosInt' });
-    h.pair(0.285, 0.21, -0.46, 0.034, 0.034, 0.06, escuro, 'body', { name: 'olhosCrâniosExt' });
-    h.pair(0.25, 0.105, -0.36, 0.20, 0.045, 0.18, creme, 'body', { name: 'ossos' });
+    // Duas caras nítidas: olhos brancos com pupilas pretas e bocas com presas.
+    h.pair(0.45, 0.94, -0.36, 0.10, 0.12, 0.14, branco, 'body');
+    h.pair(0.23, 0.94, -0.36, 0.10, 0.12, 0.14, branco, 'body');
+    h.pair(0.34, 0.74, -0.36, 0.24, 0.12, 0.14, bocaEsc, 'body');   // 2 bocas escuras
+    h.pair(0.34, 0.69, -0.43, 0.12, 0.05, 0.04, branco, 'body');
 
-    // Núcleo oculto de 'head': o pivô fica dentro do cubo de 0,08; varrendo qualquer
-    // rotação ele permanece a ≥0,02 de x e ≥0,08 de y dentro do equador esquerdo roxo.
-    h.box(0, 0.40, -0.03, 0.08, 0.08, 0.08, roxo, 'head', { name: 'nucleoCabeca' });
+    // Caveiras na barriga: 2 crânios creme + 1 tira de ossos por bola (3 pares).
+    h.pair(0.34, 0.34, -0.36, 0.16, 0.13, 0.16, creme, 'body');
+    h.pair(0.34, 0.20, -0.37, 0.22, 0.05, 0.16, creme, 'body');
+
+    // Núcleo 'head' oculto dentro do sulco roxo entre as duas bolas.
+    h.box(0, 0.80, -0.02, 0.10, 0.10, 0.10, roxo, 'head');
   },
 };
 

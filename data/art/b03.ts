@@ -1401,46 +1401,51 @@ const DODRIO: SpeciesArt = {
 // linha média da barriga, tocando x = ±0,55 exato. Porte 1,10×1,78.
 const POLIWRATH: SpeciesArt = {
   build(h) {
-    const azul = '#4b93d6';
+    const azul = '#3f82c4';
+    const azulEsc = '#1f4f82';
+    const azulPele = '#3580c8';
     const branco = '#f4f6f8';
-    const preto = '#1d2028';
+    const preto = '#161a22';
     const rosa = '#d96b7b';
 
-    // Pés azuis largos no chão (minY = 0) e canelas no mesmo nível D (limb).
-    h.pair(0.30, 0.10, -0.12, 0.32, 0.20, 0.44, azul, 'limb');
-    h.pair(0.24, 0.30, 0.00, 0.28, 0.32, 0.40, azul, 'limb');
+    h.pair(0.30, 0.10, -0.10, 0.34, 0.20, 0.44, azul, 'limb');
+    h.pair(0.26, 0.30, 0.02, 0.30, 0.28, 0.42, azul, 'limb');
 
-    // Tronco oval azul (frente em z = -0,34) mais robusto nos ombros.
-    h.box(0, 0.86, 0.02, 0.88, 0.78, 0.72, azul, 'body');
+    // Tronco robusto azul (mais escuro e encorpado que Poliwag/Poliwhirl).
+    h.box(0, 0.84, 0.02, 0.90, 0.78, 0.74, azulPele, 'body');
 
-    // Barriga oval branca arredondada embutida (sem moldura preta quadrada).
-    h.box(0, 0.75, -0.33, 0.46, 0.25, 0.12, branco, 'body');
-    h.box(0, 0.93, -0.33, 0.62, 0.25, 0.12, branco, 'body');
-    h.box(0, 1.11, -0.33, 0.46, 0.25, 0.12, branco, 'body');
-    // Espiral preta fina contínua (canais brancos largos, 6 barras bem legíveis).
-    h.box(-0.01, 0.77, -0.40, 0.34, 0.05, 0.10, preto, 'body');
-    h.box(-0.175, 0.93, -0.40, 0.05, 0.36, 0.10, preto, 'body');
-    h.box(0.0, 1.09, -0.40, 0.38, 0.05, 0.10, preto, 'body');
-    h.box(0.175, 0.97, -0.40, 0.05, 0.28, 0.10, preto, 'body');
-    h.box(0.05, 0.85, -0.40, 0.28, 0.05, 0.10, preto, 'body');
-    h.box(-0.08, 0.93, -0.40, 0.05, 0.20, 0.10, preto, 'body');
-    h.box(0.01, 1.01, -0.40, 0.22, 0.05, 0.10, preto, 'body');
+    // Barriga branca grande com espiral preta bem desenhada (linha grossa
+    // contínua em forma de espiral quadrada arredondada de 2 voltas).
+    h.box(0, 0.68, -0.34, 0.50, 0.24, 0.14, branco, 'body');
+    h.box(0, 0.87, -0.34, 0.68, 0.26, 0.14, branco, 'body');
+    h.box(0, 1.05, -0.33, 0.50, 0.18, 0.12, branco, 'body');
+    h.box(0, 1.02, -0.40, 0.38, 0.05, 0.10, preto, 'body');
+    h.box(0.17, 0.90, -0.40, 0.05, 0.26, 0.10, preto, 'body');
+    h.box(0, 0.78, -0.40, 0.38, 0.05, 0.10, preto, 'body');
+    h.box(-0.17, 0.88, -0.40, 0.05, 0.20, 0.10, preto, 'body');
+    h.box(-0.02, 0.96, -0.40, 0.24, 0.05, 0.10, preto, 'body');
+    h.box(-0.12, 0.90, -0.40, 0.05, 0.14, 0.10, preto, 'body');
+    h.box(-0.04, 0.84, -0.40, 0.16, 0.05, 0.10, preto, 'body');
+    h.box(0.03, 0.89, -0.40, 0.05, 0.11, 0.10, preto, 'body');
 
-    // Braços largos saindo dos ombros em X e mãos luvas brancas grandes
-    // arredondadas à frente dos ombros (externo exato em ±0,55 → x_c + w/2 = 0,55).
-    h.pair(0.43, 1.20, -0.08, 0.24, 0.32, 0.32, azul, 'body');
-    h.pair(0.43, 1.33, -0.22, 0.24, 0.28, 0.24, branco, 'body');
+    // Braços azuis fortes erguidos com punhos azuis (externo exato ±0,55).
+    h.pair(0.43, 1.24, -0.04, 0.24, 0.34, 0.30, azulPele, 'body');
+    h.pair(0.40, 1.06, -0.24, 0.28, 0.28, 0.28, azul, 'body');
 
-    // Cabeça arredondada fundida em cúpula contínua até y = 1,78 (frente -0,38).
-    h.box(0, 1.40, -0.09, 0.86, 0.38, 0.58, azul, 'head');
-    h.box(0, 1.61, -0.07, 0.58, 0.34, 0.46, azul, 'head');
+    // Cabeça azul quadrada de lutador (boca/máscara escura abaixo dos olhos).
+    h.box(0, 1.38, -0.09, 0.90, 0.38, 0.58, azulPele, 'head');
+    h.box(0, 1.64, -0.07, 0.62, 0.28, 0.50, azulPele, 'head');     // topo 1,78
 
-    // Dois olhos brancos grandes redondos (cruz de 2 caixas) com pupila preta,
-    // bem visíveis de frente, acima da boca rosa pequena.
-    h.pair(0.15, 1.58, -0.39, 0.26, 0.20, 0.12, branco, 'head');
-    h.pair(0.15, 1.58, -0.40, 0.19, 0.26, 0.12, branco, 'head');
-    h.pair(0.15, 1.57, -0.47, 0.11, 0.13, 0.06, preto, 'head');
-    h.box(0, 1.32, -0.38, 0.14, 0.06, 0.08, rosa, 'head');
+    // Sobrancelha PESADA em "V" carrancudo real (degraus inclinados, mais
+    // alta nas laterais e descendo ao centro, em azul-quase-preto!) +
+    // olhos finos brancos por baixo da tampa.
+    h.box(0.22, 1.60, -0.37, 0.24, 0.11, 0.12, azulEsc, 'head');
+    h.box(0.07, 1.54, -0.37, 0.20, 0.10, 0.12, azulEsc, 'head');
+    h.box(-0.22, 1.60, -0.37, 0.24, 0.11, 0.12, azulEsc, 'head');
+    h.box(-0.07, 1.54, -0.37, 0.20, 0.10, 0.12, azulEsc, 'head');
+    // Olhos: pupila preta grande com pequena margem branca abaixo da tampa
+    h.pair(0.16, 1.44, -0.36, 0.22, 0.09, 0.10, preto, 'head');
+    h.box(0, 1.25, -0.35, 0.30, 0.06, 0.10, '#1d2c40', 'head');    // boca escura reta e brava (SEM rosa largo)
   },
 };
 
@@ -1501,43 +1506,44 @@ const SEEL: SpeciesArt = {
 // x = ±0,515 exato. Porte 1,03×1,66 (espaço normalizado: ±0,515, Y 0..1,66).
 const DEWGONG: SpeciesArt = {
   build(h) {
-    const pele = '#dce7f1';
-    const sombra = '#b7ccdc';
-    const caudaSombra = '#a3bfd4';
-    const creme = '#e8d6a2';
+    const pele = '#d2e0ec';
+    const sombra = '#a3bdd2';
+    const caudaSombra = '#98b4c9';
+    const creme = '#f2e4ba';
     const olho = '#1b1e28';
-    const nariz = '#7a626a';
-    const dente = '#ffffff';
+    const nariz = '#6b5460';
 
-    // Tronco oval largo e arredondado com base azul-cinza no chão (minY = 0).
-    h.box(0, 0.11, 0.12, 0.68, 0.22, 0.86, sombra, 'body');
-    h.box(0, 0.29, 0.12, 0.68, 0.38, 0.80, pele, 'body');
-    h.box(0, 0.52, -0.18, 0.58, 0.36, 0.52, pele, 'body');
+    // Corpo de foca LARGO e deitado encostando a barriga toda no chão (não
+    // ponta central!): base larga ocupa ±0,42 e muito do eixo Z.
+    h.box(0, 0.14, 0.12, 0.86, 0.28, 1.06, sombra, 'body');      // minY = 0 em toda a base!
+    h.box(0, 0.36, 0.12, 0.90, 0.30, 1.06, pele, 'body');
+    h.box(0, 0.60, 0.06, 0.84, 0.28, 0.88, pele, 'body');
+    h.box(0, 0.80, -0.14, 0.70, 0.26, 0.64, pele, 'body');
 
-    // Barbatanas peitorais nos flancos baixos.
-    h.pair(0.30, 0.40, -0.22, 0.20, 0.24, 0.30, pele, 'body');
-    h.pair(0.39, 0.16, -0.18, 0.25, 0.32, 0.36, sombra, 'body');
+    // Barbatanas peitorais largas e planas espalhadas para os lados e para
+    // trás (como nadadeiras de foca apoiadas), definindo ±0,515 exato.
+    h.pair(0.41, 0.34, -0.06, 0.21, 0.14, 0.44, sombra, 'body'); // externo 0.41+0.105 = 0.515 EXATO
+    h.pair(0.36, 0.52, -0.16, 0.22, 0.18, 0.32, pele, 'body');   // ombro da barbatana
 
-    // Cauda bifurcada em leque horizontal largo e fino (pontas exatas ±0,515).
-    h.box(0, 0.34, 0.50, 0.30, 0.20, 0.30, pele, 'tail');
-    h.pair(0.30, 0.45, 0.60, 0.42, 0.12, 0.26, caudaSombra, 'tail');
+    // Cauda bifurcada em leque largo atrás (dois lobos em ω horizontal).
+    h.box(0, 0.34, 0.64, 0.36, 0.20, 0.32, pele, 'tail');
+    h.pair(0.24, 0.44, 0.82, 0.38, 0.14, 0.28, caudaSombra, 'tail');
+    h.pair(0.30, 0.52, 0.90, 0.24, 0.08, 0.18, pele, 'tail');
 
-    // Pescoço curvo em arco avançando em Z (-0,26 → -0,38 → -0,50) e cabeça
-    // projetada bem à frente do peito com focinho pontiagudo (w 0,30 → 0,13).
-    h.box(0, 0.82, -0.26, 0.30, 0.30, 0.34, pele, 'head');
-    h.box(0, 1.08, -0.36, 0.24, 0.30, 0.28, pele, 'head');
-    h.box(0, 1.33, -0.46, 0.26, 0.28, 0.30, pele, 'head');
-    h.box(0, 1.48, -0.50, 0.30, 0.22, 0.32, pele, 'head');
-    h.box(0, 1.58, -0.50, 0.20, 0.10, 0.24, pele, 'head');
-    h.box(0, 1.43, -0.68, 0.20, 0.12, 0.16, pele, 'head');
-    h.box(0, 1.42, -0.76, 0.13, 0.09, 0.10, pele, 'head');
-    h.box(0, 1.44, -0.80, 0.05, 0.04, 0.04, nariz, 'head');
-    h.pair(0.04, 1.37, -0.70, 0.03, 0.05, 0.05, dente, 'head');
-    h.pair(0.08, 1.52, -0.64, 0.09, 0.12, 0.12, olho, 'head');
+    // Cabeça de foca ARREDONDADA e larga (largura próxima à do pescoço, sem
+    // gargalo estreito! Pescoço curto e largo = contínuidade de foca).
+    h.box(0, 1.04, -0.26, 0.52, 0.26, 0.50, pele, 'head');      // pescoço/cabeça base larga
+    h.box(0, 1.28, -0.28, 0.58, 0.26, 0.54, pele, 'head');      // cabeça larga 0,58
+    h.box(0, 1.48, -0.26, 0.42, 0.16, 0.42, pele, 'head');
+    // Focinho curto saliente baixo
+    h.box(0, 1.18, -0.56, 0.32, 0.18, 0.12, pele, 'head');
+    h.box(0, 1.24, -0.62, 0.10, 0.07, 0.04, nariz, 'head');
+    // Olhos grandes pretos acima do focinho (y = 1,38..1,49, focinho termina em 1,27)
+    h.pair(0.16, 1.41, -0.54, 0.12, 0.13, 0.08, olho, 'head');
 
-    // Chifre creme longo inclinado para a frente até y = 1,66 exato.
-    h.box(0, 1.56, -0.54, 0.13, 0.14, 0.14, creme, 'head');
-    h.box(0, 1.62, -0.57, 0.08, 0.08, 0.10, creme, 'head');
+    // Chifre creme claro afunilado até y = 1,66 EXATO (encaixado na testa).
+    h.box(0, 1.58, -0.28, 0.14, 0.14, 0.14, creme, 'head');     // minY = 1,51 (sobrepo coroa em 1,56!)
+    h.box(0, 1.62, -0.30, 0.08, 0.08, 0.08, creme, 'head');     // topo 1,66 exato
   },
 };
 

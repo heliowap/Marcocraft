@@ -960,43 +960,43 @@ const POLIWAG: SpeciesArt = {
 const POLIWHIRL: SpeciesArt = {
   build(h) {
     const azul = '#5791d2';
-    const branco = '#f7f5ee';
+    const branco = '#f4f5f2';
     const preto = '#16161a';
-    const rosa = '#f08bb0';
-    const rosaEscura = '#d66b92';
+    const rosa = '#e8799a';
+    const rosaEscura = '#c2597e';
 
-    // Corpo oval azul com base mais estreita sobre os tornozelos; cúpula da cabeça acima.
-    h.box(0, 0.56, 0.02, 0.60, 0.68, 0.50, azul, 'body');
-    h.box(0, 0.32, 0.02, 0.50, 0.26, 0.42, azul, 'body');
-    h.box(0, 1.00, -0.02, 0.56, 0.26, 0.46, azul, 'head');
+    // Pés azuis firmes no chão (minY = 0) e pernas curtas no mesmo nível D.
+    h.pair(0.21, 0.08, -0.08, 0.28, 0.16, 0.40, azul, 'limb');
+    h.pair(0.21, 0.26, -0.02, 0.20, 0.24, 0.24, azul, 'limb');
 
-    // Braços levantados e afastados: mãos brancas grandes totalmente visíveis acima da linha da barriga.
-    h.pair(0.27, 0.70, -0.02, 0.20, 0.20, 0.20, azul, 'body');
-    h.pair(0.37, 0.80, -0.08, 0.14, 0.22, 0.22, branco, 'body');
-    h.pair(0.33, 0.92, -0.12, 0.10, 0.12, 0.12, branco, 'body');
+    // Tronco oval azul vertical de bípede (frente azul em z = -0,24).
+    h.box(0, 0.74, 0.03, 0.64, 0.88, 0.54, azul, 'body');
 
-    // Pés azuis grandes e chatos apoiados no chão, com canela curta no mesmo cluster.
-    h.pair(0.20, 0.17, 0.0, 0.20, 0.26, 0.22, azul, 'limb');
-    h.pair(0.21, 0.07, -0.09, 0.28, 0.14, 0.38, azul, 'limb');
+    // Barriga branca oval média com espiral preta clara.
+    h.box(0, 0.62, -0.22, 0.44, 0.54, 0.14, branco, 'body');
+    h.box(0, 0.62, -0.22, 0.54, 0.40, 0.14, branco, 'body');
+    h.box(0, 0.80, -0.29, 0.34, 0.05, 0.08, preto, 'body');
+    h.box(0.15, 0.64, -0.29, 0.05, 0.32, 0.08, preto, 'body');
+    h.box(0.02, 0.48, -0.29, 0.30, 0.05, 0.08, preto, 'body');
+    h.box(-0.11, 0.60, -0.29, 0.05, 0.26, 0.08, preto, 'body');
+    h.box(0.0, 0.70, -0.29, 0.20, 0.05, 0.08, preto, 'body');
+    h.box(-0.04, 0.60, -0.29, 0.08, 0.12, 0.08, preto, 'body');
 
-    // Barriga branca com espiral preta de canal contínuo aberto, projetada 0,07 à frente da placa.
-    h.box(0, 0.47, -0.26, 0.48, 0.56, 0.16, branco, 'body');
-    h.box(0, 0.47, -0.26, 0.52, 0.40, 0.16, branco, 'body');
-    h.box(0, 0.59, -0.34, 0.39, 0.06, 0.12, preto, 'body');
-    h.box(0.16, 0.46, -0.34, 0.06, 0.33, 0.12, preto, 'body');
-    h.box(0.03, 0.32, -0.34, 0.32, 0.06, 0.12, preto, 'body');
-    h.box(-0.1, 0.41, -0.34, 0.06, 0.23, 0.12, preto, 'body');
-    h.box(-0.02, 0.49, -0.34, 0.21, 0.06, 0.12, preto, 'body');
-    h.box(0.05, 0.46, -0.34, 0.06, 0.12, 0.12, preto, 'body');
+    // Braços azuis e luvas brancas globulares nos flancos (externo = ±0,44).
+    h.pair(0.30, 1.00, -0.06, 0.22, 0.18, 0.22, azul, 'body');
+    h.pair(0.34, 0.98, -0.18, 0.20, 0.24, 0.22, branco, 'body');   // 0,34+0,10 = 0,44 exato!
 
-    // Bocinha rosa pequena entre os olhos salientes e a barriga.
-    h.box(0, 0.91, -0.27, 0.16, 0.10, 0.10, rosa, 'head');
-    h.box(0, 0.91, -0.325, 0.08, 0.05, 0.05, rosaEscura, 'head');
+    // Cabeça azul larga e arredondada, testa azul abaixo dos olhos.
+    h.box(0, 1.20, 0.0, 0.66, 0.34, 0.48, azul, 'head');
+    h.box(0, 1.08, -0.24, 0.17, 0.13, 0.10, rosa, 'head');
+    h.box(0, 1.07, -0.29, 0.09, 0.07, 0.04, rosaEscura, 'head');
 
-    // Olhos grandes salientes no topo da cabeça: pedúnculo azul, esclera branca e pupila preta (topo em 1,39).
-    h.pair(0.19, 1.25, -0.03, 0.23, 0.28, 0.26, azul, 'head');
-    h.pair(0.19, 1.25, -0.17, 0.20, 0.20, 0.10, branco, 'head');
-    h.pair(0.19, 1.25, -0.23, 0.13, 0.13, 0.08, preto, 'head');
+    // Dois globos oculares grandes no TOPO da cabeça: bolas brancas com
+    // pupila preta GRANDE ocupando 70% da frente (não olhos finos com óculos).
+    h.pair(0.18, 1.29, -0.02, 0.22, 0.20, 0.26, azul, 'head');     // globo azul atrás (y 1,19..1,39 → topo 1,39!)
+    h.pair(0.18, 1.29, -0.16, 0.20, 0.20, 0.10, branco, 'head');   // esclera branca (topo 1,39)
+    h.pair(0.17, 1.28, -0.22, 0.15, 0.16, 0.06, preto, 'head');    // pupila preta GRANDE centralizada
+    h.pair(0.14, 1.33, -0.26, 0.05, 0.05, 0.04, branco, 'head');   // brilho pontual no canto
   },
 };
 
@@ -1138,44 +1138,45 @@ const VENONAT: SpeciesArt = {
 // #49 Venomoth — mariposa fina com asas largas lilás em leque, 3 manchas vinho por asa e olhos rosa-fúcsia.
 const VENOMOTH: SpeciesArt = {
   build(h) {
-    const asa = '#b795e3';
-    const asaClara = '#c8acec';
-    const asaBaixa = '#a684d6';
-    const mancha = '#5b2b75';
-    const corpo = '#8f6cc0';
-    const abdome = '#7d5bab';
-    const abdomeClaro = '#a487ce';
-    const cabeca = '#9b78c4';
-    const olho = '#f25aa8';
-    const focinho = '#cfc8dc';
-    const dente = '#f5f3fa';
-    const antena = '#f0ecf8';
+    const borda = '#6e4796';
+    const asa = '#d2bcf6';
+    const asaLuz = '#d3bcf4';
+    const mancha = '#51256b';
+    const corpo = '#7a55a6';
+    const cabeca = '#a88ad2';
+    const olho = '#ef4ca0';
+    const focinho = '#d8d2e2';
+    const antena = '#ece6f6';
 
-    // Asas largas em leque triangular subindo para os lados (borda externa abrindo suavemente sem "chifres").
-    h.pair(0.23, 0.50, 0.06, 0.28, 0.24, 0.12, asaBaixa, 'wing');
-    h.pair(0.30, 0.70, 0.06, 0.42, 0.24, 0.12, asa, 'wing');
-    h.pair(0.35, 0.93, 0.06, 0.50, 0.26, 0.12, asa, 'wing');
-    h.pair(0.37, 1.18, 0.06, 0.52, 0.26, 0.12, asaClara, 'wing');
-    h.pair(0.45, 1.45, 0.06, 0.36, 0.28, 0.12, asaClara, 'wing');
+    // Abdome curto (minY = 0 na ponta arredondada do abdome) + tórax peludo.
+    h.box(0, 0.22, 0.06, 0.24, 0.44, 0.26, corpo, 'body');          // y 0..0,44 (minY = 0 EXATO)
+    h.box(0, 0.52, 0.0, 0.34, 0.36, 0.32, corpo, 'body');           // tórax y 0,34..0,70
 
-    // Três grandes manchas roxo-vinho por asa (em 'wing' para bater junto, projetadas na frente da asa).
-    h.pair(0.23, 0.70, -0.01, 0.14, 0.13, 0.10, mancha, 'wing');
-    h.pair(0.38, 0.96, -0.01, 0.15, 0.14, 0.10, mancha, 'wing');
-    h.pair(0.48, 1.45, -0.01, 0.13, 0.13, 0.10, mancha, 'wing');
+    // Leque de asas bicolor (borda roxa mais larga + placa lilás à frente) com
+    // externo exato em ±0,63, e lóbulo inferior menor formando leque de mariposa.
+    h.pair(0.48, 1.00, 0.08, 0.30, 0.68, 0.14, borda, 'wing');      // borda externa: x .33..0,63 EXATO
+    h.pair(0.48, 1.02, 0.08, 0.26, 0.60, 0.16, asa, 'wing');        // placa lilás externa
+    h.pair(0.23, 0.86, 0.08, 0.24, 0.56, 0.14, borda, 'wing');      // borda interna: x .11...35
+    h.pair(0.23, 0.86, 0.08, 0.21, 0.50, 0.16, asa, 'wing');        // placa lilás interna
+    h.pair(0.26, 0.46, 0.09, 0.26, 0.28, 0.14, asa, 'wing');        // lóbulo inferior
 
-    // Corpo de mariposa: tórax peludo, gola de pelo e abdome afunilado segmentado (minY = 0, maxY das asas = 1.59).
-    h.box(0, 0.88, -0.04, 0.34, 0.40, 0.34, corpo, 'body');
-    h.box(0, 0.38, 0.04, 0.30, 0.64, 0.30, abdome, 'body');
-    h.box(0, 0.10, 0.04, 0.22, 0.20, 0.24, abdomeClaro, 'body');
-    h.box(0, 1.04, -0.06, 0.40, 0.16, 0.36, cabeca, 'body');
+    // Três manchas vinho projetadas na frente das placas lilás.
+    h.pair(0.23, 0.92, -0.01, 0.12, 0.13, 0.10, mancha, 'wing');
+    h.pair(0.47, 1.08, -0.01, 0.13, 0.14, 0.10, mancha, 'wing');
 
-    // Cabeça com olhos rosa-fúcsia, focinho cinza-claro com quatro pontas/dentes e antenas brancas curtas.
-    h.box(0, 1.18, -0.20, 0.34, 0.28, 0.30, cabeca, 'head');
-    h.pair(0.12, 1.20, -0.36, 0.16, 0.20, 0.12, olho, 'head');
-    h.box(0, 1.05, -0.39, 0.20, 0.10, 0.14, focinho, 'head');
-    h.pair(0.07, 0.98, -0.43, 0.04, 0.09, 0.08, dente, 'head');
-    h.pair(0.03, 0.96, -0.43, 0.04, 0.08, 0.08, dente, 'head');
-    h.pair(0.13, 1.39, -0.20, 0.06, 0.22, 0.06, antena, 'head');
+    // Cabeça redonda no centro entre as asas (não torre lá em cima), com
+    // olhos rosa-fúcsia grandes e focinho cinza com 2 presas pequenas.
+    h.box(0, 0.94, -0.12, 0.36, 0.34, 0.32, cabeca, 'head');        // crânio y 0,77..1,11, frente -0,28
+    h.box(0, 1.16, -0.10, 0.26, 0.12, 0.24, cabeca, 'head');        // coroa y 1,10..1,22
+    h.pair(0.11, 0.96, -0.29, 0.15, 0.17, 0.08, olho, 'head');      // olhos rosa separados
+    h.box(0, 0.82, -0.29, 0.15, 0.08, 0.08, focinho, 'head');
+    h.pair(0.045, 0.77, -0.32, 0.04, 0.06, 0.04, '#f5f3fa', 'head');
+
+    // Antenas finas claras subindo do topo da cabeça e abrindo para os lados,
+    // chegando exatamente a y = 1,59 EXATO (únicas peças acima de 1,34 — são
+    // finas e espalhadas para não lerem como chifres grossos).
+    h.pair(0.10, 1.32, -0.12, 0.06, 0.24, 0.04, antena, 'head');    // haste: y 1,20..1,44 (sobrepo coroa 1,22 em 0,02 e X [0,07..0,13])
+    h.pair(0.14, 1.51, -0.12, 0.06, 0.16, 0.04, antena, 'head');    // curva/ponta: x [0,11..0,17] sobrepo haste [0,07..0,13], topo 1,59 EXATO
   },
 };
 
