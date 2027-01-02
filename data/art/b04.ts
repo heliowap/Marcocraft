@@ -870,56 +870,53 @@ const WEEZING: SpeciesArt = {
 // Porte 0,99 × 1,21 escrito direto no espaço final (sx = sy = 1).
 const EXEGGCUTE: SpeciesArt = {
   build(h) {
-    const casca = '#efc2b8';
-    const cascaLuz = '#f7d8d0';
-    const cascaSombra = '#d49c92';
-    const sulco = '#9c645e';
-    const rachadura = '#fff6f0';
-    const gema = '#f7d84b';
-    const preto = '#241a1e';
+    const casca = '#f4d6d0';
+    const luz = '#fceae5';
+    const sulco = '#b8837d';
+    const racha = '#4a3636';
+    const gema = '#f8cc29';
+    const olho = '#24191b';
 
-    // Fundo escuro fino atrás dos ovos apenas para separar as silhuetas entre
-    // um ovo e outro no retrato (fica escondido atrás do cacho, nunca vira focinho).
-    h.box(0, 0.62, 0.12, 0.74, 0.92, 0.30, sulco, 'body');
+    // Três ovos ovais na FRENTE separados por sulcos visíveis (o fundo recuado
+    // fica atrás deles, nunca tampando o rosto). Cada ovo tem seu PRÓPRIO par de olhos!
+    // Bordas externas exatas: esquerdo minX = -0,495 e direito maxX = +0,495.
 
-    // Ovo A — frente inferior central (rosto principal): base toca y=0.
-    h.box(0, 0.10, -0.28, 0.28, 0.20, 0.26, cascaSombra, 'head');
-    h.box(0, 0.31, -0.28, 0.36, 0.32, 0.28, casca, 'head');
-    h.box(0, 0.52, -0.28, 0.26, 0.12, 0.24, cascaLuz, 'head');
-    h.pair(0.07, 0.34, -0.42, 0.05, 0.07, 0.04, preto, 'head');
-    h.box(0, 0.24, -0.42, 0.12, 0.025, 0.04, preto, 'head');
+    // Ovo ESQUERDO (centro x = -0,335, w = 0,32 → minX = -0,495 EXATO; frente -0,25):
+    h.box(-0.335, 0.14, -0.10, 0.24, 0.28, 0.30, casca, 'body');   // base y 0..0,28 (minY = 0)
+    h.box(-0.335, 0.40, -0.10, 0.32, 0.32, 0.34, casca, 'body');   // meio (frente -0,27)
+    h.box(-0.335, 0.62, -0.10, 0.22, 0.12, 0.28, luz, 'body');     // topo até 0,68
 
-    // Ovo B — superior central (mais alto, toca maxY=1,21 exato), com olhinhos pontuais.
-    h.box(0, 0.82, -0.02, 0.36, 0.36, 0.32, casca, 'body');
-    h.box(0, 1.06, -0.02, 0.26, 0.30, 0.26, cascaLuz, 'body');      // topo 1,21 EXATO
-    h.pair(0.07, 0.86, -0.19, 0.04, 0.05, 0.05, preto, 'body');
+    // Ovo DIREITO (centro x = +0,335, w = 0,32 → maxX = +0,495 EXATO):
+    h.box(0.335, 0.14, -0.10, 0.24, 0.28, 0.30, casca, 'body');
+    h.box(0.335, 0.40, -0.10, 0.32, 0.32, 0.34, casca, 'body');
+    h.box(0.335, 0.62, -0.10, 0.22, 0.12, 0.28, luz, 'body');
 
-    // Ovo C — inferior esquerdo no chão (minY=0, toca minX=-0,495 EXATO: -0,335-0,16=-0,495).
-    h.box(-0.335, 0.09, -0.06, 0.28, 0.18, 0.30, cascaSombra, 'body');
-    h.box(-0.325, 0.28, -0.06, 0.34, 0.30, 0.32, casca, 'body');    // minX -0,495!
-    h.box(-0.31, 0.47, -0.06, 0.24, 0.12, 0.26, cascaLuz, 'body');
-    // Rachaduras claras na casca deste ovo.
-    h.box(-0.35, 0.28, -0.23, 0.09, 0.035, 0.04, rachadura, 'body');
-    h.box(-0.30, 0.33, -0.23, 0.08, 0.035, 0.04, rachadura, 'body');
+    // Ovo CENTRAL DA FRENTE (projetado mais para -Z, y também até 0 — NUNCA
+    // mais alto/baixo que os irmãos para não parecer nariz!):
+    h.box(0, 0.14, -0.28, 0.24, 0.28, 0.30, casca, 'head');        // y 0..0,28 (minY = 0 EXATO)
+    h.box(0, 0.40, -0.28, 0.32, 0.32, 0.34, casca, 'head');        // frente -0,45
+    h.box(0, 0.62, -0.28, 0.22, 0.12, 0.28, luz, 'head');          // coroa y 0,56..0,68
 
-    // Ovo D — inferior direito (com pontinho de olho tranquilo).
-    h.box(0.325, 0.09, -0.06, 0.28, 0.18, 0.30, cascaSombra, 'body'); // maxX 0,325+0,17 = 0,495 EXATO
-    h.box(0.325, 0.28, -0.06, 0.34, 0.30, 0.32, casca, 'body');
-    h.box(0.31, 0.47, -0.06, 0.24, 0.12, 0.26, cascaLuz, 'body');
-    h.box(0.31, 0.33, -0.23, 0.05, 0.03, 0.04, preto, 'body');
+    // Olhos simples e redondos (1 caixa por olho) no meio de CADA ovo (y = 0,42):
+    h.pair(0.075, 0.42, -0.46, 0.05, 0.065, 0.04, olho, 'head');
+    h.box(-0.395, 0.42, -0.28, 0.05, 0.065, 0.04, olho, 'body');
+    h.box(-0.275, 0.42, -0.28, 0.05, 0.065, 0.04, olho, 'body');
+    h.box(0.275, 0.42, -0.28, 0.05, 0.065, 0.04, olho, 'body');
+    h.box(0.395, 0.42, -0.28, 0.05, 0.065, 0.04, olho, 'body');
+    // Boquinhas curtas discretas abaixo dos olhos (y = 0,30):
+    h.box(0, 0.30, -0.46, 0.09, 0.025, 0.04, olho, 'head');
 
-    // Ovo E — lateral esquerdo MÉDIO-ALTO rachado no topo mostrando gema amarela
-    // (espaço entre ele e o ovo B, visível de frente acima do ovo C).
-    h.box(-0.27, 0.68, -0.04, 0.30, 0.30, 0.30, cascaSombra, 'body');
-    h.box(-0.27, 0.84, -0.04, 0.34, 0.20, 0.32, casca, 'body');
-    h.box(-0.27, 0.98, -0.04, 0.24, 0.12, 0.26, cascaLuz, 'body');
-    h.box(-0.27, 1.00, -0.16, 0.18, 0.12, 0.08, '#5c3832', 'body'); // abertura escura do ovo rachado
-    h.box(-0.27, 1.01, -0.19, 0.12, 0.08, 0.08, gema, 'body');      // gema amarela brilhante!
-
-    // Ovo F — lateral direito médio-alto (fecha o hexágono sem buraco central).
-    h.box(0.27, 0.68, -0.04, 0.30, 0.30, 0.30, cascaSombra, 'body');
-    h.box(0.27, 0.84, -0.04, 0.34, 0.20, 0.32, casca, 'body');
-    h.box(0.27, 0.98, -0.04, 0.24, 0.12, 0.26, cascaLuz, 'body');
+    // Três ovos TRASEIROS ACIMA (formando o hexágono do ícone oficial):
+    // Ovo rachado em cima à esquerda com casco escuro e gema amarela nítida:
+    h.box(-0.20, 0.86, 0.08, 0.30, 0.32, 0.30, casca, 'body');
+    h.box(-0.20, 1.00, -0.06, 0.20, 0.12, 0.08, racha, 'body');
+    h.box(-0.20, 1.00, -0.10, 0.13, 0.08, 0.06, gema, 'body');
+    // Ovo central do topo (maxY = 1,21 EXATO) com olhinhos serenos:
+    h.box(0.02, 0.98, 0.06, 0.32, 0.34, 0.30, casca, 'body');
+    h.box(0.02, 1.16, 0.06, 0.22, 0.10, 0.24, luz, 'body');
+    h.box(0.02, 0.98, -0.09, 0.14, 0.03, 0.06, olho, 'body');
+    // Ovo direito atrás:
+    h.box(0.24, 0.86, 0.10, 0.28, 0.32, 0.30, casca, 'body');
   },
 };
 

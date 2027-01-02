@@ -696,50 +696,41 @@ const AMPHAROS: SpeciesArt = {
 // z múltiplos de 0,01 (simetria exata após ×100).
 const CROBAT: SpeciesArt = {
   build(h) {
-    const pele = '#7e46a3';
-    const peleClara = '#8e53b5';
-    const asaEscura = '#6b3f96';
-    const asaMedia = '#8251ad';
-    const falange = '#8a7ad4';
-    const olho = '#f2d14b';
-    const boca = '#241326';
-    const presa = '#f7f5fc';
-    const lingua = '#e06798';
+    const roxo = '#8b59b2';
+    const roxoClaro = '#a678cc';
+    const mauve = '#a67ec9';
+    const petroleo = '#5f9aa8';
+    const olho = '#f2d94c';
+    const boca = '#2b1533';
+    const presa = '#fbf9ff';
+    const lingua = '#e46d9a';
 
-    // Corpo pequeno de morcego suspenso (sem pernas! minY = 0 no tufinho inferior).
-    h.box(0, 0.86, 0, 0.46, 0.56, 0.40, pele, 'body');              // corpo oval
-    h.box(0, 0.44, 0.02, 0.36, 0.40, 0.32, pele, 'body');           // metade inferior
-    h.box(0, 0.16, 0.02, 0.18, 0.32, 0.22, asaEscura, 'body');      // tufo caudal do morcego (minY = 0 EXATO)
+    // Corpo oval único sem tufos laterais que pareciam pés extras (só 1 tufinho
+    // central baixo ao meio, minY=0!):
+    h.box(0, 0.50, 0, 0.52, 0.64, 0.46, roxo, 'body');
+    h.box(0, 0.10, 0, 0.42, 0.20, 0.38, roxoClaro, 'body');         // base arredondada larga (minY = 0, sem ponta central!)
 
-    // SEGUNDO PAR DE ASAS (asas inferiores) — esticadas HORIZONTALMENTE para os
-    // lados (e não em "L" para baixo que pareciam pernas!). Em 'body', presas
-    // ao flanco inferior do corpo, largas e finas em Y: y 0,48..0,72 e x até ±0,62.
-    h.pair(0.32, 0.86, 0.08, 0.28, 0.18, 0.14, asaMedia, 'body');   // asa inferior alta saindo do flanco (não parece pé)
-    h.pair(0.46, 0.80, 0.08, 0.20, 0.14, 0.14, asaEscura, 'body');  // ponta subindo até a asa principal
+    // Segundo par de asas (inferiores) abrindo NA MESMA FAIXA VERTICAL das asas
+    // principais — assim leem como extensão inferior da asa, NÃO pés de lado!
+    h.pair(0.36, 0.88, 0.08, 0.32, 0.22, 0.14, mauve, 'body');      // x .20...52, y .77...99 (junta-se ao corpo em X e à asa principal em Y)
+    h.pair(0.52, 0.80, 0.08, 0.20, 0.16, 0.14, mauve, 'body');      // ponta inferior da asa inferior (x .42...62)
 
-    // ASAS PRINCIPAIS GRANDES (wing) — varrendo para FORA e para cima (mais
-    // horizontais que verticais para ler como asa de morcego de 4 asas).
-    // Borda externa exata em ±0,785 (= width 1,57 / 2).
-    h.pair(0.28, 1.08, 0.12, 0.28, 0.52, 0.16, asaMedia, 'wing');   // C1 raiz x .14...42
-    h.pair(0.48, 1.24, 0.12, 0.26, 0.58, 0.16, asaEscura, 'wing');  // C2 x .35...61, y .95..1,53
-    h.pair(0.67, 1.44, 0.12, 0.23, 0.46, 0.16, asaMedia, 'wing');   // C3 ponta x .555..0,785 EXATO, y 1,21..1,67
-    // Pontas finas das garras/falanges da asa no topo.
-    h.pair(0.74, 1.75, 0.12, 0.09, 0.22, 0.14, falange, 'wing');    // ponta até maxY = 1,86 EXATO
-    h.pair(0.50, 1.55, 0.12, 0.16, 0.08, 0.16, falange, 'wing');    // falange clara ligada a C2 e C3
+    // Asas principais grandes ('wing') ligadas em Y e X às inferiores — um
+    // contorno de asa dupla contínuo e cheio (4 asas sem parecer braços soltos):
+    h.pair(0.32, 1.22, 0.10, 0.30, 0.62, 0.14, mauve, 'wing');      // C1 y .91..1,53 (toca asa inferior em y .91...99!)
+    h.pair(0.48, 1.26, 0.10, 0.28, 0.52, 0.16, petroleo, 'wing');
+    h.pair(0.67, 1.44, 0.10, 0.23, 0.44, 0.14, mauve, 'wing');
+    h.pair(0.46, 1.54, 0.10, 0.36, 0.08, 0.15, roxo, 'wing');
 
-    // Cabeça roxa de morcego com orelhas em V largas, olhos amarelos pequenos
-    // e boca ABERTA MÉDIA GRANDE escura com 4 presas/língua (marca da linha Zubat).
-    h.box(0, 1.32, -0.02, 0.52, 0.36, 0.36, peleClara, 'head');     // cabeça (frente -0,20)
-    h.pair(0.22, 1.54, -0.02, 0.14, 0.22, 0.14, pele, 'head');      // orelha externa V (topo 1,65)
-    h.pair(0.30, 1.64, -0.02, 0.08, 0.10, 0.12, peleClara, 'head'); // ponta da orelha (1,69 < 1,86)
-    h.pair(0.16, 1.38, -0.20, 0.10, 0.08, 0.06, olho, 'head');      // olhos amarelos
-
-    // BOCA ESCURA BEM VISÍVEL na face (não pequena de Noibat!): w=0,34 h=0,20
-    // com 2 presas brancas grandes descendo do topo e língua rosa embaixo.
-    h.box(0, 1.20, -0.21, 0.34, 0.22, 0.10, boca, 'head');          // frente -0,26
-    h.pair(0.11, 1.26, -0.27, 0.06, 0.12, 0.04, presa, 'head');     // presas superiores
-    h.pair(0.11, 1.13, -0.27, 0.05, 0.06, 0.04, presa, 'head');     // presas inferiores
-    h.box(0, 1.14, -0.27, 0.12, 0.07, 0.04, lingua, 'head');        // língua rosa
+    // Cabeça redonda com 2 orelhas limpas em V até maxY = 1,86 EXATO:
+    h.box(0, 1.28, -0.06, 0.54, 0.34, 0.38, roxoClaro, 'head');
+    h.box(0, 1.52, -0.04, 0.36, 0.16, 0.30, roxoClaro, 'head');
+    h.pair(0.22, 1.60, -0.04, 0.14, 0.26, 0.14, roxo, 'head');
+    h.pair(0.25, 1.78, -0.04, 0.09, 0.16, 0.10, roxoClaro, 'head'); // ponta exata 1,86!
+    h.pair(0.14, 1.32, -0.25, 0.11, 0.10, 0.08, olho, 'head');
+    h.box(0, 1.16, -0.26, 0.20, 0.12, 0.08, boca, 'head');
+    h.pair(0.06, 1.19, -0.30, 0.04, 0.06, 0.04, presa, 'head');
+    h.box(0, 1.13, -0.30, 0.08, 0.04, 0.04, lingua, 'head');
   },
 };
 
