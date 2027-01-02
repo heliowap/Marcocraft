@@ -1244,14 +1244,18 @@ const KABUTOPS: SpeciesArt = {
     // FOICES EM ARCO CURVO DE FOICE (lâminas triangulares que abrem para FORA e
     // caem em diagonal até ponta fina — separadas do corpo por vão de ar e com
     // cabo marrom fino ligando à ponta superior, nunca parecendo mangas!):
-    // Cabo/braço marrom fino do ombro até o alto da foice (x até 0,46):
-    h.pair(0.34, 1.26, -0.08, 0.28, 0.07, 0.08, marromEsc, 'body');  // x 0,20..0,48
-    // Seg A — base do arco da foice fora do corpo (x 0,40..0,52):
-    h.pair(0.46, 1.28, -0.10, 0.13, 0.22, 0.10, lamina, 'body');     // x .395...525 EXATO, y 1,17..1,39
-    // Seg B — meio da lâmina descendo em diagonal suave para fora/baixo:
-    h.pair(0.46, 1.00, -0.14, 0.10, 0.28, 0.09, lamina, 'body');     // x .41...51, y .86..1,14 (sobrepõe Seg A em Y 1,14...1,17!)
-    // Seg C — ponta fina de foice apontando para baixo/diagonal com avanço p/ frente:
-    h.pair(0.43, 0.80, -0.22, 0.08, 0.18, 0.09, lamina, 'body');     // x .39...47, y .71...89 (sobrepõe Seg B em Y .86...89 e X .41...47)
+    // Foices CURVAS em lâmina inclinada (4 degraus curtos diagonais sem trecho
+    // vertical longo — curvam para fora no topo e voltam em diagonal para
+    // baixo-dentro-frente, formato de foice e não de pa/baqueta):
+    h.pair(0.28, 1.24, -0.08, 0.22, 0.08, 0.08, marromEsc, 'body');  // cabo marrom do ombro (x .17...39)
+    // D1 (topo curvo saindo para fora e para cima):
+    h.pair(0.38, 1.32, -0.12, 0.13, 0.14, 0.09, lamina, 'body');     // x .315...445, y 1,25..1,39 (toca cabo!)
+    // D2 (lado externo mais aberto, inclinado para fora):
+    h.pair(0.465, 1.20, -0.16, 0.12, 0.18, 0.09, lamina, 'body');    // x .405...525 EXATO (0,465+0,06 = 0,525!), y 1,11..1,29 (sobrepõe D1)
+    // D3 (lâmina descendo na diagonal para DENTRO, não vertical):
+    h.pair(0.41, 1.04, -0.22, 0.11, 0.16, 0.09, lamina, 'body');     // x .355...465, y .96..1,12 (sobrepõe D2 em X .405...465 e Y .96...1,12!)
+    // D4 (ponta fina de foice apontando para dentro e para frente):
+    h.pair(0.34, 0.90, -0.28, 0.11, 0.14, 0.09, lamina, 'body');     // x .285...395, y .83...97 (sobrepõe D3 em X .355...395 e Y .83...96!)
     // Cabeça triangular marrom lisa (sem aba nem pinos!):
     h.box(0, 1.50, -0.02, 0.62, 0.18, 0.32, marrom, 'head');        // base triangular y 1,41..1,59, frente -0,18
     h.box(0, 1.67, 0.0, 0.40, 0.16, 0.28, marromClaro, 'head');     // coroa triangular até y = 1,75 EXATO
