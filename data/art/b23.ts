@@ -420,6 +420,172 @@ const LYCANROC_DIURNO: SpeciesArt = {
   },
 };
 
+// #739 Crabrawler — caranguejo boxeador: casco ciano vibrante, pinças violetas e ciano com pontas claras e chifre creme.
+const CRABRAWLER: SpeciesArt = {
+  build(h) {
+    const azulCiano = '#00b0d0';
+    const azulPerna = '#10a8cc';
+    const azulEscuro = '#207080';
+    const roxo = '#604888';
+    const roxoClaro = '#8060a0';
+    const roxoEscuro = '#403060';
+    const pontaClara = '#eef4f8';
+    const creme = '#e8dc96';
+    const cremeClaro = '#f4ecb0';
+    const olhoBranco = '#f4f8ff';
+    const pupila = '#1c2434';
+
+    // Carapaça ciano vibrante, peito creme e ombreiras violetas.
+    h.box(0, 0.49, 0, 0.64, 0.54, 0.56, azulCiano, 'body');
+    h.box(0, 0.46, -0.27, 0.2, 0.28, 0.12, creme, 'body');
+    h.box(0, 0.64, -0.28, 0.34, 0.12, 0.1, azulEscuro, 'body');
+    h.pair(0.3, 0.54, -0.04, 0.2, 0.26, 0.32, roxoEscuro, 'body');
+
+    // Perninhas azuis curtas na base (2 clusters LDM/RDM, minY = 0).
+    h.pair(0.19, 0.14, -0.1, 0.18, 0.28, 0.18, azulPerna, 'limb');
+    h.pair(0.19, 0.14, 0.1, 0.18, 0.28, 0.18, azulCiano, 'limb');
+
+    // Pinças grandes de boxe erguidas nas laterais (minX/maxX = ±0.51): palma roxa, luva ciano e ponta clara.
+    h.pair(0.36, 0.78, -0.12, 0.3, 0.38, 0.4, roxo, 'body');
+    h.pair(0.36, 0.98, -0.2, 0.3, 0.3, 0.36, azulCiano, 'body');
+    h.pair(0.36, 1.11, -0.2, 0.22, 0.06, 0.3, azulEscuro, 'body');
+    h.pair(0.24, 0.98, -0.31, 0.12, 0.2, 0.12, pontaClara, 'body');
+
+    // Cabeça violeta com olhinhos esbugalhados em talos e o chifre creme até y = 1.25.
+    h.box(0, 0.86, -0.1, 0.36, 0.34, 0.34, roxoEscuro, 'head');
+    h.box(0, 1.05, -0.22, 0.14, 0.2, 0.14, creme, 'head');
+    h.box(0, 1.17, -0.22, 0.1, 0.16, 0.12, cremeClaro, 'head');
+    h.pair(0.1, 1.02, -0.22, 0.08, 0.12, 0.12, roxoEscuro, 'head');
+    h.pair(0.1, 1.04, -0.26, 0.12, 0.14, 0.12, olhoBranco, 'head');
+    h.pair(0.1, 1.04, -0.3, 0.06, 0.08, 0.08, pupila, 'head');
+  },
+};
+
+// #740 Crabominable — yeti das neves de pelugem branco-gelo, pinças azul-escuras gigantes e crista amarela em V.
+const CRABOMINABLE: SpeciesArt = {
+  build(h) {
+    const gelo = '#dce8f0';
+    const geloClaro = '#eef6fa';
+    const geloSombra = '#b8ccd6';
+    const azulEscuro = '#305070';
+    const azulMedio = '#405880';
+    const cianoGelo = '#70c0e0';
+    const roxoMascara = '#403060';
+    const narizRoxo = '#382858';
+    const amareloCrista = '#ece49c';
+    const olhoBranco = '#e8f8ff';
+    const pupila = '#182430';
+
+    // Tronco e saia de pelugem branco-gelo sobre patas fortes com garras de gelo (minY = 0).
+    h.box(0, 0.7, 0.04, 0.8, 0.64, 0.7, gelo, 'body');
+    h.box(0, 0.5, 0.04, 0.94, 0.24, 0.8, geloSombra, 'body');
+    h.box(0, 0.68, -0.31, 0.44, 0.12, 0.12, azulEscuro, 'body');
+    h.pair(0.28, 0.23, -0.12, 0.28, 0.46, 0.22, gelo, 'limb');
+    h.pair(0.28, 0.23, 0.12, 0.28, 0.46, 0.22, gelo, 'limb');
+    h.pair(0.28, 0.06, -0.16, 0.2, 0.12, 0.14, cianoGelo, 'limb');
+
+    // Pinças gigantes roxo-azuis erguidas (minX/maxX = ±0.66) com punhos brancos e luvas ciano-gelo.
+    h.pair(0.46, 0.86, 0, 0.3, 0.48, 0.5, geloClaro, 'body');
+    h.pair(0.46, 1.08, -0.1, 0.4, 0.6, 0.58, azulEscuro, 'body');
+    h.pair(0.46, 1.38, -0.1, 0.34, 0.12, 0.5, azulMedio, 'body');
+    h.pair(0.46, 1.08, -0.39, 0.3, 0.38, 0.12, cianoGelo, 'body');
+
+    // Capuz de neve com máscara roxa, nariz grande, crista amarela em V até y = 1.67 e olhos firmes.
+    h.box(0, 1.16, -0.12, 0.68, 0.44, 0.54, geloClaro, 'head');
+    h.pair(0.35, 1.16, -0.12, 0.14, 0.3, 0.42, gelo, 'head');
+    h.box(0, 1.14, -0.4, 0.46, 0.28, 0.12, roxoMascara, 'head');
+    h.box(0, 1.1, -0.47, 0.26, 0.12, 0.12, narizRoxo, 'head');
+    h.box(0, 1.38, -0.28, 0.32, 0.18, 0.18, amareloCrista, 'head');
+    h.pair(0.11, 1.54, -0.28, 0.12, 0.26, 0.16, amareloCrista, 'head');
+    h.pair(0.13, 1.21, -0.44, 0.12, 0.09, 0.08, olhoBranco, 'head');
+    h.pair(0.13, 1.21, -0.47, 0.06, 0.06, 0.08, pupila, 'head');
+  },
+};
+
+// #749 Mudbray — jumentinho marrom-rosado de focinho creme, meias claras, topete e crina pretos e orelhas eretas.
+const MUDBRAY: SpeciesArt = {
+  build(h) {
+    const marrom = '#907060';
+    const marromClaro = '#a07060';
+    const marromOrelha = '#846252';
+    const creme = '#e0c0b0';
+    const preto = '#2c2c32';
+    const casco = '#303030';
+    const nariz = '#3b2d29';
+    const olhoBranco = '#f4eee8';
+    const pupila = '#241e1c';
+
+    // Corpo marrom-rosado com manchas creme nos flancos e crina preta curta na nuca.
+    h.box(0, 0.63, 0.02, 0.84, 0.46, 0.84, marrom, 'body');
+    h.box(0, 0.76, -0.3, 0.68, 0.48, 0.36, marromClaro, 'body');
+    h.pair(0.4, 0.58, 0.06, 0.08, 0.18, 0.52, creme, 'body');
+    h.box(0, 1.02, -0.24, 0.2, 0.24, 0.36, preto, 'body');
+
+    // Quatro patas com meias creme e cascos pretos (2 clusters LDM/RDM, minY = 0).
+    h.pair(0.43, 0.26, -0.12, 0.26, 0.42, 0.22, creme, 'limb');
+    h.pair(0.43, 0.26, 0.12, 0.26, 0.42, 0.22, creme, 'limb');
+    h.pair(0.43, 0.08, -0.12, 0.26, 0.16, 0.24, casco, 'limb');
+    h.pair(0.43, 0.08, 0.12, 0.26, 0.16, 0.24, casco, 'limb');
+
+    // Cauda curta e preta presa ao quadril.
+    h.box(0, 0.76, 0.48, 0.2, 0.18, 0.3, preto, 'tail');
+    h.box(0, 0.62, 0.6, 0.24, 0.28, 0.24, preto, 'tail');
+
+    // Cabeça com orelhas compridas eretas, topete preto, olhos grandes e focinho creme com narina escura.
+    h.box(0, 1, -0.52, 0.56, 0.38, 0.4, marromClaro, 'head');
+    h.box(0, 1.18, -0.54, 0.3, 0.16, 0.38, preto, 'head');
+    h.pair(0.19, 1.22, -0.5, 0.18, 0.2, 0.2, marromOrelha, 'head');
+    h.pair(0.19, 1.33, -0.5, 0.14, 0.12, 0.16, marromOrelha, 'head');
+    h.pair(0.19, 1.21, -0.59, 0.1, 0.1, 0.08, creme, 'head');
+    h.pair(0.16, 1.03, -0.71, 0.14, 0.14, 0.08, olhoBranco, 'head');
+    h.pair(0.16, 1.03, -0.73, 0.08, 0.09, 0.08, pupila, 'head');
+    h.box(0, 0.85, -0.74, 0.38, 0.2, 0.24, creme, 'head');
+    h.box(0, 0.87, -0.84, 0.18, 0.09, 0.1, nariz, 'head');
+  },
+};
+
+// #750 Mudsdale — cavalo de tração imponente, crina escura pesada com faixa coral, meias coral e grande cauda coral.
+const MUDSDALE: SpeciesArt = {
+  build(h) {
+    const marrom = '#8a6452';
+    const marromEscuro = '#6b4d3c';
+    const focinho = '#3a2e2c';
+    const crina = '#404050';
+    const coral = '#e06050';
+    const casco = '#2c282c';
+    const perna = '#504038';
+    const olhoBranco = '#f4f0e8';
+    const pupila = '#1a1c22';
+
+    // Tronco de cavalo de tração, pescoço forte e crina pesada caindo rente aos lados (minX/maxX = ±0.685).
+    h.box(0, 0.84, 0.04, 0.96, 0.54, 1.04, marrom, 'body');
+    h.box(0, 1.22, -0.42, 0.6, 0.64, 0.52, marrom, 'body');
+    h.box(0, 1.5, -0.38, 0.64, 0.26, 0.68, crina, 'body');
+    h.pair(0.46, 1.22, -0.34, 0.45, 0.58, 0.64, crina, 'body');
+    h.box(0, 1.62, -0.28, 0.32, 0.1, 0.48, coral, 'body');
+
+    // Patas grossas com grandes tufos coral nos tornozelos e cascos pesados (2 clusters LDM/RDM, minY = 0).
+    h.pair(0.36, 0.36, -0.17, 0.26, 0.54, 0.26, perna, 'limb');
+    h.pair(0.36, 0.36, 0.17, 0.26, 0.54, 0.26, perna, 'limb');
+    h.pair(0.36, 0.26, -0.17, 0.34, 0.26, 0.34, coral, 'limb');
+    h.pair(0.36, 0.26, 0.17, 0.34, 0.26, 0.34, coral, 'limb');
+    h.pair(0.36, 0.09, -0.17, 0.3, 0.18, 0.3, casco, 'limb');
+    h.pair(0.36, 0.09, 0.17, 0.3, 0.18, 0.3, casco, 'limb');
+
+    // Grande cauda coral pesada com raiz escura embutida no quadril.
+    h.box(0, 0.94, 0.54, 0.26, 0.24, 0.28, crina, 'tail');
+    h.box(0, 0.59, 0.68, 0.38, 0.74, 0.36, coral, 'tail');
+
+    // Cabeça com focinho escuro, orelhas eretas, topete da crina e olhos firmes (maxY = 1.74).
+    h.box(0, 1.48, -0.84, 0.46, 0.4, 0.44, marrom, 'head');
+    h.box(0, 1.29, -1.04, 0.32, 0.26, 0.26, focinho, 'head');
+    h.pair(0.17, 1.65, -0.8, 0.12, 0.18, 0.16, marromEscuro, 'head');
+    h.box(0, 1.63, -0.98, 0.42, 0.16, 0.24, crina, 'head');
+    h.pair(0.15, 1.48, -1.04, 0.12, 0.1, 0.1, olhoBranco, 'head');
+    h.pair(0.15, 1.48, -1.07, 0.06, 0.07, 0.08, pupila, 'head');
+  },
+};
+
 export const ART_B23: Readonly<Record<number, SpeciesArt>> = {
   722: ROWLET,
   723: DARTRIX,
@@ -432,4 +598,8 @@ export const ART_B23: Readonly<Record<number, SpeciesArt>> = {
   730: PRIMARINA,
   744: ROCKRUFF,
   745: LYCANROC_DIURNO,
+  739: CRABRAWLER,
+  740: CRABOMINABLE,
+  749: MUDBRAY,
+  750: MUDSDALE,
 };
